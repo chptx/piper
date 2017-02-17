@@ -13,151 +13,133 @@
 
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt)
-    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_initState(InitState::notInit),_solverState(SolverSystemState::notSolved),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
+    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt), _solverState(SolverSystemState::systemCleared),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(NULL)
 {
     _ctrlPtWeightArray=std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
-    InitCtrlPt();
+    initCtrlPt();
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight)
-    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),_initState(InitState::notInit),_solverState(SolverSystemState::notSolved),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
+    :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),
+    _solverState(SolverSystemState::systemCleared),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(NULL)
 {
-        InitCtrlPt();
+    initCtrlPt();
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
         std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface)
-    :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _ctrlPtWeightArray(ctrlPtWeight), _initState(InitState::notInit),
-    _solverState(SolverSystemState::notSolved), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
+    :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _ctrlPtWeightArray(ctrlPtWeight), 
+    _solverState(SolverSystemState::systemCleared), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
-    InitCtrlPt();
+    initCtrlPt();
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
-    :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _initState(InitState::notInit),
-    _solverState(SolverSystemState::notSolved), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
+    :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _solverState(SolverSystemState::systemCleared), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
     _ctrlPtWeightArray = std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
-    InitCtrlPt();
+    initCtrlPt();
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
 {
-    _initState=InitState::notInit ;
     _srcCtrlPt = srcCtrlPt ;
     _destCtrlPt = destCtrlPt ;
     
-    InitCtrlPt();
+    initCtrlPt();
 
     return FillSystemMatrixDense();
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, double minDuplicationDist)
 {
-    if(_initState < InitState::ctrlPtInit)
-        return false;
-    if(!InitSystem())
+    initSystem();
+    if (!computeCorrelationMatrix())
         return false;
     if(!verifyCtrlPtAreDistinct(minDuplicationDist))
         return false;
     if(!autoRemoveIdenticalCtrlPt(autoRemoveCtrlPtDuplicates))
         return false;
-    if(!ComputeCorrelationMatrix())
-        return false;
-    if(!FillSystemWithCtrlPt())
-        return false;
+    fillSystemWithCtrlPt();
     return true;
 }
 
-bool KrigingDeformation::InitSystem()
+void KrigingDeformation::initSystem()
 {
-    if(_initState < InitState::ctrlPtInit)
-        return false;
-    if(_initState == InitState::ctrlPtInit){
-        try{
-            if (_kernelType == KernelType::euclidian) // use dual kriging when using euclidean distance
-                _systDestCtrlPt.resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
-            else if (_kernelType == KernelType::geodesic) // don't use drift part when using geodesic
-                _systDestCtrlPt.resize(_nbCtrlPt, _nbDim);
-        //    _systDestCtrlPt.setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
-        }
-        catch(std::bad_alloc e)
-        {
-         // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc creating _systDestCtrlPt in ");
-        }
-
-        try{
-            _solutionMat = std::make_shared<MatrixXd>();
-            if (_kernelType == KernelType::euclidian) // use dual kriging when using euclidean distance
-                _solutionMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim); 
-            else if (_kernelType == KernelType::geodesic) // don't use drift part when using geodesic
-                _solutionMat->resize(_nbCtrlPt, _nbDim);
-        //    _solutionMat->setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
-        }
-        catch(std::bad_alloc e)
-        {
-         // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc creating _solutionMat in ");
-        }
-
-        try{
-            _systemMatEuclid = std::make_shared<MatrixXd>();
-            _systemMatEuclid->resize(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
-            if (_kernelType == KernelType::geodesic) // geodesic kernel needs the euclidean one in one step anyway, so create the euclidean one always, geodesic only when needed
-            {
-                _systemMatGeodesic = std::make_shared<MatrixXd>();
-                _systemMatGeodesic->resize(_nbCtrlPt, _nbCtrlPt);
-            }
-            MatrixXd temp(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim); // testing to instanciate a second system matrix to check if memory is available since it will be required by solver later
-         //   _systemMat->fill(0);//_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
-        }
-        catch(std::bad_alloc e)
-        {
-         // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc creating _systemMat in ");
-        }
-        _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
-        if (_kernelType == KernelType::euclidian)
-            _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
-        _initState = InitState::systemInit;
-        _solverState = SolverSystemState::notSolved;
+    try{
+        if (_kernelType == KernelType::euclidian) // use dual kriging when using euclidean distance
+            _systDestCtrlPt.resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
+        else if (_kernelType == KernelType::geodesic) // don't use drift part when using geodesic
+            _systDestCtrlPt.resize(_nbCtrlPt, _nbDim);
+    //    _systDestCtrlPt.setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
     }
-    return true;
+    catch(std::bad_alloc e)
+    {
+        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
+        throw std::runtime_error("Bad Alloc creating _systDestCtrlPt in ");
+    }
+
+    try{
+        _solutionMat = std::make_shared<MatrixXd>();
+        if (_kernelType == KernelType::euclidian) // use dual kriging when using euclidean distance
+            _solutionMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim); 
+        else if (_kernelType == KernelType::geodesic) // don't use drift part when using geodesic
+            _solutionMat->resize(_nbCtrlPt, _nbDim);
+    //    _solutionMat->setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
+    }
+    catch(std::bad_alloc e)
+    {
+        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
+        throw std::runtime_error("Bad Alloc creating _solutionMat in ");
+    }
+
+    try{
+        _systemMatEuclid = std::make_shared<MatrixXd>();
+        _systemMatEuclid->resize(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
+        if (_kernelType == KernelType::geodesic) // geodesic kernel needs the euclidean one in one step anyway, so create the euclidean one always, geodesic only when needed
+        {
+            _systemMatGeodesic = std::make_shared<MatrixXd>();
+            _systemMatGeodesic->resize(_nbCtrlPt, _nbCtrlPt);
+        }
+        MatrixXd temp(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim); // testing to instanciate a second system matrix to check if memory is available since it will be required by solver later
+        //   _systemMat->fill(0);//_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
+    }
+    catch(std::bad_alloc e)
+    {
+        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
+        throw std::runtime_error("Bad Alloc creating _systemMat in ");
+    }
+    _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
+    if (_kernelType == KernelType::euclidian)
+        _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
+    _solverState = SolverSystemState::systemCleared;
 }
 
-bool KrigingDeformation::InitCtrlPt()
+bool KrigingDeformation::initCtrlPt()
 {
     if(_srcCtrlPt->rows() == _destCtrlPt->rows() && _srcCtrlPt->cols() == _destCtrlPt->cols() )
     {
         _nbCtrlPt = _srcCtrlPt->rows();
         _nbDim = _srcCtrlPt->cols();
         _nbHomogeneousDim = _nbDim + 1;
-        _initState = InitState::ctrlPtInit;
-        _solverState = SolverSystemState::notSolved;
+        _solverState = SolverSystemState::systemCleared;
         if(_ctrlPtWeightArray->size() != _nbCtrlPt)
             *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
+
         return true;
     }
-    else {
-        _initState = InitState::notInit;
-        return false;
-    }
+    else return false;
 }
 
 bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
 {    
-    if(_initState<InitState::systemInit)
-        return false;
+    if (_kernelType != KernelType::euclidian && _kernelType != KernelType::geodesic) // if it's not euclidean kernel, euclidean matrix was not yet computed -> compute it
+        computeEuclidianDistCorrelationMatrix();
 
-    _initState=InitState::ctrlPtCleanedInit; //hack to compute euclidian dist matrix only once and use it both to check duplication and as correlation mat  
-    if(!ComputeEuclidianDistCorrelationMatrix())
-        return false;
-      
     _identicalCtrlPtId.clear();
 
 #ifdef _OPENMP
@@ -165,13 +147,13 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
     identicalCtrlPtIdChunks.resize(omp_get_max_threads());
     #pragma omp parallel
     {
-    #pragma omp for nowait schedule(dynamic)
-    for(int i=0;i<_nbCtrlPt;i++){
-        for(int j=i+1;j<_nbCtrlPt;j++){
-            if((*_systemMatEuclid)(i,j)<=minDist)
-                identicalCtrlPtIdChunks.at(omp_get_thread_num()).push_back(i);
-        }
-	}
+        #pragma omp for nowait schedule(dynamic)
+        for(int i=0;i<_nbCtrlPt;i++){
+            for(int j=i+1;j<_nbCtrlPt;j++){
+                if((*_systemMatEuclid)(i,j)<=minDist)
+                    identicalCtrlPtIdChunks.at(omp_get_thread_num()).push_back(i);
+            }
+	    }
     }
     for(int i=0;i<identicalCtrlPtIdChunks.size();i++){
         if(identicalCtrlPtIdChunks.size()>0)
@@ -185,252 +167,229 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
         }
 	}
 #endif
-
-     if (_kernelType != KernelType::euclidian && _kernelType != KernelType::geodesic)
-        _initState=InitState::ctrlPtVerifInit;
-
      return true;//_identicalCtrlPtId.empty();
 }
 
-bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication){
-    if(_initState<InitState::ctrlPtVerifInit)
-        return false;
-    if(_identicalCtrlPtId.empty()){
-        if (_kernelType != KernelType::euclidian && _kernelType != KernelType::geodesic)
-            _initState=InitState::ctrlPtCleanedInit;
-        return true;
-    }
-
-    if(!autoRemoveCtrlPtDuplication){
-        std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "+std::string(__func__)+" in "+std::string(__FILE__)); 
-        throw std::runtime_error(msg.c_str());
-        return false;
-    }
-
-
-    std::shared_ptr<MatrixXd> newCtrlPtSrc=std::make_shared<MatrixXd>();
-    std::shared_ptr<MatrixXd> newCtrlPtDest=std::make_shared<MatrixXd>();
-    std::shared_ptr<ArrayXd> newWeights=std::make_shared<ArrayXd>();
-    std::shared_ptr<MatrixXd> newSystemMatEuclid = std::make_shared<MatrixXd>();
-    std::shared_ptr<MatrixXd> newSystemMatGeodesic;
-    if (_kernelType == KernelType::geodesic)
-        newSystemMatGeodesic = std::make_shared<MatrixXd>();
-
-    try{
-         newCtrlPtSrc->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
-         newCtrlPtDest->resize(_nbCtrlPt-_identicalCtrlPtId.size(),_nbDim);
-         newWeights->resize(_nbCtrlPt-_identicalCtrlPtId.size());
-         if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic)
-             newSystemMatEuclid->resize(_nbCtrlPt - _identicalCtrlPtId.size() + _nbHomogeneousDim, _nbCtrlPt - _identicalCtrlPtId.size() + _nbHomogeneousDim);
-         if (_kernelType == KernelType::geodesic)
-             newSystemMatGeodesic->resize(_nbCtrlPt - _identicalCtrlPtId.size(), _nbCtrlPt - _identicalCtrlPtId.size());
-    }
-    catch(std::bad_alloc e)
+bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication)
+{
+    if (!_identicalCtrlPtId.empty())
     {
-        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        std::string msg("Bad Alloc creating matrices in " + std::string(__func__) + " in " + std::string(__FILE__));
-        throw std::runtime_error(msg.c_str());
-    }
+        if (!autoRemoveCtrlPtDuplication){
+            std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. " + std::string(__func__) + " in " + std::string(__FILE__));
+            throw std::runtime_error(msg.c_str());
+            return false;
+        }
 
-    unsigned int new_lastIt=0, nbElem=0, lastIt=0;
-    auto curIt=_identicalCtrlPtId.begin();
-    std::vector<int> lastItVec,nbElemVec,new_lastItVec;
-    for(;curIt!=_identicalCtrlPtId.end();++curIt){
-        nbElem = (*curIt)-lastIt;
-        if(lastIt<_nbCtrlPt && nbElem>0){
-            newCtrlPtSrc->middleRows(new_lastIt,nbElem).noalias() = _srcCtrlPt->middleRows(lastIt,nbElem);
-            newCtrlPtDest->middleRows(new_lastIt,nbElem).noalias() = _destCtrlPt->middleRows(lastIt,nbElem);
-            newWeights->middleRows(new_lastIt,nbElem) = _ctrlPtWeightArray->middleRows(lastIt,nbElem);
+
+        std::shared_ptr<MatrixXd> newCtrlPtSrc = std::make_shared<MatrixXd>();
+        std::shared_ptr<MatrixXd> newCtrlPtDest = std::make_shared<MatrixXd>();
+        std::shared_ptr<ArrayXd> newWeights = std::make_shared<ArrayXd>();
+        std::shared_ptr<MatrixXd> newSystemMatEuclid = std::make_shared<MatrixXd>();
+        std::shared_ptr<MatrixXd> newSystemMatGeodesic;
+        if (_kernelType == KernelType::geodesic)
+            newSystemMatGeodesic = std::make_shared<MatrixXd>();
+
+        try{
+            newCtrlPtSrc->resize(_nbCtrlPt - _identicalCtrlPtId.size(), _nbDim);
+            newCtrlPtDest->resize(_nbCtrlPt - _identicalCtrlPtId.size(), _nbDim);
+            newWeights->resize(_nbCtrlPt - _identicalCtrlPtId.size());
+            if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic)
+                newSystemMatEuclid->resize(_nbCtrlPt - _identicalCtrlPtId.size() + _nbHomogeneousDim, _nbCtrlPt - _identicalCtrlPtId.size() + _nbHomogeneousDim);
+            if (_kernelType == KernelType::geodesic)
+                newSystemMatGeodesic->resize(_nbCtrlPt - _identicalCtrlPtId.size(), _nbCtrlPt - _identicalCtrlPtId.size());
+        }
+        catch (std::bad_alloc e)
+        {
+            std::string msg("Bad Alloc creating matrices in " + std::string(__func__) + " in " + std::string(__FILE__));
+            throw std::runtime_error(msg.c_str());
+        }
+
+        unsigned int new_lastIt = 0, nbElem = 0, lastIt = 0;
+        auto curIt = _identicalCtrlPtId.begin();
+        std::vector<int> lastItVec, nbElemVec, new_lastItVec;
+        for (; curIt != _identicalCtrlPtId.end(); ++curIt){
+            nbElem = (*curIt) - lastIt;
+            if (lastIt<_nbCtrlPt && nbElem>0){
+                newCtrlPtSrc->middleRows(new_lastIt, nbElem).noalias() = _srcCtrlPt->middleRows(lastIt, nbElem);
+                newCtrlPtDest->middleRows(new_lastIt, nbElem).noalias() = _destCtrlPt->middleRows(lastIt, nbElem);
+                newWeights->middleRows(new_lastIt, nbElem) = _ctrlPtWeightArray->middleRows(lastIt, nbElem);
+                if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic){
+                    newSystemMatEuclid->block(new_lastIt, new_lastIt, nbElem, nbElem).noalias() = _systemMatEuclid->block(lastIt, lastIt, nbElem, nbElem);
+                    for (int i = 0; i < lastItVec.size(); i++){
+                        newSystemMatEuclid->block(new_lastItVec[i], new_lastIt, nbElemVec[i], nbElem).noalias() = _systemMatEuclid->block(lastItVec[i], lastIt, nbElemVec[i], nbElem);
+                        newSystemMatEuclid->block(new_lastIt, new_lastItVec[i], nbElem, nbElemVec[i]).noalias() = _systemMatEuclid->block(lastIt, lastItVec[i], nbElem, nbElemVec[i]);
+                    }
+                }
+                if (_kernelType == KernelType::geodesic){
+                    newSystemMatGeodesic->block(new_lastIt, new_lastIt, nbElem, nbElem).noalias() = _systemMatGeodesic->block(lastIt, lastIt, nbElem, nbElem);
+                    for (int i = 0; i < lastItVec.size(); i++){
+                        newSystemMatGeodesic->block(new_lastItVec[i], new_lastIt, nbElemVec[i], nbElem).noalias() = _systemMatGeodesic->block(lastItVec[i], lastIt, nbElemVec[i], nbElem);
+                        newSystemMatGeodesic->block(new_lastIt, new_lastItVec[i], nbElem, nbElemVec[i]).noalias() = _systemMatGeodesic->block(lastIt, lastItVec[i], nbElem, nbElemVec[i]);
+                    }
+                }
+                lastItVec.push_back(lastIt);
+                nbElemVec.push_back(nbElem);
+                new_lastItVec.push_back(new_lastIt);
+            }
+
+            new_lastIt += nbElem;
+            lastIt = (*curIt) + 1;
+        }
+
+        if (lastIt < _nbCtrlPt){
+            newCtrlPtSrc->bottomRows(_nbCtrlPt - lastIt).noalias() = _srcCtrlPt->bottomRows(_nbCtrlPt - lastIt);
+            newCtrlPtDest->bottomRows(_nbCtrlPt - lastIt).noalias() = _destCtrlPt->bottomRows(_nbCtrlPt - lastIt);
+            newWeights->bottomRows(_nbCtrlPt - lastIt) = _ctrlPtWeightArray->bottomRows(_nbCtrlPt - lastIt);
             if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic){
-                newSystemMatEuclid->block(new_lastIt,new_lastIt,nbElem,nbElem).noalias() = _systemMatEuclid->block(lastIt,lastIt,nbElem,nbElem);
-                for(int i=0;i<lastItVec.size();i++){
-                    newSystemMatEuclid->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],nbElem).noalias() = _systemMatEuclid->block(lastItVec[i],lastIt,nbElemVec[i],nbElem);
-                    newSystemMatEuclid->block(new_lastIt,new_lastItVec[i] ,nbElem,nbElemVec[i]).noalias() = _systemMatEuclid->block(lastIt,lastItVec[i],nbElem,nbElemVec[i]);
+                newSystemMatEuclid->bottomRightCorner(_nbCtrlPt - lastIt + _nbHomogeneousDim, _nbCtrlPt - lastIt + _nbHomogeneousDim).noalias()
+                    = _systemMatEuclid->bottomRightCorner(_nbCtrlPt - lastIt + _nbHomogeneousDim, _nbCtrlPt - lastIt + _nbHomogeneousDim);
+                for (int i = 0; i < lastItVec.size(); i++){
+                    newSystemMatEuclid->block(new_lastItVec[i], new_lastIt, nbElemVec[i], _nbCtrlPt - lastIt + _nbHomogeneousDim).noalias()
+                        = _systemMatEuclid->block(lastItVec[i], lastIt, nbElemVec[i], _nbCtrlPt - lastIt + _nbHomogeneousDim);
+                    newSystemMatEuclid->block(new_lastIt, new_lastItVec[i], _nbCtrlPt - lastIt + _nbHomogeneousDim, nbElemVec[i]).noalias()
+                        = _systemMatEuclid->block(lastIt, lastItVec[i], _nbCtrlPt - lastIt + _nbHomogeneousDim, nbElemVec[i]);
                 }
             }
             if (_kernelType == KernelType::geodesic){
-                newSystemMatGeodesic->block(new_lastIt, new_lastIt, nbElem, nbElem).noalias() = _systemMatGeodesic->block(lastIt, lastIt, nbElem, nbElem);
-                for (int i = 0; i<lastItVec.size(); i++){
-                    newSystemMatGeodesic->block(new_lastItVec[i], new_lastIt, nbElemVec[i], nbElem).noalias() = _systemMatGeodesic->block(lastItVec[i], lastIt, nbElemVec[i], nbElem);
-                    newSystemMatGeodesic->block(new_lastIt, new_lastItVec[i], nbElem, nbElemVec[i]).noalias() = _systemMatGeodesic->block(lastIt, lastItVec[i], nbElem, nbElemVec[i]);
+                newSystemMatGeodesic->bottomRightCorner(_nbCtrlPt - lastIt, _nbCtrlPt - lastIt).noalias()
+                    = _systemMatGeodesic->bottomRightCorner(_nbCtrlPt - lastIt, _nbCtrlPt - lastIt);
+                for (int i = 0; i < lastItVec.size(); i++){
+                    newSystemMatGeodesic->block(new_lastItVec[i], new_lastIt, nbElemVec[i], _nbCtrlPt - lastIt).noalias()
+                        = _systemMatGeodesic->block(lastItVec[i], lastIt, nbElemVec[i], _nbCtrlPt - lastIt);
+                    newSystemMatGeodesic->block(new_lastIt, new_lastItVec[i], _nbCtrlPt - lastIt, nbElemVec[i]).noalias()
+                        = _systemMatGeodesic->block(lastIt, lastItVec[i], _nbCtrlPt - lastIt, nbElemVec[i]);
                 }
             }
-            lastItVec.push_back(lastIt);
-            nbElemVec.push_back(nbElem);
-            new_lastItVec.push_back(new_lastIt);
         }
 
-        new_lastIt+=nbElem;
-        lastIt=(*curIt)+1;
-    }
+        _nbCtrlPt -= _identicalCtrlPtId.size();
 
-    if(lastIt<_nbCtrlPt){
-        newCtrlPtSrc->bottomRows(_nbCtrlPt-lastIt).noalias()  =_srcCtrlPt->bottomRows(_nbCtrlPt-lastIt);
-        newCtrlPtDest->bottomRows(_nbCtrlPt-lastIt).noalias()  = _destCtrlPt->bottomRows(_nbCtrlPt-lastIt);
-        newWeights->bottomRows(_nbCtrlPt-lastIt) = _ctrlPtWeightArray->bottomRows(_nbCtrlPt-lastIt);
-        if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic){
-            newSystemMatEuclid->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() 
-                =_systemMatEuclid->bottomRightCorner(_nbCtrlPt-lastIt+_nbHomogeneousDim,_nbCtrlPt-lastIt+_nbHomogeneousDim);
-             for(int i=0;i<lastItVec.size();i++){
-                    newSystemMatEuclid->block(new_lastItVec[i], new_lastIt ,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim).noalias() 
-                        = _systemMatEuclid->block(lastItVec[i],lastIt,nbElemVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim);
-                    newSystemMatEuclid->block(new_lastIt,new_lastItVec[i] ,_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]).noalias() 
-                        = _systemMatEuclid->block(lastIt,lastItVec[i],_nbCtrlPt-lastIt+_nbHomogeneousDim,nbElemVec[i]);
-                }
-        }
-        if (_kernelType == KernelType::geodesic){
-            newSystemMatGeodesic->bottomRightCorner(_nbCtrlPt - lastIt, _nbCtrlPt - lastIt).noalias()
-                = _systemMatGeodesic->bottomRightCorner(_nbCtrlPt - lastIt, _nbCtrlPt - lastIt);
-            for (int i = 0; i<lastItVec.size(); i++){
-                newSystemMatGeodesic->block(new_lastItVec[i], new_lastIt, nbElemVec[i], _nbCtrlPt - lastIt).noalias()
-                    = _systemMatGeodesic->block(lastItVec[i], lastIt, nbElemVec[i], _nbCtrlPt - lastIt);
-                newSystemMatGeodesic->block(new_lastIt, new_lastItVec[i], _nbCtrlPt - lastIt, nbElemVec[i]).noalias()
-                    = _systemMatGeodesic->block(lastIt, lastItVec[i], _nbCtrlPt - lastIt, nbElemVec[i]);
-            }
-        }
-    }
-    
-    _nbCtrlPt-=_identicalCtrlPtId.size();
+        _srcCtrlPt = newCtrlPtSrc;
+        _destCtrlPt = newCtrlPtDest;
+        _ctrlPtWeightArray = newWeights;
 
-    _srcCtrlPt=newCtrlPtSrc;
-    _destCtrlPt=newCtrlPtDest;
-    _ctrlPtWeightArray=newWeights;
-
-    _systDestCtrlPt.resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
-    _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
-    _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
-
-    if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic)
-    {
-        _systemMatEuclid = newSystemMatEuclid;
         if (_kernelType == KernelType::geodesic)
-            _systemMatGeodesic = newSystemMatGeodesic;
+            _systDestCtrlPt.resize(_nbCtrlPt, _nbDim);
+        else
+        {
+            _systDestCtrlPt.resize(_nbCtrlPt + _nbHomogeneousDim, _nbDim);
+            _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim, _nbDim);
+        }
+        _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
+
+        if (_kernelType == KernelType::euclidian || _kernelType == KernelType::geodesic)
+        {
+            _systemMatEuclid = newSystemMatEuclid;
+            if (_kernelType == KernelType::geodesic)
+                _systemMatGeodesic = newSystemMatGeodesic;
+        }
     }
-    else
-        _initState=InitState::ctrlPtCleanedInit;
     return true;
 }
 
 
 
-bool KrigingDeformation::ComputeCorrelationMatrix(){
-    bool res=false;
+bool KrigingDeformation::computeCorrelationMatrix(){
     switch(_kernelType)
     {
         case KernelType::euclidian : {
-            res = ComputeEuclidianDistCorrelationMatrix();
+            computeEuclidianDistCorrelationMatrix();
             break;
         }
         case KernelType::geodesic : {
-            res = ComputeGeodesicDistCorrelationMatrix();
+            return computeGeodesicDistCorrelationMatrix();
             break;
         }
     }
-    return res;
+    return true;
 }
 
     
-bool KrigingDeformation::ComputeEuclidianDistCorrelationMatrix(){ //TODOThomas : changer ce nom et extraire seulement le kernel de calcul de distance ? a voir si tous les calculs de distance rentrent dans le cadre d'un kernel s'appliquant sur les meme donnees
-    if(_initState<InitState::ctrlPtCleanedInit)
-        return false;
-
-    if(_initState==InitState::ctrlPtCleanedInit){
-        double dist;
-        MatrixXd coordTemp(1,_nbDim); //Beware to use row vector
-   /*     std::vector<double> distV;
-        Matrix<double,Dynamic,Dynamic,RowMajor> coordTemp;//1,_nbDim); //Beware to use row vector
-        try{
-        #ifdef _OPENMP
-        coordTemp.resize(omp_get_max_threads(),_nbDim);
-        distV.resize(omp_get_max_threads());
-        #else
-        coordTemp.resize(1,_nbDim);
-        distV.resize(1);
-        #endif
-            }
-        catch(std::bad_alloc e)
-        {
-         // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-            throw std::runtime_error("Bad Alloc preparing coordTemp in ");
+void KrigingDeformation::computeEuclidianDistCorrelationMatrix(){ //TODOThomas : changer ce nom et extraire seulement le kernel de calcul de distance ? a voir si tous les calculs de distance rentrent dans le cadre d'un kernel s'appliquant sur les meme donnees
+    double dist;
+    MatrixXd coordTemp(1,_nbDim); //Beware to use row vector
+/*     std::vector<double> distV;
+    Matrix<double,Dynamic,Dynamic,RowMajor> coordTemp;//1,_nbDim); //Beware to use row vector
+    try{
+    #ifdef _OPENMP
+    coordTemp.resize(omp_get_max_threads(),_nbDim);
+    distV.resize(omp_get_max_threads());
+    #else
+    coordTemp.resize(1,_nbDim);
+    distV.resize(1);
+    #endif
         }
-     */   
-        #pragma omp parallel  private(coordTemp,dist) // shared(coordTemp,distV)
-        #pragma omp for nowait schedule(dynamic)
-        for(int i=0;i<_nbCtrlPt;i++){
-            coordTemp.resize(1,_nbDim); //Beware not to forget to resize in parallelized loop //Beware to use matrix as row vector and not vector which are column vector
-            dist=0;/*
-            int threadNum ;
-            #ifdef _OPENMP
-            threadNum=omp_get_thread_num();
-            #else
-            threadNum=0;
-            #endif*/
-            coordTemp.row(0)=(*_srcCtrlPt).row(i);
-            for(int j=i+1;j<_nbCtrlPt;j++){
-                dist = ((*_srcCtrlPt).row(j) - coordTemp.row(0)).norm();
-			    (*_systemMatEuclid)(i,j)=dist;
-			    (*_systemMatEuclid)(j,i)=dist;
-            }
-	    }
-        
-        _systemMatEuclid->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
-       _initState=InitState::correlationInit;
-    }
-    return true;
-}
-
-bool KrigingDeformation::ComputeGeodesicDistCorrelationMatrix()
-{
-    if (_initState<InitState::ctrlPtCleanedInit || _srcSurface == NULL)
-        return false;
-
-    if (_initState == InitState::ctrlPtCleanedInit)
+    catch(std::bad_alloc e)
     {
-        // compute geodesic distance based on the provided surface mesh
-        vtkSmartPointer<vtkGeodesicDistanceByHeat> gdist = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
-        gdist->SetComputeForSource(false); // it should be default, but just to be sure
-        gdist->SetInputData(_srcSurface);
-
-        if (_srcSurface->GetPointData()->HasArray(_GEODESIC_CHOSENPOINTS)) // if some control points are specified, use only those
-            gdist->SetComputeOnlySubset(true);
-        else if (_srcSurface->GetNumberOfPoints() != _nbCtrlPt) // else use all mesh points as control points
-            return false;
-        // compute the distance
-        gdist->Update();
-        std::shared_ptr<Eigen::MatrixXd> geoDis = gdist->GetDistanceMatrix(); // TODO - test if this works, i.e. if it's really this simple
-        // copy the result (the _systemMat also has additional rows and columns - keep them)
-        for (int i = 0; i<_nbCtrlPt; i++){
-            for (int j = i+1 ; j<_nbCtrlPt; j++){
-                double dist = (*geoDis)(i, j);
-                (*_systemMatGeodesic)(i, j) = dist;
-                (*_systemMatGeodesic)(j, i) = dist;
-            }
-        }
-        _systemMatGeodesic->topLeftCorner(_nbCtrlPt, _nbCtrlPt).diagonal() = *_ctrlPtWeightArray; // put nuggets
-        _initState = InitState::correlationInit;
+        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
+        throw std::runtime_error("Bad Alloc preparing coordTemp in ");
     }
+    */   
+    #pragma omp parallel  private(coordTemp,dist) // shared(coordTemp,distV)
+    #pragma omp for nowait schedule(dynamic)
+    for(int i = 0; i < _nbCtrlPt; i++){
+        coordTemp.resize(1,_nbDim); //Beware not to forget to resize in parallelized loop //Beware to use matrix as row vector and not vector which are column vector
+        dist=0;/*
+        int threadNum ;
+        #ifdef _OPENMP
+        threadNum=omp_get_thread_num();
+        #else
+        threadNum=0;
+        #endif*/
+        coordTemp.row(0) = (*_srcCtrlPt).row(i);
+        for(int j = i + 1; j < _nbCtrlPt; j++){
+            dist = ((*_srcCtrlPt).row(j) - coordTemp.row(0)).norm();
+			(*_systemMatEuclid)(i,j)=dist;
+			(*_systemMatEuclid)(j,i)=dist;
+        }
+	}
+        
+    _systemMatEuclid->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal() = *_ctrlPtWeightArray; 
+}
+
+bool KrigingDeformation::computeGeodesicDistCorrelationMatrix()
+{
+    if (_srcSurface == NULL)
+        return false;
+    // compute geodesic distance based on the provided surface mesh
+    vtkSmartPointer<vtkGeodesicDistanceByHeat> gdist = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+    gdist->SetComputeForSource(false); // it should be default, but just to be sure
+    gdist->SetInputData(_srcSurface);
+
+    if (_srcSurface->GetPointData()->HasArray(_GEODESIC_CHOSENPOINTS)) // if some control points are specified, use only those
+        gdist->SetComputeOnlySubset(true);
+    else if (_srcSurface->GetNumberOfPoints() != _nbCtrlPt) // else use all mesh points as control points
+        return false;
+    // compute the distance
+    gdist->Update();
+    std::shared_ptr<Eigen::MatrixXd> geoDis = gdist->GetDistanceMatrix();
+    // copy the result (the _systemMat also has additional rows and columns - keep them)
+    for (int i = 0; i < _nbCtrlPt; i++)
+    {
+        for (int j = i + 1; j < _nbCtrlPt; j++)
+        {
+            double dist = (*geoDis)(i, j);
+            (*_systemMatGeodesic)(i, j) = dist;
+            (*_systemMatGeodesic)(j, i) = dist;
+        }
+    }
+    _systemMatGeodesic->diagonal() = *_ctrlPtWeightArray; // put nuggets
+    computeEuclidianDistCorrelationMatrix(); // euclidean matrix is needed when computing the final deformation -> compute it too. it will also switch the _initState
     return true;
 }
 
-bool KrigingDeformation::FillSystemWithCtrlPt(){
-    if(_initState<InitState::correlationInit)
-        return false;
-
-    if(_initState == InitState::correlationInit){
-        _systemMatEuclid->topRightCorner(_nbCtrlPt,_nbHomogeneousDim)<<MatrixXd::Ones(_nbCtrlPt,1),(*_srcCtrlPt);
-	    _systemMatEuclid->bottomLeftCorner(_nbHomogeneousDim,_nbCtrlPt)<<MatrixXd::Ones(1,_nbCtrlPt),(*_srcCtrlPt).transpose();
-	    _systemMatEuclid->bottomRightCorner(_nbHomogeneousDim,_nbHomogeneousDim)<<MatrixXd::Zero(_nbHomogeneousDim,_nbHomogeneousDim);
-        _initState=InitState::fillSystemInit;
-        _solverState = SolverSystemState::notSolved;
-    }
-    return true;
+void KrigingDeformation::fillSystemWithCtrlPt()
+{
+    _systemMatEuclid->topRightCorner(_nbCtrlPt,_nbHomogeneousDim)<<MatrixXd::Ones(_nbCtrlPt,1),(*_srcCtrlPt);
+	_systemMatEuclid->bottomLeftCorner(_nbHomogeneousDim,_nbCtrlPt)<<MatrixXd::Ones(1,_nbCtrlPt),(*_srcCtrlPt).transpose();
+	_systemMatEuclid->bottomRightCorner(_nbHomogeneousDim,_nbHomogeneousDim)<<MatrixXd::Zero(_nbHomogeneousDim,_nbHomogeneousDim);
+    _solverState = SolverSystemState::initializedNotSolved;
 }
 
 bool KrigingDeformation::SolveSystemMatrixDense(){
-    if(_initState < InitState::fillSystemInit)
-        return false;
 
-    if(_initState == InitState::fillSystemInit){
+    if(_solverState == SolverSystemState::initializedNotSolved)
+    {
         std::shared_ptr<MatrixXd> systemMat = _systemMatEuclid;
         if (_kernelType == KernelType::geodesic)
             systemMat = _systemMatGeodesic;
@@ -448,7 +407,7 @@ bool KrigingDeformation::SolveSystemMatrixDense(){
         }
         _solverState = SolverSystemState::systemSolved;
     }
-    return true;
+    return _solverState == SolverSystemState::systemSolved;
 }
 
 bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh){
@@ -504,9 +463,7 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
         matDistanceGeodesic.resize(subsetSize, _nbCtrlPt);
         matDistanceGeodesic = matDistanceEuclid * matTransform;
         // apply geodesic deformation matrix
-        for (int i = 0; i < subsetSize; i++){
-            destMesh->row(i + destOffset) = matDistanceGeodesic * *_solutionMat;
-        }
+        (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = matDistanceGeodesic * *_solutionMat;
     }
     else
     {
@@ -535,17 +492,15 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > meshIO
 
 void KrigingDeformation::ClearSystemMatrix(){
     _systemMatEuclid->resize(0,0);
-    if(_initState>=InitState::ctrlPtInit)
-        _initState=InitState::ctrlPtInit;
-    if(_solverState == SolverSystemState::systemSolved)
-        _solverState=SolverSystemState::systemCleared;
+    if (_systemMatGeodesic)
+        _systemMatGeodesic->resize(0, 0);
+    _solverState=SolverSystemState::systemCleared;
 }
 
 
 void KrigingDeformation::SetKernelType(KernelType kernelType){
-    _kernelType=kernelType;
-    if(_initState>=InitState::ctrlPtCleanedInit)
-        _initState=InitState::ctrlPtCleanedInit;
+    _kernelType = kernelType;
+    _solverState = SolverSystemState::systemCleared;
 }
 
 KrigingDeformation::KernelType KrigingDeformation::GetKernelType(){
@@ -570,39 +525,33 @@ std::shared_ptr<const MatrixXd> KrigingDeformation::GetSolutionMatrix(){
     return _solutionMat;
 }
 
-void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight){
-    _ctrlPtWeightArray=ctrlPtWeight;
+void KrigingDeformation::setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight)
+{
+    ArrayXd* newWeights=new ArrayXd();
+    newWeights->resize(_nbCtrlPt);
 
-    if(_initState>=InitState::ctrlPtInit && _initState<InitState::ctrlPtVerifInit && _ctrlPtWeightArray->size()!=_nbCtrlPt)
-        *_ctrlPtWeightArray = ArrayXd::Zero(_nbCtrlPt);
-
-    if(_initState>=InitState::ctrlPtCleanedInit && !_identicalCtrlPtId.empty() && ctrlPtWeight->size()!=_nbCtrlPt){
-        ArrayXd* newWeights=new ArrayXd();
-        newWeights->resize(_nbCtrlPt);
-
-        unsigned int new_lastIt=0, nbElem=0, lastIt=0;
-        auto curIt=_identicalCtrlPtId.begin();
-        for(;curIt!=_identicalCtrlPtId.end();++curIt){
-            nbElem = (*curIt)-lastIt;
-            if(lastIt<_ctrlPtWeightArray->size() && nbElem>0){
-                newWeights->middleRows(new_lastIt,nbElem) = _ctrlPtWeightArray->middleRows(lastIt,nbElem);
-            }
-            new_lastIt+=nbElem;
-            lastIt=(*curIt)+1;
+    unsigned int new_lastIt=0, nbElem=0, lastIt=0;
+    auto curIt=_identicalCtrlPtId.begin();
+    for(;curIt!=_identicalCtrlPtId.end();++curIt){
+        nbElem = (*curIt)-lastIt;
+        if (lastIt < ctrlPtWeight->size() && nbElem>0){
+            newWeights->middleRows(new_lastIt, nbElem) = ctrlPtWeight->middleRows(lastIt, nbElem);
         }
-
-        if(lastIt<_ctrlPtWeightArray->size()){
-            newWeights->bottomRows(_ctrlPtWeightArray->size()-lastIt) = _ctrlPtWeightArray->bottomRows(_ctrlPtWeightArray->size()-lastIt);
-        }
-        _ctrlPtWeightArray.reset(newWeights);
-        delete newWeights;
+        new_lastIt+=nbElem;
+        lastIt=(*curIt)+1;
     }
 
-    if(_initState>=InitState::correlationInit){
-        _systemMatEuclid->topLeftCorner(_nbCtrlPt,_nbCtrlPt).diagonal()=*_ctrlPtWeightArray; 
+    if (lastIt < ctrlPtWeight->size()){
+        newWeights->bottomRows(ctrlPtWeight->size() - lastIt) = ctrlPtWeight->bottomRows(ctrlPtWeight->size() - lastIt);
+    }
+    _ctrlPtWeightArray.reset(newWeights);
+    delete newWeights;
+
+    if (_solverState >= SolverSystemState::initializedNotSolved){
+        _systemMatEuclid->topLeftCorner(_nbCtrlPt, _nbCtrlPt).diagonal() = *_ctrlPtWeightArray;
         if (_kernelType == KernelType::geodesic)
             _systemMatGeodesic->topLeftCorner(_nbCtrlPt, _nbCtrlPt).diagonal() = *_ctrlPtWeightArray;
-        _solverState=SolverSystemState::notSolved;
+        _solverState = SolverSystemState::initializedNotSolved;
     }
 }
 

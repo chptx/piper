@@ -78,20 +78,19 @@ public :
     std::shared_ptr<const MatrixXd> GetSolutionMatrix();
 
 protected:
-    bool InitCtrlPt();
+    bool initCtrlPt();
     bool verifyCtrlPtAreDistinct(double minDist=0.0);
     bool autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication);
-    bool InitSystem();
-    bool ComputeCorrelationMatrix();    
+    void initSystem();
+    bool computeCorrelationMatrix();    
     /// <summary>
     /// Computes the geodesic distance correlation matrix. 
     /// </summary>
     /// <returns></returns>
-    bool ComputeGeodesicDistCorrelationMatrix();
-    bool FillSystemWithCtrlPt();
+    bool computeGeodesicDistCorrelationMatrix();
+    void fillSystemWithCtrlPt();
 
-    //ApplyNugget()
-    bool ComputeEuclidianDistCorrelationMatrix();
+    void computeEuclidianDistCorrelationMatrix();
 
     //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
     //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
@@ -105,18 +104,9 @@ protected:
     std::set<unsigned int> _identicalCtrlPtId;
     //enum class kernel
     std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
-    enum class InitState{
-        notInit,
-        ctrlPtInit,
-        systemInit,
-        ctrlPtVerifInit,
-        ctrlPtCleanedInit,
-        correlationInit,
-        fillSystemInit,
-    } _initState;
 
     enum class SolverSystemState {
-        notSolved,
+        initializedNotSolved,
         systemSolved,
         systemCleared
     } _solverState;

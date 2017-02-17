@@ -121,7 +121,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             std::vector<double> reorderedCtrlPtWeight;
             preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight,
                 &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
-
+            
             srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
             destCtrlPt->resize(reorderedTargetCtrlPt.size(), 3);
             if (reorderedCtrlPtWeight.size() != 0)
@@ -511,7 +511,7 @@ void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes
 #endif
 
     if(!krigingDeformer->ApplyDeformationDense(srcMesh,destMesh))
-           throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
+        throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
 #ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
