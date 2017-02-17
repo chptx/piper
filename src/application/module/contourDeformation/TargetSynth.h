@@ -64,7 +64,7 @@ namespace piper {
 			void init();
 
 			// this functions return the reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
-			vector<double>  getReposParameters();
+			std::vector<double> getReposParameters();
 
 			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
 

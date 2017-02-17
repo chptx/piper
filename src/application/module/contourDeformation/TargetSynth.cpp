@@ -910,6 +910,10 @@ namespace piper {
             return m_resultantAngleBr;
       }
 
+	  std::vector<double> TargetSynth::getReposParameters(){
+		  return reposParameters;
+	  }
+
 	  hbm::LandmarkTarget TargetSynth::getLandmarkTargetObject(std::string targetname){
 		  LandmarkTarget targetObject;
 		  if (!Context::instance().project().target().empty()){
