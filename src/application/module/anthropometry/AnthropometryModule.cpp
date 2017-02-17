@@ -687,16 +687,25 @@ using namespace std;
 
                 doLoadTargetPoint(outputFilePath.toStdString(), m_setname);
 
-                if (coord_target_skin.empty())
+                try
                 {
-                    m_kriging.setControlPoints(coord_source, coord_target_inner, m_innerNugget);
-                    m_kriging.compute();
+                    if (coord_target_skin.empty())
+                    {
+                        m_kriging.setControlPoints(coord_source, coord_target_inner, m_innerNugget);
+                        m_kriging.compute();
+                    }
+                    else // setup skin kriging for the preview
+                    {
+                        vtkSmartPointer<vtkPolyData> skin = hbmodel.fem().getFEModelVTK()->getSkin(false, hbmodel.metadata().entities(), hbmodel.fem());
+                        m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, m_skinNugget, skin);
+                        m_kriging.compute();
+                    }
                 }
-                else // setup skin kriging for the preview
+                catch (std::exception e)
                 {
-                    vtkSmartPointer<vtkPolyData> skin = hbmodel.fem().getFEModelVTK()->getSkin(false, hbmodel.metadata().entities(), hbmodel.fem());
-                    m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, m_skinNugget, skin);
-                    m_kriging.compute();
+                    pCritical() << ERRORMSG << "Kriging failed: " << e.what();
+                    pInfo() << DONE;
+                    return;
                 }
                 //m_krigingdisplay.updatePreview();
                 pInfo() << SUCCESS << "Initializing Kriging System for preview.";
