@@ -488,39 +488,39 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     if (_kernelType == KernelType::geodesic)
     {
         MatrixXd matTransform = _systemMatEuclid->topLeftCorner(_nbCtrlPt, _nbCtrlPt).partialPivLu().solve(*_systemMatGeodesic);
-        MatrixXd matDeformEuclid;
-        matDeformEuclid.resize(subsetSize, _nbCtrlPt);
+        MatrixXd matDistanceEuclid;
+        matDistanceEuclid.resize(subsetSize, _nbCtrlPt);
         // build the euclidean deformation matrix
-        #pragma omp parallel shared(subsetSize,srcMesh, matDeformEuclid) private(srcOffsetI)
+        #pragma omp parallel shared(subsetSize,srcMesh, matDistanceEuclid) private(srcOffsetI)
         #pragma omp for nowait schedule(dynamic) 
         for (int i = 0; i < subsetSize; i++){
             srcOffsetI = i + srcOffset;
             for (int j = 0; j < _nbCtrlPt; j++){
-                matDeformEuclid(i, j) = (_srcCtrlPt->row(j) - srcMesh->row(srcOffsetI)).norm();
+                matDistanceEuclid(i, j) = (_srcCtrlPt->row(j) - srcMesh->row(srcOffsetI)).norm();
             }
         }
         // multiply by transformation matrix to get the geodesic deformation matrix
-        MatrixXd matDeformGeodesic;
-        matDeformEuclid.resize(subsetSize, _nbCtrlPt);
-        matDeformGeodesic = matDeformEuclid * matTransform;
+        MatrixXd matDistanceGeodesic;
+        matDistanceGeodesic.resize(subsetSize, _nbCtrlPt);
+        matDistanceGeodesic = matDistanceEuclid * matTransform;
         // apply geodesic deformation matrix
         for (int i = 0; i < subsetSize; i++){
-            destMesh->row(i + destOffset) = matDeformGeodesic * *_solutionMat;
+            destMesh->row(i + destOffset) = matDistanceGeodesic * *_solutionMat;
         }
     }
     else
     {
-        MatrixXd matDeform;
-        #pragma omp parallel shared(subsetSize,srcMesh,destMesh) private(matDeform,srcOffsetI)
+        MatrixXd matDistanceRow;
+        #pragma omp parallel shared(subsetSize,srcMesh,destMesh) private(matDistanceRow,srcOffsetI) 
         #pragma omp for nowait schedule(dynamic) 
         for (int i = 0; i < subsetSize; i++){
             srcOffsetI = i + srcOffset;
-            matDeform.resize(1, _nbCtrlPt + _nbHomogeneousDim); //Beware not to forget to resize in parallelized loop //Beware to use row vector 
-            matDeform.topRightCorner(1, _nbHomogeneousDim) << 1.0, srcMesh->row(srcOffsetI);
+            matDistanceRow.resize(1, _nbCtrlPt + _nbHomogeneousDim); //Beware not to forget to resize in parallelized loop //Beware to use row vector 
+            matDistanceRow.topRightCorner(1, _nbHomogeneousDim) << 1.0, srcMesh->row(srcOffsetI);
             for (int j = 0; j < _nbCtrlPt; j++){
-                matDeform(0, j) = (_srcCtrlPt->row(j) - srcMesh->row(srcOffsetI)).norm(); //TODOThomas : factoriser eventuellement le calcul de distance avec le remplissage de la matrice selon le type de kernel MAIS ne SURTOUT pas faire de switch(kernel)
+                matDistanceRow(0, j) = (_srcCtrlPt->row(j) - srcMesh->row(srcOffsetI)).norm(); //TODOThomas : factoriser eventuellement le calcul de distance avec le remplissage de la matrice selon le type de kernel MAIS ne SURTOUT pas faire de switch(kernel)
             }
-            destMesh->row(i + destOffset) = matDeform * *_solutionMat; //don't use noalias here !! row+noalias does not bring expected behavior!
+            destMesh->row(i + destOffset) = matDistanceRow * *_solutionMat; //don't use noalias here !! row+noalias does not bring expected behavior!
         }
     }
     return true;
