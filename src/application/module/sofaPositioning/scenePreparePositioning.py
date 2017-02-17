@@ -20,7 +20,7 @@ Compliant.sml.printLog = False
 Anatomy.sml.rigidAffine.printLog = False
 
 def createSceneAndController(rootNode):
-    piper.app.logStart("Loading physics based positioning...")
+    piper.app.logStart("Loading physics based Pre-Position...")
 
     sceneCommon.init("PhysPosiInter")
 
