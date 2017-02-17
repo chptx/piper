@@ -1,4 +1,8 @@
 import os.path
+import math
+
+import numpy as np
+import numpy.linalg as la
 
 import Sofa
 import SofaPython.units
@@ -311,4 +315,29 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             piper.sofa.project().target().landmark.append(target)
             nbSavedTargets += 1
         piper.app.logInfo("{0} targets created".format(nbSavedTargets))
+
+    def getAllTargetsCumulatedError(self):
+        if len(sceneCommon.jointControllers)>0 or len(sceneCommon.landmarkControllers)>0:
+            return "N/A"
+        cumErr = 0
+        for controller in sceneCommon.frameControllers.values():
+            if len(controller.progressiveTarget.target[0])!=7:
+                return "N/A"
+            cumErr += la.norm( np.asarray(controller.getCurrentPosition()) - np.asarray(controller.getTarget()) )
+        return str(math.sqrt(cumErr))
+
+    def setAllTargetsCompliance(self, compliance):
+        i=0
+        for controller in sceneCommon.landmarkControllers.values():
+            controller.compliance.compliance = compliance
+            controller.compliance.reinit()
+            i+=1
+        for controller in sceneCommon.frameControllers.values():
+            controller.setCompliance(compliance)
+            i+=1
+        for controller in sceneCommon.jointControllers.values():
+            controller.compliance.compliance = compliance
+            controller.compliance.reinit()
+            i+=1
+        piper.app.logDebug("Updated {0} targets stiffness".format(i))
 
