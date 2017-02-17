@@ -71,8 +71,8 @@ ModuleToolWindow
                 title: "Target Age in months"
                 Layout.fillWidth : true
                 incValue: 1
+				minValue: 18
                 maxValue: 72
-                minValue: 18
                 decimals: 1
                 Component.onCompleted: valueComponent = myAnthroChildScaling.getModelAge()
                 updateValueWhileDragging: true
@@ -81,8 +81,38 @@ ModuleToolWindow
                     onMetadataChanged: {
                         ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
                     }
+					
                 }
-                onValueFinalized: myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
+                onValueFinalized: {
+					myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
+					heightTarget.valueComponent= (ageTarget.valueComponent-18)*(340/54)+805
+					//heightTarget.valueComponent= 25.4*((0.1756* ageTarget.valueComponent)+32.62)
+					//heightTarget.valueComponent= ((ageTarget.valueComponent+158.9)/5.202)*25.4
+
+
+				}	
+		
+            }
+			SpinSliderComponent {
+                id: heightTarget
+                title: "Target Height in mm"
+                Layout.fillWidth : true
+                incValue: 1
+				minValue: 805
+                maxValue: 1146
+                decimals: 1
+                //Component.onCompleted: valueComponent = ssmyAnthroChildScaling.getModelAge()
+                updateValueWhileDragging: true
+                Connections {
+                    target: context
+                    onMetadataChanged: {
+                        //heightTarget.valueComponent = myAnthroChildScaling.getModelAge()
+                    }
+                }
+				onValueFinalized: ageTarget.valueComponent= (heightTarget.valueComponent-805)*(54/340)+18
+				//onValueFinalized: ageTarget.valueComponent= 5.202*(heightTarget.valueComponent/25.4)-158.9
+
+                
             }
             RowLayout {
                 Label {
