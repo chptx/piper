@@ -924,7 +924,6 @@ namespace piper {
 	  void TargetSynth::init(){
 		  currentElementStatus = std::make_pair(0, 0);
 		  CLElementVector = { "lumbar" };
-
 	  }
 
 	  void  TargetSynth::calculateReposParameters(){
@@ -967,13 +966,9 @@ namespace piper {
 					  //LandmarkTarget targetlmk = getLandmarkTargetObject(target);
 					  //angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, targetlmk, lmkname);
 					  currentElementStatus.second += 1;
-					  if (angle != 0){
-						  this->reposParameters = { reposFunc, reposType, reposSide, angle };
-						  return;
-					  }
-					  else
-						  calculateReposParameters();
-					  break;
+					  this->currentElementStatus.second += 1;
+					  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
 				  }
 				  //Twisting
 				  case 2:{
@@ -989,17 +984,13 @@ namespace piper {
 					  //angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, targetlmk, lmkname);
 					  currentElementStatus.first += 1;
 					  currentElementStatus.second = 0;
-					  if (angle != 0){
-						  this->reposParameters = { reposFunc, reposType, reposSide, angle };
-						  return;
-					  }
-					  else
-						  calculateReposParameters();
-					  break;
+					  reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
 				  }
+			  }
 
 				 
-			  }
+			  
 		  }
 
 

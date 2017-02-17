@@ -3805,7 +3805,36 @@ namespace piper {
 
 		}
 
+		void ContourDeformation::ui_initializeTargetsBusyIndicator(){
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::initializeTargets, this ), false, false, false, false, false);
+		}
+		
+		void ContourDeformation::initializeTargets(){
+			m_tsynth.init();
+			m_tsynth.calculateReposParameters();
+		}
+		
+		void ContourDeformation::ui_processNextTargetBusyIndicator(){
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::processNextTarget, this), false, false, false, false, false);
+		}
 
+		void ContourDeformation::processNextTarget(){
+			m_tsynth.calculateReposParameters();
+			std::vector<double> reposParams = m_tsynth.getReposParameters();
+			while (reposParams.at(3) < 1 && reposParams.at(3) > -1){
+				m_tsynth.calculateReposParameters();
+				reposParams = m_tsynth.getReposParameters();
+			}
+		}
+
+		QList<double> ContourDeformation::ui_getReposParameters(){
+			QList<double> list;
+			std::vector<double> reposParams = m_tsynth.getReposParameters();
+			for (int i = 0; i < reposParams.size(); i++)
+				list.append(reposParams.at(i));
+			return list;
+		}
+		
 	}
 }
 
