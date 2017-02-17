@@ -117,11 +117,11 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
                 if (isCtrlPoint->GetValue(i))
                     chosenIDs.push_back(i);
             }
-            npts = chosenIDs.size();
-            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
+            int nptsChosen = chosenIDs.size();
+            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(nptsChosen, nptsChosen);
 
             #pragma omp parallel for
-            for (vtkIdType i = 0; i < npts; i++) // for each node
+            for (vtkIdType i = 0; i < nptsChosen; i++) // for each node
             {
                 Eigen::VectorXd isSource(npts);
                 isSource.fill(0);
@@ -129,10 +129,10 @@ int vtkGeodesicDistanceByHeat::RequestData(vtkInformation *vtkNotUsed(request),
 
                 // get the solution
                 Eigen::VectorXd distance = solve(isSource);
-                double sourceEnergy = distance[i]; 
+                double sourceEnergy = distance[chosenIDs[i]];
                 // 4. write output - fill the solution into the matrix
-                for (vtkIdType j = 0; j < npts; j++)
-                    (*DistanceMatrix)(chosenIDs[i], chosenIDs[j]) = abs(distance[chosenIDs[j]] - sourceEnergy);// we want 0 in the source and increasing with distance to source
+                for (vtkIdType j = 0; j < nptsChosen; j++)
+                    (*DistanceMatrix)(i, j) = abs(distance[chosenIDs[j]] - sourceEnergy);// we want 0 in the source and increasing with distance to source
             }
         }
         else
