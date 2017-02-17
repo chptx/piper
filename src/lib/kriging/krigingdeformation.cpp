@@ -392,7 +392,12 @@ bool KrigingDeformation::SolveSystemMatrixDense(){
     {
         std::shared_ptr<MatrixXd> systemMat = _systemMatEuclid;
         if (_kernelType == KernelType::geodesic)
+        {
             systemMat = _systemMatGeodesic;
+            // for geodesic, transform displacement rather than actual position
+            for (int i = 0; i < _nbCtrlPt; i++)
+                _systDestCtrlPt.row(i) = (_systDestCtrlPt.row(i) - (*_srcCtrlPt).row(i));
+        }
         switch(_solverType){
         case SolverType::partialPivLU : {
                 *_solutionMat = systemMat->partialPivLu().solve(_systDestCtrlPt);
@@ -464,6 +469,8 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
         matDistanceGeodesic = matDistanceEuclid * matTransform;
         // apply geodesic deformation matrix
         (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = matDistanceGeodesic * *_solutionMat;
+        // the solution is only displacement -> add it to the source
+        (*destMesh) = (*srcMesh) + (*destMesh);
     }
     else
     {
