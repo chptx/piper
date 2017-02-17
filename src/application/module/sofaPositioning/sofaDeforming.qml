@@ -29,6 +29,8 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
+            sofaSceneUpToDate.reloaded();
+            return;
         }
         else {
             var sceneFile = "file:scenePrepareDeforming.py"

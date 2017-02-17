@@ -63,9 +63,9 @@ ApplicationWindow {
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
-                sofaScene.source = "";
-                sofaModuleLoader.source = "";
                 moduleName = "";
+                if (!sofaModuleLoader.visible) // in that case, we can free GUI loader
+                    sofaModuleLoader.source="";
             }
             else {
                 sofaSceneUpToDate.moduleName = "";
@@ -81,6 +81,7 @@ ApplicationWindow {
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataChanged: sofaSceneUpToDate.reset()
+
     }
     Connections {
         target: moduleParameter
@@ -566,6 +567,8 @@ ApplicationWindow {
         else {
             defaultModuleLoader.visible = true;
             sofaModuleLoader.visible = false;
+            if ("" === sofaSceneUpToDate.moduleName) // in that case no need to keep GUI loaded
+                sofaModuleLoader.source = "";
         }
     }
 
