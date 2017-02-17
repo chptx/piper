@@ -910,6 +910,104 @@ namespace piper {
             return m_resultantAngleBr;
       }
 
+	  hbm::LandmarkTarget TargetSynth::getLandmarkTargetObject(std::string targetname){
+		  LandmarkTarget targetObject;
+		  if (!Context::instance().project().target().empty()){
+			  TargetList const& targetList = Context::instance().project().target();
+			  for (hbm::LandmarkTarget const& target : targetList.landmark)
+				  if (target.landmark == targetname)
+					  targetObject = target;
+		  }
+		  return targetObject;
+	  }
+
+	  void TargetSynth::init(){
+		  currentElementStatus = std::make_pair(0, 0);
+		  CLElementVector = { "lumbar" };
+
+	  }
+
+	  void  TargetSynth::calculateReposParameters(){
+		  FEModel& m_fem = Context::instance().project().model().fem();
+		  Metadata& m_meta = Context::instance().project().model().metadata();
+		  TargetList const& targetList = Context::instance().project().target();
+		  piper::contours::ComputeTarget comptargets;
+		  double reposFunc, reposType, reposSide, angle;
+		  int elementIndex = this->currentElementStatus.first;
+		  int dofIndex = this->currentElementStatus.second;
+		  std::string currentElement = CLElementVector.at(elementIndex);
+		  if (currentElement == "lumbar"){
+			  reposFunc = 8;
+			  reposSide = -1;
+			  switch (dofIndex){
+				  //Flexion
+				  case 0:{
+					  reposType = 0;
+					  string lmkname = "";
+					  string target = "";
+					  string flexiona = "";
+					  string flexionb = "";
+					  std::vector<std::string> landmarkvec = { flexiona, flexionb };
+					  LandmarkTarget targetlmk = getLandmarkTargetObject(target);
+					  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, targetlmk, lmkname);
+					  this->currentElementStatus.second += 1;
+					  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
+				  }
+				  //Lateral Flexion
+				  case 1:{
+					  reposType = 1;
+					  string reference1 = "";
+					  string reference2 = "";
+					  string normal1 = "";
+					  string normal2 = "";
+					  string target1 = "";
+				      string target2 = "";
+					  //std::vector<std::string> landmarkvec = { flexiona, flexionb };
+					  //LandmarkTarget targetlmk = getLandmarkTargetObject(target);
+					  //angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, targetlmk, lmkname);
+					  currentElementStatus.second += 1;
+					  if (angle != 0){
+						  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+						  return;
+					  }
+					  else
+						  calculateReposParameters();
+					  break;
+				  }
+				  //Twisting
+				  case 2:{
+					  reposType = 2;
+					  string reference1 = "";
+					  string reference2 = "";
+					  string normal1 = "";
+					  string normal2 = "";
+					  string target1 = "";
+					  string target2 = "";
+					  //std::vector<std::string> landmarkvec = { flexiona, flexionb };
+					  //LandmarkTarget targetlmk = getLandmarkTargetObject(target);
+					  //angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, targetlmk, lmkname);
+					  currentElementStatus.first += 1;
+					  currentElementStatus.second = 0;
+					  if (angle != 0){
+						  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+						  return;
+					  }
+					  else
+						  calculateReposParameters();
+					  break;
+				  }
+
+				 
+			  }
+		  }
+
+
+
+	  }
+
+	 
+
 
 
 
