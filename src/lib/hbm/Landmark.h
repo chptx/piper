@@ -41,6 +41,12 @@ public :
 
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
+    
+    /// <summary>
+    /// Copies the provided node IDs and sets them as the defining points of this landmark
+    /// </summary>
+    /// <param name="nodes">IDs of nodes that should define this landmark. Warning - all previous nodes that defined this landmark will be discarded.</param>
+    void setNodes(VId &nodes);
 
     /// compute the position of the landmark using nodes \a fem
     Coord position(FEModel const& fem) const;

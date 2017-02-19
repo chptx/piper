@@ -88,7 +88,6 @@ Dialog {
         }
         onAccepted: {
             settings.recentFEModelImportFolder = folder;
-            modelRulesFileText.text = selectModelRulesDialog.fileUrl
         }
     }
 

@@ -24,7 +24,7 @@ namespace piper {
 
     void ContourGen::Init()
     {
-        Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS);
+        Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::GEBOD | DISPLAY_MODE::AXES | DISPLAY_MODE::POINTS |DISPLAY_MODE::LANDMARKS);
         //Context::instance().display().SetPickableDisplayMode(DISPLAY_MODE::GEBOD);
         //vtkSmartPointer<vtkMousePickStylePIPER> style = vtkMousePickStylePIPER::SafeDownCast(Context::instance().display().GetRenderWindow()->GetInteractor()->GetInteractorStyle());
         //style->SetPickingType(SELECTION_TARGET::ENTITIES, false, false);
@@ -1527,6 +1527,10 @@ namespace piper {
             endname.clear();
         }
 
+        std::stringstream endname;
+        endname << current_br->name;
+        //AddEndPointSphere(landmark,endname.str());
+        CLActors.push_back(endname.str());
 
     }
 
@@ -1558,8 +1562,35 @@ namespace piper {
                 CLActors.push_back(endname.str());
                 AddLinearSkeletonElement(proximal,distal,current_br->name);
 
-            }
+			   //Get Proximal Landmark
+			   SId newnode = m_conthbm.getLandmarkNodeids(m_fem,m_meta,current_br->cplandmarks.at(0));
+			   std::set<Id>::iterator it;
+			   for (it = newnode.begin(); it != newnode.end(); ++it)
+			   {
+				   NodePtr iter = m_fem.get<Node>(*it);
+				   proximal[0] = iter->getCoordX();
+				   proximal[1] = iter->getCoordY();
+				   proximal[2] = iter->getCoordZ();
+			   }
+			   newnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->cplandmarks.at(1));
+			   for (it = newnode.begin(); it != newnode.end(); ++it)
+			   {
+				   NodePtr iter = m_fem.get<Node>(*it);
+				   distal[0] = iter->getCoordX();
+				   distal[1] = iter->getCoordY();
+				   distal[2] = iter->getCoordZ();
+			   }
 
+			   endname << current_br->name << "_proximal";
+			   //AddEndPointSphere(proximal,endname.str());
+			   CLActors.push_back(endname.str());
+			   endname.str( std::string() );
+			   endname.clear();
+			   endname << current_br->name << "_distal";
+			   //AddEndPointSphere(distal,endname.str());
+			   CLActors.push_back(endname.str());
+			   AddLinearSkeletonElement(proximal,distal,current_br->name);
+            }
         }
     }
 

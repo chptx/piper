@@ -76,11 +76,11 @@ ModuleLayout
                         onClicked: {
                             if(checked)
                             {
-                                contextMetaManager.setDisplayModeActive(16, true); // turn on axes display
+                                contextMetaManager.setDisplayModeActive(64, true); // turn on axes display
                             }
                             else
                             {
-                                contextMetaManager.setDisplayModeActive(16, false); // turn off axes display
+                                contextMetaManager.setDisplayModeActive(64, false); // turn off axes display
                             }
                         }
                     }
@@ -115,23 +115,6 @@ ModuleLayout
 
                 ColumnLayout{
                     anchors.fill: parent
-                    RowLayout{
-                        CheckBox
-                        {
-                            id: checkboxExportAllMetadata
-                            checked: false
-                            text: "Export All Metadata"
-                            onCheckedChanged:
-                            {
-                                if (checked)
-                                {
-                                    myMetaEditor.setExportAllMetadata(true);
-                                }else{
-                                    myMetaEditor.setExportAllMetadata(false);
-                                }
-                            }
-                        }
-                    }
 
                     RowLayout {
                         id: buttonsColumn
@@ -145,27 +128,17 @@ ModuleLayout
                             }
                         }
                         Action {
-                            id: saveMetadataAction
-                            text: qsTr("Save Metadata as")
-                            iconSource: "qrc:///icon/document-save.png"
-                            onTriggered: saveAsDialog.open()
-                        }
-                        ToolButton { action: saveMetadataAction }
-                        FileDialog {
-                            id: saveAsDialog
-                            title: qsTr("Save Metadata as...")
-                            selectExisting: false
-                            nameFilters: ["Metadata files (*.xml)"]
-                            onAccepted: {
-                                 myMetaEditor.saveMetadataBusyIndicator(saveAsDialog.fileUrl)
-                            }
-                        }
-                        Action {
                             id: openMetadataAction
                             text: qsTr("Open Metadata file")
                             tooltip: qsTr("Open Metadata file")
                             iconSource: "qrc:///icon/document-open.png"
                             onTriggered: openMetadataDialog.open()
+                        }
+                        ModuleToolWindowButton
+                        {
+                            iconSource: "qrc:///icon/document-save.png"
+                            tooltip: "Save Metadata as"
+                            toolWindow: exportMetadataWindow
                         }
                     }
                 }
@@ -206,6 +179,10 @@ ModuleLayout
     EditorContourWindow
     {
         id: editorContourWindow
+    }
+    ExportMetadataWindow
+    {
+        id: exportMetadataWindow
     }
     ContourCLWindow{
         id:contourCLWindow

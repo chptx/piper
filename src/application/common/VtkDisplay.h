@@ -236,6 +236,13 @@ namespace piper {
 			SetObjectColor(name, r, g, b, a);
 		}
 
+		/// <summary>
+		/// Sets the radius of th object.
+		/// </summary>
+		/// <param name="name">The name of the object.</param>
+		/// <param name="radius">The radius of the object.</param>
+		void SetObjectRadius(std::string name, float radius);
+
         /// <summary>
         /// Sets the diffuse color of the point highlighters (spheres rendered around points of the dataset)and opacity for the specified actor.
         /// Note - this changes color only for the "pointHighlighters", not the "selectedPointsHighlighters".
@@ -427,6 +434,11 @@ namespace piper {
         /// For each active actor in the scene, selects all nodes that belong to at least one selected element.
         /// </summary>
         Q_INVOKABLE void SelectElementsByNodes();
+
+		/// <summary>
+		/// For each active actor in the scene, selects all entities that belong to at least one selected element.
+		/// </summary>
+		Q_INVOKABLE void SelectElementsByEntities();
         
         /// <summary>
         /// For each active actor in the scene, selects all nodes that are not selected and deselect all that are.
@@ -809,6 +821,13 @@ public:
 		/// </summary>
         boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetDisplayActors();
 
+		/// <summary>
+		/// Clears the selection array for the mesh represented by the all actors.
+		/// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+		/// the original unstructured grid and for the rendered surface mesh.
+		/// </summary>
+		void deselectAllPoints();
+
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
@@ -817,6 +836,9 @@ public:
         std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
         unsigned int _p_defaultColor = 0xFFDDDDDD;
+
+		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> updatedActors;
+		void movePoint(int pickPosition[2], double coord[3]);
 
         double POINTHIGHLIGHT_DEF_RADIUS = 0.01; // in metres, can be set from the GUI (TODO - setting it from the GUI)
         double POINTHIGHLIGHT_RADIUS = POINTHIGHLIGHT_DEF_RADIUS; // POINTHIGHLIGHT_DEF_RADIUS in units of the current model, is converted when model changes
@@ -846,6 +868,12 @@ public:
         /// Resets the camera of the display - whole scene becomes visible, focus point gets reset to (0,0,0).
         /// </summary>
         Q_INVOKABLE void ResetCamera();
+
+		/// <summary>
+		/// Set the camera in the given axis direction
+		/// <param name="axis">Integer representing the aixs. <c>0</c>: x axis, <c>1</c>: y axis, <c>2</c>: z axis.
+		/// </summary>
+		Q_INVOKABLE void SetCamera(int axis);
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
