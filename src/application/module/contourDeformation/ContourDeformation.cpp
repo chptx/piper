@@ -2567,6 +2567,7 @@ namespace piper {
 						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
 						   main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
 					break;
 				}
 				case 1:{
@@ -2575,11 +2576,17 @@ namespace piper {
 						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
 						   main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
 						   break;
 				}
 				case 2:{
 					// Twisting
-					break;
+						   vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
+
+						   main_repo.LumbarTwist(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
+						   break;
 				}
 				}
 				break;
@@ -3233,10 +3240,13 @@ namespace piper {
 					}
 					case 1:{
 						// Lateral Flexion
+							   main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 						break;
 					}
 					case 2:{
 						// Twisting
+							   main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 						break;
 					}
 					}
@@ -3260,6 +3270,7 @@ namespace piper {
 						}
 						case 2:{
 							// Twisting
+								   main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 							break;
 						}
 					}
