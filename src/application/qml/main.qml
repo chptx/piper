@@ -192,7 +192,8 @@ ApplicationWindow {
         id: settings
         category: "application"
 
-		property url recentModelFolder
+        property url recentModelFolder
+        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -320,7 +321,15 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-     Action {
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: importMetadataDialog.open()
+    }
+
+    Action {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
@@ -361,6 +370,14 @@ ApplicationWindow {
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: exportMetadataDialog.open();
     }
 
     Action {
@@ -709,6 +726,7 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -716,6 +734,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -1105,6 +1124,21 @@ ApplicationWindow {
     }
     
     FileDialog {
+        id: importMetadataDialog
+        title: qsTr("Import Piper metadata...")
+        nameFilters: ["Piper metadata file (*.pmr)"]
+        onVisibleChanged:
+        {
+            if(visible)
+                folder= settings.recentMetadataFolder;
+        }
+        onAccepted: {
+            settings.recentMetadataFolder = folder;
+            context.loadMetadata(importMetadataDialog.fileUrl)
+        }
+    }
+
+    FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
         nameFilters: ["Target files (*.ptt)"]
@@ -1161,6 +1195,23 @@ ApplicationWindow {
         }
     }
     
+
+    FileDialog {
+        id: exportMetadataDialog
+        title: qsTr("save metadata ...")
+        selectExisting: false
+        nameFilters: ["Metadata files (*.pmr)"]
+        onVisibleChanged:
+        {
+            if(visible)
+                folder= settings.recentMetadataFolder;
+        }
+        onAccepted: {
+            settings.recentMetadataFolder = folder;
+            context.saveMetadata(exportMetadataDialog.fileUrl)
+        }
+    }
+
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")

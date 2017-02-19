@@ -16,11 +16,13 @@
 #include <tinyxml/tinyxml2.h>
 
 #include "types.h"
+#include "IdRegistrator.h"
 
+#include <map>
 
 namespace piper {
     namespace hbm {
-
+        class FEModel;
     /**
      * @brief Base class for Metadata.
      *
@@ -37,6 +39,7 @@ namespace piper {
         std::string const& name() const;
 
         virtual void serializeXml(tinyxml2::XMLElement* element) const;
+        virtual void serializePmr(tinyxml2::XMLElement* element) const;
 
     protected:
         std::string m_name;
@@ -56,6 +59,7 @@ namespace piper {
         ~BaseMetadataGroup();
 
         virtual void serializeXml(tinyxml2::XMLElement* element) const;
+        virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 
         const VId& get_groupNode() const { return groupNode; }
         const VId& get_groupElement1D() const { return groupElement1D; }
@@ -75,7 +79,6 @@ namespace piper {
          VId groupElement1D;
          VId groupElement2D;
          VId groupElement3D;
-         VId groupGroup;
 
          virtual bool has_groupNode() const=0;
          virtual bool has_groupElement1D() const=0;
@@ -84,6 +87,12 @@ namespace piper {
          virtual bool has_groupGroup() const=0;
 
          virtual void parseXml(tinyxml2::XMLElement* element);
+
+     private:
+         VId groupGroup;
+
+         static void serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids);
+
      };
 
     }

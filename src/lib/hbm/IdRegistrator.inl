@@ -10,6 +10,7 @@ namespace piper {
 				it->second.clear();
 			}
 			m_registered.clear();
+            inverseComputed = false;
 		}
 
 
@@ -130,18 +131,24 @@ namespace piper {
                     }
                 }
                 delete[] toDelete;
+                inverseComputed = false;
+
             }
 		}
 
         template <typename T, typename TT>
-        std::map<hbm::Id, IdKey> IdRegistrator<T,TT>::computePiperIdToIdKeyMap() const {
-            std::map<hbm::Id, IdKey> map;
-            for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
-                for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
-                    map[itv->second] = itv->first;
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& IdRegistrator<T, TT>::computePiperIdToIdKeyMap() const {
+            if (!inverseComputed) {
+                m_piperIdToKWMap.clear();
+                for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
+                    for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
+                        std::cout << itv->second << " - " << it->first << " - " << itv->first.infoId() << std::endl;
+                        m_piperIdToKWMap.insert(std::make_pair(itv->second, std::pair<std::string, IdKey>(it->first, itv->first)));
+                    }
                 }
+                inverseComputed = true;
             }
-            return map;
+            return m_piperIdToKWMap;
         }
 
 		template <typename T, typename TT>
@@ -348,7 +355,8 @@ namespace piper {
 		template <typename T, typename TT>
         void IdRegistrator<T, TT>::registerId(std::shared_ptr<TT> piper, const std::string& key, const IdKey& id) {
             m_registered[key][id] = piper->getId();
-            m_piperIdToKWMap[piper->getId()] = std::pair<std::string, IdKey>(key, id);
+            inverseComputed = false;
+            //m_piperIdToKWMap[piper->getId()] = std::pair<std::string, IdKey>(key, id);
 		}
 
 

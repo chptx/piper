@@ -55,6 +55,15 @@ namespace piper {
             if (age.isDefined())
                 age.serializeXml(element);
         }
+        void Anthropometry::serializePmr(tinyxml2::XMLElement* element) {
+            if (height.isDefined())
+                height.serializePmr(element);
+            if (weight.isDefined())
+                weight.serializePmr(element);
+            if (age.isDefined())
+                age.serializePmr(element);
+
+        }
         void Anthropometry::convertToUnit(units::Length targetLengthUnit) {
             height.convertToUnit(targetLengthUnit);
         }

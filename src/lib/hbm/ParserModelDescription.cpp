@@ -28,14 +28,11 @@ namespace piper {
                     while (element != nullptr) {
                         //cout << element->Name() << endl;
                         TermDescription* newterm = this->facTermDescription.Create(element->Name());
-                        if (newterm == nullptr) {
-                            cerr << "[FAILED] Definition of description: " << endl;
-                            cerr << "Unkonw command: " << element->Name() << endl;
-                            return false;
+                        if (newterm != nullptr)  {
+                            bool spyadd = newterm->parseXml(element);
+                            if (spyadd)
+                                addTerm(newterm);
                         }
-                        bool spyadd = newterm->parseXml(element);
-                        if (spyadd)
-                            addTerm(newterm);
                         element = element->NextSiblingElement();
                     }
                 }
@@ -55,8 +52,8 @@ namespace piper {
 
 
 
-            void ParserModelDescription::setFile(const std::string& file) {
-                initFactory();
+            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
+                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter);
                 tinyxml2::XMLDocument model;
                 model.LoadFile(file.c_str());
                 if (model.Error()) {
@@ -79,15 +76,23 @@ namespace piper {
                 setFile(file);
 			}
 
-            void ParserModelDescription::initFactory() {
-                Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
-                Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
-                Factory<TermDescription>::Register("entity", new AssociationEntity);
-                Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
-                Factory<TermDescription>::Register("joint", new AssociationJoint);
-                Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
-                Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
-                Factory<TermDescription>::Register("contact", new AssociationContact);
+            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
+                if (anthropometry)
+                    Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
+                if (genericmetadata)
+                    Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
+                if (entity)
+                    Factory<TermDescription>::Register("entity", new AssociationEntity);
+                if (landmark)
+                    Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
+                if (joint)
+                    Factory<TermDescription>::Register("joint", new AssociationJoint);
+                if (controlpoint)
+                    Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
+                if (HbmParameter)
+                    Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
+                if (contact)
+                    Factory<TermDescription>::Register("contact", new AssociationContact);
             }
 
             bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {

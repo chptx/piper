@@ -120,7 +120,8 @@ namespace piper {
 
         private:
             map_kw m_registered;
-            std::map<unsigned int, std::pair<std::string, IdKey>> m_piperIdToKWMap;
+            mutable bool inverseComputed; //true if the inverse map m_piperIdToKWMap is computed 
+            mutable std::map<unsigned int, std::pair<std::string, IdKey>> m_piperIdToKWMap;
             std::string infoIds() const;
             std::string infoId(Id const& id) const;
 
@@ -155,7 +156,7 @@ namespace piper {
             void getId_FE(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const;
             void getId_FE(const Id& idpiper, std::string& key, IdKey& id) const;
 
-            std::map<hbm::Id, IdKey> computePiperIdToIdKeyMap() const;
+            std::map<hbm::Id, std::pair<std::string, IdKey>> const& computePiperIdToIdKeyMap() const;
 
             void unregisteredId(const std::vector<Id>& vid);
             void unregisteredId(const Id& vid);

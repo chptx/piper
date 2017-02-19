@@ -683,11 +683,54 @@ namespace piper {
         }
 
         template< >
-        std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Node>() const {
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Node>() const {
             return m_registorNode.computePiperIdToIdKeyMap();
         }
         
-        
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Element1D>() const {
+            return m_registorElement1D.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Element2D>() const {
+            return m_registorElement2D.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Element3D>() const {
+            return m_registorElement3D.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupNode>() const {
+            return m_registorGroupNode.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements1D>() const {
+            return m_registorGroupE1D.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements2D>() const {
+            return m_registorGroupE2D.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements3D>() const {
+            return m_registorGroupE3D.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupGroups>() const {
+            return m_registorGroupGroup.computePiperIdToIdKeyMap();
+        }
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<FEModelParameter>() const {
+            return m_registorModelparameter.computePiperIdToIdKeyMap();
+        }
         template<>
 		void FEModel::deleteComponent<Node>(const Id& id) {
 			delNode(id);

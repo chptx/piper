@@ -509,3 +509,17 @@ TEST(EntityEnvelop, getInfoId_NodeEntity) {
         check += cur.id;
     EXPECT_TRUE(check == 350);
 }
+
+
+TEST(HumanBodyModel_test, ImportExportMetadata) {
+    std::string sourceModelFile = "model_01.dyn";
+    std::string sourceModelDescrFile = "model_01_description_LSDyna.pmr";
+    std::string ruleFile = "../formatrules/Formatrules_LSDyna_Fixed.pfr";
+    HumanBodyModel hbm;
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
+
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel.pmr";
+    hbm.metadata().exportMetadata(tmp.string(), hbm.fem());
+
+}

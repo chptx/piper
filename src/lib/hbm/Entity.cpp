@@ -235,8 +235,12 @@ void Entity::serializeXml(tinyxml2::XMLElement* element) const {
         xmlBool->SetText("true");
         element->InsertEndChild(xmlBool);
     }
-
 }
+
+//void Entity::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+//    BaseMetadataGroup::serializePmr(element, fem);
+//
+//}
 
 void Entity::parseXml(tinyxml2::XMLElement* element) {
     BaseMetadataGroup::parseXml(element);
