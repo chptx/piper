@@ -1025,6 +1025,26 @@ ApplicationWindow {
         width: 100
         height: width
         running: context.isBusy
+
+        Button {
+            id: cancelOperationButton
+            anchors.centerIn: parent
+            visible: context.busyCancelVisible
+            text: "Cancel"
+            onClicked: {
+                context.onCancelTaskButtonClicked();
+            }
+            enabled: !context.busyTaskCancelRequested
+        }
+        Connections {
+            target: context
+            onBusyTaskCancelRequestedChanged: {
+                if (busyTaskCancelRequested)
+                    context.logInfo("Cancel requested...");
+                else
+                    context.logInfo("Cancelled");
+            }
+        }
     }
 
     statusBar: StatusBar {

@@ -52,6 +52,7 @@ class Context {
 public:
     static piper::Context& instance();
     piper::Project& project();
+    bool busyTaskCancelRequested() const;
 
 };
 

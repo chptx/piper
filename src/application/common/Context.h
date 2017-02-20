@@ -48,6 +48,8 @@ class PIPERCOMMON_EXPORT Context : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
+    Q_PROPERTY(bool busyCancelVisible READ busyCancelVisible WRITE setBusyCancelVisible NOTIFY busyCancelVisibleChanged)
+    Q_PROPERTY(bool busyTaskCancelRequested READ busyTaskCancelRequested NOTIFY busyTaskCancelRequestedChanged)
     Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
     Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
     Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
@@ -77,6 +79,11 @@ public:
     void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataChanged, bool target, bool environment);
 
 	bool isBusy() const;
+    bool busyCancelVisible() const;
+    void setBusyCancelVisible(bool busyCancelVisible);
+    /// return true if the current task is requested to be cancelled, but not yet cancelled
+    bool busyTaskCancelRequested() const {return m_busyTaskCancelRequested;}
+
     QUrl const& projectFile() const { return m_projectFile; }
     Project& project() { return m_project; }
     Project const& project() const { return m_project; }
@@ -169,6 +176,9 @@ public slots:
     void setBusy();
     void setNotBusy();
 
+    /// slot called when the cancel button is clivked
+    void onCancelTaskButtonClicked();
+
 	void newEmptyProject();
     void openProject(const QUrl& projectFile);
     void saveProject(const QUrl& projectFile);
@@ -212,6 +222,12 @@ public slots:
 
 signals:
     void busyChanged(bool isBusy);
+    void busyCancelVisibleChanged(bool busyCancelVisible);
+    void busyTaskCancelRequestedChanged(bool busyTaskCancelRequested);
+    /// This signal is emitted when the "Cancel" button is clicked by the user
+    void busyTaskCancelButtonClicked();
+    /// This signal must be emitted once the task has been actually cancelled
+    void busyTaskCancelled();
     void projectFileChanged();
 
     /** This signal is emitted after operation that causes the internal structure of the model to change,
@@ -332,6 +348,9 @@ private:
     std::mutex m_opWatcherLock;
 
     bool m_isBusy; ///< Is the application busy ? to notify the GUI
+    bool m_busyCancelVisible; ///< Can the busy task be cancelled
+    bool m_busyTaskCancelRequested; ///< Has task cancelling been requested ? This is for internal use, with the python bindings
+
     // boolean: true if current operation are related to open/save project operations
     Project m_project;
     QUrl m_projectFile; ///< current project file
