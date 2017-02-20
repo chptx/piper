@@ -115,6 +115,7 @@ namespace piper {
                 vid = tmp;
             }
             if (vid.size() > 0) { //still has groups to serialize
+                VCoord coord3D;
                 std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupNode>();
                 for (Id const& id : vid) {
                     std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(id);
@@ -125,11 +126,21 @@ namespace piper {
                         //get group content
                         VId vidcontent = fem.get<GroupNode>(id)->get();
                         for (Id const& idcontent : vidcontent) {
-                            fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+                            it = mpIdsContent.find(idcontent);
+                            if (it == mpIdsContent.end()) // this node is defined as coord in metadata
+                                coord3D.push_back(fem.getNode(idcontent).get());
+                            else
+                                fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
                         }
                     }
                 }
-                serializePmr_FEids(element, fe_ids);
+                if (coord3D.size() > 0) {
+                    tinyxml2::XMLElement* xmlCoord = element->GetDocument()->NewElement("coord");
+                    serializeVecCoord(xmlCoord, coord3D);
+                    element->InsertEndChild(xmlCoord);
+                }
+                if (fe_ids.size() > 0)
+                    serializePmr_FEids(element, fe_ids);
                 fe_ids.clear();
             }
         }
