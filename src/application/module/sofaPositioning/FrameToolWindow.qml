@@ -50,14 +50,17 @@ ModuleToolWindow {
 
     ListModel {
         id: frameListModel
+        function updateList() {
+            frameListModel.clear();
+            frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames");
+            for (var i=0; i < frameNames.length; i++) {
+                frameListModel.append({text: frameNames[i]});
+            }
+        }
     }
 
     function init() {
-        frameListModel.clear();
-        frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames");
-        for (var i=0; i < frameNames.length; i++) {
-            frameListModel.append({text: frameNames[i]});
-        }
+        frameListModel.updateList();
 //        SofaApplication.addInteractor("Select frame", selectFrameManipulator);
         root.updateEnabled();
     }
