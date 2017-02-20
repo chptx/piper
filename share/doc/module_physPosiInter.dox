@@ -8,11 +8,12 @@ This module implements a lightweight physics simulation which enables the user t
     - Bones entities and a single or a set of skin entities including Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb (to know why see \ref secModulePhysPosiInterHowTo), entities name must be in \ref pageAppendixEntity. For constraints such that bone collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
     - Bome landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
   - Optional: any joint, contact or landmark
+  - Based on available landmaks, the ISB Bone Coordinate System (BCS) and Joint Coordinate System (JCS) will be available in the frame controller (\ref pageAppendixFrame)
 - <b>Input Targets</b>:
   - any user defined target (fixed bone, joint, frame to frame, landmark), see also \ref secFrameworkTarget
 - \ref secModulePhysPosiInterTarget :
   - the current user defined targets
-  - all bones inertia frame position (world frame to inertia frame targets)
+  - all bones inertia frame position (world frame to inertia frame targets), to work with the \ref modulePhysPosiDeform
   - all landmarks position
 - <b>Output</b>: \ref secModulePhysPosiInterUpdate
 
