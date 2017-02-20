@@ -436,15 +436,17 @@ namespace piper {
                 points->SetNumberOfPoints(femodel.getNbNode());
                 nid->SetNumberOfValues(femodel.getNbNode());
                 // insert Points coordinates & nid scalardata
-                std::vector< Id> vid = femodel.getListNid();
-                for (auto i = 0; i < femodel.getNbNode(); i++) {
+                Nodes feNodes = femodel.getNodes();
+                int i = 0;
+                for (std::shared_ptr<Node> n : feNodes) {
                     double coord[3];
-                    int feNodeId = isMeshDefIndex ? i : vid[i];
-                    coord[0] = femodel.getNode(feNodeId).getCoordX();
-                    coord[1] = femodel.getNode(feNodeId).getCoordY();
-                    coord[2] = femodel.getNode(feNodeId).getCoordZ();
+                    int feNodeId = isMeshDefIndex ? i : n->getId();
+                    coord[0] = n->getCoordX();
+                    coord[1] = n->getCoordY();
+                    coord[2] = n->getCoordZ();
                     points->SetPoint(i, coord);
-                    nid->SetValue(i, vid[i]);
+                    nid->SetValue(i, n->getId());
+                    i++;
                 }
                 // udpate the landmark positions
                 for (int i = 0; i < m_landmarkMap.size(); i++)
