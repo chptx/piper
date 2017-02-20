@@ -3,9 +3,6 @@
 #include "hbm/VtkSelectionTools.h"
 #include "anatomyDB/query.h"
 
-#include <vtkUnstructuredGrid.h>
-#include <vtkCellData.h>
-#include <vtkCharArray.h>
 #include <vtkPointData.h>
 #include <vtkIdList.h>
 #include <vtkCell.h>
@@ -16,7 +13,6 @@
 
 #include "meshOptimizer.h"
 
-#include "hbm/FEModelVTK.h"
 #include "hbm/HumanBodyModel.h"
 
 #include <algorithm>

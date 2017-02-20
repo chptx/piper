@@ -3,12 +3,17 @@
 #include "vtkGeodesicDistanceByHeat/vtkGeodesicDistanceByHeat.h"
 
 #include <vtkPointData.h>
+#include <vtkKdTreePointLocator.h>
 
 #ifdef WIN32
 #ifndef __func__
 #define __func__ __FUNCTION__
 #endif
 #endif
+
+// for each chosen node in the geodesic mesh, this array contains the nid of the point the chosen node represents 
+// which does not necessarily have to be the same node - for control points that do not lie on the surface, the closest node on the surface represents them
+#define _PIPER_NID_MAP_CLOSESTNODES "nids_of_CP_repreByClosestNodes"
 
 KrigingPiperInterface::KrigingPiperInterface():krigingDeformer(nullptr)
 {
@@ -119,7 +124,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             piper::hbm::VId reorderedSrcCtrlPt;
             std::vector<Coord> reorderedTargetCtrlPt;
             std::vector<double> reorderedCtrlPtWeight;
-            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight,
+            preprocessGeodesicMesh(model, surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight,
                 &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
             
             srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
@@ -207,7 +212,7 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
             piper::hbm::VId reorderedSrcCtrlPt;
             piper::hbm::VId reorderedTargetCtrlPt;
             std::vector<double> reorderedCtrlPtWeight;
-            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight, 
+            preprocessGeodesicMesh(model, surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight, 
                 &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
   
             srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
@@ -291,40 +296,73 @@ void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, p
 }
 
 template <typename T>
-void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic,
+void KrigingPiperInterface::preprocessGeodesicMesh(piper::hbm::FEModel const& model, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic,
     piper::hbm::VId const& piperSrcCtrlPt, std::vector<T> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
     piper::hbm::VId *reorderedSrcCtrlPt, std::vector<T> *reorderedTargetCtrlPt, std::vector<double> *reorderedCtrlPtWeight)
 {
-    // first we have to create an inverted map of the orig nodes to be able to get vtk id by the FE id
-    std::map<Id, vtkIdType> inverseOrigNodes;
     if (surfaceMeshGeodesic
-        && (size_t)surfaceMeshGeodesic->GetNumberOfPoints() >= piperSrcCtrlPt.size() // necessarry, but not sufficient condition - but relatively easy to test and should get rid of simple errors like empty mesh specified etc.)
-        && surfaceMeshGeodesic->GetPointData()->HasArray("nid")) // only continue if the mapping between the FE model and the surface mesh is done, otherwise ignore it)
+        && ((size_t)surfaceMeshGeodesic->GetNumberOfPoints() >= piperSrcCtrlPt.size())) // necessarry, but not sufficient condition - but relatively easy to test and should get rid of simple errors like empty mesh specified etc.
     {
-        vtkSmartPointer<vtkIdTypeArray> origNodes = vtkIdTypeArray::SafeDownCast(surfaceMeshGeodesic->GetPointData()->GetArray("nid"));
-        vtkSmartPointer<vtkBitArray> chosenNodes = NULL;
-        // if all points are the control points, we don't need to bother with the CHOSENPOINTS array, just use all. otherwise create it
-        if ((size_t)surfaceMeshGeodesic->GetNumberOfPoints() > piperSrcCtrlPt.size())
+        // mark nodes chosen as control points
+         vtkSmartPointer<vtkBitArray> chosenNodes = vtkSmartPointer<vtkBitArray>::New();
+        chosenNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
+        chosenNodes->SetName(_GEODESIC_CHOSENPOINTS);
+        chosenNodes->FillComponent(0, 0); // first unmark all
+        surfaceMeshGeodesic->GetPointData()->AddArray(chosenNodes);
+
+        // the chosen nodes do not have to be nodes of the mesh - for each chosen node, find the closest one on the mesh
+        vtkSmartPointer<vtkKdTreePointLocator> ctrlPointsLocator = vtkSmartPointer<vtkKdTreePointLocator>::New();
+        ctrlPointsLocator->SetDataSet(surfaceMeshGeodesic);
+        ctrlPointsLocator->BuildLocator();
+        // map of nid the chosen points represent, i.e. if the point is chosen, it is closest to some of the CP - the nid of the CP is marked here
+        vtkSmartPointer<vtkIdTypeArray> origNodes = vtkSmartPointer<vtkIdTypeArray>::New();
+        origNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
+        origNodes->SetName(_PIPER_NID_MAP_CLOSESTNODES);
+        surfaceMeshGeodesic->GetPointData()->AddArray(origNodes);
+
+
+        std::map<Id, size_t> srcCtrlMap; // for a given ID, gives its index in piperSrcCtrlPt
+        double nodeCoord[3];
+        vtkSmartPointer<vtkIdList> closest10Points = vtkSmartPointer<vtkIdList>::New();
+        size_t counter = 0;
+        for (Id id: piperSrcCtrlPt) // mark control points
         {
-
-            for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
-                inverseOrigNodes[origNodes->GetValue(i)] = i;
-
-            // now mark nodes chosen as control points
-            chosenNodes = vtkSmartPointer<vtkBitArray>::New();
-            chosenNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
-            chosenNodes->SetName(_GEODESIC_CHOSENPOINTS);
-            chosenNodes->FillComponent(0, 0); // first unmark all
-            surfaceMeshGeodesic->GetPointData()->AddArray(chosenNodes);
-            for (Id id : piperSrcCtrlPt) // mark control points
-                chosenNodes->SetValue(inverseOrigNodes[id], 1);
+            Coord curNode = model.getNode(id).get();
+            nodeCoord[0] = curNode(0);
+            nodeCoord[1] = curNode(1);
+            nodeCoord[2] = curNode(2);
+            vtkIdType vtkID = ctrlPointsLocator->FindClosestPoint(nodeCoord);
+            bool reg = true;
+            if (chosenNodes->GetValue(vtkID)) // if this node was already chosen by other node, we have to do something to avoid having duplicated control points
+            {
+                // try to find some other close-ish point, if none is found, discard this CP
+                closest10Points->Reset();
+                ctrlPointsLocator->FindClosestNPoints(10, nodeCoord, closest10Points); // find ten nearest points
+                reg = false;
+                for (vtkIdType j = 1; j < closest10Points->GetNumberOfIds(); j++)
+                {
+                    vtkID = closest10Points->GetId(j);
+                    if (chosenNodes->GetValue(vtkID) == 0) // was not chosen yet, use it
+                    {
+                        chosenNodes->SetValue(vtkID, 1);
+                        origNodes->SetValue(vtkID, id);
+                        reg = true;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                chosenNodes->SetValue(vtkID, 1);
+                origNodes->SetValue(vtkID, id);
+            }
+            if (reg)
+                srcCtrlMap[id] = counter;
+            counter++; // move the counter even if the node was not registered - the srcCtrlMap must contain the index in the original vector, so unused indices must be skipped
         }
         // store the mesh to later pass it in the compute function
         this->_surfaceGeodesicMesh = surfaceMeshGeodesic;
 
-        std::map<Id, size_t> srcCtrlMap; // for a given ID, gives its index in piperSrcCtrlPt
-        for (size_t i = 0; i < piperSrcCtrlPt.size(); i++)
-            srcCtrlMap[piperSrcCtrlPt[i]] = i;
 
         size_t npts = piperSrcCtrlPt.size();
         reorderedSrcCtrlPt->resize(npts);
@@ -332,39 +370,22 @@ void KrigingPiperInterface::preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> 
         int CPcount = 0;
         if (piperCtrlPtWeight.size() == npts)
             reorderedCtrlPtWeight->resize(npts);
-        if (chosenNodes)
+
+        for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
         {
-            for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
-            {
-                if (chosenNodes->GetValue(i))
-                {
-                    vtkIdType id = origNodes->GetValue(i);
-                    (*reorderedSrcCtrlPt)[CPcount] = id; // piperSrcCtrlPt[srcCtrlMap[id]], which should equal to "id"
-                    (*reorderedTargetCtrlPt)[CPcount++] = piperTargetCtrlPt[srcCtrlMap[id]];
-                }
-            }
-            if (piperCtrlPtWeight.size() == npts)
-            {
-                CPcount = 0;
-                for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
-                {
-                    if (chosenNodes->GetValue(i))
-                        (*reorderedCtrlPtWeight)[CPcount++] = piperCtrlPtWeight[srcCtrlMap[origNodes->GetValue(i)]];
-                }
-            }
-        }
-        else
-        {
-            for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
+            if (chosenNodes->GetValue(i))
             {
                 vtkIdType id = origNodes->GetValue(i);
                 (*reorderedSrcCtrlPt)[CPcount] = id; // piperSrcCtrlPt[srcCtrlMap[id]], which should equal to "id"
                 (*reorderedTargetCtrlPt)[CPcount++] = piperTargetCtrlPt[srcCtrlMap[id]];
             }
-            if (piperCtrlPtWeight.size() == npts)
+        }
+        if (piperCtrlPtWeight.size() == npts)
+        {
+            CPcount = 0;
+            for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
             {
-                CPcount = 0;
-                for (vtkIdType i = 0; i < origNodes->GetNumberOfTuples(); i++)
+                if (chosenNodes->GetValue(i))
                     (*reorderedCtrlPtWeight)[CPcount++] = piperCtrlPtWeight[srcCtrlMap[origNodes->GetValue(i)]];
             }
         }
