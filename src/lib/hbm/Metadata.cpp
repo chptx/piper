@@ -406,7 +406,25 @@ void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthro
     metadatarule.setFile(file, anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter);
     if (anthropometry) m_anthropometry.clear();
     if (entity) m_entities.clear();
-    if (landmark) m_landmarks.clear();
+    if (landmark) {
+        // first detect landmarks that are defined using coord (= node are not registered
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
+        std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it;
+        for (auto const& curland : m_landmarks) {
+            for (Id const& idg : curland.second.get_groupNode()) {
+                VId vidcontent = fem.get<GroupNode>(idg)->get();
+                for (Id const& idn : vidcontent) {
+                    if (mpIds.find(idn) == mpIds.end())
+                        fem.delNode(idn);
+                }
+            }
+            for (Id const& idn : curland.second.node) {
+                if (mpIds.find(idn) == mpIds.end())
+                    fem.delNode(idn);
+            }
+        }
+        m_landmarks.clear();
+    }
     if (genericmetadata) m_genmetadatas.clear();
     if (contact) m_contacts.clear();
     if (joint) m_joints.clear();
