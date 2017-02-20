@@ -2,6 +2,7 @@ import QtQuick 2.0
 import QtQuick.Controls 1.2
 import QtQuick.Controls.Styles 1.3
 import QtQuick.Layouts 1.0
+import Qt.labs.settings 1.0
 
 import SofaScene 1.0
 import SofaApplication 1.0
@@ -50,9 +51,9 @@ ModuleToolWindow {
 
     ListModel {
         id: frameListModel
-        function updateList() {
+        function updateList(showBoneInertiaFrame) {
             frameListModel.clear();
-            frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames");
+            frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames", showBoneInertiaFrame);
             for (var i=0; i < frameNames.length; i++) {
                 frameListModel.append({text: frameNames[i]});
             }
@@ -60,7 +61,7 @@ ModuleToolWindow {
     }
 
     function init() {
-        frameListModel.updateList();
+        frameListModel.updateList(showBoneInertiaFrame.checked);
 //        SofaApplication.addInteractor("Select frame", selectFrameManipulator);
         root.updateEnabled();
     }
@@ -224,6 +225,16 @@ ModuleToolWindow {
         setCurrentWindowSizeMinimum();
     }
 
+    Component.onDestruction: {
+        settings.showBoneInertiaFrame = showBoneInertiaFrame.checked;
+    }
+
+    Settings {
+        id: settings
+        category: "frameToolWindows"
+        property bool showBoneInertiaFrame: false
+    }
+
     ColumnLayout {
         width: parent.width
         height: parent.height
@@ -232,6 +243,17 @@ ModuleToolWindow {
             title: "Add frame to frame controller"
             ColumnLayout {
                 width:parent.width
+                RowLayout {
+                    CheckBox {
+                        id: showBoneInertiaFrame
+                        text: "Bone inertia"
+                        checked: settings.showBoneInertiaFrame
+                        onCheckedChanged: frameListModel.updateList(checked)
+                        ToolTip {
+                            text: "Show/Hide bone inertia frames computed by the simulation"
+                        }
+                    }
+                }
                 RowLayout {
                     Layout.fillWidth: true
                     ComboBox {
