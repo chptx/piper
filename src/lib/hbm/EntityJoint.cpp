@@ -63,7 +63,7 @@ void BaseJointMetadata::serializePmr(tinyxml2::XMLElement* element) const {
     element->InsertEndChild(xmlDof);
     //Dof type 
     tinyxml2::XMLElement* xmlDofType = element->GetDocument()->NewElement("setConstrainedDofType");
-    xmlDofType->SetAttribute("constrainedDofType", constrainedDofTypeToStr.at(m_constrainedDofType).c_str());
+    xmlDofType->SetAttribute("value", constrainedDofTypeToStr.at(m_constrainedDofType).c_str());
     element->InsertEndChild(xmlDofType);
 
 }
@@ -161,7 +161,7 @@ void EntityJoint::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) cons
 
     // entity slave
     tinyxml2::XMLElement* xmlent2 = element->GetDocument()->NewElement("entity_slave");
-    xmlent1->SetAttribute("name", m_entity2Name.c_str());
+    xmlent2->SetAttribute("name", m_entity2Name.c_str());
     tinyxml2::XMLElement* xmlframe2 = element->GetDocument()->NewElement("setFrame");
     it = mpIds.find(m_entity2FrameId);
     if (it != mpIds.end() && it->second.first != "CreatedFrame")
