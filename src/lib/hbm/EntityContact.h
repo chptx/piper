@@ -66,6 +66,9 @@ public:
     /// @todo do something for negative thickness ?
     void setThickness(double thickness) {m_thickness = thickness;}
 
+    virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
+
+
 private:
 
     Type m_type;

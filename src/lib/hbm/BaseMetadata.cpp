@@ -118,7 +118,17 @@ namespace piper {
             if (vid.size() > 0) { //still has groups to serialize
                 std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupNode>();
                 for (Id const& id : vid) {
-                    fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(id);
+                    if (it != mpIds.end())
+                        fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    else {
+                        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsContent = fem.computePiperIdToIdKeyMap<Node>();
+                        //get group content
+                        VId vidcontent = fem.get<GroupNode>(id)->get();
+                        for (Id const& idcontent : vidcontent) {
+                            fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+                        }
+                    }
                 }
                 serializePmr_FEids(element, fe_ids);
                 fe_ids.clear();
@@ -131,11 +141,21 @@ namespace piper {
                 VId::iterator it;
                 std::set_difference(vid.begin(), vid.end(), vid_gg.begin(), vid_gg.end(), std::back_inserter(tmp));
                 vid = tmp;
-            }   
+            }
             if (vid.size() > 0) { //still has groups to serialize
                 std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupElements1D>();
                 for (Id const& id : vid) {
-                    fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(id);
+                    if (it != mpIds.end())
+                        fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    else {
+                        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsContent = fem.computePiperIdToIdKeyMap<Element1D>();
+                        //get group content
+                        VId vidcontent = fem.get<GroupElements1D>(id)->get();
+                        for (Id const& idcontent : vidcontent) {
+                            fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+                        }
+                    }
                 }
                 serializePmr_FEids(element, fe_ids);
                 fe_ids.clear();
@@ -152,7 +172,17 @@ namespace piper {
             if (vid.size() > 0) { //still has groups to serialize
                 std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupElements2D>();
                 for (Id const& id : vid) {
-                    fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(id);
+                    if (it != mpIds.end())
+                        fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    else {
+                        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsContent = fem.computePiperIdToIdKeyMap<Element2D>();
+                        //get group content
+                        VId vidcontent = fem.get<GroupElements2D>(id)->get();
+                        for (Id const& idcontent : vidcontent) {
+                            fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+                        }
+                    }
                 }
                 serializePmr_FEids(element, fe_ids);
                 fe_ids.clear();
@@ -169,7 +199,17 @@ namespace piper {
             if (vid.size() > 0) { //still has groups to serialize
                 std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupElements3D>();
                 for (Id const& id : vid) {
-                    fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(id);
+                    if (it != mpIds.end())
+                        fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+                    else {
+                        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsContent = fem.computePiperIdToIdKeyMap<Element3D>();
+                        //get group content
+                        VId vidcontent = fem.get<GroupElements3D>(id)->get();
+                        for (Id const& idcontent : vidcontent) {
+                            fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+                        }
+                    }
                 }
                 serializePmr_FEids(element, fe_ids);
                 fe_ids.clear();

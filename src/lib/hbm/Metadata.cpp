@@ -435,6 +435,12 @@ void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthro
     if (entity)
         serializeContPmr(m_entities, "entity", xmlMetadata, fem);
 
+    if (genericmetadata)
+        serializeContPmr(m_genmetadatas, "genericmetadata", xmlMetadata, fem);
+
+    if (contact)
+        serializeContPmr(m_contacts, "contact", xmlMetadata, fem);
+
     // write tinyxml document
     metadata.SaveFile(file.c_str());
     if (metadata.Error()) {

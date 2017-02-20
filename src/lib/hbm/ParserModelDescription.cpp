@@ -284,6 +284,7 @@ namespace piper {
                                 else if (gg != nullptr) {
                                     if (!isAuto()) {
                                         newgen.setName(name);
+                                        newgen.get_groupGroup().push_back(gg->getId());
                                         VId& vgid = gg->get();
                                         for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
                                             if (femodel->get<GroupNode>(*itg) != nullptr)
@@ -299,6 +300,7 @@ namespace piper {
                                     else {
 
                                         newgen.setName(gg->getName());
+                                        newgen.get_groupGroup().push_back(gg->getId());
                                         VId& vgid = gg->get();
                                         for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
                                             if (femodel->get<GroupNode>(*itg) != nullptr)
@@ -318,6 +320,7 @@ namespace piper {
                                     newgen.get_groupElement1D().clear();
                                     newgen.get_groupElement2D().clear();
                                     newgen.get_groupElement3D().clear();
+                                    newgen.get_groupGroup().clear();
                                 }
                             }
                         }
@@ -429,6 +432,7 @@ namespace piper {
                                 newentity.get_groupElement1D().clear();
                                 newentity.get_groupElement2D().clear();
                                 newentity.get_groupElement3D().clear();
+                                newentity.get_groupGroup().clear();
                             }
                         }
                         itt++;
