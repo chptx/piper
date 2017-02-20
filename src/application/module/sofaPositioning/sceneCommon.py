@@ -140,8 +140,9 @@ def addAnatomicalFrames():
             piper.app.logWarning(str(e)+" - ignored")
 
     # create anatomical bone frames
-    # get ISB Bone Coordinate System frames only
+    # get ISB Bone Coordinate System (BCS) and Joint  Coordinate System (JCS) frames
     frameList = piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_BCS")
+    frameList += piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_JCS")
     addedFrames = list()
     for frameName in frameList :
         try:
@@ -151,7 +152,7 @@ def addAnatomicalFrames():
             continue
         else:
             # to which bone belongs this frame ?
-            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone");
+            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone", True);
             if not len(partOfList):
                 piper.app.logWarning("Unknown frame {0} - ignored".format(frameName))
                 continue

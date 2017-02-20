@@ -66,6 +66,8 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
+            sofaSceneUpToDate.reloaded();
+            return;
         }
         else {
             context.setBusy();
