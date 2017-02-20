@@ -125,7 +125,6 @@ void EntityContact::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) co
         xmlkt->SetAttribute("keep", "true");
     else {
         xmlkt->SetAttribute("keep", "false");
-        std::cout << "m_thickness " << m_thickness << std::endl;
         xmlkt->SetText(m_thickness);
     }
     element->InsertEndChild(xmlkt);
