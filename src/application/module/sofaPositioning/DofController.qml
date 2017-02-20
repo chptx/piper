@@ -99,8 +99,8 @@ GroupBox {
                 id: valueSpinBox
                 implicitWidth: DofConstant.itemWidth
                 suffix: isAngularDof() ? "°" : context.modelLengthUnit
-                minimumValue: isAngularDof() ? -180 : -1000
-                maximumValue: isAngularDof() ? 180 : 1000
+                minimumValue: isAngularDof() ? -360 : -1000
+                maximumValue: isAngularDof() ? 360 : 1000
                 stepSize: isAngularDof() ? 5 : 5e-3 * DofConstant.lengthUnits[context.modelLengthUnit]
                 decimals: isAngularDof() ? 0 : DofConstant.dofNbDecimals[context.modelLengthUnit]
 //                value: isAngularDof() ? Math.round(parent.initialValue*180/Math.PI) : parent.initialValue
