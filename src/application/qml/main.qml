@@ -41,15 +41,6 @@ ApplicationWindow {
      * Sofa simulation
      */
     property var sofaScene: SofaScene { asynchronous: true }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
-                context.setBusy();
-            else
-                context.setNotBusy();
-        }
-    }
     /** Keep track of the up to date sofa scene
       \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
@@ -63,8 +54,8 @@ ApplicationWindow {
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
-                sofaScene.source = "";
                 sofaModuleLoader.source = "";
+                sofaScene.source = "";
                 moduleName = "";
             }
             else {
@@ -72,8 +63,15 @@ ApplicationWindow {
                 reloadNeeded();
             }
         }
+        function cancelSceneLoading() {
+            sofaScene.source = "";
+            reloaded();
+        }
+
         onReloaded: {
             sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+            context.setNotBusy();
+            context.busyTaskCancelled();
         }
     }
     Connections {
@@ -581,8 +579,9 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
             sofaModuleLoader.setSource(moduleAction.moduleSource);
+        }
         else
             context.logInfo("Simulation already loaded")
     }
@@ -634,7 +633,9 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
-            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
+            onTriggered: {
+                sofaLoadModule(physPositioningInteractiveAction);
+            }
         }
         ModuleAction {
             id: physPositioningDeformationAction
