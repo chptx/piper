@@ -18,6 +18,8 @@
 namespace piper {
 namespace hbm {
 
+class fem;
+
 static const std::array<std::string, 3> EntityContactType_str={{"NOTYPE","ATTACHED", "SLIDING"}};
 
 /**

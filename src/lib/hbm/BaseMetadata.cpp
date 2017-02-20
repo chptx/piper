@@ -64,7 +64,7 @@ namespace piper {
 
     }
 
-    void BaseMetadataGroup::serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids) {
+    void BaseMetadata::serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids) {
         for (auto const& curid : mapids) {
             tinyxml2::XMLElement* xmlKw = element->GetDocument()->NewElement("keyword");
             xmlKw->SetAttribute("kw", curid.first.c_str());

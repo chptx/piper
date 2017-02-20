@@ -44,6 +44,7 @@ namespace piper {
     protected:
         std::string m_name;
 	    virtual void parseXml(tinyxml2::XMLElement* element);
+        static void serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids);
     };
 
 
@@ -91,7 +92,6 @@ namespace piper {
      private:
          VId groupGroup;
 
-         static void serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids);
 
      };
 
