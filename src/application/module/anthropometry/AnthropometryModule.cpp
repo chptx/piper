@@ -865,16 +865,7 @@ using namespace std;
             hbm_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
             // if there are no specific skin control points, the kriging system used for preview is the same - just run the deformation with the system that is already created
             // otherwise we do two step kriging - first by skin, then by the rest
-            try
-            {
-                m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
-            }
-            catch (std::exception e)
-            {
-                pCritical() << ERRORMSG << "Kriging deformation failed: " << e.what();
-                pInfo() << DONE;
-                return;
-            }
+            m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
             if (!coord_target_skin.empty())
             {
                 pInfo() << INFO << "Kriging by skin points done, building dense control points system using the skin and internal control points.";
@@ -901,29 +892,11 @@ using namespace std;
                     concatCtrlPointCoords.push_back(curNode->get());
                     nuggets.push_back(m_skinNugget);
                 }
-                try
-                {
-                    m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nuggets); // use euclidean kriging
-                    m_kriging.compute();
-                }
-                catch (std::exception e)
-                {
-                    pCritical() << ERRORMSG << "Setting-up kriging failed: " << e.what();
-                    pInfo() << DONE;
-                    return;
-                }
+                m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nuggets); // use euclidean kriging
+                m_kriging.compute();
                 pInfo() << INFO << "System built, applying dense control points.";
-                try
-                {
-                    // now run the deformation again using the dense control points
-                    m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
-                }
-                catch (std::exception e)
-                {
-                    pCritical() << ERRORMSG << "Kriging deformation failed: " << e.what();
-                    pInfo() << DONE;
-                    return;
-                }
+                // now run the deformation again using the dense control points
+                m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
             }
 
             pInfo() << DONE;
