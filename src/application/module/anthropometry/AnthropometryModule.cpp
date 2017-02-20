@@ -11,6 +11,8 @@
 #include <common/ChildScaling.h>
 #include "common/XMLValidationProcess.h"
 
+#include <vtkPointData.h>
+
 #include <fstream>
 #include <sstream>
 using namespace std;
@@ -861,7 +863,68 @@ using namespace std;
             pInfo() << START << "Applying kriging to the model.";
             HumanBodyModel& hbmref = Context::instance().project().model();
             hbm_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
+            // if there are no specific skin control points, the kriging system used for preview is the same - just run the deformation with the system that is already created
+            // otherwise we do two step kriging - first by skin, then by the rest
+            try
+            {
+                m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
+            }
+            catch (std::exception e)
+            {
+                pCritical() << ERRORMSG << "Kriging deformation failed: " << e.what();
+                pInfo() << DONE;
+                return;
+            }
+            if (!coord_target_skin.empty())
+            {
+                pInfo() << INFO << "Kriging by skin points done, building dense control points system using the skin and internal control points.";
+                // now do dense skining using the skin points + the inner points
+                // !!! the skin is not updated yet at this point - we use it just to get the node IDs and take the coordinates from hbm::FEModel
+                // this is also not super efficient since FEModel does not have any O(1) method of getting point coordinates based on it's ID (only O(NlogN))
+                // but it is probably still faster to get each skin node this way (NxNlogN) than rebuilding the whole skin mesh (which is like O(2N^2) + many memory allocation operations)
+                vtkSmartPointer<vtkPolyData> skin = hbmref.fem().getFEModelVTK()->getSkin(false, hbmref.metadata().entities(), hbmref.fem());
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skin->GetPointData()->GetArray("nid"));
+                // first insert the "inner" points
+                VId concatCtrlPointsIDs;
+                std::vector<Coord> concatCtrlPointCoords;
+                std::vector<double> nuggets;
+                concatCtrlPointsIDs.insert(concatCtrlPointsIDs.begin(), id_source_inner.begin(), id_source_inner.end());
+                concatCtrlPointCoords.insert(concatCtrlPointCoords.begin(), coord_target_inner.begin(), coord_target_inner.end());
+                for (int i = 0; i < concatCtrlPointsIDs.size(); i++)
+                    nuggets.push_back(m_innerNugget); // put the specified inner points nugget for the inner points
+                // now add the skin points
+                for (vtkIdType i = 0; i < skin->GetNumberOfPoints(); i++)
+                {
+                    vtkIdType n = nid->GetValue(i);
+                    concatCtrlPointsIDs.push_back(n);
+                    std::shared_ptr<Node> curNode = hbm_nodes.getEntity(n); // hbm_nodes contains the results of the previous skin-based kriging - use that as target
+                    concatCtrlPointCoords.push_back(curNode->get());
+                    nuggets.push_back(m_skinNugget);
+                }
+                try
+                {
+                    m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nuggets); // use euclidean kriging
+                    m_kriging.compute();
+                }
+                catch (std::exception e)
+                {
+                    pCritical() << ERRORMSG << "Setting-up kriging failed: " << e.what();
+                    pInfo() << DONE;
+                    return;
+                }
+                pInfo() << INFO << "System built, applying dense control points.";
+                try
+                {
+                    // now run the deformation again using the dense control points
+                    m_kriging.applyDeformation(hbmref.fem().getNodes(), &hbm_nodes);
+                }
+                catch (std::exception e)
+                {
+                    pCritical() << ERRORMSG << "Kriging deformation failed: " << e.what();
+                    pInfo() << DONE;
+                    return;
+                }
+            }
 
             pInfo() << DONE;
             emit this->deformed();
