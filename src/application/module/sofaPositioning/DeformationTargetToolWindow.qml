@@ -33,6 +33,7 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setTarget", targetName, i, value[it]);
                         it+=1;
                     }
+                sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setCompliance", targetName, 1./moduleParameter.PhysPosiDefo_targetDefaultStiffness);
                 context.logDebug("Landmark target added: "+targetName);
                 ++nbTargets;
             }
@@ -47,9 +48,11 @@ ModuleToolWindow {
                 var mask = sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "getMask", jointName);
                 for (var i=0; i< mask.length; ++i)
                     if (mask[i]===1) {
-                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);
+                        sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setTarget", jointName, i, value[it]);                        
                         it+=1;
                     }
+                sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "setCompliance", jointName, 1./moduleParameter.PhysPosiDefo_targetDefaultStiffness);
+
                 context.logDebug("Joint target added: "+targetName);
                 ++nbTargets;
             }
@@ -66,6 +69,7 @@ ModuleToolWindow {
                         sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setTarget", targetName, i, value[it]);
                         it+=1;
                     }
+                sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "setCompliance", targetName, 1./moduleParameter.PhysPosiDefo_targetDefaultStiffness);
                 context.logDebug("Frame target added: "+targetName);
                 ++nbTargets;
             }
@@ -78,9 +82,59 @@ ModuleToolWindow {
         }
     }
 
-    TargetLoad {
-        Layout.fillWidth: true
-        targetLoader: sofaDeformationTargetLoader
+    ColumnLayout {
+
+        TargetLoad {
+            Layout.fillWidth: true
+            targetLoader: sofaDeformationTargetLoader
+        }
+
+        GridLayout {
+            columns: 2
+            Label {
+                Layout.alignment: Qt.AlignRight
+                text: "Target error:"
+            }
+            TextField {
+                id: errorValue
+                readOnly: true
+                text: "N/A"
+                function update() {
+                    text = sofaScene.sofaPythonInteractor.call("targetInteractor", "getAllTargetsCumulatedError");
+                }
+                ToolTip {
+                    visible: "N/A" !== errorValue.text
+                    text: "Accumulated targets error in arbitrary unit"
+                }
+                ToolTip {
+                    visible: "N/A" === errorValue.text
+                    text: "Value available only with "
+                }
+
+                Connections {
+                    target: sofaScene
+                    onStepEnd : update()
+                    onReseted : update()
+                }
+            }
+
+            Label {
+                Layout.alignment: Qt.AlignRight
+                text: "Target stiffness:"
+            }
+            StiffnessInput {
+                id: stiffness
+                Layout.fillWidth: true
+                onValueChanged: {
+                    if (sofaScene.ready)
+                        sofaScene.sofaPythonInteractor.call("targetInteractor", "setAllTargetsCompliance", 1./value);
+                }
+                Component.onCompleted: {
+                    setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
+                }
+            }
+        }
+
     }
     //TODO: remove all current targets
 

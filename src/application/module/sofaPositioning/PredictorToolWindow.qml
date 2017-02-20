@@ -17,7 +17,7 @@ ModuleToolWindow {
     property DofController pelvicOrientationController: null // the pelvis DofController
 
     function init() {
-        stiffness.setValue(moduleParameter.PhysPosi_spineTargetDefaultStiffness);
+        stiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
     }
 
     function addPelvicOrientationController() {

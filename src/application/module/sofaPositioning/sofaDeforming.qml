@@ -16,9 +16,21 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
+    EnvironmentUpdater {id: envUpdater}
+    Connections {
+        target: context
+        onEnvChanged: envUpdater.onEnvChanged()
+        onEnvTranslated: envUpdater.onEnvTranslated(name, x, y, z)
+        onEnvRotated: envUpdater.onEnvRotated(name, x, y, z)
+        onEnvScaled: envUpdater.onEnvScaled(name, x, y, z)
+        onEnvOpacityChanged: envUpdater.onEnvOpacityChanged(currentOpacity);
+    }
+
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
+            sofaSceneUpToDate.reloaded();
+            return;
         }
         else {
             var sceneFile = "file:scenePrepareDeforming.py"
@@ -28,6 +40,15 @@ ModuleLayout {
             else
                 sofaScene.source = sceneFile;
         }
+    }
+
+    function initGui() {
+        visualizationToolWindow.init();
+    }
+
+    Action {
+        id: reloadModule
+        onTriggered: loadSimulation()
     }
 
     Component.onCompleted: {
@@ -54,6 +75,7 @@ ModuleLayout {
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
+                initGui();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
@@ -61,13 +83,9 @@ ModuleLayout {
                     targetToolWindow.targetLoader.process("Default");
                     physPosiDeformAutoLoadTarget=false;
                 }
+                sofaSceneUpToDate.reloaded();
             }
         }
-    }
-
-    Connections {
-        target: context
-        onModelChanged: loadSimulation();
     }
 
     content: DynamicSplitView {
@@ -113,6 +131,10 @@ ModuleLayout {
         }
         UpdateModel {
             Layout.fillWidth: true
+        }
+        ReloadButton {
+            Layout.fillWidth: true
+            action: reloadModule
         }
     }
     ControlToolWindow {

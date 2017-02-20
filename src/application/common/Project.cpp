@@ -269,7 +269,7 @@ void Project::loadTarget(std::string const& targetFile)
     m_target.convertToUnit(m_model.metadata().lengthUnit());
     m_target.convertToUnit(m_model.metadata().massUnit());
     m_target.convertToUnit(m_model.metadata().ageUnit());
-    pInfo() << DONE << m_target.size() << " targets";
+    pInfo() << DONE << m_target.size() << " targets imported";
 }
 
 void Project::saveTarget(std::string const& targetFile) const

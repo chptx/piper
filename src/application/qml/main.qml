@@ -51,6 +51,7 @@ ApplicationWindow {
         }
     }
     /** Keep track of the up to date sofa scene
+      \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
     QtObject {
         id: sofaSceneUpToDate
@@ -58,22 +59,21 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
+        signal reloaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
-                sofaScene.source = "";
-                sofaModuleLoader.source = "";
                 moduleName = "";
+                if (!sofaModuleLoader.visible) // in that case, we can free GUI loader
+                    sofaModuleLoader.source="";
             }
-            else
+            else {
+                sofaSceneUpToDate.moduleName = "";
                 reloadNeeded();
+            }
         }
-    }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (sofaScene.ready)
-                sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+        onReloaded: {
+            sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
         }
     }
     Connections {
@@ -81,6 +81,7 @@ ApplicationWindow {
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataChanged: sofaSceneUpToDate.reset()
+
     }
     Connections {
         target: moduleParameter
@@ -88,9 +89,9 @@ ApplicationWindow {
             if (0 === sofaSceneUpToDate.moduleName.length)
                 return;
             var paramKey;
-            if ("Positioning" === sofaSceneUpToDate.moduleName)
+            if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiInter"
-            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+            else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiDefo"
             if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
                 sofaSceneUpToDate.reset();
@@ -566,6 +567,8 @@ ApplicationWindow {
         else {
             defaultModuleLoader.visible = true;
             sofaModuleLoader.visible = false;
+            if ("" === sofaSceneUpToDate.moduleName) // in that case no need to keep GUI loaded
+                sofaModuleLoader.source = "";
         }
     }
 
@@ -629,7 +632,7 @@ ApplicationWindow {
         ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
-            text: "Positioning"
+            text: "Pre-Position"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
@@ -639,9 +642,10 @@ ApplicationWindow {
         ModuleAction {
             id: physPositioningDeformationAction
             checkable: true
-            text: "Deformation"
-            tooltip: qsTr("Physics based Positioning Deformation")
+            text: "Fine-Position"
+            tooltip: qsTr("Physics based Fine Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            shortcut: "Ctrl+Alt+F"
             moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
             onTriggered: sofaLoadModule(physPositioningDeformationAction)
         }
@@ -1226,8 +1230,9 @@ ApplicationWindow {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"
-        text: "Piper application\n"
+        text: "PIPER application\n"
               +"version "+Qt.application.version+"\n"
+              +"compiled on: "+context.versionDate()+" - git hash: "+context.versionGitHash()+"\n\n"
 //              +"licence GPL v2 or later \n"
               +"The use of this beta version is restricted by the terms of the NDA that must be signed with the PIPER consortium.\n"
               +"The software will be released under the GPLv2 on April 30, 2017 at the latest."
