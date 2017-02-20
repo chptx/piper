@@ -79,6 +79,7 @@ ModuleToolWindow {
         onFinished :
         {
             context.logInfo("Loaded "+nbTargets+" targets");
+            errorValue.update();
         }
     }
 
