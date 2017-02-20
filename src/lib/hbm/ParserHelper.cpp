@@ -474,6 +474,15 @@ namespace piper {
                 }
             }
 
+            void VCoordParseXml(tinyxml2::XMLElement* element, VCoord& vcoord) {
+                if (element != nullptr && element->GetText() != nullptr) {
+                    double coords[3];
+                    std::istringstream elemCoords(element->GetText());
+                    while (elemCoords >> coords[0] && elemCoords >> coords[1] && elemCoords >> coords[2])
+                        vcoord.push_back(Coord(coords[0], coords[1], coords[2]));
+                }
+            }
+
             void methodContext::clear() {
                 method_name.clear();
                 method_input.clear();

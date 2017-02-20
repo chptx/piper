@@ -464,16 +464,33 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 					return true;
 				}
-				element = element->FirstChildElement("keyword");
-                keywordParseXml(element, key, vidkey);
+                if (element->FirstChildElement("keyword") != nullptr) {
+                    keywordParseXml(element->FirstChildElement("keyword"), key, vidkey);
+                }
+                if (element->FirstChildElement("coord") != nullptr) {
+                    VCoordParseXml(element->FirstChildElement("coord"), vcoord);
+                }
                 if (testname == "auto")
 					setAuto();
 				return true;
 			}
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) const {
-                if (key.size()>0) {
-                    if ((!isAuto()) && (key.size() == 1)) {
+                    if (key.size() == 0) { // metadata landmark are defined using coord
+                        Landmark newlandmark(name, m_typelandmark);
+                        std::shared_ptr<GroupNode> gn = std::make_shared<GroupNode>();
+                        for (Coord const& coord : vcoord) {
+                            // create node + group of node
+                            std::shared_ptr<Node> nd = std::make_shared<Node>();
+                            nd->setCoord(coord);
+                            femodel->set<Node>(nd);
+                            gn->addInGroup(nd->getId());
+                        }
+                        femodel->set<GroupNode>(gn);
+                        newlandmark.get_groupNode().push_back(gn->getId());
+                        metadata.addLandmark(newlandmark);
+                    }
+                    else if ((!isAuto()) && (key.size() == 1)) {
                         Landmark newlandmark(name, m_typelandmark);
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
@@ -550,7 +567,6 @@ namespace piper {
                             itt++;
                         }
                     }
-				}
 			}
 
 			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {

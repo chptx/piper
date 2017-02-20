@@ -106,6 +106,8 @@ namespace piper {
 				Landmark::Type m_typelandmark;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
+                VCoord vcoord;
+
             };
 
 			class AssociationControlPoint: public TermDescription {
