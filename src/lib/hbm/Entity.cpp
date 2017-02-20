@@ -237,10 +237,12 @@ void Entity::serializeXml(tinyxml2::XMLElement* element) const {
     }
 }
 
-//void Entity::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
-//    BaseMetadataGroup::serializePmr(element, fem);
-//
-//}
+void Entity::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+    BaseMetadataGroup::serializePmr(element, fem);
+    if (m_innernormal) {
+        element->SetAttribute("innernormals", "true");
+    }
+}
 
 void Entity::parseXml(tinyxml2::XMLElement* element) {
     BaseMetadataGroup::parseXml(element);

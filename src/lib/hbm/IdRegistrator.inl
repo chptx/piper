@@ -142,7 +142,6 @@ namespace piper {
                 m_piperIdToKWMap.clear();
                 for (typename IdRegistrator<T, TT>::map_kw::const_iterator it = m_registered.begin(); it != m_registered.end(); ++it) {
                     for (typename IdRegistrator<T, TT>::map_idv::const_iterator itv = it->second.begin(); itv != it->second.end(); ++itv) {
-                        std::cout << itv->second << " - " << it->first << " - " << itv->first.infoId() << std::endl;
                         m_piperIdToKWMap.insert(std::make_pair(itv->second, std::pair<std::string, IdKey>(it->first, itv->first)));
                     }
                 }

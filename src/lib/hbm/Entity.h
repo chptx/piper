@@ -78,7 +78,7 @@ public:
     void setFlagNormalesInner(bool const& truefalse) { m_innernormal = truefalse; }
 
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
-    //virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
+    virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 private:
 
 
