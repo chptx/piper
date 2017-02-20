@@ -444,6 +444,10 @@ void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthro
     if (joint)
         serializeContPmr(m_joints, "joint", xmlMetadata, fem);
 
+    if (HbmParameter)
+        serializeContPmr(m_hbmparameters, "hbm_parameter", xmlMetadata, fem);
+
+
     // write tinyxml document
     metadata.SaveFile(file.c_str());
     if (metadata.Error()) {

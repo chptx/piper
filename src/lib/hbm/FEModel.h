@@ -67,7 +67,7 @@ namespace piper {
             friend class MeshDefNID;
             friend class MeshDefINDEX;
             friend class parser::Associationparameter; //\todo erwan: bad design....
-
+            friend class HbmParameter;
         public:
             // ------------- Constructor --------------
             FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),

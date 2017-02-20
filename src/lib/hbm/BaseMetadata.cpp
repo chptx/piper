@@ -79,7 +79,7 @@ namespace piper {
                 serializeValueCont(xmlId, vid);
                 xmlKw->InsertEndChild(xmlId);
             }
-            else {
+            else if (vnames.size() > 0) {
                 tinyxml2::XMLElement* xmlname = element->GetDocument()->NewElement("name");
                 serializeValueCont(xmlname, vnames);
                 xmlKw->InsertEndChild(xmlname);
@@ -93,7 +93,6 @@ namespace piper {
         BaseMetadata::serializePmr(element);
 
         std::map<std::string, std::vector<IdKey>> fe_ids;
-        IdKey feid;
         VId vid_gg;
         if (has_groupGroup() && !this->groupGroup.empty()) {
             std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupGroups>();
