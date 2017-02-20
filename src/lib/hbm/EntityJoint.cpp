@@ -1,6 +1,7 @@
 #include "EntityJoint.h"
 
 #include "xmlTools.h"
+#include "FEModel.h"
 
 #include <sstream>
 
@@ -54,6 +55,19 @@ void BaseJointMetadata::serializeXml(tinyxml2::XMLElement* element) const
     serializeValueCont(xmlDof, m_dof);
     element->InsertEndChild(xmlDof);
 }
+
+void BaseJointMetadata::serializePmr(tinyxml2::XMLElement* element) const {
+    //Dof
+    tinyxml2::XMLElement* xmlDof = element->GetDocument()->NewElement("setDof");
+    serializeValueCont(xmlDof, m_dof);
+    element->InsertEndChild(xmlDof);
+    //Dof type 
+    tinyxml2::XMLElement* xmlDofType = element->GetDocument()->NewElement("setConstrainedDofType");
+    xmlDofType->SetAttribute("constrainedDofType", constrainedDofTypeToStr.at(m_constrainedDofType).c_str());
+    element->InsertEndChild(xmlDofType);
+
+}
+
 
 EntityJoint::EntityJoint()
     : BaseJointMetadata()
@@ -120,6 +134,52 @@ void EntityJoint::serializeXml(tinyxml2::XMLElement* element) const
     }
 
 }
+
+
+void EntityJoint::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+    BaseMetadata::serializePmr(element);
+
+    // entity master
+    std::map<std::string, std::vector<IdKey>> fe_ids;
+    tinyxml2::XMLElement* xmlent1 = element->GetDocument()->NewElement("entity_master");
+    xmlent1->SetAttribute("name", m_entity1Name.c_str());
+    tinyxml2::XMLElement* xmlframe1 = element->GetDocument()->NewElement("setFrame");
+    std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Frame>();
+    std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(m_entity1FrameId);
+    if (it != mpIds.end() && it->second.first != "CreatedFrame")
+        fe_ids[it->second.first].push_back(it->second.second);
+    else {
+        xmlframe1->SetAttribute("type", "global");
+        Id idorg = fem.get<Frame>(m_entity1FrameId)->getOriginId();
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsNode = fem.computePiperIdToIdKeyMap<Node>();
+        fe_ids[mpIdsNode.at(idorg).first].push_back(mpIdsNode.at(idorg).second);
+    }
+    serializePmr_FEids(xmlframe1, fe_ids);
+    fe_ids.clear();
+    xmlent1->InsertEndChild(xmlframe1);
+    element->InsertEndChild(xmlent1);
+
+    // entity slave
+    tinyxml2::XMLElement* xmlent2 = element->GetDocument()->NewElement("entity_slave");
+    xmlent1->SetAttribute("name", m_entity2Name.c_str());
+    tinyxml2::XMLElement* xmlframe2 = element->GetDocument()->NewElement("setFrame");
+    it = mpIds.find(m_entity2FrameId);
+    if (it != mpIds.end() && it->second.first != "CreatedFrame")
+        fe_ids[it->second.first].push_back(it->second.second);
+    else {
+        xmlframe2->SetAttribute("type", "global");
+        Id idorg = fem.get<Frame>(m_entity2FrameId)->getOriginId();
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsNode = fem.computePiperIdToIdKeyMap<Node>();
+        fe_ids[mpIdsNode.at(idorg).first].push_back(mpIdsNode.at(idorg).second);
+    }
+    serializePmr_FEids(xmlframe2, fe_ids);
+    fe_ids.clear();
+    xmlent2->InsertEndChild(xmlframe2);
+    element->InsertEndChild(xmlent2);
+
+    BaseJointMetadata::serializePmr(element);
+}
+
 
 AnatomicalJoint::AnatomicalJoint()
     : BaseJointMetadata()

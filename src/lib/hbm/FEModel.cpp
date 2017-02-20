@@ -731,6 +731,13 @@ namespace piper {
         std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<FEModelParameter>() const {
             return m_registorModelparameter.computePiperIdToIdKeyMap();
         }
+
+
+        template< >
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Frame>() const {
+            return m_registorFrame.computePiperIdToIdKeyMap();
+        }
+
         template<>
 		void FEModel::deleteComponent<Node>(const Id& id) {
 			delNode(id);
