@@ -45,6 +45,7 @@ void Metadata::clear()
     m_joints.clear();
     m_contacts.clear();
 	m_hbmparameters.clear();
+    m_genmetadatas.clear();
     m_anthropometry.clear();
 }
 
@@ -172,6 +173,12 @@ Metadata::LandmarkCont const& Metadata::landmarks() const
 }
 
 Landmark& Metadata::landmark(std::string const& name)
+{
+    // TODO check existence
+    return m_landmarks.at(name);
+}
+
+Landmark const& Metadata::landmark(std::string const& name) const
 {
     // TODO check existence
     return m_landmarks.at(name);

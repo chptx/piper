@@ -17,11 +17,6 @@
             <units mass="kg" />
             <value>50.4</value>
         </target>
-        <target type="AnthropometricLength">
-            <name>Left_femur_length</name>
-            <units length="m" />
-            <value>300</value>
-        </target>
         <target type="FixedBone">
             <name>Fixed_pelvis</name>
             <bone>Pelvic_bone</bone>
@@ -52,16 +47,21 @@
             <name>YoungModulusMaterialtarget</name>
             <value>0.52</value>
         </target>
-        <target type="AnthropometricBodySection">
+        <target type="AnthropometricDimension">
             <name>CHEST_DEPTH</name>
             <units length="m" />
             <value>276.2486</value>
             <posture type="standingANSUR88"/>
         </target>
-        <target type="AnthropometricBodySection">
+        <target type="AnthropometricDimension">
             <name>WAIST_BRTH_OMPHALION</name>
             <units length="mm" />
             <value>331.49</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Left_femur_length</name>
+            <units length="m" />
+            <value>300</value>
         </target>
         <target type="ControlPoint">
             <name>ControlPointTarget_0</name>

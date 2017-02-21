@@ -274,9 +274,7 @@ namespace piper {
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
-			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-				dataList.append(QString::fromStdString(target.name()));
-			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
 				dataList.append(QString::fromStdString(target.name()) );
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.name()) );
@@ -303,9 +301,7 @@ namespace piper {
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
-			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-				dataList.append(QString::fromStdString(target.type()));
-			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
 				dataList.append(QString::fromStdString(target.type()));
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.type()));
@@ -526,7 +522,7 @@ namespace piper {
                         }
                         else{
                             // Create Frame if it does not exist
-                            if (m_fem.get<Frame>(id)->isCompletelyDefined())
+                            if (m_fem.get<FEFrame>(id)->isCompletelyDefined())
                             {
                                 Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
                                 Eigen::Isometry3d frame(framequat);

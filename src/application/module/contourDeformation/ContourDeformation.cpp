@@ -1,5 +1,7 @@
 #include "ContourDeformation.h"
 #include "lib/hbm/VtkSelectionTools.h"
+#include "anatomyDB/query.h"
+
 #define LEFT_KNEE_FLEXION_MIN 
 #define LEFT_KNEE_FLEXION_MAX
 #define RIGHT_KNEE_FLEXION_MIN
@@ -3344,7 +3346,7 @@ namespace piper {
 					type = pElement->Attribute("type");
 					name = pElement->Attribute("name");
 					value = pElement->Attribute("value");
-					if (type == "AnthropometricBodySection")
+					if (type == "AnthropometricDimension")
 						std::cout << "Target : " << name << "\t Value : " << value << std::endl;
 					pElement = pElement->NextSiblingElement("target");
 				}
@@ -3379,8 +3381,8 @@ namespace piper {
 
 		QVariantMap ContourDeformation::ui_setGebodVals(){
 			QVariantMap map;
-			if (Context::instance().project().target().anthropometricLength.size() > 0){
-				for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++it){
+			if (Context::instance().project().target().anthropometricDimension.size() > 0){
+				for (auto it = Context::instance().project().target().anthropometricDimension.begin(); it != Context::instance().project().target().anthropometricDimension.end(); ++it){
 
 					//replacing '-' with '_' in target names
 					std::string name = (*it).name();

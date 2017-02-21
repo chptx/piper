@@ -22,6 +22,7 @@ set(PIPER_SOURCE_DIR ${CMAKE_SOURCE_DIR})
 set(PIPER_SHARE_DIR "${CMAKE_SOURCE_DIR}/../share")
 set(PIPER_DATA_PATH "${PIPER_SHARE_DIR}/data/")
 set(PIPER_OCTAVE_SCRIPT_PATH "${PIPER_SHARE_DIR}/octave/")
+set(PIPER_PYTHON_SCRIPT_PATH "${PIPER_SHARE_DIR}/python/")
 # the share folder in build tree
 if(MSVC_IDE)
     set(PIPER_BUILD_SHARE_DIR "${CMAKE_BINARY_DIR}/bin/share") # hack to have correct relative path from piper executable

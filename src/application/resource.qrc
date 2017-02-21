@@ -104,15 +104,21 @@
         <file>module/metaEditor/EditorJointWindow.qml</file>
         <file>module/metaEditor/EditorContourWindow.qml</file>
         <file>module/metaEditor/CompleteContourCLWindow.qml</file>
+        <file>module/BodySectionPersonalizing/AnthropoComponent.qml</file>
+        <file>module/BodySectionPersonalizing/AnthropoModelTree.qml</file>
+        <file>module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
-        <file>module/BodySectionPersonalizing/Listmodeldimensiontype.qml</file>
+        <file>module/BodySectionPersonalizing/DimensionTypeSection.qml</file>
+        <file>module/BodySectionPersonalizing/DimensionTypeSegment.qml</file>
         <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
         <file>module/BodySectionPersonalizing/TargetDimension.qml</file>
         <file>module/BodySectionPersonalizing/Krigingdeformation.qml</file>
         <file>module/BodySectionPersonalizing/BodyDimension.qml</file>
+        <file>module/BodySectionPersonalizing/BodyDimensionTab.qml</file>
         <file>module/BodySectionPersonalizing/BodySection.qml</file>
+        <file>module/BodySectionPersonalizing/BodySegment.qml</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
         <file>module/contourDeformation/ContourCLWindow.qml</file>
@@ -180,5 +186,6 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+        <file>module/sofaPositioning/ReloadButton.qml</file>
     </qresource>
 </RCC>

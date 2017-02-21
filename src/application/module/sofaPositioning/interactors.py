@@ -91,8 +91,8 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
             sceneCommon.scene.root.getObject("odesolver").stabilization="pre-stabilization"
 
     def setAllNodesActivated(self,activated):
-        if not sceneCommon.allNodes is None:
-            sceneCommon.allNodes.activated = activated
+        for node in sceneCommon.allNodesList:
+            node.activated = activated
 
     def setAutoStop(self, autoStop):
         self.autoStop = autoStop
@@ -187,7 +187,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
         for behavior in sceneCommon.scene.behaviors.values():
             behavior.sampler.showSamples = show
 
-    def setShowBones(self, show):
+    def setShowBones(self, show): # special case, bones can have several visuals
         for bone in sceneCommon.scene.rigids.values():
             for visual in bone.visuals.values():
                 visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
@@ -195,8 +195,8 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                     visual.node.propagatePositionAndVelocity()
                 visual.node.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayQmlInteractor.Qt_PartiallyChecked) else "showWireframe"
 
-    def setShowSkin(self, show):
-        for solid in sceneCommon.model.getSolidsByTags({"skin"}):
+    def setShow(self, tag, show):
+        for solid in sceneCommon.model.getSolidsByTags({tag}):
             for visual in sceneCommon.scene.visuals[solid.id].values():
                 visual.node.activated = (show != DisplayQmlInteractor.Qt_UnChecked)
                 if (show != DisplayQmlInteractor.Qt_UnChecked):

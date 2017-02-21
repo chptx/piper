@@ -6,6 +6,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
@@ -13,22 +14,35 @@ ModuleToolWindow
     width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
-
-
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property MessageDialog _warningDialog
-
+    property string currentSection:""
     onVisibleChanged: {
-        deselectAllBodysection()
+        _myBodySectionPersonalizing.currentBodySection=""
     }
-
-
-    function deselectAllBodysection() {
-        _myBodySectionPersonalizing.setCurrentBodysection("")
-        bodysectionTableView.currentRow=-1
+    onCurrentSectionChanged: {
+//        console.log("onCurrentSectionChanged " + window.currentSection)
+        _myBodySectionPersonalizing.currentBodySection=window.currentSection
         bodysectionTableView.selection.clear()
+        if (window.currentSection!=="") {
+            bodysectionTableView.currentRow = bodysectionTableView.model.get(window.currentSection)
+            bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+            currentSectionGroup.enabled=true
+            controlPointGroup.enabled=true
+        }
+        else {
+            bodysectionTableView.currentRow = -1
+            currentSectionGroup.enabled=false
+            controlPointGroup.enabled=false
+        }
     }
-
+    Connections {
+        target: _myBodySectionPersonalizing
+        onCurrentBodySectionChanged: {
+//            console.log("onCurrentBodySectionChanged " + _myBodySectionPersonalizing.currentBodySection)
+            window.currentSection = _myBodySectionPersonalizing.currentBodySection
+        }
+    }
     GridLayout
     {
         anchors.fill: parent
@@ -42,13 +56,10 @@ ModuleToolWindow
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 0
-
-
                 Button {
                     id: newBodysectionButton
                     Layout.fillWidth : true
                     action: newSection
-
                 }
                 TableView {
                     id: bodysectionTableView
@@ -59,39 +70,23 @@ ModuleToolWindow
                     model: _myBodySectionPersonalizing.modelBodysection
                     headerVisible: false
                     selectionMode: SelectionMode.SingleSelection
-
-                    function deselectAllBodysection() {
-                        _myBodySectionPersonalizing.setCurrentBodysection("")
-                        bodysectionTableView.currentRow=-1
-                        bodysectionTableView.selection.clear()
-                        currentSectionGroup.enabled=false
-                        controlPointGroup.enabled=false
-                    }
-
                     TableViewColumn {
                         role: "NameRole"
                         title: "Name"
                         resizable: false
                     }
+//                    onModelChanged: {
+//                        currentRow=-1
+//                    }
                     onCurrentRowChanged: {
                         if (currentRow > -1) {
-                            _myBodySectionPersonalizing.setCurrentBodysection(model.get(currentRow))
-                            bodysegment1.clear()
-                            bodysegment2.clear()
-                            currentSectionGroup.enabled=true
-                            controlPointGroup.enabled=true
+                            window.currentSection = model.get(currentRow)
                         }
                         else {
-                            deselectAllBodysection()
+                            window.currentSection=""
                         }
                     }
                     Menu { id: contextMenuBodySection
-                        MenuItem {
-                            action: renameBodysectionAction
-                        }
-                        MenuItem {
-                            action: deleteBodysectionAction
-                        }
                     }
                     rowDelegate: Item {
                         Rectangle {
@@ -99,7 +94,7 @@ ModuleToolWindow
                                 left: parent.left
                                 right: parent.right
                                 verticalCenter: parent.verticalCenter
-                            }//anchors
+                            }
                             height: parent.height
                             color: styleData.selected ? 'lightblue' : 'white'
                             MouseArea {
@@ -154,96 +149,48 @@ ModuleToolWindow
                             if (bodysectionTableView.currentRow > -1)
                                 _myBodySectionPersonalizing.setSkinRegion(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
                         }
-                        onSetCurrentItem: {
-                            //                                                if (bodysectionTableView.currentRow > -1)
-                            //                                                    _myBodySectionPersonalizing.updateSkinregion( tableItem)
-                        }
                         onRemoveCurrentItem: {
                             if (bodysectionTableView.currentRow > -1)
                                 _myBodySectionPersonalizing.removeskinregion(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
                         }
                     }
                 }
-//                RowLayout {
-//                    id: rowFrame
-//                    Label {
-//                        id: reframeText
-//                        Layout.fillHeight : true
-//                        width: parent.width*0.4
-//                        text: "Reference Frame"
-//                        horizontalAlignment: TextInput.AlignHCenter
-//                    }
-//                    ComboBox {
-//                        id: refframeCombo
-//                        Layout.fillWidth : true
-//                        Layout.fillHeight : true
-//                        width: parent.width*0.6
-//                        model: _myBodySectionPersonalizing.hbmframeentities
-//                        Connections {
-//                            target: _myBodySectionPersonalizing
-//                            onRefFrameChanged: refframeCombo.currentIndex = refframeCombo.find(_myBodySectionPersonalizing.refFrame)
-//                        }
-//                        onCurrentIndexChanged: {
-//                            if (refframeCombo.currentIndex>-1)
-//                                _myBodySectionPersonalizing.setRefFrame( refframeCombo.textAt(refframeCombo.currentIndex))
-//                        }
-//                    }
-//                }
-                Label {
-                    id: bodysegmentText
+                RowLayout {
                     Layout.fillWidth : true
-                    text: "Body Segment Axis"
-                    horizontalAlignment: TextInput.AlignHCenter
-                }
-                ComboTableComponent {
-                    id: bodysegment1
-                    Layout.fillWidth : true
-                    implicitTableHeight: 60
-
-                    internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-                    internalTableModel: _myBodySectionPersonalizing.lislandmarkprox
-                    onAddInTable: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setProxLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
+                    Label {
+                        id: bodysegmentText
+                        Layout.fillWidth : true
+                        text: "Body Segment"
+                        horizontalAlignment: TextInput.AlignHCenter
                     }
-                    onSetCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
-                            bodysegment2.clear()
+                    ComboBox {
+                        id: segment
+                        Layout.fillWidth : true
+                        model: _myBodySectionPersonalizing.listBodySegment
+                        Component.onCompleted: segment.find(_myBodySectionPersonalizing.bodySegment)
+                        onActivated: {
+                            if (index > 0) {
+                                segment.currentIndex = index
+                                _myBodySectionPersonalizing.setBodySegment(segment.textAt(segment.currentIndex))
+                            }
                         }
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeProxLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
-                    }
-                }
-                ComboTableComponent {
-                    id: bodysegment2
-                    Layout.fillWidth : true
-                    implicitTableHeight: 60
-
-                    internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-                    internalTableModel: _myBodySectionPersonalizing.lislandmarkdist
-                    onAddInTable: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setDistLandmark(bodysectionTableView.model.get(bodysectionTableView.currentRow), comboItem)
-                    }
-                    onSetCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1) {
-                            bodysegment1.clear()
-                            _myBodySectionPersonalizing.updateSegmentLandmarks( tableItem)
+                        onModelChanged: {
+                            if (bodysectionTableView.currentRow > -1)
+                                currentIndex = segment.find(_myBodySectionPersonalizing.bodySegment)
                         }
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodysectionTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeDistLandBodySection(bodysectionTableView.model.get(bodysectionTableView.currentRow), tableItem)
+                        Connections {
+                            target: _myBodySectionPersonalizing
+                            onBodySegmentChanged: {
+                                segment.currentIndex = segment.find(_myBodySectionPersonalizing.bodySegment)
+                            }
+                        }
                     }
                 }
                 SpinSliderComponent {
                     id: positionComp
                     title: "position"
                     Layout.fillWidth : true
-                    incValue: 0.1
+                    incValue: 0.01
                     maxValue: 1
                     minValue: 0
                     decimals: 2
@@ -375,21 +322,7 @@ ModuleToolWindow
         onTriggered:
             nameBodySectionDialog.open()
     }
-    Action {
-        id: deleteBodysectionAction
-        text: qsTr("Delete")
-        onTriggered: {
-            _myBodySectionPersonalizing.deleteBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow))
-            bodysectionTableView.deselectAllBodysection()
-        }
-    }
-    Action {
-        id: renameBodysectionAction
-        text: qsTr("Rename")
-        onTriggered: {
-            renameDialog.open()
-        }
-    }
+
 
 
 
@@ -404,11 +337,14 @@ ModuleToolWindow
                 if (!(spy))
                     _warningDialog.open()
                 else {
-                    //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
-                    bodysectionTableView.currentRow = bodysectionTableView.model.get(modelname.text)
-                    bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
+                    window.currentSection = modelname.text
                     modelname.text=""
                 }
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                modelname.text=""
             }
         }
         TextField {
@@ -425,45 +361,42 @@ ModuleToolWindow
         }
 
     }
-    Dialog {
-        id: renameDialog
-        title: qsTr("New name of the Body Section")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
-            if (!(spy))
-                _warningDialog.open()
-            else {
-                //_myBodySectionPersonalizing.setCurrentBodysection(modelname.text)
-                bodysectionTableView.currentRow = bodysectionTableView.model.get(modelrename.text)
-                bodysectionTableView.selection.select(bodysectionTableView.currentRow, bodysectionTableView.currentRow)
-                modelrename.text=""
-            }
-        }
-        onVisibleChanged: {
-            if (visible == true) {
-                if (bodysectionTableView.currentRow > -1)
-                    modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
-                else
-                    modelrename.text=""
-            }
-        }
-        TextField {
-            id: modelrename
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
-        }
-        Component.onCompleted: {
-            width=500;
-            if (bodysectionTableView.currentRow > -1)
-                modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
-            else
-                modelrename.text=""
-        }
-    }
+//    Dialog {
+//        id: renameDialog
+//        title: qsTr("New name of the Body Section")
+//        standardButtons: StandardButton.Ok | StandardButton.Cancel
+//        property bool spy
+//        onAccepted: {
+//            renameDialog.spy = _myBodySectionPersonalizing.renameBodysection(_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow), modelrename.text)
+//            if (!(spy))
+//                _warningDialog.open()
+//            else {
+//                _myBodySectionPersonalizing.currentBodySection = modelrename.text
+//            }
+//        }
+//        onVisibleChanged: {
+//            if (visible == true) {
+//                if (bodysectionTableView.currentRow > -1)
+//                    modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+//                else
+//                    modelrename.text=""
+//            }
+//        }
+//        TextField {
+//            id: modelrename
+//            Layout.fillWidth: true
+//            anchors.left: parent.left
+//            anchors.right: parent.right
+//            focus: true
+//        }
+//        Component.onCompleted: {
+//            width=500;
+//            if (bodysectionTableView.currentRow > -1)
+//                modelrename.text=_myBodySectionPersonalizing.modelBodysection.get( bodysectionTableView.currentRow)
+//            else
+//                modelrename.text=""
+//        }
+//    }
 
     Component.onCompleted: {
         adjustWindowSizeToContent();

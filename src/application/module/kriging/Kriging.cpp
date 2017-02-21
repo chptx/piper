@@ -1,44 +1,21 @@
 #include "Kriging.h"
 
-#include <QDebug>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QFile>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
-
 #include <utility>
 #include <functional>
 
-#include <tinyxml/tinyxml2.h>
-
-#include "common/message.h"
-#include "common/logging.h"
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 #include "common/KrigingTargetGenerator.h"
-//#include "common/ChildScaling.h"
 
 #include "kriging/KrigingPiperInterface.h"
 #include "kriging/CtrlPtLoader.h"
-#include "hbm/Metadata.h"
-#include "hbm/Landmark.h"
 #include "hbm/Helper.h"
 
 #include "vtkGeodesicDistanceByHeat.h"
 #include <vtkColorTransferFunction.h>
-
-#include <vtkProperty.h>
-#include <vtkPolyData.h>
-#include <vtkGlyph3DMapper.h>
-#include <vtkPolyDataMapper.h>
 #include <vtkPointData.h>
-#include <vtkAppendFilter.h>
+#include <vtkPolyDataMapper.h>
 
-
-#include "anatomyDB/query.h"
 
 #include "common/OctaveProcess.h"
 #include "common/helper.h"
@@ -232,7 +209,8 @@ namespace piper {
 
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 
-            //InitModuleData();
+            m_krigingdisplay.init(&m_kriging, &Context::instance().display());
+
         }
 
         Kriging::~Kriging() {
@@ -377,14 +355,14 @@ namespace piper {
         }
 
         void Kriging::doInitModuleData(std::string const& initdata) {
-            pInfo() << START << "Module Kirging initialization ";
-            Context::instance().display().RemoveNonpersistentActors();
-            m_previewmodels.clear();
+            pInfo() << START << "Module Kriging initialization ";
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
-            m_ControlPointsMesh.clear();
-            m_TargetPointsMesh.clear();
-            m_TargetAssoMesh.clear();
+            m_kriging.clearSystemMatrix();
+            //m_controlPointsSource.clear();
+            //m_targetPoints.clear();
+            //m_assoSourceTargetPoints.clear();
+            //
             checkControlsourcePoints();
             checkTargetPoints();
             if (initdata != "none") {
@@ -403,7 +381,6 @@ namespace piper {
         void Kriging::checkControlsourcePoints() {
             if (!Context::instance().hasModel()) {
                 m_controlPointsSource.clear();
-                m_ControlPointsMesh.clear();
                 return;
             }
             if (m_controlPointsSource.size() > 0) {
@@ -438,8 +415,6 @@ namespace piper {
         void Kriging::checkTargetPoints() {
             if (!Context::instance().hasModel()) {
                 m_targetPoints.clear();
-                m_TargetPointsMesh.clear();
-                m_TargetAssoMesh.clear();
                 m_assoSourceTargetPoints.clear();
                 return;
             }
@@ -799,129 +774,33 @@ namespace piper {
 
 
         void Kriging::updateDisplay() {
+            m_krigingdisplay.reset();
             Context::instance().display().RemoveNonpersistentActors();
-            m_ControlPointsMesh.clear();
-            m_TargetPointsMesh.clear();
-            m_TargetAssoMesh.clear();
-            updateDisplayControlPointsSource();
-            updateDisplayTargetPoints();
-            updateDisplayCurrentControlPointsSource();
-            updateDisplayCurrentTargetPoints();
-            Context::instance().display().Refresh();
-        }
-
-        void Kriging::updateDisplayControlPointsSource() {
-            //resetActorsControlPointsSource();
-            if (m_controlPointsSource.size() > 0) {
-                piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
-                piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
-                //
-                for (auto const& curset : m_controlPointsSource)  {
-                    if (m_ControlPointsMesh.find(curset.first) == m_ControlPointsMesh.end()) {
-                        std::vector<Coord> curvcoord;
-                        metadata.interactionControlPoint(curset.first).getCoordControlPoint(fem, curvcoord);
-                        // create a vtk polydata for cotrol points
-                        vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                        vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-                        controlPointPoints->Allocate(curvcoord.size());
-                        controlPointMesh->SetPoints(controlPointPoints);
-                        for (auto const& cur : curvcoord)
-                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-
-                        m_ControlPointsMesh[curset.first] = controlPointMesh;
-                    }
-                    Context::instance().display().AddGroupOfPoints(m_ControlPointsMesh[curset.first], "source_" + curset.first,
-                        Context::instance().display().POINTHIGHLIGHT_RADIUS, false, "", DISPLAY_MODE::ALL, false, false);
-                    Context::instance().display().SetObjectColor("source_" + curset.first, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
-                }
+            // source
+            for (auto const& curset : m_controlPointsSource)  {
+                m_krigingdisplay.displayControlPointsSource(curset.first, true, false);
             }
-        }
-
-        void Kriging::updateDisplayCurrentControlPointsSource() {
-            // reset color
-            if (m_controlPointsSource.size() > 0) {
-                piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
-                for (auto const& curset : m_controlPointsSource)  {
-                    Context::instance().display().SetObjectColor("source_" + curset.first, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
-                }
-                //set curretn in red
-                if (m_currentControlPointSource.size() > 0) {
-                    Context::instance().display().SetObjectColor("source_" + m_currentControlPointSource, 1, 0, 0);
-                }
-            }
-        }
-
-        void Kriging::updateDisplayTargetPoints() {
-            //resetActorsTargetPoints();
+            if (m_currentControlPointSource.size() > 0)
+                m_krigingdisplay.HighlightControlPointsSource(m_currentControlPointSource, false);
+            // target
             piper::hbm::TargetList const& target = Context::instance().project().target();
+            for (auto const& curset : target.controlPoint)  {
+                if (m_targetPoints.find(curset.name()) != m_targetPoints.end()) {
+                    m_krigingdisplay.displayControlPointsTarget(curset.name(), true, false);
+                }
+            }
+            if (m_currentTargetPoints.size() > 0) {
+                if (m_assoSourceTargetPoints.find(m_currentTargetPoints) == m_assoSourceTargetPoints.end())
+                    m_krigingdisplay.HighlightControlPointsTarget(m_currentTargetPoints, false);
+                else
+                    m_krigingdisplay.HighlightControlPointsTarget(m_currentTargetPoints, false, m_assoSourceTargetPoints[m_currentTargetPoints]);
+            }
             //
-            if (target.controlPoint.size() > 0) {
-                for (auto const& curset : target.controlPoint)  {
-                    if (m_targetPoints.find(curset.name()) != m_targetPoints.end()) {
-                        if (m_TargetPointsMesh.find(curset.name()) == m_TargetPointsMesh.end()) {
-
-                            std::vector<Coord> const& curvcoord = curset.value();
-                            //
-                            // create a vtk polydata for cotrol points
-                            vtkSmartPointer<vtkPolyData> targetPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                            vtkSmartPointer<vtkPoints> targetPointPoints = vtkSmartPointer<vtkPoints>::New();
-                            targetPointPoints->Allocate(curvcoord.size());
-                            targetPointMesh->SetPoints(targetPointPoints);
-                            for (auto const& cur : curvcoord)
-                                targetPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-
-                            m_TargetPointsMesh[curset.name()] = targetPointMesh;
-                        }
-                        Context::instance().display().AddGroupOfPoints(m_TargetPointsMesh[curset.name()], "target_" + curset.name(),
-                            false, Context::instance().display().POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ALL, false, false);
-                        Context::instance().display().SetObjectColor("target_" + curset.name(), 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
-                    }
-                }
-            }
-        }
-
-        void Kriging::updateDisplayCurrentTargetPoints() {
-            // reset color
-            if (m_targetPoints.size() > 0) {
-                for (auto const& curset : m_targetPoints)  {
-                    Context::instance().display().SetObjectColor("target_" + curset.first, 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
-                }
-                //set curretn in red
-                if (m_currentTargetPoints.size() > 0) {
-                    Context::instance().display().SetObjectColor("target_" + m_currentTargetPoints, 0, 1, 0);
-                    if (m_assoSourceTargetPoints.find(m_currentTargetPoints) != m_assoSourceTargetPoints.end()) {
-                        if (m_TargetAssoMesh.find(m_currentTargetPoints) == m_TargetAssoMesh.end()) {
-                            std::string assosource = m_assoSourceTargetPoints[m_currentTargetPoints];
-                            size_t n_target, n_source;
-                            n_target = m_targetPoints[m_currentTargetPoints];
-                            n_source = m_controlPointsSource[assosource];
-                            if (n_target < n_source)
-                                pWarning() << "the number of target points is inferior to the number of source points.";
-                            else if (n_source > n_target)
-                                pWarning() << "the number of source points is inferior to the number of target points.";
-                            size_t n_points = std::min(n_target, n_source);
-
-                            vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
-
-                            appendFilter->AddInputData(m_ControlPointsMesh[m_assoSourceTargetPoints[m_currentTargetPoints]]);
-                            appendFilter->AddInputData(m_TargetPointsMesh[m_currentTargetPoints]);
-                            appendFilter->Update();
-
-                            vtkSmartPointer<vtkUnstructuredGrid> assoMesh = appendFilter->GetOutput();
-                            vtkIdType list[8];
-                            for (size_t n = 0; n < n_points; n++) {
-                                list[0] = n;
-                                list[1] = n + n_source;
-                                assoMesh->InsertNextCell(VTK_LINE, 2, list);
-                            }
-                            m_TargetAssoMesh[m_currentTargetPoints] = assoMesh;
-                        }
-                        Context::instance().display().AddVtkPointSet(m_TargetAssoMesh[m_currentTargetPoints], "Asso_" + m_currentTargetPoints,
-                            false, DISPLAY_MODE::ALL, false, false);
-                        Context::instance().display().SetObjectColor("Asso_" + m_currentTargetPoints, 255.0 / 255.0, 255.0 / 255.0, 0.0 / 255.0);
-                    }
-                }
-            }
+            //updateDisplayControlPointsSource();
+            //updateDisplayTargetPoints();
+            //updateDisplayCurrentControlPointsSource();
+            //updateDisplayCurrentTargetPoints();
+            Context::instance().display().Refresh();
         }
 
         void Kriging::setCurrentControlPointSource(QString const& name) {
@@ -946,6 +825,7 @@ namespace piper {
 
         void Kriging::setAssoSourceTarget(QString const& target, QString const& source){
             m_assoSourceTargetPoints[target.toStdString()] = source.toStdString();
+            setUpKrigingSystem();
             updateDisplay();
             emit this->targetPointsChanged();
         }
@@ -953,103 +833,26 @@ namespace piper {
         void Kriging::removeAssoSourceTarget(QString const& target) {
             if (m_assoSourceTargetPoints.find(target.toStdString()) != m_assoSourceTargetPoints.end()) {
                 m_assoSourceTargetPoints.erase(target.toStdString());
-                m_TargetAssoMesh.erase(target.toStdString());
+                setUpKrigingSystem();
                 updateDisplay();
             }
             emit this->targetPointsChanged();
         }
 
-        void Kriging::generatePreview() {
-            setOperationSignals(false);
-            void(*generatePreviewWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
-                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            Context::instance().performAsynchronousOperation(std::bind(generatePreviewWrapper, this, &piper::kriging::Kriging::doGeneratePreview),
-                false, false, false, false, false);
-        }
-
-        void Kriging::doGeneratePreview() {
-            pInfo() << START << "generation of the preview: only skin entity is deformed.";
-
-            if (m_assoSourceTargetPoints.size() == 0) {
-                pCritical() << "Preview can not be generated: No control points source are associated with target points.";
-                return;
-            }
-
-            FEModel femodel = Context::instance().project().model().fem();
-
-            bool checkIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-            //look for entity skin(s)
-            std::vector<std::string> listskins;
-            hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-            if (entities.size() > 0) {
-                for (auto const& cur : entities) {
-                    if (cur.first.substr(0, 4) == "Skin")
-                        listskins.push_back(cur.first);
-                }
-            }
-            if (listskins.size() == 0) {
-                pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
-                return;
-            }
-
-            // get nodes ids
-            VId skinnodeids;
-            for (auto const& cur : listskins) {
-                VId curskinnodeids = Context::instance().project().model().metadata().entity(cur).getEntityNodesIds(Context::instance().project().model().fem());
-                skinnodeids.insert(skinnodeids.end(), curskinnodeids.begin(), curskinnodeids.end());
-            }
-            //get unique node ids
-            SId s(skinnodeids.begin(), skinnodeids.end());
-            skinnodeids.assign(s.begin(), s.end());
-            Nodes nodes_before, nodes_after;
-            // get copy of nodes that define entities skin(s)
-            for (auto const& cur : skinnodeids) {
-                NodePtr nd(new Node(*femodel.get<Node>(cur)));
-                nodes_before.setEntity(NodePtr(nd));
-            }
-
-            //// check if VTK rep for entitites has been already generated
-            //if (!Context::instance().display().HasActor(listskins[0]))
-            //    Context::instance().display().s
-
-            // extract VTK mesh entities to display them
-            for (auto const& cur : listskins) {
-                vtkSmartPointer<vtkPolyData> curentity = vtkSmartPointer<vtkPolyData>::New();
-                curentity->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur));
-                if (curentity == nullptr)
-                    pWarning() << "Missing mesh display for entity: " << cur << ".";
-                m_previewmodels[cur] = curentity;
-            }
-
-            // Kriging on skins entities for preview
+        void Kriging::setUpKrigingSystem() {
             std::vector<Coord> coord_source, coord_target;
             collectControlPoints(coord_source, coord_target);
-            KrigingPiperInterface m_kriging;
             m_kriging.clearSystemMatrix();
             m_kriging.setControlPoints(coord_source, coord_target,
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-            m_kriging.compute();
-            nodes_after = nodes_before;
-            m_kriging.applyDeformation(nodes_before, &nodes_after);
-            // update m_previewmodels
-            for (auto & cur : m_previewmodels) {
-                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
-                bool isMeshDefIndex = femodel.getMeshDefType() == MeshDefType::INDEX;
-                for (int i = 0; i < nid->GetNumberOfTuples(); i++) // for each node in the vtk representation
-                {
-                    int feNodeId = isMeshDefIndex ? i : nid->GetValue(i);
-                    if (nodes_after.getEntity(feNodeId) != nullptr) {
-                        cur.second->GetPoints()->SetPoint(i, nodes_after.getEntity(feNodeId)->getCoordX(), nodes_after.getEntity(feNodeId)->getCoordY(), nodes_after.getEntity(feNodeId)->getCoordZ());
-                    }
-                }
-                // add preview models as non persistent actors
-                std::string name("preview_" + cur.first);
-                Context::instance().display().AddVtkPointSet(cur.second, name, false, DISPLAY_MODE::ALL, false, true);
-                // change coor and opacity
-                Context::instance().display().SetObjectColor(name, 1, 0, 0, 0.5);
-            }
-            Context::instance().display().Refresh();
-            pInfo() << DONE;
+            m_kriging.compute(true);
+        }
+
+        void Kriging::generatePreview() {
+            if (m_assoSourceTargetPoints.size()>0) // at least one asso is required to define kriging system and generate preview
+                m_krigingdisplay.updatePreview();
+            else
+                pCritical() << "Kriging deformation is not defined: No control points source are associated with target points.";
         }
 
         void Kriging::collectControlPoints(piper::hbm::VCoord& sourcecoord, piper::hbm::VCoord& targetcoord) const {
@@ -1067,7 +870,13 @@ namespace piper {
                     if (curset.name() == cur.first)
                         curvcoord_target = curset.value();
                 }
-                size_t nb = std::min(curvcoord_target.size(), curvcoord_target.size());
+                size_t nb = std::min(curvcoord_target.size(), curvcoord_source.size());
+                if (curvcoord_target.size() < curvcoord_source.size())
+                    pWarning() << "the number of target points is inferior to the number of source points when " << cur.first
+                    << " is associated with source control point " << cur.second << ". Only the first " << nb << " points are considered.";
+                else if (curvcoord_target.size() > curvcoord_source.size())
+                    pWarning() << "the number of source points is inferior to the number of target points when " << cur.first
+                    << " is associated with source control point " << cur.second << ". Only the first " << nb << " points are considered.";
                 for (size_t n = 0; n < nb; n++) {
                     sourcecoord.push_back(curvcoord_source[n]);
                     targetcoord.push_back(curvcoord_target[n]);
@@ -1077,7 +886,7 @@ namespace piper {
 
 
         void Kriging::krige() {
-            setOperationSignals(true);
+            setOperationSignals(false);
             void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
             Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige),
@@ -1098,16 +907,6 @@ namespace piper {
             }
             HumanBodyModel& hbmref = Context::instance().project().model();
             Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-
-
-            // collect source & target control points coord and prepare matrix 
-            std::vector<Coord> coord_source, coord_target;
-            collectControlPoints(coord_source, coord_target);
-            KrigingPiperInterface m_kriging;
-            m_kriging.clearSystemMatrix();
-            m_kriging.setControlPoints(coord_source, coord_target,
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-            m_kriging.compute();
 
             // copy fem nodes
             m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
@@ -1192,71 +991,6 @@ namespace piper {
 
             pInfo() << DONE;
         }
-
-        //void Kriging::generateChidScalingTargetPoints() {
-        //    doGenerateChidScalingTargetPoints();
-        //    //setOperationSignals(true);
-        //    //void(*generateChidScalingTargetPointsWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
-        //    //    = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)() >;
-
-        //    //Context::instance().performAsynchronousOperation(std::bind(generateChidScalingTargetPointsWrapper, this,
-        //    //    &piper::kriging::Kriging::doGenerateChidScalingTargetPoints),
-        //    //    false, false, false, false, false);
-
-        //}
-
-        //void Kriging::doGenerateChidScalingTargetPoints() {
-        //    pInfo() << START << "Apply Octave script to generate target control points from current set of source control points to scale the child model.";
-
-        //    piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
-
-        //    // export target in temp directory
-        //    QString targetfilepath = QString::fromStdString(piper::tempDirectoryPath() + "/pipertarget.ptt");
-        //    QFileInfo infofile(targetfilepath);
-        //    QFile file(targetfilepath);
-        //    if (infofile.exists())
-        //        file.remove();
-        //    Context::instance().project().target().write(targetfilepath.toStdString());
-
-        //    //export current control point source (should be one defined on child for scaling and imported as txt file!!!!)
-        //    QString controlpointfilepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
-        //    exportControlPointsSource(m_currentControlPointSource, controlpointfilepath);
-
-        //    //get age target (avoid export pmd file and read it in octave
-        //    //check if model hbm is defined
-        //    if (!hbm.metadata().anthropometry().age.isDefined()) {
-        //        pCritical() << "Age metadata is not defined: script is not applied!";
-        //        return;
-        //    }
-        //    double age = hbm.metadata().anthropometry().age.value();
-
-        //    //path of the output file
-        //    QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
-        //    QFileInfo infofiletarget(outputFilePath);
-        //    QFile filetarget(outputFilePath);
-        //    if (infofiletarget.exists())
-        //        filetarget.remove();
-
-
-        //    // lanuch octave scripth
-        //    ChildScaling myChildScaling;
-
-        //    // load result
-        //    myChildScaling.compute(age, targetfilepath, controlpointfilepath, outputFilePath);
-
-        //    // read target in outputfile and make association
-        //    if (!infofiletarget.exists()) {
-        //        pCritical() << "Target control point file is not created: can not be loaded!";
-        //        return;
-        //    }
-        //    std::string source = m_currentControlPointSource;
-        //    std::string target = m_currentControlPointSource + "_target";
-        //    doLoadTargetPoint(outputFilePath.toStdString(), target);
-        //    setAssoSourceTarget(QString::fromStdString(target), QString::fromStdString(source));
-
-        //    pInfo() << DONE;
-        //}
-
 
         void Kriging::exportControlPointsSource(std::string const& controlPointSource, QString const& filepath) {
             if (m_currentControlPointSource == "") {

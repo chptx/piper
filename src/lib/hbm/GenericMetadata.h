@@ -51,6 +51,10 @@ public:
 	/// <PARAM NAME="skip nodes">If true, nodes will not be added to the output list.</parma>
 	void getGMNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D = false, bool skip2D = false, bool skip3D = false, bool skipnodes = false) const;
 
+    /// \returns vector of all nodes id of this generic metadata
+    VId getNodeIdVec(const FEModel& fem) const;
+
+
 
 protected:
 

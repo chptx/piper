@@ -185,9 +185,9 @@ namespace piper {
 						hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
 
 						piku << "/*************************************************/" << std::endl;
-                        hbm::FramePtr as = std::make_shared<Frame>();
-						as = c_fem.get<Frame>(tu);
-						temp1->fm = *c_fem.get<Frame>(tu);
+                        hbm::FramePtr as = std::make_shared<FEFrame>();
+						as = c_fem.get<FEFrame>(tu);
+						temp1->fm = *c_fem.get<FEFrame>(tu);
 
 						piku << "    getId : " << as->getId();
 						piku << " 1:  " << as->getFirstDirectionId();

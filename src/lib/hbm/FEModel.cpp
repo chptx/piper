@@ -397,7 +397,7 @@ namespace piper {
 		}
 
 		template< >
-		void FEModel::set<Frame>( FramePtr element) {
+		void FEModel::set<FEFrame>( FramePtr element) {
 			setComponent( &m_frames, element);
 		}
 
@@ -458,7 +458,7 @@ namespace piper {
 		};
 
 		template<>
-        void FEModel::set<Frame>(FramePtr frame, const string& key, const IdKey& id) {
+        void FEModel::set<FEFrame>(FramePtr frame, const string& key, const IdKey& id) {
 			m_registorFrame.registerId(frame, key, id);
 			set(frame);
 		}
@@ -524,7 +524,7 @@ namespace piper {
 		};
 
 		template<>
-		void FEModel::set<Frame>(FramePtr frame, const string& key) {
+		void FEModel::set<FEFrame>(FramePtr frame, const string& key) {
 			m_registorFrame.registerId(frame, key);
 			set(frame);
 		}
@@ -586,7 +586,7 @@ namespace piper {
 		}
 
 		template< >
-		string FEModel::infoId<Frame>(const Id& id) const{
+		string FEModel::infoId<FEFrame>(const Id& id) const{
 			return m_registorFrame.infoId(id);
 		}
 
@@ -647,7 +647,7 @@ namespace piper {
         }
 
         template< >
-        void FEModel::getInfoId<Frame>(const Id& idpiper, string& key, IdKey& id) const{
+        void FEModel::getInfoId<FEFrame>(const Id& idpiper, string& key, IdKey& id) const{
             m_registorFrame.getId_FE(idpiper, key, id);
         }
 
@@ -720,7 +720,7 @@ namespace piper {
 		}
 
 		template< >
-		void FEModel::deleteComponent<Frame>(const Id& id) {
+		void FEModel::deleteComponent<FEFrame>(const Id& id) {
 			m_frames.delEntity(id);
 			m_registorFrame.unregisteredId(id);
 		}
@@ -780,7 +780,7 @@ namespace piper {
             m_registorGroupE3D.clear();
         }
 
-		Frame const& FEModel::getFrame(const Id& id) const {
+		FEFrame const& FEModel::getFrame(const Id& id) const {
 			return *m_frames.getEntity(id);
 		}
 
@@ -892,13 +892,13 @@ namespace piper {
 
 
 		template< >
-        FramePtr FEModel::get<Frame>(const Id& id) {
+        FramePtr FEModel::get<FEFrame>(const Id& id) {
 			return m_frames.getEntity( id);
 		}
 
 
 		template< >
-        const FramePtr FEModel::get<Frame>(const Id& id) const {
+        const FramePtr FEModel::get<FEFrame>(const Id& id) const {
 			return m_frames.getEntity( id);
 		}
 
@@ -1162,7 +1162,7 @@ namespace piper {
 			//frames
 			element = model.FirstChildElement("piper")->FirstChildElement("Frames");
 			while(element!=nullptr) {
-                FramePtr p = make_shared<Frame>(element);
+                FramePtr p = make_shared<FEFrame>(element);
 				m_frames.setEntity( p);
 				element = element->NextSiblingElement("Frames");
 			}
@@ -1236,7 +1236,7 @@ namespace piper {
 
 		Eigen::Quaternion<double> FEModel::getFrameOrientation( const Id& id) const {
 			Eigen::Quaternion<double> q(1.0, 0.0, 0.0, 0.0);
-			const Frame& fr= getFrame( id);
+			const FEFrame& fr= getFrame( id);
 			if (fr.isCompletelyDefined()) {
 				Coord o= getNode( fr.getOriginId()).get();
 				Coord f= getNode( fr.getFirstDirectionId()).get();
@@ -1474,19 +1474,19 @@ namespace piper {
         }
 
 		template< >
-		FramePtr FEModel::get<Frame>(const string& key, const IdKey& id) {
+		FramePtr FEModel::get<FEFrame>(const string& key, const IdKey& id) {
             Id idpiper;
             if (m_registorFrame.getIdfromIdFormat(idpiper, key, id))
-                return get<Frame>(idpiper);
+                return get<FEFrame>(idpiper);
             else return nullptr;
         }
 
 
 		template< >
-		const FramePtr FEModel::get<Frame>(const string& key, const IdKey& id) const {
+		const FramePtr FEModel::get<FEFrame>(const string& key, const IdKey& id) const {
             Id idpiper;
             if (m_registorFrame.getIdfromIdFormat(idpiper, key, id))
-                return get<Frame>(idpiper);
+                return get<FEFrame>(idpiper);
             else return nullptr;
         }
 

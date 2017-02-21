@@ -22,13 +22,6 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : itemMargin
 
-
-        Button
-        {
-            id: previewButton
-            action: previewAction
-            Layout.fillWidth: true
-        }
         Button
         {
             id: applyKrigingButton
@@ -86,12 +79,6 @@ ModuleToolWindow
         onTriggered: {
             _myBodySectionPersonalizing.krige()
         }
-    }
-
-    Action {
-        id: previewAction
-        text: "Preview"
-        onTriggered: _myBodySectionPersonalizing.generatePreview()
     }
 
     Component.onCompleted: {

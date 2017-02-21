@@ -770,6 +770,14 @@ namespace piper {
         }
     }
 
+    double VtkDisplay::GetObjectOpacity(std::string name) {
+        if (actors.find(name) != actors.end()) // if there is such object
+        {
+            return actors[name]->GetProperty()->GetOpacity();
+        }
+        else return -1;
+    }
+
     void VtkDisplay::SetObjectOpacity(std::string name, float alpha)
     {
         if (actors.find(name) != actors.end()) // if there is such object
@@ -1961,7 +1969,7 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen, std::string maskArrayName, bool dummySourceData)
+    std::string VtkDisplay::HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen, std::string maskArrayName, bool dummySourceData)
     {
         if (actors.find(name) != actors.end()) // if there is such object
         {
@@ -2010,7 +2018,9 @@ namespace piper {
                 resetCamera = false; // we don't want to reset the camera after adding the highlighters
                 Refresh(); // we have added a new actor - need to re-setup the scene and re-render
             }
+            return nameOfSpheres.str();
         }
+        return "";
     }
 
     void VtkDisplay::HighlightPointsOff(std::string name)

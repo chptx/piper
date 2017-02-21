@@ -110,9 +110,9 @@ namespace piper {
                 pCritical() << "[BodyDimTargetGen] BodyDimension DataBase does not contain input subject " + subjectType ;
 
             //save old target list for local cancel
-            std::list<piper::hbm::AnthropometricLengthTarget> tempOldTargetList = Context::instance().project().target().anthropometricLength;
+            std::list<piper::hbm::AnthropometricDimensionTarget> tempOldTargetList = Context::instance().project().target().anthropometricDimension;
 
-            Context::instance().project().target().anthropometricLength.clear();
+            Context::instance().project().target().anthropometricDimension.clear();
             for (auto itDim = _lastTargetDimensionResult->begin(); itDim != _lastTargetDimensionResult->end(); ++itDim){
                 if ((*itDim).first == "AGE") {
                     AgeTarget agetarget;
@@ -129,7 +129,7 @@ namespace piper {
                     Context::instance().project().target().age.push_back(agetarget);
                 }
                 else {
-                    AnthropometricLengthTarget target;
+                    AnthropometricDimensionTarget target;
                     target.setName((*itDim).first);
                     try{
                         target.setValue((*itDim).second);
@@ -140,14 +140,14 @@ namespace piper {
                         pWarning() << QString::fromStdString("Cannot add dimension " + (*itDim).first + " with value " + std::to_string((*itDim).second) + ", error : ") << e.what();
                         emit infoChanged();
                     }
-                    Context::instance().project().target().anthropometricLength.push_back(target);
+                    Context::instance().project().target().anthropometricDimension.push_back(target);
                 }
             }
 
-            bool targetWasUpdated = Context::instance().project().target().anthropometricLength.size() != tempOldTargetList.size();
+            bool targetWasUpdated = Context::instance().project().target().anthropometricDimension.size() != tempOldTargetList.size();
             if (!targetWasUpdated){
                 auto oldIt = tempOldTargetList.begin();
-                for (auto it = Context::instance().project().target().anthropometricLength.begin(); it != Context::instance().project().target().anthropometricLength.end(); ++oldIt, ++it){
+                for (auto it = Context::instance().project().target().anthropometricDimension.begin(); it != Context::instance().project().target().anthropometricDimension.end(); ++oldIt, ++it){
                     targetWasUpdated = ((*it).name().compare((*oldIt).name()) != 0) || ((*it).value()!= (*oldIt).value());
                     if (targetWasUpdated){ break; }
                 }
@@ -173,8 +173,8 @@ namespace piper {
 
         void BodyDimTargetGen::cancelPreviousTargetGeneration(){
             if (!_oldTargetList.empty()){
-                Context::instance().project().target().anthropometricLength.clear();
-                Context::instance().project().target().anthropometricLength = _oldTargetList;
+                Context::instance().project().target().anthropometricDimension.clear();
+                Context::instance().project().target().anthropometricDimension = _oldTargetList;
                 _oldTargetList.clear();
                 pInfo() << INFO << QStringLiteral("Cancel generating target dimensions and restored previous targets.") ;
             }

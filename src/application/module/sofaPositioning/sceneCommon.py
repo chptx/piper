@@ -30,7 +30,7 @@ controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBo
 
 spine = None # to constrain the shape of the spine
 spineReferencePoints=dict() # reference point mapped under vertebra
-allNodes = None # sofa node which contains all nodes from model
+allNodesList = list() # sofa nodes which contains all nodes from model
 
 currentModule = None # PhysPosiInter or PhysPosiDefo
 
@@ -56,12 +56,13 @@ def init(moduleName) :
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
+    model.addSoftTissueContact({"capsule", "ligament"})
     if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
         model.addBoneCollision()
     global scene
     scene = None
-    global allNodes
-    allNodes = None
+    global allNodesList
+    allNodesList = list()
 
 def findBoneRigid(boneList):
     """ @return the bone rigid which exists in the model
@@ -80,10 +81,10 @@ def findLandmarkRigid(landmark):
     return findBoneRigid(piper.anatomyDB.getLandmarkBoneList(landmark))
 
 def addVisualStyle():
-    for bone in scene.rigids.values():
+    for bone in scene.rigids.values(): # special case, bones can have several visuals
         for visual in bone.visuals.values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
-    for solid in model.getSolidsByTags({"skin"}):
+    for solid in model.getSolidsByTags({"skin", "ligament", "capsule"}):
         for visual in scene.visuals[solid.id].values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
@@ -216,3 +217,6 @@ def addSpineReferencePoints():
         spine.dofs.drawMode = 1
         spine.node.createObject('SubsetMultiMapping', template = "Rigid3,Vec3", name="mapping", input = allInput , output = '@./', indexPairs = allIndexPairs, applyRestPosition=True )
 
+def setupCollisions():
+    for c in scene.model.getSurfaceLinksByTags({"ignoreInitialPenetration"}):
+        scene.collisionContacts[c.id].ignoreInitialPenetratedVertex()

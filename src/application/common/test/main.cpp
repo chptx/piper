@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
     piper::LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
-    piper::LoggingParameter::instance().addMessageHandler(gtestMessageHandler);
+//    piper::LoggingParameter::instance().addMessageHandler(gtestMessageHandler);
 
     // Python initialization
     Py_SetProgramName(argv[0]);

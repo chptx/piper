@@ -1,13 +1,13 @@
 project(piper-app)
 
-find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
+find_package(Qt5 5.6 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Boost COMPONENTS system filesystem thread REQUIRED) # thread added since it is necessary at install time
 include_directories(${Boost_INCLUDE_DIRS})
 link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
 
-find_package(PythonLibs REQUIRED)
+find_package(PythonLibs 2.7 EXACT REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
 find_package(VTK REQUIRED)
@@ -29,6 +29,8 @@ set(HEADER_FILES
     QTargetLoader.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
     module/BodySectionPersonalizing/AnthropoModelDisplay.h
+    module/BodySectionPersonalizing/AnthropoTree.h
+    module/BodySectionPersonalizing/AnthropoTreeItem.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
@@ -47,6 +49,8 @@ set(SOURCE_FILES
     QTargetLoader.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/BodySectionPersonalizing/AnthropoModelDisplay.cpp
+    module/BodySectionPersonalizing/AnthropoTree.cpp
+    module/BodySectionPersonalizing/AnthropoTreeItem.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
@@ -113,6 +117,7 @@ set(QML_FILES
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
     module/sofaPositioning/EnvironmentUpdater.qml
+    module/sofaPositioning/ReloadButton.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
@@ -120,16 +125,20 @@ set(QML_FILES
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
+    module/BodySectionPersonalizing/AnthropoComponent.qml
+    module/BodySectionPersonalizing/AnthropoModelTree.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
+    module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
-	module/BodySectionPersonalizing/ComboTableSpinComponent.qml
-    module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/DimensionTypeSection.qml
+    module/BodySectionPersonalizing/DimensionTypeSegment.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
     module/BodySectionPersonalizing/Krigingdeformation.qml
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
+    module/BodySectionPersonalizing/BodySegment.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizationWindow.qml
 	module/contourDeformation/RepositioningWindow.qml
@@ -175,7 +184,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours BodySectionPersonalizer vtkGeodesicDistanceByHeat)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours AnthropoModel vtkGeodesicDistanceByHeat)
 
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     add_dependencies(piper _app _hbm _sofa _anatomyDB) # cmake variables ${SWIG_MODULE_hbm_REAL_NAME} shoud be used, but are not defined here
@@ -193,8 +202,14 @@ get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 # copy octave scripts to the build dir
 file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/octave")
 
+# copy python scripts to the build dir
+file(COPY ${PIPER_PYTHON_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/python")
+
 # install octave scripts
 install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
+
+# install python scripts
+install(DIRECTORY ${PIPER_PYTHON_SCRIPT_PATH} DESTINATION share/python)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree
