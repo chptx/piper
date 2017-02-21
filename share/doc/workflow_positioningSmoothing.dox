@@ -3,7 +3,7 @@
 -# Import the Child model using the \c Child_model.pmr and \c Child_model.dyn files (see \ref secGuiMenuProject)
 -# In the module parameters (\ref secGuimoduleParam), set bone collision off for <em>Physics based Positioning</em>
 -# Start the \b Positioning module and do some positioning tasks, for instance :
-  -# Head positioning:
+  -# Head positioning - <b>WARNING: Head positioning broken with new child model, skip this step for now</b>:
     -# Fix both legs (\ref secPhysPosiInterBone)
     -# Display <em>World frames</em> to see the reference coordinate system (\ref secModulePhysPosiInterDisplay)
     -# Add a frame controller between \b W_Origin and \b B_Skull on x and y (\ref secPhysPosiInterFrame)
