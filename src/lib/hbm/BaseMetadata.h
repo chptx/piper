@@ -40,11 +40,11 @@ namespace piper {
 
         virtual void serializeXml(tinyxml2::XMLElement* element) const;
         virtual void serializePmr(tinyxml2::XMLElement* element) const;
+        static void serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids);
 
     protected:
         std::string m_name;
 	    virtual void parseXml(tinyxml2::XMLElement* element);
-        static void serializePmr_FEids(tinyxml2::XMLElement* element, std::map<std::string, std::vector<IdKey>> const& mapids);
     };
 
 

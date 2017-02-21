@@ -4,6 +4,7 @@
 #include <string>
 #include <algorithm>
 #include "FEModel.h"
+#include "BaseMetadata.h"
 
 namespace piper {
 namespace hbm {
@@ -48,6 +49,62 @@ void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
     //    serializeValueCont(xmlNodeIds, this->groupNodeId);
     //    element->InsertEndChild(xmlNodeIds);
     //}
+}
+
+void GenericControlPoint::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+    element->SetAttribute("name", m_name.c_str());
+    doSerializePmr(element, fem);
+
+    VCoord coord3D, coord3Dfix;
+    VId idcoord;
+    std::map<std::string, std::vector<IdKey>> fe_ids;
+    if (groupNodeId.size()){
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
+        for (Id const& id : groupNodeId) {
+            std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(id);
+            if (it != mpIds.end()) {
+                // node create at import
+                if (it->second.first == (m_name + "_ControlPoint")) {
+                    idcoord.push_back(it->second.second.id);
+                    coord3D.push_back(fem.getNode(id).get());
+                }
+                else // regular node
+                    fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+            }
+            else { // control point imported
+                coord3Dfix.push_back(fem.getNode(id).get());
+            }
+        }
+    }
+    if (point3dCont.size() > 0) {
+        coord3Dfix.insert(coord3Dfix.end(), point3dCont.begin(), point3dCont.end());
+    }
+    if (coord3D.size() > 0) {
+        tinyxml2::XMLElement* xmlCoord = element->GetDocument()->NewElement("coord");
+        serializeVecCoord(xmlCoord, coord3D, idcoord);
+        element->InsertEndChild(xmlCoord);
+    }
+    if (fe_ids.size() > 0)
+        BaseMetadata::serializePmr_FEids(element, fe_ids);
+    if (coord3Dfix.size() > 0) {
+        tinyxml2::XMLElement* xmlCoordfix = element->GetDocument()->NewElement("coordfix");
+        serializeVecCoord(xmlCoordfix, coord3Dfix);
+        element->InsertEndChild(xmlCoordfix);
+    }
+
+}
+
+void GenericControlPoint::clear(FEModel& fem) {
+    std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
+    std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it;
+    for (Id const& idn : getGroupNodeId()) {
+        it = mpIds.find(idn);
+        if ((it != mpIds.end()) && (mpIds.at(idn).first == m_name + "_ControlPoint"))
+            fem.delNode(idn);
+    }
+    groupNodeId.clear();
+    point3dCont.clear();
+
 }
 
 std::string const& GenericControlPoint::name() const {
@@ -175,6 +232,20 @@ void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) cons
         element->InsertEndChild(xmlWeight);
     }
 
+}
+
+void InteractionControlPoint::doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+    std::string role;
+    if (getControlPointRoleString(role)){
+        element->SetAttribute("role", role.c_str());
+    }
+
+    //if (weightCont.size()){
+    //    tinyxml2::XMLElement* xmlWeight;
+    //    xmlWeight = element->GetDocument()->NewElement("weight");
+    //    serializeValueCont(xmlWeight, weightCont);
+    //    element->InsertEndChild(xmlWeight);
+    //}
 }
 
 

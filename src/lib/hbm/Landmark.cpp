@@ -150,6 +150,25 @@ void Landmark::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
 
 }
 
+void Landmark::clear(FEModel& fem) {
+    // detect landmarks that are defined using coord (= node are not registered
+    std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
+    for (Id const& idg : get_groupNode()) {
+        VId vidcontent = fem.get<GroupNode>(idg)->get();
+        for (Id const& idn : vidcontent) {
+            if (mpIds.find(idn) == mpIds.end())
+                fem.delNode(idn);
+        }
+    }
+    groupNode.clear();
+    for (Id const& idn : node) {
+        if (mpIds.find(idn) == mpIds.end())
+            fem.delNode(idn);
+    }
+    node.clear();
+}
+
+
 }
 }
 

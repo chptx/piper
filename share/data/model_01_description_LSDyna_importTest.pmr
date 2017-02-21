@@ -29,11 +29,10 @@
         </keyword>
     </landmarks>
     <landmarks name="barycoord" type="barycenter">
-        <coord>10
-20
-30 100
-200
-300 </coord>
+        <coord>
+        10 20 30
+        100 200 300
+        </coord>
     </landmarks>
     <genericmetadata name="Gen_1">
         <keyword kw="*SET_PART_LIST_TITLE">
@@ -89,4 +88,15 @@
     <hbm_parameter name="density_2" source="density">
         <keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE"/>
     </hbm_parameter>
+    <controlPoint name="CP_0" role="source">
+        <keyword kw="*NODE">
+            <id>7020597 </id>
+        </keyword>
+    </controlPoint>
+    <controlPoint name="CP_3" role="source">
+        <coordfix>
+        -10 20 30
+        -20 30 40  
+        </coordfix>
+    </controlPoint>
 </model_description>

@@ -39,6 +39,7 @@ public :
     Landmark(std::string const& name, Type type=Type::POINT);
     Landmark(tinyxml2::XMLElement* element);
 
+    void clear(FEModel& fem);
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
 

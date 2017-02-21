@@ -88,7 +88,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_NEAR(coord[1], -155.623, 1e-3);
     EXPECT_NEAR(coord[2], -115.12, 1e-3);
     //control point
-    EXPECT_EQ(3, hbm.metadata().interactionControlPoints().size());
+    EXPECT_EQ(4, hbm.metadata().interactionControlPoints().size());
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_0"));
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_1"));
     EXPECT_EQ(1,hbm.metadata().interactionControlPoint("CP_0").getGroupNodeId().size());
@@ -537,13 +537,13 @@ TEST(HumanBodyModel_test, ImportExportMetadata) {
 
     hbm.metadata().importMetadata(pmrImportFile, hbm.fem());
     // check metadata after import
-    EXPECT_EQ(43, hbm.fem().getNbNode());
+    EXPECT_EQ(38, hbm.fem().getNbNode());
     // entities
     EXPECT_EQ(2, hbm.metadata().entities().size());
     //landmarks
     EXPECT_EQ(2, hbm.metadata().landmarks().size());
     //control point
-    EXPECT_EQ(0, hbm.metadata().interactionControlPoints().size());
+    EXPECT_EQ(2, hbm.metadata().interactionControlPoints().size());
     //joint
     EXPECT_EQ(1, hbm.metadata().joints().size());
     //contact
@@ -565,7 +565,7 @@ TEST(HumanBodyModel_test, ImportExportMetadata) {
     //landmarks
     EXPECT_EQ(7, hbm.metadata().landmarks().size());
     //control point
-    EXPECT_EQ(0, hbm.metadata().interactionControlPoints().size());
+    EXPECT_EQ(4, hbm.metadata().interactionControlPoints().size());
     //joint
     EXPECT_EQ(3, hbm.metadata().joints().size());
     //contact

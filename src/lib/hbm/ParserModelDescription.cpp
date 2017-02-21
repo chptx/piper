@@ -28,7 +28,7 @@ namespace piper {
                     while (element != nullptr) {
                         //cout << element->Name() << endl;
                         TermDescription* newterm = this->facTermDescription.Create(element->Name());
-                        if (newterm != nullptr)  {
+                        if (newterm != nullptr)  { // term is defined in the factory
                             bool spyadd = newterm->parseXml(element);
                             if (spyadd)
                                 addTerm(newterm);
@@ -572,25 +572,28 @@ namespace piper {
 			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::CONTROLPOINT;
                 _name = element->Attribute("name");
-				_ctrlPtRole = std::string(element->Attribute("role"));
+				_ctrlPtRole = element->Attribute("role");
 
                 if (element->FirstChildElement("keyword")) {
                     element = element->FirstChildElement("keyword");
                     keywordParseXml(element, key, vidkey);
                 }
-                else {
+                else if (element->FirstChildElement("coord")) {
                     key.push_back(_name + "_ControlPoint");
                     std::vector<IdKey> newvidkey;
                     VCoordParseXml(element->FirstChildElement("coord"), newvidkey, vcoord);
                     vidkey.push_back(newvidkey);
                 }
+                else { //coordfix
+                    VCoordParseXml(element->FirstChildElement("coordfix"), vcoordfix);
+                }
 				return true;
 			}
 
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
+                InteractionControlPoint ctrlPt(_name);
+                ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                 if (key.size()>0) {
-                    InteractionControlPoint ctrlPt(_name);
-                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                     if (vcoord.size() == 0) {
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
@@ -626,8 +629,10 @@ namespace piper {
                     //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
                     //ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                     //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-                    metadata.addInteractionControlPoint(ctrlPt);
 				}
+                if (vcoordfix.size() > 0)
+                    ctrlPt.getControlPt3dCont() = vcoordfix;
+                metadata.addInteractionControlPoint(ctrlPt);
 			}
 
 			bool AssociationJoint::parseXml( tinyxml2::XMLElement* element) {

@@ -73,6 +73,9 @@ namespace piper {
 
 		void FEModel::delNode(const vector<Id>& vnid) {
 			m_meshdefstate->delNode(this, vnid);
+            // update registrator for node
+            for (Id const& id : vnid)
+                m_registorNode.unregisteredId(id);
             vtk_representation.setMesh(*this); // reset VTK representation
 		}
 

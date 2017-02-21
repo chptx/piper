@@ -407,29 +407,19 @@ void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthro
     if (anthropometry) m_anthropometry.clear();
     if (entity) m_entities.clear();
     if (landmark) {
-        // first detect landmarks that are defined using coord (= node are not registered
-        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
-        std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it;
-        for (auto const& curland : m_landmarks) {
-            for (Id const& idg : curland.second.get_groupNode()) {
-                VId vidcontent = fem.get<GroupNode>(idg)->get();
-                for (Id const& idn : vidcontent) {
-                    if (mpIds.find(idn) == mpIds.end())
-                        fem.delNode(idn);
-                }
-            }
-            for (Id const& idn : curland.second.node) {
-                if (mpIds.find(idn) == mpIds.end())
-                    fem.delNode(idn);
-            }
-        }
+        for (auto & land : m_landmarks)
+            land.second.clear(fem);
         m_landmarks.clear();
     }
     if (genericmetadata) m_genmetadatas.clear();
     if (contact) m_contacts.clear();
     if (joint) m_joints.clear();
-    if (controlpoint) m_controlPoints.clear();
-    if (anatomicaljoint) m_anatomicalJoints.clear();
+    if (controlpoint) {
+        for (auto & cp : m_controlPoints)
+            cp.second.clear(fem);
+        m_controlPoints.clear();
+    }
+    //if (anatomicaljoint) m_anatomicalJoints.clear();
     if (HbmParameter) m_hbmparameters.clear();
 
     metadatarule.fillmetadata(&fem, *this);
@@ -468,6 +458,8 @@ void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthro
     if (HbmParameter)
         serializeContPmr(m_hbmparameters, "hbm_parameter", xmlMetadata, fem);
 
+    if (controlpoint)
+        serializeContPmr(m_controlPoints, "controlPoint", xmlMetadata, fem);
 
     // write tinyxml document
     metadata.SaveFile(file.c_str());
