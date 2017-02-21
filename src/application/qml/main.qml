@@ -324,7 +324,10 @@ ApplicationWindow {
         enabled: context.hasModel
         text: qsTr("Import Piper Metadata")
         tooltip: qsTr("Import a Piper metadata")
-        onTriggered: importMetadataDialog.open()
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
+        }
     }
 
     Action {
@@ -375,7 +378,10 @@ ApplicationWindow {
         enabled: context.hasModel
         text: qsTr("Export Piper metadata")
         tooltip: qsTr("Export Piper metadata")
-        onTriggered: exportMetadataDialog.open();
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
+        }
     }
 
     Action {
@@ -1100,6 +1106,16 @@ ApplicationWindow {
         }
     }
 
+    ImportExportMetadataDialog {
+        id: importExportMetadataDialog
+        onAccepted: {
+            if (importMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath)
+            else
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath)
+        }
+    }
+
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
@@ -1144,20 +1160,20 @@ ApplicationWindow {
         }
     }
     
-    FileDialog {
-        id: importMetadataDialog
-        title: qsTr("Import Piper metadata...")
-        nameFilters: ["Piper metadata file (*.pmr)"]
-        onVisibleChanged:
-        {
-            if(visible)
-                folder= settings.recentMetadataFolder;
-        }
-        onAccepted: {
-            settings.recentMetadataFolder = folder;
-            context.loadMetadata(importMetadataDialog.fileUrl)
-        }
-    }
+//    FileDialog {
+//        id: importMetadataDialog
+//        title: qsTr("Import Piper metadata...")
+//        nameFilters: ["Piper metadata file (*.pmr)"]
+//        onVisibleChanged:
+//        {
+//            if(visible)
+//                folder= settings.recentMetadataFolder;
+//        }
+//        onAccepted: {
+//            settings.recentMetadataFolder = folder;
+//            context.loadMetadata(importMetadataDialog.fileUrl)
+//        }
+//    }
 
     FileDialog {
         id: importTargetDialog
@@ -1217,21 +1233,21 @@ ApplicationWindow {
     }
     
 
-    FileDialog {
-        id: exportMetadataDialog
-        title: qsTr("save metadata ...")
-        selectExisting: false
-        nameFilters: ["Metadata files (*.pmr)"]
-        onVisibleChanged:
-        {
-            if(visible)
-                folder= settings.recentMetadataFolder;
-        }
-        onAccepted: {
-            settings.recentMetadataFolder = folder;
-            context.saveMetadata(exportMetadataDialog.fileUrl)
-        }
-    }
+//    FileDialog {
+//        id: exportMetadataDialog
+//        title: qsTr("save metadata ...")
+//        selectExisting: false
+//        nameFilters: ["Metadata files (*.pmr)"]
+//        onVisibleChanged:
+//        {
+//            if(visible)
+//                folder= settings.recentMetadataFolder;
+//        }
+//        onAccepted: {
+//            settings.recentMetadataFolder = folder;
+//            context.saveMetadata(exportMetadataDialog.fileUrl)
+//        }
+//    }
 
     FileDialog {
         id: exportModelDialog
