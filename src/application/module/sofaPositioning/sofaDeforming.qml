@@ -29,7 +29,7 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
-            sofaSceneUpToDate.reloaded();
+            sofaSceneUpToDate.loaded();
             return;
         }
         else {
@@ -86,7 +86,7 @@ ModuleLayout {
                     targetToolWindow.targetLoader.process("Default");
                     physPosiDeformAutoLoadTarget=false;
                 }
-                sofaSceneUpToDate.reloaded();
+                sofaSceneUpToDate.loaded();
             }
         }
     }

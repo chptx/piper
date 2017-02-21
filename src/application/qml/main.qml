@@ -50,7 +50,7 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
-        signal reloaded()
+        signal loaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
@@ -65,10 +65,10 @@ ApplicationWindow {
         }
         function cancelSceneLoading() {
             sofaScene.source = "";
-            reloaded();
+            loaded();
         }
 
-        onReloaded: {
+        onLoaded: {
             sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
             context.setNotBusy();
             context.busyTaskCancelled();

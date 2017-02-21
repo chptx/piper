@@ -66,7 +66,7 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
-            sofaSceneUpToDate.reloaded();
+            sofaSceneUpToDate.loaded();
             return;
         }
         else {
@@ -123,7 +123,7 @@ ModuleLayout {
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
-                sofaSceneUpToDate.reloaded();
+                sofaSceneUpToDate.loaded();
             }
         }
     }
