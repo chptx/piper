@@ -69,5 +69,7 @@ def createSceneAndController(rootNode):
     return rootNode
 
 def bwdInitGraph(node):
+    if piper.app.Context.instance().busyTaskCancelRequested():
+        return node
     sceneCommon.scene.export()
     return node

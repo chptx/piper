@@ -70,10 +70,13 @@ ModuleLayout {
             return;
         }
         else {
+            context.setBusy();
+            context.busyCancelVisible = true;
             var sceneFile = "file:scenePreparePositioning.py"
             scenePreparation=true;
-            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile) {
                 sofaScene.reload()
+            }
             else
                 sofaScene.source = sceneFile;
             cameraInteractor.trigger();
@@ -106,6 +109,11 @@ ModuleLayout {
                 return;
             if ("" === sofaScene.source)
                 return;
+            if (context.busyTaskCancelRequested) {
+                sofaSceneUpToDate.cancelSceneLoading();
+                return;
+            }
+
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";

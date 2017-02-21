@@ -33,6 +33,8 @@ ModuleLayout {
             return;
         }
         else {
+            context.setBusy();
+            context.busyCancelVisible = true;
             var sceneFile = "file:scenePrepareDeforming.py"
             scenePreparation=true;
             if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
@@ -52,10 +54,7 @@ ModuleLayout {
     }
 
     Component.onCompleted: {
-        if (currentModuleName !== sofaSceneUpToDate.moduleName)
-            loadSimulation();
-        else
-            context.logInfo("Simulation already loaded")
+        loadSimulation();
         SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }
@@ -70,6 +69,10 @@ ModuleLayout {
                 return;
             if (!context.hasModel)
                 return;
+            if (context.busyTaskCancelRequested) {
+                sofaSceneUpToDate.cancelSceneLoading();
+                return;
+            }
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
