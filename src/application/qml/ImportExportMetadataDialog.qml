@@ -11,6 +11,7 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
+    property alias metadataType : settings
     property alias metadataFilePath : metadataDialog.fileUrl
     property string operation : "import"
 
@@ -35,17 +36,6 @@ Dialog {
         property bool contacts
         property bool hbmParameter
 
-//        Component.onCompleted: {
-//            settings.anthropometry=true;
-//            settings.entities=true;
-//            settings.landmarks=true;
-//            settings.controlpoint=true;
-//            settings.genericmeta=true;
-//            settings.joints=true;
-//            settings.contacts=true;
-//            settings.hbmParameter=true;
-
-//        }
     }
     ColumnLayout {
         RowLayout {

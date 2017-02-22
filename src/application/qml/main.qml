@@ -1109,10 +1109,26 @@ ApplicationWindow {
     ImportExportMetadataDialog {
         id: importExportMetadataDialog
         onAccepted: {
-            if (importMetadataDialog.operation === "import")
-                context.loadMetadata(importExportMetadataDialog.metadataFilePath)
+            if (importExportMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
             else
-                context.saveMetadata(importExportMetadataDialog.metadataFilePath)
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
         }
     }
 
@@ -1159,21 +1175,6 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-    
-//    FileDialog {
-//        id: importMetadataDialog
-//        title: qsTr("Import Piper metadata...")
-//        nameFilters: ["Piper metadata file (*.pmr)"]
-//        onVisibleChanged:
-//        {
-//            if(visible)
-//                folder= settings.recentMetadataFolder;
-//        }
-//        onAccepted: {
-//            settings.recentMetadataFolder = folder;
-//            context.loadMetadata(importMetadataDialog.fileUrl)
-//        }
-//    }
 
     FileDialog {
         id: importTargetDialog
@@ -1231,23 +1232,6 @@ ApplicationWindow {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-    
-
-//    FileDialog {
-//        id: exportMetadataDialog
-//        title: qsTr("save metadata ...")
-//        selectExisting: false
-//        nameFilters: ["Metadata files (*.pmr)"]
-//        onVisibleChanged:
-//        {
-//            if(visible)
-//                folder= settings.recentMetadataFolder;
-//        }
-//        onAccepted: {
-//            settings.recentMetadataFolder = folder;
-//            context.saveMetadata(exportMetadataDialog.fileUrl)
-//        }
-//    }
 
     FileDialog {
         id: exportModelDialog
