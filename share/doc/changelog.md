@@ -9,6 +9,8 @@ v0.9.0 - 0x/2017
 - [phys-posi] FIX wrong bone collision in rare cases
 - [phys-posi] FIX update of some nodes in bone entities
 - [application] Environment can now be visualized and transformed (scale, translation and rotation)
+- [framework] metadata can be exported and imported,
+
 
 v0.8.0 - 01/2017
 ----------------
