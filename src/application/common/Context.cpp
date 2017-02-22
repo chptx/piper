@@ -467,7 +467,7 @@ using namespace hbm;
             = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
 
         performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
-            false, false, true, false, false);
+            true, false, true, false, false);
     }
 
     void Context::saveMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
