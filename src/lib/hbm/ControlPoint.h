@@ -34,7 +34,9 @@ public:
 
    void parseXml(tinyxml2::XMLElement* element);
    void serializeXml(tinyxml2::XMLElement* element) const;
+   void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 
+   void clear(FEModel& fem);
 
    std::string const& name() const;
    void setName(std::string const& name);
@@ -53,11 +55,12 @@ public:
 private:
     virtual void doParseXml(tinyxml2::XMLElement* element)=0;
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const =0;
+    virtual void doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const = 0;
 
 protected:
     std::string m_name;
     VId groupNodeId;
-    std::vector<Coord> point3dCont;
+    VCoord point3dCont;
 };
 
 class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
@@ -84,6 +87,7 @@ public :
 private :
     virtual void doParseXml(tinyxml2::XMLElement* element);
     virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
+    virtual void doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
     bool getControlPointRoleString(std::string& iControlPointRole) const;
 
 public :

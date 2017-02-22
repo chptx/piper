@@ -20,7 +20,7 @@
 
 namespace piper {
 namespace hbm {
-
+    class FEModel;
 /**
  * Base class for joint metadata.
  *
@@ -40,6 +40,7 @@ public:
     BaseJointMetadata(std::string const& name);
 
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
+    virtual void serializePmr(tinyxml2::XMLElement* element) const;
 
     void setDof( const std::array<bool,6> dof) {m_dof=dof;}
     void setConstrainedDofType(ConstrainedDofType type) {m_constrainedDofType=type;}
@@ -71,6 +72,7 @@ public:
     EntityJoint(tinyxml2::XMLElement* element);
 
     void serializeXml(tinyxml2::XMLElement* element) const;
+    virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 
     void setEntity1( const std::string& name);
     void setEntity2( const std::string& name);

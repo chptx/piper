@@ -199,6 +199,10 @@ public slots:
     void exportLandmarks(const QUrl &filename);
     void exportEntityNodes(const QUrl &directory);
 
+    void loadMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+    void saveMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+
+
     void log(QString const& message);
     void logSuccess(QString const& message);
     void logInfo(QString const& message);

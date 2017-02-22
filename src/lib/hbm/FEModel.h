@@ -67,7 +67,7 @@ namespace piper {
             friend class MeshDefNID;
             friend class MeshDefINDEX;
             friend class parser::Associationparameter; //\todo erwan: bad design....
-
+            friend class HbmParameter;
         public:
             // ------------- Constructor --------------
             FEModel() : m_meshdefnid(MeshDefNID()), m_meshdefindex(MeshDefINDEX()), m_meshdefstate(&m_meshdefnid),
@@ -125,7 +125,7 @@ namespace piper {
             template< typename T>
             void getInfoId(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const { assert(sizeof(T) == 0); }
             template< typename T>
-            std::map<hbm::Id, IdKey> computePiperIdToIdKeyMap() const { assert(sizeof(T) == 0); }
+            std::map<hbm::Id, std::pair<std::string, IdKey>> const& computePiperIdToIdKeyMap() const { assert(sizeof(T) == 0); }
             /** @brief defines a string with all id information for a model component of type T
             *
             *  \return string with id information
@@ -688,7 +688,17 @@ namespace piper {
         template< >	HBM_EXPORT void FEModel::getInfoId<GroupGroups>(const Id& idpiper, std::string& key, IdKey& id) const;
         template< >	HBM_EXPORT void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, std::string& key, IdKey& id) const;
 
-        template< >	HBM_EXPORT std::map<hbm::Id, IdKey> FEModel::computePiperIdToIdKeyMap<Node>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Node>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Element1D>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Element2D>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Element3D>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupNode>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements1D>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements2D>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements3D>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupGroups>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<FEModelParameter>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Frame>() const;
 
         template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
         template< >	HBM_EXPORT void FEModel::deleteComponent<Element1D>(const Id& id);

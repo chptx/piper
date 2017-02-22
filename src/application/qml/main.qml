@@ -190,7 +190,8 @@ ApplicationWindow {
         id: settings
         category: "application"
 
-		property url recentModelFolder
+        property url recentModelFolder
+        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -318,7 +319,18 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-     Action {
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
+        }
+    }
+
+    Action {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
@@ -359,6 +371,17 @@ ApplicationWindow {
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
+        }
     }
 
     Action {
@@ -710,6 +733,7 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -717,6 +741,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -1081,6 +1106,32 @@ ApplicationWindow {
         }
     }
 
+    ImportExportMetadataDialog {
+        id: importExportMetadataDialog
+        onAccepted: {
+            if (importExportMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+            else
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+        }
+    }
+
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
@@ -1124,7 +1175,7 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
@@ -1181,7 +1232,7 @@ ApplicationWindow {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")

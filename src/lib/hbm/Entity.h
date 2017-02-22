@@ -60,16 +60,6 @@ public:
     /// \deprecated prefer the version which returns the VId
     void getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
 
-    const VId& get_groupElement1D() const { return groupElement1D; }
-    const VId& get_groupElement2D() const { return groupElement2D; }
-    const VId& get_groupElement3D() const { return groupElement3D; }
-    const VId& get_groupGroup() const { return groupGroup; }
-
-    VId& get_groupElement1D() { return groupElement1D; }
-    VId& get_groupElement2D() { return groupElement2D; }
-    VId& get_groupElement3D() { return groupElement3D; }
-    VId& get_groupGroup() { return groupGroup; }
-
     mutable bool isEnvelopValid;
     mutable int numberClosePositiveSurface;
     mutable int numberCloseNegativeSurface;
@@ -78,6 +68,7 @@ public:
     void setFlagNormalesInner(bool const& truefalse) { m_innernormal = truefalse; }
 
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
+    virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 private:
 
 
