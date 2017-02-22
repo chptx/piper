@@ -192,6 +192,8 @@ namespace piper {
 			void processNextTarget();
 			QList<double> ui_getReposParameters();
 
+			QList<QString> runDFSonCLTree();
+
 		signals:
 			void displayChanged();
 
