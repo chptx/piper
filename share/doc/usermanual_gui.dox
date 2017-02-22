@@ -44,7 +44,7 @@ Creates a new Piper model from a list of geometric meshes in waveFront format (o
   - xml file with model description (*.pmd) (\ref modeldescr). All obj files are in the same directory as this model description file.
 \image html app_importGeomModel.png "Import a geometric model from obj files" 
 \image latex app_importGeomModel.png "Import a geometric model from obj files" width=0.8\textwidth
-- <b>Project &rarr; Import &rarr; Import Piper HBM</b> :
+- <b>Project &rarr; Import &rarr; Import Piper metadata</b> :
 Import Piper metadata from a <tt>.pmr</tt> file metadata, selecting type of metadata to import 
 \image html app_importMetadata.png "Import metadata from pmr file" 
 - <b>Project &rarr; Import &rarr; Import Piper HBM</b> :
@@ -53,7 +53,7 @@ Import a Piper model from a <tt>.pmd</tt> file, geometry and metadata.
 Exports the model (transformed by the Piper application) in a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with updated node coordinates and updated parameter values.
 - <b>Project &rarr; Export &rarr; Export Piper model</b> :
 Export the Piper model, the geometry in the <tt>.vtu</tt> in the VTK format, and metadata in the <tt>.pmd</tt> file.
-- <b>Project &rarr; Export &rarr; Export landmarks coordinates</b> :
+- <b>Project &rarr; Export &rarr; Export Piper metadata</b> :
 Export Piper metadata to a <tt>.pmr</tt> file, selecting type of metadata to export. All current metadata of selected type are deleted and replaced by imported ones.
 \image html app_exportMetadata.png "Import metadata from pmr file" 
 Export landmarks name and coordinates in a simple ascii file
