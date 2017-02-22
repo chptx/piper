@@ -43,6 +43,15 @@
             <frameSource>W_origin</frameSource>
             <frameTarget>B_skull</frameTarget>
         </target>
+        <target type="FrameToFrame">
+        <name>Head_position_relative</name>
+            <units length="mm" />
+            <value dof="x">0.15</value>
+            <value dof="rx">0.2</value>
+            <isRelative/>
+            <frameSource>W_origin</frameSource>
+            <frameTarget>B_skull</frameTarget>
+        </target>
         <target type="ScalingParameter">
             <name>YoungModulusMaterialtarget</name>
             <value>0.52</value>

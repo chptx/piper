@@ -265,6 +265,11 @@ void FrameToFrameTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
+    if (nullptr != element->FirstChildElement("isRelative"))
+        isRelative = true;
+    else
+        isRelative = false;
+
     frameSource = element->FirstChildElement("frameSource")->GetText();
     frameTarget = element->FirstChildElement("frameTarget")->GetText();
 }
@@ -272,6 +277,11 @@ void FrameToFrameTarget::parseXml(const tinyxml2::XMLElement* element)
 void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractRigidTransformationTarget::serializeXml(element);
+
+    if (isRelative) {
+        element->InsertEndChild( element->GetDocument()->NewElement("isRelative") );
+    }
+
 
     tinyxml2::XMLElement* xmlFrameSource = element->GetDocument()->NewElement("frameSource");
     xmlFrameSource->SetText(frameSource.c_str());
