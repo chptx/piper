@@ -187,18 +187,18 @@ void Project::saveModel(std::string const& modelFile)
     pInfo() << DONE;
 }
 
-void Project::loadMetadata(std::string const& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
+void Project::loadMetadata(std::string const& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
     pInfo() << START << "Load metadata: " << metadataFile;
     // validity check
     validateXml(metadataFile, "ModelRules.dtd");
-    model().metadata().importMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter);
+    model().metadata().importMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
     pInfo() << DONE;
 }
 
-void Project::saveMetadata(std::string const& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter)
+void Project::saveMetadata(std::string const& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
 {
     pInfo() << START << "Save metadata: " << metadataFile << ".";
-    model().metadata().exportMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter);
+    model().metadata().exportMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
     pInfo() << DONE;
 }
 

@@ -52,8 +52,8 @@ namespace piper {
 
 
 
-            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
-                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter);
+            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
                 tinyxml2::XMLDocument model;
                 model.LoadFile(file.c_str());
                 if (model.Error()) {
@@ -76,7 +76,7 @@ namespace piper {
                 setFile(file);
 			}
 
-            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
+            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
                 if (anthropometry)
                     Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
                 if (genericmetadata)

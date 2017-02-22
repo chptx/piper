@@ -401,9 +401,9 @@ void serializeContPmr(std::map<std::string, MetadataType> const& cont, std::stri
     }
 }
 
-void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
+void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
     parser::ParserModelDescription metadatarule;
-    metadatarule.setFile(file, anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter);
+    metadatarule.setFile(file, anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
     if (anthropometry) m_anthropometry.clear();
     if (entity) m_entities.clear();
     if (landmark) {
@@ -426,7 +426,7 @@ void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthro
 
 }
 
-void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter) {
+void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
     // build tinyxml document
     tinyxml2::XMLDocument metadata;
     //tinyxml2::XMLElement* element;

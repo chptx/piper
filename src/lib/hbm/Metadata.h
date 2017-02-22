@@ -90,10 +90,10 @@ public:
     * \todo check if the file can be written beforehand
     */
     void exportMetadata(std::string const& file, FEModel& fem,
-        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool anatomicaljoint = true, bool HbmParameter = true);
+        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
     void importMetadata(std::string const& file, FEModel& fem, 
-        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool anatomicaljoint = true, bool HbmParameter = true);
+        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
 
     std::string const& modelPath() const;

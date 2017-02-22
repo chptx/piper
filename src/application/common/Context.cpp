@@ -461,25 +461,25 @@ using namespace hbm;
             false, false, false, false, false);
     }
 
-    void Context::loadMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter)
+    void Context::loadMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
     {
-        void(*loadMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool)
-            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool>;
+        void(*loadMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
 
-        performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter),
+        performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
             false, false, true, false, false);
     }
 
-    void Context::saveMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool anatomicaljoint, bool HbmParameter)
+    void Context::saveMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
     {
         QString _metadataFile(metadataFile.toLocalFile());
         if (QFileInfo(_metadataFile).suffix() != "pmr")
             _metadataFile += ".pmr";
 
-        void(*saveMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool)
-            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool>;
+        void(*saveMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
 
-        performAsynchronousOperation(std::bind(saveMetadataWrapper, &m_project, &Project::saveMetadata, _metadataFile.toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, anatomicaljoint, HbmParameter),
+        performAsynchronousOperation(std::bind(saveMetadataWrapper, &m_project, &Project::saveMetadata, _metadataFile.toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
             false, false, false, false, false);
     }
 
