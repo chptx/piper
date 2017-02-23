@@ -405,6 +405,19 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
+    def initGraph(self,node):
+        self.boneNames = list()
+        for bone in sceneCommon.model.getSolidsByTags({"bone"}):
+            self.boneNames.append(bone.name)
+        self.boneNames.sort()
+        self.boneToFrame = dict()
+        for frameName, frameRigid in sceneCommon.controllableFrames.iteritems():
+            if piper.anatomyDB.isEntitySubClassOf(frameName, "Frame"):
+                if not frameRigid.boneName in self.boneToFrame:
+                    self.boneToFrame[frameRigid.boneName] = list()
+                self.boneToFrame[frameRigid.boneName].append(frameName)
+
+
     def getFrameNames(self, getBoneInertiaFrame=True):
         if getBoneInertiaFrame:
             return sorted(sceneCommon.controllableFrames.keys())
@@ -415,8 +428,16 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
                     frameNames.append(name)
             return sorted(frameNames)
 
+    def getBoneNames(self):
+        return self.boneNames
 
-    def addController(self, name, frame1, frame2, mask):
+    def getBoneFrameNames(self, boneName):
+        if boneName in self.boneToFrame:
+            return self.boneToFrame[boneName]
+        else :
+            return list()
+
+    def addController(self, name, frame1, frame2, isRelative, mask):
         if not frame1 in sceneCommon.controllableFrames:
             return False
         if not frame2 in sceneCommon.controllableFrames:
@@ -427,7 +448,9 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = Anatomy.Constraint.RigidRigidTransformation(
                        name, sceneCommon.controllableFrames[frame1],
                        sceneCommon.controllableFrames[frame2], mask,
-                       compliance=userTargetCompliance, isCompliance=False, progressive=True)
+                       compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=isRelative)
+        if (not controller.relativeFrame2 is None): # init dynamically created node
+            controller.relativeFrame2.node.init()
         controller.frame1Name = frame1
         controller.frame2Name = frame2
         controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(progressiveTargetStepTranslation), progressiveTargetStepRotation])

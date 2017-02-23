@@ -117,8 +117,8 @@ def setBoneVisualTag():
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
-    for name,rigid in scene.rigids.items():
-        frameUIName = "B_"+name
+    for id,rigid in scene.rigids.items():
+        frameUIName = "B_"+model.solids[id].name
         controllableFrames[frameUIName] = rigid
 
 def addControllableFrameWorld():
@@ -160,8 +160,11 @@ def addAnatomicalFrames():
             if rigid is None:
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            controllableFrames[frameName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
-            controllableFrames[frameName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameRigid = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
+            frameRigid.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameRigid.boneName = model.solids[rigid.node.name].name # retrieve the rigid name from the model
+            controllableFrames[frameName] = frameRigid
+
             addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))

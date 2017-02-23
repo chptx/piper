@@ -251,6 +251,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(frameToFrameName)
+            target.isRelative = not controller.relativeFrame2 is None
             target.frameSource = controller.frame1Name
             target.frameTarget = controller.frame2Name
             dofValue = dict()
@@ -272,6 +273,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName("W_Origin_to_B_"+name)
+            target.isRelative = False
             target.frameSource = "W_Origin"
             target.frameTarget = "B_"+name
             dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(bone.dofs.position[0][3:]))

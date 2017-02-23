@@ -20,6 +20,9 @@ ModuleToolWindow {
 
     property var dofControllerComponent: Qt.createComponent("qrc:///module/sofaPositioning/DofController.qml");
     property var frameNames: []
+    property var boneNames: []
+    property var boneFrameNames: []
+
 
     function frameControllerDofId(controllerName,i) {
         var id = "frame_"+controllerName+String(i)+"Input";
@@ -35,11 +38,11 @@ ModuleToolWindow {
         // TODO: prevent from adding twice the same controller
 
         // enable/disable add button
-        if (frameListModel.count>0
-                && frame1Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
-                && frame1Combo.currentIndex!==frame2Combo.currentIndex
+        if (referenceFrameListModel.count>0
+                && frame1Combo.currentIndex>=0 && entity2Combo.currentIndex>=0 && frame2Combo.currentIndex>=0
                 && (-1 !== frameNames.indexOf(frame1Combo.editText))
-                && (-1 !== frameNames.indexOf(frame2Combo.editText))
+                && (-1 !== boneNames.indexOf(entity2Combo.editText))
+                && (-1 !== boneFrameNames.indexOf(frame2Combo.editText))
                 && (dofXCheckBox.checked || dofYCheckBox.checked || dofZCheckBox.checked
                   || dofRxCheckBox.checked || dofRyCheckBox.checked || dofRzCheckBox.checked ) )
             addControllerButton.enabled=true;
@@ -50,29 +53,59 @@ ModuleToolWindow {
     }
 
     ListModel {
-        id: frameListModel
+        id: referenceFrameListModel
         function updateList(showBoneInertiaFrame) {
-            frameListModel.clear();
-            frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames", showBoneInertiaFrame);
+            referenceFrameListModel.clear();
+            frameNames = [];
+            if (sofaScene.ready)
+                frameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getFrameNames", showBoneInertiaFrame);
             for (var i=0; i < frameNames.length; i++) {
-                frameListModel.append({text: frameNames[i]});
+                referenceFrameListModel.append({text: frameNames[i]});
+            }
+        }
+    }
+
+    ListModel {
+        id: boneListModel
+        function updateList() {
+            boneListModel.clear();
+            boneNames = []
+            if (sofaScene.ready)
+                boneNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getBoneNames");
+            for (var i=0; i < boneNames.length; i++) {
+                boneListModel.append({text: boneNames[i]});
+            }
+        }
+    }
+
+    ListModel {
+        id: boneFrameListModel
+        function updateList(boneName) {
+            boneFrameListModel.clear()
+            boneFrameNames = [];
+            if (sofaScene.ready)
+                boneFrameNames = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "getBoneFrameNames", boneName);
+            boneFrameNames.unshift("Relative");
+            for (var i=0; i < boneFrameNames.length; i++) {
+                boneFrameListModel.append({text: boneFrameNames[i]});
             }
         }
     }
 
     function init() {
-        frameListModel.updateList(showBoneInertiaFrame.checked);
+        referenceFrameListModel.updateList(showBoneInertiaFrame.checked);
+        boneListModel.updateList();
 //        SofaApplication.addInteractor("Select frame", selectFrameManipulator);
         root.updateEnabled();
     }
 
-    function addController(frameReference, frame, mask, initialValue) {
+    function addController(frameReference, frame, isRelative, mask, initialValue) {
         var controllerName = frameReference+"_to_"+frame;
         for (var k=0; k< mask.length; ++k) {
             controllerName += mask[k]===1?"_"+DofConstant.dofLabel[k]:"";
         }
 
-        var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, mask);
+        var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", controllerName, frameReference, frame, isRelative, mask);
         if (!controllerCreated)
             return null;
 
@@ -243,40 +276,68 @@ ModuleToolWindow {
             title: "Add frame to frame controller"
             ColumnLayout {
                 width:parent.width
-                RowLayout {
-                    CheckBox {
-                        id: showBoneInertiaFrame
-                        text: "Bone inertia"
-                        checked: settings.showBoneInertiaFrame
-                        onCheckedChanged: frameListModel.updateList(checked)
-                        ToolTip {
-                            text: "Show/Hide bone inertia frames computed by the simulation"
-                        }
-                    }
-                }
-                RowLayout {
+
+                GridLayout {
                     Layout.fillWidth: true
+                    columns: 5
+                    // row 1
+                    Label {
+                        text: "Reference frame"
+                    }
+                    Label {
+                        Layout.column:2
+                        text: "Entity"
+                    }
+                    Label {
+                        text: "Entity frame"
+                    }
+                    // row 2
                     ComboBox {
                         id: frame1Combo
+                        Layout.row:1
                         Layout.fillWidth: true
                         editable: true
-                        model: frameListModel
+                        model: referenceFrameListModel
                         onCurrentIndexChanged : root.updateEnabled()
                         onEditTextChanged: root.updateEnabled()
                     }
                     Label {text: "to"}
                     ComboBox {
+                        id: entity2Combo
+                        Layout.fillWidth: true
+                        editable: true
+                        model: boneListModel
+                        onCurrentIndexChanged : {
+                            boneFrameListModel.updateList(currentText);
+                            root.updateEnabled();
+                        }
+                        onEditTextChanged: {
+                            boneFrameListModel.updateList(currentText);
+                            root.updateEnabled();
+                        }
+                    }
+                    ComboBox {
                         id: frame2Combo
                         Layout.fillWidth: true
                         editable: true
-                        model: frameListModel
+                        model: boneFrameListModel
                         onCurrentIndexChanged : root.updateEnabled()
                         onEditTextChanged: root.updateEnabled()
+                        onModelChanged: {
+                            currentIndex = 0;
+                            if (model.count > 0)
+                                editText = model.get(currentIndex).text;
+                            else
+                                editText = ""
+                        }
+                        ToolTip {
+                            text: "If <em>Relative</em> is selected, transformation from reference to entity is relative in the reference frame"
+                        }
                     }
                     Button {
                         id: addControllerButton
                         iconSource: "qrc:///icon/list-add.png"
-                        tooltip:"Add controller \"frame1 to frame2\""
+                        tooltip:"Add frame controller from <em>reference</em> to <em>entity</em>"
                         enabled: false
                         onClicked: {
                             var mask = [];
@@ -287,9 +348,23 @@ ModuleToolWindow {
                             mask = mask.concat([dofRyCheckBox.checked?1:0]);
                             mask = mask.concat([dofRzCheckBox.checked?1:0]);
 
-                            addController(frame1Combo.currentText, frame2Combo.currentText, mask);
+                            if (frame2Combo.currentIndex == 0)
+                                addController(frame1Combo.currentText, "B_"+entity2Combo.currentText, true, mask);
+                            else
+                                addController(frame1Combo.currentText, frame2Combo.currentText, false, mask);
                         }
                     }
+
+                    CheckBox {
+                        id: showBoneInertiaFrame
+                        text: "Bone inertia"
+                        checked: settings.showBoneInertiaFrame
+                        onCheckedChanged: referenceFrameListModel.updateList(checked)
+                        ToolTip {
+                            text: "Show/Hide bone inertia frames computed by the simulation"
+                        }
+                    }
+
                 }
                 RowLayout {
                     CheckBox {
