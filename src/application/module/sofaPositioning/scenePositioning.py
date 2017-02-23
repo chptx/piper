@@ -276,7 +276,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target.isRelative = False
             target.frameSource = "W_Origin"
             target.frameTarget = "B_"+name
-            dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(bone.dofs.position[0][3:]))
+            dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(Quat.normalized(bone.dofs.position[0][3:])))
             dofValue = dict()
             for index in range(len(dofs)):
                 dofValue[index]=dofs[index]
