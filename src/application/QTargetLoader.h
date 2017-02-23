@@ -32,7 +32,7 @@ signals:
     void fixedBone(QString boneName);
     void newLandmarkTarget(QString targetName, QString landmarkName, QVariantList mask, QVariantList value);
     void newJointTarget(QString targetName, QString jointName, QVariantList value);
-    void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, QVariantList mask, QVariantList value);
+    void newFrameToFrameTarget(QString targetName, QString frameSource, QString frameTarget, bool isRelative, QVariantList mask, QVariantList value);
     void finished();
 
 private:
