@@ -450,6 +450,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
                        sceneCommon.controllableFrames[frame2], mask,
                        compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=isRelative)
         if (not controller.relativeFrame2 is None): # init dynamically created node
+            controller.relativeFrame2.dofs.showObjectScale = SofaPython.units.length_from_SI(sceneCommon.scene.param.showRigidScale)
             controller.relativeFrame2.node.init()
         controller.frame1Name = frame1
         controller.frame2Name = frame2
@@ -458,6 +459,11 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.frameControllers[name] = controller
 
         return True
+
+    def setShowControlledFrames(self, name, show):
+        controller = sceneCommon.frameControllers[name]
+        controller.frame1.dofs.showObject = show
+        controller.frame2.dofs.showObject = show
 
     def setCompliance(self, name, compliance) :
         sceneCommon.frameControllers[name].setCompliance(compliance)
