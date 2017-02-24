@@ -766,8 +766,6 @@ namespace piper {
 				// fill context to keep this information 
 				name = element->Attribute("name");
 				source = element->Attribute("source");
-				std::transform(name.begin(), name.end(), name.begin(), ::tolower);
-				std::transform(source.begin(), source.end(), source.begin(), ::tolower);
 				if (element->FirstChildElement("keyword")) {
 					element = element->FirstChildElement("keyword");
                     keywordParseXml(element, key, vidkey);
