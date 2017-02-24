@@ -737,7 +737,7 @@ namespace piper {
 
 
         template< >
-        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Frame>() const {
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<FEFrame>() const {
             return m_registorFrame.computePiperIdToIdKeyMap();
         }
 
