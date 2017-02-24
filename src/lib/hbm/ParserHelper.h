@@ -282,6 +282,8 @@ namespace piper {
 
             void VCoordParseXml(tinyxml2::XMLElement* element, std::vector<IdKey>& vid, VCoord& vcoord);
 
+            void VCoordParseXml(tinyxml2::XMLElement* element, VCoord& vcoord);
+
 
 		}//Parser
 	}//hbm

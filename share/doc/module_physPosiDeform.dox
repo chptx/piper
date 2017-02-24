@@ -1,4 +1,4 @@
-/*! \page modulePhysPosiDeform Physics-based Positioning Deformation Module
+/*! \page modulePhysPosiDeform Physics-based Fine-Positioning Module
 
 This module implements a lightweight physics simulation dedicated to model deformation. Compared to the \ref modulePhysPosiInter much more degrees of freedom are added to simulate the soft tissue so as to get a high quality deformation of the model. As a consequence the simulation runs slower and is not interactive.
 

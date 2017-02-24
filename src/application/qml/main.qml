@@ -41,15 +41,6 @@ ApplicationWindow {
      * Sofa simulation
      */
     property var sofaScene: SofaScene { asynchronous: true }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
-                context.setBusy();
-            else
-                context.setNotBusy();
-        }
-    }
     /** Keep track of the up to date sofa scene
       \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
@@ -59,7 +50,7 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
-        signal reloaded()
+        signal loaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
@@ -72,8 +63,15 @@ ApplicationWindow {
                 reloadNeeded();
             }
         }
-        onReloaded: {
+        function cancelSceneLoading() {
+            sofaScene.source = "";
+            loaded();
+        }
+
+        onLoaded: {
             sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+            context.setNotBusy();
+            context.busyTaskCancelled();
         }
     }
     Connections {
@@ -192,7 +190,8 @@ ApplicationWindow {
         id: settings
         category: "application"
 
-		property url recentModelFolder
+        property url recentModelFolder
+        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -320,7 +319,18 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-     Action {
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
+        }
+    }
+
+    Action {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
@@ -361,6 +371,17 @@ ApplicationWindow {
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
+        }
     }
 
     Action {
@@ -584,8 +605,9 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
             sofaModuleLoader.setSource(moduleAction.moduleSource);
+        }
         else
             context.logInfo("Simulation already loaded")
     }
@@ -605,7 +627,7 @@ ApplicationWindow {
         ModuleAction {
             id: anthroPersoAction
             checkable: true
-            text: qsTr("Anthropometry")
+            text: qsTr("Anthropo")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
             moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
@@ -637,7 +659,9 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
-            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
+            onTriggered: {
+                sofaLoadModule(physPositioningInteractiveAction);
+            }
         }
         ModuleAction {
             id: physPositioningDeformationAction
@@ -709,6 +733,7 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -716,6 +741,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -1028,6 +1054,26 @@ ApplicationWindow {
         width: 100
         height: width
         running: context.isBusy
+
+        Button {
+            id: cancelOperationButton
+            anchors.centerIn: parent
+            visible: context.busyCancelVisible
+            text: "Cancel"
+            onClicked: {
+                context.onCancelTaskButtonClicked();
+            }
+            enabled: !context.busyTaskCancelRequested
+        }
+        Connections {
+            target: context
+            onBusyTaskCancelRequestedChanged: {
+                if (busyTaskCancelRequested)
+                    context.logInfo("Cancel requested...");
+                else
+                    context.logInfo("Cancelled");
+            }
+        }
     }
 
     statusBar: StatusBar {
@@ -1057,6 +1103,32 @@ ApplicationWindow {
         id: importFEModelDialog
         onAccepted: {
             context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
+        }
+    }
+
+    ImportExportMetadataDialog {
+        id: importExportMetadataDialog
+        onAccepted: {
+            if (importExportMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+            else
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
         }
     }
 
@@ -1103,7 +1175,7 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
@@ -1160,7 +1232,7 @@ ApplicationWindow {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")

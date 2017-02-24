@@ -1,6 +1,6 @@
 #include "HbmParameter.h"
 
-
+#include "FEModel.h"
 #include "xmlTools.h"
 
 namespace piper {
@@ -61,6 +61,21 @@ namespace piper {
                 m_scalefactor = 1.0;
         }
 
+        void HbmParameter::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+            BaseMetadata::serializePmr(element);
+            element->SetAttribute("source", m_source.c_str());
+            std::map<std::string, std::vector<IdKey>> fe_ids;
+            std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<FEModelParameter>();
+            for (Id const& id : FEparameters) {
+                fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+            }
+            for (auto& cur : fe_ids) {
+                VId vtmp = fem.m_registorModelparameter.getIdfromIdFormat(cur.first);
+                if (vtmp.size() == cur.second.size())
+                    cur.second.clear();
+            }
+            serializePmr_FEids(element, fe_ids);
+        }
 
 	}
 }

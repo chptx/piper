@@ -405,8 +405,16 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
-    def getFrameNames(self):
-        return sorted(sceneCommon.controllableFrames.keys())
+    def getFrameNames(self, getBoneInertiaFrame=True):
+        if getBoneInertiaFrame:
+            return sorted(sceneCommon.controllableFrames.keys())
+        else:
+            frameNames = list()
+            for name in sceneCommon.controllableFrames.iterkeys():
+                if "B_" != name[0:2]:
+                    frameNames.append(name)
+            return sorted(frameNames)
+
 
     def addController(self, name, frame1, frame2, mask):
         if not frame1 in sceneCommon.controllableFrames:

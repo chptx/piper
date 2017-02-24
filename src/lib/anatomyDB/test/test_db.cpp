@@ -177,7 +177,11 @@ TEST(AnatomyDB_test, getPartOfSubClassList) {
     partOfList = anatomydb::getPartOfSubClassList("Right_hip_bone", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
-    // test with joint
+    // test with frame/bone
+    partOfList = anatomydb::getPartOfSubClassList("Pelvis_left_hip_frame", "Bone", true);
+    EXPECT_EQ(2, partOfList.size());
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_hip_bone")!=partOfList.end() );
+    EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Pelvic_skeleton")!=partOfList.end() );
     partOfList = anatomydb::getPartOfSubClassList("Left_femur_knee_frame", "Bone");
     EXPECT_EQ(1, partOfList.size());
     EXPECT_TRUE( std::find(partOfList.begin(), partOfList.end(), "Left_femur")!=partOfList.end() );

@@ -106,7 +106,6 @@ namespace piper {
         class HBM_EXPORT IdRegistrator {
 
             friend class FEModel;
-            friend class piper::hbm::parser::Associationparameter; //\todo erwan: bad design....
             typedef boost::unordered_map<IdKey, unsigned int, detail::IdKeyHasher> map_idv;
             typedef boost::unordered_map<std::string, map_idv, detail::KwHasher> map_kw;
 
@@ -115,14 +114,6 @@ namespace piper {
             IdRegistrator() {}
             ~IdRegistrator() {}
 
-
-
-
-        private:
-            map_kw m_registered;
-            std::map<unsigned int, std::pair<std::string, IdKey>> m_piperIdToKWMap;
-            std::string infoIds() const;
-            std::string infoId(Id const& id) const;
 
             void clear();
 
@@ -144,7 +135,7 @@ namespace piper {
             /// </summary>
             /// <param name="key">The key.</param>
             /// <returns>The highest of current IDs or -1 if there is nothing registered / the key is invalid.</returns>
-            int getMaxIdfromIdFormat(const std::string& key);      
+            int getMaxIdfromIdFormat(const std::string& key);
 
             VId getIdfromIdFormat(const std::string& key);
             bool getIdfromIdFormat(Id& idpiper, const std::string& key, const IdKey& id);
@@ -155,10 +146,19 @@ namespace piper {
             void getId_FE(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const;
             void getId_FE(const Id& idpiper, std::string& key, IdKey& id) const;
 
-            std::map<hbm::Id, IdKey> computePiperIdToIdKeyMap() const;
+            std::map<hbm::Id, std::pair<std::string, IdKey>> const& computePiperIdToIdKeyMap() const;
 
             void unregisteredId(const std::vector<Id>& vid);
             void unregisteredId(const Id& vid);
+
+        private:
+            map_kw m_registered;
+            mutable bool inverseComputed; //true if the inverse map m_piperIdToKWMap is computed 
+            mutable std::map<unsigned int, std::pair<std::string, IdKey>> m_piperIdToKWMap;
+            std::string infoIds() const;
+            std::string infoId(Id const& id) const;
+
+
 
         };
 
