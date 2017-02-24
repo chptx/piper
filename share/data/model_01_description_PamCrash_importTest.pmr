@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE piper SYSTEM "ModelRules.dtd">
+<model_description>
+    <anthropometry name="height">
+        <units length="mm"/>
+        <value>1500</value>
+    </anthropometry>
+    <anthropometry name="weight">
+        <units mass="kg"/>
+        <value>50</value>
+    </anthropometry>
+    <anthropometry name="age">
+        <units age="year"/>
+        <value>32</value>
+    </anthropometry>
+    <landmarks name="Landmark_Node2" type="barycenter">
+        <keyword kw="NODE">
+            <id>7020597 7020551</id>
+        </keyword>
+    </landmarks>
+    <entity name="&apos;Entity_4_Auto&apos;">
+        <keyword kw="GROUP">
+            <name>'Entity_4_Auto' </name>
+        </keyword>
+    </entity>
+	<hbm_parameter name="Density_1" source="Density">
+		<keyword kw="MATER">
+			<id>101</id>
+		</keyword>
+	</hbm_parameter>
+	<hbm_parameter name="ModuleG_1" source="ModuleG">
+		<keyword kw="MATER">
+			<id>101</id>
+		</keyword>
+	</hbm_parameter>
+</model_description>
