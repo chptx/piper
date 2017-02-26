@@ -183,21 +183,6 @@ ModuleToolWindow
                         role: "frame2"
                         title: "F2"
                     }
-                    Connections
-                    {
-                        target: tableView.selection
-                        onSelectionChanged :
-                        {
-                            var listNames = [];
-                            var listVisible = [];
-                            for (var i = 0; i < tableView.model.count; i++)
-                            {
-                                listNames.push(tableView.model.get(i).role);
-                                listVisible.push(tableView.selection.contains(i));
-                            }
-                            contextMetaManager.jointDisplayList(listNames, listVisible);
-                        }
-                    }
 
                     Component.onCompleted:
                     {

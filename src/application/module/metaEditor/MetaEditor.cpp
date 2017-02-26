@@ -334,16 +334,40 @@ namespace piper {
 				Landmark::Type m_type;
 				std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::toupper);
 				if ( typeStr == "POINT"){
-					m_type = Landmark::Type::POINT;
+					if (vId.size() == 1){
+						m_type = Landmark::Type::POINT;
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("Point Landmark can consist of only one node.");
+						return;
+					}					
 				}
 				else if (typeStr== "SPHERE"){
-					m_type = Landmark::Type::SPHERE;
+					if (vId.size() >= 5){
+						m_type = Landmark::Type::SPHERE;
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("Point Landmark can consist of atleast five nodes.");
+						return;
+					}				
 				}
 				else if (typeStr == "BARYCENTER"){
-					m_type = Landmark::Type::BARYCENTER;
+					if (vId.size() >= 1){
+						m_type = Landmark::Type::BARYCENTER;
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("Point Landmark can consist of atleast one node.");
+						return;
+					}					
 				}
 				else{
-					m_type = Landmark::Type::SPHERE;
+					if (vId.size() == 1){
+						m_type = Landmark::Type::POINT;
+					}
+					else{
+						pInfo() << WARNING << QStringLiteral("Point Landmark can consist of only one node.");
+						return;
+					}
 				}
 				if (update == 0){
 					Landmark newObject(name, m_type);
@@ -372,14 +396,14 @@ namespace piper {
                 //Context::instance().invalidateMetadata(true, false, false);	
 
 				if (update == 0){					
-					new_landmarks.push_back(name);
-					Context::instance().reloadLandmarkDisplay();
-					emit Context::instance().metadataChanged();
+					new_landmarks.push_back(name);					
 				}
 			}
 			if (update == 1){
 				//updateLandmarkPoints();
 			}
+			Context::instance().reloadLandmarkDisplay();
+			emit Context::instance().metadataChanged();
 			Context::instance().display().Refresh(false);
 		}
 		/*
@@ -968,7 +992,8 @@ namespace piper {
 				Metadata& m_meta = Context::instance().project().model().metadata();
 				m_meta.removeLandmark(name.toStdString());
 
-				//removeLandmarkActors(name.toStdString());		
+				//removeLandmarkActors(name.toStdString());	
+				Context::instance().reloadLandmarkDisplay();
 				Context::instance().display().Refresh(false);
 				Context::instance().display().RemoveNonpersistentActors();
 
