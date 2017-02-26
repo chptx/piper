@@ -17,10 +17,10 @@ namespace piper {
 
 			//Eigen::MatrixXd bezier_mat2(4, 4);
 			bezier_mat << 1.00, 0.00, 0.00, 0.00
-				, -0.64, 2.30, -1.153, 0.256
-				, -0.052, -0.112, 2.306,-0.679
+				, -0.833,	3 ,- 1.5,	0.333
+				, 0.333, -1.5, 3, -0.833
 				, 0.00, 0.00, 0.00, 1.00;
-			std::cout << "yoyoyoyyo "<<bezier_mat << std::endl;
+			//std::cout << "yoyoyoyyo "<<bezier_mat << std::endl;
 			
 			
 			
@@ -28,7 +28,8 @@ namespace piper {
 				, spline_info.at(1)[0], spline_info.at(1)[1], spline_info.at(1)[2]  // p0 Tibia(Knee) Last Control
 				, spline_info.at(2)[0], spline_info.at(2)[1], spline_info.at(2)[2]  // p0 tangent at first
 				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];  // p0 tangent at last
-			std::cout << ip_pts << std::endl;
+			
+			std::cout<<"yelp \n" << ip_pts << std::endl;
 			//            A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
@@ -36,7 +37,7 @@ namespace piper {
 			///
 			Eigen::MatrixXd Bezier_points(4,3);
 			std::cout << "in\n";
-			//std::cout << bezier_mat.inverse() << std::endl;
+			std::cout << bezier_mat.operator*(ip_pts) << std::endl;
 			Bezier_points = bezier_mat.operator*(ip_pts);
 			std::cout << "out\n";
 			/*

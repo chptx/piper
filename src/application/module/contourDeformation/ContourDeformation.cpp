@@ -2566,7 +2566,8 @@ namespace piper {
 					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 					vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
-					main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
 					break;
 				}
 				case 1:{
@@ -2574,12 +2575,18 @@ namespace piper {
 					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 					vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
-					main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					break;
+						   main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
+						   break;
 				}
 				case 2:{
 					// Twisting
-					break;
+						   vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
+
+						   main_repo.LumbarTwist(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
+						   break;
 				}
 				}
 				break;
@@ -2679,673 +2686,677 @@ namespace piper {
 			switch (reposFunc){
 
 			case 1:{
-				// Knee
-				switch (reposType){
+					   // Knee
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
 
-					case 0:{
-						if (m_meta.hasGenericmetadata("Left_full_leg")){
-							pInfo() << "Perform Delaunnay : Flexion of left Knee";
-							pInfo() << "BOOL " << MAPPING_REPOSITIONING;
+								  case 0:{
+											 if (m_meta.hasGenericmetadata("Left_full_leg")){
+												 pInfo() << "Perform Delaunnay : Flexion of left Knee";
+												 pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 
-							pDebug() << "Contour temp dir path " << tmpPath;
-							main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
-								MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Left_full_leg genericmetadata is not prsent ";
-						}
+												 pDebug() << "Contour temp dir path " << tmpPath;
+												 main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
+													 MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Left_full_leg genericmetadata is not prsent ";
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
-						pInfo() << "Flexion of right Knee";
-						if (m_meta.hasGenericmetadata("Right_full_leg")){
-							pInfo() << "Perform Delaunnay : Flexion of right Knee";
-							pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-							main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Right_full_leg genericmetadata is not prsent ";
-						}
+								  case 1:{
+											 pInfo() << "Flexion of right Knee";
+											 if (m_meta.hasGenericmetadata("Right_full_leg")){
+												 pInfo() << "Perform Delaunnay : Flexion of right Knee";
+												 pInfo() << "BOOL " << MAPPING_REPOSITIONING;
+												 main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Right_full_leg genericmetadata is not prsent ";
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 2:{
-				// Ankle
-				switch (reposType){
+					   // Ankle
+					   switch (reposType){
 
-				case 0:{
-					//Flexion 
-					switch (reposSide){
+					   case 0:{
+								  //Flexion 
+								  switch (reposSide){
 
-					case 0:{
+								  case 0:{
 
-						pInfo() << "Flexion of left Ankle";
-						if (m_meta.hasGenericmetadata("Left_FootFlesh")){
-							SId nid_content_right_foot;
-							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							SId nid_content_right_foot2;
-							if (m_meta.hasGenericmetadata("Left_FootBone"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							std::set<unsigned int>::iterator it1;
-							std::set<unsigned int>::iterator it2;
-							for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
-								for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
-									if (*it1 == *it2){
-										nid_content_right_foot2.erase(it2);
-									}
-								}
-							}
-							nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
+											 pInfo() << "Flexion of left Ankle";
+											 if (m_meta.hasGenericmetadata("Left_FootFlesh")){
+												 SId nid_content_right_foot;
+												 if (m_meta.hasGenericmetadata("Left_FootFlesh"))
+												 {
+													 VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
+													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+												 }
+												 SId nid_content_right_foot2;
+												 if (m_meta.hasGenericmetadata("Left_FootBone"))
+												 {
+													 VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
+													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+												 }
+												 std::set<unsigned int>::iterator it1;
+												 std::set<unsigned int>::iterator it2;
+												 for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
+													 for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
+														 if (*it1 == *it2){
+															 nid_content_right_foot2.erase(it2);
+														 }
+													 }
+												 }
+												 nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
 
-							main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						break;
-					}
+												 main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 break;
+								  }
 
-					case 1:{
-
-
-						if (m_meta.hasGenericmetadata("Right_Foot")){
-							pInfo() << "Flexion of right Ankle ";
-							SId nid_content_right_foot;
-							if (m_meta.hasGenericmetadata("Right_Foot"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
-						}
-
-						break;
-					}
-
-					}
-					break;
-				}
-
-				case 2:{
-					//Twisting
-					switch (reposSide){
-
-					case 0:{
-						if (m_meta.hasGenericmetadata("Left_FootFlesh")){
-							pInfo() << "Twisting of left Ankle";
-							SId nid_content_right_foot;
-							if (m_meta.hasGenericmetadata("Left_FootFlesh"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							SId nid_content_right_foot2;
-							if (m_meta.hasGenericmetadata("Left_FootBone"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							std::set<unsigned int>::iterator it1;
-							std::set<unsigned int>::iterator it2;
-							for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
-								for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
-									if (*it1 == *it2){
-										nid_content_right_foot2.erase(it2);
-									}
-								}
-							}
-							nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
-
-							main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Missing Left_FootFlesh generic Meatadata";
-						}
-						break;
-					}
-
-					case 1:{
+								  case 1:{
 
 
-						if (m_meta.hasGenericmetadata("Right_Foot")){
-							pInfo() << "Twisting of right Ankle";
-							SId nid_content_right_foot;
-							if (m_meta.hasGenericmetadata("Right_Foot"))
-							{
-								VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-								for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-									nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-							}
-							main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
-						}
+											 if (m_meta.hasGenericmetadata("Right_Foot")){
+												 pInfo() << "Flexion of right Ankle ";
+												 SId nid_content_right_foot;
+												 if (m_meta.hasGenericmetadata("Right_Foot"))
+												 {
+													 VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
+													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+												 }
+												 main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
+
+					   case 2:{
+								  //Twisting
+								  switch (reposSide){
+
+								  case 0:{
+											 if (m_meta.hasGenericmetadata("Left_FootFlesh")){
+												 pInfo() << "Twisting of left Ankle";
+												 SId nid_content_right_foot;
+												 if (m_meta.hasGenericmetadata("Left_FootFlesh"))
+												 {
+													 VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
+													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+												 }
+												 SId nid_content_right_foot2;
+												 if (m_meta.hasGenericmetadata("Left_FootBone"))
+												 {
+													 VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
+													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+												 }
+												 std::set<unsigned int>::iterator it1;
+												 std::set<unsigned int>::iterator it2;
+												 for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
+													 for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
+														 if (*it1 == *it2){
+															 nid_content_right_foot2.erase(it2);
+														 }
+													 }
+												 }
+												 nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
+
+												 main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Missing Left_FootFlesh generic Meatadata";
+											 }
+											 break;
+								  }
+
+								  case 1:{
 
 
-				}
-				break;
+											 if (m_meta.hasGenericmetadata("Right_Foot")){
+												 pInfo() << "Twisting of right Ankle";
+												 SId nid_content_right_foot;
+												 if (m_meta.hasGenericmetadata("Right_Foot"))
+												 {
+													 VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
+													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
+												 }
+												 main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
+											 }
+
+											 break;
+								  }
+
+								  }
+								  break;
+					   }
+
+
+					   }
+					   break;
 			}
 
 			case 3:{
-				// Hip 
-				float angle = flexion_angle;
+					   // Hip 
+					   float angle = flexion_angle;
 
 
 
-				switch (reposType){
+					   switch (reposType){
 
-				case 0:{
-					//Flexion
-					switch (reposSide){
+					   case 0:{
+								  //Flexion
+								  switch (reposSide){
 
-					case 0:{
+								  case 0:{
 
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-							main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					case 1:{
+								  case 1:{
 
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-							main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 1:{
-					//Abduction
-					switch (reposSide){
+					   case 1:{
+								  //Abduction
+								  switch (reposSide){
 
-					case 0:{
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+								  case 0:{
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					case 1:{
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
+								  case 1:{
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
-						}
+												 pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 2:{
-					//Twisting
-					switch (reposSide){
+					   case 2:{
+								  //Twisting
+								  switch (reposSide){
 
-					case 0:{
-						pInfo() << "Twisting of left Hip";
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+								  case 0:{
+											 pInfo() << "Twisting of left Hip";
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
-							pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
 
-						}
-						break;
-					}
+											 }
+											 break;
+								  }
 
-					case 1:{
-						pInfo() << "Twisting of right Hip";
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+								  case 1:{
+											 pInfo() << "Twisting of right Hip";
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 4:{
-				// Neck
-				switch (reposType){
+					   // Neck
+					   switch (reposType){
 
-				case 0:{
-					//Flexion
-					pInfo() << "Flexion of neck";
-					if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-					{
-						pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-					}
-					else{
+					   case 0:{
+								  //Flexion
+								  pInfo() << "Flexion of neck";
+								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
+								  {
+									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
+								  }
+								  else{
 
-						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-						//								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						pInfo() << " Flexion Finished ";
-					}
-					break;
-				}
+									  main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+									  //								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+									  pInfo() << " Flexion Finished ";
+								  }
+								  break;
+					   }
 
-				case 2:{
-					//Twisting
-					if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-					{
-						pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-					}
-					else{
-						pInfo() << "Twisting of neck";
-						main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-					}
-					break;
-				}
+					   case 2:{
+								  //Twisting
+								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
+								  {
+									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
+								  }
+								  else{
+									  pInfo() << "Twisting of neck";
+									  main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+								  }
+								  break;
+					   }
 
-				case 3:{
-					//Lateral Flexion
-					if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-					{
-						pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-					}
-					else{
-						pInfo() << "Lateral Flexion of neck";
-						main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-					}
-					break;
-				}
+					   case 3:{
+								  //Lateral Flexion
+								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
+								  {
+									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
+								  }
+								  else{
+									  pInfo() << "Lateral Flexion of neck";
+									  main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 5:{
-				// Elbow
-				switch (reposType){
+					   // Elbow
+					   switch (reposType){
 
-				case 0:{
-					//Flexion
-					switch (reposSide){
+					   case 0:{
+								  //Flexion
+								  switch (reposSide){
 
-					case 0:{
-						if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
-						{
-							pCritical() << "Missing Left_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Flexion of left Elbow";
-							main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+								  case 0:{
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Flexion of left Elbow";
+												 main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
-						if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
-						{
-							pCritical() << "Missing Right_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Flexion of Right Elbow";
-							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+								  case 1:{
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Flexion of Right Elbow";
+												 main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 2:{
-					// Twisting
-					switch (reposSide){
+					   case 2:{
+								  // Twisting
+								  switch (reposSide){
 
-					case 0:{
-						if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
-						{
-							pCritical() << "Missing Left_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Twisting of left Elbow";
-							main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						break;
-					}
+								  case 0:{
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Twisting of left Elbow";
+												 main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 break;
+								  }
 
-					case 1:{
-						if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
-						{
-							pCritical() << "Missing Right_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Twisting of right Elbow";
-							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						break;
-					}
+								  case 1:{
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Twisting of right Elbow";
+												 main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 6:{
-				// Wrist
-				switch (reposType){
+					   // Wrist
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
 
-					case 0:{
-						if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
-							pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
-						}
-						else{
-							pInfo() << "Flexion of left Wrist";
-							main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+								  case 0:{
+											 if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+												 pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
+											 }
+											 else{
+												 pInfo() << "Flexion of left Wrist";
+												 main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
+								  case 1:{
 
-						if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
-							pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
-						}
-						else{
-							pInfo() << "Flexion of right Wrist ";
-							main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+											 if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+												 pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+											 }
+											 else{
+												 pInfo() << "Flexion of right Wrist ";
+												 main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 3:{
-					// Lateral Flexion
-					switch (reposSide){
+					   case 3:{
+								  // Lateral Flexion
+								  switch (reposSide){
 
-					case 0:{
-						pInfo() << "Lateral Flexion of left Wrist";
+								  case 0:{
+											 pInfo() << "Lateral Flexion of left Wrist";
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
-						pInfo() << "Lateral Flexion of right Wrist ";
+								  case 1:{
+											 pInfo() << "Lateral Flexion of right Wrist ";
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 7:{
-				// Thorax
-				switch (reposType){
+					   // Thorax
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+					   case 0:{
+								  // Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-					break;
-				}
-				case 1:{
-					// Lateral Flexion
-					break;
-				}
-				case 2:{
-					// Twisting
-					break;
-				}
-				}
-				break;
+								  break;
+					   }
+					   case 1:{
+								  // Lateral Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   case 2:{
+								  // Twisting
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 8:{
-				// Lumbar
-				switch (reposType){
+					   // Lumbar
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+					   case 0:{
+								  // Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-					break;
-				}
-				case 1:{
-					// Lateral Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-					break;
-				}
-				case 2:{
-					// Twisting
-					break;
-				}
-				}
-				break;
+								  break;
+					   }
+					   case 1:{
+								  // Lateral Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   case 2:{
+								  // Twisting
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 9:{
-				// Shoulder
-				switch (reposType){
+					   // Shoulder
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
-					break;
-				}
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
+								  break;
+					   }
 
-				case 1:{
-					// Lateral Flexion
+					   case 1:{
+								  // Lateral Flexion
 
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
 
-					break;
-				}
+								  break;
+					   }
 
-				case 2:{
-					// Twisting
+					   case 2:{
+								  // Twisting
 
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
-					break;
-				}
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			}
