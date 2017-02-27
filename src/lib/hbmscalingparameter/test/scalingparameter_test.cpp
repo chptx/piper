@@ -27,21 +27,21 @@ TEST(ScalingParameter_test, applyScalingValue) {
     std::vector<double> valuesbefore1, valuesbefore2, valuesafter1, valuesafter2, valuesupdated1, valuesupdated2;
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
     //get parameter before scaling
-    idparam1 = hbm.metadata().hbmParameter("density_1").FEparameters[0];
-    source1 = hbm.metadata().hbmParameter("density_1").source();
+    idparam1 = hbm.metadata().hbmParameter("Density_1").FEparameters[0];
+    source1 = hbm.metadata().hbmParameter("Density_1").source();
     valuesbefore1 = hbm.fem().get<FEModelParameter>(idparam1)->get(source1);
-    idparam2 = hbm.metadata().hbmParameter("thickness_1").FEparameters[0];
-    source2 = hbm.metadata().hbmParameter("thickness_1").source();
+    idparam2 = hbm.metadata().hbmParameter("Thickness_1").FEparameters[0];
+    source2 = hbm.metadata().hbmParameter("Thickness_1").source();
     valuesbefore2 = hbm.fem().get<FEModelParameter>(idparam2)->get(source2);
     //appply scaling
     scale1 = 2;
     TargetList target;
-    piper::hbmscalingparameter::defineScalingParameterTarget(target, "density_1", scale1);
+    piper::hbmscalingparameter::defineScalingParameterTarget(target, "Density_1", scale1);
     piper::hbmscalingparameter::applyScalingParameterTarget(hbm.metadata(), target);
     std::vector<double> valuescheck1(valuesbefore1);
     for (double &v : valuescheck1) { v *= scale1; }
     scale2 = 10;
-    piper::hbmscalingparameter::defineScalingParameterTarget(target, "thickness_1", scale2);
+    piper::hbmscalingparameter::defineScalingParameterTarget(target, "Thickness_1", scale2);
     piper::hbmscalingparameter::applyScalingParameterTarget(hbm.metadata(), target);
     std::vector<double> valuescheck2(valuesbefore2);
     for (double &v : valuescheck2) { v *= scale2; }
