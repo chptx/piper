@@ -316,6 +316,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
         controller.progressiveTarget.step = progressiveTargetStepRotation # TODO these are value for controlled angles
         controller.node.init()
+        controller.joint = sceneCommon.scene.joints[jointName] # keep track of the controlled joint
         sceneCommon.jointControllers[jointName] = controller
         return True
 
@@ -343,6 +344,14 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
     def setCompliance(self, jointName, compliance) :
         sceneCommon.jointControllers[jointName].compliance.compliance = compliance
         sceneCommon.jointControllers[jointName].compliance.reinit()
+
+    def setShowControlledFrames(self, name, show):
+        joint = sceneCommon.jointControllers[name].joint
+        joint.showCount += 1 if show else -1
+        joint.node.getParents()[0].getObject("dofs").showObject = (joint.showCount>0)
+        joint.node.getParents()[1].getObject("dofs").showObject = (joint.showCount>0)
+
+
 
 class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
