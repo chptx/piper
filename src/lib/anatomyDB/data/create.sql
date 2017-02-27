@@ -272,6 +272,10 @@ INSERT INTO partOf(entity,partof) SELECT entity.id, joint.id
     FROM joint_extra_info_tmp, entity, entity AS joint
     WHERE NOT entityPartOfJoint_02=""
         AND entityPartOfJoint_02=entity.name AND joint_extra_info_tmp.joint=joint.name;
+INSERT INTO partOf(entity,partof) SELECT entity.id, joint.id
+    FROM joint_extra_info_tmp, entity, entity AS joint
+    WHERE NOT entityPartOfJoint_03=""
+        AND entityPartOfJoint_03=entity.name AND joint_extra_info_tmp.joint=joint.name;
 INSERT INTO partOf(entity,partof) SELECT frame.id,joint.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS joint
     WHERE NOT framePartOfJoint_01=""
