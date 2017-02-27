@@ -61,7 +61,7 @@ ModuleToolWindow {
         }
         onNewFrameToFrameTarget :
         {
-            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, isRelative, mask);
             if (controllerCreated) {
                 var it=0;
                 for (var i=0; i< mask.length; ++i)
