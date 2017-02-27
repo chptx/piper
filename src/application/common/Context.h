@@ -20,6 +20,7 @@
 #include "Project.h"
 #include "VtkDisplay.h"
 #include "MetaViewManager.h"
+#include "MetaEditor.h"
 #include "OctaveProcess.h"
 #include "PythonScript.h"
 
@@ -83,6 +84,8 @@ namespace piper {
 		VtkDisplay& display() { return m_display; }
 		// Use this to manage which metadata of the loaded HBM are displayed in the display
 		MetaViewManager& metaManager() { return m_metaManager; }
+		// Use this to for editing mattadata
+		MetaEditor& metaEditor() { return m_metaEditor; }
 
 		void clearProject();
 
@@ -352,6 +355,7 @@ namespace piper {
 
 		VtkDisplay m_display; // for displaying context data
 		MetaViewManager m_metaManager; // for managing what metadata are displayed in the m_display
+		MetaEditor m_metaEditor; // for managing metadata editing tools
 		bool entitiesLoadedInDisplay = false;
 		bool fullModelLoadedInDisplay = false;
 		bool landmarksLoadedInDisplay = false;

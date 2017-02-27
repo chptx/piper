@@ -48,7 +48,7 @@ ModuleLayout
             text:"\&Help"
             toolWindow: contourDeformationHelpWindow
             shortcutChar: "H"
-        }
+        }        
         VtkViewerCommonTools
         {
             anchors.bottom: parent.bottom

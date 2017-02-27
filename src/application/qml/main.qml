@@ -618,15 +618,6 @@ ApplicationWindow {
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
-            id: metaEditorAction
-            checkable: true
-            text: qsTr("MetaEditor")
-            tooltip: qsTr("MetaEditor")
-            iconSource : "qrc:///icon/module_metadata_editor.png"
-            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
-            onTriggered: defaultLoadModule(metaEditorAction)
-        }
-        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Positioning"
@@ -770,7 +761,6 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Modules")
             MenuItem { action: checkAction }
-            MenuItem { action: metaEditorAction }
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
@@ -856,11 +846,6 @@ ApplicationWindow {
                     spacing: 0
                     Button {
                         action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
