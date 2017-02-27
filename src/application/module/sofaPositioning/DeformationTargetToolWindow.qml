@@ -85,9 +85,25 @@ ModuleToolWindow {
 
     ColumnLayout {
 
-        TargetLoad {
-            Layout.fillWidth: true
-            targetLoader: sofaDeformationTargetLoader
+        RowLayout {
+            width: parent.width
+            Button {
+                Layout.fillWidth: true
+                text:"Remove All"
+                tooltip: "Remove all targets"
+                onClicked: {
+                    sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setNoneFixed");
+                    sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "removeAllControllers");
+                    sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "removeAllControllers");
+                    sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeAllControllers");
+                    context.logInfo("Removed all targets");
+                    errorValue.text="N/A"
+                }
+            }
+            TargetLoad {
+                Layout.fillWidth: true
+                targetLoader: sofaDeformationTargetLoader
+            }
         }
 
         GridLayout {

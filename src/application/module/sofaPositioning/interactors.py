@@ -293,6 +293,11 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.scene.rigids[boneId].collision.visual.model.setColor(color[0],color[1],color[2],color[3])
         return True
 
+    def setNoneFixed(self):
+        for boneId in sceneCommon.scene.rigids.keys():
+            self.setBoneFixed(boneId, False)
+
+
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getJointIds(self):
@@ -326,6 +331,10 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             return False
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
+
+    def removeAllControllers(self):
+        for jointName in sceneCommon.jointControllers.keys():
+            self.removeController(jointName)
 
     def getTarget(self, jointName):
         return sceneCommon.jointControllers[jointName].progressiveTarget.target
@@ -396,6 +405,10 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         del sceneCommon.landmarkControllers[name]
         del self.landmarkCtrlp[name]
         return True
+
+    def removeAllControllers(self):
+        for name in sceneCommon.landmarkControllers.keys():
+            self.removeController(name)
 
     def getCurrentPosition(self, name):
         return sceneCommon.landmarkControllers[name].node.getParents()[0].getObject("dofs").position[0]
@@ -495,6 +508,10 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
             return False
         sceneCommon.frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidRigidTransformation
         del sceneCommon.frameControllers[name]
+
+    def removeAllControllers(self):
+        for name in sceneCommon.frameControllers.keys():
+            self.removeController(name)
 
     def getCurrentPosition(self, name):
         return sceneCommon.frameControllers[name].getCurrentPosition()
