@@ -148,7 +148,6 @@ def addAnatomicalFrames():
         try:
             framePosition = ff.computeFrame(frameName)
         except Exception as e:
-            piper.app.logDebug("Skipped {0} - {1}".format(frameName, str(e)))
             continue
         else:
             # to which bone belongs this frame ?
