@@ -4,6 +4,7 @@ Change Log     {#pageChangelog}
 v0.9.0 - 0x/2017
 ----------------
 - [phys-posi] WIP add simulation of articular capsules, ligaments, cartilage, when appropriate entities are defined
+- [phys-posi] add relative motion in the frame controller
 - [application] ability to interrupt lengthy process (like Positioning modules loading)
 - [anatomyDB] add some articular capsules, ligaments and meniscus
 - [phys-posi] FIX wrong bone collision in rare cases
