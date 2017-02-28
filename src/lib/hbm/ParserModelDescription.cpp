@@ -455,8 +455,6 @@ namespace piper {
 					m_typelandmark = Landmark::Type::BARYCENTER;
 				else if (typelandmark=="sphere") 
 					m_typelandmark = Landmark::Type::SPHERE;
-                else if (typelandmark == "iitd_workaround_groupnode")
-                    m_typelandmark = Landmark::Type::IITD_WORKAROUND_GOUPNODE;
                 else {
 					stringstream str;
                     str << "For landmarks: " << name << endl;

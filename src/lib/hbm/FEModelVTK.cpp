@@ -733,11 +733,6 @@ namespace piper {
                     LandmarkType = "SPHERE";
                     break;
                 }
-                case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-                {
-                    LandmarkType = "IITD_WORKAROUND_GOUPNODE";
-                    break;
-                }
             }
 
             VId list;
