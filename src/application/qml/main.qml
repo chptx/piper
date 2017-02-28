@@ -7,13 +7,10 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
-
-import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -41,15 +38,6 @@ ApplicationWindow {
      * Sofa simulation
      */
     property var sofaScene: SofaScene { asynchronous: true }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
-                context.setBusy();
-            else
-                context.setNotBusy();
-        }
-    }
     /** Keep track of the up to date sofa scene
       \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
@@ -59,19 +47,28 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
-        signal reloaded()
+        signal loaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
-                sofaScene.source = "";
-                sofaModuleLoader.source = "";
                 moduleName = "";
+                if (!sofaModuleLoader.visible) // in that case, we can free GUI loader
+                    sofaModuleLoader.source="";
             }
-            else
+            else {
+                sofaSceneUpToDate.moduleName = "";
                 reloadNeeded();
+            }
         }
-        onReloaded: {
+        function cancelSceneLoading() {
+            sofaScene.source = "";
+            loaded();
+        }
+
+        onLoaded: {
             sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+            context.setNotBusy();
+            context.busyTaskCancelled();
         }
     }
     Connections {
@@ -79,6 +76,7 @@ ApplicationWindow {
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataChanged: sofaSceneUpToDate.reset()
+
     }
     Connections {
         target: moduleParameter
@@ -120,10 +118,6 @@ ApplicationWindow {
         settingsWindow.width = applicationWindow.width
         settingsWindow.height = applicationWindow.height
     }
-
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -189,7 +183,8 @@ ApplicationWindow {
         id: settings
         category: "application"
 
-		property url recentModelFolder
+        property url recentModelFolder
+        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -214,12 +209,6 @@ ApplicationWindow {
         text: qsTr("Load CtrlPtWeight")
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
-    }
-    Action {
-        id: loadDBAction
-        text: qsTr("Load DataBase")
-        tooltip: qsTr("Load anthropometric DataBase")
-        onTriggered: openDataBase.open()
     }
 
     QtObject {
@@ -317,7 +306,18 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-     Action {
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
+        }
+    }
+
+    Action {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
@@ -358,6 +358,17 @@ ApplicationWindow {
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
+        }
     }
 
     Action {
@@ -439,15 +450,6 @@ ApplicationWindow {
         onTriggered: {
             context.reloadFEMesh()
         }
-    }
-
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
     }
 
     /*
@@ -564,6 +566,8 @@ ApplicationWindow {
         else {
             defaultModuleLoader.visible = true;
             sofaModuleLoader.visible = false;
+            if ("" === sofaSceneUpToDate.moduleName) // in that case no need to keep GUI loaded
+                sofaModuleLoader.source = "";
         }
     }
 
@@ -579,8 +583,9 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
             sofaModuleLoader.setSource(moduleAction.moduleSource);
+        }
         else
             context.logInfo("Simulation already loaded")
     }
@@ -600,7 +605,7 @@ ApplicationWindow {
         ModuleAction {
             id: anthroPersoAction
             checkable: true
-            text: qsTr("Anthropometry")
+            text: qsTr("Anthropo")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
             moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
@@ -632,7 +637,9 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
-            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
+            onTriggered: {
+                sofaLoadModule(physPositioningInteractiveAction);
+            }
         }
         ModuleAction {
             id: physPositioningDeformationAction
@@ -704,6 +711,7 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -711,6 +719,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -1023,6 +1032,26 @@ ApplicationWindow {
         width: 100
         height: width
         running: context.isBusy
+
+        Button {
+            id: cancelOperationButton
+            anchors.centerIn: parent
+            visible: context.busyCancelVisible
+            text: "Cancel"
+            onClicked: {
+                context.onCancelTaskButtonClicked();
+            }
+            enabled: !context.busyTaskCancelRequested
+        }
+        Connections {
+            target: context
+            onBusyTaskCancelRequestedChanged: {
+                if (busyTaskCancelRequested)
+                    context.logInfo("Cancel requested...");
+                else
+                    context.logInfo("Cancelled");
+            }
+        }
     }
 
     statusBar: StatusBar {
@@ -1055,15 +1084,37 @@ ApplicationWindow {
         }
     }
 
+    ImportExportMetadataDialog {
+        id: importExportMetadataDialog
+        onAccepted: {
+            if (importExportMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+            else
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+        }
+    }
+
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
             context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
-    }
-
-    BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
     }
 
     ImportEnvModelDialog {
@@ -1098,7 +1149,7 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
@@ -1128,18 +1179,6 @@ ApplicationWindow {
         }
     }
 
-
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-        onAccepted: {
-            console.log("Open anthropometric database.")
-            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-        }
-
-    }
-
     FileDialog {
         id: saveAsDialog
         title: qsTr("Save project as...")
@@ -1155,7 +1194,7 @@ ApplicationWindow {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")

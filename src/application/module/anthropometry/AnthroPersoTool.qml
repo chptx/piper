@@ -121,10 +121,13 @@ ModuleLayout
     AnthroPersoAdultDeformation {
         id: anthroPersoAdultDeformation
     }
-        BodyDimTargetGen {
-            id: myBodyDimTargetGen
 
-        }
+    BodyDimTargetGen {
+        id: myBodyDimTargetGen
+    }
 
+    BodyDimTargetGenDialog {
+        id: myBodyDimTargetGenDialog
+    }
 
 }

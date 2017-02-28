@@ -42,12 +42,12 @@ namespace piper {
 			public:
 				ParserModelDescription() {};
 				ParserModelDescription(const std::string& file);
-                void setFile(const std::string& file);
+                void setFile(const std::string& file, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
                 TermDescription* Clone() const {return new ParserModelDescription(*this);}
 
             private:
-                void initFactory();              
+                void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 			};
 
             class AssociationAnthropometry : public TermDescription {
@@ -106,6 +106,8 @@ namespace piper {
 				Landmark::Type m_typelandmark;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
+                VCoord vcoord;
+
             };
 
 			class AssociationControlPoint: public TermDescription {
@@ -119,7 +121,7 @@ namespace piper {
 				std::string _name;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
-                VCoord vcoord;
+                VCoord vcoord, vcoordfix;
                 //nugget ? TODO
 
 			};

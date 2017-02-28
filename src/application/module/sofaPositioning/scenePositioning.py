@@ -1,4 +1,8 @@
 import os.path
+import math
+
+import numpy as np
+import numpy.linalg as la
 
 import Sofa
 import SofaPython.units
@@ -97,7 +101,7 @@ def createSceneAndController(rootNode):
 #    rootNode.createObject('MinresSolver', name='numsolver', iterations=250, precision=1e-14)
     rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
     rootNode.createObject('LDLTResponse', name='response')
-    rootNode.findData('gravity').value='0 0 0'
+    rootNode.gravity= [0, 0, 0]
 
     # display of sliding contacts via DistanceToMeshMultiMapping
     for slidingContact in sceneCommon.scene.slidingContacts.values():
@@ -247,6 +251,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(frameToFrameName)
+            target.isRelative = not controller.relativeFrame2 is None
             target.frameSource = controller.frame1Name
             target.frameTarget = controller.frame2Name
             dofValue = dict()
@@ -268,9 +273,10 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName("W_Origin_to_B_"+name)
+            target.isRelative = False
             target.frameSource = "W_Origin"
             target.frameTarget = "B_"+name
-            dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(bone.dofs.position[0][3:]))
+            dofs = list(bone.dofs.position[0][0:3]) + list(Quat.quatToRotVec(Quat.normalized(bone.dofs.position[0][3:])))
             dofValue = dict()
             for index in range(len(dofs)):
                 dofValue[index]=dofs[index]
@@ -311,4 +317,29 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             piper.sofa.project().target().landmark.append(target)
             nbSavedTargets += 1
         piper.app.logInfo("{0} targets created".format(nbSavedTargets))
+
+    def getAllTargetsCumulatedError(self):
+        if len(sceneCommon.jointControllers)>0 or len(sceneCommon.landmarkControllers)>0:
+            return "N/A"
+        cumErr = 0
+        for controller in sceneCommon.frameControllers.values():
+            if len(controller.progressiveTarget.target[0])!=7:
+                return "N/A"
+            cumErr += la.norm( np.asarray(controller.getCurrentPosition()) - np.asarray(controller.getTarget()) )
+        return str(math.sqrt(cumErr))
+
+    def setAllTargetsCompliance(self, compliance):
+        i=0
+        for controller in sceneCommon.landmarkControllers.values():
+            controller.compliance.compliance = compliance
+            controller.compliance.reinit()
+            i+=1
+        for controller in sceneCommon.frameControllers.values():
+            controller.setCompliance(compliance)
+            i+=1
+        for controller in sceneCommon.jointControllers.values():
+            controller.compliance.compliance = compliance
+            controller.compliance.reinit()
+            i+=1
+        piper.app.logDebug("Updated {0} targets stiffness".format(i))
 

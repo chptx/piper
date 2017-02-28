@@ -61,7 +61,7 @@ ModuleToolWindow {
         }
         onNewFrameToFrameTarget :
         {
-            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, mask);
+            var controllerCreated = sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "addController", targetName, frameSource, frameTarget, isRelative, mask);
             if (controllerCreated) {
                 var it=0;
                 for (var i=0; i< mask.length; ++i)
@@ -79,12 +79,79 @@ ModuleToolWindow {
         onFinished :
         {
             context.logInfo("Loaded "+nbTargets+" targets");
+            errorValue.update();
         }
     }
 
-    TargetLoad {
-        Layout.fillWidth: true
-        targetLoader: sofaDeformationTargetLoader
+    ColumnLayout {
+
+        RowLayout {
+            width: parent.width
+            Button {
+                Layout.fillWidth: true
+                text:"Remove All"
+                tooltip: "Remove all targets"
+                onClicked: {
+                    sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setNoneFixed");
+                    sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "removeAllControllers");
+                    sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "removeAllControllers");
+                    sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeAllControllers");
+                    context.logInfo("Removed all targets");
+                    errorValue.text="N/A"
+                }
+            }
+            TargetLoad {
+                Layout.fillWidth: true
+                targetLoader: sofaDeformationTargetLoader
+            }
+        }
+
+        GridLayout {
+            columns: 2
+            Label {
+                Layout.alignment: Qt.AlignRight
+                text: "Target error:"
+            }
+            TextField {
+                id: errorValue
+                readOnly: true
+                text: "N/A"
+                function update() {
+                    text = sofaScene.sofaPythonInteractor.call("targetInteractor", "getAllTargetsCumulatedError");
+                }
+                ToolTip {
+                    visible: "N/A" !== errorValue.text
+                    text: "Accumulated targets error in arbitrary unit"
+                }
+                ToolTip {
+                    visible: "N/A" === errorValue.text
+                    text: "Value available only with "
+                }
+
+                Connections {
+                    target: sofaScene
+                    onStepEnd : update()
+                    onReseted : update()
+                }
+            }
+
+            Label {
+                Layout.alignment: Qt.AlignRight
+                text: "Target stiffness:"
+            }
+            StiffnessInput {
+                id: stiffness
+                Layout.fillWidth: true
+                onValueChanged: {
+                    if (sofaScene.ready)
+                        sofaScene.sofaPythonInteractor.call("targetInteractor", "setAllTargetsCompliance", 1./value);
+                }
+                Component.onCompleted: {
+                    setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
+                }
+            }
+        }
+
     }
     //TODO: remove all current targets
 

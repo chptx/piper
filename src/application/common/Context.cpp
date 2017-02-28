@@ -100,6 +100,8 @@ using namespace hbm;
 
     Context::Context()
         : m_isBusy(false)
+        , m_busyCancelVisible(false)
+        , m_busyTaskCancelRequested(false)
         , m_memoryUsage(0)
     {
         connect(&m_operationWatcher, &QFutureWatcher<void>::started,  this, &Context::setBusy);
@@ -139,6 +141,14 @@ using namespace hbm;
 
         connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
         connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
+
+        // update the busyTaskCancelRequested flag when the task is finally cancelled
+        connect(this, &Context::busyTaskCancelled, [this]() {
+            if (!m_busyTaskCancelRequested) return;
+            m_busyTaskCancelRequested = false;
+            busyTaskCancelRequestedChanged(false);
+        } );
+
         // regular update of memory usage
         QTimer *timer = new QTimer(this);
         connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));
@@ -148,6 +158,19 @@ using namespace hbm;
     bool Context::isBusy() const
     {
         return m_isBusy;
+    }
+
+    bool Context::busyCancelVisible() const
+    {
+        return m_busyCancelVisible;
+    }
+
+    void Context::setBusyCancelVisible(bool busyCancelVisible)
+    {
+        if (busyCancelVisible == m_busyCancelVisible)
+            return;
+        m_busyCancelVisible = busyCancelVisible;
+        busyCancelVisibleChanged(m_busyCancelVisible);
     }
 
     void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment)
@@ -196,7 +219,15 @@ using namespace hbm;
         if (!m_isBusy)
             return;
         m_isBusy = false;
+        setBusyCancelVisible(false);
         emit busyChanged(m_isBusy);
+    }
+
+    void Context::onCancelTaskButtonClicked()
+    {
+        if (m_busyTaskCancelRequested) return;
+        m_busyTaskCancelRequested = true;
+        busyTaskCancelRequestedChanged(true);
     }
 
     QString Context::modelLengthUnit()  {
@@ -429,6 +460,29 @@ using namespace hbm;
         performAsynchronousOperation(std::bind(saveModelWrapper, &m_project, &Project::saveModel, _modelFile.toStdString()),
             false, false, false, false, false);
     }
+
+    void Context::loadMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
+    {
+        void(*loadMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
+
+        performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
+            true, false, true, false, false);
+    }
+
+    void Context::saveMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
+    {
+        QString _metadataFile(metadataFile.toLocalFile());
+        if (QFileInfo(_metadataFile).suffix() != "pmr")
+            _metadataFile += ".pmr";
+
+        void(*saveMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
+
+        performAsynchronousOperation(std::bind(saveMetadataWrapper, &m_project, &Project::saveMetadata, _metadataFile.toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
+            false, false, false, false, false);
+    }
+
 
     void Context::exportModel(const QUrl& modelDirectory)
     {

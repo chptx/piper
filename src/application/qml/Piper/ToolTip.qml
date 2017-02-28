@@ -45,6 +45,7 @@ MouseArea {
                 backgroundVisible: false
                 frameVisible: false
                 wrapMode: TextEdit.WordWrap
+                textFormat: TextEdit.AutoText
                 verticalScrollBarPolicy: Qt.ScrollBarAlwaysOff
                 horizontalScrollBarPolicy: Qt.ScrollBarAlwaysOff
                 text: root.text

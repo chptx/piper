@@ -14,6 +14,7 @@
 // %include "std_array.i" // not yet available in swig
 %include "std_set.i"
 %include "std_map.i"
+%include "std_pair.i"
 %include "std_vector.i"
 %include "eigen.i"
 
@@ -255,7 +256,7 @@ public:
     piper::hbm::FEModelVTK *getFEModelVTK();
 
     template< typename T>
-    std::map<piper::hbm::Id, piper::hbm::IdKey> computePiperIdToIdKeyMap() const;
+    std::map<piper::hbm::Id, std::pair<std::string, piper::hbm::IdKey>> computePiperIdToIdKeyMap() const;
 
 };
 
@@ -397,6 +398,7 @@ public:
 
 class FrameToFrameTarget : public AbstractRigidTransformationTarget {
 public:
+    bool isRelative;
     std::string frameSource, frameTarget;
 };
 

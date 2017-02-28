@@ -66,12 +66,17 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
+            sofaSceneUpToDate.loaded();
+            return;
         }
         else {
+            context.setBusy();
+            context.busyCancelVisible = true;
             var sceneFile = "file:scenePreparePositioning.py"
             scenePreparation=true;
-            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile) {
                 sofaScene.reload()
+            }
             else
                 sofaScene.source = sceneFile;
             cameraInteractor.trigger();
@@ -104,6 +109,11 @@ ModuleLayout {
                 return;
             if ("" === sofaScene.source)
                 return;
+            if (context.busyTaskCancelRequested) {
+                sofaSceneUpToDate.cancelSceneLoading();
+                return;
+            }
+
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
@@ -113,7 +123,7 @@ ModuleLayout {
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
-                sofaSceneUpToDate.reloaded();
+                sofaSceneUpToDate.loaded();
             }
         }
     }
