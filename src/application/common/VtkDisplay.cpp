@@ -55,6 +55,7 @@ namespace piper {
         this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
         this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
         mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
+        globalClipPlane = vtkSmartPointer<vtkPlane>::New();
 	}
 
 	VtkDisplay::~VtkDisplay()
@@ -562,6 +563,32 @@ namespace piper {
             actorIter->second->SetOrientation(x, y, z);
     }
     
+    void VtkDisplay::UseGlobalClipping(bool on)
+    {
+        for (auto actor : actors)
+        {
+            // first remove the previous plane to avoid duplicates in case UseGlobalClipping(true) is called multiple times (shoudln't, but just in case)
+            // this also removes it if on == false
+            if (actor.second->GetMapper()->GetClippingPlanes() != NULL) 
+                actor.second->GetMapper()->RemoveClippingPlane(globalClipPlane);
+            if (on)
+                actor.second->GetMapper()->AddClippingPlane(globalClipPlane);
+        }
+    }
+
+    void VtkDisplay::SetGlobalClipPlanePosition(double distanceFrom0)
+    {
+        double normal[3];
+        globalClipPlane->GetNormal(normal);
+        vtkMath::Normalize(normal);
+        vtkMath::MultiplyScalar(normal, distanceFrom0);
+        globalClipPlane->SetOrigin(normal);
+    }
+
+    void VtkDisplay::SetGlobalClipPlaneNormal(double nx, double ny, double nz)
+    {
+        globalClipPlane->SetNormal(nx, nz, ny);
+    }
 
 	void VtkDisplay::initialize()
 	{

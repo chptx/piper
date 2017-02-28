@@ -283,7 +283,7 @@ namespace piper {
 
 		double ComputeTarget::computeTwistAngleForTarget(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<double> target1__coords, std::vector<double> target2__coords, std::vector<std::string> reference_landmarks, std::vector<std::string> nomral_vector_landmarks){
 			SpaceTransform sptrans;
-			std::cout << "\computeTwistAngleForTarget called\n";
+			std::cout << "computeTwistAngleForTarget called\n";
 
 			Coord normal_vector_center = computeJoinntCenter(c_meta, c_fem, nomral_vector_landmarks);
 			vector<double> normal_vector_center_coords = { normal_vector_center[0], normal_vector_center[1], normal_vector_center[2] };

@@ -25,6 +25,7 @@
 
 #include <vtkCamera.h>
 #include <vtkScalarsToColors.h>
+#include <vtkPlane.h>
 
 namespace piper {
 
@@ -449,7 +450,7 @@ namespace piper {
         /// For each active actor in the scene, selects all elements that are not selected and deselect all that are.
         /// </summary>
         Q_INVOKABLE void InvertCellsSelection();
-                
+                       
         /// <summary>
         /// Selects the selection box with the specified actor name that is managed by this display's highlights. Nothing happens if it there is no box with this ID.
         /// </summary>
@@ -810,6 +811,32 @@ namespace piper {
         /// <param name="z">The angle of rotation along z-axis.</param>
         void SetActorRotation(QString name, double x, double y, double z);
 
+        /// <summary>
+        /// Turns on or off clipping by the global plane. Modify the plane by using the SetGlobalClipPlanePosition and SetGlobalClipPlaneNormal methods.
+        /// </summary>
+        /// <param name="on">If set to <c>true</c>, clipping will be turned on, if set to <c>false</c> it will be turned off.</param>
+        /// <seealso cref="SetGlobalClipPlanePosition" />
+        /// <seealso cref="SetGlobalClipPlaneNormal" />
+        Q_INVOKABLE void UseGlobalClipping(bool on);
+
+        /// <summary>
+        /// Sets the position of the global clipping plane.
+        /// </summary>
+        /// <param name="distanceFrom0">The distance from zero along the normal of the plane.</param>
+        /// <seealso cref="UseGlobalClipping" />
+        /// <seealso cref="SetGlobalClipPlaneNormal" />
+        Q_INVOKABLE void SetGlobalClipPlanePosition(double distanceFrom0);
+
+        /// <summary>
+        /// Sets the normal of the global clipping plane.
+        /// </summary>
+        /// <param name="nx">The x component of the normal.</param>
+        /// <param name="ny">The y component of the normal.</param>
+        /// <param name="nz">The z component of the normal.</param>
+        /// <seealso cref="UseGlobalClipping" />
+        /// <seealso cref="SetGlobalClipPlanePosition" />
+        Q_INVOKABLE void SetGlobalClipPlaneNormal(double nx, double ny, double nz);
+
 public:
 		/// <summary>
 		/// Returns vtkRenderWindow
@@ -999,6 +1026,7 @@ public:
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
         vtkSmartPointer<vtkEventQtSlotConnect> mConnect;
+        vtkSmartPointer<vtkPlane> globalClipPlane; // when global clipping is enabled, this clipping plane will be applied to all actors
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
