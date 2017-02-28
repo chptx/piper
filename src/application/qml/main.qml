@@ -7,13 +7,10 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
-
-import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -122,10 +119,6 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
-
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
          title: qsTr("Rename the current model")
@@ -216,12 +209,6 @@ ApplicationWindow {
         text: qsTr("Load CtrlPtWeight")
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
-    }
-    Action {
-        id: loadDBAction
-        text: qsTr("Load DataBase")
-        tooltip: qsTr("Load anthropometric DataBase")
-        onTriggered: openDataBase.open()
     }
 
     QtObject {
@@ -463,15 +450,6 @@ ApplicationWindow {
         onTriggered: {
             context.reloadFEMesh()
         }
-    }
-
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
     }
 
     /*
@@ -1124,10 +1102,6 @@ ApplicationWindow {
         }
     }
 
-    BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
-    }
-
     ImportEnvModelDialog {
         id: importEnvModelDialog
     }
@@ -1188,18 +1162,6 @@ ApplicationWindow {
         onAccepted: {
             context.saveTarget(exportTargetDialog.fileUrl)
         }
-    }
-
-
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-        onAccepted: {
-            console.log("Open anthropometric database.")
-            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-        }
-
     }
 
     FileDialog {

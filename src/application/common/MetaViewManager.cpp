@@ -99,10 +99,6 @@ namespace piper {
 					dataList.append(QString::fromStdString("SPHERE"));
 					break;
 				}
-				case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
-					dataList.append(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
-					break;
-				}
 				}
 			}
 		}
@@ -1477,10 +1473,6 @@ namespace piper {
 							return(QString::fromStdString("BARYCENTER"));
 							break;
 						}
-						case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
-							return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
-							break;
-                        }
                         default:
                         case Landmark::Type::SPHERE:{
                             return(QString::fromStdString("SPHERE"));
