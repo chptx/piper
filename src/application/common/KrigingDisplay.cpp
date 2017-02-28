@@ -9,6 +9,7 @@
 #include <vtkIntArray.h>
 #include <vtkSmartPointer.h>
 #include <vtkPointData.h>
+#include <vtkAppendFilter.h>
 
 namespace piper {
     namespace kriging {
@@ -36,16 +37,12 @@ namespace piper {
         }
         
         void KrigingDisplay::deleteModuleActors() {
-            for (auto const& cur : drawnControlPointsSource) {
-                m_display->RemoveActor(cur);
-            }
+            Context::instance().display().RemoveNonpersistentActors();
             drawnControlPointsSource.clear();
-            for (auto const& cur : drawnControlPointsTarget) {
-                m_display->RemoveActor(cur);
-            }
             drawnControlPointsTarget.clear();
-            for (auto const& cur : m_preview)
-                m_display->RemoveActor(cur.first);
+            m_ControlPointsMesh.clear();
+            m_TargetPointsMesh.clear();
+            m_TargetAssoMesh.clear();
             m_preview.clear();
             m_previewValid = false;
         }
@@ -67,7 +64,7 @@ namespace piper {
                         controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
                     std::string name = "cpsource_" + setname;
                     drawnControlPointsSource.push_back(name);
-
+                    m_ControlPointsMesh[name] = controlPointMesh;
                     m_display->AddGroupOfPoints(controlPointMesh, name, false, m_display->POINTHIGHLIGHT_RADIUS, "",
                         DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     Context::instance().display().SetObjectColor(name, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
@@ -75,6 +72,57 @@ namespace piper {
                 }
             }
             m_display->SetActorVisible("cpsource_" + setname, visible);
+            if (refreshDisplay)
+                m_display->Refresh();
+        }
+
+        void KrigingDisplay::HighlightControlPointsSource(std::string const& setname, bool refreshDisplay) {
+            // reset color
+            if (drawnControlPointsSource.size() > 0) {
+                piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+                for (auto const& curset : drawnControlPointsSource)  {
+                    Context::instance().display().SetObjectColor(curset, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
+                }
+                //set curretn in red
+                Context::instance().display().SetObjectColor("cpsource_" + setname, 1, 0, 0);
+            }
+            if (refreshDisplay)
+                m_display->Refresh();
+        }
+
+        void KrigingDisplay::HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay, std::string const& sourceasso) {
+            // reset color
+            if (drawnControlPointsTarget.size() > 0) {
+                for (auto const& curset : drawnControlPointsTarget)  {
+                    Context::instance().display().SetObjectColor(curset, 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);
+                }
+                //set curretn in red
+                Context::instance().display().SetObjectColor("cptarget_" + setname, 0, 1, 0);
+                if (sourceasso.size() > 0) {
+                    if (m_TargetAssoMesh.find(setname) == m_TargetAssoMesh.end()) {
+                        size_t n_target, n_source;
+                        n_target = m_TargetPointsMesh["cptarget_" + setname]->GetPoints()->GetNumberOfPoints();
+                        n_source = m_ControlPointsMesh["cpsource_" + sourceasso]->GetPoints()->GetNumberOfPoints();
+                        size_t n_points = std::min(n_target, n_source);
+                        vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
+                        appendFilter->AddInputData(m_ControlPointsMesh["cpsource_" + sourceasso]);
+                        appendFilter->AddInputData(m_TargetPointsMesh["cptarget_" + setname]);
+                        appendFilter->Update();
+                        vtkSmartPointer<vtkUnstructuredGrid> assoMesh = appendFilter->GetOutput();
+                        vtkIdType list[8];
+                        for (size_t n = 0; n < n_points; n++) {
+                            list[0] = n;
+                            list[1] = n + n_source;
+                            assoMesh->InsertNextCell(VTK_LINE, 2, list);
+                        }
+                        m_TargetAssoMesh[setname] = assoMesh;
+                        Context::instance().display().AddVtkPointSet(m_TargetAssoMesh[setname], "Asso_" + setname,
+                            false, DISPLAY_MODE::ALL, false, false);
+                        Context::instance().display().SetObjectColor("Asso_" + setname, 255.0 / 255.0, 255.0 / 255.0, 0.0 / 255.0);
+                    }
+                }
+            }
+            m_display->SetActorVisible("Asso_" + setname, true);
             if (refreshDisplay)
                 m_display->Refresh();
         }
@@ -95,8 +143,8 @@ namespace piper {
                     for (auto const& cur : curvcoord)
                         controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
                     std::string name = "cptarget_" + setname;
-                    drawnControlPointsSource.push_back(name);
-
+                    drawnControlPointsTarget.push_back(name);
+                    m_TargetPointsMesh[name] = controlPointMesh;
                     m_display->AddGroupOfPoints(controlPointMesh, name, false, m_display->POINTHIGHLIGHT_RADIUS, "",
                         DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     Context::instance().display().SetObjectColor(name, 30.0 / 255.0, 179.0 / 255.0, 238.0 / 255.0);

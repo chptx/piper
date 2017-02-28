@@ -19,9 +19,13 @@ import piper.app
 def printUsage():
     piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.k")
 
-def writeLsDyna(fem, nodeIds, elem2DIds, LsDynaPath):
+def writeLsDyna(fem, nodeIds, elem2DIds, elem3DIds, LsDynaPath):
     # gather node ids from nodes and elements
     allNodeIds = set()
+
+    entityArrayIndex = 0
+    entityNamesArray = []
+    faceIndex = 0
 
     with open(LsDynaPath, 'w') as LsDyna:
         piper.app.logInfo("Writing dyna file {0} ...".format(LsDynaPath))
@@ -30,25 +34,88 @@ def writeLsDyna(fem, nodeIds, elem2DIds, LsDynaPath):
         for id in nodeIds:
             allNodeIds.add(id)
         LsDyna.write("*ELEMENT_SHELL\n")
-        for elemId in elem2DIds:
-            elem = fem.getElement2D(elemId)
-            ids = elem.get()
-            if elem.getType() == piper.hbm.ELT_QUAD:
-                LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(elemId, 1, ids[0], ids[1], ids[2], ids[3]))
-                idsQuad = elem.get()
-                for id in idsQuad:
+        '''
+
+        '''
+        #2D ELEMENTS
+        for entityName in elem2DIds:
+            entityArrayIndex = entityArrayIndex+1
+            if entityName not in entityNamesArray:
+                entityNamesArray.append(entityName)
+            if len(elem2DIds) > 0:
+                for elemId in elem2DIds[entityName]:
+                    elem = fem.getElement2D(elemId)
+                    ids = elem.get()
+                    if elem.getType() == piper.hbm.ELT_QUAD:
+                        LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex, entityArrayIndex, ids[0], ids[1], ids[2], ids[3]))
+                    else:
+                        LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex, entityArrayIndex, ids[0], ids[1], ids[2]))
+                    for id in ids:
+                        allNodeIds.add(id)
+                    faceIndex = faceIndex+1
+                    
+        #3D ELEMENTS
+        for entityName in elem3DIds:
+            entityArrayIndex = entityArrayIndex+1
+            if entityName not in entityNamesArray:
+                entityNamesArray.append(entityName)
+            for elemId in elem3DIds[entityName]:
+                elem = fem.getElement3D(elemId)
+                ids = elem.get()
+                if elem.getType() == piper.hbm.ELT_HEXA:
+                    #LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(elemId, entityArrayIndex, ids[0], ids[1], ids[2], ids[3], ids[4], ids[5], ids[6], ids[7]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex, entityArrayIndex, ids[0], ids[1], ids[2], ids[3]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+1, entityArrayIndex, ids[0], ids[4], ids[7], ids[3]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+2, entityArrayIndex, ids[3], ids[7], ids[6], ids[2]))
+
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+3, entityArrayIndex, ids[1], ids[5], ids[6], ids[2]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+4, entityArrayIndex, ids[0], ids[4], ids[5], ids[1]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+5, entityArrayIndex, ids[4], ids[5], ids[6], ids[7]))
+                    faceIndex = faceIndex+6
+                if elem.getType() == piper.hbm.ELT_TETRA:
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex, entityArrayIndex, ids[0], ids[1], ids[2]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+1, entityArrayIndex, ids[0], ids[3], ids[2]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+2, entityArrayIndex, ids[2], ids[3], ids[1]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+3, entityArrayIndex, ids[0], ids[3], ids[1]))
+                    faceIndex = faceIndex + 4
+                if elem.getType() == piper.hbm.ELT_PENTA:
+
+                    lsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex, entityArrayIndex, ids[0], ids[1], ids[2], ids[3]))
+                    lsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+1, entityArrayIndex, ids[0], ids[4], ids[5], ids[3]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+2, entityArrayIndex, ids[0], ids[4], ids[1]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+3, entityArrayIndex, ids[3], ids[5], ids[2]))
+                    lsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+4, entityArrayIndex, ids[1], ids[4], ids[5], ids[2]))  
+                    faceIndex = faceIndex + 5                  
+                if elem.getType() == piper.hbm.ELT_PYRA:
+                    lsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex, entityArrayIndex, ids[0], ids[1], ids[2], ids[3]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+1, entityArrayIndex, ids[0], ids[4], ids[3]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+2, entityArrayIndex, ids[3], ids[4], ids[2]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+3, entityArrayIndex, ids[2], ids[4], ids[1]))
+                    LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(faceIndex+4, entityArrayIndex, ids[0], ids[4], ids[1]))
+                    faceIndex = faceIndex + 5
+                if elem.getType() == piper.hbm.ELT_UNDEFINED:
+                    LsDyna.write("{:>8}{:>8}".format(elemId, entityArrayIndex))
+                    for id in ids:
+                        LsDyna.write("{:>8}".format(id))
+                    LsDyna.write('\n')
+
+                for id in ids:
                     allNodeIds.add(id)
-            else:
-                LsDyna.write("{:>8}{:>8}{:>8}{:>8}{:>8}\n".format(elemId, 1, ids[0], ids[1], ids[2]))
-            ids = elem.get()
-            for id in ids:
-                allNodeIds.add(id)
+       
+        print entityArrayIndex
         LsDyna.write("*NODE\n")
         for nodeId in allNodeIds:
             coord = fem.getNode(nodeId).get().flatten()
             LsDyna.write("{:>8}{:>16}{:>16}{:>16}\n".format(nodeId, coord[0], coord[1], coord[2]))
-        LsDyna.write("*END\n")
+        
+        LsDyna.write("*PART\n")
+        entityIndex = 1
+        for test in entityNamesArray:
+            LsDyna.write("$#     PID     SECID       MID     EOSID      HGID      GRAV    ADPOPT      TMID\n")
+            LsDyna.write("{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}{:>10}\n".format(entityIndex, 0, 0, 0, 0, 0, 0, 0))
+            entityIndex = entityIndex+1
 
+        LsDyna.write("*END\n")
 
 model = piper.app.Context.instance().project().model()
 
@@ -61,7 +128,16 @@ else :
     metadata = model.metadata()
     modelVTK = model.fem().getFEModelVTK()
     nodeIds = modelVTK.getSelectedNodes()
-    elem2DIds = modelVTK.getSelectedElements(2)
+    elem2DIds =  modelVTK.getSelectedElementsByEntities(2);
+    elem3DIds =  modelVTK.getSelectedElementsByEntities(3);
+    nbSelected2DElements= 0
+    for entityName in elem2DIds:
+        nbSelected2DElements = nbSelected2DElements+len(elem2DIds[entityName])
+    nbSelected3DElements= 0
+    for entityName in elem3DIds:
+        nbSelected3DElements = nbSelected3DElements+len(elem3DIds[entityName])
+
     piper.app.logInfo("nb selected nodes: {0}".format(len(nodeIds)))
-    piper.app.logInfo("nb selected elements: {0}".format(len(elem2DIds)))
-    writeLsDyna(model.fem(), nodeIds, elem2DIds, sys.argv[1])
+    piper.app.logInfo("nb selected 2D elements: {0}".format(nbSelected2DElements))
+    piper.app.logInfo("nb selected 3D elements: {0}".format(nbSelected3DElements))
+    writeLsDyna(model.fem(), nodeIds, elem2DIds, elem3DIds, sys.argv[1])

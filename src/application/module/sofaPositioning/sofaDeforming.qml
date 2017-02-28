@@ -16,11 +16,25 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
+    EnvironmentUpdater {id: envUpdater}
+    Connections {
+        target: context
+        onEnvChanged: envUpdater.onEnvChanged()
+        onEnvTranslated: envUpdater.onEnvTranslated(name, x, y, z)
+        onEnvRotated: envUpdater.onEnvRotated(name, x, y, z)
+        onEnvScaled: envUpdater.onEnvScaled(name, x, y, z)
+        onEnvOpacityChanged: envUpdater.onEnvOpacityChanged(currentOpacity);
+    }
+
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
+            sofaSceneUpToDate.loaded();
+            return;
         }
         else {
+            context.setBusy();
+            context.busyCancelVisible = true;
             var sceneFile = "file:scenePrepareDeforming.py"
             scenePreparation=true;
             if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
@@ -30,11 +44,17 @@ ModuleLayout {
         }
     }
 
+    function initGui() {
+        visualizationToolWindow.init();
+    }
+
+    Action {
+        id: reloadModule
+        onTriggered: loadSimulation()
+    }
+
     Component.onCompleted: {
-        if (currentModuleName !== sofaSceneUpToDate.moduleName)
-            loadSimulation();
-        else
-            context.logInfo("Simulation already loaded")
+        loadSimulation();
         SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }
@@ -49,11 +69,16 @@ ModuleLayout {
                 return;
             if (!context.hasModel)
                 return;
+            if (context.busyTaskCancelRequested) {
+                sofaSceneUpToDate.cancelSceneLoading();
+                return;
+            }
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
             }
             else {
+                initGui();
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
@@ -61,13 +86,9 @@ ModuleLayout {
                     targetToolWindow.targetLoader.process("Default");
                     physPosiDeformAutoLoadTarget=false;
                 }
+                sofaSceneUpToDate.loaded();
             }
         }
-    }
-
-    Connections {
-        target: context
-        onModelChanged: loadSimulation();
     }
 
     content: DynamicSplitView {
@@ -113,6 +134,10 @@ ModuleLayout {
         }
         UpdateModel {
             Layout.fillWidth: true
+        }
+        ReloadButton {
+            Layout.fillWidth: true
+            action: reloadModule
         }
     }
     ControlToolWindow {

@@ -32,6 +32,7 @@
         <file>icon/module_smoothing.png</file>
         <file>icon/module_smoothing_clicked.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
+        <file>qml/ImportExportMetadataDialog.qml</file>
         <file>qml/ImportGeomModelDialog.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/ImportEnvModelDialog.qml</file>
@@ -191,5 +192,6 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+        <file>module/sofaPositioning/ReloadButton.qml</file>
     </qresource>
 </RCC>

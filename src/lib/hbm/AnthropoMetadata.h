@@ -61,6 +61,20 @@ namespace piper {
                 element->InsertEndChild(xmlAnthropo);
             }
 
+            void serializePmr(tinyxml2::XMLElement* element) {
+                tinyxml2::XMLElement* xmlAnthropo = element->GetDocument()->NewElement("anthropometry");
+                BaseMetadata::serializePmr(xmlAnthropo);
+                tinyxml2::XMLElement* xmlUnits = element->GetDocument()->NewElement("units");
+                xmlUnits->SetAttribute(units::UnitTraits<UnitType>::type().c_str(), units::UnitTraits<UnitType>::unitToStr(m_unit).c_str());
+                xmlAnthropo->InsertEndChild(xmlUnits);
+                tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+                std::stringstream ss;
+                ss << value();
+                xmlValue->SetText(ss.str().c_str());
+                xmlAnthropo->InsertEndChild(xmlValue);
+                element->InsertEndChild(xmlAnthropo);
+            }
+
             bool isDefined() const { return (m_value != 0.0); }
 
             void setValue(double const& value) {
@@ -119,6 +133,7 @@ namespace piper {
             Anthropometry() {};
             void setAnthropometry(tinyxml2::XMLElement* element);
             void serializeXml(tinyxml2::XMLElement* element);
+            void serializePmr(tinyxml2::XMLElement* element);
             void convertToUnit(units::Length targetLengthUnit, units::Mass targetMassUnit, units::Age targetAgeUnit);
             void convertToUnit(units::Length targetLengthUnit);
             void convertToUnit(units::Mass targetMassUnit);

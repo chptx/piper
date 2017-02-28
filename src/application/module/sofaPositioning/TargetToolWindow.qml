@@ -41,7 +41,7 @@ ModuleToolWindow {
                 context.logWarning("Joint target failed: "+targetName);
         }
         onNewFrameToFrameTarget: {
-            var controllerGui = frameToolWindow.addController(frameSource, frameTarget, mask, value);
+            var controllerGui = frameToolWindow.addController(frameSource, frameTarget, isRelative, mask, value);
             if (null !== controllerGui) {
                 context.logDebug("Frame target added: "+targetName);
                 ++nbTarget;

@@ -286,7 +286,7 @@ namespace piper {
             vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
             for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
-                if (sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                if (m_mesh->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     selEle.push_back(eid->GetValue(i));
             }
             for (auto entity : m_entitymesh)
@@ -302,6 +302,41 @@ namespace piper {
             VId::iterator it = std::unique(selEle.begin(), selEle.end());
             selEle.resize(std::distance(selEle.begin(), it));
             return selEle;
+        }
+
+        std::map<std::string, hbm::VId> FEModelVTK::getSelectedElementsByEntities(int chosenEleDimension) const
+        {
+            std::map<std::string, hbm::VId> selEleByEnt;
+            hbm::VId selEleFlesh;
+            hbm::VId allSelEntiEle;
+            vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
+            vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
+            for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
+            {
+                if (m_mesh->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    selEleFlesh.push_back(eid->GetValue(i));
+            }
+            for (auto entity : m_entitymesh)
+            {
+                vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
+                vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
+                {
+                    if (entity.second->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    {
+                        int eleID = eid->GetValue(origCells->GetValue(i));
+                        selEleByEnt[entity.first].push_back(eleID);
+                        allSelEntiEle.push_back(eleID); // store all in one array to later use for set difference with the full mesh elements
+                    }
+                }
+            }
+            hbm::VId selEleFleshFinal;
+            // removed elements that are part of some entities from the list of elements selected on the full mesh
+            hbm::VId::iterator end = std::set_difference(selEleFlesh.begin(), selEleFlesh.end(), allSelEntiEle.begin(), allSelEntiEle.end(), selEleFleshFinal.begin());
+            selEleFleshFinal.resize(std::distance(selEleFleshFinal.begin(), end));
+            // register elements that are not part of any entity as "undefinedEntity"
+            selEleByEnt["undefinedEntity"] = selEleFleshFinal;
+            return selEleByEnt;
         }
 
         hbm::VId FEModelVTK::getSelectedNodes() const
@@ -401,15 +436,17 @@ namespace piper {
                 points->SetNumberOfPoints(femodel.getNbNode());
                 nid->SetNumberOfValues(femodel.getNbNode());
                 // insert Points coordinates & nid scalardata
-                std::vector< Id> vid = femodel.getListNid();
-                for (auto i = 0; i < femodel.getNbNode(); i++) {
+                Nodes feNodes = femodel.getNodes();
+                int i = 0;
+                for (std::shared_ptr<Node> n : feNodes) {
                     double coord[3];
-                    int feNodeId = isMeshDefIndex ? i : vid[i];
-                    coord[0] = femodel.getNode(feNodeId).getCoordX();
-                    coord[1] = femodel.getNode(feNodeId).getCoordY();
-                    coord[2] = femodel.getNode(feNodeId).getCoordZ();
+                    int feNodeId = isMeshDefIndex ? i : n->getId();
+                    coord[0] = n->getCoordX();
+                    coord[1] = n->getCoordY();
+                    coord[2] = n->getCoordZ();
                     points->SetPoint(i, coord);
-                    nid->SetValue(i, vid[i]);
+                    nid->SetValue(i, n->getId());
+                    i++;
                 }
                 // udpate the landmark positions
                 for (int i = 0; i < m_landmarkMap.size(); i++)

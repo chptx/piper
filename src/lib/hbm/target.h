@@ -111,26 +111,6 @@ protected:
 
 };
 
-/** A class to represent an anthropometric length target. It is defined by two landmarks.
- */
-class HBM_EXPORT AnthropometricLengthTarget : public AbstractTarget, public TargetUnit<units::Length> {
-public:
-
-    /// @return a string representation of the target type
-    static std::string type() {return "AnthropometricLength";}
-
-    double value() const {return m_value;}
-    void setValue(double value);
-
-    void parseXml(const tinyxml2::XMLElement* element);
-    virtual void serializeXml(tinyxml2::XMLElement* element) const;
-
-protected:
-    /// the length
-    double m_value;
-    virtual void doConvertToUnit(units::Length targetLengthUnit);
-};
-
 /** A class to represent a landmark position target.
  */
 class HBM_EXPORT FixedBoneTarget : public AbstractTarget {
@@ -235,6 +215,8 @@ class HBM_EXPORT FrameToFrameTarget : public AbstractRigidTransformationTarget {
 public:
 
     std::string frameSource, frameTarget;
+    /// if true, the transformation from frameSource to frameTarget is relative, expressed in frameSource
+    bool isRelative;
 
     /// @return a string representation of the target type
     static std::string type() {return "FrameToFrame";}
@@ -263,12 +245,12 @@ protected:
 	double m_value;
 };
 
-/** A class to represent an anthropometric body section dimensions target.
+/** A class to represent an anthropometric dimensions target.
 */
-class HBM_EXPORT AnthropometricBodySectiontarget : public AbstractTarget, public TargetUnit<units::Length> {
+class HBM_EXPORT AnthropometricDimensionTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
     /// @return a string representation of the target type
-    static std::string type() { return "AnthropometricBodySection"; }
+    static std::string type() { return "AnthropometricDimension"; }
 
     double value() const { return m_value; }
     void setValue(double value);
@@ -380,22 +362,20 @@ public:
     /// @return the numbe of targets in this target list
     size_t size() const;
 
-    void add(AnthropometricLengthTarget const& t) {anthropometricLength.push_back(t);}
     void add(FixedBoneTarget const& t) {fixedBone.push_back(t);}
     void add(LandmarkTarget const& t) {landmark.push_back(t);}
     void add(JointTarget const& t) {joint.push_back(t);}
     void add(FrameToFrameTarget const& t) {frameToFrame.push_back(t);}
     void add(ScalingParameterTarget const& t) {scalingparameter.push_back(t);}
-    void add(AnthropometricBodySectiontarget const& t) { anthropometricBodySection.push_back(t); }
+    void add(AnthropometricDimensionTarget const& t) { anthropometricDimension.push_back(t); }
     void add(ControlPoint const& t) { controlPoint.push_back(t); }
     void add(AgeTarget const& t) { age.push_back(t); }
     void add(WeightTarget const& t) { weight.push_back(t); }
     void add(HeightTarget const& t) { height.push_back(t); }
 
-    /// the list of anthropometric length targets
-    std::list<AnthropometricLengthTarget> anthropometricLength;
-    /// the list of anthropometric length targets
-    std::list<AnthropometricBodySectiontarget> anthropometricBodySection;
+
+    /// the list of anthropometric dimension targets
+    std::list<AnthropometricDimensionTarget> anthropometricDimension;
     /// the list of fixed bones
     std::list<FixedBoneTarget> fixedBone;
     /// the list of landmark targets

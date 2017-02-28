@@ -280,10 +280,8 @@ namespace piper {
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
-			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-				dataList.append(QString::fromStdString(target.name()));
-			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
-				dataList.append(QString::fromStdString(target.name()));
+			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
+				dataList.append(QString::fromStdString(target.name()) );
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.name()));
 			for (hbm::LandmarkTarget const& target : targetList.landmark)
@@ -309,9 +307,7 @@ namespace piper {
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
-			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-				dataList.append(QString::fromStdString(target.type()));
-			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
 				dataList.append(QString::fromStdString(target.type()));
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.type()));

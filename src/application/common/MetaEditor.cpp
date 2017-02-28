@@ -541,7 +541,7 @@ namespace piper {
 #pragma endregion
 
 #pragma region ExportMetadata
-
+	/*
 	void MetaEditor::setEntityExportList(QVariantList names)
 	{
 		if (!Context::instance().project().model().empty()) {
@@ -784,9 +784,11 @@ namespace piper {
 			pInfo() << DONE;
 		}
 	}
+	*/
 #pragma endregion
 
 #pragma region ImportMetadata
+	/*
 	void MetaEditor::openMetadata(std::string const& filePath){
 		if (!Context::instance().project().model().empty()) {
 
@@ -932,7 +934,7 @@ namespace piper {
 			}
 		}
 	}
-
+	*/
 #pragma endregion
 
 	void MetaEditor::selectActor(bool visible, QString name){

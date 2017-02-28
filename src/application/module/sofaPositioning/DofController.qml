@@ -16,6 +16,7 @@ GroupBox {
     property double defaultStiffness
     property var dofComponents: ({})
     property var currentPosition
+    property bool enableShowDofsButton: false
 
     signal valueChangedByUser()
     signal removed(string controllerName)
@@ -49,22 +50,25 @@ GroupBox {
         Item {
             Layout.fillWidth: true
         }
-        ColumnLayout {
-            RowLayout {
-                Label {
-                    text: "k:"
+        GridLayout {
+            id: constraintToolContainer
+            columns: 2
+            Label {
+                text: "k:"
+                Layout.alignment: Qt.AlignRight
+            }
+            StiffnessInput {
+                id: stiffness
+                onValueChanged: {
+                    sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setCompliance", controllerName, 1./value);
                 }
-                StiffnessInput {
-                    id: stiffness
-                    onValueChanged: {
-                        sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setCompliance", controllerName, 1./value);
-                    }
-                    ToolTip {
-                        text: "Constraint stiffness"
-                    }
+                ToolTip {
+                    text: "Constraint stiffness"
                 }
             }
             Button {
+                Layout.row: 1
+                Layout.column: 1
                 iconSource: "qrc:///icon/list-remove.png"
                 tooltip: "Remove this controller"
                 anchors.right: parent.right
@@ -99,10 +103,10 @@ GroupBox {
                 id: valueSpinBox
                 implicitWidth: DofConstant.itemWidth
                 suffix: isAngularDof() ? "°" : context.modelLengthUnit
-                minimumValue: isAngularDof() ? -180 : -1000
-                maximumValue: isAngularDof() ? 180 : 1000
+                minimumValue: isAngularDof() ? -360 : -1000
+                maximumValue: isAngularDof() ? 360 : 1000
                 stepSize: isAngularDof() ? 5 : 5e-3 * DofConstant.lengthUnits[context.modelLengthUnit]
-                decimals: isAngularDof() ? 0 : DofConstant.dofNbDecimals[context.modelLengthUnit]
+                decimals: isAngularDof() ? 1 : DofConstant.dofNbDecimals[context.modelLengthUnit]
 //                value: isAngularDof() ? Math.round(parent.initialValue*180/Math.PI) : parent.initialValue
                 onValueChanged: {
                     sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setTarget", controllerName, parent.index, isAngularDof() ? value*Math.PI/180 : value);
@@ -151,6 +155,20 @@ GroupBox {
         }
     }
 
+    Component {
+        id: showFramesButton
+        CheckBox {
+            text: "Frames"
+            checked: false
+            onCheckedChanged: {
+                sofaScene.sofaPythonInteractor.call(sofaPythonInteractorName, "setShowControlledFrames", controllerName, checked);
+            }
+            ToolTip {
+                text: "Show/Hide constrained frames"
+            }
+        }
+    }
+
     Component.onCompleted: {
         var it=0;
         for (var i=0 ; i < mask.length ; i++) {
@@ -164,6 +182,10 @@ GroupBox {
                 it+=1;                
             }
         }
+        if (enableShowDofsButton)
+            showFramesButton.createObject(constraintToolContainer, {
+                                            "Layout.row":1,
+                                            "Layout.column": 0 });
         stiffness.setValue(root.defaultStiffness);
         updateCurrentPosition();
     }
