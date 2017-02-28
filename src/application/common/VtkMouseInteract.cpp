@@ -19,6 +19,9 @@
 
 #include <QtConcurrent/QtConcurrent>
 
+#include <vtkSphereSource.h>
+#include <vtkAlgorithmOutput.h>
+
 using namespace piper::hbm;
 
 namespace piper {
@@ -113,6 +116,8 @@ namespace piper {
                 updateRubberBandPick(Interactor->GetEventPosition());
             else if (useBox)
                 updateBoxPick(Interactor->GetEventPosition());
+			else if (useDrag)
+				updateActorDrag(Interactor->GetEventPosition());
         }
     }
 
@@ -155,12 +160,16 @@ namespace piper {
                     initRubberBandPicking(Interactor->GetEventPosition());
                 else if (useBox)
                     initBoxPicking(Interactor->GetEventPosition());
+				else if (useDrag)
+					initActorDragging(Interactor->GetEventPosition());
                 else Picking();
             }
             else if (useRBP) // on mouse button up and when using RBP, end RBP
                 endRubberBandPicking();
             else if (useBox)
                 endBoxPicking();
+			else if (useDrag)
+				endActorDragging();
 		}
         else if (actionBinding[buttonName] == ZOOM)
         {
@@ -435,13 +444,73 @@ namespace piper {
         initDrawRubberBand();
     }
 
+	void vtkMousePickStylePIPER::endActorDragging()
+	{
+		actorSelected = vtkSmartPointer<VtkDisplayActor>::New();
+		RBP_active = false;
+		parent->RemoveCellPixelHitArrays();
+		parent->Render();
+	}
+
+	void vtkMousePickStylePIPER::initActorDragging(int startPosition[2])
+	{
+		parent->DeselectAllActors();
+		parent->deselectAllPoints();		
+		actorSelected = VtkDisplayActor::SafeDownCast(parent->GetRenderWindow()->scenePicker->GetPixelInformation((unsigned int *)startPosition).Prop);
+		std::string actorName = actorSelected->GetName();
+		if (actorName.find("L#") != std::string::npos) {
+			parent->updatedActors[actorSelected->GetName()] = actorSelected;
+			vtkSmartPointer<vtkAlgorithm> algorithm = actorSelected->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
+
+			double intersection[3];
+			if (this->Interactor->GetControlKey()){	//Move freely			
+				if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
+				{
+					srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);
+				}
+			}
+			else{ //Select only mesh nodes
+				parent->movePoint(startPosition, intersection);
+				srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);
+			}
+			actorSelected->GetProperty()->SetColor(1.0, 0.647, 0.0);
+			RBP_active = true;
+			parent->Refresh();
+		}
+	}
+
+	void vtkMousePickStylePIPER::updateActorDrag(int startPosition[2])
+	{
+		std::string actorName = actorSelected->GetName();
+		if (actorName.find("#") != std::string::npos) {
+			vtkSmartPointer<vtkAlgorithm> algorithm = actorSelected->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
+
+			double intersection[3];
+			if (this->Interactor->GetAltKey()){	//Move freely			
+				if (this->parent->GetPickedPointOnMesh(startPosition, intersection))
+				{
+					srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);					
+				}
+			}
+			else{ //Select only mesh nodes
+				parent->movePoint(startPosition, intersection);
+				srcReference->SetCenter(intersection[0], intersection[1], intersection[2]);
+			}
+			actorSelected->GetProperty()->SetColor(1.0, 0.647, 0.0);
+			RBP_active = true;
+			parent->Refresh();
+		}
+	}
+
     void vtkMousePickStylePIPER::updateBoxPick(int pickPos[2])
     {   
         RBP_currPosition[0] = pickPos[0];
         RBP_currPosition[1] = pickPos[1];
 
         redrawRubberBandRectangle();
-    }
+    }	
 
     void vtkMousePickStylePIPER::endBoxPicking()
     {
@@ -670,11 +739,12 @@ namespace piper {
             this->parent->SelectionTargetChanged(SELECTION_TARGET::CREATE_POINTS);
     }
 
-    std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox)
+	std::string vtkMousePickStylePIPER::SetPickingType(SELECTION_TARGET target, bool activateRubberBand, bool activateBox, bool activeDrag)
 	{
 		targetType = target;
         this->useRBP = activateRubberBand;
         this->useBox = activateBox;
+		this->useDrag = activeDrag;
         if (this->parent)
             this->parent->SelectionTargetChanged(target);
         std::stringstream hint;
@@ -759,6 +829,13 @@ namespace piper {
                     << "If you hold SHIFT, your pick will be appended to the current selection." << std::endl 
                     << "If you hold CTRL, all inside the box will be DE-selected instead. Everything outside the box will be unchanged.";
             }
+			else if (useDrag)
+			{
+				hint << "Hold " << pickingButtonName << " and drag to move the selected point landmark." << std::endl
+					<< "The landmark will move along the mouse." << std::endl
+					<< "If you hold no keys, the point will move to the closest node near the mouse." << std::endl
+					<< "If you hold CTRL, the point will move freely on the mesh surface.";
+			}
             else
             {
                 if (target == SELECTION_TARGET::ELEMENTS || target == SELECTION_TARGET::FACES || target == SELECTION_TARGET::NODES)

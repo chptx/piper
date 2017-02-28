@@ -910,9 +910,548 @@ namespace piper {
             return m_resultantAngleBr;
       }
 
+	  std::vector<double> TargetSynth::getReposParameters(){
+		  return reposParameters;
+	  }
 
+	  hbm::LandmarkTarget TargetSynth::getLandmarkTargetObject(std::string targetname){
+		  LandmarkTarget targetObject;
+		  if (!Context::instance().project().target().empty()){
+			  TargetList const& targetList = Context::instance().project().target();
+			  for (hbm::LandmarkTarget const& target : targetList.landmark)
+				  if (target.landmark == targetname){
+					  targetObject = target;
+					  return targetObject;
+				  }
+		  }
+		  return targetObject;
+	  }
 
+	  std::vector<double> TargetSynth::getLandmarkTargetCoordinates(std::string target){
+		  std::vector<double> coords = {0,0,0};
+		  map<unsigned int, double> t_coord_map = getLandmarkTargetObject(target).value();
+		  if (t_coord_map.size() != 3)
+			  return coords;
+		  coords = { t_coord_map[0], t_coord_map[1], t_coord_map[2] };
+		  return coords;
+	  }
 
+	  void TargetSynth::init(){
+		  currentElementStatus = std::make_pair(0, 0);
+		  CLElementVector = { "cervical" };
+	  }
+
+	  void TargetSynth::updateElementStatus(int newCurrentElement, int currentDof){
+		  currentElementStatus = std::make_pair(newCurrentElement, currentDof);
+	  }
+
+	  void  TargetSynth::calculateReposParameters(){
+		  FEModel& m_fem = Context::instance().project().model().fem();
+		  Metadata& m_meta = Context::instance().project().model().metadata();
+		  TargetList const& targetList = Context::instance().project().target();
+		  piper::contours::ComputeTarget comptargets;
+		  double reposFunc, reposType, reposSide, angle;
+		  int elementIndex = this->currentElementStatus.first;
+		  int dofIndex = this->currentElementStatus.second;
+		  std::string currentElement = CLElementVector.at(elementIndex);
+		  string reference1, reference2, normal1, normal2, target1, target2;
+		  std::vector<std::string> landmarkvec;
+
+		  if (currentElement == "cervical"){
+			  reposFunc = 4;
+			  reposSide = -1;
+			  switch (dofIndex){
+			  //Flexion
+			  case 0:{
+				  reposType = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+				  landmarkvec = { normal1, normal2 };
+				  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  //Lateral Flexion OR Abduction 
+			  case 1:{
+				  reposType = 1;
+				  string reference1 = "";
+				  string reference2 = "";
+				  string normal1 = "";
+				  string normal2 = "";
+				  string target1 = "";
+				  string target2 = "";
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.second += 1;
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  //Twisting
+			  case 2:{
+				  reposType = 2;
+				  string reference1 = "";
+				  string reference2 = "";
+				  string normal1 = "";
+				  string normal2 = "";
+				  string target1 = "";
+				  string target2 = "";
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.first += 1;
+				  currentElementStatus.second = 0;
+				  reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  }
+		  }
+
+		  else if (currentElement == "lumbar"){
+			  reposFunc = 8;
+			  reposSide = -1;
+				  switch (dofIndex){
+				  //Flexion
+				  case 0:{
+					  reposType = 0;
+					  target1 = "";
+					  reference1 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  landmarkvec = { normal1, normal2 };
+					  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+					  this->currentElementStatus.second += 1;
+					  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
+				  }
+				  //Lateral Flexion
+				  case 1:{
+					  reposType = 1;
+					  string reference1 = "";
+					  string reference2 = "";
+					  string normal1 = "";
+					  string normal2 = "";
+					  string target1 = "";
+					  string target2 = "";
+					  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+					  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+					  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+					  currentElementStatus.second += 1;
+					  this->currentElementStatus.second += 1;
+					  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
+				  }
+				  //Twisting
+				  case 2:{
+					  reposType = 2;
+					  string reference1 = "";
+					  string reference2 = "";
+					  string normal1 = "";
+					  string normal2 = "";
+					  string target1 = "";
+					  string target2 = "";
+					  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+					  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+					  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+					  currentElementStatus.first += 1;
+					  currentElementStatus.second = 0;
+					  reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
+				  }
+				  }
+		  }
+			
+		  else if (currentElement == "thorax"){
+			  reposFunc = 7;
+			  reposSide = -1;
+			  switch (dofIndex){
+				  //Flexion
+			  case 0:{
+				  reposType = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+				  landmarkvec = { normal1, normal2 };
+				  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Lateral Flexion
+			  case 1:{
+				  reposType = 1;
+				  string reference1 = "";
+				  string reference2 = "";
+				  string normal1 = "";
+				  string normal2 = "";
+				  string target1 = "";
+				  string target2 = "";
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.second += 1;
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Twisting
+			  case 2:{
+				  reposType = 2;
+				  string reference1 = "";
+				  string reference2 = "";
+				  string normal1 = "";
+				  string normal2 = "";
+				  string target1 = "";
+				  string target2 = "";
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.first += 1;
+				  currentElementStatus.second = 0;
+				  reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  }
+		  }
+
+		  else if (currentElement == "hipl" || currentElement == "hipr"){
+			  reposFunc = 3;
+			  if (currentElement.at(currentElement.size() - 1) == 'l')
+				  reposSide = 0;
+			  else if (currentElement.at(currentElement.size() - 1) == 'r')
+				  reposSide = 1;
+			  switch (dofIndex){
+				  //Flexion
+			  case 0:{
+				  reposType = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+				  landmarkvec = { normal1, normal2 };
+				  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Lateral Flexion
+			  case 1:{
+				  reposType = 1;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.second += 1;
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Twisting
+			  case 2:{
+				  reposType = 2;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.first += 1;
+				  currentElementStatus.second = 0;
+				  reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  }
+		  }
+
+		  else if (currentElement == "shoulderl" || currentElement == "shoulderr"){
+			  reposFunc = 9;
+			  if (currentElement.at(currentElement.size() - 1) == 'l')
+				  reposSide = 0;
+			  else if (currentElement.at(currentElement.size() - 1) == 'r')
+				  reposSide = 1;
+			  switch (dofIndex){
+				  //Flexion
+			  case 0:{
+				  reposType = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+				  landmarkvec = { normal1, normal2 };
+				  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Lateral Flexion
+			  case 1:{
+				  reposType = 1;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.second += 1;
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Twisting
+			  case 2:{
+				  reposType = 2;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  currentElementStatus.first += 1;
+				  currentElementStatus.second = 0;
+				  reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  }
+		  }
+
+		  else if (currentElement == "anklel" || currentElement == "ankler"){
+			  reposFunc = 2;
+			  if (currentElement.at(currentElement.size() - 1) == 'l')
+				  reposSide = 0;
+			  else if (currentElement.at(currentElement.size() - 1) == 'r')
+				  reposSide = 1;
+			  switch (dofIndex){
+				  //Flexion
+			  case 0:{
+				  reposType = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+				  landmarkvec = { normal1, normal2 };
+				  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+				 //Twisting
+			  case 1:{
+				  reposType = 2;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  this->currentElementStatus.first += 1;
+				  this->currentElementStatus.second = 0;
+				  reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  }
+		  }
+
+		  else if (currentElement == "elbowl" || currentElement == "elbowr"){
+			  reposFunc = 5;
+			  switch (dofIndex){
+				  //Flexion
+			  case 0:{
+				  reposType = 0;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  target1 = "";
+					  reference1 = "";
+					  normal1 = "";
+					  normal2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  target1 = "";
+					  reference1 = "";
+					  normal1 = "";
+					  normal2 = "";
+				  }
+				  landmarkvec = { normal1, normal2 };
+				  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+				  this->currentElementStatus.second += 1;
+				  this->reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+					 //Twisting
+			  case 1:{
+				  reposType = 2;
+				  if (currentElement.at(currentElement.size() - 1) == 'l'){
+					  reposSide = 0;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+					  reposSide = 1;
+					  reference1 = "";
+					  reference2 = "";
+					  normal1 = "";
+					  normal2 = "";
+					  target1 = "";
+					  target2 = "";
+				  }
+				  std::vector<std::string> reference_landmarks = { reference1, reference2 };
+				  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
+				  angle = comptargets.computeTwistAngleForTarget(m_meta, m_fem, getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2), reference_landmarks, nomral_vector_landmarks);
+				  this->currentElementStatus.first += 1;
+				  this->currentElementStatus.second = 0;
+				  reposParameters = { reposFunc, reposType, reposSide, angle };
+				  return;
+			  }
+			  }
+		  }
+
+		  else if (currentElement == "kneel" || currentElement == "kneer"){
+			  reposFunc = 1;
+			  if (currentElement.at(currentElement.size() - 1) == 'l'){
+				  reposSide = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+			  }
+			  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+				  reposSide = 1;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+			  }
+			  switch (dofIndex){
+				  //Flexion
+				  case 0:{
+					  reposType = 0;
+					  landmarkvec = { normal1, normal2 };
+					  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+					  this->currentElementStatus.first += 1;
+					  this->currentElementStatus.second = 0;
+					  reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
+				  }
+			  }
+		  }
+
+		  else if (currentElement == "wristl" || currentElement == "wristr"){
+			  reposFunc = 1;
+			  if (currentElement.at(currentElement.size() - 1) == 'l'){
+				  reposSide = 0;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+			  }
+			  else if (currentElement.at(currentElement.size() - 1) == 'r'){
+				  reposSide = 1;
+				  target1 = "";
+				  reference1 = "";
+				  normal1 = "";
+				  normal2 = "";
+			  }
+			  switch (dofIndex){
+				  //Flexion
+				  case 0:{
+					  reposType = 0;
+					  landmarkvec = { normal1, normal2 };
+					  angle = comptargets.computeSignedTargetAngle(m_meta, m_fem, landmarkvec, getLandmarkTargetObject(target1), reference1);
+					  this->currentElementStatus.first += 1;
+					  this->currentElementStatus.second = 0;
+					  reposParameters = { reposFunc, reposType, reposSide, angle };
+					  return;
+				  }
+			  }
+		  }
+
+	  }
 
     }
 

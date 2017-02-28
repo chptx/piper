@@ -32,7 +32,7 @@ namespace piper {
 		public:
 			// Hip Repositioning 
 			hbm::NodePtr tpointOnCubicBezier(std::vector<hbm::NodePtr> spline_nodess, float t, int f);
-
+			Eigen::MatrixXd getBezierControlPointsnoTangent(std::vector<hbm::Coord> spline_info);
 			hbm::NodePtr diff_PointOnCubicBezier(std::vector<hbm::NodePtr> spline_nodess, float t, int k);
 
 			hbm::NodePtr perform_rotation(hbm::NodePtr p, double theta, vectors A, vectors B);
@@ -44,6 +44,8 @@ namespace piper {
 			// Personalization
 
 			double distance(hbm::Node a, hbm::Node b);
+
+			std::vector<double> Centroid(std::vector<hbm::NodePtr> pts);
 
 			hbm::Node translate(hbm::Node c, hbm::Node a, hbm::Node b, double translate_distance);
 
@@ -119,6 +121,9 @@ namespace piper {
 			Eigen::MatrixXd Control_pts_bezier(std::vector<hbm::NodePtr> bezier_vector_pts);
 
 			Eigen::MatrixXd Control_pts_bezier1(std::vector<hbm::NodePtr> bezier_vector_pts);
+
+			/// returns a matrix of bezier control points
+			Eigen::MatrixXd getBezierControlPoints(std::vector<hbm::Coord> spilne_info);
 
 			std::vector<double> getAbcdOfContourPlane(hbm::Contour);
 

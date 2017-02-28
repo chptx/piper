@@ -12,7 +12,7 @@ ModuleToolWindow
 
     id:jointEditor;
 
-    minimumHeight : 200
+    minimumHeight : 400
     minimumWidth : 250
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
@@ -20,7 +20,7 @@ ModuleToolWindow
     property variant frames;
 
     GroupBox{
-        title: "Create A New Joint"
+
         ListModel{
             id: typeList
             ListElement { text: "SOFT";}
@@ -44,11 +44,167 @@ ModuleToolWindow
             id:frame2List
         }
         ColumnLayout{
+
+            GroupBox {
+                title: "Action"
+
+                RowLayout {
+                    ExclusiveGroup {
+                        id: tabPositionGroup
+                    }
+                    RadioButton {
+                        text: "Create Joint"
+                        id: createLandmarkRadioButton
+                        checked: true
+                        exclusiveGroup: tabPositionGroup
+                        onCheckedChanged: {
+                            if (checked === true) {
+                                jointName.visible = true
+                                searchTextField.visible = false
+                                table.visible = false
+                                addJointButton.visible = true
+                                updateJoint.visible = false
+                                removeJoint.visible = false
+                            }
+                        }
+                    }
+                    RadioButton {
+                        text: "Edit Joint"
+                        id: editLandmarkRadioButton
+                        exclusiveGroup: tabPositionGroup
+                        onCheckedChanged: {
+                            if (checked === true) {
+                                jointName.visible = false
+                                searchTextField.visible = true
+                                table.visible = true
+                                addJointButton.visible = false
+                                updateJoint.visible = true
+                                removeJoint.visible = true
+                            }
+                        }
+                    }
+                }
+            }
+
+
             TextField
             {
                 id:jointName;
                 placeholderText: qsTr("Joint Name")
             }
+
+            TextField {
+                id: searchTextField
+                placeholderText: qsTr("Search")
+                Layout.row: 1
+                Layout.column: 0
+                Layout.fillWidth: true
+                visible: false
+                onTextChanged: {
+                    tableView.getList(searchTextField.text)
+                }
+            }
+
+            RowLayout
+            {
+                id: table
+                visible: false
+
+                ListModel
+                {
+                    id: listModel
+                }
+
+                TableView
+                {
+                    id: tableView
+                    Layout.minimumHeight: 100
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+                    focus: false
+                    headerVisible:true
+                    selectionMode:SelectionMode.SingleSelection
+                    model: listModel
+
+                    function getList(query)
+                    {
+                        listModel.clear();
+                        nb = 0;
+                        var vals = contextMetaManager.getJointList();
+                        var e1 = contextMetaManager.getJointEntity1List();
+                        var e2 = contextMetaManager.getJointEntity2List();
+                        var e1f = contextMetaManager.getJointEntity1FrameList();
+                        var e2f = contextMetaManager.getJointEntity2FrameList();
+                        for (var i = 0; i < vals.length; i++) {
+                            if (!query) {
+                                listModel.append({role: vals[i], entity1: e1[i], frame1: e1f[i], entity2: e2[i], frame2: e2f[i]});
+                                nb++;
+                            } else {
+                                if (vals[i].toUpperCase().indexOf(searchTextField.text.toUpperCase()) !== -1) {
+                                    listModel.append({role: vals[i], entity1: e1[i], frame1: e1f[i], entity2: e2[i], frame2: e2f[i]});
+                                    nb++;
+                                }
+                            }
+                        }
+                        for(var i =0; i<vals.length; i++)
+                        {
+                            listModel.append({role: vals[i], entity1: e1[i], frame1: e1f[i], entity2: e2[i], frame2: e2f[i]});
+                            nb++;
+                        }
+                    }
+                    TableViewColumn
+                    {
+                        width: 100
+                        role: "role"
+                        title: "Joints"
+                    }
+                    TableViewColumn
+                    {
+                        width: 70
+                        role: "entity1"
+                        title: "Entity 1"
+                    }
+                    TableViewColumn
+                    {
+                        width: 20
+                        role: "frame1"
+                        title: "F1"
+                    }
+                    TableViewColumn
+                    {
+                        width: 70
+                        role: "entity2"
+                        title: "Entity 2"
+                    }
+                    TableViewColumn
+                    {
+                        width: 20
+                        role: "frame2"
+                        title: "F2"
+                    }
+
+                    Component.onCompleted:
+                    {
+                        getList();
+                    }
+                    Connections {
+                        target: context
+                        onMetadataChanged:  {
+                            tableView.getList()
+                        }
+                    }
+                    onClicked:{
+                        updateJoint.enabled = true;
+                        jointName.text = listModel.get(row).role;
+                        entity1Combo.currentIndex = entity1Combo.find(listModel.get(row).entity1)
+                        entity1FrameCombo.currentIndex = entity1FrameCombo.find(listModel.get(row).frame1)
+                        entity2Combo.currentIndex = entity2Combo.find(listModel.get(row).entity2)
+                        entity2FrameCombo.currentIndex = entity2FrameCombo.find(listModel.get(row).frame2)
+                    }
+                }
+            }
+
             GridLayout{
                 Label
                 {
@@ -178,78 +334,52 @@ ModuleToolWindow
                 Button
                 {
                     id: addJointButton
+                    visible: true
                     text: "Add"
-                    tooltip: "Add"
+                    tooltip: "Add Joint"
                     enabled: false
                     onClicked:
                     {
                         if(jointName.text != ""){
                             myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2FrameCombo.currentIndex).text)
-                            newJointList.append({role: jointName.text})
+                        }
+                    }
+                }
+
+                Button
+                {
+                    id: updateJoint
+                    visible: false
+                    text: "Update"
+                    tooltip: "Update Joint"
+                    enabled: false
+                    onClicked:
+                    {
+                        if(jointName.text != ""){
+                            myMetaEditor.addJoint(jointName.text, entityList.get(typeCombo.currentIndex).text, entityList.get(entity1Combo.currentIndex).text, frameList.get(entity1FrameCombo.currentIndex).text, entity2List.get(entity2Combo.currentIndex).text, frame2List.get(entity2FrameCombo.currentIndex).text, 1)
                         }
                     }
                 }
 
                 Button{
-                    id: remove
+                    id: removeJoint
                     visible: false
                     text: "Remove"
                     tooltip: "Remove Joint"
                     onClicked:{
-
-                        for(var i=0; i<newJointList.count; i++){
-                            if(newJointList.get(i).role == newJointView.currentRow.role){
-                                 newJointList.remove(i)
-
-                                  //myMetaEditor.removeJoint(newJointView.currentRow.role);
+                         for(var i=0; i<listModel.count; i++){
+                            if(tableView.selection.contains(i))
+                            {
+                                myMetaEditor.removeJoint(listModel.get(i).role);
                             }
-                        }
+                         }
                     }
                 }
 
             }
 
 
-            RowLayout
-            {
-                Layout.row: 6
-                Layout.column : 0
-                ListModel
-                {
-                    id: newJointList
-                }
 
-                TableView
-                {
-                    id: newJointView
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: false
-                    headerVisible:true
-                    selectionMode:SelectionMode.MultiSelection
-                    model: newJointList
-
-                    TableViewColumn
-                    {
-                        role: "role"
-                        title: "New Joints"
-                    }
-                    function processClickedItem(index)
-                    {
-                        if(newJointView.selection.contains(index))
-                        {
-                            contextMetaManager.jointDisplay(1, newJointList.get(index).role);
-                        }
-                        else
-                        {
-                            contextMetaManager.jointDisplay(0, newJointList.get(index).role);
-                        }
-                    }
-                    onClicked:processClickedItem(row)
-                }
-            }
         }
     }
 

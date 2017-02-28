@@ -554,6 +554,20 @@ namespace piper {
 #pragma endregion
 				
 
+
+#pragma region Tangent Magnitude
+				element2 = element1->FirstChildElement("tan_mag");
+				double intval;
+				while (element2 != nullptr){
+					element2->QueryDoubleText(&intval);
+					std::cout << intval << std::endl;
+					tempj->spline_tangent.push_back(intval);
+					element2 = element2->NextSiblingElement("tan_mag");
+				}
+
+#pragma endregion
+
+
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
 
@@ -605,6 +619,7 @@ namespace piper {
 					tinyxml2::XMLElement* elem = element2->FirstChildElement("p0");
 					string pt0 = elem->GetText();
 					tempj->joint_splinep0 = pt0;
+					tempj->spline_vector.push_back(pt0);
 					string spline_info;
 					if (elem->Attribute("info")){
 						spline_info = elem->Attribute("info");
@@ -620,6 +635,7 @@ namespace piper {
 					elem = element2->FirstChildElement("p1");
 					string pt1 = elem->GetText();
 					tempj->joint_splinep1 = pt1;
+					tempj->spline_vector.push_back(pt1);
 					if (elem->Attribute("info")){
 						spline_info = elem->Attribute("info");
 						tempj->spline_vec_info.push_back(spline_info);
@@ -634,6 +650,7 @@ namespace piper {
 					elem = element2->FirstChildElement("t1");
 					string t1 = elem->GetText();
 					tempj->joint_splinet1 = t1;
+					tempj->spline_vector.push_back(t1);
 					if (elem->Attribute("info")){
 						spline_info = elem->Attribute("info");
 						std::cout << endl << spline_info;
@@ -649,6 +666,7 @@ namespace piper {
 					elem = element2->FirstChildElement("t2");
 					string t2 = elem->GetText();
 					tempj->joint_splinet2 = t2;
+					tempj->spline_vector.push_back(t2);
 					if (elem->Attribute("info")){
 						spline_info = elem->Attribute("info");
 						tempj->spline_vec_info.push_back(spline_info);

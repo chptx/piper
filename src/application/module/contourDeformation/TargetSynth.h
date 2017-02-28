@@ -49,6 +49,27 @@ namespace piper {
 			hbm::LandmarkTarget target_lanmk;
 			hbm::ContourCLj* joint_pointer;
 
+			// currentElementStatus : the first attribute tells the current position in the vector 
+			// the second attribute tell how many degrees of freedom have been processes of the current BR/Joint
+			std::pair<int, int> currentElementStatus;
+
+			void updateElementStatus(int, int);
+
+			// This vector holds the order of BR/joints that need to be repositioned 
+			std::vector<std::string> CLElementVector;
+
+			std::vector<double> reposParameters;
+
+			void calculateReposParameters();
+
+			// this function initializes values of currentElementStatus, CLElementVector, degreeOfFreedomForElement
+			void init();
+
+			// this functions return the reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
+			std::vector<double> getReposParameters();
+
+			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
+			std::vector<double> getLandmarkTargetCoordinates(std::string target);
 
         private:
 
