@@ -65,6 +65,14 @@ using namespace hbm;
         }
     }
 
+    bool Context::isTargetLoaded()
+    {
+        if (m_project.target().size() == 0)
+            return false;
+        else
+            return true;
+    }
+
     Context& Context::instance() {
         static Context context;
         if (qEnvironmentVariableIsSet("PIPER_BATCH_MODE"))

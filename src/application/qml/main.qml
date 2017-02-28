@@ -211,6 +211,13 @@ ApplicationWindow {
         onTriggered: openCtrlPtWeight.open()
     }
 
+	Action {
+		id: targetInformationAction
+		text: qsTr("Target not loaded")
+		//text.bold: true
+		iconSource: "qrc:///icon/redCircle.png"
+	}
+
     QtObject {
         id: recentProjects
         property int maxRecentProjects: 5
@@ -738,6 +745,20 @@ ApplicationWindow {
             MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
+			MenuSeparator { }
+			MenuItem { action: targetInformationAction }	
+			onAboutToShow: {
+				if (context.isTargetLoaded() ==false)
+				{
+					targetInformationAction.text = "No targets loaded"
+					targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
+				}
+				else
+				{
+					targetInformationAction.text = "Targets loaded"
+					targetInformationAction.iconSource= "qrc:///icon/greenCircle.ico"
+				}
+			}
         }
         Menu {
             id: menuHistory

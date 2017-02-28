@@ -181,6 +181,8 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+        <file>icon/redCircle.png</file>
+        <file>icon/greenCircle.ico</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
     </qresource>
 </RCC>

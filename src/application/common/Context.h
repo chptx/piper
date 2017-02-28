@@ -223,7 +223,8 @@ public slots:
     void showUserGuide();
 
 	void reloadDisplay();
-
+    bool isTargetLoaded();
+    
 signals:
     void busyChanged(bool isBusy);
     void busyCancelVisibleChanged(bool busyCancelVisible);

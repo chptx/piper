@@ -74,7 +74,7 @@ ModuleToolWindow
 				minValue: 18
                 maxValue: 72
                 decimals: 1
-                Component.onCompleted: valueComponent = myAnthroChildScaling.getModelAge()
+                Component.onCompleted: ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
                 updateValueWhileDragging: true
                 Connections {
                     target: context
@@ -85,11 +85,11 @@ ModuleToolWindow
                 }
                 onValueFinalized: {
 					myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
-					heightTarget.valueComponent= (ageTarget.valueComponent-18)*(340/54)+805
-					//heightTarget.valueComponent= 25.4*((0.1756* ageTarget.valueComponent)+32.62)
-					//heightTarget.valueComponent= ((ageTarget.valueComponent+158.9)/5.202)*25.4
-
-
+					
+					if(ageTarget.valueComponent>=18 && ageTarget.valueComponent<36)
+						heightTarget.valueComponent= (((ageTarget.valueComponent-18)*146.5)/18)+805.5
+					if(ageTarget.valueComponent>=36 && ageTarget.valueComponent<=72)
+						heightTarget.valueComponent= (((ageTarget.valueComponent-36.1)*193.9)/36)+952.1
 				}	
 		
             }
@@ -105,14 +105,14 @@ ModuleToolWindow
                 updateValueWhileDragging: true
                 Connections {
                     target: context
-                    onMetadataChanged: {
-                        //heightTarget.valueComponent = myAnthroChildScaling.getModelAge()
-                    }
                 }
-				onValueFinalized: ageTarget.valueComponent= (heightTarget.valueComponent-805)*(54/340)+18
-				//onValueFinalized: ageTarget.valueComponent= 5.202*(heightTarget.valueComponent/25.4)-158.9
-
-                
+				onValueFinalized:
+				{
+					if(heightTarget.valueComponent>=805.5 && heightTarget.valueComponent<952)
+						ageTarget.valueComponent= (((heightTarget.valueComponent-805.5)*18)/146.5)+18
+ 					if(heightTarget.valueComponent>=952.1 && heightTarget.valueComponent<=1146)
+						ageTarget.valueComponent= (((heightTarget.valueComponent-952.1)*36)/193.9)+36.1
+				}
             }
             RowLayout {
                 Label {
