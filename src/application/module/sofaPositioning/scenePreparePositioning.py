@@ -20,7 +20,7 @@ Compliant.sml.printLog = False
 Anatomy.sml.rigidAffine.printLog = False
 
 def createSceneAndController(rootNode):
-    piper.app.logStart("Loading physics based positioning...")
+    piper.app.logStart("Loading physics based Pre-Position...")
 
     sceneCommon.init("PhysPosiInter")
 
@@ -38,17 +38,21 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 
-    affineNodeIds = piper.sofa.project().moduleParameter().getListUInt("PhysPosi","customAffineAtNodes")
-    piper.app.logDebug("affineNodeIds: {0}".format(affineNodeIds))
-    fem = piper.app.Context.instance().project().model().fem()
-    for nodeId in affineNodeIds:
-        coord = fem.getNode(nodeId).get().flatten()
-        sceneCommon.scene.param.samplingAdditionalPosition.append(coord)
+    # TODO get customAffineAtNodes on a per entity basis
+#    affineNodeIds = piper.sofa.project().moduleParameter().getListUInt("PhysPosi","customAffineAtNodes")
+#    piper.app.logDebug("affineNodeIds: {0}".format(affineNodeIds))
+#    fem = piper.app.Context.instance().project().model().fem()
+#    coordList = []
+#    for nodeId in affineNodeIds:
+#        coord = fem.getNode(nodeId).get().flatten()
+#        coordList.append(coord)
+#    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_right_knee_joint"] = coordList
+#    sceneCommon.scene.param.samplingAdditionalPosition["Articular_capsule_of_left_knee_joint"] = coordList
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
 
-    sceneCommon.scene.param.samplingMethod='global'
+    sceneCommon.scene.param.samplingMethod='local'
 
     sceneCommon.scene.param.exportShapeFunction = True
 
@@ -65,5 +69,7 @@ def createSceneAndController(rootNode):
     return rootNode
 
 def bwdInitGraph(node):
+    if piper.app.Context.instance().busyTaskCancelRequested():
+        return node
     sceneCommon.scene.export()
     return node

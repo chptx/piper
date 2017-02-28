@@ -50,10 +50,24 @@ void serializeVecCoord(tinyxml2::XMLElement* element, std::vector<Coord> const& 
     std::ostringstream ids;
     int count=1;
     ids<<std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
-    for (std::vector<Coord>::const_iterator it=point3dCont.begin(); it!=point3dCont.end(); ++it, ++count) {
-        ids << *it << " ";
-    if(count%NB_MAX_ELEMENT_PER_LINE==0)
-            ids<<"\n";
+    for (Coord const& coord : point3dCont) {
+        ids << coord(0) << " " << coord(1) << " " << coord(2) << "  \n";
+    //if(count%NB_MAX_ELEMENT_PER_LINE==0)
+    //        ids<<"\n";
+    }
+    element->SetText(ids.str().c_str());
+}
+
+void serializeVecCoord(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont, VId const& vid) {
+    std::ostringstream ids;
+    int count = 1;
+    ids << std::setprecision(std::numeric_limits<double>::digits10 + 1); //TODO : template double / float ?
+    for (Coord const& coord : point3dCont) {
+
+        ids << vid[count - 1] << " " << coord(0) << " " << coord(1) << " " << coord(2) << "\n";
+        count++;
+        //if (count%NB_MAX_ELEMENT_PER_LINE == 0)
+        //    ids << "\n";
     }
     element->SetText(ids.str().c_str());
 }

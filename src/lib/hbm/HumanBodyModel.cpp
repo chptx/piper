@@ -108,7 +108,7 @@ void HumanBodyModel::exportEntityNodes(std::string const& directory)
 {
     hbm::VId entityIds;
     hbm::Node node;
-    std::map<hbm::Id, IdKey> piperIdToIdKey = fem().computePiperIdToIdKeyMap<Node>();
+    std::map<hbm::Id, std::pair<std::string, IdKey>> const& piperIdToIdKey = fem().computePiperIdToIdKeyMap<Node>();
     for(auto const& name_entity : metadata().entities()) {
         std::ofstream data;
         data.open(directory+"/"+name_entity.first+".dat");
@@ -117,7 +117,7 @@ void HumanBodyModel::exportEntityNodes(std::string const& directory)
         name_entity.second.getEntityNodesIds(fem(), entityIds);
         for (hbm::Id id: entityIds) {
             node = fem().getNode(id);
-            data << piperIdToIdKey[id].id << " " << node.getCoordX() << " " << node.getCoordY() << " " << node.getCoordZ() << std::endl;
+            data << piperIdToIdKey.at(id).second.id << " " << node.getCoordX() << " " << node.getCoordY() << " " << node.getCoordZ() << std::endl;
         }
     }
 }

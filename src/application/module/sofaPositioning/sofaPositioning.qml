@@ -38,8 +38,8 @@ ModuleLayout {
 
     Action {
         id: startDeformation
-        text: "Deformation"
-        tooltip: "Physics based deformation on the current position"
+        text: "Fine-Position"
+        tooltip: "Physics based fine positioning on the current position"
         iconSource: "qrc:/icon/arrow-right.png"
         onTriggered: {
             sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets");
@@ -49,20 +49,8 @@ ModuleLayout {
     }
 
     Action {
-        id: reloadModule
-        text: "Reload"
-        tooltip: "Reload the module"
-        iconSource: "qrc:/icon/view-refresh.png"
+        id: reloadModule        
         onTriggered: loadSimulation()
-    }
-    Connections {
-        target: sofaSceneUpToDate
-        onReloadNeeded: {
-            if (!reloadModule.enabled) {
-                context.logWarning("You need to reload the module for the changes to take effect");
-                reloadModule.enabled=true;
-            }
-        }
     }
 
     EnvironmentUpdater {id: envUpdater}
@@ -78,12 +66,17 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
+            sofaSceneUpToDate.loaded();
+            return;
         }
         else {
+            context.setBusy();
+            context.busyCancelVisible = true;
             var sceneFile = "file:scenePreparePositioning.py"
             scenePreparation=true;
-            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile) {
                 sofaScene.reload()
+            }
             else
                 sofaScene.source = sceneFile;
             cameraInteractor.trigger();
@@ -91,7 +84,6 @@ ModuleLayout {
     }
 
     function initGui() {
-        reloadModule.enabled = false;
         fixedBoneToolWindow.init();
         landmarkToolWindow.init()
         jointToolWindow.init();
@@ -117,6 +109,11 @@ ModuleLayout {
                 return;
             if ("" === sofaScene.source)
                 return;
+            if (context.busyTaskCancelRequested) {
+                sofaSceneUpToDate.cancelSceneLoading();
+                return;
+            }
+
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
@@ -126,6 +123,7 @@ ModuleLayout {
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
+                sofaSceneUpToDate.loaded();
             }
         }
     }
@@ -240,13 +238,14 @@ ModuleLayout {
             Layout.fillHeight: true
         }
         UpdateModel {
+            enabled: moduleParameter.PhysPosiInter_modelUpdateEnabled
             Layout.fillWidth: true
         }
         Button {
             Layout.fillWidth: true
             action: startDeformation
         }
-        Button {
+        ReloadButton {
             Layout.fillWidth: true
             action: reloadModule
         }

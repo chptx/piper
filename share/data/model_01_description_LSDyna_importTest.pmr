@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE piper SYSTEM "ModelRules.dtd">
+<model_description>
+    <anthropometry name="height">
+        <units length="mm"/>
+        <value>1500</value>
+    </anthropometry>
+    <anthropometry name="weight">
+        <units mass="kg"/>
+        <value>50</value>
+    </anthropometry>
+    <anthropometry name="age">
+        <units age="year"/>
+        <value>32</value>
+    </anthropometry>
+    <entity name="Entity_1">
+        <keyword kw="*SET_BEAM_TITLE">
+            <id>10 </id>
+        </keyword>
+    </entity>
+    <entity name="Entity_2">
+        <keyword kw="*SET_SHELL_LIST_TITLE">
+            <id>11 111 </id>
+        </keyword>
+    </entity>
+    <landmarks name="LandMark_1_point" type="point">
+        <keyword kw="*SET_NODE_LIST_TITLE">
+            <id>10001 </id>
+        </keyword>
+    </landmarks>
+    <landmarks name="barycoord" type="barycenter">
+        <coord>
+        10 20 30
+        100 200 300
+        </coord>
+    </landmarks>
+    <genericmetadata name="Gen_1">
+        <keyword kw="*SET_PART_LIST_TITLE">
+            <id>1 </id>
+        </keyword>
+        <keyword kw="*SET_NODE_LIST_TITLE">
+            <id>10002 </id>
+        </keyword>
+    </genericmetadata>
+    <genericmetadata name="Gen_2_node">
+        <keyword kw="*NODE">
+            <id>7048431 7048432 </id>
+        </keyword>
+    </genericmetadata>
+    <contact name="contact_1" type="sliding">
+        <thickness keep="true"/>
+        <entity_contact_1 name="Entity_1">
+            <setGroup>
+                <keyword kw="*SET_NODE_LIST_TITLE">
+                    <id>10001 </id>
+                </keyword>
+            </setGroup>
+        </entity_contact_1>
+        <entity_contact_2 name="Entity_2">
+            <setGroup>
+                <keyword kw="*SET_NODE_LIST_TITLE">
+                    <id>1 </id>
+                </keyword>
+            </setGroup>
+        </entity_contact_2>
+    </contact>
+    <joint name="Joint_1">
+        <entity_master name="Entity_1">
+            <setFrame>
+                <keyword kw="*DEFINE_COORDINATE_SYSTEM_TITLE">
+                    <id>1992102 </id>
+                </keyword>
+            </setFrame>
+        </entity_master>
+        <entity_slave name="Entity_2">
+            <setFrame>
+                <keyword kw="*DEFINE_COORDINATE_SYSTEM_TITLE">
+                    <id>1992102 </id>
+                </keyword>
+            </setFrame>
+        </entity_slave>
+        <setDof>0 0 0 1 1 1 </setDof>
+        <setConstrainedDofType value="hard"/>
+    </joint>
+    <hbm_parameter name="density_1" source="density">
+        <keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE"/>
+    </hbm_parameter>
+    <hbm_parameter name="density_2" source="density">
+        <keyword kw="*MAT_PLASTIC_KINEMATIC_TITLE"/>
+    </hbm_parameter>
+    <controlPoint name="CP_0" role="source">
+        <keyword kw="*NODE">
+            <id>7020597 </id>
+        </keyword>
+    </controlPoint>
+    <controlPoint name="CP_3" role="source">
+        <coordfix>
+        -10 20 30
+        -20 30 40  
+        </coordfix>
+    </controlPoint>
+</model_description>

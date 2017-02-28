@@ -60,13 +60,13 @@ namespace piper {
 		void removeGenericMetadata(QString name);
 		void removeJoint(QString name);
 
-		void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
-		void saveMetadataBusyIndicator(const QUrl& modelFile);
+		//void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
+		//void saveMetadataBusyIndicator(const QUrl& modelFile);
 
-		void setEntityExportList(QVariantList names);
-		void setLandmarkExportList(QVariantList names);
-		void setGenericMetadataExportList(QVariantList names);
-		void setJointExportList(QVariantList names);
+		//void setEntityExportList(QVariantList names);
+		//void setLandmarkExportList(QVariantList names);
+		//void setGenericMetadataExportList(QVariantList names);
+		//void setJointExportList(QVariantList names);
 
 		void selectActor(bool visible, QString name);
 		//void selectLandmarkActors(bool visible, QString name);
@@ -77,13 +77,13 @@ namespace piper {
 		std::vector<std::string> new_genericmetadatas;
 		std::vector<std::string> new_joints;
 
-		void openMetadata(std::string const& modelFile);
-		void saveMetadata(std::string const& modelFile);
+		//void openMetadata(std::string const& modelFile);
+		//void saveMetadata(std::string const& modelFile);
 
-		void writeGroupElementsXML(piper::hbm::FEModel& m_fem, std::string name, tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, std::vector < std::map<hbm::Id, hbm::IdKey> >& IDKeys, hbm::VId ge1D, hbm::VId ge2D, hbm::VId ge3D);
-		void writeEntityXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, piper::hbm::Entity entity, piper::hbm::FEModel& m_fem, std::vector < std::map<hbm::Id, hbm::IdKey> >& keyIDs);
-		void writeGenericMetadataXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, piper::hbm::GenericMetadata genericMetadata, piper::hbm::FEModel& m_fem, std::vector < std::map<hbm::Id, hbm::IdKey> >& IDKeys);
-		void writeLandmarkXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, piper::hbm::Landmark landmark, piper::hbm::FEModel& m_fem, std::map<hbm::Id, hbm::IdKey> nIDKey);
+		//void writeGroupElementsXML(piper::hbm::FEModel& m_fem, std::string name, tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, std::vector < std::map<hbm::Id, hbm::IdKey> >& IDKeys, hbm::VId ge1D, hbm::VId ge2D, hbm::VId ge3D);
+		//void writeEntityXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, piper::hbm::Entity entity, piper::hbm::FEModel& m_fem, std::vector < std::map<hbm::Id, hbm::IdKey> >& keyIDs);
+		//void writeGenericMetadataXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, piper::hbm::GenericMetadata genericMetadata, piper::hbm::FEModel& m_fem, std::vector < std::map<hbm::Id, hbm::IdKey> >& IDKeys);
+		//void writeLandmarkXML(tinyxml2::XMLDocument &model, tinyxml2::XMLElement* &element, tinyxml2::XMLElement* &xmlPiper, piper::hbm::Landmark landmark, piper::hbm::FEModel& m_fem, std::map<hbm::Id, hbm::IdKey> nIDKey);
 
 		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *m_actors;
 
@@ -93,10 +93,10 @@ namespace piper {
 
 		//void removeLandmarkActors(std::string name);
 
-		std::vector<std::string> entityExportList;
-		std::vector<std::string> landmarkExportList;
-		std::vector<std::string> genericMetadataExportList;
-		std::vector<std::string> jointExportList;
+		//std::vector<std::string> entityExportList;
+		//std::vector<std::string> landmarkExportList;
+		//std::vector<std::string> genericMetadataExportList;
+		//std::vector<std::string> jointExportList;
 	};
 }
 

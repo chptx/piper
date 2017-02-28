@@ -59,6 +59,13 @@
 		</keyword>
 	</entity>
 	<!-- LANDMARK -->
+	<landmarks name="pointcoord" type="point">
+		<coord>12 13 14</coord>
+	</landmarks>
+	<landmarks name="barycoord" type="barycenter">
+		<coord>10 20 30
+		       100 200 300</coord>
+	</landmarks>
 	<landmarks name="Auto" type="point">
 		<keyword kw="*SET_NODE_LIST_TITLE">
 			<id>1999991</id>
@@ -104,6 +111,12 @@
       27        -26.8911               0         193.384
         </coord>
     </controlPoint> 
+    <controlPoint name="CP_3" role="source">
+        <coordfix>
+       -10 20 30
+       -20 30 40
+        </coordfix>
+    </controlPoint>
 	<!-- JOINT -->
 	<joint name="Joint_1"> 
 		<entity_master name="Entity_1">

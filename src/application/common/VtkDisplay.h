@@ -549,7 +549,7 @@ namespace piper {
         /// If set to <c>true</c>, a dummy dataset that has the same points as the input actor's points will be created and set as a source for the highlighter actor. This can be useful
         /// if you need to assign some scalar array as active to the highlighters, but don't want to affect the active scalars of the original dataset.
         /// The maskArryaName from the original dataset will be also pointed to by the dummy data set.</param>
-        void HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen = true, std::string maskArrayName = "", bool dummySourceData = false);
+        std::string HighlightPoints(std::string name, bool persistent, double radius, bool refreshScreen = true, std::string maskArrayName = "", bool dummySourceData = false);
 
         /// <summary>
         /// Turns off highlighting of points for a given actor off (invisible).

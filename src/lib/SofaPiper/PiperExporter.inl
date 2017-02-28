@@ -46,7 +46,6 @@ PiperExporter<DataTypes>::PiperExporter()
     , d_guiEventName(initData(&d_guiEventName, std::string("piperExport"), "guiEventName", "gui event name to react to"))
 {
     this->f_listening.setValue(true);
-    this->f_printLog.setValue(true);
 }
 
 template <class DataTypes>

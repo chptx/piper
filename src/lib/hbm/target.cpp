@@ -62,48 +62,6 @@ void AbstractTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 
 /*
- * AnthropometricLengthTarget
- */
-
-void AnthropometricLengthTarget::setValue(double value)
-{
-    if (value < 0)
-        throw std::runtime_error("AnthropometricLengthTarget::setValue: negative value");
-    m_value=value;
-}
-
-void AnthropometricLengthTarget::parseXml(const tinyxml2::XMLElement* element)
-{
-    AbstractTarget::parseXml(element);
-    TargetUnit::parseXml(element);
-
-    double value;
-    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText()!=nullptr){
-        std::stringstream ss(element->FirstChildElement("value")->GetText());
-        ss >> value;
-        setValue(value);
-    }
-}
-
-void AnthropometricLengthTarget::serializeXml(tinyxml2::XMLElement* element) const
-{
-    AbstractTarget::serializeXml(element);
-    TargetUnit::serializeXml(element);
-
-    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    std::stringstream ss;
-    ss << value();
-    xmlValue->SetText(ss.str().c_str());
-    element->InsertEndChild(xmlValue);
-}
-
-void AnthropometricLengthTarget::doConvertToUnit(units::Length targetLengthUnit)
-{
-//    m_unit.convert(m_value, targetLengthUnit);
-    units::convert(m_unit, targetLengthUnit, m_value);
-}
-
-/*
  * FixedBoneTarget
  */
 
@@ -307,6 +265,11 @@ void FrameToFrameTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractRigidTransformationTarget::parseXml(element);
 
+    if (nullptr != element->FirstChildElement("isRelative"))
+        isRelative = true;
+    else
+        isRelative = false;
+
     frameSource = element->FirstChildElement("frameSource")->GetText();
     frameTarget = element->FirstChildElement("frameTarget")->GetText();
 }
@@ -314,6 +277,11 @@ void FrameToFrameTarget::parseXml(const tinyxml2::XMLElement* element)
 void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractRigidTransformationTarget::serializeXml(element);
+
+    if (isRelative) {
+        element->InsertEndChild( element->GetDocument()->NewElement("isRelative") );
+    }
+
 
     tinyxml2::XMLElement* xmlFrameSource = element->GetDocument()->NewElement("frameSource");
     xmlFrameSource->SetText(frameSource.c_str());
@@ -325,22 +293,22 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 
 
 /*
-* AnthropometricBodySectiontarget
+* AnthropometricDimensionTarget
 */
 
-void AnthropometricBodySectiontarget::setValue(double value)
+void AnthropometricDimensionTarget::setValue(double value)
 {
     if (value < 0)
-        throw std::runtime_error("AnthropometricBodySectiontarget::setValue: negative value");
+        throw std::runtime_error("AnthropometricDimensionTarget::setValue: negative value");
     m_value = value;
 }
 
-void AnthropometricBodySectiontarget::setPosture(std::string const& posture) {
+void AnthropometricDimensionTarget::setPosture(std::string const& posture) {
     m_posture = posture;
 }
 
 
-void AnthropometricBodySectiontarget::parseXml(const tinyxml2::XMLElement* element)
+void AnthropometricDimensionTarget::parseXml(const tinyxml2::XMLElement* element)
 {
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
@@ -355,7 +323,7 @@ void AnthropometricBodySectiontarget::parseXml(const tinyxml2::XMLElement* eleme
         m_posture = element->FirstChildElement("posture")->Attribute("type");
 }
 
-void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element) const
+void AnthropometricDimensionTarget::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractTarget::serializeXml(element);
     TargetUnit::serializeXml(element);
@@ -372,7 +340,7 @@ void AnthropometricBodySectiontarget::serializeXml(tinyxml2::XMLElement* element
     }
 }
 
-void AnthropometricBodySectiontarget::doConvertToUnit(units::Length targetLengthUnit)
+void AnthropometricDimensionTarget::doConvertToUnit(units::Length targetLengthUnit)
 {
     units::convert(m_unit, targetLengthUnit, m_value);
 }
@@ -532,13 +500,12 @@ void ControlPoint::doConvertToUnit(units::Length targetLengthUnit) {
 
 bool TargetList::empty() const
 {
-    return anthropometricLength.empty()
-        && fixedBone.empty()
+    return fixedBone.empty()
         && landmark.empty()
         && joint.empty()
         && frameToFrame.empty()
         && scalingparameter.empty()
-        && anthropometricBodySection.empty()
+        && anthropometricDimension.empty()
         && age.empty()
         && weight.empty()
         && height.empty()
@@ -547,8 +514,7 @@ bool TargetList::empty() const
 
 void TargetList::clear()
 {
-    anthropometricLength.clear();
-    anthropometricBodySection.clear();
+    anthropometricDimension.clear();
     fixedBone.clear();
     landmark.clear();
     joint.clear();
@@ -563,13 +529,12 @@ void TargetList::clear()
 
 size_t TargetList::size() const
 {
-    return anthropometricLength.size() +
-            fixedBone.size() +
+    return fixedBone.size() +
             landmark.size() +
             joint.size() +
             frameToFrame.size() +
             scalingparameter.size() +
-            anthropometricBodySection.size() +
+            anthropometricDimension.size() +
             age.size() +
             weight.size() +
             height.size() +
@@ -579,10 +544,7 @@ size_t TargetList::size() const
 
 void TargetList::addTarget(std::shared_ptr<AbstractTarget> t, std::string type)
 {
-    if (0 == type.compare(AnthropometricLengthTarget::type())) {
-        anthropometricLength.push_back(*static_cast<AnthropometricLengthTarget *>(t.get()));
-    }
-    else if (0 == type.compare(FixedBoneTarget::type())) {
+    if (0 == type.compare(FixedBoneTarget::type())) {
         fixedBone.push_back(*static_cast<FixedBoneTarget *>(t.get()));
     }
     else if (0 == type.compare(LandmarkTarget::type())) {
@@ -597,8 +559,8 @@ void TargetList::addTarget(std::shared_ptr<AbstractTarget> t, std::string type)
     else if (0 == type.compare(ScalingParameterTarget::type())) {
         scalingparameter.push_back(*static_cast<ScalingParameterTarget *>(t.get()));
     }
-    else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
-        anthropometricBodySection.push_back(*static_cast<AnthropometricBodySectiontarget *>(t.get()));
+    else if (0 == type.compare(AnthropometricDimensionTarget::type())) {
+        anthropometricDimension.push_back(*static_cast<AnthropometricDimensionTarget *>(t.get()));
     }
     else if (0 == type.compare(AgeTarget::type())) {
         age.push_back(*static_cast<AgeTarget *>(t.get()));
@@ -616,11 +578,7 @@ void TargetList::addTarget(std::shared_ptr<AbstractTarget> t, std::string type)
 
 AbstractTarget *TargetList::addTarget(std::string type)
 {
-    if (0==type.compare(AnthropometricLengthTarget::type())) {
-        anthropometricLength.push_back(AnthropometricLengthTarget());
-        return &anthropometricLength.back();
-    }
-    else if (0==type.compare(FixedBoneTarget::type())) {
+    if (0==type.compare(FixedBoneTarget::type())) {
         fixedBone.push_back(FixedBoneTarget());
         return &fixedBone.back();
     }
@@ -640,9 +598,9 @@ AbstractTarget *TargetList::addTarget(std::string type)
 		scalingparameter.push_back(ScalingParameterTarget());
 		return &scalingparameter.back();
 	}
-    else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
-        anthropometricBodySection.push_back(AnthropometricBodySectiontarget());
-        return &anthropometricBodySection.back();
+    else if (0 == type.compare(AnthropometricDimensionTarget::type())) {
+        anthropometricDimension.push_back(AnthropometricDimensionTarget());
+        return &anthropometricDimension.back();
     }
     else if (0 == type.compare(AgeTarget::type())) {
         age.push_back(AgeTarget());
@@ -667,10 +625,7 @@ AbstractTarget *TargetList::addTarget(std::string type)
 
 std::shared_ptr<AbstractTarget> TargetList::createTarget(std::string type)
 {
-    if (0 == type.compare(AnthropometricLengthTarget::type())) {
-        return std::make_shared<AnthropometricLengthTarget>();
-    }
-    else if (0 == type.compare(FixedBoneTarget::type())) {
+    if (0 == type.compare(FixedBoneTarget::type())) {
         return std::make_shared<FixedBoneTarget>();
     }
     else if (0 == type.compare(LandmarkTarget::type())) {
@@ -685,8 +640,8 @@ std::shared_ptr<AbstractTarget> TargetList::createTarget(std::string type)
     else if (0 == type.compare(ScalingParameterTarget::type())) {
         return std::make_shared<ScalingParameterTarget>();
     }
-    else if (0 == type.compare(AnthropometricBodySectiontarget::type())) {
-        return std::make_shared<AnthropometricBodySectiontarget>();
+    else if (0 == type.compare(AnthropometricDimensionTarget::type())) {
+        return std::make_shared<AnthropometricDimensionTarget>();
     }
     else if (0 == type.compare(AgeTarget::type())) {
         return std::make_shared<AgeTarget>();
@@ -759,9 +714,7 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     tinyxml2::XMLElement* xmlTargetList = parentElement->GetDocument()->NewElement("targetList");
     parentElement->InsertEndChild(xmlTargetList);
 
-    // anthropometricLength
-    for (AnthropometricLengthTarget const& target : anthropometricLength)
-        targetSerializeXml(target, xmlTargetList);
+    // fixed bone
     for (FixedBoneTarget const& target : fixedBone)
         targetSerializeXml(target, xmlTargetList);
     // landmark
@@ -776,9 +729,10 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     // scalingParameter
     for (ScalingParameterTarget const& target : scalingparameter)
         targetSerializeXml(target, xmlTargetList);
-    // AnthropometricBodySection
-    for (AnthropometricBodySectiontarget const& target : anthropometricBodySection)
+    // AnthropometricDimension
+    for (AnthropometricDimensionTarget const& target : anthropometricDimension)
         targetSerializeXml(target, xmlTargetList);
+    //age
     for (AgeTarget const& target : age)
         targetSerializeXml(target, xmlTargetList);
     // weight
@@ -787,7 +741,7 @@ void TargetList::serializeXml(tinyxml2::XMLElement* parentElement) const
     // height
     for (HeightTarget const& target : height)
         targetSerializeXml(target, xmlTargetList);
-    // AnthropometricBodySection
+    // control point
     for (ControlPoint const& target : controlPoint)
         targetSerializeXml(target, xmlTargetList);
 }
@@ -822,8 +776,6 @@ void TargetList::write(std::string const& filename) const
 
 void TargetList::convertToUnit(units::Length targetLengthUnit)
 {
-    for (AnthropometricLengthTarget & target : anthropometricLength)
-        target.convertToUnit(targetLengthUnit);
     // landmark
     for (LandmarkTarget & target : landmark)
         target.convertToUnit(targetLengthUnit);
@@ -836,8 +788,8 @@ void TargetList::convertToUnit(units::Length targetLengthUnit)
     // frameToFrame
     for (FrameToFrameTarget & target : frameToFrame)
         target.convertToUnit(targetLengthUnit);
-    // AnthropometricBodySection
-    for (AnthropometricBodySectiontarget & target : anthropometricBodySection)
+    // AnthropometricDimension
+    for (AnthropometricDimensionTarget & target : anthropometricDimension)
         target.convertToUnit(targetLengthUnit);
     for (ControlPoint & target : controlPoint)
         target.convertToUnit(targetLengthUnit);
