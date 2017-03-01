@@ -127,11 +127,10 @@ ModuleToolWindow {
                     visible: "N/A" === errorValue.text
                     text: "Value available only with "
                 }
-
                 Connections {
                     target: sofaScene
-                    onStepEnd : update()
-                    onReseted : update()
+                    onStepEnd : errorValue.update()
+                    onReseted : errorValue.update()
                 }
             }
 
