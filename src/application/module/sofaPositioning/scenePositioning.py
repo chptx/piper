@@ -328,7 +328,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             if len(controller.progressiveTarget.target[0])!=7:
                 return "N/A"
             cumErr += la.norm( np.asarray(controller.getCurrentPosition()) - np.asarray(controller.getTarget()) )
-        return str(math.sqrt(cumErr))
+        return "{0:f}".format(math.sqrt(cumErr))
 
     def setAllTargetsCompliance(self, compliance):
         i=0
