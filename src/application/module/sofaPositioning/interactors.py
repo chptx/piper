@@ -480,10 +480,11 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
                        name, sceneCommon.controllableFrames[frame1],
                        sceneCommon.controllableFrames[frame2], mask,
                        compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=isRelative)
-        if (not controller.relativeFrame2 is None): # init dynamically created node
-            controller.relativeFrame2.showCount = 0
-            controller.relativeFrame2.dofs.showObjectScale = SofaPython.units.length_from_SI(sceneCommon.scene.param.showRigidScale)
-            controller.relativeFrame2.node.init()
+        if controller.isRelative: # init dynamically created nodes
+            for frame in [controller.frame1, controller.frame2]:
+                frame.showCount = 0
+                frame.dofs.showObjectScale = SofaPython.units.length_from_SI(sceneCommon.scene.param.showRigidScale)
+                frame.node.init()
         controller.frame1Name = frame1
         controller.frame2Name = frame2
         controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(progressiveTargetStepTranslation), progressiveTargetStepRotation])
