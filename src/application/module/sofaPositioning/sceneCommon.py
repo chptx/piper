@@ -55,8 +55,10 @@ def init(moduleName) :
     SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
-    model = SofaPiper.sml.Model()
-    model.addSoftTissueContact({"capsule", "ligament"})
+    model = SofaPiper.sml.Model(moduleName)
+    if piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"):
+        model.addSoftTissueContact({"capsule"}, doCollision="all")
+        model.addSoftTissueContact({"ligament"}, doCollision="insert")
     if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
         model.addBoneCollision()
     global scene

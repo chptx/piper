@@ -47,6 +47,8 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
 
+    param.softTissueTags={"ligament","capsule","skin"}
+
     param.jointIsComplianceByTag["default"] = True
     param.jointComplianceByTag["default"] = 1e-10
     param.jointIsComplianceByTag["soft"]=False
