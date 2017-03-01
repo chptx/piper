@@ -24,6 +24,7 @@ void ModuleParameter::initDefaultMap()
 
     // Physics based interactive positioning module
     m_defaultParameter.insert(key("PhysPosiInter", "boneCollisionEnabled"), true);
+    m_defaultParameter.insert(key("PhysPosiInter", "capsuleEnabled"), false);
     m_defaultParameter.insert(key("PhysPosiInter", "affineDensity"), (unsigned int)0);
     m_defaultParameter.insert(key("PhysPosiInter", "voxelSize"), (double)8e-3);
     m_defaultParameter.insert(key("PhysPosiInter", "voxelCoarsening"), (unsigned int)2);
@@ -33,6 +34,7 @@ void ModuleParameter::initDefaultMap()
 
     // Physics based positioning module deformation
     m_defaultParameter.insert(key("PhysPosiDefo", "boneCollisionEnabled"), false);
+    m_defaultParameter.insert(key("PhysPosiDefo", "capsuleEnabled"), false);
     m_defaultParameter.insert(key("PhysPosiDefo", "affineDensity"), (unsigned int)1000);
     m_defaultParameter.insert(key("PhysPosiDefo", "voxelSize"), (double)8e-3);
     m_defaultParameter.insert(key("PhysPosiDefo", "targetDefaultStiffness"), (double)1e4);

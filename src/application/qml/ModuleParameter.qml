@@ -20,6 +20,7 @@ Dialog {
         param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
 
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
+        param_PhysPosiInter_capsuleEnabled.checked = moduleParameter.PhysPosiInter_capsuleEnabled
         param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
@@ -28,6 +29,7 @@ Dialog {
         param_PhysPosiInter_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
 
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+        param_PhysPosiDefo_capsuleEnabled.checked = moduleParameter.PhysPosiDefo_capsuleEnabled
         param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
         param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
@@ -147,6 +149,14 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    text: "articular capsule:"
+                }
+                Switch {
+                    id: param_PhysPosiInter_capsuleEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiInter_capsuleEnabled = checked; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
                     text: "voxel size:"
                 }
                 SpinBox {
@@ -231,6 +241,14 @@ Dialog {
                 Switch {
                     id: param_PhysPosiDefo_boneCollisionEnabled
                     onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "articular capsule:"
+                }
+                Switch {
+                    id: param_PhysPosiDefo_capsuleEnabled
+                    onCheckedChanged: { moduleParameter.PhysPosiDefo_capsuleEnabled = checked; }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
