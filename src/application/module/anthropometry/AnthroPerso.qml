@@ -98,7 +98,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: sampleDirText
                                     placeholderText: qsTr("Select sample folder")
-                                    text: "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
+                                    text: settings.recentTargetFolder
 
                                     onTextChanged:
                                     {
@@ -131,7 +131,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: regressDirText
                                     placeholderText: qsTr("Select regression folder")
-                                    text: "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
+                                    text: settings.recentRegressFolder
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -1129,7 +1129,7 @@ ModuleToolWindow
         var nbLines = 0;
 
         userInputArray = [[]];
-
+		
 	   userInputArray[nbLines++] =  "Parameter,"+"CodeDir,"+ _myAnthropometryModule.getAbsoluteScriptPath()
 
        userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir,"+ _myAnthropometryModule.getAbsoluteDatabasePath()
@@ -1531,22 +1531,22 @@ ModuleToolWindow
 	function displayInLogOutputFiles()
 	{
 		if( generateNewRegFile.checked===true)
-			context.logInfo("The new regression file location : "+_myAnthropometryModule.getAbsoluteRegressionPath()+"/"+generateNewRegFileTextfield.text+".mat")
+			context.logInfo("The new regression file location : "+settings.recentRegressFolder+"/"+generateNewRegFileTextfield.text+".mat")
 
 		if( meanOnlyFileText.text !== "")
 		{
 			if(nbSamplesSampledValueSlider.value > 1)
-				context.logInfo("The meanOnly target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+meanOnlyFileText.text)
+				context.logInfo("The meanOnly target/sample files location : "+settings.recentTargetFolder+"/ with the prefix : "+meanOnlyFileText.text)
 			else
-				context.logInfo("The meanOnly target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+meanOnlyFileText.text+".ptt")
+				context.logInfo("The meanOnly target/sample file has been generated in : "+settings.recentTargetFolder+"/"+meanOnlyFileText.text+".ptt")
 		}
 
 		if( sampledOutputFileText.text !== "")
 		{
 			if(nbSamplesFixedValueSlider.value > 1)
-				context.logInfo("The sampledOutput target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+sampledOutputFileText.text)
+				context.logInfo("The sampledOutput target/sample files location : "+settings.recentTargetFolder+"/ with the prefix : "+sampledOutputFileText.text)
 			else
-				context.logInfo("The sampledOutput target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+sampledOutputFileText.text+".ptt")
+				context.logInfo("The sampledOutput target/sample file has been generated in : "+settings.recentTargetFolder+"/"+sampledOutputFileText.text+".ptt")
 		}
 	}
 
