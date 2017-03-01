@@ -329,6 +329,8 @@ namespace piper {
 
 			void Delaunay_lumbarmotion(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
+			void Delaunay_Shoulder(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
 
 			void Delaunay_neck_twisting(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
