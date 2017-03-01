@@ -945,12 +945,14 @@ namespace piper {
 		  currentElementStatus = std::make_pair(newCurrentElement, currentDof);
 	  }
 
+	  // Calculates the repos parameters for the current Cl br/joint 
 	  void  TargetSynth::calculateReposParameters(){
+		  double reposFunc, reposType, reposSide, angle;
 		  FEModel& m_fem = Context::instance().project().model().fem();
 		  Metadata& m_meta = Context::instance().project().model().metadata();
 		  TargetList const& targetList = Context::instance().project().target();
 		  piper::contours::ComputeTarget comptargets;
-		  double reposFunc, reposType, reposSide, angle;
+		  
 		  int elementIndex = this->currentElementStatus.first;
 		  int dofIndex = this->currentElementStatus.second;
 		  std::string currentElement = CLElementVector.at(elementIndex);

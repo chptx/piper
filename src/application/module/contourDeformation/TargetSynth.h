@@ -53,13 +53,16 @@ namespace piper {
 			// the second attribute tell how many degrees of freedom have been processes of the current BR/Joint
 			std::pair<int, int> currentElementStatus;
 
+			// This function is used to change the current br/joint and the current degree of freedom
 			void updateElementStatus(int, int);
 
 			// This vector holds the order of BR/joints that need to be repositioned 
 			std::vector<std::string> CLElementVector;
 
+			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
 			std::vector<double> reposParameters;
 
+			// This function calculates 
 			void calculateReposParameters();
 
 			// this function initializes values of currentElementStatus, CLElementVector, degreeOfFreedomForElement
