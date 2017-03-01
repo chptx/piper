@@ -115,10 +115,6 @@
         <name>Landmark_2</name>
         <groupNode>7 </groupNode>
     </landmark>
-    <landmark type="iitd_workaround_groupnode">
-        <name>Landmark_3</name>
-        <groupNode>14 </groupNode>
-    </landmark>
     <landmark type="point">
         <name>Landmark_Node</name>
         <node>4 </node>

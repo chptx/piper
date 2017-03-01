@@ -48,6 +48,12 @@ void Landmark::serializeXml(tinyxml2::XMLElement* element) const
     }
 }
 
+void Landmark::setNodes(VId &nodes)
+{
+    node.clear();
+    node.insert(node.begin(), nodes.begin(), nodes.end());
+}
+
 Coord Landmark::position(FEModel const& fem) const
 {
     VCoord allCoord;
@@ -74,11 +80,6 @@ Coord Landmark::position(FEModel const& fem) const
             position /= allCoord.size();
             return position;
         }
-        case Type::IITD_WORKAROUND_GOUPNODE: {
-            if (allCoord.empty())
-                throw std::runtime_error("Cannot compute position - landmark: " + name());
-            return allCoord[0];
-        }
     }
     throw std::runtime_error("Unknown Landmark type");
 }
@@ -94,9 +95,6 @@ bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
         case Type::BARYCENTER : {
             iLandmarkType = "barycenter";
             return true;}
-        case Type::IITD_WORKAROUND_GOUPNODE: {
-            iLandmarkType = "iitd_workaround_groupnode";
-            return true; }
     }
     return false; // if it unkonwn type, return false - not throw an exception as with setLandmarkType?
 }
@@ -116,10 +114,6 @@ void Landmark::setLandmarkType(const char* type){
     if(!typeStr.compare("barycenter")){
         m_type=Type::BARYCENTER;
         return;}
-    if (!typeStr.compare("iitd_workaround_groupnode")){
-        m_type = Type::IITD_WORKAROUND_GOUPNODE;
-        return;
-    }
     throw std::runtime_error("Unknown Landmark type");
 }
 

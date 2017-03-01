@@ -236,6 +236,8 @@ namespace piper {
             ~VtkDisplayHighlighters();
 
             vtkSmartPointer<VtkDisplayActor> plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+			vtkSmartPointer<vtkAxesActor> normalFrame(piper::hbm::Coord coord);
             vtkSmartPointer<vtkAxesActor> frame(double const* tmp, double const& size);
             vtkSmartPointer<VtkDisplayActor> cube(double center[3]);
             

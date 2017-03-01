@@ -39,7 +39,7 @@ The metadata are used to describe anatomical structure and functional constraint
 
 \subsubsection secFrameworkMetadataEntity Entity
 
-An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER anatomy Database of entities (\ref pageAppendixEntity).
+An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER anatomy database of entities (\ref pageAppendixEntity), and the nature of the entity (skin, bone, ligament,...) and other information are deduced from this database.
 This dictionary is based on the <a href="http://sig.biostr.washington.edu/projects/fm">FMA ontology (http://sig.biostr.washington.edu/projects/fm)</a>.
 
 \subsubsection secFrameworkMetadataJoint Joint 
@@ -68,7 +68,11 @@ A contact is defined between two entities. the contact can be defined as a "slid
 
 \subsubsection secFrameworkMetadataInteractiveControlPoint Control Points
 
-Defines a set of control points to be used in in \ref modulekriging.
+It defines a set of control points to be used in \ref modulekriging.
+
+\subsubsection secFrameworkMetadataNamedMetadata Named Metadata
+
+It defines a set of model geometrical elements (nodes, 2d and 3d elements) and associates a \e name to it. It is used in specific modules such as \ref modulePhysPosiInter or \ref moduleContourDeformation .
 
 \section secFrameworkModule Module
 

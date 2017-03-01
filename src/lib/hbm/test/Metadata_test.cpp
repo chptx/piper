@@ -80,7 +80,6 @@ protected:
 		EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_2"));
         EXPECT_EQ(metadata.landmark("Landmark_2").type(),Landmark::Type::SPHERE);
         EXPECT_NE(metadata.landmarks().end(), metadata.landmarks().find("Landmark_3"));
-        EXPECT_EQ(metadata.landmark("Landmark_3").type(), Landmark::Type::IITD_WORKAROUND_GOUPNODE);
 		EXPECT_TRUE(metadata.landmark("Landmark_3").get_groupNode().size() == 1);
         EXPECT_TRUE(metadata.landmark("Landmark_Node").get_groupNode().size() == 0);
         EXPECT_TRUE(metadata.landmark("Landmark_Node").node.size() == 1);

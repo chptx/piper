@@ -211,6 +211,13 @@ ApplicationWindow {
         onTriggered: openCtrlPtWeight.open()
     }
 
+	Action {
+		id: targetInformationAction
+		text: qsTr("Target not loaded")
+		//text.bold: true
+		iconSource: "qrc:///icon/redCircle.png"
+	}
+
     QtObject {
         id: recentProjects
         property int maxRecentProjects: 5
@@ -621,15 +628,6 @@ ApplicationWindow {
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
-            id: metaEditorAction
-            checkable: true
-            text: qsTr("MetaEditor")
-            tooltip: qsTr("MetaEditor")
-            iconSource : "qrc:///icon/module_metadata_editor.png"
-            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
-            onTriggered: defaultLoadModule(metaEditorAction)
-        }
-        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Pre-Position"
@@ -738,6 +736,20 @@ ApplicationWindow {
             MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
+			MenuSeparator { }
+			MenuItem { action: targetInformationAction }	
+			onAboutToShow: {
+				if (context.isTargetLoaded() ==false)
+				{
+					targetInformationAction.text = "No targets loaded"
+					targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
+				}
+				else
+				{
+					targetInformationAction.text = "Targets loaded"
+					targetInformationAction.iconSource= "qrc:///icon/greenCircle.ico"
+				}
+			}
         }
         Menu {
             id: menuHistory
@@ -778,7 +790,6 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Modules")
             MenuItem { action: checkAction }
-            MenuItem { action: metaEditorAction }
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
@@ -864,11 +875,6 @@ ApplicationWindow {
                     spacing: 0
                     Button {
                         action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }

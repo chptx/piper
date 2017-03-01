@@ -63,6 +63,8 @@
         <file>icon/box-genericmetadata.png</file>
         <file>icon/box-landmark.png</file>
         <file>icon/box-node.png</file>
+		<file>icon/drag-landmark.png</file>
+		<file>icon/drag-control-point.png</file>
         <file>icon/display-entity.png</file>
         <file>icon/display-landmark.png</file>
         <file>icon/display-frame.png</file>
@@ -71,17 +73,23 @@
         <file>icon/display-contourcl.png</file>
         <file>icon/display-genericmetadata.png</file>
         <file>icon/display-target.png</file>
+		<file>icon/display-control-point.png</file>
         <file>icon/editor-entity.png</file>
         <file>icon/editor-landmark.png</file>
         <file>icon/editor-frame.png</file>
         <file>icon/editor-contour.png</file>
         <file>icon/editor-genericmetadata.png</file>
         <file>icon/editor-joint.png</file>
+		<file>icon/editor-control-point.png</file>
         <file>icon/display-config.png</file>
         <file>icon/configure.png</file>
         <file>icon/element-edges.png</file>
         <file>icon/parallel-projection.png</file>
         <file>icon/reset-camera.png</file>
+		<file>icon/reset-camera-x.png</file>
+		<file>icon/reset-camera-y.png</file>
+		<file>icon/reset-camera-z.png</file>
+		<file>icon/origin-axis.png</file>
         <file>icon/element-normal.png</file>
         <file>icon/rotation-center.png</file>
         <file>module/sofaPositioning/sofaDeforming.qml</file>
@@ -98,13 +106,16 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-        <file>module/metaEditor/EditorEntityWindow.qml</file>
-        <file>module/metaEditor/EditorLandmarkWindow.qml</file>
-        <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
-        <file>module/metaEditor/EditorFrameWindow.qml</file>
-        <file>module/metaEditor/EditorJointWindow.qml</file>
-        <file>module/metaEditor/EditorContourWindow.qml</file>
-        <file>module/metaEditor/CompleteContourCLWindow.qml</file>
+		<file>qml/Piper/MetaEditorGroupBox.qml</file>
+        <file>qml/Piper/EditorEntityWindow.qml</file>
+        <file>qml/Piper/EditorLandmarkWindow.qml</file>
+        <file>qml/Piper/EditorGenericMetadataWindow.qml</file>
+        <file>qml/Piper/EditorFrameWindow.qml</file>
+        <file>qml/Piper/EditorJointWindow.qml</file>
+        <file>qml/Piper/EditorContourWindow.qml</file>
+		<file>qml/Piper/ContourCLWindow.qml</file>
+        <file>qml/Piper/CompleteContourCLWindow.qml</file>
+		<file>qml/Piper/ExportMetadataWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
@@ -124,7 +135,6 @@
         <file>module/contourDeformation/ReposHelp.qml</file>
         <file>module/contourDeformation/PersonalizationHelp.qml</file>
         <file>icon/module_metadata_editor.png</file>
-        <file>module/metaEditor/metaEditor.qml</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
@@ -155,6 +165,7 @@
         <file>qml/Piper/DisplayFrameWindow.qml</file>
         <file>qml/Piper/DisplayJointWindow.qml</file>
         <file>qml/Piper/DisplayContourWindow.qml</file>
+		<file>qml/Piper/DisplayControlPointWindow.qml</file>
         <file>qml/Piper/DisplayTargetWindow.qml</file>
         <file>qml/Piper/DispSettingsGroupBox.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
@@ -181,6 +192,8 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+        <file>icon/redCircle.png</file>
+        <file>icon/greenCircle.ico</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
     </qresource>
 </RCC>

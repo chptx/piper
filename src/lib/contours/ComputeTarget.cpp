@@ -224,6 +224,138 @@ namespace piper {
 			return angle;
 		}
 
+		double ComputeTarget::computeAbsoluteTwistAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> target_landmarks, std::vector<std::string> reference_landmarks, std::vector<std::string> nomral_vector_landmarks){
+			std::cout << "\ncomputeSpineTwistAngle called\n";
+			Coord normal_vector_center = computeJoinntCenter(c_meta, c_fem, nomral_vector_landmarks);
+			vector<double> nomral_vector_coords = computeNormalFromLandmarks(c_meta, c_fem, nomral_vector_landmarks);
+			vectors normal_vec(nomral_vector_coords.at(0), nomral_vector_coords.at(1), nomral_vector_coords.at(2));
+
+			std::cout << "\t1";
+			std::vector<Coord> proj_target_points = projPointsOnPlane1(normal_vector_center, nomral_vector_landmarks, target_landmarks.at(0), target_landmarks.at(1), c_meta, c_fem);
+			std::vector<Coord> proj_reference_points = projPointsOnPlane1(normal_vector_center, nomral_vector_landmarks, reference_landmarks.at(0), reference_landmarks.at(1), c_meta, c_fem);
+
+			double a, b, c;
+			Coord vec_i, vec_f;
+
+			std::cout << "\t2";
+			a = proj_target_points.at(1)[0] - proj_target_points.at(2)[0];
+			b = proj_target_points.at(1)[1] - proj_target_points.at(2)[1];
+			c = proj_target_points.at(1)[2] - proj_target_points.at(2)[2];
+			vectors proj_target_vec(a, b, c);
+			vec_i << a, b, c;
+
+			std::cout << "\nTarget vector projected = " << a << "," << b << "," << c << "\t3";
+			a = proj_reference_points.at(1)[0] - proj_reference_points.at(2)[0];
+			b = proj_reference_points.at(1)[1] - proj_reference_points.at(2)[1];
+			c = proj_reference_points.at(1)[2] - proj_reference_points.at(2)[2];
+			vectors proj_reference_vec(a, b, c);
+			vec_f << a, b, c;
+
+			double magnitude = 0, sign = 0;
+
+			std::cout << "\nReference vector projected = " << a << "," << b << "," << c << "\t4";
+			/*if (vec_i.isApprox(Coord::Zero()) || vec_f.isApprox(Coord::Zero()))
+			magnitude = 0;
+			else
+			magnitude = proj_target_vec.angle(proj_reference_vec);
+			*/
+
+			magnitude = proj_target_vec.angle(proj_reference_vec);
+			if (!std::isnormal(magnitude))
+				magnitude = 0;
+			else
+				magnitude *= 1.15;
+
+			std::cout << "\t5";
+			vectors crossvec = proj_target_vec.cross(proj_reference_vec);
+
+
+			std::cout << "\t6";
+			sign = crossvec.unit().dot(normal_vec.unit());
+			if (!std::isnormal(sign))
+				sign = 0;
+			if (sign)
+				std::cout << "\n-----------------Sign Calculated = " << sign << std::endl;
+			std::cout << "\n-----------------Angle Calculated = " << magnitude << std::endl;
+
+			return sign*magnitude;;
+		}
+
+		double ComputeTarget::computeTwistAngleForTarget(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<double> target1__coords, std::vector<double> target2__coords, std::vector<std::string> reference_landmarks, std::vector<std::string> nomral_vector_landmarks){
+			SpaceTransform sptrans;
+			std::cout << "computeTwistAngleForTarget called\n";
+
+			Coord normal_vector_center = computeJoinntCenter(c_meta, c_fem, nomral_vector_landmarks);
+			vector<double> normal_vector_center_coords = { normal_vector_center[0], normal_vector_center[1], normal_vector_center[2] };
+
+			vector<double> nomral_vector_coords = computeNormalFromLandmarks(c_meta, c_fem, nomral_vector_landmarks);
+			vectors normal_vec(nomral_vector_coords.at(0), nomral_vector_coords.at(1), nomral_vector_coords.at(2));
+
+			std::cout << "\n1\n******Projecting reference points ";
+			std::vector<Coord> proj_reference_points = projPointsOnPlane1(normal_vector_center, nomral_vector_landmarks, reference_landmarks.at(0), reference_landmarks.at(1), c_meta, c_fem);
+
+			std::vector<Coord> proj_target_points;
+			std::cout << "\n******Proejcting target points";
+			std::cout << "\n**** Target1_coords = " << target1__coords.at(0) << "," << target1__coords.at(1) << "," << target1__coords.at(2);
+			Coord projTargetCoord = sptrans.pointProjectionOnPlane(nomral_vector_coords, target1__coords, normal_vector_center_coords);
+			std::cout << "\nProj T1 : " << projTargetCoord[0] << "\t" << projTargetCoord[1] << "\t" << projTargetCoord[2];
+			proj_target_points.push_back(projTargetCoord);
+
+			std::cout << "\n**** Target2_coords = " << target2__coords.at(0) << "," << target2__coords.at(1) << "," << target2__coords.at(2);
+			projTargetCoord = sptrans.pointProjectionOnPlane(nomral_vector_coords, target2__coords, normal_vector_center_coords);
+			proj_target_points.push_back(projTargetCoord);
+			std::cout << "\nProj T2 : " << projTargetCoord[0] << "\t" << projTargetCoord[1] << "\t" << projTargetCoord[2];
+
+
+
+
+			double a, b, c;
+			Coord vec_i, vec_f;
+
+			std::cout << "\t*****2";
+			a = proj_target_points.at(0)[0] - proj_target_points.at(1)[0];
+			b = proj_target_points.at(0)[1] - proj_target_points.at(1)[1];
+			c = proj_target_points.at(0)[2] - proj_target_points.at(1)[2];
+			vectors proj_target_vec(a, b, c);
+			std::cout << "\n*****Target vector projected = " << a << "," << b << "," << c;
+			vec_i << a, b, c;
+
+
+			a = proj_reference_points.at(1)[0] - proj_reference_points.at(2)[0];
+			b = proj_reference_points.at(1)[1] - proj_reference_points.at(2)[1];
+			c = proj_reference_points.at(1)[2] - proj_reference_points.at(2)[2];
+			vectors proj_reference_vec(a, b, c);
+			std::cout << "\n*****Reference vector projected = " << a << "," << b << "," << c;
+			vec_f << a, b, c;
+
+			double magnitude = 0, sign = 0;
+
+			magnitude = proj_target_vec.angle(proj_reference_vec);
+			if (!std::isnormal(magnitude))
+				magnitude = 0;
+			else
+				magnitude *= 1.15;
+
+			std::cout << "\t******5";
+			vectors crossvec = proj_target_vec.cross(proj_reference_vec);
+
+
+			std::cout << "\t*******6";
+			sign = crossvec.unit().dot(normal_vec.unit());
+			if (!std::isnormal(sign))
+				sign = 0;
+			else if (sign > 0)
+				sign = 1;
+			else if (sign < 0)
+				sign = -1;
+
+			std::cout << "\n-----------------Sign Calculated = " << sign << std::endl;
+			std::cout << "\n-----------------Angle Calculated = " << magnitude << std::endl;
+
+			return sign*magnitude;;
+
+		}
+		
 
 	}
 }

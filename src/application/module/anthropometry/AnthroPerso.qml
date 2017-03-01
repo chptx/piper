@@ -247,10 +247,6 @@ ModuleToolWindow
 
 									selectedMeasureOfInterestItemsArray = []
 									selectedMeasureOfInterestItemsList = []
-
-                                    predictorList.itemSelected = []
-									measureOfInterest.itemSelected = []
-
                                 }
                             }
                         }
