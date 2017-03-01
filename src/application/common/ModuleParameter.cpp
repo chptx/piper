@@ -20,7 +20,6 @@ void ModuleParameter::initDefaultMap()
     m_defaultParameter.insert(key("PhysPosi", "boneCollisionNbVertex"), (unsigned int)50);
     m_defaultParameter.insert(key("PhysPosi","tibiaPatellaConstraintEnabled"), false);
     m_defaultParameter.insert(key("PhysPosi", "softJointStiffness"), (double)1e4);
-    m_defaultParameter.insert(key("PhysPosi", "customAffineAtNodes"), QVariantList());
 
     // Physics based interactive positioning module
     m_defaultParameter.insert(key("PhysPosiInter", "boneCollisionEnabled"), true);
@@ -34,7 +33,7 @@ void ModuleParameter::initDefaultMap()
 
     // Physics based positioning module deformation
     m_defaultParameter.insert(key("PhysPosiDefo", "boneCollisionEnabled"), false);
-    m_defaultParameter.insert(key("PhysPosiDefo", "capsuleEnabled"), false);
+    m_defaultParameter.insert(key("PhysPosiDefo", "capsuleEnabled"), true);
     m_defaultParameter.insert(key("PhysPosiDefo", "affineDensity"), (unsigned int)1000);
     m_defaultParameter.insert(key("PhysPosiDefo", "voxelSize"), (double)8e-3);
     m_defaultParameter.insert(key("PhysPosiDefo", "targetDefaultStiffness"), (double)1e4);
