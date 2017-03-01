@@ -35,18 +35,18 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
 #                contact.node.activated = SimulationControlInteractor.boneCollisionActivated
 #            SimulationControlInteractor.doUpdateBoneCollisionActivation = False
 
-    def setBoneCollision(self, activated):
+    def setCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
 #        SimulationControlInteractor.doUpdateBoneCollisionActivation = True
 #        SimulationControlInteractor.boneCollisionActivated = activated
 
-    def setBoneCollisionNbVertex(self, nbVertex):
+    def setCollisionNbVertex(self, nbVertex):
         for contact in sceneCommon.scene.collisionContacts.values():
             if not contact.closestKeepNSmallestEngine is None:
                 contact.closestKeepNSmallestEngine.keepNSmallest = int(nbVertex)
 
-    def setBoneCollisionCompliance(self, compliance):
+    def setCollisionCompliance(self, compliance):
         for contact in sceneCommon.scene.collisionContacts.values():
             for obj in contact.node.getObjects():
                 if obj.name == "constraint":
@@ -55,7 +55,7 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
             contact.compliance.compliance = compliance
             contact.compliance.reinit()
 
-    def checkBoneCollision(self):
+    def checkCollision(self):
         violated = dict()
         maxViolatedName = None
         maxViolatedDistance = 0

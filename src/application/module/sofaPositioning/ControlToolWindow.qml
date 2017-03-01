@@ -53,7 +53,7 @@ ModuleToolWindow {
         Button {
             id: resetButton
             text: "Reset"
-            tooltip: "Reset the positioning"
+            tooltip: "Reset to the initial position"
             Layout.alignment: Qt.AlignRight
             onClicked: {
                 if(sofaScene)
@@ -115,45 +115,41 @@ ModuleToolWindow {
                                     );
             }
         }
-        // bone collision
+        // bone and capsule collision
         Label {
             Layout.alignment: Qt.AlignRight
-            text: "Bone collision"
+            text: "Collision"
         }
-//        Switch {
-//            id: boneCollisionSwitch
-//            //                tooltip: "Enable/Disable bone collision"
-//            Component.onCompleted: {
-//                if ("Positioning" === currentModuleName)
-//                    checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
-//                else
-//                    checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-//                enabled = checked;
-//            }
-
-//            onCheckedChanged: {
-//                if (sofaScene.ready)
-//                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollision", checked);
-//            }
-//        }
+        Switch {
+            id: collisionSwitch
+            ToolTip {
+                text: "Activate/Deactivate collision (bone and capsule)"
+            }
+            onCheckedChanged: {
+                if (collisionInfo.checked)
+                    collisionInfo.checked = false;
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setCollision", checked);
+            }
+        }
         SpinBox {
-            id: boneCollisionNbVertex
+            id: collisionNbVertex
             minimumValue: 1
             maximumValue: 10000
             decimals: 0
             stepSize: 1
             onValueChanged: {
                 if (sofaScene.ready)
-                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setBoneCollisionNbVertex", value);
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setCollisionNbVertex", value);
             }            
         }
         Button {
-            id: boneCollisionCheck
+            id: collisionInfo
             checkable: true
-            text: "Check"
-            tooltip: "Enable/disable collision check"
+            text: "Info"
+            tooltip: "Enable/disable collision information in log (bone and capsule)"
             function callCheck() {
-                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkBoneCollision");
+                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "checkCollision");
                 context.importantMessageReceived();
             }
             onCheckedChanged: {
@@ -167,15 +163,16 @@ ModuleToolWindow {
         }
 
         Component.onCompleted: {
-            boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
-            if (physPositioningInteractiveAction.text === currentModuleName) {
-                boneCollisionNbVertex.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
-                boneCollisionCheck.enabled = moduleParameter.PhysPosiInter_boneCollisionEnabled;
-            }
-            else {
-                boneCollisionNbVertex.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-                boneCollisionCheck.enabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-            }
+            collisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
+            var collisionEnabled;
+            if (physPositioningInteractiveAction.text === currentModuleName)
+                collisionEnabled = moduleParameter.PhysPosiInter_boneCollisionEnabled || moduleParameter.PhysPosiInter_capsuleEnabled;
+            else
+                collisionEnabled = moduleParameter.PhysPosiDefo_boneCollisionEnabled || moduleParameter.PhysPosiDefo_capsuleEnabled;
+            collisionSwitch.checked = collisionEnabled;
+            collisionSwitch.enabled = collisionEnabled;
+            collisionNbVertex.enabled = collisionEnabled;
+            collisionInfo.enabled = collisionEnabled;
         }
     }
 }
