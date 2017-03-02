@@ -13,6 +13,7 @@
 #include "contourCLj.h"
 #include "contourCLbr.h"
 #include <queue>
+#include <stack>
 namespace piper {
 	namespace hbm {
 
@@ -58,6 +59,8 @@ namespace piper {
 				ContourCLj* findparentJoint(std::string);
 
 				ContourCLj* getJoint(std::string);
+
+				ContourCLbr* getBodyRegion(string name);
 
 				std::map<std::string, std::vector<std::string>> undefinedCLElements;
 
