@@ -20,8 +20,6 @@ ModuleToolWindow
 
 	Component.onCompleted: adjustWindowSizeToContent()
 
-
-
     //Selected items in predictor list
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
@@ -303,9 +301,7 @@ ModuleToolWindow
                                 iconSource: "qrc:///icon/document-open.png"
                                 onClicked:
                                 {
-									//selectRegressFileDialog.folder = regressDirText.text
                                     selectRegressFileDialog.open()
-									
                                 } 
                             }
                         }
@@ -318,7 +314,6 @@ ModuleToolWindow
                     anchors.top: choseBetweenSelectOrGenerateRegFileRow.bottom
                     anchors.topMargin: 10
                     visible: false
-
                     GroupBox
                     {
                         title: "Regression Information"
@@ -373,7 +368,6 @@ ModuleToolWindow
                                             {
                                                 repeatBinsGrid.visible = true
                                             }
-                                         
                                         }
                                         else if(currentText ==="SNYDER")
                                         {
@@ -532,7 +526,6 @@ ModuleToolWindow
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
                                         text: "Gender :"
-
                                     }
                                     ComboBox 
                                     {
@@ -572,15 +565,13 @@ ModuleToolWindow
 											if(anthroDataCombo.currentText==="SNYDER")
 												model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
 										}
-										
-										
+
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
                                             updateEnabledCreateTargetsButton() 
                                         }
                                     }
-
                                     Label 
                                     {
                                         id: ageLabel
@@ -589,7 +580,6 @@ ModuleToolWindow
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
                                         text: "Age range :"
-
                                     }
                                     ComboBox 
                                     {
@@ -611,7 +601,6 @@ ModuleToolWindow
                                             updateEnabledCreateTargetsButton() 
                                         }
                                     }
-
                                     /* Not implemented in the scripts yet
                                     Label 
                                     {
@@ -677,8 +666,6 @@ ModuleToolWindow
                         text: "Generate Regression"
                         onClicked: 
                         {
-                            
-                            
                             sendInputDataToCpp()   
                         }
                     }
@@ -698,7 +685,6 @@ ModuleToolWindow
                             sampleInformationRow.visible= true
                             generateNewRegFileButtonRow.visible= false
                         }
-
                     }
                 }
                 RowLayout

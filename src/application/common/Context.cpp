@@ -695,7 +695,7 @@ namespace piper {
 
 	void Context::createGenericMetadataActorsFromHBM()
 	{
-		pInfo() << START << QStringLiteral("Loading genericMetadatas of the FE model to visualize...");
+		pInfo() << START << QStringLiteral("Loading genericMetadata of the FE model to visualize...");
 		// Get the fem model and intilize the VTK Unstructured grid
 		HumanBodyModel* m_hbm = &m_project.model();
 
