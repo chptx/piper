@@ -112,6 +112,8 @@ namespace piper {
 		, m_busyTaskCancelRequested(false)
 		, m_memoryUsage(0)
 	{
+        m_display.SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default
+
 		connect(&m_operationWatcher, &QFutureWatcher<void>::started, this, &Context::setBusy);
 		connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
 		connect(this, &Context::modelChanged, this, &Context::metadataChanged); // whenever model changes, metadata change
