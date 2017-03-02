@@ -288,7 +288,7 @@ namespace piper {
 		pInfo() << piper::FAILEDMSG << message;
 	}
 
-	void Context::showUserGuide() {
+	void Context::showUserGuideHTML() {
 		//        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
 		//            // let's start
 		//            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
@@ -306,6 +306,13 @@ namespace piper {
 		if (!QDesktopServices::openUrl(docUrl))
 			pWarning() << "Documentation is not found, check your installation";
 	}
+
+    void Context::showUserGuidePDF() {
+
+        QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/latex/index.pdf");
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation is not found, check your installation";
+    }
 
 	void Context::newEmptyProject()
 	{
