@@ -152,7 +152,7 @@ void BodySectionPersonalizer::check() {
     // for each section, check metadata
     for (auto & curdim : m_bodysection)
         curdim.second.checkmetadata(m_hbm);
-    if (!m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
+    if (m_controlpointsid.size() > 0 && !m_hbm->metadata().hasInteractionControlPoint(m_controlpointsid)) {
         std::stringstream str;
         str << "[FAILED] Definition of Body section: " << std::endl;
         str << "Unknown control point set " << m_controlpointsid << " in hbm metadata." << endl;
@@ -458,7 +458,7 @@ double BodySectionPersonalizer::getBodySectionValue(std::string const& sectionna
 
 
 //void BodySectionPersonalizer::loadTargets(piper::hbm::TargetList& target) {
-//	for (hbm::AnthropometricBodySectiontarget const& bodysectiondimtarget : target.anthropometricBodySection) {
+//	for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : target.anthropometricDimension) {
 //		if (m_bodydimension.find(bodysectiondimtarget.name) == m_bodydimension.end())
 //			pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name;
 //		std::vector<std::string const> const& listsection = m_bodydimension[bodysectiondimtarget.name].getSectionNames();

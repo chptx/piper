@@ -99,10 +99,6 @@ namespace piper {
 					dataList.append(QString::fromStdString("SPHERE"));
 					break;
 				}
-				case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
-					dataList.append(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
-					break;
-				}
 				}
 			}
 		}
@@ -280,10 +276,8 @@ namespace piper {
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
-			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-				dataList.append(QString::fromStdString(target.name()));
-			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
-				dataList.append(QString::fromStdString(target.name()));
+			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
+				dataList.append(QString::fromStdString(target.name()) );
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.name()));
 			for (hbm::LandmarkTarget const& target : targetList.landmark)
@@ -309,9 +303,7 @@ namespace piper {
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
-			for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-				dataList.append(QString::fromStdString(target.type()));
-			for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
 				dataList.append(QString::fromStdString(target.type()));
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.type()));
@@ -1481,10 +1473,6 @@ namespace piper {
 							return(QString::fromStdString("BARYCENTER"));
 							break;
 						}
-						case Landmark::Type::IITD_WORKAROUND_GOUPNODE:{
-							return(QString::fromStdString("IITD_WORKAROUND_GOUPNODE"));
-							break;
-                        }
                         default:
                         case Landmark::Type::SPHERE:{
                             return(QString::fromStdString("SPHERE"));

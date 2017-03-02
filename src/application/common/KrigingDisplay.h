@@ -39,8 +39,10 @@ namespace piper {
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
             /// display a set of control points defined in medata
             Q_INVOKABLE void displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void HighlightControlPointsSource(std::string const& setname, bool refreshDisplay);
             /// display a set of control points defined in target
             Q_INVOKABLE void displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay, std::string const& sourceasso = "");
             /// udpate the preview (only skin entitites are deformed), according to current state of the kriging system
             Q_INVOKABLE void updatePreview();
 
@@ -60,6 +62,10 @@ namespace piper {
             std::vector<std::string> drawnControlPointsSource, drawnControlPointsTarget;
             std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
             hbm::Nodes preview_source, preview_target;
+
+            boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_ControlPointsMesh;
+            boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_TargetPointsMesh;
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
 
             void deleteModuleActors();
             void initPreview();

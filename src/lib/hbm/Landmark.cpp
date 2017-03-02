@@ -80,11 +80,6 @@ Coord Landmark::position(FEModel const& fem) const
             position /= allCoord.size();
             return position;
         }
-        case Type::IITD_WORKAROUND_GOUPNODE: {
-            if (allCoord.empty())
-                throw std::runtime_error("Cannot compute position - landmark: " + name());
-            return allCoord[0];
-        }
     }
     throw std::runtime_error("Unknown Landmark type");
 }
@@ -100,9 +95,6 @@ bool Landmark::getLandmarkTypeString(std::string& iLandmarkType) const{
         case Type::BARYCENTER : {
             iLandmarkType = "barycenter";
             return true;}
-        case Type::IITD_WORKAROUND_GOUPNODE: {
-            iLandmarkType = "iitd_workaround_groupnode";
-            return true; }
     }
     return false; // if it unkonwn type, return false - not throw an exception as with setLandmarkType?
 }
@@ -122,10 +114,6 @@ void Landmark::setLandmarkType(const char* type){
     if(!typeStr.compare("barycenter")){
         m_type=Type::BARYCENTER;
         return;}
-    if (!typeStr.compare("iitd_workaround_groupnode")){
-        m_type = Type::IITD_WORKAROUND_GOUPNODE;
-        return;
-    }
     throw std::runtime_error("Unknown Landmark type");
 }
 
@@ -139,6 +127,41 @@ void Landmark::gatherNodesCoord(FEModel const& fem, VCoord& coords) const
             coords.push_back(fem.getNode(*it2).get());
     }
 }
+
+void Landmark::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+    BaseMetadataGroup::serializePmr(element, fem);
+    std::string type;
+    if (getLandmarkTypeString(type)){
+        element->SetAttribute("type", type.c_str());
+    }
+    if (node.size() > 0) {
+        std::map<std::string, std::vector<IdKey>> fe_ids;
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
+        for (Id const& id : node)
+            fe_ids[mpIds.at(id).first].push_back(mpIds.at(id).second);
+        serializePmr_FEids(element, fe_ids);
+    }
+
+}
+
+void Landmark::clear(FEModel& fem) {
+    // detect landmarks that are defined using coord (= node are not registered
+    std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Node>();
+    for (Id const& idg : get_groupNode()) {
+        VId vidcontent = fem.get<GroupNode>(idg)->get();
+        for (Id const& idn : vidcontent) {
+            if (mpIds.find(idn) == mpIds.end())
+                fem.delNode(idn);
+        }
+    }
+    groupNode.clear();
+    for (Id const& idn : node) {
+        if (mpIds.find(idn) == mpIds.end())
+            fem.delNode(idn);
+    }
+    node.clear();
+}
+
 
 }
 }

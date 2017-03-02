@@ -186,6 +186,14 @@ namespace piper {
 
 			bool ui_getSignOfAngle(QString parent);
 
+			void ui_initializeTargetsBusyIndicator();
+			void ui_processNextTargetBusyIndicator();
+			void initializeTargets();
+			void processNextTarget();
+			QList<double> ui_getReposParameters();
+
+			QList<QString> runDFSonCLTree();
+
 		signals:
 			void displayChanged();
 

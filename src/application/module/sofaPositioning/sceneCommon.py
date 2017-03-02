@@ -30,7 +30,7 @@ controllableLandmarks = dict() # landmarkName -> Compliant.StructuralAPI.RigidBo
 
 spine = None # to constrain the shape of the spine
 spineReferencePoints=dict() # reference point mapped under vertebra
-allNodes = None # sofa node which contains all nodes from model
+allNodesList = list() # sofa nodes which contains all nodes from model
 
 currentModule = None # PhysPosiInter or PhysPosiDefo
 
@@ -56,12 +56,13 @@ def init(moduleName) :
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
     model = SofaPiper.sml.Model()
+    model.addSoftTissueContact({"capsule", "ligament"})
     if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
         model.addBoneCollision()
     global scene
     scene = None
-    global allNodes
-    allNodes = None
+    global allNodesList
+    allNodesList = list()
 
 def findBoneRigid(boneList):
     """ @return the bone rigid which exists in the model
@@ -80,10 +81,10 @@ def findLandmarkRigid(landmark):
     return findBoneRigid(piper.anatomyDB.getLandmarkBoneList(landmark))
 
 def addVisualStyle():
-    for bone in scene.rigids.values():
+    for bone in scene.rigids.values(): # special case, bones can have several visuals
         for visual in bone.visuals.values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
-    for solid in model.getSolidsByTags({"skin"}):
+    for solid in model.getSolidsByTags({"skin", "ligament", "capsule"}):
         for visual in scene.visuals[solid.id].values():
             visual.node.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
 
@@ -116,8 +117,8 @@ def setBoneVisualTag():
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
-    for name,rigid in scene.rigids.items():
-        frameUIName = "B_"+name
+    for id,rigid in scene.rigids.items():
+        frameUIName = "B_"+model.solids[id].name
         controllableFrames[frameUIName] = rigid
 
 def addControllableFrameWorld():
@@ -139,8 +140,9 @@ def addAnatomicalFrames():
             piper.app.logWarning(str(e)+" - ignored")
 
     # create anatomical bone frames
-    # get ISB Bone Coordinate System frames only
+    # get ISB Bone Coordinate System (BCS) and Joint  Coordinate System (JCS) frames
     frameList = piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_BCS")
+    frameList += piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_JCS")
     addedFrames = list()
     for frameName in frameList :
         try:
@@ -150,7 +152,7 @@ def addAnatomicalFrames():
             continue
         else:
             # to which bone belongs this frame ?
-            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone");
+            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone", True);
             if not len(partOfList):
                 piper.app.logWarning("Unknown frame {0} - ignored".format(frameName))
                 continue
@@ -158,8 +160,11 @@ def addAnatomicalFrames():
             if rigid is None:
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            controllableFrames[frameName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
-            controllableFrames[frameName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameRigid = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
+            frameRigid.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameRigid.boneName = model.solids[rigid.node.name].name # retrieve the rigid name from the model
+            controllableFrames[frameName] = frameRigid
+
             addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
@@ -216,3 +221,6 @@ def addSpineReferencePoints():
         spine.dofs.drawMode = 1
         spine.node.createObject('SubsetMultiMapping', template = "Rigid3,Vec3", name="mapping", input = allInput , output = '@./', indexPairs = allIndexPairs, applyRestPosition=True )
 
+def setupCollisions():
+    for c in scene.model.getSurfaceLinksByTags({"ignoreInitialPenetration"}):
+        scene.collisionContacts[c.id].ignoreInitialPenetratedVertex()

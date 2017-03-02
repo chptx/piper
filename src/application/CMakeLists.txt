@@ -1,13 +1,13 @@
 project(piper-app)
 
-find_package(Qt5 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
+find_package(Qt5 5.6 COMPONENTS Core Widgets Qml Quick Concurrent REQUIRED)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Boost COMPONENTS system filesystem thread REQUIRED) # thread added since it is necessary at install time
 include_directories(${Boost_INCLUDE_DIRS})
 link_directories(${Boost_LIBRARY_DIRS}) # should not be required ${Boost_LIBRARY_DIR}, according to the doc
 
-find_package(PythonLibs REQUIRED)
+find_package(PythonLibs 2.7 EXACT REQUIRED)
 include_directories(${PYTHON_INCLUDE_PATH})
 
 find_package(VTK REQUIRED)
@@ -32,7 +32,6 @@ set(HEADER_FILES
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
-	module/metaEditor/MetaEditor.h
 )
 
 set(SOURCE_FILES
@@ -50,12 +49,12 @@ set(SOURCE_FILES
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
-	module/metaEditor/MetaEditor.cpp
 )
 
 set(QML_FILES
     qml/main.qml
     qml/ImportFEModelDialog.qml
+    qml/ImportExportMetadataDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
     qml/RunScriptDialog.qml
@@ -79,6 +78,16 @@ set(QML_FILES
     qml/Piper/DisplayTargetWindow.qml
 	qml/Piper/DisplayConfigurationsWindow.qml
 	qml/Piper/DisplayControlPointWindow.qml
+	qml/Piper/EditorContourWindow.qml
+    qml/Piper/EditorEntityWindow.qml
+    qml/Piper/EditorFrameWindow.qml
+    qml/Piper/EditorGenericMetadataWindow.qml
+    qml/Piper/EditorLandmarkWindow.qml
+	qml/Piper/EditorJointWindow.qml
+	qml/Piper/ExportMetadataWindow.qml
+	qml/Piper/ContourCLWindow.qml
+	qml/Piper/ExportMetadataWindow.qml
+	qml/Piper/CompleteContourCLWindow.qml
 	qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/EntityTreeBrowser.qml
@@ -114,6 +123,7 @@ set(QML_FILES
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
     module/sofaPositioning/EnvironmentUpdater.qml
+    module/sofaPositioning/ReloadButton.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
@@ -133,23 +143,12 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodySection.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizationWindow.qml
-	module/contourDeformation/RepositioningWindow.qml
-	module/metaEditor/metaEditor.qml
+	module/contourDeformation/RepositioningWindow.qml	
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/meshOptimizing/KrigingInABoxOptionWindow.qml
-    module/meshOptimizing/BaseModelSelectGroupBox.qml
-    module/metaEditor/EditorContourWindow.qml
-    module/metaEditor/EditorEntityWindow.qml
-    module/metaEditor/EditorFrameWindow.qml
-    module/metaEditor/EditorGenericMetadataWindow.qml
-    module/metaEditor/EditorLandmarkWindow.qml
-	module/metaEditor/EditorJointWindow.qml
-	module/metaEditor/ExportMetadataWindow.qml
-	module/metaEditor/ContourCLWindow.qml
-	module/metaEditor/ExportMetadataWindow.qml
-	module/metaEditor/CompleteContourCLWindow.qml
+    module/meshOptimizing/BaseModelSelectGroupBox.qml    
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml
@@ -199,8 +198,14 @@ get_filename_component(FORMAT_RULES_PATH "${FORMAT_RULES_PATH}" ABSOLUTE)
 # copy octave scripts to the build dir
 file(COPY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/octave")
 
+# copy python scripts to the build dir
+file(COPY ${PIPER_PYTHON_SCRIPT_PATH} DESTINATION "${PIPER_BUILD_SHARE_DIR}/python")
+
 # install octave scripts
 install(DIRECTORY ${PIPER_OCTAVE_SCRIPT_PATH} DESTINATION share/octave)
+
+# install python scripts
+install(DIRECTORY ${PIPER_PYTHON_SCRIPT_PATH} DESTINATION share/python)
 
 if(NOT MSVC_IDE)
     # sofa scene: copy to build tree

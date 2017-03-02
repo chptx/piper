@@ -18,6 +18,8 @@
 namespace piper {
 namespace hbm {
 
+class fem;
+
 static const std::array<std::string, 3> EntityContactType_str={{"NOTYPE","ATTACHED", "SLIDING"}};
 
 /**
@@ -65,6 +67,9 @@ public:
     double thickness() const {return m_thickness;}
     /// @todo do something for negative thickness ?
     void setThickness(double thickness) {m_thickness = thickness;}
+
+    virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
+
 
 private:
 

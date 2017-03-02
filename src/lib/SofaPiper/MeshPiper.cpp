@@ -15,19 +15,6 @@ MeshPiper::MeshPiper(piper::hbm::HumanBodyModel const& model, std::string const&
     , m_entityName(entityName)
 {
     FEModel const& fem = model.fem();
-// <<<<<<< HEAD TODO: merge 
-// 	Entity const& entity = model.metadata().entity(entityName);
-// 
-//     std::vector<ElemDef> const& env2d = entity.getEnvelopElements(fem);
-// 
-// 	// add element 2D
-// 	unsigned int count=0;
-// 	for (auto it=env2d.begin(); it!=env2d.end(); ++it) {
-// 		Element2D elem( count, *it);
-// 		count++;
-// 		addElement(elem);
-// 	}
-// =======
 	Entity const& entity = model.metadata().entity(entityName);
 
     std::vector<ElemDef> const& env2d = entity.getEnvelopElements(fem);

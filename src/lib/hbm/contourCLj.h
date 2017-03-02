@@ -78,6 +78,21 @@ namespace piper {
 			std::vector<std::string> flexionaxeslandmarks_info;
 			std::vector<double> spline_tangent;
 
+			std::string display_name;
+			int degreesOfFreedom;
+
+			std::vector<std::string> dof1_axis;
+			std::vector<std::string> dof1_ref;
+			std::vector<std::string> dof1_normal;
+
+			std::vector<std::string> dof2_axis;
+			std::vector<std::string> dof2_ref;
+			std::vector<std::string> dof2_normal;
+
+			std::vector<std::string> dof3_axis;
+			std::vector<std::string> dof3_ref;
+			std::vector<std::string> dof3_normal;
+
 
         public:
             void setName(std::string jtname);

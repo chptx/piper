@@ -1,7 +1,8 @@
 #include "EntityContact.h"
 
+#include "FEModel.h"
 #include <iostream>
-
+#include <cctype>
 #include "xmlTools.h"
 
 namespace piper {
@@ -112,6 +113,69 @@ void EntityContact::parseXml(tinyxml2::XMLElement* element)
     if (element->FirstChildElement("keepThickness"))
         element->FirstChildElement("keepThickness")->QueryBoolText(&m_keepThickness);
 }
+
+void EntityContact::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
+    BaseMetadata::serializePmr(element);
+    std::string type = EntityContactType_str[(unsigned int)this->type()];
+    std::transform(type.begin(), type.end(), type.begin(), ::tolower);
+    element->SetAttribute("type", type.c_str());
+    tinyxml2::XMLElement* xmlkt;
+    xmlkt = element->GetDocument()->NewElement("thickness");
+    if (m_keepThickness)
+        xmlkt->SetAttribute("keep", "true");
+    else {
+        xmlkt->SetAttribute("keep", "false");
+        xmlkt->SetText(m_thickness);
+    }
+    element->InsertEndChild(xmlkt);
+    // entity 1
+    std::map<std::string, std::vector<IdKey>> fe_ids;
+    tinyxml2::XMLElement* xmlent1 = element->GetDocument()->NewElement("entity_contact_1");
+    xmlent1->SetAttribute("name", m_entity1.c_str());
+    if (m_group1 != hbm::ID_UNDEFINED) {
+        tinyxml2::XMLElement* xmlgrp = element->GetDocument()->NewElement("setGroup");
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupNode>();
+        std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(m_group1);
+        if (it != mpIds.end())
+            fe_ids[mpIds.at(m_group1).first].push_back(mpIds.at(m_group1).second);
+        else {
+            std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsContent = fem.computePiperIdToIdKeyMap<Node>();
+            //get group content
+            VId vidcontent = fem.get<GroupNode>(m_group1)->get();
+            for (Id const& idcontent : vidcontent) {
+                fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+            }
+        }
+        serializePmr_FEids(xmlgrp, fe_ids);
+        fe_ids.clear();
+        xmlent1->InsertEndChild(xmlgrp);
+    }
+    element->InsertEndChild(xmlent1);
+    // entity 2
+    tinyxml2::XMLElement* xmlent2 = element->GetDocument()->NewElement("entity_contact_2");
+    xmlent2->SetAttribute("name", m_entity2.c_str());
+    if (m_group2 != hbm::ID_UNDEFINED) {
+        tinyxml2::XMLElement* xmlgrp = element->GetDocument()->NewElement("setGroup");
+        std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<GroupNode>();
+        std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(m_group2);
+        if (it != mpIds.end())
+            fe_ids[mpIds.at(m_group2).first].push_back(mpIds.at(m_group2).second);
+        else {
+            std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsContent = fem.computePiperIdToIdKeyMap<Node>();
+            //get group content
+            VId vidcontent = fem.get<GroupNode>(m_group2)->get();
+            for (Id const& idcontent : vidcontent) {
+                fe_ids[mpIdsContent.at(idcontent).first].push_back(mpIdsContent.at(idcontent).second);
+            }
+        }
+        serializePmr_FEids(xmlgrp, fe_ids);
+        fe_ids.clear();
+        xmlent2->InsertEndChild(xmlgrp);
+    }
+    element->InsertEndChild(xmlent2);
+
+}
+
 
 }
 }

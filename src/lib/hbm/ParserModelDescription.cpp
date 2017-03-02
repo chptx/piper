@@ -28,14 +28,11 @@ namespace piper {
                     while (element != nullptr) {
                         //cout << element->Name() << endl;
                         TermDescription* newterm = this->facTermDescription.Create(element->Name());
-                        if (newterm == nullptr) {
-                            cerr << "[FAILED] Definition of description: " << endl;
-                            cerr << "Unkonw command: " << element->Name() << endl;
-                            return false;
+                        if (newterm != nullptr)  { // term is defined in the factory
+                            bool spyadd = newterm->parseXml(element);
+                            if (spyadd)
+                                addTerm(newterm);
                         }
-                        bool spyadd = newterm->parseXml(element);
-                        if (spyadd)
-                            addTerm(newterm);
                         element = element->NextSiblingElement();
                     }
                 }
@@ -55,8 +52,8 @@ namespace piper {
 
 
 
-            void ParserModelDescription::setFile(const std::string& file) {
-                initFactory();
+            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
                 tinyxml2::XMLDocument model;
                 model.LoadFile(file.c_str());
                 if (model.Error()) {
@@ -79,15 +76,23 @@ namespace piper {
                 setFile(file);
 			}
 
-            void ParserModelDescription::initFactory() {
-                Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
-                Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
-                Factory<TermDescription>::Register("entity", new AssociationEntity);
-                Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
-                Factory<TermDescription>::Register("joint", new AssociationJoint);
-                Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
-                Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
-                Factory<TermDescription>::Register("contact", new AssociationContact);
+            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+                if (anthropometry)
+                    Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
+                if (genericmetadata)
+                    Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
+                if (entity)
+                    Factory<TermDescription>::Register("entity", new AssociationEntity);
+                if (landmark)
+                    Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
+                if (joint)
+                    Factory<TermDescription>::Register("joint", new AssociationJoint);
+                if (controlpoint)
+                    Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
+                if (HbmParameter)
+                    Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
+                if (contact)
+                    Factory<TermDescription>::Register("contact", new AssociationContact);
             }
 
             bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {
@@ -279,6 +284,7 @@ namespace piper {
                                 else if (gg != nullptr) {
                                     if (!isAuto()) {
                                         newgen.setName(name);
+                                        newgen.get_groupGroup().push_back(gg->getId());
                                         VId& vgid = gg->get();
                                         for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
                                             if (femodel->get<GroupNode>(*itg) != nullptr)
@@ -294,6 +300,7 @@ namespace piper {
                                     else {
 
                                         newgen.setName(gg->getName());
+                                        newgen.get_groupGroup().push_back(gg->getId());
                                         VId& vgid = gg->get();
                                         for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
                                             if (femodel->get<GroupNode>(*itg) != nullptr)
@@ -313,6 +320,7 @@ namespace piper {
                                     newgen.get_groupElement1D().clear();
                                     newgen.get_groupElement2D().clear();
                                     newgen.get_groupElement3D().clear();
+                                    newgen.get_groupGroup().clear();
                                 }
                             }
                         }
@@ -393,6 +401,7 @@ namespace piper {
                             else if (gg != nullptr) {
                                 if (!isAuto()) {
                                     newentity.setName(name);
+                                    newentity.get_groupGroup().push_back(gg->getId());
                                     VId& vgid = gg->get();
                                     for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
                                         if (femodel->get<GroupElements1D>(*itg) != nullptr)
@@ -406,6 +415,7 @@ namespace piper {
                                 else {
 
                                     newentity.setName(gg->getName());
+                                    newentity.get_groupGroup().push_back(gg->getId());
                                     VId& vgid = gg->get();
                                     for (VId::const_iterator itg = vgid.begin(); itg != vgid.end(); ++itg) {
                                         if (femodel->get<GroupElements1D>(*itg) != nullptr)
@@ -422,6 +432,7 @@ namespace piper {
                                 newentity.get_groupElement1D().clear();
                                 newentity.get_groupElement2D().clear();
                                 newentity.get_groupElement3D().clear();
+                                newentity.get_groupGroup().clear();
                             }
                         }
                         itt++;
@@ -444,8 +455,6 @@ namespace piper {
 					m_typelandmark = Landmark::Type::BARYCENTER;
 				else if (typelandmark=="sphere") 
 					m_typelandmark = Landmark::Type::SPHERE;
-                else if (typelandmark == "iitd_workaround_groupnode")
-                    m_typelandmark = Landmark::Type::IITD_WORKAROUND_GOUPNODE;
                 else {
 					stringstream str;
                     str << "For landmarks: " << name << endl;
@@ -453,16 +462,33 @@ namespace piper {
 					throw std::runtime_error(str.str().c_str());
 					return true;
 				}
-				element = element->FirstChildElement("keyword");
-                keywordParseXml(element, key, vidkey);
+                if (element->FirstChildElement("keyword") != nullptr) {
+                    keywordParseXml(element->FirstChildElement("keyword"), key, vidkey);
+                }
+                if (element->FirstChildElement("coord") != nullptr) {
+                    VCoordParseXml(element->FirstChildElement("coord"), vcoord);
+                }
                 if (testname == "auto")
 					setAuto();
 				return true;
 			}
 
 			void AssociationLandmarks::fillmetadata( FEModel* femodel, Metadata& metadata) const {
-                if (key.size()>0) {
-                    if ((!isAuto()) && (key.size() == 1)) {
+                    if (key.size() == 0) { // metadata landmark are defined using coord
+                        Landmark newlandmark(name, m_typelandmark);
+                        std::shared_ptr<GroupNode> gn = std::make_shared<GroupNode>();
+                        for (Coord const& coord : vcoord) {
+                            // create node + group of node
+                            std::shared_ptr<Node> nd = std::make_shared<Node>();
+                            nd->setCoord(coord);
+                            femodel->set<Node>(nd);
+                            gn->addInGroup(nd->getId());
+                        }
+                        femodel->set<GroupNode>(gn);
+                        newlandmark.get_groupNode().push_back(gn->getId());
+                        metadata.addLandmark(newlandmark);
+                    }
+                    else if ((!isAuto()) && (key.size() == 1)) {
                         Landmark newlandmark(name, m_typelandmark);
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
@@ -539,31 +565,33 @@ namespace piper {
                             itt++;
                         }
                     }
-				}
 			}
 
 			bool AssociationControlPoint::parseXml( tinyxml2::XMLElement* element) {
 				//type = TYPE::CONTROLPOINT;
                 _name = element->Attribute("name");
-				_ctrlPtRole = std::string(element->Attribute("role"));
+				_ctrlPtRole = element->Attribute("role");
 
                 if (element->FirstChildElement("keyword")) {
                     element = element->FirstChildElement("keyword");
                     keywordParseXml(element, key, vidkey);
                 }
-                else {
+                else if (element->FirstChildElement("coord")) {
                     key.push_back(_name + "_ControlPoint");
                     std::vector<IdKey> newvidkey;
                     VCoordParseXml(element->FirstChildElement("coord"), newvidkey, vcoord);
                     vidkey.push_back(newvidkey);
                 }
+                else { //coordfix
+                    VCoordParseXml(element->FirstChildElement("coordfix"), vcoordfix);
+                }
 				return true;
 			}
 
 			void AssociationControlPoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
+                InteractionControlPoint ctrlPt(_name);
+                ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                 if (key.size()>0) {
-                    InteractionControlPoint ctrlPt(_name);
-                    ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                     if (vcoord.size() == 0) {
                         auto itt = vidkey.begin();
                         for (vector<string>::const_iterator it = key.begin(); it != key.end(); ++it) {
@@ -599,8 +627,10 @@ namespace piper {
                     //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
                     //ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                     //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
-                    metadata.addInteractionControlPoint(ctrlPt);
 				}
+                if (vcoordfix.size() > 0)
+                    ctrlPt.getControlPt3dCont() = vcoordfix;
+                metadata.addInteractionControlPoint(ctrlPt);
 			}
 
 			bool AssociationJoint::parseXml( tinyxml2::XMLElement* element) {
@@ -734,8 +764,6 @@ namespace piper {
 				// fill context to keep this information 
 				name = element->Attribute("name");
 				source = element->Attribute("source");
-				std::transform(name.begin(), name.end(), name.begin(), ::tolower);
-				std::transform(source.begin(), source.end(), source.begin(), ::tolower);
 				if (element->FirstChildElement("keyword")) {
 					element = element->FirstChildElement("keyword");
                     keywordParseXml(element, key, vidkey);

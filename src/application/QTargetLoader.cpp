@@ -64,6 +64,7 @@ void QTargetLoader::_process(hbm::TargetList const& targetList)
                     QString::fromStdString(target.name()),
                     QString::fromStdString(target.frameSource),
                     QString::fromStdString(target.frameTarget),
+                    target.isRelative,
                     mask,
                     value);
     }

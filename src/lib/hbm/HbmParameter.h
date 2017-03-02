@@ -15,7 +15,7 @@
 
 namespace piper {
 	namespace hbm {
-
+        class FEModel;
 		/**
 		* @brief HBM parameter.
 		*
@@ -29,6 +29,7 @@ namespace piper {
 			HbmParameter(tinyxml2::XMLElement* element);
 
 			void serializeXml(tinyxml2::XMLElement* element) const;
+            virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 
 			void setSource(const std::string& source);
 			std::string const& source() const;

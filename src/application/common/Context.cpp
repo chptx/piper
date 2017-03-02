@@ -100,6 +100,8 @@ namespace piper {
 
 	Context::Context()
 		: m_isBusy(false)
+		, m_busyCancelVisible(false)
+		, m_busyTaskCancelRequested(false)
 		, m_memoryUsage(0)
 	{
 		connect(&m_operationWatcher, &QFutureWatcher<void>::started, this, &Context::setBusy);
@@ -139,6 +141,14 @@ namespace piper {
 
 		connect(&m_octaveProcess, SIGNAL(started()), this, SLOT(setBusy()));
 		connect(&m_octaveProcess, SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(setNotBusy()));
+
+		// update the busyTaskCancelRequested flag when the task is finally cancelled
+		connect(this, &Context::busyTaskCancelled, [this]() {
+			if (!m_busyTaskCancelRequested) return;
+			m_busyTaskCancelRequested = false;
+			busyTaskCancelRequestedChanged(false);
+		});
+
 		// regular update of memory usage
 		QTimer *timer = new QTimer(this);
 		connect(timer, SIGNAL(timeout()), this, SLOT(updateMemoryUsage()));
@@ -148,6 +158,19 @@ namespace piper {
 	bool Context::isBusy() const
 	{
 		return m_isBusy;
+	}
+
+	bool Context::busyCancelVisible() const
+	{
+		return m_busyCancelVisible;
+	}
+
+	void Context::setBusyCancelVisible(bool busyCancelVisible)
+	{
+		if (busyCancelVisible == m_busyCancelVisible)
+			return;
+		m_busyCancelVisible = busyCancelVisible;
+		busyCancelVisibleChanged(m_busyCancelVisible);
 	}
 
 	void Context::setOperationSignals(bool modelChanged, bool modelUpdated, bool target, bool environment)
@@ -196,7 +219,15 @@ namespace piper {
 		if (!m_isBusy)
 			return;
 		m_isBusy = false;
+		setBusyCancelVisible(false);
 		emit busyChanged(m_isBusy);
+	}
+
+	void Context::onCancelTaskButtonClicked()
+	{
+		if (m_busyTaskCancelRequested) return;
+		m_busyTaskCancelRequested = true;
+		busyTaskCancelRequestedChanged(true);
 	}
 
 	QString Context::modelLengthUnit()  {
@@ -430,6 +461,29 @@ namespace piper {
 			false, false, false, false, false);
 	}
 
+	void Context::loadMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
+	{
+		void(*loadMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
+			= &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
+
+		performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
+			true, false, true, false, false);
+	}
+
+	void Context::saveMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
+	{
+		QString _metadataFile(metadataFile.toLocalFile());
+		if (QFileInfo(_metadataFile).suffix() != "pmr")
+			_metadataFile += ".pmr";
+
+		void(*saveMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
+			= &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
+
+		performAsynchronousOperation(std::bind(saveMetadataWrapper, &m_project, &Project::saveMetadata, _metadataFile.toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
+			false, false, false, false, false);
+	}
+
+
 	void Context::exportModel(const QUrl& modelDirectory)
 	{
 		void(*exportModelWrapper)(Project*, void (Project::*)(std::string const&), std::string const&)
@@ -518,16 +572,6 @@ namespace piper {
 	{
 		m_memoryUsage = (unsigned int)(getMemoryUsage() / 1048576.0); // convert from bytes to MB: 1024 * 1024 = 1048576.0
 		emit memoryUsageChanged();
-	}
-
-	void Context::invalidateMetadata(bool landmarks, bool genericMetadata, bool others)
-	{
-		if (landmarks)
-			landmarksLoadedInDisplay = false;
-		if (genericMetadata)
-			genericMetadatasLoadedInDisplay = false;
-		if (others)
-			entitiesLoadedInDisplay = false;
 	}
 
 	void Context::reloadDisplay()
@@ -656,9 +700,13 @@ namespace piper {
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
-			m_display.SetObjectColor(it->first, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0));
+			std::string hightlightActorName = m_display.HighlightPoints(it->first, true, m_display.POINTHIGHLIGHT_RADIUS / m_display.POINTHIGHLIGH_SMALL_FACTOR, false);
+			double r = vtkMath::Random(.4, 1.0), g = vtkMath::Random(.4, 1.0), b = vtkMath::Random(.4, 1.0);
+			m_display.SetObjectColor(it->first, r, g, b);
+			m_display.SetObjectColor(hightlightActorName, r, g, b);
 			loadedModelActors.push_back(it->first);
 		}
+		m_display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
 		genericMetadatasLoadedInDisplay = true;
 		pInfo() << DONE;
 	}

@@ -357,6 +357,22 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << INFO << "No contact";
         out << endl;
 
+        // Generic Metadata
+        if (model.metadata().genericmetadatas().size() > 0) {
+            const Metadata::GenericMetadataCont& genericMetadatas = model.metadata().genericmetadatas();
+            out << INFO << "Generic metadata (" << genericMetadatas.size() << "): ";
+            for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin() ; it != genericMetadatas.end() ; ++it) {
+                out << QString::fromStdString( it->second.name());
+                if (verbose) {
+                    out << "(" << it->second.getNodeIdVec(model.fem()).size() << ")";
+                }
+                out << ", ";
+            }
+        }
+        else
+            out << INFO << "No generic metadata";
+        out << endl;
+
         // Control points
         out << INFO << "ControlPoints: ";
 
@@ -430,13 +446,8 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         out << INFO << "Targets : [";
         TargetList const& targetList = Context::instance().project().target();
         //
-        out << "anthropometricLength (" << targetList.anthropometricLength.size() << ") ";
-        for (hbm::AnthropometricLengthTarget const& target : targetList.anthropometricLength)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
-        out << "] [";
-        //
-        out << "anthropometricBodySection (" << targetList.anthropometricBodySection.size() << ") ";
-        for (hbm::AnthropometricBodySectiontarget const& target : targetList.anthropometricBodySection)
+        out << "anthropometricDimension (" << targetList.anthropometricDimension.size() << ") ";
+        for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
             out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
         out << "] [";
         //

@@ -115,9 +115,9 @@ namespace piper {
     bool ContourGen::ReadContourCL(string file)
    {
         bool status = false;
-        pInfo() << INFO << "ContourCL Parsing starts";
+       std::cout <<std::endl <<  "ContourCL Parsing starts";
         status = parsecontcl.readContourCLxml(m_fem, m_meta,file.c_str());
-        pInfo() << INFO << "Parsing status " << status;
+       std::cout <<std::endl << "Parsing status " << status;
         return status;
     }
 
@@ -125,13 +125,13 @@ namespace piper {
 	{
 
         //Populate the VTK DS from the intitalized hierarchy
-        pDebug() << "Populate VTK constructs for contourCL";
+		std::cout << "Populate VTK constructs for contourCL";
 
         PopulateVTKConstructs(m_fem, m_meta);
 
         //Refresh the display
         Context::instance().display().Refresh();
-
+		std::cout << "\nCompute skeleton completed !!!";
         return true;
 	}
 
@@ -371,10 +371,23 @@ namespace piper {
                 !current_br->childrenjts.at(iter)->joint_splinet2.empty()
                 )
         {
-            p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
-            p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
-            z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
-            z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
+			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinep0))
+				p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
+			else
+				std::cout <<std::endl << "landmark not found !!!!!";
+			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinep1))
+				p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
+			else
+				std::cout << std::endl << "landmark not found !!!!!";
+			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinet1))
+				z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
+			else
+				std::cout << std::endl << "landmark not found !!!!!";
+			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinet2))
+				z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
+			else
+				std::cout << std::endl << "landmark not found !!!!!";
+                      
         }
 
 
@@ -654,8 +667,16 @@ namespace piper {
                     !current_br->cplandmarks.at(0).empty() &&
                     !current_br->cplandmarks.at(1).empty())
             {
-                distal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
-                proximal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
+					distal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+				else
+					std::cout << std::endl << "landmark not found !!!!!";
+				
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(1)))
+					proximal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+				else
+					std::cout << std::endl << "landmark not found !!!!!";
+				
                 normal = proximal - distal;
                 double distance = normal.norm();
 
@@ -1038,7 +1059,7 @@ namespace piper {
 
         hbm::SId gnode = m_conthbm.getLandmarkNodeids(m_fem, m_meta, current_br->circumf);
         std::set<Id>::iterator it;
-        cout << std::endl << "size " << gnode.size() << std::endl;
+       std::cout << std::endl << "size " << gnode.size() << std::endl;
         if(gnode.size() > 0)
         {
             for (it = gnode.begin(); it != gnode.end(); ++it)
@@ -1054,10 +1075,20 @@ namespace piper {
                  !current_br->cplandmarks.at(1).empty())
             {
                 //Get Proximal Landmark
-                Coord prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+				Coord prox;
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
+					prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+				else
+					std::cout << std::endl << "landmark not found !!!!!";
+                
 
                 //Get Distal Landmark
-                Coord dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+				Coord dist;
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(1)))
+					dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+				else
+					std::cout << std::endl << "landmark not found !!!!!";
+                
 
                 //get normal
                 Coord norm = prox - dist;
@@ -1159,7 +1190,12 @@ namespace piper {
             {
                 if(!current_br->cplandmarks.at(i).empty())
                 {
-                    Coord point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+					Coord point;
+					if (m_meta.hasLandmark(current_br->cplandmarks.at(i)))
+						point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+					else
+						std::cout << std::endl << "landmark not found !!!!!";
+                   
                     double p[3];
                     p[0] = point(0);
                     p[1] = point(1);
@@ -1466,14 +1502,17 @@ namespace piper {
     {  
        pDebug() << current_br->name ;
         vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-
+		Coord point;
 
         for (int i = 0; i < current_br->cplandmarks.size(); i++)
         {
             if(!current_br->cplandmarks.at(i).empty())
             {
-                Coord point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
-                double p[3];
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(i)))
+					point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+				else
+					std::cout << std::endl << current_br->cplandmarks.at(i) << " landmark not found !!!";
+				double p[3];
                 p[0] = point(0);
                 p[1] = point(1);
                 p[2] = point(2);
@@ -1508,21 +1547,27 @@ namespace piper {
     void ContourGen::CreateSphereForBR(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double landmark[3];
+		Coord prox;
         //Get Proximal Landmark
-
+		std::cout << std::endl << "{{{{{{{{{{{1";
         if ( !current_br->cplandmarks.at(0).empty())
         {
-            Coord prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
-
+			if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
+				prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+			else
+				std::cout << std::endl << current_br->cplandmarks.at(0) << " landmark not present!\n";
+			std::cout << std::endl << "{{{{{{{{{{{2";
             landmark[0] = prox(0);
             landmark[1] = prox(1);
             landmark[2] = prox(2);
 
             std::stringstream endname;
             endname << current_br->name;
+			std::cout << std::endl << "{{{{{{{{{{{3";
             AddEndPointSphere(landmark,endname.str());
-            CLActors.push_back(endname.str());
-
+			std::cout << std::endl << "{{{{{{{{{{{4";
+			CLActors.push_back(endname.str());
+			std::cout << std::endl << "{{{{{{{{{{{5";
             endname.str( std::string() );
             endname.clear();
         }
@@ -1537,14 +1582,21 @@ namespace piper {
     void ContourGen::ComputeLinearElement(hbm::FEModel& m_fem, hbm::Metadata& m_meta,ContourCLbr* current_br)
     {
         double proximal[3],distal[3];
-
+		Coord prox;
+		Coord dist;
         if(current_br->cplandmarks.size() > 0){
             //Contours for linear BR
             if ( !current_br->cplandmarks.at(0).empty() && !current_br->cplandmarks.at(1).empty())
             {
-                Coord prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
-                Coord dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
-                proximal[0] = prox(0);
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
+					prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+				else
+					std::cout << std::endl << "landmark not found !!!";
+				if (m_meta.hasLandmark(current_br->cplandmarks.at(1)))
+					dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+				else
+					std::cout << std::endl << "landmark not found !!!";
+				proximal[0] = prox(0);
                 proximal[1] = prox(1);
                 proximal[2] = prox(2);
                 distal[0] = dist(0);
@@ -1620,34 +1672,38 @@ namespace piper {
 
     void ContourGen::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
     {
-            std::queue<ContourCLbr*> local;
+		   std::cout << "\n-------------PopulateVTKConstructs  called !!";
+			std::queue<ContourCLbr*> local;
             local.push(m_meta.ctrl_line.root);
 			while (local.size() != 0){
                 ContourCLbr* current_br = local.front();
                 local.pop();
-               pDebug() << "Body Region: " << current_br->name ;
-
+                std::cout <<std::endl << "\n---------Body Region: " << current_br->name ;
+				std::cout <<std::endl << "--------------1";
                 if(current_br->cplandmarks.size() == 1)
                     CreateSphereForBR(m_fem, m_meta, current_br);
-                if(current_br->cplandmarks.size() == 2)
+				std::cout << std::endl << "<<<<<<<<1.1";
+				if(current_br->cplandmarks.size() == 2)
                     ComputeLinearElement(m_fem, m_meta, current_br);
-                if(current_br->cplandmarks.size() == 3)
-                    pWarning() << "Unsupported Landmark size ! "  ;
+				std::cout << std::endl << "<<<<<<<<1.2";
+				if(current_br->cplandmarks.size() == 3)
+					cout <<std::endl << "Unsupported Landmark size ! ";
                 if(current_br->cplandmarks.size() >= 4)
                     CreateSplineForBR(m_fem, m_meta, current_br);
-
+				std::cout << std::endl << "<<<<<<<<1.3";
+				std::cout << std::endl << "--------------2";
 				for (int i = 0; i < current_br->childrenjts.size(); i++){
                     
 					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
-
+					std::cout << std::endl << "--------------3";
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);
-                    
+					std::cout << std::endl << "--------------4";
                     //Get the spline type joint skeleton
                     std::string name(current_br->childrenjts.at(i)->name);
 					if (!current_br->childrenjts.at(i)->joint_splinep0.empty())
 						ComputeJointSkeleton(name);
-
+					std::cout << std::endl << "--------------5";
 //                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
 
 
@@ -1673,8 +1729,18 @@ namespace piper {
              if ( !p_joint->flexionaxeslandmarks.at(0).empty() &&
                  !p_joint->flexionaxeslandmarks.at(1).empty())
              {
-                 Coord l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
-                 Coord l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
+				 Coord l1, l2;
+				 if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(0)))
+					 l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
+				 else
+					 std::cout << std::endl << "landmark not found !!!!!";
+				 
+
+				 if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(1)))
+					 l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
+				 else
+					 std::cout << std::endl << "landmark not found !!!!!";
+                 
 
                  fL1[0] = l1(0);
                  fL1[1] = l1(1);
@@ -1700,8 +1766,18 @@ namespace piper {
 
          if(!(p_joint->twistaxeslandmarks.empty()))
          {
-             Coord l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
-             Coord l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
+			 Coord l1, l2;
+			 if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(0)))
+				 l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
+			 else
+				 std::cout << std::endl << "landmark not found !!!!!";
+             
+			 if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(1)))
+				 l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
+			 else
+				 std::cout << std::endl << "landmark not found !!!!!";
+
+             
 
              tL1[0] = l1(0);
              tL1[1] = l1(1);

@@ -47,7 +47,8 @@ ModuleToolWindow {
                                                                  "sofaPythonInteractorName": "jointControllerInteractor",
                                                                  "mask": mask,
                                                                  "initialValue": _initialValue,
-                                                                 "defaultStiffness": moduleParameter.PhysPosi_targetDefaultStiffness
+                                                                 "defaultStiffness": moduleParameter.PhysPosiInter_targetDefaultStiffness,
+                                                                 "enableShowDofsButton": true
                                                              } );
         controller.removed.connect(onControllerRemoved);
         controlledJointList.push(jointName);

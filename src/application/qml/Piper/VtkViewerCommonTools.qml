@@ -18,6 +18,10 @@ GroupBox
         {
             Layout.fillWidth: true
         } 
+        MetaEditorGroupBox
+        {
+            Layout.fillWidth : true
+        }
         ModuleToolWindowButton
         {
             Layout.fillWidth: true

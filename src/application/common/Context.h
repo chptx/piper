@@ -16,10 +16,12 @@
 #pragma warning(push, 0)
 #include <sofa/simulation/Simulation.h>
 #pragma warning(pop)
+#include "version.h"
 #include "logging.h"
 #include "Project.h"
 #include "VtkDisplay.h"
 #include "MetaViewManager.h"
+#include "MetaEditor.h"
 #include "OctaveProcess.h"
 #include "PythonScript.h"
 
@@ -47,6 +49,8 @@ namespace piper {
 	{
 		Q_OBJECT
 			Q_PROPERTY(bool isBusy READ isBusy NOTIFY busyChanged)
+			Q_PROPERTY(bool busyCancelVisible READ busyCancelVisible WRITE setBusyCancelVisible NOTIFY busyCancelVisibleChanged)
+			Q_PROPERTY(bool busyTaskCancelRequested READ busyTaskCancelRequested NOTIFY busyTaskCancelRequestedChanged)
 			Q_PROPERTY(QUrl projectFile READ projectFile NOTIFY projectFileChanged)
 			Q_PROPERTY(bool hasModel READ hasModel NOTIFY modelChanged)
 			Q_PROPERTY(QString modelLengthUnit READ modelLengthUnit NOTIFY modelChanged)
@@ -76,6 +80,11 @@ namespace piper {
 		void performAsynchronousOperation(std::function<void()> operation, bool modelChanged, bool modelUpdated, bool metadataChanged, bool target, bool environment);
 
 		bool isBusy() const;
+		bool busyCancelVisible() const;
+		void setBusyCancelVisible(bool busyCancelVisible);
+		/// return true if the current task is requested to be cancelled, but not yet cancelled
+		bool busyTaskCancelRequested() const { return m_busyTaskCancelRequested; }
+
 		QUrl const& projectFile() const { return m_projectFile; }
 		Project& project() { return m_project; }
 		Project const& project() const { return m_project; }
@@ -83,6 +92,8 @@ namespace piper {
 		VtkDisplay& display() { return m_display; }
 		// Use this to manage which metadata of the loaded HBM are displayed in the display
 		MetaViewManager& metaManager() { return m_metaManager; }
+		// Use this to manage metadata editing tools
+		MetaEditor& metaEditor() { return m_metaEditor; }
 
 		void clearProject();
 
@@ -95,6 +106,9 @@ namespace piper {
 		Q_INVOKABLE QString applicationDirPath() const { return QCoreApplication::applicationDirPath(); }
 
 		Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate = false);
+
+		Q_INVOKABLE QString versionDate() { return PIPER_VERSION_DATE; }
+		Q_INVOKABLE QString versionGitHash() { return PIPER_VERSION_GIT_HASH; }
 
 		Q_INVOKABLE piper::OctaveProcess* octaveProcessPtr() { return &m_octaveProcess; } // only OctaveProcess* fit the QMetaType system
 		OctaveProcess & octaveProcess() { return m_octaveProcess; }
@@ -165,6 +179,9 @@ namespace piper {
 		void setBusy();
 		void setNotBusy();
 
+		/// slot called when the cancel button is clivked
+		void onCancelTaskButtonClicked();
+
 		void newEmptyProject();
 		void openProject(const QUrl& projectFile);
 		void saveProject(const QUrl& projectFile);
@@ -184,6 +201,10 @@ namespace piper {
 
 		void exportLandmarks(const QUrl &filename);
 		void exportEntityNodes(const QUrl &directory);
+
+		void loadMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+		void saveMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+
 
 		void log(QString const& message);
 		void logSuccess(QString const& message);
@@ -207,18 +228,14 @@ namespace piper {
 		void reloadDisplay();
 		void reloadLandmarkDisplay();
 
-		/// <summary>
-		/// Invalidates the specified type of metadata. Next time a metadataUpdate signal is emitted, these will be reloaded,
-		/// i.e. the FEModelVTK structures will be updated based on the FEModel.
-		/// </summary>
-		/// <param name="landmarks">If set to <c>true</c>, landmarks will be updated. Otherwise their update status will not change.</param>
-		/// <param name="genericMetadata">If set to <c>true</c>, generic metadata will be updated. Otherwise their update status will not change.</param>
-		/// <param name="others">If set to <c>true</c>, all other types will be updated - 
-		/// currently all other metadata are treated as entities, so this will essentially reload all entities. Otherwise their update status will not change.</param>
-		void invalidateMetadata(bool landmarks, bool genericMetadata, bool others);
-
 	signals:
 		void busyChanged(bool isBusy);
+		void busyCancelVisibleChanged(bool busyCancelVisible);
+		void busyTaskCancelRequestedChanged(bool busyTaskCancelRequested);
+		/// This signal is emitted when the "Cancel" button is clicked by the user
+		void busyTaskCancelButtonClicked();
+		/// This signal must be emitted once the task has been actually cancelled
+		void busyTaskCancelled();
 		void projectFileChanged();
 
 		/** This signal is emitted after operation that causes the internal structure of the model to change,
@@ -339,6 +356,9 @@ namespace piper {
 		std::mutex m_opWatcherLock;
 
 		bool m_isBusy; ///< Is the application busy ? to notify the GUI
+		bool m_busyCancelVisible; ///< Can the busy task be cancelled
+		bool m_busyTaskCancelRequested; ///< Has task cancelling been requested ? This is for internal use, with the python bindings
+
 		// boolean: true if current operation are related to open/save project operations
 		Project m_project;
 		QUrl m_projectFile; ///< current project file
@@ -352,6 +372,7 @@ namespace piper {
 
 		VtkDisplay m_display; // for displaying context data
 		MetaViewManager m_metaManager; // for managing what metadata are displayed in the m_display
+		MetaEditor m_metaEditor; // for managing metaeditor tools
 		bool entitiesLoadedInDisplay = false;
 		bool fullModelLoadedInDisplay = false;
 		bool landmarksLoadedInDisplay = false;

@@ -32,13 +32,13 @@ public :
     enum class Type { POINT,     ///< defined by a single node, its coordinate is obvious
                       SPHERE,    ///< defined by several nodes, its coordinate is the center of the least-squared sphere computed throught the nodes
                       BARYCENTER, ///< defined by several nodes, its coordinate is the barycenter of the nodes
-                      IITD_WORKAROUND_GOUPNODE
                     };
 
     Landmark();
     Landmark(std::string const& name, Type type=Type::POINT);
     Landmark(tinyxml2::XMLElement* element);
 
+    void clear(FEModel& fem);
     Type type() const {return m_type;}
     void setType(Type type) {m_type = type;}
     
@@ -53,6 +53,7 @@ public :
 
     /// add the xml representation of this landmark under \a element
     void serializeXml(tinyxml2::XMLElement* element) const;
+    virtual void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 
     VId node;      ///< ids of the nodes
 

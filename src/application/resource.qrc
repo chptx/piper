@@ -32,6 +32,7 @@
         <file>icon/module_smoothing.png</file>
         <file>icon/module_smoothing_clicked.png</file>
         <file>qml/ImportFEModelDialog.qml</file>
+        <file>qml/ImportExportMetadataDialog.qml</file>
         <file>qml/ImportGeomModelDialog.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
         <file>qml/ImportEnvModelDialog.qml</file>
@@ -105,15 +106,16 @@
         <file>icon/module_VTKdisplay.png</file>
         <file>icon/module_VTKdisplay_clicked.png</file>
         <file>module/BodySectionPersonalizing/BodySectionPersonalizing.qml</file>
-        <file>module/metaEditor/EditorEntityWindow.qml</file>
-        <file>module/metaEditor/EditorLandmarkWindow.qml</file>
-        <file>module/metaEditor/EditorGenericMetadataWindow.qml</file>
-        <file>module/metaEditor/EditorFrameWindow.qml</file>
-        <file>module/metaEditor/EditorJointWindow.qml</file>
-        <file>module/metaEditor/EditorContourWindow.qml</file>
-		<file>module/metaEditor/ContourCLWindow.qml</file>
-        <file>module/metaEditor/CompleteContourCLWindow.qml</file>
-		<file>module/metaEditor/ExportMetadataWindow.qml</file>
+		<file>qml/Piper/MetaEditorGroupBox.qml</file>
+        <file>qml/Piper/EditorEntityWindow.qml</file>
+        <file>qml/Piper/EditorLandmarkWindow.qml</file>
+        <file>qml/Piper/EditorGenericMetadataWindow.qml</file>
+        <file>qml/Piper/EditorFrameWindow.qml</file>
+        <file>qml/Piper/EditorJointWindow.qml</file>
+        <file>qml/Piper/EditorContourWindow.qml</file>
+		<file>qml/Piper/ContourCLWindow.qml</file>
+        <file>qml/Piper/CompleteContourCLWindow.qml</file>
+		<file>qml/Piper/ExportMetadataWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableSpinComponent.qml</file>
         <file>module/BodySectionPersonalizing/PersoSourceTargetDialog.qml</file>
@@ -133,7 +135,6 @@
         <file>module/contourDeformation/ReposHelp.qml</file>
         <file>module/contourDeformation/PersonalizationHelp.qml</file>
         <file>icon/module_metadata_editor.png</file>
-        <file>module/metaEditor/metaEditor.qml</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
@@ -191,5 +192,6 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+        <file>module/sofaPositioning/ReloadButton.qml</file>
     </qresource>
 </RCC>

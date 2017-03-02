@@ -7,13 +7,10 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
-
-import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -41,16 +38,8 @@ ApplicationWindow {
      * Sofa simulation
      */
     property var sofaScene: SofaScene { asynchronous: true }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
-                context.setBusy();
-            else
-                context.setNotBusy();
-        }
-    }
     /** Keep track of the up to date sofa scene
+      \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
     QtObject {
         id: sofaSceneUpToDate
@@ -58,22 +47,28 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
+        signal loaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
-                sofaScene.source = "";
-                sofaModuleLoader.source = "";
                 moduleName = "";
+                if (!sofaModuleLoader.visible) // in that case, we can free GUI loader
+                    sofaModuleLoader.source="";
             }
-            else
+            else {
+                sofaSceneUpToDate.moduleName = "";
                 reloadNeeded();
+            }
         }
-    }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (sofaScene.ready)
-                sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+        function cancelSceneLoading() {
+            sofaScene.source = "";
+            loaded();
+        }
+
+        onLoaded: {
+            sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+            context.setNotBusy();
+            context.busyTaskCancelled();
         }
     }
     Connections {
@@ -81,6 +76,7 @@ ApplicationWindow {
         onModelChanged: sofaSceneUpToDate.reset()
         onModelUpdated: sofaSceneUpToDate.reset()
         onMetadataChanged: sofaSceneUpToDate.reset()
+
     }
     Connections {
         target: moduleParameter
@@ -88,9 +84,9 @@ ApplicationWindow {
             if (0 === sofaSceneUpToDate.moduleName.length)
                 return;
             var paramKey;
-            if ("Positioning" === sofaSceneUpToDate.moduleName)
+            if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiInter"
-            else if ("Deformation" === sofaSceneUpToDate.moduleName)
+            else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
                 paramKey = "PhysPosiDefo"
             if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
                 sofaSceneUpToDate.reset();
@@ -122,10 +118,6 @@ ApplicationWindow {
         settingsWindow.width = applicationWindow.width
         settingsWindow.height = applicationWindow.height
     }
-
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
 
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
@@ -191,9 +183,10 @@ ApplicationWindow {
         id: settings
         category: "application"
 
-		property url recentModelFolder
+        property url recentModelFolder
+        property url recentMetadataFolder
         property url recentFEModelExportFolder
-		property url recentTargetFolder
+        property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
         property alias recentScriptsArgs: scripting.recentScriptsArgsJson
     }
@@ -216,12 +209,6 @@ ApplicationWindow {
         text: qsTr("Load CtrlPtWeight")
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
-    }
-    Action {
-        id: loadDBAction
-        text: qsTr("Load DataBase")
-        tooltip: qsTr("Load anthropometric DataBase")
-        onTriggered: openDataBase.open()
     }
 
     QtObject {
@@ -319,7 +306,18 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-     Action {
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
+        }
+    }
+
+    Action {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
@@ -360,6 +358,17 @@ ApplicationWindow {
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
+        }
     }
 
     Action {
@@ -441,15 +450,6 @@ ApplicationWindow {
         onTriggered: {
             context.reloadFEMesh()
         }
-    }
-
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
     }
 
     /*
@@ -566,6 +566,8 @@ ApplicationWindow {
         else {
             defaultModuleLoader.visible = true;
             sofaModuleLoader.visible = false;
+            if ("" === sofaSceneUpToDate.moduleName) // in that case no need to keep GUI loaded
+                sofaModuleLoader.source = "";
         }
     }
 
@@ -581,8 +583,9 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
             sofaModuleLoader.setSource(moduleAction.moduleSource);
+        }
         else
             context.logInfo("Simulation already loaded")
     }
@@ -602,7 +605,7 @@ ApplicationWindow {
         ModuleAction {
             id: anthroPersoAction
             checkable: true
-            text: qsTr("Anthropometry")
+            text: qsTr("Anthropo")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
             moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
@@ -618,30 +621,24 @@ ApplicationWindow {
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
-            id: metaEditorAction
-            checkable: true
-            text: qsTr("MetaEditor")
-            tooltip: qsTr("MetaEditor")
-            iconSource : "qrc:///icon/module_metadata_editor.png"
-            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
-            onTriggered: defaultLoadModule(metaEditorAction)
-        }
-        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
-            text: "Positioning"
+            text: "Pre-Position"
             tooltip: qsTr("Physics based Interactive Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
-            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
+            onTriggered: {
+                sofaLoadModule(physPositioningInteractiveAction);
+            }
         }
         ModuleAction {
             id: physPositioningDeformationAction
             checkable: true
-            text: "Deformation"
-            tooltip: qsTr("Physics based Positioning Deformation")
+            text: "Fine-Position"
+            tooltip: qsTr("Physics based Fine Positioning")
             iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
+            shortcut: "Ctrl+Alt+F"
             moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
             onTriggered: sofaLoadModule(physPositioningDeformationAction)
         }
@@ -705,6 +702,7 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -712,6 +710,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -770,7 +769,6 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Modules")
             MenuItem { action: checkAction }
-            MenuItem { action: metaEditorAction }
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
@@ -856,11 +854,6 @@ ApplicationWindow {
                     spacing: 0
                     Button {
                         action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -1024,6 +1017,26 @@ ApplicationWindow {
         width: 100
         height: width
         running: context.isBusy
+
+        Button {
+            id: cancelOperationButton
+            anchors.centerIn: parent
+            visible: context.busyCancelVisible
+            text: "Cancel"
+            onClicked: {
+                context.onCancelTaskButtonClicked();
+            }
+            enabled: !context.busyTaskCancelRequested
+        }
+        Connections {
+            target: context
+            onBusyTaskCancelRequestedChanged: {
+                if (busyTaskCancelRequested)
+                    context.logInfo("Cancel requested...");
+                else
+                    context.logInfo("Cancelled");
+            }
+        }
     }
 
     statusBar: StatusBar {
@@ -1056,15 +1069,37 @@ ApplicationWindow {
         }
     }
 
+    ImportExportMetadataDialog {
+        id: importExportMetadataDialog
+        onAccepted: {
+            if (importExportMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+            else
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+        }
+    }
+
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
             context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
-    }
-
-    BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
     }
 
     ImportEnvModelDialog {
@@ -1099,7 +1134,7 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
@@ -1129,18 +1164,6 @@ ApplicationWindow {
         }
     }
 
-
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-        onAccepted: {
-            console.log("Open anthropometric database.")
-            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-        }
-
-    }
-
     FileDialog {
         id: saveAsDialog
         title: qsTr("Save project as...")
@@ -1156,7 +1179,7 @@ ApplicationWindow {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")
@@ -1226,8 +1249,9 @@ ApplicationWindow {
         id: aboutDialog
         icon: StandardIcon.Information
         title: "About"
-        text: "Piper application\n"
+        text: "PIPER application\n"
               +"version "+Qt.application.version+"\n"
+              +"compiled on: "+context.versionDate()+" - git hash: "+context.versionGitHash()+"\n\n"
 //              +"licence GPL v2 or later \n"
               +"The use of this beta version is restricted by the terms of the NDA that must be signed with the PIPER consortium.\n"
               +"The software will be released under the GPLv2 on April 30, 2017 at the latest."

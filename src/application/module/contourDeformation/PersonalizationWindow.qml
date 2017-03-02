@@ -135,16 +135,16 @@ ModuleToolWindow
                         Button{
                             text:"Load Anthropometric Target file"
                             onClicked:{
-                                openAnthropometricBodySectionTargetFileDialog.open()
+                                openAnthropometricDimensionTargetFileDialog.open()
                             }
                         }
                         FileDialog {
-                            id: openAnthropometricBodySectionTargetFileDialog
+                            id: openAnthropometricDimensionTargetFileDialog
                             title: qsTr("Open Anthropometric Target File...")
                             nameFilters: ["Target files (*.ptt )"]
                             onAccepted: {
-                                if(myContourDeformation.ui_validateFile(openAnthropometricBodySectionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
-                                    myContourDeformation.openTargetFile(openAnthropometricBodySectionTargetFileDialog.fileUrl);
+                                if(myContourDeformation.ui_validateFile(openAnthropometricDimensionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
+                                    myContourDeformation.openTargetFile(openAnthropometricDimensionTargetFileDialog.fileUrl);
                                     targetVals.enabled = true
                                 targetValsHint.visible = false
                                 }else{

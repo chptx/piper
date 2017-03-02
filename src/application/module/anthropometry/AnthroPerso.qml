@@ -12,10 +12,15 @@ import Qt.labs.settings 1.0
 
 import piper.AnthropometryModule 1.0
 
+
 ModuleToolWindow
 {
     title: "Create anthropometric targets"
     id: root
+
+	Component.onCompleted: adjustWindowSizeToContent()
+
+
 
     //Selected items in predictor list
     property var selectedPredictorItemsArray: []
@@ -135,11 +140,11 @@ ModuleToolWindow
                                 Button 
                                 {
                                     Layout.column: 2
-                                    tooltip: qsTr("Select database folder")
+                                    tooltip: qsTr("Select regression folder")
                                     iconSource: "qrc:///icon/document-open.png"
                                     onClicked:
                                     {
-                                        selectRegressDirFileDialog.open()
+                                        selectRegressDirDialog.open()
                                     }
                                 }                           
                             }
@@ -193,6 +198,9 @@ ModuleToolWindow
                                     sampleInformationRow.visible= false
 
                                     repeaterGroupBox.visible = false
+
+									root.width= 700;
+									root.height= 1000;
                                 }
                             }
                         }
@@ -220,6 +228,9 @@ ModuleToolWindow
                                 anchors.leftMargin: 25
                                 onClicked:
                                 {
+									root.width= 700;
+									root.height= 600;
+
                                     updateEnabledCreateTargetsButton() 
                                     nbBinsCombo.currentIndex= 0
                                     anthroDataCombo.currentIndex= 0
@@ -239,6 +250,7 @@ ModuleToolWindow
 
                                     predictorList.itemSelected = []
 									measureOfInterest.itemSelected = []
+
                                 }
                             }
                         }
@@ -295,8 +307,9 @@ ModuleToolWindow
                                 iconSource: "qrc:///icon/document-open.png"
                                 onClicked:
                                 {
-									selectRegressFileFiledialog.folder = regressDirText.text
-                                    selectRegressFileFiledialog.open()
+									//selectRegressFileDialog.folder = regressDirText.text
+                                    selectRegressFileDialog.open()
+									
                                 } 
                             }
                         }
@@ -389,15 +402,20 @@ ModuleToolWindow
                                     Layout.column: 0
                                     title: "Predictor"  
                                     visible: false
+									Layout.minimumHeight: 500
 
                                     EntityTreeBrowser
                                     {
                                         id: predictorList
+										height: 475
+										width: 200
                                         selectMode: SelectionMode.MultiSelection
                                         treeView.alternatingRowColors: false
                                         treeView.onClicked:
                                         {                                        
                                             updateEnabledCreateTargetsButton() 
+											if(sampleInformationRow.visible === true)
+												refreshPredictorList()
                                         }
                                     }
                                 }
@@ -406,11 +424,13 @@ ModuleToolWindow
                                     id: measureOfInterestBox
                                     Layout.column: 1
                                     title: "Measure Of Interest"  
+									Layout.minimumHeight: 500
                                     visible: false
 
                                     EntityTreeBrowser
                                     {
                                         id: measureOfInterestList
+										height: 475
                                         selectMode: SelectionMode.MultiSelection
                                         treeView.alternatingRowColors: false
                                         treeView.onClicked:
@@ -638,7 +658,7 @@ ModuleToolWindow
                                         value: 40
                                         stepSize: 0.5
                                     }
-                                        */
+                                    */
                                 }
                             }
                         }
@@ -1056,32 +1076,52 @@ ModuleToolWindow
         selectFolder: true
         onAccepted: {
 			settings.recentTargetFolder = folder
-            //sampleDirText.text = selectSampleDir.fileUrl
+            sampleDirText.text = selectSampleDir.fileUrl
 		}
 		onVisibleChanged:
 		{
-			 folder = settings.recentTargetFolder
+			if(visible)
+				folder = settings.recentTargetFolder
 		}
 	
     }
     FileDialog 
     {
-        id: selectRegressDirFileDialog
+        id: selectRegressDirDialog
         title: qsTr("Set regression directory...")
         selectFolder: true
         onAccepted: 
 		{
-			regressDirText.text = selectRegressDirFileDialog.fileUrl
+			settings.recentRegressFolder = folder
+			regressDirText.text = settings.recentRegressFolder
+		}
+		onVisibleChanged:
+		{
+			if(visible)
+				folder = settings.recentRegressFolder
 		}
     }      
-    FileDialog 
+
+
+	 FileDialog 
     {
-        id: selectRegressFileFiledialog
-        title: qsTr("Select regression file")
-		nameFilters: [ "Regression files (*.mat)" ]
+        id: selectRegressFileDialog
+        title: qsTr("Get regression file...")
+        selectFolder: false
+		nameFilters: ["mat (*.mat)"]
         onAccepted: 
-		    selectExistingRegFileTextfield.text = selectRegressFileFiledialog.fileUrl
-    } 
+		{
+			//settings.recentRegressFolder = folder
+			selectExistingRegFileTextfield.text = selectRegressFileDialog.fileUrl
+		}
+		onVisibleChanged:
+		{
+			if(visible)
+				folder = settings.recentRegressFolder
+		}
+    }      
+										
+
 
     property variant userInputArray: [[]]
 
@@ -1316,7 +1356,7 @@ ModuleToolWindow
             {
                 if(selectExistingRegFileTextfield.text !== "" )
                 {
-                    _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileFiledialog.fileUrl)
+                    _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileDialog.fileUrl)
                     selectedPredictorItemsList = _myAnthropometryModule.getPredictorListFromCSV()
                 }
                 else 
@@ -1449,12 +1489,19 @@ ModuleToolWindow
 		}
 	}
 	
+	function refreshPredictorList()
+	{
+		var indexBddChoosen = sampleInputTypeCombo.currentIndex
+		sampleInputTypeCombo.currentIndex = 0
+		sampleInputTypeCombo.currentIndex = indexBddChoosen
+	}
+
 	function resetGUI()
 	{
 		//Hide directory lines, and set default value
 		showDirectories.checked = false
 		sampleDirText.text = settings.recentTargetFolder
-		regressDirText.text = "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
+		regressDirText.text = settings.recentRegressFolder
 
 		//Reset radio buttons both to uncheck
 		generateNewRegFile.exclusiveGroup =  fakeGroup
@@ -1466,7 +1513,6 @@ ModuleToolWindow
 
 		//Reset database and predictor list
 		anthroDataCombo.currentIndex = 0
-
 
 		generateNewRegFileRow.visible= false
 		selectExistingRegFileRow.visible= false
@@ -1513,5 +1559,6 @@ ModuleToolWindow
         id: settings
         category: "application"
 		property url recentTargetFolder
+		property url recentRegressFolder
     }
 }
