@@ -184,7 +184,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours AnthropoModel vtkGeodesicDistanceByHeat)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours AnthropoModel vtkSurfaceDistance)
 
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     add_dependencies(piper _app _hbm _sofa _anatomyDB) # cmake variables ${SWIG_MODULE_hbm_REAL_NAME} shoud be used, but are not defined here

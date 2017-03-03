@@ -11,7 +11,7 @@
 #include "kriging/CtrlPtLoader.h"
 #include "hbm/Helper.h"
 
-#include "vtkGeodesicDistanceByHeat.h"
+#include "vtkSurfaceDistance.h"
 #include <vtkColorTransferFunction.h>
 #include <vtkPointData.h>
 #include <vtkPolyDataMapper.h>

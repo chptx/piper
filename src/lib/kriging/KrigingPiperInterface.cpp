@@ -1,6 +1,6 @@
 #include "KrigingPiperInterface.h"
 #include "hbm/VtkSelectionTools.h"
-#include "vtkGeodesicDistanceByHeat/vtkGeodesicDistanceByHeat.h"
+#include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
 #include <vtkPointData.h>
 #include <vtkKdTreePointLocator.h>

@@ -1,5 +1,5 @@
 #include "krigingdeformation.h"
-#include <vtkGeodesicDistanceByHeat/vtkGeodesicDistanceByHeat.h>
+#include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 #include <vtkPointData.h>
 
 #include <iostream>
@@ -352,7 +352,7 @@ bool KrigingDeformation::computeGeodesicDistCorrelationMatrix()
     if (_srcSurface == NULL)
         return false;
     // compute geodesic distance based on the provided surface mesh
-    vtkSmartPointer<vtkGeodesicDistanceByHeat> gdist = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+    vtkSmartPointer<vtkSurfaceDistance> gdist = vtkSmartPointer<vtkSurfaceDistance>::New();
     gdist->SetComputeForSource(false); // it should be default, but just to be sure
     gdist->SetInputData(_srcSurface);
 
@@ -372,7 +372,7 @@ bool KrigingDeformation::computeGeodesicDistCorrelationMatrix()
             (*_systemMatGeodesic)(i, j) = dist;
             (*_systemMatGeodesic)(j, i) = dist;
         }
-    }
+    }  
     _systemMatGeodesic->diagonal() = *_ctrlPtWeightArray; // put nuggets
     computeEuclidianDistCorrelationMatrix(); // euclidean matrix is needed when computing the final deformation -> compute it too. it will also switch the _initState
     return true;

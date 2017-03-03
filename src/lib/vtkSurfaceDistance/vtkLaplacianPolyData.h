@@ -45,15 +45,20 @@ public:
     /// This will allways rebuild the current laplacian even if the data (seemingly) did not change.
     /// <seealso cref="GetLaplacian" />
     /// </summary>
-    void ComputeLaplacian();
+    /// <param name="keepSymmetry">If set to <c>true</c>, the both triangles of the matrix will be filled. Otherwise, 
+    /// only the lower triangle (under diagonal + diagonal) will be filled. Since Laplacian is symmetric, this will often be enough and saves some computation time.</param>
+    void ComputeLaplacian(bool keepSymmetry);
     
     /// <summary>
     /// Gets the laplacian of this mesh. If laplacian was not built yet, this will call the ComputeLaplacian,
     /// however in some cases it will not be able to notice that the data changed (e.g. when you change coordinates of some of the points
     /// by directly callint getPoints()->SetPoint(...) ) -> in such cases it is better to directly call ComputeLaplacian before calling GetLaplacian.
     /// </summary>
-    /// <returns>The laplacian of this mesh</returns>
-    Eigen::SparseMatrix<double> &GetLaplacian();
+    /// <param name="keepSymmetry"> If set to <c>true</c>, the both triangles of the matrix will be filled. Otherwise, 
+    /// only the lower triangle (under diagonal + diagonal) will be filled. Since Laplacian is symmetric, this will often be enough and saves some computation time.</param>
+    /// <returns>The laplacian of this mesh.</returns>
+    /// <seealso cref="ComputeLaplacian" />
+    Eigen::SparseMatrix<double> &GetLaplacian(bool keepSymmetry);
     
     /// <summary>
     /// This returns the one-ring neighbors of each vertex together with accumulated cotangent weights for each neighbor entry.
@@ -90,6 +95,7 @@ protected:
         
     Eigen::SparseMatrix<double> laplacian;
     bool laplacianBuilt; // boolean flag tracing if the laplacian was built or not, it resets when input data change
+    bool isSymmetric; // flag that hold whether the built laplacian is symmetric or not. If laplacianBuilt is false, this has no meaning
 
     // if setMesh is used, the pointer of the provided vtkPolyData is stored in this variable for future reference to avoid unnecessary re-setting of this vtkLaplacianPolyData
     vtkPolyData *parent;

@@ -18,6 +18,7 @@ vtkLaplacianPolyData::vtkLaplacianPolyData()
     parent = NULL;
     parentlastMT = 0;
     laplacianBuilt = false;
+    isSymmetric = false;
 }
 
 vtkLaplacianPolyData::~vtkLaplacianPolyData()
@@ -92,18 +93,18 @@ std::vector<std::map<vtkIdType, double>>& vtkLaplacianPolyData::GetNeighborsWith
     return neighborsWithWeights;
 }
 
-Eigen::SparseMatrix<double>& vtkLaplacianPolyData::GetLaplacian()
+Eigen::SparseMatrix<double>& vtkLaplacianPolyData::GetLaplacian(bool keepSymmetry)
 {
-    if (!laplacianBuilt || laplacian.rows() != GetNumberOfPoints())
-        ComputeLaplacian();
+    if (!laplacianBuilt || laplacian.rows() != GetNumberOfPoints() || keepSymmetry != isSymmetric)
+        ComputeLaplacian(keepSymmetry);
     return laplacian;
 }
 
-void vtkLaplacianPolyData::ComputeLaplacian()
+void vtkLaplacianPolyData::ComputeLaplacian(bool keepSymmetry)
 {
     vtkIdType npts = GetNumberOfPoints();
 
-    // build mesh data - weights etc. - needed to fill the matrices
+    // build mesh data - weights etc. - needed to fill the matrix
     cacheMeshData();
 
     // fill nonzero entries
@@ -123,7 +124,7 @@ void vtkLaplacianPolyData::ComputeLaplacian()
         // set off-diagonal entries below the diagonal (we are filling per-column -> filling column i, row currentNeighbor)
         for (auto neighbor : neighbors)
         {
-            if (neighbor.first > i) // fill only rows below the diagonal - the matrices are symetric
+            if (keepSymmetry || neighbor.first > i) // fill only rows below the diagonal unless keepSymmetry was specified - the matrices are symetric
                 nonzerosLaplacian.push_back(Eigen::Triplet<double>(neighbor.first, i, -neighbor.second));
         }
         // set the diagonal entry (for eigen it does not matter where in the initializer list it is)
@@ -134,6 +135,7 @@ void vtkLaplacianPolyData::ComputeLaplacian()
     laplacian.setFromTriplets(nonzerosLaplacian.begin(), nonzerosLaplacian.end());
 
     laplacianBuilt = true;
+    isSymmetric = keepSymmetry;
 }
 
 
@@ -236,7 +238,7 @@ void vtkLaplacianPolyData::cacheMeshData()
         edgeNormals->SetTuple(i, eN);
         cotWeights->SetTuple(i, w);
 
-        // to each vertex, add the other two as neighbors. they will be duplicated (for each face they share), but that is later use to find out which are boundary
+        // to each vertex, add the other two as neighbors. they will be duplicated (for each face they share), but that is later used to find out which are boundary
         duplVertexNeighbors[id0]->InsertNextId(id1);
         duplVertexNeighbors[id0]->InsertNextId(id2);
         duplVertexNeighbors[id1]->InsertNextId(id0);

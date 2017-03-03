@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 2.8.12)
-project(vtkGeodesicDistanceByHeat)
+project(vtkSurfaceDistance)
 
 find_package(Boost COMPONENTS system filesystem REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
@@ -11,11 +11,11 @@ if(MSVC)
 endif()
 
 
-SET(HEADER_FILES vtkGeodesicDistanceByHeat.h
+SET(HEADER_FILES vtkSurfaceDistance.h
 		 vtkLaplacianPolyData.h
 	)
 
-SET(SOURCE_FILES vtkGeodesicDistanceByHeat.cpp
+SET(SOURCE_FILES vtkSurfaceDistance.cpp
 		 vtkLaplacianPolyData.cpp
 	)
         
@@ -33,10 +33,10 @@ if (OPENMP_FOUND)
     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
-add_library(vtkGeodesicDistanceByHeat ${HEADER_FILES} ${SOURCE_FILES})
+add_library(vtkSurfaceDistance ${HEADER_FILES} ${SOURCE_FILES})
 
 target_link_libraries(${PROJECT_NAME}  ${VTK_LIBRARIES})
 
-INSTALL (TARGETS vtkGeodesicDistanceByHeat DESTINATION lib)
-INSTALL (FILES vtkGeodesicDistanceByHeat DESTINATION include)
+INSTALL (TARGETS vtkSurfaceDistance DESTINATION lib)
+INSTALL (FILES vtkSurfaceDistance DESTINATION include)
 
