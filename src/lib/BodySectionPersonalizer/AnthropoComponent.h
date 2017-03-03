@@ -41,7 +41,7 @@ namespace piper {
             SECTION_WIDTH,     ///< defined a  width
             SECTION_DEPTH,     ///< defined a  depth
             SEGMENT_LENGTH,     ///< defined a  length
-            SEGMENT_MULTILENGTH,     ///< defined a length on multi linear segment
+            SEGMENT_MULTILENGTH     ///< defined a length on multi linear segment
         };
 
         /*!
@@ -51,10 +51,17 @@ namespace piper {
         static const std::array<std::string, 5> AnthropoDimensionType_str = { { "SECTION_CIRC", "SECTION_WIDTH", "SECTION_DEPTH", "SEGMENT_LENGTH", "SEGMENT_MULTILENGTH" } };
 
         enum class AnthropoComponentType {
-            SEGMENT = 0,     ///< 
-            SECTION,     ///< 
-            DIMENSION,     ///< 
+            SEGMENT = 1,     ///< 
+            SECTION = 2,     ///< 
+            DIMENSION = 4     ///< 
         };
+
+
+        ANTHROPOMODEL_EXPORT inline unsigned int operator&(AnthropoComponentType a, unsigned int b)
+        {
+            return static_cast<unsigned int>(static_cast<unsigned int>(a) & b);
+        }
+
         /*!
         *  \brief Defined string equivalent to AnthropoDimensionType
         *
@@ -117,7 +124,7 @@ namespace piper {
         class AnthropoBodyDimension;
         /** Base class for classes which anthropometric component Node (body section & body segment).
         *
-        * A anthropometric component classe should define
+        * A anthropometric component class should define
         *  
         */
         class ANTHROPOMODEL_EXPORT AbstractAnthropoComponentNode: public AbstractAnthropoComponent {

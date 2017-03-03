@@ -147,8 +147,17 @@ namespace piper {
             };
             std::vector<piper::hbm::Coord> const& controlpointsHeight_target() const {
                 return m_controlpointsHeight_target;
-            };
-            void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
+            };            
+            /// <summary>
+            /// Gets the control points.
+            /// </summary>
+            /// <param name="controlPointsSource">This container will be filled with source positions.</param>
+            /// <param name="controlPointsTarget">This container will be filled with target positions.</param>
+            /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
+            /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
+            /// get control points from all segment and section-typed components).
+            /// Default is all types are allowed.</param>
+            void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget, unsigned int allowedCompTypes = 0xFFFFFFFF);
             void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
             void initDeformation(double nugget = 0.0);
         private:
