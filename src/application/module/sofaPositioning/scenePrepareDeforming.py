@@ -35,7 +35,7 @@ def createSceneAndController(rootNode):
     sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosiDefo","voxelSize") # m
     sceneCommon.scene.param.coarseningFactor = 1
     param.nodeDensity["default"] = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
-    param.numberOfNodes["capsule"] = 10
+    param.numberOfNodes["capsule"] = piper.sofa.project().moduleParameter().getUInt("PhysPosi","nbAffinePerCapsule")
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 

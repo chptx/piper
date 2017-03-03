@@ -16,6 +16,7 @@ Dialog {
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
+        param_PhysPosi_nbAffinePerCapsule.value = moduleParameter.PhysPosi_nbAffinePerCapsule
         param_PhysPosi_tibiaPatellaConstraintEnabled.checked = moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled;
         param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
 
@@ -103,6 +104,19 @@ Dialog {
                         if (acceptableInput)
                             moduleParameter.PhysPosi_boneCollisionOffset = parseFloat(text);
                     }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    text: "Number frames per capsule:"
+                }
+                SpinBox {
+                    id: param_PhysPosi_nbAffinePerCapsule
+                    minimumValue: 1
+                    maximumValue: 100
+                    decimals: 0
+                    stepSize: 1
+                    value: moduleParameter.PhysPosi_nbAffinePerCapsule
+                    onValueChanged: { moduleParameter.PhysPosi_nbAffinePerCapsule = parseInt(value); }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight

@@ -18,6 +18,7 @@ void ModuleParameter::initDefaultMap()
     m_defaultParameter.insert(key("PhysPosi", "autoStopVelocity"), (double)1e-6);
     m_defaultParameter.insert(key("PhysPosi", "boneCollisionOffset"), (double)0.);
     m_defaultParameter.insert(key("PhysPosi", "boneCollisionNbVertex"), (unsigned int)50);
+    m_defaultParameter.insert(key("PhysPosi", "nbAffinePerCapsule"), (unsigned int)10);
     m_defaultParameter.insert(key("PhysPosi","tibiaPatellaConstraintEnabled"), false);
     m_defaultParameter.insert(key("PhysPosi", "softJointStiffness"), (double)1e4);
 
@@ -40,7 +41,6 @@ void ModuleParameter::initDefaultMap()
 
     // Kriging
     m_defaultParameter.insert(key(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET), (double)0);
-    //    add("PhysPosiDefo","hexahedronSize", 30e-3);
 }
 
 void ModuleParameter::setDefault()
