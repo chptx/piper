@@ -27,7 +27,9 @@ namespace piper {
 		public:
 			MetaViewManager();
             ~MetaViewManager();
-
+			
+			piper::hbm::ContourCLbr* getBodyRegionObject(std::string name);
+			piper::hbm::ContourCLj* getJointObject(std::string name);
 			
 
 		public slots:
@@ -52,9 +54,69 @@ namespace piper {
 			QList<QString> getJointEntity2FrameList();
             QList<int> getContourList(int bodyRegionNo = 0, int contourNo = 0);
 			QList<QString> getGenericMetadataList();
+			QList<QString> getControlPointList();
+			QList<QString> getControlPointRoleList();
 			QList<QString> getTargetList();
 			QList<QString> getTargetTypeList();
 
+			QVariantMap ui_getContourCLTree();
+
+			QList<QString> ui_getAnatomyDBLandmarks();
+			QString ui_getLandmarkDescriptionFromAnatomyDB(QString);
+
+			QString ui_getBRDescription(QString);
+			QString ui_getJointDescription(QString);
+
+			QList<QString> ui_getCtrlPtLandmarks(QString);
+			void ui_addCtrlPtLandmark(QString, QString, QString);
+			void ui_removeCtrlPtLandmark(QString, QString);
+			void ui_moveUpCtrlLandmark(QString, QString);
+			void ui_moveDownCtrlLandmark(QString, QString);
+			QList<QString> ui_getCplLandmarksDesc(QString);
+
+			QString ui_getSkingm(QString);
+			void ui_setSkingm(QString, QString);
+			
+			QList<QString> ui_getSplineInfo(QString);
+			void ui_addSplineInfo(QString, QString);
+			void ui_removeSplineInfo(QString, QString);
+			void ui_moveUpSplineLandmark(QString, QString);
+			void ui_moveDownSplineLandmark(QString, QString);
+			QList<QString> ui_getSplineDesc(QString);
+
+			/*QList<QString> ui_getSplLandmarks(QString);
+			QList<QString> ui_getSplLandmarksDesc(QString);*/
+
+			QList<QString> ui_getFlexionAxesLandmarks(QString);
+			void ui_addFlexionAxesLandmark(QString, QString);
+			void ui_removeFlexionAxesLandmarks(QString, QString);
+			QList<QString> ui_getFlexionAxesLandmarksDesc(QString);
+			
+			//QList<double> ui_getJointTangentMagnitude(QString);
+			//void ui_setJointTangentMagnitude(QString,int,double);
+
+			QList<QString> ui_getTwistAxesLandmarks(QString);
+			void ui_addTwistAxesLandmark(QString, QString);
+			void ui_removeTwistAxesLandmarks(QString, QString);
+			QList<QString> ui_getTwistAxesLandmarksDesc(QString);
+
+			QList<QString> ui_getBRCircumference(QString);
+			void ui_addBRCircumference(QString, QString);
+			void ui_removeBRCircumference(QString, QString);
+			QList<QString> ui_getJointCircumference(QString);
+			void ui_addJointCircumference(QString, QString);
+			void ui_removeJointCircumference(QString, QString);
+			QList<QString> ui_getBRCircumDesc(QString);
+			QList<QString> ui_getJointCircumDesc(QString);
+
+			
+			void ui_highlightCLElement(QString name, QString type);
+
+			QString getTypeOfLandmark(QString name);
+
+			QList<double> getCoordinatesOfSelectedNode();
+			
+			
 			
 
 			//DISPLAY ---
@@ -120,6 +182,14 @@ namespace piper {
             /// The order (and size) must match <c>jointNames</c>.</param>
             void jointDisplayList(QVariantList jointNames, QVariantList jointVisibility);
 
+			/// <summary>
+			/// Updates visibility of all Control Points in the provided lists
+			/// </summary>
+			/// <param name="names">Names of Control Points to be updated.</param>
+			/// <param name="visibility">For each Control Point in <c>names</c>, a bool indicating whether it should be visible or not.
+			/// The order (and size) must match <c>names</c>.</param>
+			void controlPointDisplayList(QVariantList names, QVariantList visibility);
+
 			void contourBodyRegionDisplay(bool visible, int bodyRegion);
             void contourDisplay(bool visible, int bodyRegion, int contourNo);
             void contourPointDisplay(bool visible, int bodyRegion, int contourNo, int point_no);
@@ -158,7 +228,8 @@ namespace piper {
 
 			bool getIsModelChanged();
 			void setIsModelChanged(bool val);
-			
+
+			void displayOriginAxis(bool visible);
 
 		protected:
 			void openContour(std::string const& modelFile);
@@ -182,11 +253,13 @@ namespace piper {
 			std::vector<piper::hbm::Contour*> vec_spline_cont;
 			std::vector<piper::hbm::Contour*> vec_poly_cont;
 
+			void toggleLandmarkDisplay(std::string name, bool visisble);
+
 			//HEX to RGB colorConverter
 			float HexadecimalToDecimal(std::string hex);
 			std::vector<float> HexadecimalToRGB(std::string hex);
 
-			bool is_model_changed = false;
+			bool is_model_changed = false;		
 
 	};
 

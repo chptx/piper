@@ -12,13 +12,13 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-entity.png"
-            tooltip: "Entity Display"
+            tooltip: "Entity"
             toolWindow: displayEntityWindow
         }
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-landmark.png"
-            tooltip: "Landmark Display"
+            tooltip: "Landmark"
             toolWindow: displayLandmarkWindow
             onClicked: {
                 if(checked)
@@ -34,7 +34,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-genericmetadata.png"
-            tooltip: "GenericMetadata Display"
+            tooltip: "GenericMetadata"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
                 if(checked)
@@ -50,7 +50,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-frame.png"
-            tooltip: "Frame Display"
+            tooltip: "Frame"
             toolWindow: displayFrameWindow
             onClicked: {
                 if(checked)
@@ -66,7 +66,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-joint.png"
-            tooltip: "Joint Display"
+            tooltip: "Joint"
             toolWindow: displayJointWindow
             onClicked: {
                 if(checked)
@@ -82,14 +82,16 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-contour.png"
-            tooltip: "Contour Display"
+            tooltip: "Contour"
             toolWindow: displayContourWindow
         }
         ModuleToolWindowButton
         {
-            iconSource: "qrc:///icon/display-target.png"
-            tooltip: "Target Display"
-            toolWindow: displayTargetWindow
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///icon/display-control-point.png"
+            tooltip: "Control Points"
+            toolWindow: displayControlPointWindow
             onClicked: {
                 if(checked)
                 {
@@ -103,10 +105,40 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            iconSource: "qrc:///icon/display-config.png"
-            tooltip: "Display Configurations"
-            toolWindow: displayConfigurationsWindow
+            Layout.row: 2
+            Layout.column : 1
+            iconSource: "qrc:///icon/display-target.png"
+            tooltip: "Target"
+            toolWindow: displayTargetWindow
+            onClicked: {
+                if(checked)
+                {
+                    contextMetaManager.setDisplayModeActive(32, true); // turn on point display
+                }
+                else
+                {
+                    contextMetaManager.setDisplayModeActive(32, false); // turn off point display
+                }
+            }
         }
+//        ModuleToolWindowButton
+//        {
+//            Layout.row: 2
+//            Layout.column : 2
+//            iconSource: "qrc:///icon/display-config.png"
+//            tooltip: "Display Configurations"
+//            toolWindow: displayConfigurationsWindow
+//            onClicked: {
+//                if(checked)
+//                {
+//                    contextMetaManager.setDisplayModeActive(4, true); // turn on landmark display
+//                }
+//                else
+//                {
+//                    contextMetaManager.setDisplayModeActive(4, false); // turn off landmark display
+//                }
+//            }
+//        }
     } 
 
     //DISPLAY OPTIONS
@@ -133,6 +165,10 @@ GroupBox
     DisplayContourWindow
     {
         id: displayContourWindow
+    }
+    DisplayControlPointWindow
+    {
+        id: displayControlPointWindow
     }
     DisplayTargetWindow
     {

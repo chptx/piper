@@ -76,6 +76,17 @@ ModuleToolWindow
                         Layout.column: 5
 
                     }
+                    Label
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.preferredWidth: longestLabel.width
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Point"
+                        Layout.row: 0
+                        Layout.column: 6
+
+                    }
                     Label 
                     {
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
@@ -243,6 +254,24 @@ ModuleToolWindow
                                 checked = true;
                                 selInsideBoxButton.enabled = true
                                 deselInsideBoxButton.enabled = true
+                            }
+                            else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
+                        }
+                    }
+                    Button
+                    {
+                        Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
+                        Layout.row: 1
+                        Layout.column : 6
+                        tooltip: "Point Picker"
+                        checkable: true
+                        iconSource: "qrc:///icon/picker-node.png"
+                        onClicked:
+                        {
+                            if (checked)
+                            {
+                                hintLabel.text = contextVtkDisplay.SetPickingType(6);
+                                checked = true;
                             }
                             else hintLabel.text = contextVtkDisplay.SetPickingType(-1);
                         }
@@ -463,8 +492,8 @@ ModuleToolWindow
                     if (checked)
                     {
                         hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                        root.adjustWindowSizeToContent();
                     }
+					root.adjustWindowSizeToContent();
                 }
             }
             Label

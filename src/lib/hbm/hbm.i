@@ -398,6 +398,7 @@ public:
 
 class FrameToFrameTarget : public AbstractRigidTransformationTarget {
 public:
+    bool isRelative;
     std::string frameSource, frameTarget;
 };
 

@@ -75,6 +75,84 @@ namespace piper {
 		}
 
 
+		void Contour::setContourCentroid(){
+
+			double x = 0;
+			double y = 0;
+			double z = 0;
+			centroid.setCoord(x, y, z);
+
+			for (int i = 0; i<contour_points.size(); i++)
+			{
+				x = centroid.getCoordX() + contour_points.at(i)->getCoordX();
+				y = centroid.getCoordY() + contour_points.at(i)->getCoordY();
+				z = centroid.getCoordZ() + contour_points.at(i)->getCoordZ();
+				centroid.setCoord(x, y, z);
+			}
+			x = centroid.getCoordX() / contour_points.size();
+			y = centroid.getCoordY() / contour_points.size();
+			z = centroid.getCoordZ() / contour_points.size();
+			centroid.setCoord(x, y, z);
+			
+		}
+
+
+		Coord Contour::getCentroidCoord(){
+
+			Coord cent;
+			cent[0] = centroid.getCoordX();
+			cent[1] = centroid.getCoordY();
+			cent[2] = centroid.getCoordZ();
+			return cent;
+		}
+
+
+		std::vector<double> Contour::ABCDforPlane(NodePtr p1, NodePtr p2, NodePtr p3)
+		{
+			double a, b, c, d;
+			double x1 = p1->getCoordX(); double x2 = p2->getCoordX(); double x3 = p3->getCoordX();
+			double y1 = p1->getCoordY(); double y2 = p2->getCoordY(); double y3 = p3->getCoordY();
+			double z1 = p1->getCoordZ(); double z2 = p2->getCoordZ(); double z3 = p3->getCoordZ();
+
+			a = (y2 * z3 - y3 * z2) - (y1 * z3 - y3 * z1) + (y1 * z2 - y2 * z1);
+			b = -((x2 * z3 - x3 * z2) - (x1 * z3 - x3 * z1) + (x1 * z2 - x2 * z1));
+			c = (x2 * y3 - x3 * y2) - (x1 * y3 - x3 * y1) + (x1 * y2 - x2 * y1);
+			d = -(x1 * (y2 * z3 - y3 * z2) - x2 * (y1 * z3 - y3 * z1) + x3 * (y1 * z2 - y2 * z1));
+
+			std::vector<double> zk;
+			zk.push_back(a);
+			zk.push_back(b);
+			zk.push_back(c);
+			zk.push_back(d);
+
+			return zk;
+		}
+
+
+		void Contour::get_points_for_plane(){
+			size_t size = contour_points.size();
+			size_t b, c;
+			b = size / 3;
+			c = size * 2 / 3;
+			plane_points.push_back(contour_points.at(0));
+			plane_points.push_back(contour_points.at(b));
+			plane_points.push_back(contour_points.at(c));
+
+		}
+
+		void Contour::setABCDcontPlane(){
+				std::vector<double> abcd;
+				std::vector<NodePtr> plane_temp;
+				get_points_for_plane();
+				plane_temp = plane_points;	/*!< member function of Contours class returns a vector of pointer to three nodes */
+				abcd = ABCDforPlane(plane_temp.at(0), plane_temp.at(1), plane_temp.at(2));
+				abcd_contplane = abcd;
+		}
+
+		void Contour::setUvalue(double tval){
+			uvalue = tval;
+		}
+
 		std::vector<NodePtr> Contour::enlarge_contour(std::vector<NodePtr> con_pts, double del)
 		{
 			double x, y, z;
@@ -89,16 +167,6 @@ namespace piper {
 		}
 
 
-		void Contour::get_points_for_plane(){
-			size_t size = contour_points.size();
-			size_t b, c;
-			b = size / 3;
-			c = size * 2 / 3;
-			plane_points.push_back(contour_points.at(0));
-			plane_points.push_back(contour_points.at(b));
-			plane_points.push_back(contour_points.at(c));
-
-		}
 
 
 

@@ -10,7 +10,7 @@ import "../../module/meshOptimizing" // TJ - I don't know what is the correct wa
 
 ModuleToolWindow 
 {
-    title: "Color by quality"
+    title: "Element quality"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
 
@@ -29,7 +29,7 @@ ModuleToolWindow
         GroupBox 
         {
             title: "Quality settings"
-            RowLayout 
+            ColumnLayout 
             {
                 GridLayout 
                 {
@@ -64,12 +64,6 @@ ModuleToolWindow
                             stepSize: 0.1
                             value: 1
                             enabled: true
-                        }
-                               
-                        Button
-                        {
-                            id: applySaveQuality
-                            action: applySaveQualityAction
                         }
                     }
                     CheckBox 
@@ -123,6 +117,7 @@ ModuleToolWindow
                         Layout.row: 1
                         Layout.column : 4
                         id: range1colorA
+						Layout.maximumWidth: 80
                         model:  [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 0
                         onActivated:
@@ -135,6 +130,7 @@ ModuleToolWindow
                         Layout.row: 1
                         Layout.column : 5
                         id: range1colorB
+						Layout.maximumWidth: 80
                         model:  [" ","Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 0
                         onActivated:
@@ -204,6 +200,7 @@ ModuleToolWindow
                         Layout.row: 2
                         Layout.column : 4
                         id: range2colorA
+						Layout.maximumWidth: 80
                         model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 1
                         onActivated:
@@ -216,6 +213,7 @@ ModuleToolWindow
                         Layout.row: 2
                         Layout.column : 5
                         id: range2colorB
+						Layout.maximumWidth: 80
                         model: [ " " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 0
                         onActivated:
@@ -306,6 +304,7 @@ ModuleToolWindow
                         Layout.row: 3
                         Layout.column : 4
                         id: range3colorA
+						Layout.maximumWidth: 80
                         model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 2
                         onActivated:
@@ -318,6 +317,7 @@ ModuleToolWindow
                         Layout.row: 3
                         Layout.column : 5
                         id: range3colorB
+						Layout.maximumWidth: 80
                         model: [" " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
                         currentIndex: 0
                         activeFocusOnPress : true
@@ -383,18 +383,27 @@ ModuleToolWindow
 		                    tooltip: "Selects cells based on currently computed quality - this will not cause quality to be recomputed"
                         }
                     }
+					RowLayout
+					{
+						Layout.row: 5
+						Button 
+						{
+							text: "Display"
+							tooltip: "Compute and display mesh quality"
+							onClicked: 
+							{
+								getLUTParametersForQuality();
+								indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
+								actionSelectByQuality.enabled = true;
+							}
+						}
+						Button
+						{
+							id: applySaveQuality
+							action: applySaveQualityAction
+						}
+					}
                 }
-                Button 
-                {
-		            text: "Compute"
-		            tooltip: "Compute and visualize mesh quality"
-                    onClicked: 
-                    {
-                        getLUTParametersForQuality();
-                        indexOfMetricUsedForComputeQuality = chooseMetricFunction.currentIndex;
-                        actionSelectByQuality.enabled = true;
-		            }
-		        }
             }
         }
         ColumnLayout

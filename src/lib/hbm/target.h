@@ -215,6 +215,8 @@ class HBM_EXPORT FrameToFrameTarget : public AbstractRigidTransformationTarget {
 public:
 
     std::string frameSource, frameTarget;
+    /// if true, the transformation from frameSource to frameTarget is relative, expressed in frameSource
+    bool isRelative;
 
     /// @return a string representation of the target type
     static std::string type() {return "FrameToFrame";}

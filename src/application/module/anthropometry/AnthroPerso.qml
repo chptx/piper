@@ -20,8 +20,6 @@ ModuleToolWindow
 
 	Component.onCompleted: adjustWindowSizeToContent()
 
-
-
     //Selected items in predictor list
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
@@ -98,7 +96,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: sampleDirText
                                     placeholderText: qsTr("Select sample folder")
-                                    text: "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
+                                    text: settings.recentTargetFolder
 
                                     onTextChanged:
                                     {
@@ -131,7 +129,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: regressDirText
                                     placeholderText: qsTr("Select regression folder")
-                                    text: "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
+                                    text: settings.recentRegressFolder
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -247,10 +245,6 @@ ModuleToolWindow
 
 									selectedMeasureOfInterestItemsArray = []
 									selectedMeasureOfInterestItemsList = []
-
-                                    predictorList.itemSelected = []
-									measureOfInterest.itemSelected = []
-
                                 }
                             }
                         }
@@ -307,9 +301,7 @@ ModuleToolWindow
                                 iconSource: "qrc:///icon/document-open.png"
                                 onClicked:
                                 {
-									//selectRegressFileDialog.folder = regressDirText.text
                                     selectRegressFileDialog.open()
-									
                                 } 
                             }
                         }
@@ -322,7 +314,6 @@ ModuleToolWindow
                     anchors.top: choseBetweenSelectOrGenerateRegFileRow.bottom
                     anchors.topMargin: 10
                     visible: false
-
                     GroupBox
                     {
                         title: "Regression Information"
@@ -377,7 +368,6 @@ ModuleToolWindow
                                             {
                                                 repeatBinsGrid.visible = true
                                             }
-                                         
                                         }
                                         else if(currentText ==="SNYDER")
                                         {
@@ -536,7 +526,6 @@ ModuleToolWindow
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
                                         text: "Gender :"
-
                                     }
                                     ComboBox 
                                     {
@@ -576,15 +565,13 @@ ModuleToolWindow
 											if(anthroDataCombo.currentText==="SNYDER")
 												model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
 										}
-										
-										
+
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
                                             updateEnabledCreateTargetsButton() 
                                         }
                                     }
-
                                     Label 
                                     {
                                         id: ageLabel
@@ -593,7 +580,6 @@ ModuleToolWindow
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
                                         text: "Age range :"
-
                                     }
                                     ComboBox 
                                     {
@@ -615,7 +601,6 @@ ModuleToolWindow
                                             updateEnabledCreateTargetsButton() 
                                         }
                                     }
-
                                     /* Not implemented in the scripts yet
                                     Label 
                                     {
@@ -681,8 +666,6 @@ ModuleToolWindow
                         text: "Generate Regression"
                         onClicked: 
                         {
-                            
-                            
                             sendInputDataToCpp()   
                         }
                     }
@@ -702,7 +685,6 @@ ModuleToolWindow
                             sampleInformationRow.visible= true
                             generateNewRegFileButtonRow.visible= false
                         }
-
                     }
                 }
                 RowLayout
@@ -1133,7 +1115,7 @@ ModuleToolWindow
         var nbLines = 0;
 
         userInputArray = [[]];
-
+		
 	   userInputArray[nbLines++] =  "Parameter,"+"CodeDir,"+ _myAnthropometryModule.getAbsoluteScriptPath()
 
        userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir,"+ _myAnthropometryModule.getAbsoluteDatabasePath()
@@ -1535,22 +1517,22 @@ ModuleToolWindow
 	function displayInLogOutputFiles()
 	{
 		if( generateNewRegFile.checked===true)
-			context.logInfo("The new regression file location : "+_myAnthropometryModule.getAbsoluteRegressionPath()+"/"+generateNewRegFileTextfield.text+".mat")
+			context.logInfo("The new regression file location : "+settings.recentRegressFolder+"/"+generateNewRegFileTextfield.text+".mat")
 
 		if( meanOnlyFileText.text !== "")
 		{
 			if(nbSamplesSampledValueSlider.value > 1)
-				context.logInfo("The meanOnly target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+meanOnlyFileText.text)
+				context.logInfo("The meanOnly target/sample files location : "+settings.recentTargetFolder+"/ with the prefix : "+meanOnlyFileText.text)
 			else
-				context.logInfo("The meanOnly target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+meanOnlyFileText.text+".ptt")
+				context.logInfo("The meanOnly target/sample file has been generated in : "+settings.recentTargetFolder+"/"+meanOnlyFileText.text+".ptt")
 		}
 
 		if( sampledOutputFileText.text !== "")
 		{
 			if(nbSamplesFixedValueSlider.value > 1)
-				context.logInfo("The sampledOutput target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+sampledOutputFileText.text)
+				context.logInfo("The sampledOutput target/sample files location : "+settings.recentTargetFolder+"/ with the prefix : "+sampledOutputFileText.text)
 			else
-				context.logInfo("The sampledOutput target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+sampledOutputFileText.text+".ptt")
+				context.logInfo("The sampledOutput target/sample file has been generated in : "+settings.recentTargetFolder+"/"+sampledOutputFileText.text+".ptt")
 		}
 	}
 

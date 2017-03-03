@@ -24,6 +24,7 @@ set(HEADER_FILES
     QVTKFramebufferObjectItem.h
     VtkDisplay.h
     MetaViewManager.h
+	MetaEditor.h
 # Classes to call octave scripts
     OctaveProcess.h
     SpinePredictor.h
@@ -51,6 +52,7 @@ set(SOURCE_FILES
     VtkMouseInteract.cpp
     VtkDisplayHighlighters.cpp
     MetaViewManager.cpp
+	MetaEditor.cpp
 # Classes to call octave scripts
     OctaveProcess.cpp
     SpinePredictor.cpp

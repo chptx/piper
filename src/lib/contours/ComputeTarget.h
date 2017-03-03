@@ -57,9 +57,11 @@ namespace piper {
 
 			double computeSignedTargetAngle(hbm::Metadata, hbm::FEModel, std::vector<std::string> landmarkvec, hbm::LandmarkTarget targetlmk, std::string lmkname);
 
+			double computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child);    
 
-			double computeJointAngle(hbm::Metadata& c_meta, hbm::FEModel& c_fem, std::vector<std::string> landmarkvec, std::string landmark_parent, std::string landmark_child);           
-
+			double computeAbsoluteTwistAngle(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<std::string> target_landmarks, std::vector<std::string> reference_landmarks, std::vector<std::string> nomral_vector_landmarks);
+		
+			double computeTwistAngleForTarget(hbm::Metadata c_meta, hbm::FEModel c_fem, std::vector<double> target1__coords, std::vector<double> target2__coords, std::vector<std::string> reference_landmarks, std::vector<std::string> nomral_vector_landmarks);
 		};
 
 

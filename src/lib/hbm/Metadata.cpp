@@ -115,6 +115,10 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 		return m_entities.at(entityname);
 }
 
+Entity& Metadata::entity(const std::string& entityname){
+	return m_entities.at(entityname);
+}
+
 
 EntityContact const& Metadata::contact( const std::string& contactname) const {
 	return m_contacts.at(contactname);
@@ -130,6 +134,10 @@ bool Metadata::addContact(EntityContact const& contact) {
 }
 
 EntityJoint const& Metadata::joint( const std::string& jointname) const {
+	return m_joints.at(jointname);
+}
+
+EntityJoint& Metadata::joint(const std::string& jointname){
 	return m_joints.at(jointname);
 }
 
@@ -596,6 +604,21 @@ bool Metadata::addHbmparameter(HbmParameter const& parameter) {
 void Metadata::removeEntity(std::string entityName)
 {
     m_entities.erase(entityName);
+}
+
+void Metadata::removeLandmark(std::string name)
+{
+	m_landmarks.erase(name);
+}
+
+void Metadata::removeGenericMetadata(std::string name)
+{
+	m_genmetadatas.erase(name);
+}
+
+void Metadata::removeJoint(std::string name)
+{
+	m_joints.erase(name);
 }
 
 void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){

@@ -1,3 +1,4 @@
+import sys
 import math
 import numpy as np
 import numpy.linalg as la
@@ -155,10 +156,16 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     def initGraph(self,node):
         self.updateEnvironment()
+        # initialize show counter
+        for frame in sceneCommon.controllableFrames.values():
+            frame.showCount = 0
+        for joint in sceneCommon.scene.joints.values():
+            joint.showCount = 0
 
     def setShowBonesRigids(self, show):
         for bone in sceneCommon.scene.rigids.values():
-            bone.dofs.showObject = show
+            bone.showCount += 1 if show else -1
+            bone.dofs.showObject = (bone.showCount>0)
 
     def setShowSofTissueAffines(self, show):
         if "dofAffine" in sceneCommon.scene.nodes and not sceneCommon.scene.nodes["dofAffine"] is None:
@@ -171,17 +178,20 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setShowAnatomicalFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
             if not "W_" in name and not "B_" in name:
-                frame.dofs.showObject = show
+                frame.showCount += 1 if show else -1
+                frame.dofs.showObject = (frame.showCount>0)
 
     def setShowWorldFrames(self, show):
         for name,frame in sceneCommon.controllableFrames.items():
             if "W_" in name:
-                frame.dofs.showObject = show
+                frame.showCount += 1 if show else -1
+                frame.dofs.showObject = (frame.showCount>0)
 
     def setShowJointsOffset(self, show):
         for joint in sceneCommon.scene.joints.values():
-            joint.node.getParents()[0].getObject("dofs").showObject = show
-            joint.node.getParents()[1].getObject("dofs").showObject = show
+            joint.showCount += 1 if show else -1
+            joint.node.getParents()[0].getObject("dofs").showObject = (joint.showCount>0)
+            joint.node.getParents()[1].getObject("dofs").showObject = (joint.showCount>0)
 
     def setShowGaussPoint(self, show):
         for behavior in sceneCommon.scene.behaviors.values():
@@ -209,7 +219,6 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
                 color = solid.getValueByTag(sceneCommon.scene.param.color)
                 color[3] = opacity
                 visual.node.getObject("model").setColor(color[0], color[1], color[2], color[3])
-
 
     def setShowSlidingContact(self, show):
         for slidingContact in sceneCommon.scene.slidingContacts.values():
@@ -284,6 +293,11 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.scene.rigids[boneId].collision.visual.model.setColor(color[0],color[1],color[2],color[3])
         return True
 
+    def setNoneFixed(self):
+        for boneId in sceneCommon.scene.rigids.keys():
+            self.setBoneFixed(boneId, False)
+
+
 class JointControllersQmlInteractor(Sofa.PythonScriptController) :
 
     def getJointIds(self):
@@ -307,6 +321,7 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = sceneCommon.scene.joints[jointName].addGenericPositionController(compliance=userTargetCompliance, isCompliance=False)
         controller.progressiveTarget.step = progressiveTargetStepRotation # TODO these are value for controlled angles
         controller.node.init()
+        controller.joint = sceneCommon.scene.joints[jointName] # keep track of the controlled joint
         sceneCommon.jointControllers[jointName] = controller
         return True
 
@@ -316,6 +331,10 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
             return False
         sceneCommon.jointControllers[jointName].node.detachFromGraph()
         del sceneCommon.jointControllers[jointName]
+
+    def removeAllControllers(self):
+        for jointName in sceneCommon.jointControllers.keys():
+            self.removeController(jointName)
 
     def getTarget(self, jointName):
         return sceneCommon.jointControllers[jointName].progressiveTarget.target
@@ -334,6 +353,14 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
     def setCompliance(self, jointName, compliance) :
         sceneCommon.jointControllers[jointName].compliance.compliance = compliance
         sceneCommon.jointControllers[jointName].compliance.reinit()
+
+    def setShowControlledFrames(self, name, show):
+        joint = sceneCommon.jointControllers[name].joint
+        joint.showCount += 1 if show else -1
+        joint.node.getParents()[0].getObject("dofs").showObject = (joint.showCount>0)
+        joint.node.getParents()[1].getObject("dofs").showObject = (joint.showCount>0)
+
+
 
 class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
@@ -379,6 +406,10 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         del self.landmarkCtrlp[name]
         return True
 
+    def removeAllControllers(self):
+        for name in sceneCommon.landmarkControllers.keys():
+            self.removeController(name)
+
     def getCurrentPosition(self, name):
         return sceneCommon.landmarkControllers[name].node.getParents()[0].getObject("dofs").position[0]
 
@@ -405,6 +436,19 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
 
 class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
 
+    def initGraph(self,node):
+        self.boneNames = list()
+        for bone in sceneCommon.model.getSolidsByTags({"bone"}):
+            self.boneNames.append(bone.name)
+        self.boneNames.sort()
+        self.boneToFrame = dict()
+        for frameName, frameRigid in sceneCommon.controllableFrames.iteritems():
+            if piper.anatomyDB.isEntitySubClassOf(frameName, "Frame"):
+                if not frameRigid.boneName in self.boneToFrame:
+                    self.boneToFrame[frameRigid.boneName] = list()
+                self.boneToFrame[frameRigid.boneName].append(frameName)
+
+
     def getFrameNames(self, getBoneInertiaFrame=True):
         if getBoneInertiaFrame:
             return sorted(sceneCommon.controllableFrames.keys())
@@ -415,8 +459,16 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
                     frameNames.append(name)
             return sorted(frameNames)
 
+    def getBoneNames(self):
+        return self.boneNames
 
-    def addController(self, name, frame1, frame2, mask):
+    def getBoneFrameNames(self, boneName):
+        if boneName in self.boneToFrame:
+            return self.boneToFrame[boneName]
+        else :
+            return list()
+
+    def addController(self, name, frame1, frame2, isRelative, mask):
         if not frame1 in sceneCommon.controllableFrames:
             return False
         if not frame2 in sceneCommon.controllableFrames:
@@ -427,7 +479,11 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = Anatomy.Constraint.RigidRigidTransformation(
                        name, sceneCommon.controllableFrames[frame1],
                        sceneCommon.controllableFrames[frame2], mask,
-                       compliance=userTargetCompliance, isCompliance=False, progressive=True)
+                       compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=isRelative)
+        if (not controller.relativeFrame2 is None): # init dynamically created node
+            controller.relativeFrame2.showCount = 0
+            controller.relativeFrame2.dofs.showObjectScale = SofaPython.units.length_from_SI(sceneCommon.scene.param.showRigidScale)
+            controller.relativeFrame2.node.init()
         controller.frame1Name = frame1
         controller.frame2Name = frame2
         controller.progressiveTarget.step = SofaPython.Tools.listToStr([SofaPython.units.length_from_SI(progressiveTargetStepTranslation), progressiveTargetStepRotation])
@@ -435,6 +491,13 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         sceneCommon.frameControllers[name] = controller
 
         return True
+
+    def setShowControlledFrames(self, name, show):
+        controller = sceneCommon.frameControllers[name]
+        controller.frame1.showCount += 1 if show else -1
+        controller.frame1.dofs.showObject = (controller.frame1.showCount>0)
+        controller.frame2.showCount += 1 if show else -1
+        controller.frame2.dofs.showObject = (controller.frame2.showCount>0)
 
     def setCompliance(self, name, compliance) :
         sceneCommon.frameControllers[name].setCompliance(compliance)
@@ -445,6 +508,10 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
             return False
         sceneCommon.frameControllers[name].detachFromGraph() # TODO should be doable in the __del__ of Constraint.RigidRigidTransformation
         del sceneCommon.frameControllers[name]
+
+    def removeAllControllers(self):
+        for name in sceneCommon.frameControllers.keys():
+            self.removeController(name)
 
     def getCurrentPosition(self, name):
         return sceneCommon.frameControllers[name].getCurrentPosition()

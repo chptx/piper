@@ -7,13 +7,10 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
-
-import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -122,10 +119,6 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
-
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
          title: qsTr("Rename the current model")
@@ -217,12 +210,13 @@ ApplicationWindow {
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
     }
-    Action {
-        id: loadDBAction
-        text: qsTr("Load DataBase")
-        tooltip: qsTr("Load anthropometric DataBase")
-        onTriggered: openDataBase.open()
-    }
+
+	Action {
+		id: targetInformationAction
+		text: qsTr("Target not loaded")
+		//text.bold: true
+		iconSource: "qrc:///icon/redCircle.png"
+	}
 
     QtObject {
         id: recentProjects
@@ -465,15 +459,6 @@ ApplicationWindow {
         }
     }
 
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
-    }
-
     /*
      * Scripting
      */
@@ -643,15 +628,6 @@ ApplicationWindow {
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
-            id: metaEditorAction
-            checkable: true
-            text: qsTr("MetaEditor")
-            tooltip: qsTr("MetaEditor")
-            iconSource : "qrc:///icon/module_metadata_editor.png"
-            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
-            onTriggered: defaultLoadModule(metaEditorAction)
-        }
-        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Pre-Position"
@@ -760,6 +736,20 @@ ApplicationWindow {
             MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
+			MenuSeparator { }
+			MenuItem { action: targetInformationAction }	
+			onAboutToShow: {
+				if (context.isTargetLoaded() ==false)
+				{
+					targetInformationAction.text = "No targets loaded"
+					targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
+				}
+				else
+				{
+					targetInformationAction.text = "Targets loaded"
+					targetInformationAction.iconSource= "qrc:///icon/greenCircle.ico"
+				}
+			}
         }
         Menu {
             id: menuHistory
@@ -800,7 +790,6 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Modules")
             MenuItem { action: checkAction }
-            MenuItem { action: metaEditorAction }
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
@@ -886,11 +875,6 @@ ApplicationWindow {
                     spacing: 0
                     Button {
                         action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: metaEditorAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
@@ -1139,10 +1123,6 @@ ApplicationWindow {
         }
     }
 
-    BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
-    }
-
     ImportEnvModelDialog {
         id: importEnvModelDialog
     }
@@ -1203,18 +1183,6 @@ ApplicationWindow {
         onAccepted: {
             context.saveTarget(exportTargetDialog.fileUrl)
         }
-    }
-
-
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-        onAccepted: {
-            console.log("Open anthropometric database.")
-            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-        }
-
     }
 
     FileDialog {

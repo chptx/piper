@@ -103,7 +103,9 @@ namespace piper {
 
 				Node modified_centroid;   /*!< modified centroid of contour points */ 
 				
-				
+				double uvalue;
+				std::vector<double> abcd_contplane;
+
 				//! Basic member functions
 
 				//! A normal member taking reference of vector of pointer to the Nodes of contour points and generate a contour.
@@ -116,6 +118,16 @@ namespace piper {
 				//! A normal member to calculate the centroid from contour points.
 				Node centroid_calculation();
 
+				Coord getCentroidCoord();
+
+				std::vector<double> ABCDforPlane(NodePtr p1, NodePtr p2, NodePtr p3);
+
+
+				void setABCDcontPlane();
+
+				void setContourCentroid();
+
+				void setUvalue(double);
 				
 				//! A normal member taking a vector of pointer to the nodes of contour points and a double ratio and enlarge the contour.
 				/*!
@@ -156,6 +168,13 @@ namespace piper {
 				void set_no_of_desired_points(int num){ no_of_desired_points = num; };    /// set the no of desired no of contour points
 
 				std::vector<Node> get_contour_points_d(){ return contour_points_d; };         /// get the vector points
+
+				double getUparamForSplineContour(){
+					return uvalue;
+				}
+				std::vector<double> getABCDofContourPlane(){
+					return abcd_contplane;
+				}
 
 		};
 

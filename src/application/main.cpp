@@ -37,7 +37,6 @@
 #include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
 #include <module/BodySectionPersonalizing/AnthropoTree.h>
 #include <module/contourDeformation/ContourDeformation.h>
-#include <module/metaEditor/MetaEditor.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/scalingParameter/ScalingParameter.h>
 #include "EnvManager.h"
@@ -180,10 +179,10 @@ int main(int argc, char *argv[])
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
+		qmlRegisterType<piper::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
-		qmlRegisterType<piper::metaeditor::MetaEditor>("piper.MetaEditor", 1, 0, "MetaEditor");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
         qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");
@@ -192,6 +191,7 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::meshoptimizing::TableQualityModelSurfSmooth*>("TableQualityModelSurfSmooth*");
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
 		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
+		qRegisterMetaType<piper::MetaEditor*>("MetaEditor*");
         qRegisterMetaType<piper::OctaveProcess*>();
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
 
@@ -204,6 +204,7 @@ int main(int argc, char *argv[])
         engine.rootContext()->setContextProperty("moduleParameter", &Context::instance().project().moduleParameter().parameter());
         engine.rootContext()->setContextProperty("contextVtkDisplay", &Context::instance().display());
         engine.rootContext()->setContextProperty("contextMetaManager", &Context::instance().metaManager());
+		engine.rootContext()->setContextProperty("myMetaEditor", &Context::instance().metaEditor());
         engine.rootContext()->setContextProperty("applicationDirPath", QGuiApplication::applicationDirPath());
 
         engine.load(QUrl(QStringLiteral("qrc:/qml/main.qml")));

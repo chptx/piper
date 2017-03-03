@@ -334,18 +334,6 @@ using namespace std;
             return folderPathFI2.absoluteFilePath();
         }
 
-        QString AnthropometryModule::getAbsoluteSamplePath()
-        {
-            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/sample");
-            return folderPathFI2.absoluteFilePath();
-        }
-
-        QString AnthropometryModule::getAbsoluteRegressionPath()
-        {
-            QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result/regression");
-            return folderPathFI2.absoluteFilePath();
-        }
-
         void AnthropometryModule::loadAnthropoModel(QUrl const& filename) {
             if (Context::instance().hasModel()) {
                 setOperationSignals(true, true, true, false);

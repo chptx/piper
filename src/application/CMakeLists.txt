@@ -34,7 +34,6 @@ set(HEADER_FILES
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
-	module/metaEditor/MetaEditor.h
 )
 
 set(SOURCE_FILES
@@ -54,7 +53,6 @@ set(SOURCE_FILES
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
-	module/metaEditor/MetaEditor.cpp
 )
 
 set(QML_FILES
@@ -83,6 +81,17 @@ set(QML_FILES
     qml/Piper/DisplayJointWindow.qml
     qml/Piper/DisplayTargetWindow.qml
 	qml/Piper/DisplayConfigurationsWindow.qml
+	qml/Piper/DisplayControlPointWindow.qml
+	qml/Piper/EditorContourWindow.qml
+    qml/Piper/EditorEntityWindow.qml
+    qml/Piper/EditorFrameWindow.qml
+    qml/Piper/EditorGenericMetadataWindow.qml
+    qml/Piper/EditorLandmarkWindow.qml
+	qml/Piper/EditorJointWindow.qml
+	qml/Piper/ExportMetadataWindow.qml
+	qml/Piper/ContourCLWindow.qml
+	qml/Piper/ExportMetadataWindow.qml
+	qml/Piper/CompleteContourCLWindow.qml
 	qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/EntityTreeBrowser.qml
@@ -142,18 +151,12 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodySegment.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizationWindow.qml
-	module/contourDeformation/RepositioningWindow.qml
-	module/metaEditor/metaEditor.qml
+	module/contourDeformation/RepositioningWindow.qml	
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/meshOptimizing/KrigingInABoxOptionWindow.qml
-    module/meshOptimizing/BaseModelSelectGroupBox.qml
-    module/metaEditor/EditorContourWindow.qml
-    module/metaEditor/EditorEntityWindow.qml
-    module/metaEditor/EditorFrameWindow.qml
-    module/metaEditor/EditorGenericMetadataWindow.qml
-    module/metaEditor/EditorLandmarkWindow.qml
+    module/meshOptimizing/BaseModelSelectGroupBox.qml    
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml

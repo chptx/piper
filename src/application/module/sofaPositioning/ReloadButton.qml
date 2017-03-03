@@ -17,7 +17,7 @@ Button {
                 root.reloadNeeded=true;
             }
         }
-        onReloaded: {
+        onLoaded: {
             root.reloadNeeded=false;
         }
     }

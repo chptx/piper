@@ -74,8 +74,24 @@ namespace piper {
 			std::vector<std::string> special_landmarks_vec;
 			std::vector<std::string> special_landmarks_vec_info;
 			std::vector<std::string> spline_vec_info;
+			std::vector<std::string> spline_vector;
 			std::vector<std::string> flexionaxeslandmarks_info;
+			std::vector<double> spline_tangent;
 
+			std::string display_name;
+			int degreesOfFreedom;
+
+			std::vector<std::string> dof1_axis;
+			std::vector<std::string> dof1_ref;
+			std::vector<std::string> dof1_normal;
+
+			std::vector<std::string> dof2_axis;
+			std::vector<std::string> dof2_ref;
+			std::vector<std::string> dof2_normal;
+
+			std::vector<std::string> dof3_axis;
+			std::vector<std::string> dof3_ref;
+			std::vector<std::string> dof3_normal;
 
 
         public:
@@ -97,8 +113,11 @@ namespace piper {
             void computeCircumEle(std::string);
             
             
-            
-                
+			std::vector<Contour*> getJointContours();
+			std::vector<std::string> getFlexionAxisLanadmarks();
+			std::vector<std::string> getJointSplineInfo();
+			std::vector<std::string> getJointSplineVector();
+
                 
             
 

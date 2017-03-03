@@ -87,7 +87,7 @@ ModuleToolWindow
             TableViewColumn
             {
                 role: "role"
-                title: "GenericMetadatas"
+                title: "GenericMetadata"
             }
             onClicked:toggleDisplay(row);
 

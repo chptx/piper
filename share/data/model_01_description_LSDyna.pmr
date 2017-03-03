@@ -81,11 +81,6 @@
 			<id>10002</id>
 		</keyword>
 	</landmarks>
-	<landmarks name="Landmark_3" type="iitd_workaround_groupnode">
-		<keyword kw="*SET_NODE_LIST_TITLE">
-			<id>1</id>
-		</keyword>
-	</landmarks>
 	<landmarks name="Landmark_Node" type="point">
 		<keyword kw="*NODE">
 			<id>7020597</id>
