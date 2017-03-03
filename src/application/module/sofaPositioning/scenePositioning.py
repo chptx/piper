@@ -47,7 +47,12 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
 
-    param.softTissueTags={"ligament","capsule","skin"}
+    param.softTissueTags={"skin"}
+    param.mappedObjectTags=set()
+    if piper.sofa.project().moduleParameter().getBool(sceneCommon.currentModule, "capsuleEnabled"):
+        param.softTissueTags.update({"ligament","capsule"})
+    else:
+        param.mappedObjectTags.update({"ligament","capsule"})
 
     param.jointIsComplianceByTag["default"] = True
     param.jointComplianceByTag["default"] = 1e-10

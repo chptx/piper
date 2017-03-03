@@ -85,15 +85,11 @@ class Model(SofaPython.sml.Model):
                             mesh.group[metadata.name().split("__")[2]] = group
                             piper.app.logDebug("group {0} on bone {1}".format(metadata.name(), solid.name))
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
-                if not piper.sofa.project().moduleParameter().getBool(moduleName, "capsuleEnabled"):
-                    continue
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("capsule")
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Ligament"):
-                if not piper.sofa.project().moduleParameter().getBool(moduleName, "capsuleEnabled"):
-                    continue
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in ligament "+entity.name()+" - ignored")
                 else:

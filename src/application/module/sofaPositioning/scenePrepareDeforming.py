@@ -42,7 +42,12 @@ def createSceneAndController(rootNode):
 #    if piper.sofa.project().moduleParameter().getDouble("PhysPosiDefo","capsuleEnabled"):
 #        sceneCommon.addExtraFrames()
 
-    param.softTissueTags={"ligament","capsule","skin"}
+    param.softTissueTags={"skin"}
+    param.mappedObjectTags=set()
+    if piper.sofa.project().moduleParameter().getBool(sceneCommon.currentModule, "capsuleEnabled"):
+        param.softTissueTags.update({"ligament","capsule"})
+    else:
+        param.mappedObjectTags.update({"ligament","capsule"})
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
