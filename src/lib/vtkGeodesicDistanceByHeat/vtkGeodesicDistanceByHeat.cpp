@@ -354,4 +354,43 @@ void vtkGeodesicDistanceByHeat::buildMatrices()
 void vtkGeodesicDistanceByHeat::PrintSelf(ostream& os, vtkIndent indent)
 {
     this->Superclass::PrintSelf(os, indent);
+    if (DistanceMatrix != NULL)
+    {
+        int nonzero = 0;
+        int posi = 0;
+        int tri = 0;
+        int asymm = 0;
+        for (vtkIdType i = 0; i < DistanceMatrix->rows(); i++) // for each node
+        {
+            for (vtkIdType j = 0; j < DistanceMatrix->cols(); j++)
+            {
+                double testDist = (*DistanceMatrix)(i, j);
+                if (testDist != (*DistanceMatrix)(j, i))
+                    asymm++;
+                if (i == j && testDist != 0)
+                    nonzero++;
+                else if (i != j && testDist <= 0)
+                    posi++;
+                if (DistanceMatrix->cols() < 200) // to be able to finish this within some reasonable time - it's a n^3 algorithm...
+                {
+                    for (vtkIdType k = 0; k < DistanceMatrix->cols(); k++)
+                    {
+                        if (k != i && k != j)
+                        {
+                            if (testDist >((*DistanceMatrix)(i, k) + (*DistanceMatrix)(k, j)))
+                                tri++;
+                        }
+                    }
+                }
+            }
+        }
+        os << "Distance metric check:" << std::endl
+            << "# of points with non-zero distance to themselves: " << nonzero << std::endl
+            << "# of non-positive distances (for distinct points): " << posi << std::endl
+            << "# of assymetric distances: " << asymm << std::endl;
+        if (DistanceMatrix->cols() < 300)
+            os << "# of triangle inequality violations: " << tri << std::endl;
+        else
+            os << "# of triangle inequality violations was not checked - the number of points is too high, it would take long."<< std::endl;
+    }
 }
