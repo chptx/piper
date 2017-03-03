@@ -229,26 +229,40 @@ namespace piper {
 
         void Kriging::computeAllGeodesicShowSelected()
         {
-            std::vector<std::string> names = Context::instance().display().GetActorsWithSelectedNodes();
             FEModelVTK* femVTK = Context::instance().project().model().fem().getFEModelVTK();
+            if (!Context::instance().display().HasActor("skinmesh"))
+            {
+                vtkSmartPointer<vtkPolyData> skin =
+                    femVTK->getSkin(false, Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
+                Context::instance().display().AddVtkPointSet(skin, "skinmesh", false, DISPLAY_MODE::ENTITIES, true, false);
+                return;
+            }
+            std::vector<std::string> names = Context::instance().display().GetActorsWithSelectedNodes();
             for (std::string name : names)
             {
+                if (name != "skinmesh") continue;
                 vtkSmartPointer<vtkPolyData> entity = vtkPolyData::SafeDownCast(Context::instance().display().GetDisplayActors()->at(name)->GetMapper()->GetInput());
                 if (entity != NULL)
                 {
                     vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(entity, false);
-                    vtkIdType selectedNode = 0;
+                    vtkIdType selectedNode = -1;
+                    vtkIdType selectedNode2 = -1;
                     for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
                     {
                         if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         {
-                            selectedNode = i;
-                            break;
+                            if (selectedNode == -1)
+                                selectedNode = i;
+                            else
+                            {
+                                selectedNode2 = i;
+                                break;
+                            }
                         }
                     }
                     if (computedGeodesics.find(name) == computedGeodesics.end()) // if it was not computed yet, compute it
                     {
-                        vtkSmartPointer<vtkGeodesicDistanceByHeat> geoH = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+                        vtkSmartPointer<vtkSurfaceDistance> geoH = vtkSmartPointer<vtkSurfaceDistance>::New();
                         geoH->SetInputData(entity);
                         geoH->SetComputeForSource(false);
                         time_t start = clock();
@@ -260,6 +274,15 @@ namespace piper {
                         Context::instance().display().AddVtkPointSet(entity, name, false, DISPLAY_MODE::ENTITIES, true, false);
                     }
                     std::shared_ptr<Eigen::MatrixXd> mat = computedGeodesics[name];
+
+                    if (selectedNode2 != -1)
+                    {
+                        double point1[3], point2[3];
+                        entity->GetPoint(selectedNode, point1);
+                        entity->GetPoint(selectedNode2, point2);
+                        double eucDist = sqrt(vtkMath::Distance2BetweenPoints(point1, point2));
+                        std::cout << "geodist: " << (*mat)(selectedNode, selectedNode2) << ", eucDist: " << eucDist << std::endl;
+                    }
                     vtkSmartPointer<vtkDoubleArray> interpolatedMap = vtkSmartPointer<vtkDoubleArray>::New();
                     interpolatedMap->SetNumberOfComponents(1);
                     interpolatedMap->SetNumberOfValues(entity->GetNumberOfCells());
@@ -304,14 +327,15 @@ namespace piper {
                         if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                             source->InsertNextId(i);
                     }
-                    vtkSmartPointer<vtkGeodesicDistanceByHeat> geoH = vtkSmartPointer<vtkGeodesicDistanceByHeat>::New();
+                    vtkSmartPointer<vtkSurfaceDistance> geoH = vtkSmartPointer<vtkSurfaceDistance>::New();
                     geoH->SetInputData(entity);
                     geoH->SetComputeForSource(true);
                     geoH->SetSourcePoints(source);
                     geoH->Update();
+                    geoH->PrintSelf(std::cout, *vtkIndent::New());
                     vtkSmartPointer<vtkPolyData> output = geoH->GetOutput();
                     vtkSmartPointer<vtkDoubleArray> heatMap = vtkDoubleArray::SafeDownCast(
-                        output->GetPointData()->GetArray(vtkGeodesicDistanceByHeat::heatDistanceMapName.c_str()));
+                        output->GetPointData()->GetArray(vtkSurfaceDistance::surfaceDistanceMapName.c_str()));
                     vtkSmartPointer<vtkDoubleArray> interpolatedMap = vtkSmartPointer<vtkDoubleArray>::New();
                     interpolatedMap->SetNumberOfComponents(1);
                     interpolatedMap->SetNumberOfValues(output->GetNumberOfCells());

@@ -48,6 +48,13 @@ public :
     void setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
         std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
 
+    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt,
+        double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic);
+
+    void setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt,
+        std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic);
+
+
     /// <summary>
     /// Sets the control points for kriging.
     /// </summary>
@@ -76,7 +83,7 @@ public :
 
     double getReprojectionRelativeError();
 
-
+    static const double krigingDuplPointLimit;
 private:
 
     
@@ -97,13 +104,17 @@ private:
         piper::hbm::VId const& piperSrcCtrlPt, std::vector<T> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
         piper::hbm::VId *reorderedSrcCtrlPt, std::vector<T> *reorderedTargetCtrlPt, std::vector<double> *reorderedCtrlPtWeight);
 
-std::shared_ptr<MatrixXd> srcCtrlPt ; 
-std::shared_ptr<MatrixXd> destCtrlPt ; 
-std::shared_ptr<ArrayXd> ctrlPtWeight;
-std::shared_ptr<MatrixXd> srcMesh ; 
-std::shared_ptr<MatrixXd> destMesh ;
-std::unique_ptr<KrigingDeformation> krigingDeformer;
-vtkSmartPointer<vtkPolyData> _surfaceGeodesicMesh; // used when geodesic distance is supposed to be used for the kriging
+    void preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic,
+        std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+        std::vector<Coord> *reorderedSrcCtrlPt, std::vector<Coord> *reorderedTargetCtrlPt, std::vector<double> *reorderedCtrlPtWeight);
+
+    std::shared_ptr<MatrixXd> srcCtrlPt ; 
+    std::shared_ptr<MatrixXd> destCtrlPt ; 
+    std::shared_ptr<ArrayXd> ctrlPtWeight;
+    std::shared_ptr<MatrixXd> srcMesh ; 
+    std::shared_ptr<MatrixXd> destMesh ;
+    std::unique_ptr<KrigingDeformation> krigingDeformer;
+    vtkSmartPointer<vtkPolyData> _surfaceGeodesicMesh; // used when geodesic distance is supposed to be used for the kriging
 };
 
 #endif //KRIGING_PIPER_INTERFACE

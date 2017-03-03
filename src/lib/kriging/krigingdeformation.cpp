@@ -2,6 +2,8 @@
 #include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 #include <vtkPointData.h>
 
+#include <vtkMath.h> // to delete, just debugging
+
 #include <iostream>
 #include <exception>
 
@@ -175,11 +177,32 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplicat
     if (!_identicalCtrlPtId.empty())
     {
         if (!autoRemoveCtrlPtDuplication){
-            std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "
+                + std::string(__func__) + " in " + std::string(__FILE__));
             throw std::runtime_error(msg.c_str());
             return false;
         }
-
+        // unmark the duplicate control points in the chosen_points array
+        if (_kernelType == KernelType::geodesic)
+        {    
+            vtkSmartPointer<vtkBitArray> chosen = vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
+            for (unsigned int dupl : _identicalCtrlPtId)
+            {
+                int chosenC = 0;
+                for (int i = 0; i < chosen->GetNumberOfTuples(); i++)
+                {
+                    if (chosen->GetValue(i))
+                    {
+                        if (chosenC == dupl) // find the dupl-th control point in the chosen points array
+                        {
+                            chosen->SetValue(i, 0);
+                            break;
+                        }
+                        chosenC++;
+                    }
+                }
+            }
+        }
 
         std::shared_ptr<MatrixXd> newCtrlPtSrc = std::make_shared<MatrixXd>();
         std::shared_ptr<MatrixXd> newCtrlPtDest = std::make_shared<MatrixXd>();
@@ -466,11 +489,30 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
         // multiply by transformation matrix to get the geodesic deformation matrix
         MatrixXd matDistanceGeodesic;
         matDistanceGeodesic.resize(subsetSize, _nbCtrlPt);
-        matDistanceGeodesic = matDistanceEuclid * matTransform;
+      //  matDistanceGeodesic = matDistanceEuclid * matTransform;
+        
+        vtkSmartPointer<vtkSurfaceDistance> geo = vtkSmartPointer<vtkSurfaceDistance>::New();
+        geo->SetInputData(_srcSurface);
+        geo->SetComputeForSource(false);
+        geo->SetComputeOnlySubset(false);
+        geo->Update();
+        std::shared_ptr<MatrixXd> matGeo = geo->GetDistanceMatrix();
+        vtkSmartPointer<vtkBitArray> chosen = vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
+        for (int i = 0; i < subsetSize; i++){
+            srcOffsetI = i + srcOffset;
+            int chosenC = 0;
+            for (int j = 0; j < chosen->GetNumberOfTuples(); j++)
+            {
+                if (chosen->GetValue(j))
+                    matDistanceGeodesic(i, chosenC++) = (*matGeo)(srcOffsetI, j);
+            }
+        }
+
         // apply geodesic deformation matrix
         (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = matDistanceGeodesic * *_solutionMat;
         // the solution is only displacement -> add it to the source
-        (*destMesh) = (*srcMesh) + (*destMesh);
+        (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = 
+            (*srcMesh).bottomLeftCorner((srcMesh->rows() - srcOffset), srcMesh->cols()) + (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols());
     }
     else
     {
