@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow
 {
-    title: "Mesquite Options"
+    title: "Mesh optimization using the mesquite library"
     property MeshOptimizing myMeshoptimizingMes
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin

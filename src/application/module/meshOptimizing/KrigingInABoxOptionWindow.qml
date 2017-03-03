@@ -307,7 +307,7 @@ ModuleToolWindow
 
 	Action{
 		id: smoothByKrigingAction
-		text : qsTr("Smooth by kriging")
+		text : qsTr("Smooth")
 	    shortcut : StandardKey.Refresh
 		onTriggered :
         {
