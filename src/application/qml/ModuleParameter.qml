@@ -106,6 +106,7 @@ Dialog {
     // TODO: document each parameter in the GUI
     ColumnLayout {
         id: rootLayout
+        Layout.fillWidth: true
         GroupBox {
             Layout.fillWidth: true
             title: "Physics based Positioning - Common"
