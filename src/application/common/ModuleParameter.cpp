@@ -7,46 +7,39 @@ namespace piper {
 
 ModuleParameter::ModuleParameter()
 {
-    initDefaultMap();
     setDefault();
-}
-
-void ModuleParameter::initDefaultMap()
-{
-    // Physics Positioning common parameter
-    m_defaultParameter.insert(key("PhysPosi", "autoStopNbIterationMax"), (unsigned int)50);
-    m_defaultParameter.insert(key("PhysPosi", "autoStopVelocity"), (double)1e-6);
-    m_defaultParameter.insert(key("PhysPosi", "boneCollisionOffset"), (double)0.);
-    m_defaultParameter.insert(key("PhysPosi", "boneCollisionNbVertex"), (unsigned int)50);
-    m_defaultParameter.insert(key("PhysPosi", "nbAffinePerCapsule"), (unsigned int)10);
-    m_defaultParameter.insert(key("PhysPosi","tibiaPatellaConstraintEnabled"), false);
-    m_defaultParameter.insert(key("PhysPosi", "softJointStiffness"), (double)1e4);
-
-    // Physics based interactive positioning module
-    m_defaultParameter.insert(key("PhysPosiInter", "boneCollisionEnabled"), true);
-    m_defaultParameter.insert(key("PhysPosiInter", "capsuleEnabled"), false);
-    m_defaultParameter.insert(key("PhysPosiInter", "affineDensity"), (unsigned int)0);
-    m_defaultParameter.insert(key("PhysPosiInter", "voxelSize"), (double)8e-3);
-    m_defaultParameter.insert(key("PhysPosiInter", "voxelCoarsening"), (unsigned int)2);
-    m_defaultParameter.insert(key("PhysPosiInter", "modelUpdateEnabled"), true);
-    m_defaultParameter.insert(key("PhysPosiInter", "targetDefaultStiffness"), (double)1e8);
-    m_defaultParameter.insert(key("PhysPosiInter", "spineTargetDefaultStiffness"), (double)1e3);
-
-    // Physics based positioning module deformation
-    m_defaultParameter.insert(key("PhysPosiDefo", "boneCollisionEnabled"), false);
-    m_defaultParameter.insert(key("PhysPosiDefo", "capsuleEnabled"), true);
-    m_defaultParameter.insert(key("PhysPosiDefo", "affineDensity"), (unsigned int)1000);
-    m_defaultParameter.insert(key("PhysPosiDefo", "voxelSize"), (double)8e-3);
-    m_defaultParameter.insert(key("PhysPosiDefo", "targetDefaultStiffness"), (double)1e4);
-
-    // Kriging
-    m_defaultParameter.insert(key(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET), (double)0);
 }
 
 void ModuleParameter::setDefault()
 {
-    for (QString key : m_defaultParameter.keys())
-        m_parameter.insert(key, m_defaultParameter[key]);
+    // Physics Positioning common parameter
+    init("PhysPosi", "autoStopNbIterationMax", (unsigned int)50);
+    init("PhysPosi", "autoStopVelocity", (double)1e-6);
+    init("PhysPosi", "boneCollisionOffset", (double)0.);
+    init("PhysPosi", "boneCollisionNbVertex", (unsigned int)50);
+    init("PhysPosi", "nbAffinePerCapsule", (unsigned int)10);
+    init("PhysPosi","tibiaPatellaConstraintEnabled", false);
+    init("PhysPosi", "softJointStiffness", (double)1e4);
+
+    // Physics based interactive positioning module
+    init("PhysPosiInter", "boneCollisionEnabled", true);
+    init("PhysPosiInter", "capsuleEnabled", false);
+    init("PhysPosiInter", "affineDensity", (unsigned int)0);
+    init("PhysPosiInter", "voxelSize", (double)8e-3);
+    init("PhysPosiInter", "voxelCoarsening", (unsigned int)2);
+    init("PhysPosiInter", "modelUpdateEnabled", true);
+    init("PhysPosiInter", "targetDefaultStiffness", (double)1e8);
+    init("PhysPosiInter", "spineTargetDefaultStiffness", (double)1e3);
+
+    // Physics based positioning module deformation
+    init("PhysPosiDefo", "boneCollisionEnabled", false);
+    init("PhysPosiDefo", "capsuleEnabled", true);
+    init("PhysPosiDefo", "affineDensity", (unsigned int)1000);
+    init("PhysPosiDefo", "voxelSize", (double)8e-3);
+    init("PhysPosiDefo", "targetDefaultStiffness", (double)1e4);
+
+    // Kriging
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET, (double)0);
 }
 
 bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)
