@@ -95,7 +95,7 @@ ModuleToolWindow {
                 Button {
                     Layout.alignment: Qt.AlignRight
                     text: "Create"
-                    tooltip: "Create target list"
+                    tooltip: "Create target list over the current one"
                     onClicked: {
                         if (targetUserDefined.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createUserTargets")
@@ -109,8 +109,7 @@ ModuleToolWindow {
 
         }
         TargetLoad {
-//            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignRight
+            Layout.fillWidth: true
             targetLoader: targetLoader
         }
     }
