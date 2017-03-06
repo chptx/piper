@@ -119,6 +119,7 @@ namespace piper {
 		Q_INVOKABLE void setVerboseLevel(unsigned int level) { LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level)); }
 
 		QString const currentModel();
+        Q_INVOKABLE void setDefaultModuleParameter() {m_project.moduleParameter().setDefault();}
 		QStringList const getHistory();
 		// accessing list as Q_PROPERTY is ineffective and apparently can cause some bugs - when you want to only read the list
 		// without assigning it as a dataModel for some qml component, use this method instead of the historyList property

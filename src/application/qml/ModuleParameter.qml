@@ -8,7 +8,7 @@ import Piper 1.0
 Dialog {
     id: root
     title: "Modules Parameters"
-    standardButtons: StandardButton.Close
+    standardButtons: StandardButton.Close | StandardButton.RestoreDefaults
     visible: false
 
     function initParameterValue() {
@@ -40,6 +40,11 @@ Dialog {
 
     onVisibleChanged: {
         if (visible) initParameterValue();
+    }
+
+    onReset: {
+        context.setDefaultModuleParameter();
+        initParameterValue();
     }
 
 
