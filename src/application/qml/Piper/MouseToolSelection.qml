@@ -16,7 +16,6 @@ GroupBox {
         onCurrentChanged: {
             if (null === current) return;
             leftHelpLabel.text = current.leftButtonHelp;
-//            leftHelpLabel.doLayout();
             middleHelpLabel.text = current.middleButtonHelp;
             rightHelpLabel.text = current.rightButtonHelp;
         }
@@ -39,6 +38,7 @@ GroupBox {
             Layout.fillWidth: true
         }
         ColumnLayout {
+            visible: doShowHelp.checked
             Layout.fillWidth: true
             ColumnLayout {
                 spacing: 0
@@ -76,6 +76,11 @@ GroupBox {
                     wrapMode: Text.Wrap
                 }
             }
+        }
+        CheckBox {
+            id: doShowHelp
+            Layout.alignment: Qt.AlignRight
+            text: "Show help"
         }
     }
 
