@@ -519,28 +519,25 @@ namespace piper
         void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, double nugget)
         {
             // first deform the skin
-            initDeformation(nugget, (unsigned int)AnthropoComponentType::SECTION,
+            initDeformation((unsigned int)AnthropoComponentType::SECTION, nugget,
                 m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem()));
             vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(
                 m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem())->GetPointData()->GetArray("nid"));
-            Nodes skinSrc, skinOut;
+            Nodes skinSrc;
+            
             for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-            { // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
+                // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
                 skinSrc.setEntity(m_hbm->fem().getNodes().getEntity((nid->GetValue(i))));
-                skinOut.setEntity(m_hbm->fem().getNodes().getEntity((nid->GetValue(i))));
-            }
+            Nodes skinOut(skinSrc);
             m_kriging.applyDeformation(skinSrc, &skinOut);
-
             // now deform the bones
-            initDeformation(nugget, (unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT);
+            initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, nugget);
             // get list of bone entities
             VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
-            Nodes boneSrc, boneOut;
+            Nodes boneSrc;
             for (Id id : boneNodeIds)
-            {
                 boneSrc.setEntity(m_hbm->fem().getNodes().getEntity(id));
-                boneOut.setEntity(m_hbm->fem().getNodes().getEntity(id));
-            }
+            Nodes boneOut(boneSrc);
             m_kriging.applyDeformation(boneSrc, &boneOut);
 
             // now use the obtained out-points as control points and deform everything
