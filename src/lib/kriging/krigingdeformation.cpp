@@ -77,12 +77,18 @@ void KrigingDeformation::initSystem()
             _systDestCtrlPt.resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
         else if (_kernelType == KernelType::geodesic) // don't use drift part when using geodesic
             _systDestCtrlPt.resize(_nbCtrlPt, _nbDim);
-    //    _systDestCtrlPt.setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
     }
     catch(std::bad_alloc e)
     {
-        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::runtime_error("Bad Alloc creating _systDestCtrlPt in ");
+        std::stringstream s;
+        size_t requestedSize = _nbCtrlPt * _nbDim;
+        if (_kernelType != KernelType::geodesic)
+            requestedSize += _nbHomogeneousDim * _nbDim;
+        requestedSize *= sizeof(double); // convert to how many bytes
+        requestedSize /= (1024 * 1024); // convert to MB
+        s << "Failed to allocate enough memory for control points vector in kriging, number of control points: " 
+            << _nbCtrlPt << ", required memory at least: " << requestedSize << " MB.";
+        throw std::runtime_error(s.str());
     }
 
     try{
@@ -91,12 +97,18 @@ void KrigingDeformation::initSystem()
             _solutionMat->resize(_nbCtrlPt+_nbHomogeneousDim,_nbDim); 
         else if (_kernelType == KernelType::geodesic) // don't use drift part when using geodesic
             _solutionMat->resize(_nbCtrlPt, _nbDim);
-    //    _solutionMat->setZero(_nbCtrlPt+_nbHomogeneousDim,_nbDim);
     }
     catch(std::bad_alloc e)
     {
-        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::runtime_error("Bad Alloc creating _solutionMat in ");
+        std::stringstream s;
+        size_t requestedSize = _nbCtrlPt * _nbDim;
+        if (_kernelType != KernelType::geodesic)
+            requestedSize += _nbHomogeneousDim * _nbDim;
+        requestedSize *= sizeof(double); // convert to how many bytes
+        requestedSize /= (1024 * 1024); // convert to MB
+        s << "Failed to allocate enough memory for solution matrix, number of control points: "
+            << _nbCtrlPt << ", required memory at least: " << requestedSize << " MB.";
+        throw std::runtime_error(s.str());
     }
 
     try{
@@ -108,12 +120,18 @@ void KrigingDeformation::initSystem()
             _systemMatGeodesic->resize(_nbCtrlPt, _nbCtrlPt);
         }
         MatrixXd temp(_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim); // testing to instanciate a second system matrix to check if memory is available since it will be required by solver later
-        //   _systemMat->fill(0);//_nbCtrlPt+_nbHomogeneousDim,_nbCtrlPt+_nbHomogeneousDim);
     }
     catch(std::bad_alloc e)
     {
-        // std::string msg="Bad Alloc creating _systDestCtrlPt in "+std::string(__FILE__)+" :: "; //TODOThomasD : rethrow exception avec le nom du fichier et de la fonction
-        throw std::runtime_error("Bad Alloc creating _systemMat in ");
+        std::stringstream s;
+        size_t requestedSize = (_nbCtrlPt + _nbHomogeneousDim) * (_nbCtrlPt + _nbHomogeneousDim) * 2; // we need two of these matrices
+        if (_kernelType == KernelType::geodesic)
+            requestedSize += _nbCtrlPt * _nbCtrlPt;
+        requestedSize *= sizeof(double); // convert to how many bytes
+        requestedSize /= (1024 * 1024); // convert to MB
+        s << "Failed to allocate enough memory for kriging matrix, number of control points: " 
+            << _nbCtrlPt << ", required memory at least: " << requestedSize << " MB.";
+        throw std::runtime_error(s.str());
     }
     _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
     if (_kernelType == KernelType::euclidian)
