@@ -162,6 +162,7 @@ def addAnatomicalFrames():
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
             frameRigid = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
+            frameRigid.mapping.applyRestPosition=True
             frameRigid.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
             frameRigid.boneName = model.solids[piper.anatomyDB.getReferenceName(rigid.node.name)].name # retrieve the rigid name from the model
             controllableFrames[frameName] = frameRigid
