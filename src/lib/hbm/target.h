@@ -359,7 +359,7 @@ public:
     /// clear all target lists
     void clear();
 
-    /// @return the numbe of targets in this target list
+    /// @return the number of targets in this target list
     size_t size() const;
 
     void add(FixedBoneTarget const& t) {fixedBone.push_back(t);}
