@@ -53,7 +53,8 @@ namespace piper {
         enum class AnthropoComponentType {
             SEGMENT = 1,     ///< 
             SECTION = 2,     ///< 
-            DIMENSION = 4     ///< 
+            DIMENSION = 4,     ///< 
+            ALL = 0x7FFFFFFF
         };
 
 

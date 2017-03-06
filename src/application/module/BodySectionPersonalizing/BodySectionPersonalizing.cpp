@@ -1,32 +1,19 @@
 ﻿#include "BodySectionPersonalizing.h"
 
-#include <vtkMath.h>
 
-#include <utility>
 #include <functional>
 
 #include "common/Context.h"
 #include "common/XMLValidationProcess.h"
 
-
-#include "hbm/Metadata.h"
-#include "hbm/Landmark.h"
 #include "hbm/Helper.h"
 #include "hbm/types.h"
 
 #include "anatomyDB/query.h"
 
 #include <vtkPolyDataMapper.h>
-#include <vtkActor.h>
-#include <vtkTransform.h>
-#include <vtkRenderer.h>
-#include <vtkRendererCollection.h>
 #include <vtkProperty.h>
-#include <vtkSphereSource.h>
 #include <vtkPointData.h>
-#include <vtkCutter.h>
-
-
 
 namespace piper {
     using namespace hbm;
@@ -1074,8 +1061,6 @@ namespace piper {
             else return "";
         }
 
-
-		
 		void BodySectionPersonalizing::setOptionAngularPosition(const QString &value) {
 			if (value == optionAngularPosition())
 				return;
@@ -1505,8 +1490,11 @@ namespace piper {
             HumanBodyModel& hbmref = Context::instance().project().model();
 
             // copy fem nodes
-            m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
+            //m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+            //m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, 
+            //    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
+            m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
             emit this->deformed();
             pInfo() << DONE;
         }

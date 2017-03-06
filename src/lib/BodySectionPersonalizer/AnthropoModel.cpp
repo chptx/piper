@@ -2,523 +2,597 @@
 
 #include "version.h"
 #include "hbm/HumanBodyModel.h"
+#include "anatomyDB/query.h"
 
-using namespace piper::anthropometricmodel;
+#include <vtkPointData.h>
 
-AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
-    : m_hbm(hbmref)
-    , m_optionscaling(OptionScaleSkeleton::NONE)
-    , m_targetHeight(0.0)
-    , m_controlpointset("")
-{}
+namespace piper
+{
+    namespace anthropometricmodel
+    {
 
-void AnthropoModel::setModel(piper::hbm::HumanBodyModel* hbmref) {
-    m_hbm = hbmref;
-    resetModel();
-}
+        AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
+            : m_hbm(hbmref)
+            , m_optionscaling(OptionScaleSkeleton::NONE)
+            , m_targetHeight(0.0)
+            , m_controlpointset("")
+        {}
 
-void AnthropoModel::resetModel() {
-    for (auto& comp : m_components) {
-        comp.second->setTargetComputed(false);
-        comp.second->setComputed(false);
-    }
-}
-
-
-void AnthropoModel::serialize(tinyxml2::XMLElement* element) const {
-    tinyxml2::XMLElement* xmlAnthropoModel = element->GetDocument()->NewElement("anthropometricModel");
-    element->InsertEndChild(xmlAnthropoModel);
-
-    for (auto const& component : m_components) {
-        if (component.second->type() == AnthropoComponentType::SEGMENT)
-            AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
-    }
-    for (auto const& component : m_components) {
-        if (component.second->type() == AnthropoComponentType::SECTION)
-            AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
-    }  
-    for (auto const& component : m_bodydimension)
-        AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
-
-    if (m_roots.size() > 0) {
-        tinyxml2::XMLElement* xmlTree = element->GetDocument()->NewElement("anthropoTree");
-        xmlAnthropoModel->InsertEndChild(xmlTree);
-        for (auto const& root : m_roots) {
-            m_components.at(root)->serializeXmlNode(xmlTree);
+        void AnthropoModel::setModel(piper::hbm::HumanBodyModel* hbmref) {
+            m_hbm = hbmref;
+            resetModel();
         }
-    }
-}
 
-void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel& anthropomodel) {
-    clearAnthropoModel();
-    if (parentElement->FirstChildElement("anthropometricModel")==nullptr)
-        return;
-
-    const tinyxml2::XMLElement* xmlAnthropoComponent = parentElement->FirstChildElement("anthropometricModel")->FirstChildElement("anthropoComponent");
-    while (xmlAnthropoComponent != nullptr) {
-        std::string type = xmlAnthropoComponent->Attribute("type");
-        std::string name = xmlAnthropoComponent->FirstChildElement("name")->GetText();
-        std::shared_ptr<AbstractAnthropoComponent> component = addAnthropoComponent(type, name);
-        component->parseXml(xmlAnthropoComponent, anthropomodel);
-        xmlAnthropoComponent = xmlAnthropoComponent->NextSiblingElement("anthropoComponent");
-    }
-
-    if (parentElement->FirstChildElement("anthropometricModel")->FirstChildElement("anthropoTree") != nullptr) {
-        const tinyxml2::XMLElement* xmlNode = parentElement->FirstChildElement("anthropometricModel")->FirstChildElement("anthropoTree")->FirstChildElement("node");
-        while (xmlNode != nullptr) {
-            std::string compname = xmlNode->FirstChildElement("name")->GetText();
-            m_roots.insert(compname);
-            anthropomodel.getAnthropoComponent(xmlNode->FirstChildElement("name")->GetText())->parseXmlNode(xmlNode, anthropomodel);
-            xmlNode = xmlNode->NextSiblingElement("node");
+        void AnthropoModel::resetModel() {
+            for (auto& comp : m_components) {
+                comp.second->setTargetComputed(false);
+                comp.second->setComputed(false);
+            }
         }
-    }
 
-    std::stringstream ss;
-    ss << "Error while importing Anthropometric Model file: " << std::endl;
-    bool spyerror = false;
 
-    // check if body dimensions refer to existing anthropo component 
-    if (m_bodydimension.size() > 0) {
-        std::map<std::string, std::vector<std::string>> missingcomp;
-        std::map<std::string, std::vector<std::string>> wrongtype;
-        std::map<std::string, std::string> missingrefcomp;
-        for (auto const& cur : m_bodydimension) {
-            std::map<AbstractAnthropoComponentNode*, double> const& comp = cur.second->getAnthropoComponent();
-            std::string compref = cur.second->getReferenceAnthropoComponent();
-            AnthropoDimensionType type = cur.second->getType();
-            if (m_bodysection.find(compref) == m_bodysection.end() &&
-                m_bodysegment.find(compref) == m_bodysegment.end())
-                missingrefcomp[cur.first] = compref;
-            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
-                && m_bodysection.find(compref) != m_bodysection.end())
-                wrongtype[cur.first].push_back(compref);
-            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
-                && m_bodysegment.find(compref) != m_bodysegment.end())
-                wrongtype[cur.first].push_back(compref);
-            if (comp.size() > 0) {
-                for (auto const& curcomp : comp) {
-                    if (m_bodysection.find(curcomp.first->name()) == m_bodysection.end() &&
-                        m_bodysegment.find(curcomp.first->name()) == m_bodysegment.end())
-                        missingcomp[cur.first].push_back(curcomp.first->name());
-                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) && 
-                        m_bodysection.find(compref) != m_bodysection.end())
-                        wrongtype[cur.first].push_back(curcomp.first->name());
-                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) && 
-                        m_bodysegment.find(compref) != m_bodysegment.end())
-                        wrongtype[cur.first].push_back(curcomp.first->name());
+        void AnthropoModel::serialize(tinyxml2::XMLElement* element) const {
+            tinyxml2::XMLElement* xmlAnthropoModel = element->GetDocument()->NewElement("anthropometricModel");
+            element->InsertEndChild(xmlAnthropoModel);
+
+            for (auto const& component : m_components) {
+                if (component.second->type() == AnthropoComponentType::SEGMENT)
+                    AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
+            }
+            for (auto const& component : m_components) {
+                if (component.second->type() == AnthropoComponentType::SECTION)
+                    AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
+            }
+            for (auto const& component : m_bodydimension)
+                AnthropoComponentSerializeXml(component.second, xmlAnthropoModel);
+
+            if (m_roots.size() > 0) {
+                tinyxml2::XMLElement* xmlTree = element->GetDocument()->NewElement("anthropoTree");
+                xmlAnthropoModel->InsertEndChild(xmlTree);
+                for (auto const& root : m_roots) {
+                    m_components.at(root)->serializeXmlNode(xmlTree);
                 }
             }
         }
-        if (wrongtype.size() > 0) {
-            spyerror = true;
-            for (auto const& cur : wrongtype) {
-                for (auto const& curcomp : cur.second)
-                    ss << "Type of Anthropometric component " << curcomp << "is not compatible with type of " << cur.first << " body dimensions." << std::endl;
+
+        void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel& anthropomodel) {
+            clearAnthropoModel();
+            if (parentElement->FirstChildElement("anthropometricModel") == nullptr)
+                return;
+
+            const tinyxml2::XMLElement* xmlAnthropoComponent = parentElement->FirstChildElement("anthropometricModel")->FirstChildElement("anthropoComponent");
+            while (xmlAnthropoComponent != nullptr) {
+                std::string type = xmlAnthropoComponent->Attribute("type");
+                std::string name = xmlAnthropoComponent->FirstChildElement("name")->GetText();
+                std::shared_ptr<AbstractAnthropoComponent> component = addAnthropoComponent(type, name);
+                component->parseXml(xmlAnthropoComponent, anthropomodel);
+                xmlAnthropoComponent = xmlAnthropoComponent->NextSiblingElement("anthropoComponent");
+            }
+
+            if (parentElement->FirstChildElement("anthropometricModel")->FirstChildElement("anthropoTree") != nullptr) {
+                const tinyxml2::XMLElement* xmlNode = parentElement->FirstChildElement("anthropometricModel")->FirstChildElement("anthropoTree")->FirstChildElement("node");
+                while (xmlNode != nullptr) {
+                    std::string compname = xmlNode->FirstChildElement("name")->GetText();
+                    m_roots.insert(compname);
+                    anthropomodel.getAnthropoComponent(xmlNode->FirstChildElement("name")->GetText())->parseXmlNode(xmlNode, anthropomodel);
+                    xmlNode = xmlNode->NextSiblingElement("node");
+                }
+            }
+
+            std::stringstream ss;
+            ss << "Error while importing Anthropometric Model file: " << std::endl;
+            bool spyerror = false;
+
+            // check if body dimensions refer to existing anthropo component 
+            if (m_bodydimension.size() > 0) {
+                std::map<std::string, std::vector<std::string>> missingcomp;
+                std::map<std::string, std::vector<std::string>> wrongtype;
+                std::map<std::string, std::string> missingrefcomp;
+                for (auto const& cur : m_bodydimension) {
+                    std::map<AbstractAnthropoComponentNode*, double> const& comp = cur.second->getAnthropoComponent();
+                    std::string compref = cur.second->getReferenceAnthropoComponent();
+                    AnthropoDimensionType type = cur.second->getType();
+                    if (m_bodysection.find(compref) == m_bodysection.end() &&
+                        m_bodysegment.find(compref) == m_bodysegment.end())
+                        missingrefcomp[cur.first] = compref;
+                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
+                        && m_bodysection.find(compref) != m_bodysection.end())
+                        wrongtype[cur.first].push_back(compref);
+                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
+                        && m_bodysegment.find(compref) != m_bodysegment.end())
+                        wrongtype[cur.first].push_back(compref);
+                    if (comp.size() > 0) {
+                        for (auto const& curcomp : comp) {
+                            if (m_bodysection.find(curcomp.first->name()) == m_bodysection.end() &&
+                                m_bodysegment.find(curcomp.first->name()) == m_bodysegment.end())
+                                missingcomp[cur.first].push_back(curcomp.first->name());
+                            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
+                                m_bodysection.find(compref) != m_bodysection.end())
+                                wrongtype[cur.first].push_back(curcomp.first->name());
+                            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
+                                m_bodysegment.find(compref) != m_bodysegment.end())
+                                wrongtype[cur.first].push_back(curcomp.first->name());
+                        }
+                    }
+                }
+                if (wrongtype.size() > 0) {
+                    spyerror = true;
+                    for (auto const& cur : wrongtype) {
+                        for (auto const& curcomp : cur.second)
+                            ss << "Type of Anthropometric component " << curcomp << "is not compatible with type of " << cur.first << " body dimensions." << std::endl;
+                    }
+                }
+                if (missingrefcomp.size() > 0) {
+                    spyerror = true;
+                    for (auto const& cur : missingrefcomp) {
+                        ss << "Anthropometric component " << cur.second << "for body dimension " << cur.first << " is not defined" << std::endl;
+                    }
+                }
+                if (missingcomp.size() > 0) {
+                    spyerror = true;
+                    for (auto const& cur : missingcomp) {
+                        for (auto const& curcomp : cur.second)
+                            ss << "Anthropometric component " << curcomp << "for body dimension " << cur.first << " is not defined" << std::endl;
+                    }
+                }
+            }
+            if (spyerror) {
+                clearAnthropoModel();
+                throw std::runtime_error(ss.str());
             }
         }
-        if (missingrefcomp.size() > 0) {
-            spyerror = true;
-            for (auto const& cur : missingrefcomp) {
-                ss << "Anthropometric component " << cur.second  << "for body dimension " << cur.first << " is not defined" << std::endl;
+
+        void AnthropoModel::write(std::string const& file) {
+            // build tinyxml document
+            tinyxml2::XMLDocument xmlDocument;
+
+            xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
+            //    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
+
+            tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-anthropometricModel");
+            std::ostringstream version;
+            version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
+            xmlTarget->SetAttribute("version", version.str().c_str());
+            xmlDocument.InsertEndChild(xmlTarget);
+
+            serialize(xmlDocument.RootElement());
+
+            // write tinyxml document
+            xmlDocument.SaveFile(file.c_str());
+            if (xmlDocument.Error()) {
+                std::stringstream ss;
+                ss << "Error while saving Anthropometric Model file: " << file << std::endl;
+                if (xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
+                if (xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
+                if (xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
+                throw std::runtime_error(ss.str());
             }
         }
-        if (missingcomp.size() > 0) {
-            spyerror = true;
-            for (auto const& cur : missingcomp) {
-                for (auto const& curcomp : cur.second)
-                    ss << "Anthropometric component " << curcomp << "for body dimension " << cur.first << " is not defined" << std::endl;
+
+        void AnthropoModel::read(std::string const& file) {
+            clearAnthropoModel();
+            tinyxml2::XMLDocument model;
+            model.LoadFile(file.c_str());
+            if (model.Error()) {
+                std::stringstream str;
+                str << "Failed to load Anthropometric Model file: " << file << std::endl;
+                if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+                if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+                if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                throw std::runtime_error(str.str().c_str());
+            }
+            parseXml(model.RootElement(), *this);
+
+
+        }
+
+        void AnthropoModel::check() {
+            if (m_hbm != nullptr) {
+                // for each section & segment, check metadata
+                for (auto & cur : m_components)
+                    cur.second->checkmetadata(m_hbm);
+                for (auto & cur : m_bodydimension)
+                    cur.second->checkmetadata(m_hbm);
             }
         }
-    }
-    if (spyerror) {
-        clearAnthropoModel();
-        throw std::runtime_error(ss.str());
-    }
-}
 
-void AnthropoModel::write(std::string const& file) {
-    // build tinyxml document
-    tinyxml2::XMLDocument xmlDocument;
-
-    xmlDocument.InsertEndChild(xmlDocument.NewDeclaration());
-    //    model.InsertEndChild(model.NewUnknown("DOCTYPE piper SYSTEM \"target.dtd\""));
-
-    tinyxml2::XMLElement* xmlTarget = xmlDocument.NewElement("piper-anthropometricModel");
-    std::ostringstream version;
-    version << PIPER_VERSION_MAJOR << "." << PIPER_VERSION_MINOR << "." << PIPER_VERSION_PATCH;
-    xmlTarget->SetAttribute("version", version.str().c_str());
-    xmlDocument.InsertEndChild(xmlTarget);
-
-    serialize(xmlDocument.RootElement());
-
-    // write tinyxml document
-    xmlDocument.SaveFile(file.c_str());
-    if (xmlDocument.Error()) {
-        std::stringstream ss;
-        ss << "Error while saving Anthropometric Model file: " << file << std::endl;
-        if (xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
-        if (xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
-        if (xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
-        throw std::runtime_error(ss.str());
-    }
-}
-
-void AnthropoModel::read(std::string const& file) {
-    clearAnthropoModel();
-    tinyxml2::XMLDocument model;
-    model.LoadFile(file.c_str());
-    if (model.Error()) {
-        std::stringstream str;
-        str << "Failed to load Anthropometric Model file: " << file << std::endl;
-        if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-        if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-        if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
-        throw std::runtime_error(str.str().c_str());
-    }
-    parseXml(model.RootElement(), *this);
-
-
-}
-
-void AnthropoModel::check() {
-    if (m_hbm != nullptr) {
-        // for each section & segment, check metadata
-        for (auto & cur : m_components)
-            cur.second->checkmetadata(m_hbm);
-       for (auto & cur : m_bodydimension)
-            cur.second->checkmetadata(m_hbm);
-    }
-}
-
-std::shared_ptr<AbstractAnthropoComponent> AnthropoModel::addAnthropoComponent(std::string const& type, std::string const& name) {
-    AnthropoComponentType comptype = AbstractAnthropoComponent::AnthropoComponentTypefromString(type);
-    if (comptype == AnthropoComponentType::SEGMENT) {
-        m_components.insert(std::pair<std::string, std::shared_ptr<AnthropoBodySegment>>(name, std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment())));
-        m_bodysegment.insert(name);
-        return m_components[name];
-    }
-    else if (comptype == AnthropoComponentType::SECTION) {
-        m_components.insert(std::pair<std::string, std::shared_ptr<AnthropoBodySection>>(name, std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection())));
-        m_bodysection.insert(name);
-        return m_components[name];
-    }
-    else if (comptype == AnthropoComponentType::DIMENSION) {
-        m_bodydimension.insert(std::pair<std::string, std::shared_ptr<AnthropoBodyDimension>>(name, std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension())));
-        return m_bodydimension[name];
-    }
-    else
-        return nullptr;
-}
-
-void AnthropoModel::clearAnthropoModel() {
-    m_bodysection.clear();
-    m_bodydimension.clear();
-    m_bodysegment.clear();
-    m_components.clear();
-    m_roots.clear();
-}
-
-std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
-    return m_bodysegment;
-}
-
-bool AnthropoModel::hasAnthropoComponent(std::string const& name) const {
-    return (m_components.find(name) != m_components.end());
-}
-
-AbstractAnthropoComponentNode* AnthropoModel::getAnthropoComponent(std::string const& compname) {
-    if (m_components.find(compname) != m_components.end())
-        return m_components.at(compname).get();
-    else
-        throw std::runtime_error("Unknown body component: " + compname);
-}
-
-AbstractAnthropoComponentNode const*const AnthropoModel::getAnthropoComponent(std::string const& compname) const {
-    if (m_components.find(compname) != m_components.end())
-        return m_components.at(compname).get();
-    else
-        throw std::runtime_error("Unknown body component: " + compname);
-}
-
-bool AnthropoModel::hasAnthropoBodySegment(std::string const& name) const {
-    return (m_bodysegment.find(name) != m_bodysegment.end());
-}
-
-AnthropoBodySegment* AnthropoModel::getAnthropoBodySegment(std::string const& name) {
-    if (m_bodysegment.find(name) != m_bodysegment.end())
-        return dynamic_cast<AnthropoBodySegment*>(m_components.at(name).get());
-    else
-        throw std::runtime_error("Unknown body segment: " + name);
-}
-
-AnthropoBodySegment const*const AnthropoModel::getAnthropoBodySegment(std::string const& name) const {
-    if (m_bodysegment.find(name) != m_bodysegment.end())
-        return dynamic_cast<AnthropoBodySegment const*>(m_components.at(name).get());
-    else
-        throw std::runtime_error("Unknown body segment: " + name);
-}
-
-
-std::set<std::string> const& AnthropoModel::listAnthropoBodySection() const {
-    return m_bodysection;
-}
-
-bool AnthropoModel::hasAnthropoBodySection(std::string const& name) const {
-    return (m_bodysection.find(name) != m_bodysection.end());
-}
-
-
-AnthropoBodySection* AnthropoModel::getAnthropoBodySection(std::string const& name) {
-    if (m_bodysection.find(name) != m_bodysection.end())
-        return dynamic_cast<AnthropoBodySection*>(m_components.at(name).get());
-    else
-        throw std::runtime_error("Unknown body section: " + name);
-}
-
-
-AnthropoBodySection const*const AnthropoModel::getAnthropoBodySection(std::string const& name) const {
-    if (m_bodysection.find(name) != m_bodysection.end())
-        return dynamic_cast<AnthropoBodySection const*>(m_components.at(name).get());
-    else
-        throw std::runtime_error("Unknown body section: " + name);
-}
-
-
-std::set<std::string> AnthropoModel::listAnthropoBodyDimension() const {
-    std::set<std::string> list;
-    for (auto const& cur : m_bodydimension)
-        list.insert(cur.first);
-    return list;
-}
-bool AnthropoModel::hasAnthropoBodyDimension(std::string const& name) const {
-    return (m_bodydimension.find(name) != m_bodydimension.end());
-}
-
-
-AnthropoBodyDimension* AnthropoModel::getAnthropoBodyDimension(std::string const& name) {
-    if (m_bodydimension.find(name) != m_bodydimension.end())
-        return m_bodydimension.at(name).get();
-    else
-        throw std::runtime_error("Unknown body section: " + name);
-}
-
-
-AnthropoBodyDimension const*const AnthropoModel::getAnthropoBodyDimension(std::string const& name) const {
-    if (m_bodydimension.find(name) != m_bodydimension.end())
-        return m_bodydimension.at(name).get();
-    else
-        throw std::runtime_error("Unknown body section: " + name);
-}
-
-bool AnthropoModel::isSegmentDimensionType(AnthropoDimensionType const& type) {
-    std::string type_str = AnthropoDimensionType_str[(unsigned int)type];
-    if (type_str.substr(0, 7) == "SECTION")
-        return false;
-    return true;
-}
-
-void AnthropoModel::setOptionScaleSkeleton(OptionScaleSkeleton const& option) {
-    m_optionscaling = option;
-    //check again to see if height metadata is defined
-    if (m_optionscaling != OptionScaleSkeleton::NONE)
-        if (m_hbm->metadata().anthropometry().height.value() == 0.0)
-            m_optionscaling = OptionScaleSkeleton::NONE;
-}
-
-OptionScaleSkeleton const& AnthropoModel::getOptionScaleSkeleton() const {
-    return m_optionscaling;
-}
-
-void AnthropoModel::setTargetHeight(double const& value) {
-    m_targetHeight = value;
-}
- 
-double const& AnthropoModel::getTargetHeight() const {
-    return m_targetHeight;
-}
-
-void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
-    switch (comptype) {
-    case AnthropoComponentType::SEGMENT: {
-        m_components[compname] = std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment());
-        m_components[compname]->setName(compname);
-        m_bodysegment.insert(compname);
-        m_roots.insert(compname);
-        break;
-    }
-    case AnthropoComponentType::SECTION: {
-        m_components[compname] = std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection());
-        m_components[compname]->setName(compname);
-        m_bodysection.insert(compname);
-        m_roots.insert(compname);
-        break;
-    }
-    default: { //AnthropoComponentType::DIMENSION
-        m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
-        m_bodydimension[compname]->setName(compname);
-        m_roots.insert(compname);
-        break;
-    }
-    }
-}
-
-void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
-    switch (comptype) {
-    case AnthropoComponentType::SEGMENT: {
-        if (m_bodysegment.find(compname) != m_bodysegment.end()) {
-            // 
-            if (m_components[compname]->hasParent()) {
-                m_components[compname]->getParent()->removeChild(m_components[compname].get());
+        std::shared_ptr<AbstractAnthropoComponent> AnthropoModel::addAnthropoComponent(std::string const& type, std::string const& name) {
+            AnthropoComponentType comptype = AbstractAnthropoComponent::AnthropoComponentTypefromString(type);
+            if (comptype == AnthropoComponentType::SEGMENT) {
+                m_components.insert(std::pair<std::string, std::shared_ptr<AnthropoBodySegment>>(name, std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment())));
+                m_bodysegment.insert(name);
+                return m_components[name];
             }
-            m_components[compname]->removeParent();
-            std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
-            for (auto & child : children) {
-                child->setParent(nullptr);
-                m_roots.insert(child->name());
+            else if (comptype == AnthropoComponentType::SECTION) {
+                m_components.insert(std::pair<std::string, std::shared_ptr<AnthropoBodySection>>(name, std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection())));
+                m_bodysection.insert(name);
+                return m_components[name];
             }
-            if (m_roots.find(compname) != m_roots.end())
-                m_roots.erase(compname);
-            m_components.erase(compname);
-            m_bodysegment.erase(compname);
-        }
-        for (auto & cur : m_bodydimension)
-            cur.second->removeAnthropoComponent(compname);
-        break;
-    }
-    case AnthropoComponentType::SECTION: {
-        if (m_bodysection.find(compname) != m_bodysection.end()) {
-            // 
-            if (m_components[compname]->getParent())
-                m_components[compname]->getParent()->removeChild(m_components[compname].get());
-            m_components[compname]->removeParent();
-            std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
-            for (auto & child : children) {
-                child->setParent(nullptr);
-                m_roots.insert(child->name());
+            else if (comptype == AnthropoComponentType::DIMENSION) {
+                m_bodydimension.insert(std::pair<std::string, std::shared_ptr<AnthropoBodyDimension>>(name, std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension())));
+                return m_bodydimension[name];
             }
-            if (m_roots.find(compname) != m_roots.end())
-                m_roots.erase(compname);
-            m_components.erase(compname);
-            m_bodysection.erase(compname);
+            else
+                return nullptr;
         }
-        for (auto & cur : m_bodydimension)
-            cur.second->removeAnthropoComponent(compname);
-        break;
-    }
-    default: { //AnthropoComponentType::DIMENSION
-        if (m_bodydimension.find(compname) != m_bodydimension.end()) {
-            m_bodydimension.erase(compname);
+
+        void AnthropoModel::clearAnthropoModel() {
+            m_bodysection.clear();
+            m_bodydimension.clear();
+            m_bodysegment.clear();
+            m_components.clear();
+            m_roots.clear();
         }
-        break;
-    }
 
-    }
-}
-
-void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptype, std::string const& oldname, std::string const& newname) {
-    if (comptype != AnthropoComponentType::DIMENSION) {
-        if (m_components.find(newname) != m_components.end())
-            return;
-        if (m_components.find(oldname) != m_components.end()) {
-            std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
-            std::swap(m_components[newname], m_components.find(oldname)->second);
-            std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
-            m_components[newname]->setName(newname);
-            //m_components[newname] = m_components[oldname];
-            m_components.erase(oldname);
-            std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
+        std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
+            return m_bodysegment;
         }
-        else return;
-        for (auto const& cur : m_roots)
-            std::cout << "m_roots " << cur << std::endl;
-        if (m_roots.find(oldname) != m_roots.end()) {
-            std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
-            m_roots.erase(oldname);
-            m_roots.insert(newname);
+
+        bool AnthropoModel::hasAnthropoComponent(std::string const& name) const {
+            return (m_components.find(name) != m_components.end());
         }
-    }
 
-    switch (comptype) {
-    case AnthropoComponentType::SEGMENT: {
-        m_bodysegment.erase(oldname);
-        m_bodysegment.insert(newname);
-        break;
-    }
-    case AnthropoComponentType::SECTION: {
-        m_bodysection.erase(oldname);
-        m_bodysection.insert(newname);
-        break;
-    }
-    default: { //AnthropoComponentType::DIMENSION
-        if (m_bodydimension.find(newname) != m_bodydimension.end())
-             break;
-        if (m_bodydimension.find(oldname) == m_bodydimension.end())
-            break;
-        else {
-            std::swap(m_bodydimension[newname], m_bodydimension.find(oldname)->second);
-            m_bodydimension[newname]->setName(newname);
-            //m_bodydimension[newname] = m_bodydimension[oldname];
-            m_bodydimension.erase(oldname);
+        AbstractAnthropoComponentNode* AnthropoModel::getAnthropoComponent(std::string const& compname) {
+            if (m_components.find(compname) != m_components.end())
+                return m_components.at(compname).get();
+            else
+                throw std::runtime_error("Unknown body component: " + compname);
         }
-        break;
-    }
 
-    }
-}
+        AbstractAnthropoComponentNode const*const AnthropoModel::getAnthropoComponent(std::string const& compname) const {
+            if (m_components.find(compname) != m_components.end())
+                return m_components.at(compname).get();
+            else
+                throw std::runtime_error("Unknown body component: " + compname);
+        }
 
-std::string const& AnthropoModel::getHeightcontrolPointSet() const {
-    return m_controlpointset;
-}
+        bool AnthropoModel::hasAnthropoBodySegment(std::string const& name) const {
+            return (m_bodysegment.find(name) != m_bodysegment.end());
+        }
 
-void AnthropoModel::setHeightcontrolPoints(std::string const& name) {
-    if (m_hbm->metadata().hasInteractionControlPoint(name))
-        m_controlpointset = name;
-    else
-        m_controlpointset = "";
-    defineHeightcontrolPoints();
-}
+        AnthropoBodySegment* AnthropoModel::getAnthropoBodySegment(std::string const& name) {
+            if (m_bodysegment.find(name) != m_bodysegment.end())
+                return dynamic_cast<AnthropoBodySegment*>(m_components.at(name).get());
+            else
+                throw std::runtime_error("Unknown body segment: " + name);
+        }
 
-void AnthropoModel::defineHeightcontrolPoints() {
-    m_controlpointsHeight_source.clear();
-    if (m_hbm->metadata().hasInteractionControlPoint(m_controlpointset)) {
-        m_hbm->metadata().interactionControlPoint(m_controlpointset).getCoordControlPoint(m_hbm->fem(), m_controlpointsHeight_source);
-        m_controlpointsHeight_target = m_controlpointsHeight_source;
-    }
-    else {
-        m_controlpointsHeight_source.clear();
-        m_controlpointsHeight_target.clear();
-    }
-}
+        AnthropoBodySegment const*const AnthropoModel::getAnthropoBodySegment(std::string const& name) const {
+            if (m_bodysegment.find(name) != m_bodysegment.end())
+                return dynamic_cast<AnthropoBodySegment const*>(m_components.at(name).get());
+            else
+                throw std::runtime_error("Unknown body segment: " + name);
+        }
 
-void AnthropoModel::getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget, unsigned int allowedCompTypes) {
-    controlPointsSource.clear();
-    controlPointsTarget.clear();
 
-    for (auto const& curdim : m_bodydimension) {
-        std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
-        for (auto const& curcomp : components) {
-            if (curcomp.first->isDefined() && ((curcomp.first->type() & allowedCompTypes) != 0)) 
+        std::set<std::string> const& AnthropoModel::listAnthropoBodySection() const {
+            return m_bodysection;
+        }
+
+        bool AnthropoModel::hasAnthropoBodySection(std::string const& name) const {
+            return (m_bodysection.find(name) != m_bodysection.end());
+        }
+
+
+        AnthropoBodySection* AnthropoModel::getAnthropoBodySection(std::string const& name) {
+            if (m_bodysection.find(name) != m_bodysection.end())
+                return dynamic_cast<AnthropoBodySection*>(m_components.at(name).get());
+            else
+                throw std::runtime_error("Unknown body section: " + name);
+        }
+
+
+        AnthropoBodySection const*const AnthropoModel::getAnthropoBodySection(std::string const& name) const {
+            if (m_bodysection.find(name) != m_bodysection.end())
+                return dynamic_cast<AnthropoBodySection const*>(m_components.at(name).get());
+            else
+                throw std::runtime_error("Unknown body section: " + name);
+        }
+
+
+        std::set<std::string> AnthropoModel::listAnthropoBodyDimension() const {
+            std::set<std::string> list;
+            for (auto const& cur : m_bodydimension)
+                list.insert(cur.first);
+            return list;
+        }
+        bool AnthropoModel::hasAnthropoBodyDimension(std::string const& name) const {
+            return (m_bodydimension.find(name) != m_bodydimension.end());
+        }
+
+
+        AnthropoBodyDimension* AnthropoModel::getAnthropoBodyDimension(std::string const& name) {
+            if (m_bodydimension.find(name) != m_bodydimension.end())
+                return m_bodydimension.at(name).get();
+            else
+                throw std::runtime_error("Unknown body section: " + name);
+        }
+
+
+        AnthropoBodyDimension const*const AnthropoModel::getAnthropoBodyDimension(std::string const& name) const {
+            if (m_bodydimension.find(name) != m_bodydimension.end())
+                return m_bodydimension.at(name).get();
+            else
+                throw std::runtime_error("Unknown body section: " + name);
+        }
+
+        bool AnthropoModel::isSegmentDimensionType(AnthropoDimensionType const& type) {
+            std::string type_str = AnthropoDimensionType_str[(unsigned int)type];
+            if (type_str.substr(0, 7) == "SECTION")
+                return false;
+            return true;
+        }
+
+        void AnthropoModel::setOptionScaleSkeleton(OptionScaleSkeleton const& option) {
+            m_optionscaling = option;
+            //check again to see if height metadata is defined
+            if (m_optionscaling != OptionScaleSkeleton::NONE)
+            if (m_hbm->metadata().anthropometry().height.value() == 0.0)
+                m_optionscaling = OptionScaleSkeleton::NONE;
+        }
+
+        OptionScaleSkeleton const& AnthropoModel::getOptionScaleSkeleton() const {
+            return m_optionscaling;
+        }
+
+        void AnthropoModel::setTargetHeight(double const& value) {
+            m_targetHeight = value;
+        }
+
+        double const& AnthropoModel::getTargetHeight() const {
+            return m_targetHeight;
+        }
+
+        void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
+            switch (comptype) {
+            case AnthropoComponentType::SEGMENT: {
+                                                     m_components[compname] = std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment());
+                                                     m_components[compname]->setName(compname);
+                                                     m_bodysegment.insert(compname);
+                                                     m_roots.insert(compname);
+                                                     break;
+            }
+            case AnthropoComponentType::SECTION: {
+                                                     m_components[compname] = std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection());
+                                                     m_components[compname]->setName(compname);
+                                                     m_bodysection.insert(compname);
+                                                     m_roots.insert(compname);
+                                                     break;
+            }
+            default: { //AnthropoComponentType::DIMENSION
+                         m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
+                         m_bodydimension[compname]->setName(compname);
+                         m_roots.insert(compname);
+                         break;
+            }
+            }
+        }
+
+        void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
+            switch (comptype) {
+            case AnthropoComponentType::SEGMENT: {
+                                                     if (m_bodysegment.find(compname) != m_bodysegment.end()) {
+                                                         // 
+                                                         if (m_components[compname]->hasParent()) {
+                                                             m_components[compname]->getParent()->removeChild(m_components[compname].get());
+                                                         }
+                                                         m_components[compname]->removeParent();
+                                                         std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
+                                                         for (auto & child : children) {
+                                                             child->setParent(nullptr);
+                                                             m_roots.insert(child->name());
+                                                         }
+                                                         if (m_roots.find(compname) != m_roots.end())
+                                                             m_roots.erase(compname);
+                                                         m_components.erase(compname);
+                                                         m_bodysegment.erase(compname);
+                                                     }
+                                                     for (auto & cur : m_bodydimension)
+                                                         cur.second->removeAnthropoComponent(compname);
+                                                     break;
+            }
+            case AnthropoComponentType::SECTION: {
+                                                     if (m_bodysection.find(compname) != m_bodysection.end()) {
+                                                         // 
+                                                         if (m_components[compname]->getParent())
+                                                             m_components[compname]->getParent()->removeChild(m_components[compname].get());
+                                                         m_components[compname]->removeParent();
+                                                         std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
+                                                         for (auto & child : children) {
+                                                             child->setParent(nullptr);
+                                                             m_roots.insert(child->name());
+                                                         }
+                                                         if (m_roots.find(compname) != m_roots.end())
+                                                             m_roots.erase(compname);
+                                                         m_components.erase(compname);
+                                                         m_bodysection.erase(compname);
+                                                     }
+                                                     for (auto & cur : m_bodydimension)
+                                                         cur.second->removeAnthropoComponent(compname);
+                                                     break;
+            }
+            default: { //AnthropoComponentType::DIMENSION
+                         if (m_bodydimension.find(compname) != m_bodydimension.end()) {
+                             m_bodydimension.erase(compname);
+                         }
+                         break;
+            }
+
+            }
+        }
+
+        void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptype, std::string const& oldname, std::string const& newname) {
+            if (comptype != AnthropoComponentType::DIMENSION) {
+                if (m_components.find(newname) != m_components.end())
+                    return;
+                if (m_components.find(oldname) != m_components.end()) {
+                    std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
+                    std::swap(m_components[newname], m_components.find(oldname)->second);
+                    std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
+                    m_components[newname]->setName(newname);
+                    //m_components[newname] = m_components[oldname];
+                    m_components.erase(oldname);
+                    std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
+                }
+                else return;
+                for (auto const& cur : m_roots)
+                    std::cout << "m_roots " << cur << std::endl;
+                if (m_roots.find(oldname) != m_roots.end()) {
+                    std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
+                    m_roots.erase(oldname);
+                    m_roots.insert(newname);
+                }
+            }
+
+            switch (comptype) {
+            case AnthropoComponentType::SEGMENT: {
+                                                     m_bodysegment.erase(oldname);
+                                                     m_bodysegment.insert(newname);
+                                                     break;
+            }
+            case AnthropoComponentType::SECTION: {
+                                                     m_bodysection.erase(oldname);
+                                                     m_bodysection.insert(newname);
+                                                     break;
+            }
+            default: { //AnthropoComponentType::DIMENSION
+                         if (m_bodydimension.find(newname) != m_bodydimension.end())
+                             break;
+                         if (m_bodydimension.find(oldname) == m_bodydimension.end())
+                             break;
+                         else {
+                             std::swap(m_bodydimension[newname], m_bodydimension.find(oldname)->second);
+                             m_bodydimension[newname]->setName(newname);
+                             //m_bodydimension[newname] = m_bodydimension[oldname];
+                             m_bodydimension.erase(oldname);
+                         }
+                         break;
+            }
+
+            }
+        }
+
+        std::string const& AnthropoModel::getHeightcontrolPointSet() const {
+            return m_controlpointset;
+        }
+
+        void AnthropoModel::setHeightcontrolPoints(std::string const& name) {
+            if (m_hbm->metadata().hasInteractionControlPoint(name))
+                m_controlpointset = name;
+            else
+                m_controlpointset = "";
+            defineHeightcontrolPoints();
+        }
+
+        void AnthropoModel::defineHeightcontrolPoints() {
+            m_controlpointsHeight_source.clear();
+            if (m_hbm->metadata().hasInteractionControlPoint(m_controlpointset)) {
+                m_hbm->metadata().interactionControlPoint(m_controlpointset).getCoordControlPoint(m_hbm->fem(), m_controlpointsHeight_source);
+                m_controlpointsHeight_target = m_controlpointsHeight_source;
+            }
+            else {
+                m_controlpointsHeight_source.clear();
+                m_controlpointsHeight_target.clear();
+            }
+        }
+
+        void AnthropoModel::getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget, unsigned int allowedCompTypes) {
+            controlPointsSource.clear();
+            controlPointsTarget.clear();
+
+            for (auto const& curdim : m_bodydimension) {
+                std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
+                for (auto const& curcomp : components) {
+                    if (curcomp.first->isDefined() && ((curcomp.first->type() & allowedCompTypes) != 0))
+                    {
+                        Eigen::Matrix3Xd const& cursource = curcomp.first->getComponentControlPoints(m_hbm);
+                        for (int n = 0; n < cursource.cols(); n++)
+                            controlPointsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
+                        Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
+                        for (int n = 0; n < curtarget.cols(); n++)
+                            controlPointsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+                    }
+                }
+            }
+        }
+
+        void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, double nugget)
+        {
+            // first deform the skin
+            initDeformation(nugget, (unsigned int)AnthropoComponentType::SECTION,
+                m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem()));
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(
+                m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem())->GetPointData()->GetArray("nid"));
+            Nodes skinSrc, skinOut;
+            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+            { // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
+                skinSrc.setEntity(m_hbm->fem().getNodes().getEntity((nid->GetValue(i))));
+                skinOut.setEntity(m_hbm->fem().getNodes().getEntity((nid->GetValue(i))));
+            }
+            m_kriging.applyDeformation(skinSrc, &skinOut);
+
+            // now deform the bones
+            initDeformation(nugget, (unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT);
+            // get list of bone entities
+            VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
+            Nodes boneSrc, boneOut;
+            for (Id id : boneNodeIds)
             {
-                Eigen::Matrix3Xd const& cursource = curcomp.first->getComponentControlPoints(m_hbm);
-                for (int n = 0; n < cursource.cols(); n++)
-                    controlPointsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
-                Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
-                for (int n = 0; n < curtarget.cols(); n++)
-                    controlPointsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+                boneSrc.setEntity(m_hbm->fem().getNodes().getEntity(id));
+                boneOut.setEntity(m_hbm->fem().getNodes().getEntity(id));
+            }
+            m_kriging.applyDeformation(boneSrc, &boneOut);
+
+            // now use the obtained out-points as control points and deform everything
+            // TODO: decimate the points
+            hbm::VCoord coord_source, coord_target;
+            #pragma omp parallel sections
+            {
+                #pragma omp section
+                {
+                    for (std::shared_ptr<Node> n : boneSrc)
+                        coord_source.push_back(n->get());
+                    for (std::shared_ptr<Node> n : skinSrc)
+                        coord_source.push_back(n->get());
+                }
+                #pragma omp section
+                {
+                    for (std::shared_ptr<Node> n : boneOut)
+                        coord_target.push_back(n->get());
+                    for (std::shared_ptr<Node> n : skinOut)
+                        coord_target.push_back(n->get());
+                }
+            }
+
+            m_kriging.setControlPoints(coord_source, coord_target, nugget);
+            m_kriging.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
+            
+            Nodes src = m_hbm->fem().getNodes();
+            outputNodes->clear();
+            outputNodes->makeCopy(src);
+            m_kriging.applyDeformation(src, outputNodes);
+        }
+
+        void AnthropoModel::applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget) {
+            initDeformation((unsigned int)AnthropoComponentType::ALL, nugget);
+            m_kriging.applyDeformation(srcNodes, outputNodes);
+        }
+
+        void AnthropoModel::initDeformation(unsigned int allowedCompTypes, double nugget, vtkSmartPointer<vtkPolyData> surface)
+        {
+            hbm::VCoord coord_source, coord_target;
+            // first do kriging of only the skin
+            getControlPoints(coord_source, coord_target, allowedCompTypes); // get only section control points - those should be on the skin, correct?
+            if (surface == NULL)
+            {
+                m_kriging.setControlPoints(coord_source, coord_target, nugget);
+                m_kriging.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
+            }
+            else
+            {
+                m_kriging.setControlPoints(coord_source, coord_target, nugget, surface);
+                m_kriging.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
             }
         }
     }
 }
-
-void AnthropoModel::applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget) {
-    initDeformation(nugget);
-    m_kriging.applyDeformation(srcNodes, outputNodes);
-}
-
-void AnthropoModel::initDeformation(double nugget) {
-        hbm::VCoord coord_source, coord_target;
-        getControlPoints(coord_source, coord_target);
-        m_kriging.setControlPoints(coord_source, coord_target, nugget);
-        m_kriging.compute(true, 0.01);
-}
-
