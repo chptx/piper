@@ -747,12 +747,12 @@ ApplicationWindow {
 			MenuItem { action: targetInformationAction }	
 			onAboutToShow: {
                 if (context.isTargetLoaded()) {
-                    targetInformationAction.text = "Targets loaded"
+                    targetInformationAction.text = project.targetSize() + " targets"
                     targetInformationAction.iconSource= "qrc:///icon/greenCircle.png"
 
 				}
                 else {
-                    targetInformationAction.text = "No targets loaded"
+                    targetInformationAction.text = "No target"
                     targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
                 }
 			}
