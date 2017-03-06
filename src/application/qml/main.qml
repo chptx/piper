@@ -328,7 +328,7 @@ ApplicationWindow {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
-        tooltip: qsTr("Import targets from file")
+        tooltip: qsTr("Import targets from file and replace current target list")
         onTriggered: importTargetDialog.open()
     }
     Action {
