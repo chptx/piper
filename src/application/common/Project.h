@@ -46,6 +46,7 @@ public:
     hbm::EnvironmentModels& environment() { return m_env; }
     /// @return the current TargetList
     hbm::TargetList& target() { return m_target; }
+    hbm::TargetList const& target() const { return m_target; }
     ModuleParameter& moduleParameter() { return m_moduleParameter; }
     BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
 
@@ -77,6 +78,7 @@ public:
     void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit);
 
     Q_INVOKABLE bool isGravityDefined() const { return model().metadata().isGravityDefined(); }
+    Q_INVOKABLE unsigned int targetSize() const { return static_cast<unsigned int>(target().size()); }
 
     /// save the model metadata to \a metadataFile (piper metadata in .pmr)
     void saveMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
