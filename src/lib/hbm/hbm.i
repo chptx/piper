@@ -44,38 +44,38 @@
 
 %inline %{
 namespace piper {
-namespace units {
-    template <typename UnitType>
-    std::string unitToStr(UnitType unit) {
-        return units::UnitTraits<UnitType>::unitToStr(unit);
-    }
-}
+	namespace units {
+		template <typename UnitType>
+		std::string unitToStr(UnitType unit) {
+			return units::UnitTraits<UnitType>::unitToStr(unit);
+		}
+	}
 }
 %}
 
 namespace piper {
-namespace units {
-enum class Length {m, dm, cm, mm};
-}
+	namespace units {
+	enum class Length {m, dm, cm, mm};
+	}
 
-namespace hbm {
+	namespace hbm {
 
-typedef unsigned int Id;
-typedef std::set<Id> SId;
-typedef std::vector<Id> VId;
-typedef VId ElemDef;
-typedef Eigen::Vector3d Coord;
+		typedef unsigned int Id;
+		typedef std::set<Id> SId;
+		typedef std::vector<Id> VId;
+		typedef VId ElemDef;
+		typedef Eigen::Vector3d Coord;
 
-enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
+		enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
-template<typename T>
-class TargetUnit {
-public:
-    T const&  unit() const;
-    void setUnit(T const& unit);
-};
+		template<typename T>
+		class TargetUnit {
+			public:
+				T const&  unit() const;
+				void setUnit(T const& unit);
+		};
 
-} // namespace hbm
+	} // namespace hbm
 } // namespace piper
 
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
@@ -88,11 +88,13 @@ public:
 %template(Vecd) std::vector<double>;
 %template(Vecb) std::vector<bool>;
 %template(Vecstr) std::vector<std::string>;
-%template(MapIdIdKey) std::map<piper::hbm::Id, piper::hbm::IdKey>;
 %template(InteractionControlPointCont) std::map<std::string, piper::hbm::InteractionControlPoint>;
 %template(LandmarkCont) std::map<std::string, piper::hbm::Landmark>;
 %template(GenericMetadataCont) std::map<std::string, piper::hbm::GenericMetadata>;
 %template(EntityElementsMap) std::map<std::string, piper::hbm::VId>;
+%template(IdPair) std::pair<std::string, piper::hbm::IdKey>;
+%template(IdPairMap) std::map<piper::hbm::Id, std::pair<std::string, piper::hbm::IdKey>>;
+
 
 // target
 %template(RigidTransformationTargetValueCont) std::map<unsigned int, double>;
@@ -109,328 +111,328 @@ typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 
 namespace piper {
 
-namespace hbm {
+	namespace hbm {
 
-%eigen_typemaps(piper::hbm::Coord)
+		%eigen_typemaps(piper::hbm::Coord)
 
-const piper::hbm::Id ID_UNDEFINED;
+		const piper::hbm::Id ID_UNDEFINED;
 
-%nodefaultctor HistoryManager;
-%nodefaultdtor HistoryManager;
+		%nodefaultctor HistoryManager;
+		%nodefaultdtor HistoryManager;
 
-class HistoryManager {
-public:
-    std::vector<std::string> const getHistoryList() const;
-    bool isHistory(std::string const& stringID) const;
-    std::string const& getCurrent() const;
-	void addNewHistory(std::string const& stringID);
-    void setCurrentModel(std::string const& stringID);
-};
+		class HistoryManager {
+		public:
+			std::vector<std::string> const getHistoryList() const;
+			bool isHistory(std::string const& stringID) const;
+			std::string const& getCurrent() const;
+			void addNewHistory(std::string const& stringID);
+			void setCurrentModel(std::string const& stringID);
+		};
 
-%nodefaultctor HumanBodyModel;
-%nodefaultdtor HumanBodyModel;
+		%nodefaultctor HumanBodyModel;
+		%nodefaultdtor HumanBodyModel;
 
-class HumanBodyModel {
-public:
+		class HumanBodyModel {
+		public:
 
-    piper::hbm::Metadata& metadata();
-    piper::hbm::FEModel& fem();
-    HistoryManager& history();
-    bool empty() const;
+			piper::hbm::Metadata& metadata();
+			piper::hbm::FEModel& fem();
+			HistoryManager& history();
+			bool empty() const;
 
-};
+		};
 
-%nodefaultctor BaseMetadata;
-%nodefaultdtor BaseMetadata;
+		%nodefaultctor BaseMetadata;
+		%nodefaultdtor BaseMetadata;
 
-class BaseMetadata {
-public:
-    std::string const& name() const;    
-};
+		class BaseMetadata {
+		public:
+			std::string const& name() const;    
+		};
   
-%nodefaultctor BaseMetadataGroup;
-%nodefaultdtor BaseMetadataGroup;
+		%nodefaultctor BaseMetadataGroup;
+		%nodefaultdtor BaseMetadataGroup;
 
-class BaseMetadataGroup : public BaseMetadata {
+		class BaseMetadataGroup : public BaseMetadata {
   
-};
+		};
   
-class Entity : public BaseMetadataGroup {
-public:
-
-    std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
-    piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
-    piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
-    std::map<piper::hbm::Id, unsigned int> const& getEnvelopNodesToIndexMap(piper::hbm::FEModel const& fem) const;
-    std::vector<piper::hbm::ElemDef> const& getEnvelopElements(piper::hbm::FEModel const& femodel) const;
+		class Entity : public BaseMetadataGroup {
+		public:
+
+			std::vector<double> getOneVertex(piper::hbm::FEModel const* fem) const;
+			piper::hbm::VId const& getEnvelopNodes(piper::hbm::FEModel const& femodel) const;
+			piper::hbm::VId getEntityNodesIds(const piper::hbm::FEModel& femodel, bool skip1D = false, bool skip2D = false, bool skip3D = false) const;
+			std::map<piper::hbm::Id, unsigned int> const& getEnvelopNodesToIndexMap(piper::hbm::FEModel const& fem) const;
+			std::vector<piper::hbm::ElemDef> const& getEnvelopElements(piper::hbm::FEModel const& femodel) const;
+
+			piper::hbm::VId get_groupElement1D();
+			piper::hbm::VId get_groupElement2D();
+			piper::hbm::VId get_groupElement3D();
+			piper::hbm::VId get_groupGroup();
+		};
+
+		class EntityJoint : public BaseMetadata {
+		public:
+
+			enum class ConstrainedDofType {HARD, SOFT};
+
+			std::string const& getEntity1() const;
+			std::string const& getEntity2() const;
+			piper::hbm::Id const& getEntity1FrameId() const;
+			piper::hbm::Id const& getEntity2FrameId() const;
+			ConstrainedDofType getConstrainedDofType() const;
+			// std::array<bool,6> const& getDof() const; // not yet available in swig
+
+		};
+
+		// workaround for the EntityJoint::getDof() method
+		%extend EntityJoint {
+			std::vector<bool> getDofVec() const {
+				std::vector<bool> dofVec;
+				dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
+				return dofVec;
+			}
+		}
+
+		class EntityContact {
+			public:
+				std::string const& name() const;
+
+				std::string const& entity1() const;
+				std::string const& entity2() const;
+
+				piper::hbm::Id group1() const;
+				piper::hbm::Id group2() const;
+
+				bool keepThickness() const;
+				double thickness() const;
+
+			};
+
+			%extend EntityContact {
+			std::string const& typeStr() const {
+				return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
+			}
+		}
+
+
+		class Frame {
+			public:
+				Id const& getOriginId() const;
+		};
+
+
+		%nodefaultctor Node;
+		%nodefaultdtor Node;
+
+		class Node {
+		public:
+			piper::hbm::Coord const& get() const;
+			void set( const Coord& def);
+			void setCoord(double x, double y, double z);
+
+		};
+		
+		%nodefaultctor IdKey;
+		class IdKey {
+			public:
+				std::string idstr;
+				int id;
+		};
+
+		%nodefaultctor FEModel;
+		%nodefaultdtor FEModel;
+		class FEModel {
+		public:
+
+			std::size_t getNbNode() const;
+			std::size_t getNbElement1D() const;
+			std::size_t getNbElement2D() const;
+			std::size_t getNbElement3D() const;
+
+			piper::hbm::Node const& getNode(const Id& id) const;
+			piper::hbm::Element2D const& getElement2D(const Id& id) const;
+			piper::hbm::Element3D const& getElement3D(const Id& id) const;
+			piper::hbm::FEModelVTK *getFEModelVTK();
+
+			template< typename T>
+			std::map<piper::hbm::Id, std::pair<std::string, piper::hbm::IdKey>> computePiperIdToIdKeyMap() const;
+	
+			%template(computePiperIdToIdKeyMapNode) computePiperIdToIdKeyMap<piper::hbm::Node>;
 
-    piper::hbm::VId get_groupElement1D();
-    piper::hbm::VId get_groupElement2D();
-    piper::hbm::VId get_groupElement3D();
-    piper::hbm::VId get_groupGroup();
-};
-
-class EntityJoint : public BaseMetadata {
-public:
-
-    enum class ConstrainedDofType {HARD, SOFT};
-
-    std::string const& getEntity1() const;
-    std::string const& getEntity2() const;
-    piper::hbm::Id const& getEntity1FrameId() const;
-    piper::hbm::Id const& getEntity2FrameId() const;
-    ConstrainedDofType getConstrainedDofType() const;
-    // std::array<bool,6> const& getDof() const; // not yet available in swig
-
-};
-
-// workaround for the EntityJoint::getDof() method
-%extend EntityJoint {
-    std::vector<bool> getDofVec() const {
-        std::vector<bool> dofVec;
-        dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
-        return dofVec;
-    }
-}
-
-class EntityContact {
-public:
-    std::string const& name() const;
-
-    std::string const& entity1() const;
-    std::string const& entity2() const;
-
-    piper::hbm::Id group1() const;
-    piper::hbm::Id group2() const;
-
-    bool keepThickness() const;
-    double thickness() const;
-
-};
-
-%extend EntityContact {
-std::string const& typeStr() const {
-    return piper::hbm::EntityContactType_str[(unsigned int)self->type()];
-}
-}
-
-
-class Frame {
-public:
-    Id const& getOriginId() const;
-};
-
-
-%nodefaultctor Node;
-%nodefaultdtor Node;
+		};
 
-class Node {
-public:
-    piper::hbm::Coord const& get() const;
-    void set( const Coord& def);
-    void setCoord(double x, double y, double z);
-
-};
 
-%nodefaultctor IdKey;
-%nodefaultdtor IdKey;
-class IdKey {
-public:
-    std::string idstr;
-    int id;
-};
-
-%nodefaultctor FEModel;
-%nodefaultdtor FEModel;
-class FEModel {
-public:
-
-    std::size_t getNbNode() const;
-    std::size_t getNbElement1D() const;
-    std::size_t getNbElement2D() const;
-    std::size_t getNbElement3D() const;
-
-    piper::hbm::Node const& getNode(const Id& id) const;
-    piper::hbm::Element2D const& getElement2D(const Id& id) const;
-    piper::hbm::Element3D const& getElement3D(const Id& id) const;
-    piper::hbm::FEModelVTK *getFEModelVTK();
+		%extend FEModel {
+			std::vector<double> getFrameOrientationVec( const Id& id) const {
+				Eigen::Quaternion<double> q = self->getFrameOrientation(id);
+				std::vector<double> vec;
+				vec.push_back(q.x());vec.push_back(q.y());vec.push_back(q.z());vec.push_back(q.w());
+				return vec;
+			}
 
-    template< typename T>
-    std::map<piper::hbm::Id, std::pair<std::string, piper::hbm::IdKey>> computePiperIdToIdKeyMap() const;
+			std::vector<double> getFrameOriginVec( const Id& id) const {
+				piper::hbm::Coord c = self->getFrameOrigin(id);
+				std::vector<double> vec;
+				vec.push_back(c[0]);vec.push_back(c[1]);vec.push_back(c[2]);
+				return vec;
+			}
+		}
 
-};
 
-%template(computePiperIdToIdKeyMapNode) piper::hbm::FEModel::computePiperIdToIdKeyMap<piper::hbm::Node>;
+		%nodefaultctor FEModelVTK;
+		%nodefaultdtor FEModelVTK;
+		class FEModelVTK {
+		public:
+			piper::hbm::VId getSelectedElements(int chosenDimension) const;
+			std::map<std::string, piper::hbm::VId> getSelectedElementsByEntities(int chosenEleDimension) const;
+			piper::hbm::VId getSelectedNodes() const;
+		};
 
-%extend FEModel {
-    std::vector<double> getFrameOrientationVec( const Id& id) const {
-        Eigen::Quaternion<double> q = self->getFrameOrientation(id);
-        std::vector<double> vec;
-        vec.push_back(q.x());vec.push_back(q.y());vec.push_back(q.z());vec.push_back(q.w());
-        return vec;
-    }
 
-    std::vector<double> getFrameOriginVec( const Id& id) const {
-        piper::hbm::Coord c = self->getFrameOrigin(id);
-        std::vector<double> vec;
-        vec.push_back(c[0]);vec.push_back(c[1]);vec.push_back(c[2]);
-        return vec;
-    }
-}
+		%nodefaultctor Element;
+		%nodefaultdtor Element;
+		template <typename T>
+		class Element {
+		public:
+			const piper::hbm::ElementType& getType() const;
+			const piper::hbm::VId& get() const;
+		};
 
+		%template(ElementElement2D) piper::hbm::Element<piper::hbm::Element2D>;
 
-%nodefaultctor FEModelVTK;
-%nodefaultdtor FEModelVTK;
-class FEModelVTK {
-public:
-    piper::hbm::VId getSelectedElements(int chosenDimension) const;
-	std::map<std::string, piper::hbm::VId> getSelectedElementsByEntities(int chosenEleDimension) const;
-    piper::hbm::VId getSelectedNodes() const;
-};
+		%nodefaultctor Element2D;
+		%nodefaultdtor Element2D;
+		class Element2D : public piper::hbm::Element<piper::hbm::Element2D> { };
 
+		%template(ElementElement3D) piper::hbm::Element<piper::hbm::Element3D>;
 
-%nodefaultctor Element;
-%nodefaultdtor Element;
-template <typename T>
-class Element {
-public:
-    const piper::hbm::ElementType& getType() const;
-    const piper::hbm::VId& get() const;
-};
+		%nodefaultctor Element3D;
+		%nodefaultdtor Element3D;
+		class Element3D : public piper::hbm::Element<piper::hbm::Element3D> { };
 
-%template(ElementElement2D) piper::hbm::Element<piper::hbm::Element2D>;
+		class InteractionControlPoint {
+		public: 
 
-%nodefaultctor Element2D;
-%nodefaultdtor Element2D;
-class Element2D : public piper::hbm::Element<piper::hbm::Element2D> { };
+		 int getControlPointRole();
+		};
 
-%template(ElementElement3D) piper::hbm::Element<piper::hbm::Element3D>;
+		class Landmark : public BaseMetadataGroup {
+		public: 
 
-%nodefaultctor Element3D;
-%nodefaultdtor Element3D;
-class Element3D : public piper::hbm::Element<piper::hbm::Element3D> { };
+		 piper::hbm::Coord position(FEModel const& fem) const;
 
-class InteractionControlPoint {
-public: 
+		piper::hbm::VId get_groupNode();
 
- int getControlPointRole();
-};
+		};
 
-class Landmark : public BaseMetadataGroup {
-public: 
+		class GenericMetadata : public BaseMetadataGroup {
+		public:
+			piper::hbm::VId getNodeIdVec(const piper::hbm::FEModel& femodel) const;
+		};
 
- piper::hbm::Coord position(FEModel const& fem) const;
+		%nodefaultctor Metadata;
+		%nodefaultdtor Metadata;
+		class Metadata {
+		public:
 
-piper::hbm::VId get_groupNode();
+		typedef std::map<std::string, piper::hbm::Entity> EntityCont;
+		typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+		typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
+		typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
+		typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
+		typedef std::map<std::string, piper::hbm::GenericMetadata> GenericMetadataCont;
 
-};
+		piper::units::Length lengthUnit() const;
 
-class GenericMetadata : public BaseMetadataGroup {
-public:
-    piper::hbm::VId getNodeIdVec(const piper::hbm::FEModel& femodel) const;
-};
+		bool isGravityDefined() const;
+		piper::hbm::Coord const& gravity() const;
 
-%nodefaultctor Metadata;
-%nodefaultdtor Metadata;
-class Metadata {
-public:
+		EntityCont const& entities() const;
+		piper::hbm::Entity const& entity(const std::string& entityname) const;
 
-typedef std::map<std::string, piper::hbm::Entity> EntityCont;
-typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
-typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
-typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
-typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
-typedef std::map<std::string, piper::hbm::GenericMetadata> GenericMetadataCont;
+		JointCont const& joints() const;
 
-piper::units::Length lengthUnit() const;
+		ContactCont const& contacts() const;
 
-bool isGravityDefined() const;
-piper::hbm::Coord const& gravity() const;
+		InteractionControlPointCont & interactionControlPoints();
 
-EntityCont const& entities() const;
-piper::hbm::Entity const& entity(const std::string& entityname) const;
+		LandmarkCont const& landmarks() const;
 
-JointCont const& joints() const;
+		GenericMetadataCont const& genericmetadatas() const;
 
-ContactCont const& contacts() const;
+		};
 
-InteractionControlPointCont & interactionControlPoints();
+		class EnvironmentModels {
+		public:
+			std::vector<std::string> getListNames() const;
+		};
 
-LandmarkCont const& landmarks() const;
+		class AbstractTarget {
+		public:
 
-GenericMetadataCont const& genericmetadatas() const;
+			void setName(std::string const& name);
+			std::string const& name() const;
 
-};
+		};
 
-class EnvironmentModels {
-public:
-    std::vector<std::string> getListNames() const;
-};
+		class FixedBoneTarget : public AbstractTarget {
+		public:
+			FixedBoneTarget();
+			FixedBoneTarget(std::string bone);
+			std::string bone;
+		};
 
-class AbstractTarget {
-public:
+		class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+		public:
+			typedef std::map<unsigned int, double> ValueType;
+			ValueType const& value() const;
+			void setValue(ValueType const& value);
+		};
 
-    void setName(std::string const& name);
-    std::string const& name() const;
+		class JointTarget : public AbstractRigidTransformationTarget {
+		public:
+			JointTarget();
+			JointTarget(std::string joint, ValueType const& value);
+			std::string joint;
+		};
 
-};
+		class FrameToFrameTarget : public AbstractRigidTransformationTarget {
+		public:
+			bool isRelative;
+			std::string frameSource, frameTarget;
+		};
 
-class FixedBoneTarget : public AbstractTarget {
-public:
-    FixedBoneTarget();
-    FixedBoneTarget(std::string bone);
-    std::string bone;
-};
+		class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+		public:
+			typedef std::map<unsigned int, double> ValueType;
 
-class AbstractRigidTransformationTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
-public:
-    typedef std::map<unsigned int, double> ValueType;
-    ValueType const& value() const;
-    void setValue(ValueType const& value);
-};
+			std::string landmark;
 
-class JointTarget : public AbstractRigidTransformationTarget {
-public:
-    JointTarget();
-    JointTarget(std::string joint, ValueType const& value);
-    std::string joint;
-};
+			ValueType const& value() const;
+			void setValue(ValueType const& value);
+		};
 
-class FrameToFrameTarget : public AbstractRigidTransformationTarget {
-public:
-    bool isRelative;
-    std::string frameSource, frameTarget;
-};
+		class TargetList {
+		public:
+			TargetList();
+			void clear();
+			std::size_t size();
+			void add(FixedBoneTarget const& t);
+			void add(LandmarkTarget const& t);
+			void add(JointTarget const& t);
+			void add(FrameToFrameTarget const& t);
 
-class LandmarkTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
-public:
-    typedef std::map<unsigned int, double> ValueType;
+			void read(std::string const& filename);
+			void write(std::string const& filename) const;
 
-    std::string landmark;
+			std::list<FixedBoneTarget> fixedBone;
+			std::list<LandmarkTarget> landmark;
+			std::list<JointTarget> joint;
+			std::list<FrameToFrameTarget> frameToFrame;
 
-    ValueType const& value() const;
-    void setValue(ValueType const& value);
-};
+		};
 
-class TargetList {
-public:
-    TargetList();
-    void clear();
-    std::size_t size();
-    void add(FixedBoneTarget const& t);
-    void add(LandmarkTarget const& t);
-    void add(JointTarget const& t);
-    void add(FrameToFrameTarget const& t);
-
-    void read(std::string const& filename);
-    void write(std::string const& filename) const;
-
-    std::list<FixedBoneTarget> fixedBone;
-    std::list<LandmarkTarget> landmark;
-    std::list<JointTarget> joint;
-    std::list<FrameToFrameTarget> frameToFrame;
-
-};
-
-}
+	}
 }
