@@ -99,6 +99,7 @@ set(QML_FILES
     qml/Piper/StiffnessInput.qml
     qml/Piper/ToolTip.qml
     qml/Piper/TargetInfo.qml
+    qml/Piper/MouseToolSelection.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml

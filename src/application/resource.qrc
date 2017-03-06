@@ -196,5 +196,6 @@
         <file>module/sofaPositioning/ReloadButton.qml</file>
         <file>qml/Piper/TargetInfo.qml</file>
         <file>icon/greenCircle.png</file>
+        <file>qml/Piper/MouseToolSelection.qml</file>
     </qresource>
 </RCC>

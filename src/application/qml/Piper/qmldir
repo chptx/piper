@@ -20,4 +20,6 @@ SpinSliderComponent     1.0 SpinSliderComponent.qml
 StiffnessInput          1.0 StiffnessInput.qml
 ToolTip                 1.0 ToolTip.qml
 TargetInfo              1.0 TargetInfo.qml
+MouseToolSelection      1.0 MouseToolSelection.qml
+
 
