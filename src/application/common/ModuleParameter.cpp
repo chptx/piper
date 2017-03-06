@@ -88,11 +88,7 @@ double ModuleParameter::getDouble(std::string const& moduleName, std::string con
         throw std::runtime_error("ModuleParameter: cannot get parameter as double - module: "+moduleName+" parameter: "+parameterName);
     double valueConv = value.toDouble();
     if (isnan(valueConv))
-    {
-        value = m_defaultParameter[key];
-        init(moduleName, parameterName, value);
-        return value.toDouble();
-    }
+        throw std::runtime_error("ModuleParameter: cannot get parameter as double (NaN) - module: "+moduleName+" parameter: "+parameterName);
     return valueConv;
 }
 
