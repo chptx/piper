@@ -163,7 +163,7 @@ def addAnatomicalFrames():
                 continue
             frameRigid = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
             frameRigid.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
-            frameRigid.boneName = model.solids[rigid.node.name].name # retrieve the rigid name from the model
+            frameRigid.boneName = model.solids[piper.anatomyDB.getReferenceName(rigid.node.name)].name # retrieve the rigid name from the model
             controllableFrames[frameName] = frameRigid
 
             addedFrames.append(frameName)
