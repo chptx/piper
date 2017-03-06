@@ -24,7 +24,9 @@ ModuleToolWindow {
         iconSource: "qrc:/icon/cursor.png"
         text: "S"
         tooltip: "Spine interactor"
-        exclusiveGroup: interactorExclusiveGroup
+        property string leftButtonHelp: "click on a spline control point and move it by dragging the arrows"
+        property string middleButtonHelp: cameraInteractor.middleButtonHelp
+        property string rightButtonHelp: cameraInteractor.rightButtonHelp
         onToggled: {
             sofaScene.sofaPythonInteractor.call("spineControllerInteractor", "setShowCtrlp", checked);
             currentSplineCtrlpIndex=-1;
