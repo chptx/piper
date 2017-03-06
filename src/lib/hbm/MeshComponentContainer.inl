@@ -19,11 +19,16 @@ namespace piper {
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>::MeshComponentContainer( const MeshComponentContainer< Tcomponent>& other ) {
-			for(MeshComponentContainer< Tcomponent>::const_iterator it=other.begin(); it!=other.end(); ++it) {
+            makeCopy(other);
+		}
+
+        template< typename Tcomponent>
+        void MeshComponentContainer< Tcomponent>::makeCopy(const MeshComponentContainer& other) {
+            for (MeshComponentContainer< Tcomponent>::const_iterator it = other.begin(); it != other.end(); ++it) {
                 std::shared_ptr<Tcomponent> newT = std::make_shared<Tcomponent>(**it);
                 setEntity(newT);
-			}
-		}
+            }
+        }
 
 		template< typename Tcomponent>
 		MeshComponentContainer< Tcomponent>& MeshComponentContainer< Tcomponent>::operator=(const MeshComponentContainer< Tcomponent>& other) {
