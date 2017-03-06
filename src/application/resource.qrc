@@ -193,7 +193,7 @@
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
         <file>icon/redCircle.png</file>
-        <file>icon/greenCircle.ico</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
+        <file>icon/greenCircle.png</file>
     </qresource>
 </RCC>

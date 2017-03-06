@@ -739,16 +739,15 @@ ApplicationWindow {
 			MenuSeparator { }
 			MenuItem { action: targetInformationAction }	
 			onAboutToShow: {
-				if (context.isTargetLoaded() ==false)
-				{
-					targetInformationAction.text = "No targets loaded"
-					targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
+                if (context.isTargetLoaded()) {
+                    targetInformationAction.text = "Targets loaded"
+                    targetInformationAction.iconSource= "qrc:///icon/greenCircle.png"
+
 				}
-				else
-				{
-					targetInformationAction.text = "Targets loaded"
-					targetInformationAction.iconSource= "qrc:///icon/greenCircle.ico"
-				}
+                else {
+                    targetInformationAction.text = "No targets loaded"
+                    targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
+                }
 			}
         }
         Menu {
