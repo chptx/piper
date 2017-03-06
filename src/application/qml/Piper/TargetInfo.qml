@@ -14,14 +14,13 @@ RowLayout {
     }
 
     function update() {
-        label.text = "Target list size: "
         if (project.targetSize()>0) {
             image.source = "qrc:///icon/greenCircle.png"
-            label.text += project.targetSize();
+            label.text = "Target list size: " + project.targetSize();
         }
         else {
             image.source = "qrc:///icon/redCircle.png"
-            label.text += "empty";
+            label.text = "Empty target list";
         }
     }
 
