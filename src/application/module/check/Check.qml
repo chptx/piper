@@ -94,10 +94,6 @@ ModuleLayout
                 ToolTip {
                     text: "Output even more information"
                 }
-            }            
-            Button {
-                Layout.fillWidth: true
-                action: refreshAction
             }
 
             Component.onCompleted:
