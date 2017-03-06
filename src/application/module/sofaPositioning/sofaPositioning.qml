@@ -49,8 +49,8 @@ ModuleLayout {
     }
 
     Action {
-        id: reloadModule        
-        onTriggered: loadSimulation()
+        id: reloadModule
+        onTriggered: physPositioningInteractiveAction.trigger()
     }
 
     EnvironmentUpdater {id: envUpdater}

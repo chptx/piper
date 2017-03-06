@@ -50,7 +50,7 @@ ModuleLayout {
 
     Action {
         id: reloadModule
-        onTriggered: loadSimulation()
+        onTriggered: physPositioningDeformationAction.trigger()()
     }
 
     Component.onCompleted: {
