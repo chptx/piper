@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Surface smoothing"
+    title: "Surface smoothing using Taubin algorithm"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -19,13 +19,20 @@ ModuleToolWindow
     {
         anchors.fill: parent
         anchors.margins : 10
-
         Button
         {
             id: smoothSurface
             Layout.fillWidth : true
             action : smoothMeshAction
+			tooltip: qsTr("Apply Taubin smoothing algorithm")
         } // Button
+		CheckBox
+		{
+			Layout.fillWidth: true
+			id: optionSmoothSelected
+			text : qsTr("Smooth only selected")
+			onClicked :myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), checked)			
+		}
         GroupBox
         {
 		    id: rectSurfSmoothOpt
@@ -37,13 +44,13 @@ ModuleToolWindow
             {
                 id: smoothOptions
                 anchors.fill : parent
-                EntityTreeBrowser
-                {
-                    anchors.fill: parent
-                    id: entityBrowser
-                    defaultEntity: "Skin"
-                    treeViewTitle: "Choose entities to process"
-                }
+				EntityTreeBrowser
+				{
+					anchors.fill: parent
+					id: entityBrowser
+					defaultEntity: "Skin"
+					treeViewTitle: "Choose entities to process"
+				}
                 RowLayout
                 {
                     Layout.fillWidth: true
@@ -75,13 +82,6 @@ ModuleToolWindow
                     sliderText: "Pass band value: "
     		        onSliderValueModified : if (myMeshoptimizingSurfSmooth) myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("passBandValue"), sliderValue)
                 } 
-                CheckBox
-                {
-                    Layout.fillWidth: true
-                    id: optionSmoothSelected
-                    text : qsTr("Smooth only selected")
-                    onClicked : myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), checked)
-                }
             }
         } //rectSurfSmoothOpt
     }

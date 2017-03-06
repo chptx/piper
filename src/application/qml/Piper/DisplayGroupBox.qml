@@ -12,13 +12,13 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-entity.png"
-            tooltip: "Entity Display"
+            tooltip: "Entity"
             toolWindow: displayEntityWindow
         }
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-landmark.png"
-            tooltip: "Landmark Display"
+            tooltip: "Landmark"
             toolWindow: displayLandmarkWindow
             onClicked: {
                 if(checked)
@@ -34,7 +34,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-genericmetadata.png"
-            tooltip: "GenericMetadata Display"
+            tooltip: "GenericMetadata"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
                 if(checked)
@@ -50,7 +50,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-frame.png"
-            tooltip: "Frame Display"
+            tooltip: "Frame"
             toolWindow: displayFrameWindow
             onClicked: {
                 if(checked)
@@ -66,7 +66,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-joint.png"
-            tooltip: "Joint Display"
+            tooltip: "Joint"
             toolWindow: displayJointWindow
             onClicked: {
                 if(checked)
@@ -82,7 +82,7 @@ GroupBox
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-contour.png"
-            tooltip: "Contour Display"
+            tooltip: "Contour"
             toolWindow: displayContourWindow
         }
         ModuleToolWindowButton
@@ -90,7 +90,7 @@ GroupBox
             Layout.row: 2
             Layout.column : 0
             iconSource: "qrc:///icon/display-control-point.png"
-            tooltip: "Control Point Display"
+            tooltip: "Control Points"
             toolWindow: displayControlPointWindow
             onClicked: {
                 if(checked)
@@ -108,7 +108,7 @@ GroupBox
             Layout.row: 2
             Layout.column : 1
             iconSource: "qrc:///icon/display-target.png"
-            tooltip: "Target Display"
+            tooltip: "Target"
             toolWindow: displayTargetWindow
             onClicked: {
                 if(checked)

@@ -28,11 +28,13 @@ ModuleToolWindow
             id: previewButton
             action: previewAction
             Layout.fillWidth: true
+			tooltip: qsTr("Preview transformation (skin only)")
         }
         Button
         {
             id: applyKrigingButton
             action: applyKrigingAction
+			tooltip: qsTr("Apply Kriging transformation")
             Layout.fillWidth: true
         }
 

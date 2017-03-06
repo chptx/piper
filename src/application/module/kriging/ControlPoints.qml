@@ -30,7 +30,7 @@ ModuleToolWindow
         anchors.margins : itemMargin
         Button {
             text: qsTr("Import Control Points")
-            tooltip: qsTr("Import Control Points")
+            tooltip: qsTr("Select and import control points file")
             Layout.fillWidth : true
             width: sizeWidth
             action: importControlPointsAction
@@ -124,7 +124,7 @@ ModuleToolWindow
 
     Action{
         id: generateTargetPoints
-        text: qsTr("Generate Target Points")
+        text: qsTr("Run script")
         onTriggered : _kriging.generateTargetPoints( myOctaveScriptChooser.filePath)
     }
 

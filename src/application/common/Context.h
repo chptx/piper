@@ -224,7 +224,10 @@ namespace piper {
 		bool isSomethingSelected();
 
 		/// Start the Qt assitant process or promote the window if already started
-		void showUserGuide();
+		void showUserGuideHTML();
+
+        /// Open the PDF documentation
+        void showUserGuidePDF();
 
 		void reloadDisplay();
 		bool isTargetLoaded();

@@ -341,7 +341,7 @@ ApplicationWindow {
     Action {
         id: importenvAction
         enabled: context.hasModel
-        text: qsTr("Manage &environment models")
+        text: qsTr("Environment models")
         tooltip: qsTr("Manage finite element environment models")
         onTriggered: {
             if (importEnvModelDialog.visible)
@@ -412,7 +412,7 @@ ApplicationWindow {
 
     Action {
         id: moduleParameterAction
-        text: "Modules parameters"
+        text: "Parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
         onTriggered: moduleParameterDialog.open()
@@ -437,10 +437,17 @@ ApplicationWindow {
     }
 
     Action {
-        id: showUserGuideAction
-        text: qsTr("User Guide")
+        id: showUserGuideActionHTML
+        text: qsTr("HTML User Guide")
         shortcut: "F1"
-        onTriggered: context.showUserGuide()
+        onTriggered: context.showUserGuideHTML()
+    }
+
+	Action {
+        id: showUserGuideActionPDF
+        text: qsTr("PDF User Guide")
+        shortcut: "F2"
+        onTriggered: context.showUserGuidePDF()
     }
 
     Action {
@@ -691,7 +698,7 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
-            title: qsTr("&Project")
+            title: qsTr("&File")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
 
@@ -753,7 +760,7 @@ ApplicationWindow {
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
-            title: qsTr("Model H&istory")
+            title: qsTr("History")
             MenuItem { action: renameCurrentModelAction }
             MenuItem { action: reloadFEmeshAction }
             MenuSeparator { }
@@ -812,7 +819,8 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
-            MenuItem { action: showUserGuideAction }
+            MenuItem { action: showUserGuideActionHTML }
+			MenuItem { action: showUserGuideActionPDF }
         }
     }
 
@@ -1118,7 +1126,7 @@ ApplicationWindow {
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
-            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
+			context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderText.text, importGeomModelDialog.modelLengthUnit)
         }
     }
 

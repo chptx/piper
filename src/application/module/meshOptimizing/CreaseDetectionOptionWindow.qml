@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Crease detection"
+    title: "Detect creases in surface mesh by comparing to baseline model"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth

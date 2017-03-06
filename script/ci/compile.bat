@@ -1,3 +1,3 @@
 :: build
 cd %WORKSPACE%\build
-devenv Piper.sln /Build Release
+devenv Piper.sln /Build Release /Project ALL_BUILD

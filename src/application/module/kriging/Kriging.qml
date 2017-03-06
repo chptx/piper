@@ -42,7 +42,7 @@ ModuleLayout
                 ModuleToolWindowButton
                 {
                     id: controlPointsButton
-                    text:"\&Control Points"
+                    text:"\&Source Points"
                     toolWindow: controlPoints
                     shortcutChar: "C"
                     checkable: true
@@ -74,11 +74,13 @@ ModuleLayout
                 {
                     id: previewButton
                     action: previewAction
+					tooltip: qsTr("Preview transformation (skin only)")
                     Layout.fillWidth: true
                 }
                 Button
                 {
                     id: applyKrigingButton
+					tooltip: qsTr("Apply Kriging transformation")
                     action: applyKrigingAction
                     Layout.fillWidth: true
                 }

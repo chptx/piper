@@ -125,7 +125,7 @@ ModuleToolWindow {
 
                     TableViewColumn {
                         role: "elementSets"
-                        title: "GenericMetadatas"
+                        title: "GenericMetadata"
                     }
                     onClicked: toggleDisplay(row)
                     function getList(query) {
