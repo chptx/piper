@@ -8,8 +8,48 @@ import Piper 1.0
 Dialog {
     id: root
     title: "Modules Parameters"
-    standardButtons: StandardButton.Close | StandardButton.RestoreDefaults
+    standardButtons: StandardButton.Close | StandardButton.RestoreDefaults | StandardButton.Help
     visible: false
+
+    property var help_param_PhysPosi : [
+        "",
+        "",
+        "",
+        "Add an offset to collision computation (bone, capsule, ligament)",
+        "Number of affine frames sampled per capsule",
+        "Enable the distance constraints between the patella and the tibial tuberosity",
+        "default stiffness value" ]
+
+    property var help_param_PhysPosiInter : [
+        "",
+        "Enable frames and collisions for articular capsules and ligaments",
+        "",
+        "",
+        "",
+        "Must be on to be able to update HBM nodes position"
+    ]
+
+    property var help_param_PhysPosiDefo : [
+        "",
+        "Enable frames and collisions for articular capsules and ligaments",
+        "",
+        "",
+        ""
+    ]
+
+    property var allHelpLabels: []
+
+    Component {
+        id: helpLabel
+        Label { }
+    }
+
+    function initParameterHelp(layoutId, helpList) {
+        for (var i=0; i<helpList.length; ++i) {
+            var labelItem = helpLabel.createObject(layoutId, {"text": helpList[i], "Layout.row":i, "Layout.column":2, "visible": false});
+            allHelpLabels.push(labelItem);
+        }
+    }
 
     function initParameterValue() {
         param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
@@ -47,18 +87,34 @@ Dialog {
         initParameterValue();
     }
 
+    onHelp: {
+        var margin = root.width - rootLayout.width;
+        for (var i=0; i<allHelpLabels.length;  ++i) {
+            allHelpLabels[i].visible = !allHelpLabels[i].visible;
+        }
+        root.width = rootLayout.width + margin;
+    }
+
+    Component.onCompleted: {
+        initParameterHelp(layout_param_PhysPosi, help_param_PhysPosi);
+        initParameterHelp(layout_param_PhysPosiInter, help_param_PhysPosiInter);
+        initParameterHelp(layout_param_PhysPosiDefo, help_param_PhysPosiDefo);
+    }
+
 
     // TODO: present data to the user in a more convenient unit
     // TODO: document each parameter in the GUI
-    // TODO: add a "default value" action
     ColumnLayout {
+        id: rootLayout
         GroupBox {
             Layout.fillWidth: true
             title: "Physics based Positioning - Common"
             GridLayout {
-                columns: 2
+                id: layout_param_PhysPosi
+                columns: 3
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 0
                     text: "max iterations:"
                 }
                 SpinBox {
@@ -71,6 +127,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 1
                     text: "velocity (m/s):"
                 }
                 TextField {
@@ -85,6 +142,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 2
                     text: "Number of collision vertices:"
                 }
                 SpinBox {
@@ -98,6 +156,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 3
                     text: "Collision offset (m):"
                 }
                 TextField {
@@ -112,6 +171,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 4
                     text: "Number frames per capsule:"
                 }
                 SpinBox {
@@ -125,31 +185,24 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 5
                     text: "Tibia/Patella constraint:"
                 }
                 Switch {
                     id: param_PhysPosi_tibiaPatellaConstraintEnabled
                     onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
-                    ToolTip {
-                        text: "Enable the distance constraints between the patella and the tibial tuberosity"
-                    }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 6
                     text: "soft joint stiffness:"
                 }
-                TextField {
+                StiffnessInput {
                     id: param_PhysPosi_softJointStiffness
-                    readOnly: false
-                    validator: DoubleValidator {bottom: 1; top:1e10; notation:DoubleValidator.ScientificNotation}
-                    onTextChanged: {
-                        if (acceptableInput)
-                            moduleParameter.PhysPosi_softJointStiffness = parseFloat(text);
+                    onValueChanged: {
+                        moduleParameter.PhysPosi_softJointStiffness = value;
                     }
-                    ToolTip {
-                        text: "default stiffness value"
-                    }
-                }                
+                }
             }
         }
 
@@ -157,9 +210,11 @@ Dialog {
             Layout.fillWidth: true
             title: "Pre-Position"
             GridLayout {
-                columns: 2
+                id: layout_param_PhysPosiInter
+                columns: 3
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 0
                     text: "bone collision:"
                 }
                 Switch {
@@ -168,6 +223,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 1
                     text: "articular capsule:"
                 }
                 Switch {
@@ -176,6 +232,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 2
                     text: "voxel size:"
                 }
                 SpinBox {
@@ -189,6 +246,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 3
                     text: "voxel coarsening:"
                 }
                 SpinBox {
@@ -203,6 +261,7 @@ Dialog {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 4
                     text: "affine density:"
                 }
                 SpinBox {
@@ -216,17 +275,16 @@ Dialog {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 5
                     text: "HBM nodes update:"
                 }
                 Switch {
                     id: param_PhysPosiInter_modelUpdateEnabled
                     onCheckedChanged: { moduleParameter.PhysPosiInter_modelUpdateEnabled = checked; }
-                    ToolTip {
-                        text: "Enable the HBM nodes update functionnality"
-                    }
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 6
                     text: "Target stiffness:"
                 }
                 StiffnessInput {
@@ -237,6 +295,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 7
                     text: "Spine target stiffness:"
                 }
                 StiffnessInput {
@@ -252,9 +311,11 @@ Dialog {
             Layout.fillWidth: true
             title: "Fine-Position"
             GridLayout {
+                id: layout_param_PhysPosiDefo
                 columns: 2
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 0
                     text: "bone collision:"
                 }
                 Switch {
@@ -263,6 +324,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 1
                     text: "articular capsule:"
                 }
                 Switch {
@@ -271,6 +333,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 2
                     text: "voxel size:"
                 }
                 SpinBox {
@@ -284,6 +347,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 3
                     text: "affine density:"
                 }
                 SpinBox {
@@ -296,6 +360,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    Layout.row: 4
                     text: "Target stiffness:"
                 }
                 StiffnessInput {
