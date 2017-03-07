@@ -547,6 +547,7 @@ ApplicationWindow {
         id: runScriptAction
         text: "Run script..."
         tooltip: "Run a python script"
+        iconSource: "qrc:///icon/text-x-python.png"
         onTriggered: runScriptDialog.open()
     }
 
@@ -869,7 +870,7 @@ ApplicationWindow {
                 ToolButton { action: openAction }
                 ToolButton { action: saveAction }
                 ToolButton { action: moduleParameterAction }
-
+                ToolButton { action: runScriptAction }
             }
 
            ScrollView {
