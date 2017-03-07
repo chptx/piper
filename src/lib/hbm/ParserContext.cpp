@@ -358,7 +358,9 @@ namespace piper {
 
 
             void fileRessourceUpdate::write(std::string const& line) {
-                m_file << line << std::endl;
+                // do not use std::endl - that, apart from writing "\n", also flushes out the stream which can slow down writing significantly 
+                // especially when writing to for example a network drive
+                m_file << line << "\n";
             }
 
             ParserFormatRule::Kw const& fileRessourceParse::getCurrentLineKeyword() const {
