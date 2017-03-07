@@ -43,7 +43,7 @@ ModuleLayout
                 {
                     id: controlPointsButton
                     text:"\&Source Points"
-                    toolWindow: controlPoints
+                    toolWindow: sourcePoints
                     shortcutChar: "C"
                     checkable: true
                 }
@@ -135,9 +135,9 @@ ModuleLayout
             tableHeight: 130
         }
 
-        ControlPoints
+        SourcePoints
         {
-            id: controlPoints
+            id: sourcePoints
             sizeWidth: 200
             tableHeight: 180
         }
@@ -148,7 +148,7 @@ ModuleLayout
                 id: kriging
             }
             Component.onCompleted: {
-                controlPoints._kriging = kriging
+                sourcePoints._kriging = kriging
                 targetPoints._kriging = kriging
                 kriging.InitModuleData(krigingAutoLoaControlPointsName);
                 if (krigingAutoLoaControlPointsName !== "none") {

@@ -2,6 +2,7 @@ import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
+import piper.meshOptimizing 1.0
 
 import Piper 1.0
 
@@ -10,6 +11,7 @@ Dialog {
     title: "Modules Parameters"
     standardButtons: StandardButton.Close | StandardButton.RestoreDefaults | StandardButton.Help
     visible: false
+	property MeshOptimizing myMeshoptimizingSurfSmooth
 
     property var help_param_PhysPosi : [
         "",
@@ -76,6 +78,10 @@ Dialog {
         param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
 
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
+		param_Kriging_splitThresholdCPInput.text = moduleParameter.Kriging_splitThresholdCPInput;
+		param_Kriging_splitThresholdAPInput.text = moduleParameter.Kriging_splitThresholdAPInput;
+		param_Kriging_splitOverlapSlider.sliderValue = moduleParameter.Kriging_splitOverlapSlider;
+
     }
 
     onVisibleChanged: {
@@ -99,6 +105,7 @@ Dialog {
         initParameterHelp(layout_param_PhysPosi, help_param_PhysPosi);
         initParameterHelp(layout_param_PhysPosiInter, help_param_PhysPosiInter);
         initParameterHelp(layout_param_PhysPosiDefo, help_param_PhysPosiDefo);
+
     }
 
 
@@ -377,25 +384,80 @@ Dialog {
         {            
             Layout.fillWidth: true
             title: "Kriging"
-            RowLayout
-            {
-                Text {
+            GridLayout 
+			{
+				id: layout_param_Kriging
+				columns: 2
+                Text 
+				{
                     text : qsTr("Default nugget:")
                     horizontalAlignment : Text.AlignRight
+					Layout.row: 0
+					Layout.column: 0
     	        }
-                TextField {
+                TextField 
+				{
     		        id: param_Kriging_defaultNugget
                     horizontalAlignment : Text.AlignLeft
                     textColor: acceptableInput ? "black" : "red"
+					Layout.row: 0
+					Layout.column: 1
                     validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
-                    onTextChanged: {
+                    onTextChanged: 
+					{
                         if (acceptableInput)
                             moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
     	        }
+				Text
+				{
+					Layout.row: 1
+					Layout.column: 0
+					id: splitThresholdCP
+					text : qsTr("Maximum amount of control points per box (box will be splitted if it has more): ")
+					fontSizeMode : Text.Fit;
+					minimumPixelSize: 9;
+					horizontalAlignment : Text.AlignLeft
+				}
+				TextField
+				{
+					Layout.row: 1
+					Layout.column: 1
+					id: param_Kriging_splitThresholdCPInput
+					font.pointSize : 9
+					horizontalAlignment : Text.AlignRight
+					validator: IntValidator {bottom: 0; }
+				}
+				Text
+				{
+					Layout.row: 2
+					Layout.column : 0
+					id: splitThresholdAP
+					text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
+					fontSizeMode : Text.Fit;
+					minimumPixelSize: 9;
+					horizontalAlignment : Text.AlignLeft
+				}
+				TextField
+				{
+					Layout.row: 2
+					Layout.column : 1
+					id: param_Kriging_splitThresholdAPInput
+					validator: IntValidator {bottom: 0; }
+					font.pointSize : 9
+					horizontalAlignment : Text.AlignRight					
+				}
+				LabeledSlider
+				{
+					Layout.row: 3
+					Layout.columnSpan : 2
+					id: param_Kriging_splitOverlapSlider
+					sliderMaxValue: 0.49
+					sliderMinValue: 0.0
+					sliderStep: 0.01
+					sliderText: "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume): "
+				}
             }
         }
     }
-
-
 }

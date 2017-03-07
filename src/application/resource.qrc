@@ -8,7 +8,7 @@
         <file>module/kriging/ImportControlPointsDialog.qml</file>
         <file>module/kriging/ImportTargetPointsDialog.qml</file>
         <file>module/kriging/TargetPoints.qml</file>
-        <file>module/kriging/ControlPoints.qml</file>
+        <file>module/kriging/SourcePoints.qml</file>
         <file>module/kriging/ComboTableComponent.qml</file>
         <file>module/kriging/ComboTableTargetComponent.qml</file>
         <file>module/testSofa/testSofa.qml</file>

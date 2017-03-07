@@ -19,13 +19,6 @@ ModuleToolWindow
     {
         anchors.fill: parent
         anchors.margins : 10
-        Button
-        {
-            id: smoothSurface
-            Layout.fillWidth : true
-            action : smoothMeshAction
-			tooltip: qsTr("Apply Taubin smoothing algorithm")
-        } // Button
 		CheckBox
 		{
 			Layout.fillWidth: true
@@ -84,6 +77,13 @@ ModuleToolWindow
                 } 
             }
         } //rectSurfSmoothOpt
+        Button
+        {
+            id: smoothSurface
+            Layout.fillWidth : true
+            action : smoothMeshAction
+            tooltip: qsTr("Apply Taubin smoothing algorithm")
+        } // Button
     }
     Component.onCompleted: {
         entityBrowser.treeModel.updateEntityList();

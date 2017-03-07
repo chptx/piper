@@ -296,7 +296,7 @@ ApplicationWindow {
 
     Action {
         id: importFEmodelAction
-        text: qsTr("Import HBM from vendor files")
+        text: qsTr("Import HBM from FE files")
         tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
         onTriggered: importFEModelDialog.open()
     }
@@ -315,16 +315,7 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-    Action {
-        id: importMetadataAction
-        enabled: context.hasModel
-        text: qsTr("Import Piper Metadata")
-        tooltip: qsTr("Import a Piper metadata")
-        onTriggered: {
-            importExportMetadataDialog.operation="import"
-            importExportMetadataDialog.open()
-        }
-    }
+    
 
     Action {
         id: importTargetAction
@@ -367,17 +358,6 @@ ApplicationWindow {
         text: qsTr("Export Piper model")
         tooltip: qsTr("Export Piper model, geometry and metadata")
         onTriggered: exportModelDialog.open();
-    }
-
-    Action {
-        id: exportMetadataAction
-        enabled: context.hasModel
-        text: qsTr("Export Piper metadata")
-        tooltip: qsTr("Export Piper metadata")
-        onTriggered: {
-            importExportMetadataDialog.operation="export"
-            importExportMetadataDialog.open();
-        }
     }
 
     Action {
@@ -703,7 +683,7 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
-            title: qsTr("&File")
+            title: qsTr("&Project")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
 
@@ -721,7 +701,6 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
-                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -729,7 +708,6 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
-                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }

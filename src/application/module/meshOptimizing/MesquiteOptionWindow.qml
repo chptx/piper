@@ -30,16 +30,6 @@ ModuleToolWindow
                 anchors.left : parent.left
                 anchors.margins : 10
                 anchors.right : parent.right
-                Button {
-                    id: applySaveQuality
-                    action: applySaveQualityAction                    
-                    Layout.fillWidth: true
-                    Component.onCompleted: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
-                    Connections {
-                        target: myMeshoptimizing
-                        onQualityStatusChanged: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
-                    }
-                } // Button
                 CheckBox {
                     id: optionbones
                     text: qsTr("Compute Quality for Skeleton")
@@ -172,7 +162,20 @@ ModuleToolWindow
             id: computeQuality
 		    action : computeQualityAction
             Layout.fillWidth: true
-        }// Button
+        }
+		Button 
+		{
+			id: applySaveQuality
+			action: applySaveQualityAction                    
+			Layout.fillWidth: true
+			tooltip: qsTr("Warning, not the same library used as in 'Element quality' computation. Results may vary")
+			Component.onCompleted: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
+			Connections 
+			{
+				target: myMeshoptimizing
+				onQualityStatusChanged: applySaveQualityAction.enabled = myMeshoptimizingMes.qualityStatus
+			}
+		}
     }
     Connections 
     {
