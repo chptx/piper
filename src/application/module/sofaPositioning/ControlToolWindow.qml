@@ -146,6 +146,7 @@ ModuleToolWindow {
         Button {
             id: collisionInfo
             checkable: true
+            enabled: collisionSwitch.checked
             text: "Info"
             tooltip: "Enable/disable collision information in log (bone and capsule)"
             function callCheck() {
@@ -172,7 +173,6 @@ ModuleToolWindow {
             collisionSwitch.checked = collisionEnabled;
             collisionSwitch.enabled = collisionEnabled;
             collisionNbVertex.enabled = collisionEnabled;
-            collisionInfo.enabled = collisionEnabled;
         }
     }
 }
