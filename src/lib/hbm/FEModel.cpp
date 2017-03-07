@@ -196,6 +196,7 @@ namespace piper {
 				p->setMetadataRulePath(metadata.rulePath());
 				p->setFormatName("obj");
 				this->fillMetadata(p, metadata);
+                delete p;
 			}
 			vtk_representation = FEModelVTK(*this);
 		}

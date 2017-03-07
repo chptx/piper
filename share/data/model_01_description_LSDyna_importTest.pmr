@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE piper SYSTEM "ModelRules.dtd">
 <model_description>
+    <modelLengthUnit length="mm"/>
     <anthropometry name="height">
         <units length="mm"/>
         <value>1500</value>

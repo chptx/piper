@@ -1,4 +1,16 @@
 <!-- ************************************* -->
+<!-- MODEL LENGTH UNIT-->
+<!-- ************************************* -->
+<!ELEMENT modelLengthUnit		EMPTY>
+<!ATTLIST modelLengthUnit length  (m|dm|cm|mm)    #IMPLIED>
+
+<!-- ************************************* -->
+<!-- Format rules-->
+<!-- ************************************* -->
+<!ELEMENT format_rules (#PCDATA)>
+<!ATTLIST format_rules format CDATA #IMPLIED>
+
+<!-- ************************************* -->
 <!-- ANTHROPO METADATA-->
 <!-- ************************************* -->
 <!ELEMENT anthropometry		(units?,value)>
@@ -123,4 +135,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*>
+<!ELEMENT model_description 	(modelLengthUnit,(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*)>

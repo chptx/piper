@@ -10,7 +10,7 @@ Dialog {
 
     property url modelFolderPath
     property url modelRulesFilePath
-    property alias modelLengthUnit : lengthUnitChooser.currentText
+//    property alias modelLengthUnit : lengthUnitChooser.currentText
 
     Component.onCompleted: {width=500;}
 
@@ -48,13 +48,13 @@ Dialog {
             iconSource: "qrc:///icon/document-open.png"
             onClicked: selectModelDialog.open()
         }
-        Label {
-            Layout.alignment: Qt.AlignRight
-            text: "Model units:"
-        }
-		LengthUnitChooser {
-			id: lengthUnitChooser
-		}
+//        Label {
+//            Layout.alignment: Qt.AlignRight
+//            text: "Model units:"
+//        }
+//		LengthUnitChooser {
+//			id: lengthUnitChooser
+//		}
     }
 
     FileDialog {

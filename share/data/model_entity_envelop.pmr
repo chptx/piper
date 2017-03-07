@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
-	<!-- ENTITY -->
+    <modelLengthUnit length="mm"/>
 	<entity name="Entity_1_2Douter">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>1</id>

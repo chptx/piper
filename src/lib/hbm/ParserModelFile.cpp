@@ -32,7 +32,7 @@ namespace piper {
 				if (option == PARSER_OPTION::NODES_ONLY)
 					m_context.parseOnlyNodeComponent(); //parse only node
 				else
-				m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
+				    m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
 
 				stack<string> incfile;
                 this->parsefile(modelfile);

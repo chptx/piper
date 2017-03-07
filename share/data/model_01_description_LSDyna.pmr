@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
-
+    <modelLengthUnit length="mm"/>
     <anthropometry name="age">
         <units age="year"/>
         <value>28</value>

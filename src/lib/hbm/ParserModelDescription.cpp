@@ -77,6 +77,7 @@ namespace piper {
 			}
 
             void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+                Factory<TermDescription>::Register("modelLengthUnit", new AssociationModelLengthUnit);
                 if (anthropometry)
                     Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
                 if (genericmetadata)
@@ -94,6 +95,19 @@ namespace piper {
                 if (contact)
                     Factory<TermDescription>::Register("contact", new AssociationContact);
             }
+
+            bool AssociationModelLengthUnit::parseXml(tinyxml2::XMLElement* element) {
+                if (element->Attribute(units::LengthUnit::type().c_str())) {
+                    m_unit = element->Attribute(units::LengthUnit::type().c_str());
+                    return true;
+                }
+                else return false;
+            }
+            
+            void AssociationModelLengthUnit::fillmetadata(FEModel* femodel, Metadata& metadata) const {
+                metadata.setLengthUnit(units::LengthUnit::strToUnit(m_unit));                    
+            }
+
 
             bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {
                 name = element->Attribute("name");

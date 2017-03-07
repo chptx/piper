@@ -33,7 +33,7 @@ bool HumanBodyModel::empty() const
 
 
 
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
+void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
 {
     clear();
     m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
@@ -41,8 +41,7 @@ void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string c
         m_fem.parseMesh(m_metadata);
     else // no use of parsing rules
         m_fem.readGeomMesh(m_metadata);
-    m_metadata.setLengthUnit(lengthUnit);
-    m_fem.normalizedFrame(lengthUnit);
+    m_fem.normalizedFrame(m_metadata.lengthUnit());
     m_historydata.renameCurrentModel("import_model");
 }
 

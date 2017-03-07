@@ -50,6 +50,16 @@ namespace piper {
                 void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 			};
 
+            class AssociationModelLengthUnit : public TermDescription {
+            public:
+                AssociationModelLengthUnit() {}
+                bool parseXml(tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata) const;
+                TermDescription* Clone() const { return new AssociationModelLengthUnit(*this); }
+            private:
+                std::string m_unit;
+            };
+
             class AssociationAnthropometry : public TermDescription {
             public:
                 AssociationAnthropometry() {}
