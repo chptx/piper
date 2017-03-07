@@ -893,88 +893,88 @@ ApplicationWindow {
                 ToolButton { action: runScriptAction }
             }
 
-               ColumnLayout {
-                   Layout.fillWidth: true
-                   anchors.top: iconGrid.bottom
-                   anchors.bottom: logPanelButton.top
-                   anchors.topMargin: 5
-                   spacing: 0
-                   Loader { sourceComponent: moduleCategoryLabel
-                       Layout.fillWidth: true
-                       property string labelText: "Pre-Process" }
-                    Button {
-                        Layout.fillWidth: true
-                        action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Loader { sourceComponent: moduleCategoryLabel
-                        Layout.fillWidth: true
-                        property string labelText: "Personalize" }
-                    Button {
-                        Layout.fillWidth: true
-                        action: anthroPersoAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        Layout.fillWidth: true
-                        action: bodysectionModuleAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        Layout.fillWidth: true
-                        action: krigingAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Loader { sourceComponent: moduleCategoryLabel
-                        Layout.fillWidth: true
-                        property string labelText: "Position" }
-                    Button {
-                        Layout.fillWidth: true
-                        action: physPositioningInteractiveAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        Layout.fillWidth: true
-                        action: physPositioningDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        Layout.fillWidth: true
-                        action: contourDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Loader { sourceComponent: moduleCategoryLabel
-                        Layout.fillWidth: true
-                        property string labelText: "Post-Process" }
-                    Button {
-                        Layout.fillWidth: true
-                        action: meshoptimizingAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        Layout.fillWidth: true
-                        action: scalingParameterAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
+            ColumnLayout {
+                Layout.fillWidth: true
+                anchors.top: iconGrid.bottom
+                anchors.bottom: logPanelButton.top
+                anchors.topMargin: 5
+                spacing: 0
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Pre-Process" }
+                Button {
+                    Layout.fillWidth: true
+                    action: checkAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
                 }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Personalize" }
+                Button {
+                    Layout.fillWidth: true
+                    action: anthroPersoAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: bodysectionModuleAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: krigingAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Position" }
+                Button {
+                    Layout.fillWidth: true
+                    action: physPositioningInteractiveAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: physPositioningDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: contourDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Post-Process" }
+                Button {
+                    Layout.fillWidth: true
+                    action: meshoptimizingAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: scalingParameterAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+            }
 
-        Button {
-            id: logPanelButton
-            anchors.bottom: leftPanel.bottom
-            anchors.left: leftPanel.left
-            anchors.right: leftPanel.right
-            action: showLogPanelAction
+            Button {
+                id: logPanelButton
+                anchors.bottom: leftPanel.bottom
+                anchors.left: leftPanel.left
+                anchors.right: leftPanel.right
+                action: showLogPanelAction
+            }
         }
-    }
 
         SplitView {
             anchors.top: parent.top
