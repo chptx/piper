@@ -6,6 +6,8 @@
 
 #include <vtkPointData.h>
 
+using namespace piper::hbm;
+
 namespace piper
 {
     namespace anthropometricmodel

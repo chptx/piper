@@ -13,11 +13,6 @@
 
 #include "VtkDisplay.h"
 
-#include <QObject>
-#include <QString>
-#include <QQmlApplicationEngine>
-
-
 namespace piper {
 
     class PIPERCOMMON_EXPORT MetaViewManager : public QObject

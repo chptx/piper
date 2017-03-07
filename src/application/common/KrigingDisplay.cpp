@@ -1,14 +1,11 @@
 #include "KrigingDisplay.h"
 
-#include "hbm/types.h"
-
-#include "common/message.h"
-#include "common/logging.h"
 #include "common/Context.h"
 
-#include <vtkSmartPointer.h>
-#include <vtkPointData.h>
 #include <vtkAppendFilter.h>
+
+
+using namespace piper::hbm;
 
 namespace piper {
     namespace kriging {

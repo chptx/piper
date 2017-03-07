@@ -4,7 +4,6 @@
 #include <vtkSmoothPolyDataFilter.h>
 #include <vtkCellData.h>
 #include "meshDamageDetector.h"
-#include "kriging/KrigingPiperInterface.h"
 
 namespace piper {
     namespace meshoptimizer {
@@ -438,81 +437,6 @@ namespace piper {
 			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
 				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
 			smoother->Delete();
-		}
-
-		bool meshOptimizer::optimizeMesh_KrigingSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
-			vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkBitArray> selectedIDs,
-			vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight)
-		{
-			std::vector<Coord> srcControlPoints;
-			std::vector<Coord> targetControlPoints;
-			std::vector<double> ctrlPtWeightFiltered; // a vector for keeping only weights relevant for the current control points
-			Nodes nodes;
-			Node n;
-			Coord c;
-			// prepare data
-			for (int i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
-			{
-				// if it is selected for kriging, add it to the srcNodes
-				// if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
-				if (selectedIDs->GetValue(i) == 1)
-				{
-					hbm::NodePtr node = std::make_shared<hbm::Node>();
-					node->setId(i);
-					double *point = originalMeshPoints->GetPoint(i);
-					node->setCoord(point[0], point[1], point[2]);
-					nodes.setEntity(node);
-				}
-				if (controlIDs->GetValue(i) == 1) // if it is a control point, create coordinates for target and source
-				{
-					n.setId(i);
-					double *point = originalMeshPoints->GetPoint(i);
-					n.setCoord(point[0], point[1], point[2]);
-					c = n.get();
-					srcControlPoints.push_back(c);
-
-					point = targetMeshPoints->GetPoint(i);
-					n.setCoord(point[0], point[1], point[2]);
-					c = n.get();
-					targetControlPoints.push_back(c);
-
-					ctrlPtWeightFiltered.push_back(ctrlPtWeight[i]);
-				}
-			}
-
-			if (srcControlPoints.size() < 5 || nodes.size() < 60)
-				return false; // no point in processing if there is no usable data
-			// run kriging
-			KrigingPiperInterface k;
-            
-#if PIPER_MESHOPTIM_PROFILING
-
-            std::cout << "number of control nodes: " << targetControlPoints.size()
-                << " number of nodes: " << nodes.size() << std::endl;
-            time_t start = clock();
-#endif
-            k.setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered);
-			k.compute(true);
-            k.clearSystemMatrix();
-#if PIPER_MESHOPTIM_PROFILING
-            time_t end = clock();
-            krigMatrixTime += end - start;
-            start = clock();
-#endif
-			k.applyDeformation(nodes, &nodes);
-#if PIPER_MESHOPTIM_PROFILING
-            end = clock();
-            krigDeformTime += end - start;
-#endif
-			// write output nodes
-			for (auto it = nodes.begin(); it != nodes.end(); it++)
-			{
-				//if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
-				//	targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
-				double *origPoint = resultCummulative->GetPoint((*it)->getId());
-				resultCummulative->SetPoint((*it)->getId(), (*it)->getCoordX() + origPoint[0], (*it)->getCoordY() + origPoint[1], (*it)->getCoordZ() + origPoint[2]);
-			}
-			return true;
 		}
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
