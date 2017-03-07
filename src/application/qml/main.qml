@@ -829,42 +829,62 @@ ApplicationWindow {
         id: moduleButtonStyle
         ButtonStyle {
             background : Rectangle {
-                implicitWidth: 100
+                Layout.fillWidth: true
                 border.width: 0
                 color: control.checked ? "dimgray" : "transparent"
             }
             label: ColumnLayout {
+                spacing: 1
                 Image {
                     Layout.alignment: Qt.AlignHCenter
                     source: control.iconSource
+                    sourceSize.width: 36
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
-                    font.bold: true
                     color: control.checked ? "white" : "black"
                 }
             }
         }
     }
 
+    Component {
+       id: moduleCategoryLabel
+       Rectangle {
+           Layout.fillWidth: true
+           implicitHeight: label.implicitHeight
+           color: "steelblue"
+           Label {
+               id: label
+               anchors.left: parent.left
+               anchors.leftMargin: 2
+               font.italic: true
+               font.bold: true
+               text: labelText
+           }
+       }
+    }
+
     RowLayout {
         anchors.fill: parent
+        spacing: 0
 
         ColumnLayout {
             id: leftPanel
-            width: 117
             Layout.fillHeight: true
-            Layout.fillWidth: true
+            Layout.maximumWidth: iconGrid.width
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.margins: 5
+            anchors.leftMargin: 0
+            anchors.topMargin: 5
+            anchors.bottomMargin: 5
             enabled: !context.isBusy
 
             GridLayout {
                 id: iconGrid
-                Layout.alignment: Qt.AlignTop
+                Layout.alignment: Qt.AlignTop | Qt.AlignCenter
                 columnSpacing: 0
                 columns: 3
                 ToolButton { action: openAction }
@@ -873,69 +893,86 @@ ApplicationWindow {
                 ToolButton { action: runScriptAction }
             }
 
-           ScrollView {
-                implicitWidth: parent.width
-                anchors.top: iconGrid.bottom
-                anchors.bottom: logPanelButton.top
-                anchors.margins: 0
-
                ColumnLayout {
-                    spacing: 0
+                   Layout.fillWidth: true
+                   anchors.top: iconGrid.bottom
+                   anchors.bottom: logPanelButton.top
+                   anchors.topMargin: 5
+                   spacing: 0
+                   Loader { sourceComponent: moduleCategoryLabel
+                       Layout.fillWidth: true
+                       property string labelText: "Pre-Process" }
                     Button {
+                        Layout.fillWidth: true
                         action: checkAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
+                    Loader { sourceComponent: moduleCategoryLabel
+                        Layout.fillWidth: true
+                        property string labelText: "Personalize" }
                     Button {
+                        Layout.fillWidth: true
                         action: anthroPersoAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
+                        Layout.fillWidth: true
                         action: bodysectionModuleAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
+                        Layout.fillWidth: true
                         action: krigingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
+                    Loader { sourceComponent: moduleCategoryLabel
+                        Layout.fillWidth: true
+                        property string labelText: "Position" }
                     Button {
+                        Layout.fillWidth: true
                         action: physPositioningInteractiveAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
+                        Layout.fillWidth: true
                         action: physPositioningDeformationAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
+                        Layout.fillWidth: true
                         action: contourDeformationAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
+                    Loader { sourceComponent: moduleCategoryLabel
+                        Layout.fillWidth: true
+                        property string labelText: "Post-Process" }
                     Button {
+                        Layout.fillWidth: true
                         action: meshoptimizingAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                     Button {
+                        Layout.fillWidth: true
                         action: scalingParameterAction
                         activeFocusOnPress: true
                         style: moduleButtonStyle
                     }
                 }
-            }
-        //}
 
         Button {
             id: logPanelButton
             anchors.bottom: leftPanel.bottom
             anchors.left: leftPanel.left
-			anchors.right: leftPanel.right
-            action: showLogPanelAction	
+            anchors.right: leftPanel.right
+            action: showLogPanelAction
         }
     }
 
