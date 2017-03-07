@@ -1124,7 +1124,7 @@ namespace piper {
             {
                 if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
                 {
-                    if (selectCells)
+                    if (selectCells && it->second->GetOriginalDataSet()->GetNumberOfCells() > 0)
                         deselectCells(it->second);
                     if (selectPoints)
                         deselectPoints(it->second);
@@ -1158,7 +1158,7 @@ namespace piper {
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
                 // update the information about number of selected cells and points
-                if (selectCells)
+                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
                 {
                     vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
                     int counter = 0;
@@ -1184,7 +1184,7 @@ namespace piper {
                 }
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
-                if (selectCells)
+                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
                 {
@@ -1643,7 +1643,6 @@ namespace piper {
             st->ObtainSelectionArrayCells(actor->GetOriginalDataSet(), true);
 
         st->ObtainSelectionArrayCells(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
-
         actor->AllCellsDeselected();
     }
 
