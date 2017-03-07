@@ -133,6 +133,10 @@ INSERT INTO insertOn(entity,insertOn)
     SELECT entity.id,insertOn.id FROM entity_user, entity, entity AS insertOn
     WHERE NOT entity_user.insertOn_02=""
         AND entity_user.name=entity.name AND entity_user.insertOn_02=insertOn.name;
+INSERT INTO insertOn(entity,insertOn)
+    SELECT entity.id,insertOn.id FROM entity_user, entity, entity AS insertOn
+    WHERE NOT entity_user.insertOn_03=""
+        AND entity_user.name=entity.name AND entity_user.insertOn_03=insertOn.name;
 DROP TABLE entity_user;
 
 -- populate database - regions.csv  -- Addition of the anatomical regions
