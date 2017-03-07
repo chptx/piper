@@ -155,6 +155,7 @@ ApplicationWindow {
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
         onTriggered: openDialog.open()
+        enabled: !context.isBusy
     }
 
     Action {
@@ -277,6 +278,7 @@ ApplicationWindow {
         tooltip: "Save project"
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
+        enabled: !context.isBusy
         onTriggered: {
             if (context.projectFile.toString()==="")
                 saveAsAction.trigger()
@@ -415,6 +417,7 @@ ApplicationWindow {
         text: "Parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
+        enabled: !context.isBusy
         onTriggered: moduleParameterDialog.open()
     }
 
@@ -548,6 +551,7 @@ ApplicationWindow {
         text: "Run script..."
         tooltip: "Run a python script"
         iconSource: "qrc:///icon/text-x-python.png"
+        enabled: !context.isBusy
         onTriggered: runScriptDialog.open()
     }
 
@@ -880,7 +884,6 @@ ApplicationWindow {
             anchors.leftMargin: 0
             anchors.topMargin: 5
             anchors.bottomMargin: 5
-            enabled: !context.isBusy
 
             GridLayout {
                 id: iconGrid
