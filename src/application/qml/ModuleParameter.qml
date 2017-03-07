@@ -2,7 +2,6 @@ import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
-import piper.meshOptimizing 1.0
 
 import Piper 1.0
 
@@ -11,7 +10,6 @@ Dialog {
     title: "Modules Parameters"
     standardButtons: StandardButton.Close | StandardButton.RestoreDefaults | StandardButton.Help
     visible: false
-	property MeshOptimizing myMeshoptimizingSurfSmooth
 
     property var help_param_PhysPosi : [
         "",
