@@ -526,12 +526,17 @@ namespace piper
             vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(
                 m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem())->GetPointData()->GetArray("nid"));
             Nodes skinSrc;
-            
+            VId skinNodeIds;
             for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+            {
+                vtkIdType nVal = nid->GetValue(i);
+                skinNodeIds.push_back(nVal); // will be useful later when setting the final kriging system
                 // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
-                skinSrc.setEntity(m_hbm->fem().getNodes().getEntity((nid->GetValue(i))));
+                skinSrc.setEntity(m_hbm->fem().getNodes().getEntity(nVal));
+            }
             Nodes skinOut(skinSrc);
             m_kriging.applyDeformation(skinSrc, &skinOut);
+            std::cout << "deformed skin" << std::endl;
             // now deform the bones
             initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, nugget);
             // get list of bone entities
@@ -541,35 +546,62 @@ namespace piper
                 boneSrc.setEntity(m_hbm->fem().getNodes().getEntity(id));
             Nodes boneOut(boneSrc);
             m_kriging.applyDeformation(boneSrc, &boneOut);
+            std::cout << "deformed bones" << std::endl;
 
             // now use the obtained out-points as control points and deform everything
-            // TODO: decimate the points
-            hbm::VCoord coord_source, coord_target;
-            #pragma omp parallel sections
+            vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+            vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            targetModel->DeepCopy(sourceModel);
+            std::map<Id, vtkIdType> inverseNid;
+            nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
+            for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                inverseNid[nid->GetValue(i)] = i;
+            // write down vtk ids of bones and skin - these are the control point candidates. Also set the target positions to the target mesh
+            VId controlNodeCandidates;
+            for (std::shared_ptr<Node> n : skinOut)
             {
-                #pragma omp section
-                {
-                    for (std::shared_ptr<Node> n : boneSrc)
-                        coord_source.push_back(n->get());
-                    for (std::shared_ptr<Node> n : skinSrc)
-                        coord_source.push_back(n->get());
-                }
-                #pragma omp section
-                {
-                    for (std::shared_ptr<Node> n : boneOut)
-                        coord_target.push_back(n->get());
-                    for (std::shared_ptr<Node> n : skinOut)
-                        coord_target.push_back(n->get());
-                }
+                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                controlNodeCandidates.push_back(inverseNid[n->getId()]);
             }
-
-            m_kriging.setControlPoints(coord_source, coord_target, nugget);
-            m_kriging.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
+            for (std::shared_ptr<Node> n : boneOut)
+            {
+                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                controlNodeCandidates.push_back(inverseNid[n->getId()]);
+            }
             
+            // TODO: decimate the points
+            boneNodeIds.insert(boneNodeIds.end(), skinNodeIds.begin(), skinNodeIds.end());
+            std::vector<bool> fixedNodes;
+            fixedNodes.resize(targetModel->GetNumberOfPoints());
+            std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
+            boost::container::vector<double> ctrlPtWeight;
+            ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
+            std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), nugget); // TODO - enable using different nugget for different nodes
+            boost::container::vector<vtkOBBNodePtr> OBBNodes;
+            // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
+            // but let's not do this to avoid numerical instability. Instead build an axis-aligned bounding box using the bounds of the polydata
+            vtkOBBNodePtr OBB = std::make_shared<vtkOBBNode>();
+            double *bounds = targetModel->GetBounds();
+            for (int i = 0; i < 3; i++)
+            {
+                OBB->Corner[i] = bounds[i*2];
+                OBB->Axes[i][0] = i == 0 ? 1 : 0;
+                OBB->Axes[i][1] = i == 1 ? 1 : 0;
+                OBB->Axes[i][2] = i == 2 ? 1 : 0;
+            }
+            OBBNodes.push_back(OBB);
+            std::cout << "computing final kriging system" << std::endl;
+            m_kriging.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
+                ctrlPtWeight, OBBNodes, true, true, 4000, 30000, 0.1); // TODO read the parameters from somewhere
+            std::cout << "computed" << std::endl;
             Nodes src = m_hbm->fem().getNodes();
             outputNodes->clear();
             outputNodes->makeCopy(src);
-            m_kriging.applyDeformation(src, outputNodes);
+            for (std::shared_ptr<Node> n : *outputNodes)
+            {
+                double *point = targetModel->GetPoint(inverseNid[n->getId()]);
+                n->setCoord(point[0], point[1], point[2]);
+            }
         }
 
         void AnthropoModel::applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget) {
@@ -585,11 +617,13 @@ namespace piper
             if (surface == NULL)
             {
                 m_kriging.setControlPoints(coord_source, coord_target, nugget);
+                std::cout << "setted up bone deformation, # control points: " << coord_source.size() << std::endl;
                 m_kriging.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
             else
             {
                 m_kriging.setControlPoints(coord_source, coord_target, nugget, surface);
+                std::cout << "setted up skin deformation, # control points: " << coord_source.size() << std::endl;
                 m_kriging.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
             }
         }
