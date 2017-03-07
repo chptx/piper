@@ -2,6 +2,7 @@
 #define KRIGING_PIPER_INTERFACE
 
 #include "krigingdeformation.h"
+#include "hbm/VtkSelectionTools.h"
 
 #include <iostream>
 #include <iomanip> 
@@ -81,26 +82,41 @@ namespace piper
 
         void clearSystemMatrix();
 
+        void applyDeformation(hbm::Nodes& srcNodes, hbm::Nodes* outputNodes);
 
         /// <summary>
-        /// Performs kriging on selected vertices of the targetMesh.
-        /// The targetMeshPoints will be transformed by kriging.
+        /// Performs kriging in a box over the specified boxes. The result (i.e. new node positions) is written directly
+        /// into the "deformedMesh" - make a copy of it if you want it intact.
+        /// This method, unlike applyDeformation, does not use control points set by the setControlPoints - instead, you provide
+        /// "candidates" for control points and subset of those points is then used for the kriging based on whether they belong to some box or not.
         /// </summary>
-        /// <param name="originalMeshPoints">The source positions of the points of the original mesh.</param>
-        /// <param name="targetMeshPoints">The target positions for the points.</param>
-        /// <param name="resultCummulative">Positions of points that are modified (all that are marked in selectedIDs) will be ADDED (accumulated) to this array.</param>
-        /// <param name="selectedIDs">An array with value for each point
-        /// denoting to which points kriging should be applied: 1 to select, 0 for those that should be left alone.</param>
-        /// <param name="controlIDs">An array with value for each point
-        /// denoting which points to use as control points: 1 for control points, 0 for all else.</param>
-        /// <param name="ctrlPtWeight">The weights for all points in the mesh. 
-        /// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
-        /// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
-        bool applyDeformationSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
-            vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkBitArray> selectedIDs,
-            vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight);
-
-        void applyDeformation(hbm::Nodes& srcNodes, hbm::Nodes* outputNodes);
+        /// <param name="deformedMesh">The mesh that is being deformed - target positions of control points is taken from the points of this mesh
+        /// and upon completion, all points of this mesh are updated based on the transformation.</param>
+        /// <param name="referencePoints">Source positions of the points of the mesh to use as a reference.</param>
+        /// <param name="controlNodesCandidates">The control nodes candidates. This vector should contain IDs of only those nodes,
+        /// which should be considered for control points - for example only nodes of bone surfaces if only those should be used as control points.
+        /// Only the subset of these nodes that is also inside the given box will be used as the actual control points.</param>
+        /// <param name="fixedNodes">Nodes that will not be krieged. Must have the size equal to the number of nodes in the mesh, have false for nodes
+        /// that are to be krieged and true for nodes that should be fixed.</param>
+        /// <param name="ctrlPtWeight">The nuggets for ALL the points in the mesh. Of course, only those that are used as control points will be used,
+        /// but it is not know beforehand exactly what points will end up being used (it can change based on the chosen "spliting policy" of the boxes),
+        /// so define them for all the points.</param>
+        /// <param name="OBBNodes">A set of oriented bounding boxes inside which to smooth the transformation using kriging.</param>
+        /// <param name="useProgressiveKriging">If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
+        /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
+        /// Progressive handling = position computed in one box will be used as the target for the next box.
+        /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
+        /// <param name="decimateControlPoints"> If set to <c>true</c>, the number of control points will be reduces by removing those points
+        /// that have another control point as a direct neighbour, i.e. there is an edge between them.</param>
+        /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be splitted if it has more).</param>
+        /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be splitted if it has more).</param>
+        /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are splitted,
+        /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
+        /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
+        void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
+            hbm::VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight,
+            boost::container::vector<vtkOBBNodePtr> &OBBNodes,
+            bool useProgressiveKriging, bool decimateControlPoints, int splitBoxThresholdCP, int splitBoxThresholdTP, double splitBoxOverlap);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);
 
@@ -136,6 +152,26 @@ namespace piper
         void preprocessGeodesicMesh(vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic,
             std::vector<hbm::Coord> const& piperSrcCtrlPt, std::vector<hbm::Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
             std::vector<hbm::Coord> *reorderedSrcCtrlPt, std::vector<hbm::Coord> *reorderedTargetCtrlPt, std::vector<double> *reorderedCtrlPtWeight);
+
+
+
+        /// <summary>
+        /// Performs kriging on selected vertices of the targetMesh.
+        /// The targetMeshPoints will be transformed by kriging.
+        /// </summary>
+        /// <param name="originalMeshPoints">The source positions of the points of the original mesh.</param>
+        /// <param name="targetMeshPoints">The target positions for the points.</param>
+        /// <param name="resultCummulative">Positions of points that are modified (all that are marked in selectedIDs) will be ADDED (accumulated) to this array.</param>
+        /// <param name="selectedIDs">An array with value for each point
+        /// denoting to which points kriging should be applied: 1 to select, 0 for those that should be left alone.</param>
+        /// <param name="controlIDs">An array with value for each point
+        /// denoting which points to use as control points: 1 for control points, 0 for all else.</param>
+        /// <param name="ctrlPtWeight">The weights for all points in the mesh. 
+        /// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
+        /// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
+        bool applyDeformationSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
+            vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkBitArray> selectedIDs,
+            vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight);
 
         std::shared_ptr<MatrixXd> srcCtrlPt;
         std::shared_ptr<MatrixXd> destCtrlPt;
