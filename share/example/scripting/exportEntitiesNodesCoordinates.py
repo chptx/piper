@@ -26,8 +26,8 @@ else :
         
     shutil.rmtree(exportDirectory, ignore_errors=True)
     os.makedirs(exportDirectory)
-    metadata = piper.app.Context.instance().project().model().metadata()
-    fem = piper.app.Context.instance().project().model().fem()
+    metadata = model.metadata()
+    fem = model.fem()
     piperIdToIdKey = fem.computePiperIdToIdKeyMapNode();
     for (name,entity) in metadata.entities().iteritems() :
         ids = entity.getEntityNodesIds(fem)
