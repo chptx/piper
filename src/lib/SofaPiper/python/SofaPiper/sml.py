@@ -82,8 +82,10 @@ class Model(SofaPython.sml.Model):
                             group = self.getMeshGroupFromGenericMetadata(hbmModel.fem(), entity, metadata)
                             group.tags.add("capsule")
                             group.tags.add("toBePainted")
-                            mesh.group[metadata.name().split("__")[2]] = group
-                            piper.app.logDebug("group {0} on bone {1}".format(metadata.name(), solid.name))
+                            groupId = metadata.name().split("__")[2]
+                            mesh.group[groupId] = group
+#                            piper.app.logDebug("group {0} size {1} on bone {2}".format(groupId, len(group), solid.name)) # TODO once sofa updated
+                            piper.app.logDebug("group {0} on bone {1}".format(groupId, solid.name))
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
