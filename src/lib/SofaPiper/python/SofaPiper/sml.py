@@ -413,7 +413,12 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = bone
                     contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-                    self.surfaceLinks[contact.id]=contact
+                    if not capsule.name in contact.surfaces[1].solid.mesh[0].group:
+                        if not bone.id in {"Left_patella", "Right_patella"}: # for patella this is normal
+                            piper.app.logWarning("No inner capsule bone surface defined for capsule {0} on bone {1}, collision with full bone".format(capsule.name, bone.name))
+                    else:
+                        contact.surfaces[1].group = capsule.name
+                    self.surfaceLinks[contact.id] = contact
                     softTissueCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
             if "all" == doCollision:
                 jointName = piper.anatomyDB.getPartOfSubClassList(capsule.id, "Joint")[0]
@@ -433,7 +438,13 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = bone
                     contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
-                    self.surfaceLinks[contact.id]=contact
+                    if not capsule.name in contact.surfaces[1].solid.mesh[0].group:
+                        if not bone.id in {"Left_patella", "Right_patella"}: # for patella this is normal
+                            piper.app.logWarning("No inner capsule bone surface defined for capsule {0} on bone {1}".format(capsule.name, bone.name))
+                    else:
+                        contact.surfaces[1].group = capsule.name
+                    piper.app.logDebug("capsule collision bone groups: ".format(contact.surfaces[1].mesh.group))
+                    self.surfaceLinks[contact.id] = contact
                     softTissueCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
         if len(softTissueCollisions):
             piper.app.logInfo("{0} [{1}] collisions".format(len(softTissueCollisions), ", ".join(tags)))
