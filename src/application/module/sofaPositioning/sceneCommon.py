@@ -226,6 +226,8 @@ def addSpineReferencePoints():
 def setupCollisions():
     for c in scene.model.getSurfaceLinksByTags({"ignoreInitialPenetration"}):
         scene.collisionContacts[c.id].ignoreInitialPenetratedVertex()
+        if "symmetric" in c.tags:
+            scene.collisionContacts[c.id+"_inverted"].ignoreInitialPenetratedVertex()
 
 def addExtraFrames():
     hbmModel = piper.sofa.project().model()

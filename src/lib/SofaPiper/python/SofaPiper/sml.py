@@ -406,6 +406,7 @@ class Model(SofaPython.sml.Model):
                     contact.id = "collision__{0}__{1}".format(capsule.id, bone.id)
                     contact.name = contact.id
                     contact.tags.add("collision")
+                    contact.tags.add("symmetric")
                     contact.tags.add("ignoreInitialPenetration")
                     contact.surfaces[0] = SofaPython.sml.Model.Surface()
                     contact.surfaces[0].solid = capsule
@@ -431,6 +432,7 @@ class Model(SofaPython.sml.Model):
                     contact.id = "collision__{0}__{1}".format(capsule.id, bone.id)
                     contact.name = contact.id
                     contact.tags.add("collision")
+                    contact.tags.add("symmetric")
                     contact.tags.add("ignoreInitialPenetration")
                     contact.surfaces[0] = SofaPython.sml.Model.Surface()
                     contact.surfaces[0].solid = capsule
