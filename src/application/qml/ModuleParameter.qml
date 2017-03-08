@@ -37,16 +37,22 @@ Dialog {
         ""
     ]
 
+    property int helpLabelWidth : 200
     property var allHelpLabels: []
 
     Component {
         id: helpLabel
-        Label { }
+        Label {
+            Layout.preferredWidth: root.helpLabelWidth
+            Layout.column: 2
+            visible: false
+            wrapMode: Text.Wrap
+        }
     }
 
     function initParameterHelp(layoutId, helpList) {
         for (var i=0; i<helpList.length; ++i) {
-            var labelItem = helpLabel.createObject(layoutId, {"text": helpList[i], "Layout.row":i, "Layout.column":2, "visible": false});
+            var labelItem = helpLabel.createObject(layoutId, {"text": helpList[i], "Layout.row":i});
             allHelpLabels.push(labelItem);
         }
     }
