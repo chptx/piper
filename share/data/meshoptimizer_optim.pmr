@@ -2,7 +2,5 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="mm"/>
-
-	
-
+    <source>meshoptimizer_optim.dyn</source>
 </model_description>

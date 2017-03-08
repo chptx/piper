@@ -2,6 +2,7 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="mm"/>
+    <source>model_entity_envelop.k</source>
 	<entity name="Entity_1_2Douter">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>1</id>

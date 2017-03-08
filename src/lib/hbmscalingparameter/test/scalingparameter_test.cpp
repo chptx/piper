@@ -25,7 +25,7 @@ TEST(ScalingParameter_test, applyScalingValue) {
     Id idparam1, idparam2;
     std::string source1, source2;
     std::vector<double> valuesbefore1, valuesbefore2, valuesafter1, valuesafter2, valuesupdated1, valuesupdated2;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
     //get parameter before scaling
     idparam1 = hbm.metadata().hbmParameter("Density_1").FEparameters[0];
     source1 = hbm.metadata().hbmParameter("Density_1").source();

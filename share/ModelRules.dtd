@@ -11,6 +11,13 @@
 <!ATTLIST format_rules format CDATA #IMPLIED>
 
 <!-- ************************************* -->
+<!-- model source file-->
+<!-- ************************************* -->
+<!ELEMENT source (#PCDATA)>
+
+
+
+<!-- ************************************* -->
 <!-- ANTHROPO METADATA-->
 <!-- ************************************* -->
 <!ELEMENT anthropometry		(units?,value)>
@@ -135,4 +142,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(modelLengthUnit,(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*)>
+<!ELEMENT model_description 	(modelLengthUnit,source,format_rules?,(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*)>

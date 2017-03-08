@@ -2,6 +2,7 @@
 <!DOCTYPE piper SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="mm"/>
+    <format_rules format="LSDyna"/>
     <anthropometry name="height">
         <units length="mm"/>
         <value>1500</value>

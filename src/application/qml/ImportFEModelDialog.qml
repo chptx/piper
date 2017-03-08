@@ -13,7 +13,7 @@ Dialog {
 
     property alias formatRulesFilePath : formatRulesChooser.filePath
     property alias modelRulesFilePath : selectModelRulesDialog.fileUrl
-    property alias modelFilePath : selectModelDialog.fileUrl
+//    property alias modelFilePath : selectModelDialog.fileUrl
 //    property alias modelLengthUnit : lengthUnitChooser.currentText
 
     Component.onCompleted: {width=500;}
@@ -54,20 +54,20 @@ Dialog {
             onClicked: selectModelRulesDialog.open()
         }
 
-        Label {
-            Layout.alignment: Qt.AlignRight
-            text: "Model file:"
-        }
-        TextField {
-            id: modelFileText
-            Layout.fillWidth: true
-            placeholderText: qsTr("Select model file")
-        }
-        Button {
-            tooltip: qsTr("Select model file")
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectModelDialog.open()
-        }
+//        Label {
+//            Layout.alignment: Qt.AlignRight
+//            text: "Model file:"
+//        }
+//        TextField {
+//            id: modelFileText
+//            Layout.fillWidth: true
+//            placeholderText: qsTr("Select model file")
+//        }
+//        Button {
+//            tooltip: qsTr("Select model file")
+//            iconSource: "qrc:///icon/document-open.png"
+//            onClicked: selectModelDialog.open()
+//        }
 
 //        Label {
 //            Layout.alignment: Qt.AlignRight
@@ -92,17 +92,17 @@ Dialog {
         }
     }
 
-    FileDialog {
-        id: selectModelDialog
-        title: qsTr("Select model...")
-        nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
-        onVisibleChanged: {
-            if(visible)
-                folder = settings.recentFEModelImportFolder;
-        }
-        onAccepted: {
-            settings.recentFEModelImportFolder = folder;
-            modelFileText.text = selectModelDialog.fileUrl
-        }
-    }
+//    FileDialog {
+//        id: selectModelDialog
+//        title: qsTr("Select model...")
+//        nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
+//        onVisibleChanged: {
+//            if(visible)
+//                folder = settings.recentFEModelImportFolder;
+//        }
+//        onAccepted: {
+//            settings.recentFEModelImportFolder = folder;
+//            modelFileText.text = selectModelDialog.fileUrl
+//        }
+//    }
 }

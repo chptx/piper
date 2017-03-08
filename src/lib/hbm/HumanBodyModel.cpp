@@ -33,10 +33,10 @@ bool HumanBodyModel::empty() const
 
 
 
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
+void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceFile)
 {
     clear();
-    m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
+    m_metadata.setSource(formatrulesFile, modelrulesFile, sourceFile);
     if (formatrulesFile.size()>0) //use of parsing rule to import model
         m_fem.parseMesh(m_metadata);
     else // no use of parsing rules
@@ -60,7 +60,7 @@ void HumanBodyModel::reloadFEMesh() {
     m_historydata.renameCurrentModel("*root");
     m_historydata.addNewHistory(modelname);
     m_historydata.setCurrentModel("*root");
-    m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+    m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath());
     m_historydata.setCurrentModel(modelname);
 }
 

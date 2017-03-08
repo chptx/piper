@@ -2,6 +2,7 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="dm"/>
+    <source>.</source>
     <!-- ENTITY -->
 	<entity name="Entity_1">
 		<keyword kw="obj">

@@ -46,9 +46,12 @@ namespace piper {
 
                 TermDescription* Clone() const {return new ParserModelDescription(*this);}
 
+                std::string const& getSourceFile() const;
             private:
                 void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
-			};
+                std::string m_sourcefile;
+            };
+
 
             class AssociationModelLengthUnit : public TermDescription {
             public:

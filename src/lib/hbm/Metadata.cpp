@@ -49,12 +49,17 @@ void Metadata::clear()
     m_anthropometry.clear();
 }
 
+void Metadata::setSourceModelFile(std::string const& sourceModelFile) {
+    m_source = sourceModelFile;
+}
+
 void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
 {
     clear();
     m_sourceFormat = formatrulesFile;
     m_rules = modelrulesFile;
-    m_source = sourceModelFile;
+    if (!m_source.empty())
+        m_source = sourceModelFile;
 }
 
 

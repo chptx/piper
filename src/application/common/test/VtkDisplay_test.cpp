@@ -18,7 +18,7 @@ class VtkDisplay_test : public ::testing::Test {
 protected:
     
     virtual void SetUp() {
-        hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "meshoptimizer_optim_quality_3.pmr", "meshoptimizer_optim_quality_3.dyn");
+        hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "meshoptimizer_optim_quality_3.pmr");
     }
 
     void loadScene()

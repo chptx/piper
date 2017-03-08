@@ -56,11 +56,10 @@ namespace piper {
 				*  \brief do the parsing of FE model files
 				*
 				*  \param femodel: pointer to FEModel instance
-				*  \param modelfile:  file path to FE model file
                 *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
                 *
 				*/
-                void doParsing(FEModel* femodel, std::string const& modelfile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+                void doParsing(FEModel* femodel, PARSER_OPTION option = PARSER_OPTION::WHOLE, std::string const& sourceFile = "");
 
 
 				/*!
@@ -85,7 +84,7 @@ namespace piper {
 
 				ParserContext m_context;
 
-				void parsefile(  const std::string& filename);
+				void parsefile(  const std::string& filename="");
 				void updatefile( const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 
 			};

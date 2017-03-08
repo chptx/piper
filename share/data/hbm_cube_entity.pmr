@@ -2,6 +2,7 @@
 <!DOCTYPE format_description SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="mm"/>
+    <source>hbm_cube_entity.dyn</source>
 	<entity name="Auto">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>1</id>

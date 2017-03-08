@@ -2,6 +2,8 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="mm"/>
+    <source>meshoptimizer_optim_quality_3.dyn</source>
+    <format_rules format="LSDyna"/>
 	<entity name="Auto">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>44 55 66 88</id>

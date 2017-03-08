@@ -8,7 +8,7 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    property url modelFolderPath
+//    property url modelFolderPath
     property url modelRulesFilePath
 //    property alias modelLengthUnit : lengthUnitChooser.currentText
 

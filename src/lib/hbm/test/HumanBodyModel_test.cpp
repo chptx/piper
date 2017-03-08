@@ -36,7 +36,7 @@ TEST(HumanBodyModel_test, doubleread) {
 
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
 	EXPECT_EQ(44, hbm.fem().getNbNode());
     EXPECT_EQ(piper::units::Length::mm, hbm.metadata().lengthUnit());
     EXPECT_EQ(4, hbm.metadata().entities().size());
@@ -47,11 +47,10 @@ TEST(HumanBodyModel_test, setSource) {
 }
 
 TEST(HumanBodyModel_test, new_model_parse) {
-	std::string sourceModelFile="model_01.dyn";
 	std::string sourceModelDescrFile="model_01_description_LSDyna.pmr";
 	std::string ruleFile="../formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
-    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile);
+    hbm.setSource(ruleFile, sourceModelDescrFile);
 	EXPECT_EQ(44, hbm.fem().getNbNode());
     EXPECT_EQ(piper::units::Length::mm, hbm.metadata().lengthUnit());
     // entities
@@ -219,7 +218,7 @@ TEST(HumanBodyModel_test, write) {
 TEST(HumanBodyModel_test, new_write_read)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
 
 	//read ls-dyna
 	std::size_t nbNode = hbm.fem().getNbNode();
@@ -324,7 +323,7 @@ TEST(getEntityNodesIds, HumanBodyModel_test) {
 TEST(HumanBodyModel_test, updated_model)
 {
 	HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
 
 	//read ls-dyna
 	size_t nbNode = hbm.fem().getNbNode();
@@ -387,7 +386,7 @@ TEST(HumanBodyModel_test, updated_model)
 
 TEST(HumanBodyModel_test, readmodel_andreloadbaseline) {
     HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
     // get coordinates of nodes
     double xmodif, ymodif, zmodif;
     xmodif = hbm.fem().getNode(0).getCoordX() + 10.0;
@@ -444,7 +443,7 @@ TEST(HumanBodyModel_test, geometric_model) {
 
 TEST(EntityEnvelop, HumanBodyModel_test) {
     HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_entity_envelop.pmr", "model_entity_envelop.k");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_entity_envelop.pmr");
     //
     std::vector<ElemDef> elem_entity_1, elem_entity_2, elem_entity_3, elem_entity_env1, elem_entity_env2;
     double vol1, vol2, vol_env1, vol_env2, vol_env3;
@@ -476,7 +475,7 @@ TEST(EntityEnvelop, HumanBodyModel_test) {
 
 TEST(HumanBodyModel_test, history) {
     HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
     EXPECT_TRUE(hbm.history().getCurrent() == "import_model");
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     tmp /= "piper_hbm_test_HumanBodyModel_history.pmd";
@@ -504,7 +503,7 @@ TEST(HumanBodyModel_test, history_unicity) {
 
 TEST(EntityEnvelop, getInfoId_NodeEntity) {
     HumanBodyModel hbm;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn");
+    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr");
 
     Entity const& entity = hbm.metadata().entity("Entity_4_Auto");
     VId vid = entity.getEntityNodesIds(hbm.fem());
@@ -520,12 +519,11 @@ TEST(EntityEnvelop, getInfoId_NodeEntity) {
 
 
 TEST(HumanBodyModel_test, ImportExportMetadataLSDyna) {
-    std::string sourceModelFile = "model_01.dyn";
     std::string sourceModelDescrFile = "model_01_description_LSDyna.pmr";
     std::string ruleFile = "../formatrules/Formatrules_LSDyna_Fixed.pfr";
     std::string pmrImportFile = "model_01_description_LSDyna_importTest.pmr";
     HumanBodyModel hbm;
-    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile);
+    hbm.setSource(ruleFile, sourceModelDescrFile);
 
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     tmp /= "piper_hbm_test_HumanBodyModel.pmr";
@@ -577,12 +575,11 @@ TEST(HumanBodyModel_test, ImportExportMetadataLSDyna) {
 }
 
 TEST(HumanBodyModel_test, ImportExportMetadataPamCrash) {
-    std::string sourceModelFile = "model_01.pc";
     std::string sourceModelDescrFile = "model_01_description_PamCrash.pmr";
     std::string ruleFile = "../formatrules/Formatrules_PamCrash.pfr";
     std::string pmrImportFile = "model_01_description_PamCrash_importTest.pmr";
     HumanBodyModel hbm;
-    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile);
+    hbm.setSource(ruleFile, sourceModelDescrFile);
 
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     tmp /= "piper_hbm_test_HumanBodyModel.pmr";

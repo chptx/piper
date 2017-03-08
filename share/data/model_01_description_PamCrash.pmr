@@ -2,6 +2,7 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
     <modelLengthUnit length="mm"/>
+    <source>model_01.pc</source>
     <anthropometry name="age">
         <units age="year"/>
         <value>28</value>

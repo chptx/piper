@@ -215,7 +215,7 @@ void Project::setCurrentModel(std::string const& historyname) {
 }
 
 
-void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
+void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile)
 {   
     std::string formatrulesFileinfo(formatrulesFile);
     QString _formatrulesFile = QString::fromStdString(formatrulesFile);
@@ -229,9 +229,8 @@ void Project::importModel(std::string const& formatrulesFile, std::string const&
         }
     }
     pInfo() << START
-            << "New model | format rules: " << formatrulesFileinfo
-            << " | model description: " << modelrulesFile
-            << " | source: " << sourceModelFile;
+        << "New model | format rules: " << formatrulesFileinfo
+        << " | model description: " << modelrulesFile;
 
     // validity check of the format rules file is necessary
     if (_formatrulesFile.toStdString().size()>0)
@@ -240,7 +239,7 @@ void Project::importModel(std::string const& formatrulesFile, std::string const&
     // validity check of the model rules file
     validateXml(modelrulesFile, "ModelRules.dtd");
 
-    model().setSource(_formatrulesFile.toStdString(), modelrulesFile, sourceModelFile);
+    model().setSource(_formatrulesFile.toStdString(), modelrulesFile);
     pInfo() << DONE;
 }
 
