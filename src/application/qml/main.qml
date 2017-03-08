@@ -530,6 +530,7 @@ ApplicationWindow {
         id: runScriptAction
         text: "Run script..."
         tooltip: "Run a python script"
+        shortcut: "Ctrl+Shift+R"
         iconSource: "qrc:///icon/text-x-python.png"
         enabled: !context.isBusy
         onTriggered: runScriptDialog.open()
