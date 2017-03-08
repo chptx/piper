@@ -37,6 +37,11 @@ GroupBox {
             columns: mouseToolIconGridColumns
             Layout.fillWidth: true
         }
+        CheckBox {
+            id: doShowHelp
+            Layout.alignment: Qt.AlignRight
+            text: "Show help"
+        }
         ColumnLayout {
             visible: doShowHelp.checked
             Layout.fillWidth: true
@@ -77,11 +82,7 @@ GroupBox {
                 }
             }
         }
-        CheckBox {
-            id: doShowHelp
-            Layout.alignment: Qt.AlignRight
-            text: "Show help"
-        }
+
     }
 
 

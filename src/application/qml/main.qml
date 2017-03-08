@@ -125,9 +125,7 @@ ApplicationWindow {
          text: context.currentModel
          onAccepted: context.renameCurrentModel(text)
          onVisibleChanged: text = context.currentModel
-
      }
-
 
     Settings {
         id: settingsWindow
@@ -155,6 +153,7 @@ ApplicationWindow {
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
         onTriggered: openDialog.open()
+        enabled: !context.isBusy
     }
 
     Action {
@@ -184,7 +183,6 @@ ApplicationWindow {
         category: "application"
 
         property url recentModelFolder
-        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -277,6 +275,7 @@ ApplicationWindow {
         tooltip: "Save project"
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
+        enabled: !context.isBusy
         onTriggered: {
             if (context.projectFile.toString()==="")
                 saveAsAction.trigger()
@@ -294,7 +293,7 @@ ApplicationWindow {
 
     Action {
         id: importFEmodelAction
-        text: qsTr("Import HBM from vendor files")
+        text: qsTr("Import HBM from FE files")
         tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
         onTriggered: importFEModelDialog.open()
     }
@@ -313,16 +312,7 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-    Action {
-        id: importMetadataAction
-        enabled: context.hasModel
-        text: qsTr("Import Piper Metadata")
-        tooltip: qsTr("Import a Piper metadata")
-        onTriggered: {
-            importExportMetadataDialog.operation="import"
-            importExportMetadataDialog.open()
-        }
-    }
+    
 
     Action {
         id: importTargetAction
@@ -368,17 +358,6 @@ ApplicationWindow {
     }
 
     Action {
-        id: exportMetadataAction
-        enabled: context.hasModel
-        text: qsTr("Export Piper metadata")
-        tooltip: qsTr("Export Piper metadata")
-        onTriggered: {
-            importExportMetadataDialog.operation="export"
-            importExportMetadataDialog.open();
-        }
-    }
-
-    Action {
         id: exportLandmarksAction
         enabled: context.hasModel
         text: qsTr("Export landmarks coordinates")
@@ -415,6 +394,7 @@ ApplicationWindow {
         text: "Parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
+        enabled: !context.isBusy
         onTriggered: moduleParameterDialog.open()
     }
 
@@ -547,6 +527,9 @@ ApplicationWindow {
         id: runScriptAction
         text: "Run script..."
         tooltip: "Run a python script"
+        shortcut: "Ctrl+Shift+R"
+        iconSource: "qrc:///icon/text-x-python.png"
+        enabled: !context.isBusy
         onTriggered: runScriptDialog.open()
     }
 
@@ -698,7 +681,7 @@ ApplicationWindow {
     menuBar: MenuBar {
         Menu {
             enabled: !context.isBusy
-            title: qsTr("&File")
+            title: qsTr("&Project")
             MenuItem { action: newAction }
             MenuItem { action: openAction }
 
@@ -716,7 +699,6 @@ ApplicationWindow {
                 MenuItem { action: importFEmodelAction }
                 MenuItem { action: importGeomModelAction}
                 MenuItem { action: importModelAction }
-                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -724,7 +706,6 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
-                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -828,115 +809,151 @@ ApplicationWindow {
         id: moduleButtonStyle
         ButtonStyle {
             background : Rectangle {
-                implicitWidth: 100
+                Layout.fillWidth: true
                 border.width: 0
                 color: control.checked ? "dimgray" : "transparent"
             }
             label: ColumnLayout {
+                spacing: 1
                 Image {
                     Layout.alignment: Qt.AlignHCenter
                     source: control.iconSource
+                    sourceSize.width: 36
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
-                    font.bold: true
                     color: control.checked ? "white" : "black"
                 }
             }
         }
     }
 
+    Component {
+       id: moduleCategoryLabel
+       Rectangle {
+           Layout.fillWidth: true
+           implicitHeight: label.implicitHeight
+           color: "steelblue"
+           Label {
+               id: label
+               anchors.left: parent.left
+               anchors.leftMargin: 2
+               font.italic: true
+               font.bold: true
+               text: labelText
+           }
+       }
+    }
+
     RowLayout {
         anchors.fill: parent
+        spacing: 0
 
         ColumnLayout {
             id: leftPanel
-            width: 117
             Layout.fillHeight: true
-            Layout.fillWidth: true
+            Layout.maximumWidth: iconGrid.width
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.margins: 5
-            enabled: !context.isBusy
+            anchors.leftMargin: 0
+            anchors.topMargin: 5
+            anchors.bottomMargin: 5
 
             GridLayout {
                 id: iconGrid
-                Layout.alignment: Qt.AlignTop
+                Layout.alignment: Qt.AlignTop | Qt.AlignCenter
                 columnSpacing: 0
                 columns: 3
                 ToolButton { action: openAction }
                 ToolButton { action: saveAction }
                 ToolButton { action: moduleParameterAction }
-
+                ToolButton { action: runScriptAction }
             }
 
-           ScrollView {
-                implicitWidth: parent.width
+            ColumnLayout {
+                Layout.fillWidth: true
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
-                anchors.margins: 0
-
-               ColumnLayout {
-                    spacing: 0
-                    Button {
-                        action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: anthroPersoAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: bodysectionModuleAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: krigingAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: physPositioningInteractiveAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: physPositioningDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: contourDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: meshoptimizingAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: scalingParameterAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
+                anchors.topMargin: 5
+                spacing: 0
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Pre-Process" }
+                Button {
+                    Layout.fillWidth: true
+                    action: checkAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Personalize" }
+                Button {
+                    Layout.fillWidth: true
+                    action: anthroPersoAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: bodysectionModuleAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: krigingAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Position" }
+                Button {
+                    Layout.fillWidth: true
+                    action: physPositioningInteractiveAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: physPositioningDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: contourDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Post-Process" }
+                Button {
+                    Layout.fillWidth: true
+                    action: meshoptimizingAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: scalingParameterAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
                 }
             }
-        //}
 
-        Button {
-            id: logPanelButton
-            anchors.bottom: leftPanel.bottom
-            anchors.left: leftPanel.left
-			anchors.right: leftPanel.right
-            action: showLogPanelAction	
+            Button {
+                id: logPanelButton
+                anchors.bottom: leftPanel.bottom
+                anchors.left: leftPanel.left
+                anchors.right: leftPanel.right
+                action: showLogPanelAction
+            }
         }
-    }
 
         SplitView {
             anchors.top: parent.top
@@ -1126,7 +1143,7 @@ ApplicationWindow {
     ImportGeomModelDialog {
         id: importGeomModelDialog
         onAccepted: {
-			context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderText.text, importGeomModelDialog.modelLengthUnit)
+            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
         }
     }
 
@@ -1146,7 +1163,8 @@ ApplicationWindow {
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentModelFolder;
+				if(context.doFolderExist(settings.recentModelFolder))
+					folder = settings.recentModelFolder;
 		}
         onAccepted: {
 			settings.recentModelFolder = folder;
@@ -1170,7 +1188,9 @@ ApplicationWindow {
 		onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentTargetFolder;
+				if(context.doFolderExist(settings.recentTargetFolder))
+					folder= settings.recentTargetFolder;
+				
 		}
         onAccepted: {
 			settings.recentTargetFolder = folder;
@@ -1185,7 +1205,8 @@ ApplicationWindow {
         nameFilters: ["Target files (*.ptt)"]
 		onVisibleChanged: {
             if(visible)
-                folder= settings.recentTargetFolder;
+				if(context.doFolderExist(settings.recentTargetFolder))
+					folder= settings.recentTargetFolder;
 		}
         onAccepted: {
             context.saveTarget(exportTargetDialog.fileUrl)
@@ -1200,7 +1221,8 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+				if(context.doFolderExist(settings.recentModelFolder))
+					folder= settings.recentModelFolder;
 		}
         onAccepted: {
 			settings.recentModelFolder = folder;
@@ -1216,7 +1238,8 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-                folder= settings.recentModelFolder;
+				if(context.doFolderExist(settings.recentModelFolder))
+					folder= settings.recentModelFolder;
 		}
         onAccepted: {
             settings.recentModelFolder = folder;
@@ -1233,7 +1256,8 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-                folder= settings.recentFEModelExportFolder;
+				if(context.doFolderExist(settings.recentFEModelExportFolder))
+					folder= settings.recentFEModelExportFolder;
 		}
         onAccepted: {
             settings.recentFEModelExportFolder = folder;

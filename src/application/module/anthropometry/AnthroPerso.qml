@@ -1063,7 +1063,8 @@ ModuleToolWindow
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentTargetFolder
+				if(context.doFolderExist(settings.recentTargetFolder))
+					folder = settings.recentTargetFolder
 		}
 	
     }
@@ -1080,7 +1081,8 @@ ModuleToolWindow
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentRegressFolder
+				if(context.doFolderExist(settings.recentRegressFolder))
+					folder = settings.recentRegressFolder
 		}
     }      
 
@@ -1099,7 +1101,8 @@ ModuleToolWindow
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentRegressFolder
+				if(context.doFolderExist(settings.recentRegressFolder))
+					folder = settings.recentRegressFolder
 		}
     }      
 										
