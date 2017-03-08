@@ -56,7 +56,7 @@ namespace piper {
 				*  \brief do the parsing of FE model files
 				*
 				*  \param femodel: pointer to FEModel instance
-                *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+                *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::MESH_ONLY: parse only nodes and elements, PARSER_OPION::WHOLE: parse whole model
                 *
 				*/
                 void doParsing(FEModel* femodel, PARSER_OPTION option = PARSER_OPTION::WHOLE, std::string const& sourceFile = "");
@@ -78,6 +78,8 @@ namespace piper {
                 void setMetadataRulePath(std::string const& filename);
 
                 void setFormatName(std::string const& name);
+
+
 
 			private:
 
