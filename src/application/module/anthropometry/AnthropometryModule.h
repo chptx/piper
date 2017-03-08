@@ -34,8 +34,6 @@ public slots:
     void checkIfResultFolderExists();
     void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
     QList<QVariant> getPredictorListFromCSV();
-    QString getAbsoluteRegressionPath();
-    QString getAbsoluteSamplePath();
     QString getAbsoluteScriptPath();
     QString getAbsoluteDatabasePath();
     void getNumberOfSubject();

@@ -22,10 +22,19 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : itemMargin
 
+
+        Button
+        {
+            id: previewButton
+            action: previewAction
+            Layout.fillWidth: true
+            tooltip: qsTr("Preview transformation (skin only)")
+        }
         Button
         {
             id: applyKrigingButton
             action: applyKrigingAction
+            tooltip: qsTr("Apply Kriging transformation")
             Layout.fillWidth: true
         }
 
@@ -79,6 +88,12 @@ ModuleToolWindow
         onTriggered: {
             _myBodySectionPersonalizing.krige()
         }
+    }
+
+    Action {
+        id: previewAction
+        text: "Preview"
+        onTriggered: _myBodySectionPersonalizing.generatePreview()
     }
 
     Component.onCompleted: {

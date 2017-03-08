@@ -84,6 +84,18 @@ public:
      */
     void write(std::string const& file);
 
+
+    /**
+    * Write the Metadata to @param file, so that this file can be imported later on.
+    * \todo check if the file can be written beforehand
+    */
+    void exportMetadata(std::string const& file, FEModel& fem,
+        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+
+    void importMetadata(std::string const& file, FEModel& fem, 
+        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+
+
     std::string const& modelPath() const;
 
     /**
@@ -139,6 +151,7 @@ public:
 
     EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;
+	Entity& entity(const std::string& entityname);
 	bool hasEntity( const std::string& entityname) const;
     bool addEntity(Entity const& entity);
 
@@ -149,6 +162,7 @@ public:
 
     JointCont const& joints() const {return m_joints;}
     EntityJoint const& joint( const std::string& jointname) const;
+	EntityJoint& joint(const std::string& jointname);
 	bool hasJoint( const std::string& jointname) const;
     bool addJoint(EntityJoint const& joint);
 
@@ -191,6 +205,9 @@ public:
     std::string absolutePath(std::string const& path) const;
 
     void removeEntity(std::string);
+	void removeLandmark(std::string);
+	void removeGenericMetadata(std::string);
+	void removeJoint(std::string);
 
 private:
 

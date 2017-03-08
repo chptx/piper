@@ -41,7 +41,7 @@ ModuleToolWindow {
                 context.logWarning("Joint target failed: "+targetName);
         }
         onNewFrameToFrameTarget: {
-            var controllerGui = frameToolWindow.addController(frameSource, frameTarget, mask, value);
+            var controllerGui = frameToolWindow.addController(frameSource, frameTarget, isRelative, mask, value);
             if (null !== controllerGui) {
                 context.logDebug("Frame target added: "+targetName);
                 ++nbTarget;
@@ -95,7 +95,7 @@ ModuleToolWindow {
                 Button {
                     Layout.alignment: Qt.AlignRight
                     text: "Create"
-                    tooltip: "Create target list"
+                    tooltip: "Create target list over the current one"
                     onClicked: {
                         if (targetUserDefined.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createUserTargets")
@@ -109,8 +109,7 @@ ModuleToolWindow {
 
         }
         TargetLoad {
-//            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignRight
+            Layout.fillWidth: true
             targetLoader: targetLoader
         }
     }

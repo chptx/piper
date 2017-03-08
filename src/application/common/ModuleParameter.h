@@ -24,6 +24,9 @@ namespace piper {
 
     const std::string PARAM_MODULE_KRIG = "Kriging";
     const std::string PARAM_KRIG_DEF_NUGGET = "defaultNugget"; // nugget to apply when no nugget is chosen
+    const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT = "splitThresholdCPInput";
+    const std::string PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT = "splitThresholdAPInput";
+    const std::string PARAM_KRIG_SPLIT_OVERLAP_SLIDER = "splitOverlapSlider";
 
 /** Parameters for the piper modules.
  *
@@ -44,9 +47,6 @@ public:
 
     /// set parameters default values
     void setDefault();
-
-    /// build the map of default values
-    void initDefaultMap();
 
     ModuleParameterType const& parameter() const { return m_parameter; }
     ModuleParameterType & parameter() { return m_parameter; }
@@ -76,7 +76,6 @@ public:
 
 private:
     ModuleParameterType m_parameter; ///< modules parameters stored as m_parameter["MyModule_myParameter"]
-    ModuleParameterType m_defaultParameter; // default values for the parameters - to use for initialization and in case the parameter is NaN
     QString key(std::string const& moduleName, std::string const& parameterName);
     QString checkKey(std::string const& moduleName, std::string const& parameterName);
     void init(std::string const& moduleName, std::string const& parameterName, QVariant value);

@@ -83,15 +83,17 @@ ModuleLayout
                 id: anatomicalFrameOption
                 text: "Anatomical frame"
                 onCheckedChanged: refreshAction.trigger()
+                ToolTip {
+                    text: "List the anatomical frames that can be computed with the available landmarks"
+                }
             }
             CheckBox {
                 id: verboseOption
                 text: "Verbose"
                 onCheckedChanged: refreshAction.trigger()
-            }            
-            Button {
-                Layout.fillWidth: true
-                action: refreshAction
+                ToolTip {
+                    text: "Output even more information"
+                }
             }
 
             Component.onCompleted:

@@ -123,6 +123,12 @@ ModuleToolWindow
                                     entityTableView.getList();
                                 }
                             }
+                            Connections {
+                                target: context
+                                onMetadataChanged:  {
+                                    entityTableView.getList()
+                                }
+                            }
                         }
                         RowLayout{
                             ColorPicker{
@@ -187,7 +193,8 @@ ModuleToolWindow
                                 tooltip: "Clear selection"
                                 onClicked:
                                 {
-                                    ladnmarkTableView.selection.clear();
+                                    landmarkTableView.focus = true;
+                                    landmarkTableView.selection.clear();
                                 }
                             }
                             Button
@@ -196,7 +203,8 @@ ModuleToolWindow
                                 tooltip: "Select all"
                                 onClicked:
                                 {
-                                    ladnmarkTableView.selection.selectAll();
+                                    landmarkTableView.focus = true;
+                                    landmarkTableView.selection.selectAll();
                                 }
                             }
                             Button
@@ -205,15 +213,16 @@ ModuleToolWindow
                                 tooltip: "Invert selection"
                                 onClicked:
                                 {
+                                    landmarkTableView.focus = true;
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
-                                            ladnmarkTableView.selection.deselect(i)
+                                            landmarkTableView.selection.deselect(i)
                                         }
                                         else
                                         {
-                                            ladnmarkTableView.selection.select(i)
+                                            landmarkTableView.selection.select(i)
                                         }
                                     }
                                 }
@@ -225,7 +234,7 @@ ModuleToolWindow
                         }
                         TableView
                         {
-                            id: ladnmarkTableView
+                            id: landmarkTableView
                             Layout.minimumHeight: 100
                             Layout.fillHeight: true
                             Layout.fillWidth: true
@@ -259,7 +268,28 @@ ModuleToolWindow
                                 target: context
                                 onVisDataLoaded:
                                 {
-                                    ladnmarkTableView.getList();
+                                    landmarkTableView.getList();
+                                }
+                            }
+                            Connections {
+                                target: context
+                                onMetadataChanged:  {
+                                    landmarkTableView.getList()
+                                }
+                            }
+                            Connections
+                            {
+                                target: landmarkTableView.selection
+                                onSelectionChanged :
+                                {
+                                    var listNames = [];
+                                    var listVisible = [];
+                                    for (var i = 0; i < landmarkTableView.model.count; i++)
+                                    {
+                                        listNames.push(landmarkTableView.model.get(i).role);
+                                        listVisible.push(landmarkTableView.selection.contains(i));
+                                    }
+                                    contextMetaManager.landmarkDisplayList(listNames, listVisible, false);
                                 }
                             }
                         }
@@ -270,7 +300,7 @@ ModuleToolWindow
                                 onColorSelectedChanged: {
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
                                             contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
                                         }
@@ -293,7 +323,7 @@ ModuleToolWindow
                                 onValueChanged:{
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
                                             contextMetaManager.changeColor(colorLandmark.colorSelected, landmarkListModel.get(i).role, alphaLandmark.value)
                                         }
@@ -317,7 +347,7 @@ ModuleToolWindow
                                 onValueChanged:{
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(ladnmarkTableView.selection.contains(i))
+                                        if(landmarkTableView.selection.contains(i))
                                         {
                                             contextMetaManager.changeRadius(landmarkListModel.get(i).role, radiusLandmark.value)
                                         }
@@ -415,7 +445,7 @@ ModuleToolWindow
                             TableViewColumn
                             {
                                 role: "role"
-                                title: "GenericMetadatas"
+                                title: "GenericMetadata"
                             }
 
                             Component.onCompleted:
@@ -430,6 +460,12 @@ ModuleToolWindow
                                     genericMetadataTableView.getList();
                                 }
                             }
+                            Connections {
+                                target: context
+                                onMetadataChanged:  {
+                                    genericMetadataTableView.getList()
+                                }
+                            }
                         }
                         RowLayout{
                             ColorPicker{
@@ -438,9 +474,9 @@ ModuleToolWindow
                                 onColorSelectedChanged: {
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(entityTableView.selection.contains(i))
+                                        if(genericMetadataTableView.selection.contains(i))
                                         {
-                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, listModel.get(i).role, alphaGenericMetadata.value)
+                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, genericMetadataListModel.get(i).role, alphaGenericMetadata.value)
                                         }
                                     }
                                 }
@@ -461,11 +497,118 @@ ModuleToolWindow
                                 onValueChanged:{
                                     for(var i=0;i<nb;i++)
                                     {
-                                        if(entityTableView.selection.contains(i))
+                                        if(genericMetadataTableView.selection.contains(i))
                                         {
-                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, listModel.get(i).role, alphaGenericMetadata.value)
+                                            contextMetaManager.changeColor(colorGenericMetadata.colorSelected, genericMetadataListModel.get(i).role, alphaGenericMetadata.value)
                                         }
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Frame display configurations
+            Rectangle
+            {
+                height:grid.recHeightRow1; width:grid.recWidthRow1
+                color:"transparent"
+                GroupBox
+                {
+                    height:parent.height; width:parent.width
+                    title:"Frame"
+                    ColumnLayout
+                    {
+                        Label{ text:"Frame select"}
+                        RowLayout
+                        {
+                            width:childrenRect.width
+                            Button
+                            {
+                                text: "None"
+                                tooltip: "Clear selection"
+                                onClicked:
+                                {
+                                    frameTableView.selection.clear();
+                                }
+                            }
+                            Button
+                            {
+                                text: "All"
+                                tooltip: "Select all"
+                                onClicked:
+                                {
+                                    frameTableView.selection.selectAll();
+                                }
+                            }
+                            Button
+                            {
+                                text: "Invert"
+                                tooltip: "Invert selection"
+                                onClicked:
+                                {
+                                    for(var i=0;i<nb;i++)
+                                    {
+                                        if(frameTableView.selection.contains(i))
+                                        {
+                                            frameTableView.selection.deselect(i)
+                                        }
+                                        else
+                                        {
+                                            frameTableView.selection.select(i)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        ListModel
+                        {
+                            id: frameListModel
+                        }
+                        TableView
+                        {
+                            id: frameTableView
+                            Layout.minimumHeight: 100
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            clip: true
+                            focus: false
+                            headerVisible:true
+                            selectionMode:SelectionMode.MultiSelection
+                            model: frameListModel
+                            property variant vals;
+                            function getList()
+                            {
+                                vals = contextMetaManager.getFrameList();
+                                for(var i =0; i<vals.length; i++)
+                                {
+                                    frameListModel.append({role: vals[i]});
+                                    nb++;
+                                }
+                            }
+                            TableViewColumn
+                            {
+                                role: "role"
+                                title: "Frames"
+                            }
+
+                            Component.onCompleted:
+                            {
+                                getList();
+                            }
+                            Connections
+                            {
+                                target: context
+                                onVisDataLoaded:
+                                {
+                                    frameTableView.getList();
+                                }
+                            }
+                            Connections {
+                                target: context
+                                onMetadataChanged:  {
+                                    frameTableView.getList()
                                 }
                             }
                         }

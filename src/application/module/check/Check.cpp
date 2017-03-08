@@ -358,10 +358,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << INFO << "No contact";
         out << endl;
 
-        // Generic Metadata
+        // Named Metadata
         if (model.metadata().genericmetadatas().size() > 0) {
             const Metadata::GenericMetadataCont& genericMetadatas = model.metadata().genericmetadatas();
-            out << INFO << "Generic metadata (" << genericMetadatas.size() << "): ";
+            out << INFO << "Named metadata (" << genericMetadatas.size() << "): ";
             for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin() ; it != genericMetadatas.end() ; ++it) {
                 out << QString::fromStdString( it->second.name());
                 if (verbose) {
@@ -371,7 +371,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             }
         }
         else
-            out << INFO << "No generic metadata";
+            out << INFO << "No named metadata";
         out << endl;
 
         // Control points

@@ -47,7 +47,7 @@ namespace piper {
 					std::ofstream predictSpine("predictSpine.txt");
 					
 					predictSpine << "fetching frame from fem using frameid information" << std::endl;
-					FEFrame* axis = new FEFrame();
+					Frame* axis = new Frame();
 
 					predictSpine << "frameid: " << FrameId << std::endl;
 //					axis = c_fem.get<FEFrame*>(FrameId);

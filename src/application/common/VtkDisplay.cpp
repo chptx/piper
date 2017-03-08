@@ -26,6 +26,8 @@
 
 #include <vtkDataSetSurfaceFilter.h>
 
+#include <vtkAlgorithmOutput.h>
+
 /*
 VtkDisplay requires calling an initialization method. They create a vtkRenderWindow if the rw variable is null, create a default renderer and interactor 
 and interconnects them properly with the rw.
@@ -53,6 +55,7 @@ namespace piper {
         this->OriginalCellIdsArrayName = temp->GetOriginalCellIdsName();
         this->OriginalPointIdsArrayName = temp->GetOriginalPointIdsName();
         mConnect = vtkSmartPointer<vtkEventQtSlotConnect>::New();
+        globalClipPlane = vtkSmartPointer<vtkPlane>::New();
 	}
 
 	VtkDisplay::~VtkDisplay()
@@ -160,8 +163,46 @@ namespace piper {
         {
             rw->GetDefaultRenderer()->ResetCamera();
             rw->Render();
+			rw->GetDefaultRenderer()->GetActiveCamera()->SetViewUp(0,0,1);
+			rw->Render();
         }
     }
+
+	void VtkDisplay::SetCamera(int axis)
+	{
+		if (rw && !rw->IsRenderingBlocked()) // Q_INVOKABLE action -> check everything is ok before doing anything
+		{
+			auto cam = rw->GetDefaultRenderer()->GetActiveCamera();
+			switch (axis){
+				case 0:{
+					cam->SetPosition(1, 0, 0);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 0, 1);
+					break;
+				}
+				case 1:{
+					cam->SetPosition(0, -1, 0);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 0, 1);
+					break;
+				}
+				case 2:{
+					cam->SetPosition(0, 0, 1);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 1, 0);
+					break;
+				}
+				default:{
+					cam->SetPosition(1, 0, 0);
+					cam->SetFocalPoint(0, 0, 0);
+					cam->SetViewUp(0, 0, 1);
+					break;
+				}
+			}
+			rw->GetDefaultRenderer()->ResetCamera();
+			rw->Render();
+		}
+	}
 
     void VtkDisplay::SetUseParallelProjection(const QVariant &value)
     {
@@ -515,6 +556,32 @@ namespace piper {
             actorIter->second->SetOrientation(x, y, z);
     }
     
+    void VtkDisplay::UseGlobalClipping(bool on)
+    {
+        for (auto actor : actors)
+        {
+            // first remove the previous plane to avoid duplicates in case UseGlobalClipping(true) is called multiple times (shoudln't, but just in case)
+            // this also removes it if on == false
+            if (actor.second->GetMapper()->GetClippingPlanes() != NULL) 
+                actor.second->GetMapper()->RemoveClippingPlane(globalClipPlane);
+            if (on)
+                actor.second->GetMapper()->AddClippingPlane(globalClipPlane);
+        }
+    }
+
+    void VtkDisplay::SetGlobalClipPlanePosition(double distanceFrom0)
+    {
+        double normal[3];
+        globalClipPlane->GetNormal(normal);
+        vtkMath::Normalize(normal);
+        vtkMath::MultiplyScalar(normal, distanceFrom0);
+        globalClipPlane->SetOrigin(normal);
+    }
+
+    void VtkDisplay::SetGlobalClipPlaneNormal(double nx, double ny, double nz)
+    {
+        globalClipPlane->SetNormal(nx, nz, ny);
+    }
 
 	void VtkDisplay::initialize()
 	{
@@ -751,6 +818,16 @@ namespace piper {
             actors[name]->GetBaseColor()->Set(r, g, b, alpha); // store the original color - for selection purposes
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
+		}
+	}
+
+	void VtkDisplay::SetObjectRadius(std::string name, float radius)
+	{
+		if (actors.find(name) != actors.end()) // if there is such object
+		{
+			vtkSmartPointer<vtkAlgorithm> algorithm = actors[name]->GetMapper()->GetInputConnection(0, 0)->GetProducer();
+			vtkSmartPointer<vtkSphereSource> srcReference = vtkSphereSource::SafeDownCast(algorithm);
+			srcReference->SetRadius(radius);
 		}
 	}
 
@@ -1048,7 +1125,7 @@ namespace piper {
             {
                 if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
                 {
-                    if (selectCells)
+                    if (selectCells && it->second->GetOriginalDataSet()->GetNumberOfCells() > 0)
                         deselectCells(it->second);
                     if (selectPoints)
                         deselectPoints(it->second);
@@ -1082,7 +1159,7 @@ namespace piper {
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
                 // update the information about number of selected cells and points
-                if (selectCells)
+                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
                 {
                     vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
                     int counter = 0;
@@ -1108,7 +1185,7 @@ namespace piper {
                 }
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
-                if (selectCells)
+                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
                 {
@@ -1391,6 +1468,58 @@ namespace piper {
         rw->Render();
     }
 
+	void VtkDisplay::SelectElementsByEntities()
+	{
+		std::vector <std::string> selectedActorNames = GetSelectedActorNames();
+		if (selectedActorNames.size() > 0){
+			for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it){
+				actors[*it];
+
+				// find the actor to which the cell belongs and turn on coloring by selection for it
+				vtkSmartPointer<VtkDisplayActor> pickedActor = actors[*it];
+				vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+				// if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
+				// in order to map 3D elements to 2D surfaces) and that means the IDs of the rendered mesh are not the same as the IDs in the orignial mesh -> need to be mapped
+				vtkIdTypeArray *originalCellsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
+
+				vtkSmartPointer<vtkBitArray> sel_primitives;
+				// if it does not have the selection array yet, we need to make sure we update the mapper after creating it
+				if (!pickedActor->GetOriginalDataSet()->GetCellData()->HasArray(SELECTED_PRIMITIVES))
+				{
+					sel_primitives = st->ObtainSelectionArrayCells(pickedActor->GetOriginalDataSet(), false); // do the reset later if needed so that we have the original value
+					// update the mapper - without the update, it somehow happens that the first select does not get registered in the SELECTED_PRIM array of the rendered mesh
+					// not sure why and how, it should not be happening...but this fixes it until I figure out what to do
+					pickedActor->GetOriginalDataSet()->Modified();
+					pickedActor->GetMapper()->Update();
+					originalCellsMap = vtkIdTypeArray::SafeDownCast(renderedData->GetCellData()->GetArray(OriginalCellIdsArrayName.data())); // re-read the originalCellsMap
+				}
+				else // no update needed
+					sel_primitives = st->ObtainSelectionArrayCells(pickedActor->GetOriginalDataSet(), false);  // do the reset later if needed
+
+				int newValue = IS_PRIMITIVE_SELECTED;
+				
+				// if the rendered dataset is mapped from some other orignial data, mark the selected cells also in the rendered dataset
+				// NOTE that we could simply mark the original data as modified and call update, but this SHOULD be faster, as only the scalar data is updated,
+				// instead of re-creating the whole geometry and other things
+				if (originalCellsMap != NULL)
+				{
+					auto sel_primitivesRendered = st->ObtainSelectionArrayCells(renderedData, DESELECT_ACTOR);
+					// each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
+					// we need to go through the entire map array and find each such cell
+					for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+					{
+						sel_primitivesRendered->SetValue(i, newValue);
+					}
+					sel_primitivesRendered->Modified();
+				}
+
+				highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES);
+			}
+		}
+		rw->Render();
+	}
+
     void VtkDisplay::InvertMeshNodesSelection()
     {
         boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays;
@@ -1515,7 +1644,6 @@ namespace piper {
             st->ObtainSelectionArrayCells(actor->GetOriginalDataSet(), true);
 
         st->ObtainSelectionArrayCells(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
-
         actor->AllCellsDeselected();
     }
 
@@ -1785,6 +1913,19 @@ namespace piper {
         sel_prim->Modified();
         actor->AllPointsDeselected();
     }
+
+	void VtkDisplay::deselectAllPoints()
+	{		
+		for (auto it = actors.begin(); it != actors.end(); it++)
+		{
+			vtkPointSet *data = vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput());
+
+			st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), true);
+			st->ObtainSelectionArrayPoints(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
+
+			it->second->AllPointsDeselected();
+		}
+	}
 
     void VtkDisplay::selectedActorHighlighting(bool on, vtkSmartPointer<VtkDisplayActor> actor)
     {
@@ -2185,6 +2326,8 @@ namespace piper {
             if (!useParallelProjection)
                 SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));
+		case 9:
+			return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, false, true));
         case -1:
         default:
             // disconnect the signal for setting camera focus
@@ -2211,6 +2354,34 @@ namespace piper {
             Render();
         emit optionVisualizeBoxesChanged();
     }
+
+
+	void VtkDisplay::movePoint(int pickPosition[2], double coord[3])
+	{
+
+		double intersection[3];
+		vtkIdType pickedCellID = rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).AttributeID;
+		if (GetPickedPointOnMesh(pickPosition, intersection))
+		{
+			vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+			vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
+
+			// finally, find the closest point of the cell to the intersection
+			double minDistance = VTK_DOUBLE_MAX;
+			vtkCell *cell = renderedData->GetCell(pickedCellID);
+			int closestpoint = 0;
+			for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); i++)
+			{
+				double distance = vtkMath::Distance2BetweenPoints(intersection, renderedData->GetPoint(cell->GetPointId(i)));
+				if (distance < minDistance)
+				{
+					minDistance = distance;
+					closestpoint = i;
+				}
+			}
+			renderedData->GetPoint(cell->GetPointId(closestpoint), coord);
+		}
+	}
 
 }
 

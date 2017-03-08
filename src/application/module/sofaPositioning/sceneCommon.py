@@ -55,8 +55,10 @@ def init(moduleName) :
     SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
     global model
-    model = SofaPiper.sml.Model()
-    model.addSoftTissueContact({"capsule", "ligament"})
+    model = SofaPiper.sml.Model(moduleName)
+    if piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"):
+        model.addSoftTissueContact({"capsule"}, doCollision="all")
+        model.addSoftTissueContact({"ligament"}, doCollision="insert")
     if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
         model.addBoneCollision()
     global scene
@@ -117,8 +119,8 @@ def setBoneVisualTag():
 
 def addControllableFrameBones():
     """ add bones inertia frame as controllableFrames """
-    for name,rigid in scene.rigids.items():
-        frameUIName = "B_"+name
+    for id,rigid in scene.rigids.items():
+        frameUIName = "B_"+model.solids[id].name
         controllableFrames[frameUIName] = rigid
 
 def addControllableFrameWorld():
@@ -140,18 +142,18 @@ def addAnatomicalFrames():
             piper.app.logWarning(str(e)+" - ignored")
 
     # create anatomical bone frames
-    # get ISB Bone Coordinate System frames only
+    # get ISB Bone Coordinate System (BCS) and Joint  Coordinate System (JCS) frames
     frameList = piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_BCS")
+    frameList += piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_JCS")
     addedFrames = list()
     for frameName in frameList :
         try:
             framePosition = ff.computeFrame(frameName)
         except Exception as e:
-            piper.app.logDebug("Skipped {0} - {1}".format(frameName, str(e)))
             continue
         else:
             # to which bone belongs this frame ?
-            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone");
+            partOfList = piper.anatomyDB.getPartOfSubClassList(frameName, "Bone", True);
             if not len(partOfList):
                 piper.app.logWarning("Unknown frame {0} - ignored".format(frameName))
                 continue
@@ -159,8 +161,12 @@ def addAnatomicalFrames():
             if rigid is None:
                 piper.app.logWarning("No entity found for frame {0} - ignored".format(frameName))
                 continue
-            controllableFrames[frameName] = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
-            controllableFrames[frameName].dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameRigid = rigid.addAbsoluteOffset(frameName, framePosition.toVec().flatten().tolist())
+            frameRigid.mapping.applyRestPosition=True
+            frameRigid.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showRigidScale)
+            frameRigid.boneName = model.solids[piper.anatomyDB.getReferenceName(rigid.node.name)].name # retrieve the rigid name from the model
+            controllableFrames[frameName] = frameRigid
+
             addedFrames.append(frameName)
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
@@ -220,3 +226,21 @@ def addSpineReferencePoints():
 def setupCollisions():
     for c in scene.model.getSurfaceLinksByTags({"ignoreInitialPenetration"}):
         scene.collisionContacts[c.id].ignoreInitialPenetratedVertex()
+
+def addExtraFrames():
+    hbmModel = piper.sofa.project().model()
+    for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
+        nameList = name.split("__")
+        if len(nameList) == 2 and "extra_frames" == nameList[0]:
+            if not piper.anatomyDB.exists(nameList[1]):
+                piper.app.logWarning("Unknown entity {0} - extra_frames metadata ignored".format(nameList[1]))
+                continue
+            entityRefName = piper.anatomyDB.getReferenceName(nameList[1])
+            if not entityRefName in model.solids:
+                piper.app.logWarning("Entity {0} not in model - extra_frames metadata ignored".format(nameList[1]))
+                continue
+            coordList = []
+            for nodeId in metadata.getNodeIdVec(hbmModel.fem()):
+                coord = hbmModel.fem().getNode(nodeId).get().flatten()
+                coordList.append(coord)
+            scene.param.samplingAdditionalPosition[entityRefName] = coordList

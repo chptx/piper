@@ -1,6 +1,6 @@
 #include "Metadata.h"
 
-
+#include "ParserModelDescription.h"
 #include "Contour.h"
 
 #include <iostream>
@@ -115,6 +115,10 @@ Entity const& Metadata::entity( const std::string& entityname) const {
 		return m_entities.at(entityname);
 }
 
+Entity& Metadata::entity(const std::string& entityname){
+	return m_entities.at(entityname);
+}
+
 
 EntityContact const& Metadata::contact( const std::string& contactname) const {
 	return m_contacts.at(contactname);
@@ -130,6 +134,10 @@ bool Metadata::addContact(EntityContact const& contact) {
 }
 
 EntityJoint const& Metadata::joint( const std::string& jointname) const {
+	return m_joints.at(jointname);
+}
+
+EntityJoint& Metadata::joint(const std::string& jointname){
 	return m_joints.at(jointname);
 }
 
@@ -399,6 +407,94 @@ void serializeCont(std::map<std::string, MetadataType> const& cont, std::string 
     }
 }
 
+template <typename MetadataType>
+void serializeContPmr(std::map<std::string, MetadataType> const& cont, std::string const& tagName,
+    tinyxml2::XMLElement* xmlPiper, FEModel& fem)
+{
+    typedef std::map<std::string, MetadataType> MetadataContType;
+    tinyxml2::XMLElement* element;
+    for (typename MetadataContType::const_iterator it = cont.begin(); it != cont.end(); ++it) {
+        element = xmlPiper->GetDocument()->NewElement(tagName.c_str());
+        it->second.serializePmr(element, fem);
+        xmlPiper->InsertEndChild(element);
+    }
+}
+
+void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+    parser::ParserModelDescription metadatarule;
+    metadatarule.setFile(file, anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
+    if (anthropometry) m_anthropometry.clear();
+    if (entity) m_entities.clear();
+    if (landmark) {
+        for (auto & land : m_landmarks)
+            land.second.clear(fem);
+        m_landmarks.clear();
+    }
+    if (genericmetadata) m_genmetadatas.clear();
+    if (contact) m_contacts.clear();
+    if (joint) m_joints.clear();
+    if (controlpoint) {
+        for (auto & cp : m_controlPoints)
+        {
+            std::map<std::string, InteractionControlPoint> subsets = cp.second.getAllSubsets();
+            for (auto & subset : subsets)
+                subset.second.clear(fem);
+        }
+        m_controlPoints.clear();
+    }
+    //if (anatomicaljoint) m_anatomicalJoints.clear();
+    if (HbmParameter) m_hbmparameters.clear();
+
+    metadatarule.fillmetadata(&fem, *this);
+
+}
+
+void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+    // build tinyxml document
+    tinyxml2::XMLDocument metadata;
+    //tinyxml2::XMLElement* element;
+
+    metadata.InsertEndChild(metadata.NewDeclaration());
+    metadata.InsertEndChild(metadata.NewUnknown("DOCTYPE piper SYSTEM \"ModelRules.dtd\""));
+
+    tinyxml2::XMLElement* xmlMetadata = metadata.NewElement("model_description");
+    metadata.InsertEndChild(xmlMetadata);
+
+    if (anthropometry)
+        m_anthropometry.getActive()->serializePmr(xmlMetadata);
+   
+    if (entity)
+        serializeContPmr(m_entities, "entity", xmlMetadata, fem);
+
+    if (landmark)
+        serializeContPmr(m_landmarks, "landmarks", xmlMetadata, fem);
+
+    if (genericmetadata)
+        serializeContPmr(m_genmetadatas, "genericmetadata", xmlMetadata, fem);
+
+    if (contact)
+        serializeContPmr(m_contacts, "contact", xmlMetadata, fem);
+
+    if (joint)
+        serializeContPmr(m_joints, "joint", xmlMetadata, fem);
+
+    if (HbmParameter)
+        serializeContPmr(m_hbmparameters, "hbm_parameter", xmlMetadata, fem);
+
+    if (controlpoint)
+        serializeContPmr(m_controlPoints, "controlPoint", xmlMetadata, fem);
+
+    // write tinyxml document
+    metadata.SaveFile(file.c_str());
+    if (metadata.Error()) {
+        std::cerr << "[FAILED] Save metadata file (*.pmr): " << file << std::endl;
+        if (metadata.ErrorName())    std::cerr << metadata.ErrorName() << std::endl;
+        if (metadata.GetErrorStr1()) std::cerr << metadata.GetErrorStr1() << std::endl;
+        if (metadata.GetErrorStr2()) std::cerr << metadata.GetErrorStr2() << std::endl;
+    }
+}
+
+
 void Metadata::write(const std::string &file)
 {
    // compute new source and mesh, update modelPath
@@ -517,6 +613,21 @@ bool Metadata::addHbmparameter(HbmParameter const& parameter) {
 void Metadata::removeEntity(std::string entityName)
 {
     m_entities.erase(entityName);
+}
+
+void Metadata::removeLandmark(std::string name)
+{
+	m_landmarks.erase(name);
+}
+
+void Metadata::removeGenericMetadata(std::string name)
+{
+	m_genmetadatas.erase(name);
+}
+
+void Metadata::removeJoint(std::string name)
+{
+	m_joints.erase(name);
 }
 
 void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){

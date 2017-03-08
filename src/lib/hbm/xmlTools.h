@@ -36,6 +36,7 @@ void parseValueCont(ContainerType& valueCont, const tinyxml2::XMLElement* elemen
 
 void serializeCoord(tinyxml2::XMLElement* element, Coord const& point3d);
 void serializeVecCoord(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont);
+void serializeVecCoord(tinyxml2::XMLElement* element, std::vector<Coord> const& point3dCont, VId const& vid);
 
 template<class ContainerType>
 void serializeValueCont(tinyxml2::XMLElement* element, ContainerType const& valueCont)

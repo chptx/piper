@@ -29,13 +29,13 @@ namespace piper {
             static const std::array<std::string,3> AxisNameToStr={{"x","y","y"}};
 
 		/**
-		* @brief A FEFrame.
+		* @brief A Frame.
 		*
 		* Container for a frame defined by three nodes and store information to be able to generate orientation quaternion 
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class HBM_EXPORT FEFrame : public MeshComponentIdName< VId, FEFrame> {
+		class HBM_EXPORT Frame : public MeshComponentIdName< VId, Frame> {
 		public :
 
 
@@ -48,13 +48,13 @@ namespace piper {
 			/*!
 			*  \brief Constructor
 			*
-			*  Constructor of FEFrame
+			*  Constructor of Frame
 			*
 			*/
-			explicit FEFrame(tinyxml2::XMLElement* element);
-			FEFrame();
+			explicit Frame(tinyxml2::XMLElement* element);
+			Frame();
 
-			~FEFrame() {};
+			~Frame() {};
 
 			/*!
 			*  \brief set origin of the frame
@@ -186,17 +186,17 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 
-			explicit FEFrame(const Id& nid);
+			explicit Frame(const Id& nid);
 
 
 
 		};
 
 
-		class Frames : public MeshComponentContainer< FEFrame> {
+		class Frames : public MeshComponentContainer< Frame> {
 
 		public:
-            Frames(): MeshComponentContainer< FEFrame>( "FRAMES")  {}
+            Frames(): MeshComponentContainer< Frame>( "FRAMES")  {}
 		};
 
 	}

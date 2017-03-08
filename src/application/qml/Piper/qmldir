@@ -7,6 +7,7 @@ MouseInteractorToolButton 1.0 MouseInteractorToolButton.qml
 DefaultVtkViewer        1.0 DefaultVtkViewer.qml
 LabeledSlider           1.0 LabeledSlider.qml
 DisplayGroupBox         1.0 DisplayGroupBox.qml
+MetaEditorGroupBox      1.0 MetaEditorGroupBox.qml
 PickersOptionWindow     1.0 PickersOptionWindow.qml
 QualityColorationWindow 1.0 QualityColorationWindow.qml
 EntityTreeBrowser       1.0 EntityTreeBrowser.qml
@@ -18,4 +19,7 @@ VtkViewerCommonTools    1.0 VtkViewerCommonTools.qml
 SpinSliderComponent     1.0 SpinSliderComponent.qml
 StiffnessInput          1.0 StiffnessInput.qml
 ToolTip                 1.0 ToolTip.qml
+TargetInfo              1.0 TargetInfo.qml
+MouseToolSelection      1.0 MouseToolSelection.qml
+
 

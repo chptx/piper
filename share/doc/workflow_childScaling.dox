@@ -9,7 +9,7 @@ This workflow is only a small demonstration of utilizing custom matlab/octave sc
 - Click on "PIPER-child scaling" in the right menu, the \ref wrkfl_childScaleGUI "Child scaling GUI" will appear.
 - Choose the "Child_scaling" set of control points in the combobox.
 - Check the "Preview" checkbox.
-- Choose the target age using either the slider or the arrows next to the number of months. The scaling is limited to the range 18-72 months. Whenever you set a new target, you should see the red preview of what the model will look like.
+- Choose the target age using either the slider or the arrows next to the number of months, or move the second slider to select the desired height (in mm). The scaling is limited to the range 18-72 months. Whenever you set a new target, you should see the red preview of what the model will look like.
 - Click Apply to get the scaled model. <i>Note: \ref secKrigingNugget settings affect this deformation as well</i>
 
 \anchor wrkfl_childScaleGUI \image html workflow_childScale_GUI.png "Child scaling GUI"

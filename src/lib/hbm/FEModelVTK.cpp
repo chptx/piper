@@ -815,7 +815,6 @@ namespace piper {
 #pragma region LandmarkHandling
         void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)
         {
-
             VId const& LandmarkgroupNodes = landmark->get_groupNode();
             VId const& LandmarkNodes = landmark->node;
             Landmark::Type type = landmark->type();
@@ -836,11 +835,6 @@ namespace piper {
                 case Landmark::Type::SPHERE:
                 {
                     LandmarkType = "SPHERE";
-                    break;
-                }
-                case Landmark::Type::IITD_WORKAROUND_GOUPNODE:
-                {
-                    LandmarkType = "IITD_WORKAROUND_GOUPNODE";
                     break;
                 }
             }

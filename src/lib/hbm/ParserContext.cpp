@@ -358,7 +358,9 @@ namespace piper {
 
 
             void fileRessourceUpdate::write(std::string const& line) {
-                m_file << line << std::endl;
+                // do not use std::endl - that, apart from writing "\n", also flushes out the stream which can slow down writing significantly 
+                // especially when writing to for example a network drive
+                m_file << line << "\n";
             }
 
             ParserFormatRule::Kw const& fileRessourceParse::getCurrentLineKeyword() const {
@@ -664,28 +666,28 @@ namespace piper {
 
                 else if (curobjtype == "Frame") {
                     if (methodcontext.method_name == "setId") {
-                        apply_setId<FEFrame>();
+                        apply_setId<Frame>();
                     }
                     else if (methodcontext.method_name == "setName") {
-                        applyMethod< apply_setName<FEFrame>>();
+                        applyMethod< apply_setName<Frame>>();
                     }
                     else if (methodcontext.method_name == "setOrigin") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setOrigin<FEFrame>>(kwsource);
+						applyMethod< apply_setOrigin<Frame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstAxis") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setFirstAxis<FEFrame>>(kwsource);
+						applyMethod< apply_setFirstAxis<Frame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setPlane") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setPlane<FEFrame>>(kwsource);
+						applyMethod< apply_setPlane<Frame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstDirection") {
-                        applyMethod< apply_setFirstDirection<FEFrame>>();
+                        applyMethod< apply_setFirstDirection<Frame>>();
                     }
                     else if (methodcontext.method_name == "setSecondDirection") {
-                        applyMethod< apply_setSecondDirection<FEFrame>>();
+                        applyMethod< apply_setSecondDirection<Frame>>();
                     }
                 }
 

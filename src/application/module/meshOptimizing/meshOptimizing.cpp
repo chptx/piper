@@ -506,6 +506,10 @@ namespace piper {
             pInfo() << START << "Apply mesh surface smoothing...";
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntitiesToProcess(entitiesToProcessNames);
+
+            m_smoothOptionInt[PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT);
+            m_smoothOptionInt[PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT);            
+            m_smoothOptionDouble[PARAM_KRIG_SPLIT_OVERLAP_SLIDER] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP_SLIDER);
             
             bool success = false;
             if (optionTaubinFIR()) {

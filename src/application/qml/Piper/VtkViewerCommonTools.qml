@@ -18,6 +18,10 @@ GroupBox
         {
             Layout.fillWidth: true
         } 
+        MetaEditorGroupBox
+        {
+            Layout.fillWidth : true
+        }
         ModuleToolWindowButton
         {
             Layout.fillWidth: true
@@ -37,8 +41,9 @@ GroupBox
         ModuleToolWindowButton 
         {
             Layout.fillWidth: true
-            text:"Compute \&Quality"
+            text:"Element Quality"
             toolWindow: qualityColorationWindow
+			tooltip: qsTr("Display element quality ranges")
             shortcutChar: "Q"
         }
         DispSettingsGroupBox

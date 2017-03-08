@@ -40,7 +40,7 @@
 <!ELEMENT innerNormal (#PCDATA)>
 
 <!ELEMENT landmark (name,node?,groupNode?)>
-<!ATTLIST landmark type (point|sphere|barycenter|iitd_workaround_groupnode) #IMPLIED>
+<!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 
 <!ELEMENT controlPoint (name,(controlPointSubset*|(weight*,((nodeId+)|(point3d+)))))> <!-- contains any number of subsets or one unnamed "implicit" subset ! -->
 <!ATTLIST controlPoint role (source|target) #IMPLIED>

@@ -36,7 +36,7 @@ set(HEADER_FILES
 	ParserModelDescription.h
 	ParserModelFile.h
 	ParserFormatRule.h
-	FEFrame.h
+	Frame.h
 	IdGenerator.h
 	IdRegistrator.h
 	IdRegistrator.inl
@@ -82,7 +82,7 @@ set(SOURCE_FILES
 	ParserModelDescription.cpp
 	ParserModelFile.cpp
 	ParserFormatRule.cpp
-	FEFrame.cpp
+	Frame.cpp
 	FEModelParameter.cpp
 	IdRegistrator.cpp
 	EntityJoint.cpp

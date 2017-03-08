@@ -1,4 +1,4 @@
-#include "FEFrame.h"
+#include "Frame.h"
 
 #include "xmlTools.h"
 #include <sstream>
@@ -9,44 +9,44 @@
 namespace piper {
 	namespace hbm {
 
-		FEFrame::FEFrame(tinyxml2::XMLElement* element):MeshComponentIdName< VId, FEFrame>( true), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+		Frame::Frame(tinyxml2::XMLElement* element):MeshComponentIdName< VId, Frame>( true), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {parseXml( element);}
 
-		FEFrame::FEFrame(): MeshComponentIdName< VId, FEFrame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+		Frame::Frame(): MeshComponentIdName< VId, Frame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
-		FEFrame::FEFrame(const Id& nid): MeshComponentIdName< VId, FEFrame>( nid) {};
+		Frame::Frame(const Id& nid): MeshComponentIdName< VId, Frame>( nid) {};
 
-		void FEFrame::convId( std::map<Id,Id>& map_id) {
+		void Frame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
 				m_def[n] = map_id[m_def[n]];
 			}
 		}
 
 
-		void FEFrame::setOrigin( const Id& id) {
+		void Frame::setOrigin( const Id& id) {
 			m_origin = id;
 			m_hasorigin = true;
 		}
 
-		void FEFrame::setFirstDirection( const Id& id, AxisName dir) {
+		void Frame::setFirstDirection( const Id& id, AxisName dir) {
 			m_firstd = id;
 			m_firstdirection=dir;
 			m_hasfirstd=true;
 			m_hasfirstdirection=true;
 		}
 
-		void FEFrame::setFirstDirection( const Id& id) {
+		void Frame::setFirstDirection( const Id& id) {
 			m_hasfirstd=true;
 			m_firstd = id;
 		}
 
-		void FEFrame::setFirstDirection(AxisName dir) {
+		void Frame::setFirstDirection(AxisName dir) {
 			m_hasfirstdirection=true;
 			m_firstdirection=dir;
 		}
 
-		void FEFrame::setFirstDirection( const std::string& dir) {
+		void Frame::setFirstDirection( const std::string& dir) {
 			m_hasfirstdirection=true;
 			std::string dirlower( dir);
 			std::transform(dirlower.begin(), dirlower.end(), dirlower.begin(), ::tolower);
@@ -58,31 +58,31 @@ namespace piper {
                 m_firstdirection = AxisName::Z;
             else {
                 std::stringstream str;
-                str << "FEFrame : " << std::endl;
+                str << "Frame : " << std::endl;
                 str << "Undefined axis name in setFirstDirection method: " << dirlower << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
             m_hasfirstdirection=true;
 		}
 
-		void FEFrame::setSecondDirection( const Id& id, AxisName dir) {
+		void Frame::setSecondDirection( const Id& id, AxisName dir) {
 			m_planedef = id;
 			m_plane=dir;
 			m_hasplanedef=true;
 			m_hasplane=true;
 		}
 
-		void FEFrame::setSecondDirection( const Id& id) {
+		void Frame::setSecondDirection( const Id& id) {
 			m_hasplanedef=true;
 			m_planedef = id;
 		}
 
-		void FEFrame::setSecondDirection( AxisName dir) {
+		void Frame::setSecondDirection( AxisName dir) {
 			m_plane=dir;
 			m_hasplane=true;
 		}
 
-		void FEFrame::setSecondDirection( const std::string& dir) {
+		void Frame::setSecondDirection( const std::string& dir) {
 			m_hasplane=true;
 			std::string dirlower( dir);
 			std::transform(dirlower.begin(), dirlower.end(), dirlower.begin(), ::tolower);
@@ -94,22 +94,22 @@ namespace piper {
                 m_plane = AxisName::Z;
             else {
                 std::stringstream str;
-                str << "FEFrame : " << std::endl;
+                str << "Frame : " << std::endl;
                 str << "Undefined axis name in setFirstDirection method: " << dirlower << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
         }
 
-		bool FEFrame::isCompletelyDefined() const {
+		bool Frame::isCompletelyDefined() const {
 			return (m_hasorigin && m_hasfirstd && m_hasplanedef && m_hasfirstdirection && m_hasplane);
 		}
 
-		bool FEFrame::hasOnlyOrigin() const {
+		bool Frame::hasOnlyOrigin() const {
 			return (m_hasorigin && (!m_hasfirstd | !m_hasplanedef | !m_hasfirstdirection | !m_hasplane));
 		}
 
 
-		void FEFrame::getMatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
+		void Frame::getMatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
 			AxisName firstdirection,
 			AxisName SecondDirection,
 			Eigen::Matrix3d& orient) {
@@ -164,7 +164,7 @@ namespace piper {
 		}
 
 
-		void FEFrame::getQuatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
+		void Frame::getQuatOrientation(const Coord& org, const Coord& cfirst, const Coord& cplane,
 			AxisName firstdirection,
 			AxisName SecondDirection,
 			Eigen::Quaternion<double>& quat) {
@@ -176,7 +176,7 @@ namespace piper {
 		}
 
 
-		void FEFrame::serializeXml(tinyxml2::XMLElement* element) const {
+		void Frame::serializeXml(tinyxml2::XMLElement* element) const {
 			tinyxml2::XMLElement* xmlId;
 			xmlId = element->GetDocument()->NewElement("Id");
 			xmlId->SetText( m_id);
@@ -225,7 +225,7 @@ namespace piper {
 			}
 		}
 
-		void FEFrame::parseXml(tinyxml2::XMLElement* element) {
+		void Frame::parseXml(tinyxml2::XMLElement* element) {
 			std::stringstream id(element->FirstChildElement("Id")->GetText());
 			id >> m_id;
 			if (element->FirstChildElement("OriginId")) {
@@ -273,7 +273,7 @@ namespace piper {
 
 		}
 
-		Coord FEFrame::normFirstDirection( const Coord& org, const Coord& coord, const double& norm) {
+		Coord Frame::normFirstDirection( const Coord& org, const Coord& coord, const double& norm) {
 			Eigen::Vector3d v1= coord - org;
 			m_normFirstdirection = v1.norm();
 			v1.normalize();
@@ -282,7 +282,7 @@ namespace piper {
 			return newcoord;
 		}
 
-		void FEFrame::register_frameinfo(std::vector<Id> rf){
+		void Frame::register_frameinfo(std::vector<Id> rf){
 			m_origin = rf.at(0);
 			m_firstd = rf.at(1);
 			m_planedef = rf.at(2);
@@ -291,7 +291,7 @@ namespace piper {
 			std::cout << "m_planedef:  " << m_planedef << std::endl;
 		}
 
-		Coord FEFrame::normSecondDirection( const Coord& org, const Coord& coord, const double& norm) {
+		Coord Frame::normSecondDirection( const Coord& org, const Coord& coord, const double& norm) {
 			Eigen::Vector3d v1= coord - org;
 			m_normSeconddirection = v1.norm();
 			v1.normalize();

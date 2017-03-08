@@ -18,13 +18,12 @@
 #include "VtkMouseInteract.h"
 
 #include "QVTKFramebufferObjectItem.h"
-#include <QObject>
-#include <QString>
-#include <QQmlApplicationEngine>
-#include <QFutureWatcher>
 
 #include <vtkCamera.h>
 #include <vtkScalarsToColors.h>
+#include <vtkPlane.h>
+
+#include <QFutureWatcher>
 
 namespace piper {
 
@@ -236,6 +235,13 @@ namespace piper {
 			SetObjectColor(name, r, g, b, a);
 		}
 
+		/// <summary>
+		/// Sets the radius of th object.
+		/// </summary>
+		/// <param name="name">The name of the object.</param>
+		/// <param name="radius">The radius of the object.</param>
+		void SetObjectRadius(std::string name, float radius);
+
         /// <summary>
         /// Sets the diffuse color of the point highlighters (spheres rendered around points of the dataset)and opacity for the specified actor.
         /// Note - this changes color only for the "pointHighlighters", not the "selectedPointsHighlighters".
@@ -434,6 +440,11 @@ namespace piper {
         /// For each active actor in the scene, selects all nodes that belong to at least one selected element.
         /// </summary>
         Q_INVOKABLE void SelectElementsByNodes();
+
+		/// <summary>
+		/// For each active actor in the scene, selects all entities that belong to at least one selected element.
+		/// </summary>
+		Q_INVOKABLE void SelectElementsByEntities();
         
         /// <summary>
         /// For each active actor in the scene, selects all nodes that are not selected and deselect all that are.
@@ -444,7 +455,7 @@ namespace piper {
         /// For each active actor in the scene, selects all elements that are not selected and deselect all that are.
         /// </summary>
         Q_INVOKABLE void InvertCellsSelection();
-                
+                       
         /// <summary>
         /// Selects the selection box with the specified actor name that is managed by this display's highlights. Nothing happens if it there is no box with this ID.
         /// </summary>
@@ -811,6 +822,32 @@ namespace piper {
         /// <param name="z">The angle of rotation along z-axis.</param>
         void SetActorRotation(QString name, double x, double y, double z);
 
+        /// <summary>
+        /// Turns on or off clipping by the global plane. Modify the plane by using the SetGlobalClipPlanePosition and SetGlobalClipPlaneNormal methods.
+        /// </summary>
+        /// <param name="on">If set to <c>true</c>, clipping will be turned on, if set to <c>false</c> it will be turned off.</param>
+        /// <seealso cref="SetGlobalClipPlanePosition" />
+        /// <seealso cref="SetGlobalClipPlaneNormal" />
+        Q_INVOKABLE void UseGlobalClipping(bool on);
+
+        /// <summary>
+        /// Sets the position of the global clipping plane.
+        /// </summary>
+        /// <param name="distanceFrom0">The distance from zero along the normal of the plane.</param>
+        /// <seealso cref="UseGlobalClipping" />
+        /// <seealso cref="SetGlobalClipPlaneNormal" />
+        Q_INVOKABLE void SetGlobalClipPlanePosition(double distanceFrom0);
+
+        /// <summary>
+        /// Sets the normal of the global clipping plane.
+        /// </summary>
+        /// <param name="nx">The x component of the normal.</param>
+        /// <param name="ny">The y component of the normal.</param>
+        /// <param name="nz">The z component of the normal.</param>
+        /// <seealso cref="UseGlobalClipping" />
+        /// <seealso cref="SetGlobalClipPlanePosition" />
+        Q_INVOKABLE void SetGlobalClipPlaneNormal(double nx, double ny, double nz);
+
 public:
 		/// <summary>
 		/// Returns vtkRenderWindow
@@ -822,6 +859,13 @@ public:
 		/// </summary>
         boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *GetDisplayActors();
 
+		/// <summary>
+		/// Clears the selection array for the mesh represented by the all actors.
+		/// In case the mesh is mapped using vtkDataSurfaceFilter, which is done if the original input mesh is vtkUnstructuredGrid, it resets the selection for both
+		/// the original unstructured grid and for the rendered surface mesh.
+		/// </summary>
+		void deselectAllPoints();
+
         // a generator of highlighting primitives for this display
         VtkDisplayHighlighters highlights;
         // name of the scalar arrays that vtkDataSetSurfaceFilter creates to map the original input mesh (which has 3D elements) to the output surface mesh
@@ -830,6 +874,9 @@ public:
         std::string OriginalPointIdsArrayName = ORIGINAL_POINT_IDS;
 
         unsigned int _p_defaultColor = 0xFFDDDDDD;
+
+		boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> updatedActors;
+		void movePoint(int pickPosition[2], double coord[3]);
 
         double POINTHIGHLIGHT_DEF_RADIUS = 0.01; // in metres, can be set from the GUI (TODO - setting it from the GUI)
         double POINTHIGHLIGHT_RADIUS = POINTHIGHLIGHT_DEF_RADIUS; // POINTHIGHLIGHT_DEF_RADIUS in units of the current model, is converted when model changes
@@ -859,6 +906,12 @@ public:
         /// Resets the camera of the display - whole scene becomes visible, focus point gets reset to (0,0,0).
         /// </summary>
         Q_INVOKABLE void ResetCamera();
+
+		/// <summary>
+		/// Set the camera in the given axis direction
+		/// <param name="axis">Integer representing the aixs. <c>0</c>: x axis, <c>1</c>: y axis, <c>2</c>: z axis.
+		/// </summary>
+		Q_INVOKABLE void SetCamera(int axis);
     
 		/// <summary>
 		/// Creates a new rw if it is not existent or loads it from the parent qml file and creates a new renderer and QTVTKInteractor
@@ -984,6 +1037,7 @@ public:
         bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
         int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
         vtkSmartPointer<vtkEventQtSlotConnect> mConnect;
+        vtkSmartPointer<vtkPlane> globalClipPlane; // when global clipping is enabled, this clipping plane will be applied to all actors
         
         vtkSmartPointer<hbm::vtkSelectionTools> st;
         vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering

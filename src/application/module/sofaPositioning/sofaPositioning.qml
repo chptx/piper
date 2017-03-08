@@ -16,10 +16,6 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
-    ExclusiveGroup {
-        id: interactorExclusiveGroup
-    }
-
     Shortcut {
         sequence: "F4"
         onActivated: controlToolWindow.sofaSceneAnimateAction.trigger()
@@ -30,7 +26,9 @@ ModuleLayout {
         checkable: true
         checked: true
         tooltip: "Camera only"
-        exclusiveGroup: interactorExclusiveGroup
+        property string leftButtonHelp: "double-click to set the rotation center"
+        property string middleButtonHelp: "click to pan view, wheel to zoom"
+        property string rightButtonHelp: "click to rotate view"
         onTriggered: {
             SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         }
@@ -49,8 +47,8 @@ ModuleLayout {
     }
 
     Action {
-        id: reloadModule        
-        onTriggered: loadSimulation()
+        id: reloadModule
+        onTriggered: physPositioningInteractiveAction.trigger()
     }
 
     EnvironmentUpdater {id: envUpdater}
@@ -66,14 +64,17 @@ ModuleLayout {
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
-            sofaSceneUpToDate.reloaded();
+            sofaSceneUpToDate.loaded();
             return;
         }
         else {
+            context.setBusy();
+            context.busyCancelVisible = true;
             var sceneFile = "file:scenePreparePositioning.py"
             scenePreparation=true;
-            if (Qt.resolvedUrl(sofaScene.source) === sceneFile)
+            if (Qt.resolvedUrl(sofaScene.source) === sceneFile) {
                 sofaScene.reload()
+            }
             else
                 sofaScene.source = sceneFile;
             cameraInteractor.trigger();
@@ -106,6 +107,11 @@ ModuleLayout {
                 return;
             if ("" === sofaScene.source)
                 return;
+            if (context.busyTaskCancelRequested) {
+                sofaSceneUpToDate.cancelSceneLoading();
+                return;
+            }
+
             if (scenePreparation) {
                 scenePreparation = false;
                 sofaScene.source = "file:scenePositioning.py";
@@ -115,7 +121,7 @@ ModuleLayout {
                 // back to the default value
                 scenePreparation = true;
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAllNodesActivated", false);
-                sofaSceneUpToDate.reloaded();
+                sofaSceneUpToDate.loaded();
             }
         }
     }
@@ -154,29 +160,15 @@ ModuleLayout {
             action: controlToolWindow.sofaSceneAnimateAction
         }
 
-        GroupBox {
-            title: "Mouse manipulator"
-            GridLayout {
-                columns: 3
-                MouseInteractorToolButton {
-                    action: cameraInteractor
-                }
-                MouseInteractorToolButton {
-                    action: fixedBoneToolWindow.interactor
-                }
-                MouseInteractorToolButton {
-                    action: landmarkToolWindow.interactor
-                }
-//                MouseInteractorToolButton {
-//                    action: frameToolWindow.interactor
-//                }
-                MouseInteractorToolButton {
-                    action: spineToolWindow.interactor
-                }
-            }
-            Component.onCompleted: {
-                enabled = context.hasModel;
-            }
+        MouseToolSelection {
+            Layout.fillWidth: true
+            mouseToolActionArray: [
+                cameraInteractor,
+                fixedBoneToolWindow.interactor,
+                landmarkToolWindow.interactor,
+//                frameToolWindow.interactor,
+                spineToolWindow.interactor
+            ]
         }
 
         ModuleToolWindowButton {

@@ -29,7 +29,9 @@ ModuleToolWindow {
         iconSource: "qrc:/icon/cursor.png"
         text: "L"
         tooltip: "Landmark interactor"
-        exclusiveGroup: interactorExclusiveGroup
+        property string leftButtonHelp: "click on a landmark to select it, click on a target to move it by dragging the arrows"
+        property string middleButtonHelp: cameraInteractor.middleButtonHelp
+        property string rightButtonHelp: cameraInteractor.rightButtonHelp
         onToggled: {
             sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "setShowCtrlp", checked);
             currentLandmarkCtrlpName="";

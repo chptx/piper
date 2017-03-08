@@ -40,26 +40,27 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION LANDMARK-->
 <!-- ************************************* -->
-<!ELEMENT landmarks				(keyword*)>
+<!ELEMENT landmarks				(keyword*|coord)>
 <!ATTLIST landmarks
 		  name					CDATA			#REQUIRED
-		  type					(point|sphere|barycenter|iitd_workaround_groupnode)	#REQUIRED
+		  type					(point|sphere|barycenter)	#REQUIRED
 >
 
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPointSubset			(keyword*|coord)>
-<!ATTLIST controlPointSubset
-		  association			CDATA	        #IMPLIED		
-		  weight				CDATA           #IMPLIED
->
-<!ELEMENT controlPoint			(keyword*|coord|controlPointSubset*)*>
+<!ELEMENT controlPoint			(keyword*|coord|coordfix|controlPointSubset*)*>
 <!ATTLIST controlPoint
 		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
 >
+<!ELEMENT controlPointSubset			(keyword*|coord|coordfix)>
+<!ATTLIST controlPointSubset
+		  association			CDATA	        #IMPLIED		
+		  weight				CDATA           #IMPLIED
+>
 <!ELEMENT coord				(#PCDATA)>
+<!ELEMENT coordfix      	(#PCDATA)>
 
 <!-- ************************************* -->
 <!-- ASSOCIATION JOINT-->
@@ -85,7 +86,7 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION FRAME-->
 <!-- ************************************* -->
-<!ELEMENT setFrame				(keyword|variable)>
+<!ELEMENT setFrame				(keyword)>
 <!ATTLIST setFrame
 		  type					CDATA			"local"
 >

@@ -19,7 +19,7 @@ protected:
 
     void checkSize()
     {
-        EXPECT_EQ(13,targetList.size());
+        EXPECT_EQ(14,targetList.size());
     }
 
     //void checkAnthropometricLengthTarget()
@@ -76,14 +76,16 @@ protected:
 
     void checkFrameToFrameTarget()
     {
-        EXPECT_EQ(1, targetList.frameToFrame.size());
-        FrameToFrameTarget const& target = targetList.frameToFrame.front();
+        EXPECT_EQ(2, targetList.frameToFrame.size());
+        auto it = targetList.frameToFrame.begin();
+        FrameToFrameTarget const& target = *it;
         EXPECT_EQ("Head_position", target.name());
         EXPECT_EQ(units::Length::mm, target.unit());
+        ASSERT_FALSE(target.isRelative);
         EXPECT_EQ("W_origin", target.frameSource);
         EXPECT_EQ("B_skull", target.frameTarget);
 
-        ASSERT_TRUE(target.value().find(0)!=target.value().end());
+        EXPECT_TRUE(target.value().find(0)!=target.value().end());
         EXPECT_DOUBLE_EQ(0.15, target.value().at(0));
         EXPECT_TRUE(target.value().find(1)==target.value().end());
         EXPECT_TRUE(target.value().find(2)==target.value().end());
@@ -91,7 +93,12 @@ protected:
         EXPECT_DOUBLE_EQ(0.2, target.value().at(3));
         EXPECT_TRUE(target.value().find(4)==target.value().end());
         EXPECT_TRUE(target.value().find(5)==target.value().end());
-        EXPECT_EQ(JointTarget::MaskType({true,false,false,true,false,false}),target.mask());
+        EXPECT_EQ(FrameToFrameTarget::MaskType({true,false,false,true,false,false}),target.mask());
+
+        ++it;
+        FrameToFrameTarget const& target2 = *it;
+        EXPECT_EQ("Head_position_relative", target2.name());
+        EXPECT_TRUE(target2.isRelative);
     }
 
 	void checkScalingParameterTarget()

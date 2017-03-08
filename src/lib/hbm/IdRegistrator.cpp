@@ -2,7 +2,7 @@
 #include "Node.h"
 #include "Element.h"
 #include "Group.h"
-#include "FEFrame.h"
+#include "Frame.h"
 #include "FEModelParameter.h"
 
 #include <sstream>
@@ -16,7 +16,7 @@ template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupEle
 template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupElements2D>;
 template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupElements3D>;
 template class piper::hbm::IdRegistrator<piper::hbm::Group, piper::hbm::GroupGroups>;
-template class piper::hbm::IdRegistrator<piper::hbm::FEFrame, piper::hbm::FEFrame>;
+template class piper::hbm::IdRegistrator<piper::hbm::Frame, piper::hbm::Frame>;
 template class piper::hbm::IdRegistrator<piper::hbm::FEModelParameter, piper::hbm::FEModelParameter>;
 
 

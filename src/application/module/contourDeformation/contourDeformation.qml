@@ -33,7 +33,7 @@ ModuleLayout
         ModuleToolWindowButton
         {
             text:"\& Edit ContourCL "
-            enabled : false
+            //enabled : false
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }
@@ -48,7 +48,7 @@ ModuleLayout
             text:"\&Help"
             toolWindow: contourDeformationHelpWindow
             shortcutChar: "H"
-        }
+        }        
         VtkViewerCommonTools
         {
             anchors.bottom: parent.bottom

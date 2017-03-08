@@ -13,7 +13,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "Spline.h"
 #include "BodyRegion.h"
-#include "hbm/Metadata.h"
+
 namespace piper {
 	namespace contours {
 
@@ -51,14 +51,13 @@ namespace piper {
 			std::string special_landmark1;
 			std::string special_landmark2;
 
-			hbm::FEFrame fm;
+			hbm::Frame fm;
 
 			Eigen::MatrixXd proximalbr;
 			Eigen::MatrixXd distalbr;
 
 			std::string proximal_landmark;
 			std::string distal_landmark;
-//			EntityJoint("Left_tibiofemoral_joint");
 
 			std::string entityjointname;
 			std::array<bool, 3> hierarchy_side;

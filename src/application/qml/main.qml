@@ -7,13 +7,10 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
-import piper.BodyDimTargetGen 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
 import SofaApplication 1.0
-
-import "qrc:///module//bodyDimTargetGen" 1.0
 
 ApplicationWindow {
 
@@ -41,15 +38,6 @@ ApplicationWindow {
      * Sofa simulation
      */
     property var sofaScene: SofaScene { asynchronous: true }
-    Connections {
-        target: sofaScene
-        onStatusChanged: {
-            if (SofaScene.Loading === newStatus || SofaScene.Unloading === newStatus)
-                context.setBusy();
-            else
-                context.setNotBusy();
-        }
-    }
     /** Keep track of the up to date sofa scene
       \todo: move this code in a seperate component and instanciate it only in sofa based modules
       */
@@ -59,7 +47,7 @@ ApplicationWindow {
         property string moduleName: ""
 
         signal reloadNeeded()
-        signal reloaded()
+        signal loaded()
 
         function reset() {
             if (moduleName !== applicationWindow.currentModuleName) {
@@ -72,8 +60,15 @@ ApplicationWindow {
                 reloadNeeded();
             }
         }
-        onReloaded: {
+        function cancelSceneLoading() {
+            sofaScene.source = "";
+            loaded();
+        }
+
+        onLoaded: {
             sofaSceneUpToDate.moduleName = applicationWindow.currentModuleName;
+            context.setNotBusy();
+            context.busyTaskCancelled();
         }
     }
     Connections {
@@ -124,10 +119,6 @@ ApplicationWindow {
         settingsWindow.height = applicationWindow.height
     }
 
-     BodyDimTargetGen {
-         id: myBodyDimTargetGen
-     }
-
      ModelHistoryNameDialog {
          id: renameModelHistoryDialog
          title: qsTr("Rename the current model")
@@ -164,6 +155,7 @@ ApplicationWindow {
         iconSource: "qrc:///icon/document-open.png"
         shortcut: StandardKey.Open
         onTriggered: openDialog.open()
+        enabled: !context.isBusy
     }
 
     Action {
@@ -192,7 +184,8 @@ ApplicationWindow {
         id: settings
         category: "application"
 
-		property url recentModelFolder
+        property url recentModelFolder
+        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -218,12 +211,13 @@ ApplicationWindow {
         tooltip: qsTr("Load Control Point Weight")
         onTriggered: openCtrlPtWeight.open()
     }
-    Action {
-        id: loadDBAction
-        text: qsTr("Load DataBase")
-        tooltip: qsTr("Load anthropometric DataBase")
-        onTriggered: openDataBase.open()
-    }
+
+	Action {
+		id: targetInformationAction
+		text: qsTr("Target not loaded")
+		//text.bold: true
+		iconSource: "qrc:///icon/redCircle.png"
+	}
 
     QtObject {
         id: recentProjects
@@ -284,6 +278,7 @@ ApplicationWindow {
         tooltip: "Save project"
         shortcut: StandardKey.Save
         iconSource: "qrc:///icon/document-save.png"
+        enabled: !context.isBusy
         onTriggered: {
             if (context.projectFile.toString()==="")
                 saveAsAction.trigger()
@@ -301,7 +296,7 @@ ApplicationWindow {
 
     Action {
         id: importFEmodelAction
-        text: qsTr("Import HBM from vendor files")
+        text: qsTr("Import HBM from FE files")
         tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
         onTriggered: importFEModelDialog.open()
     }
@@ -320,11 +315,13 @@ ApplicationWindow {
         onTriggered: importModelDialog.open()
     }
     
-     Action {
+    
+
+    Action {
         id: importTargetAction
         enabled: context.hasModel
         text: qsTr("Import targets")
-        tooltip: qsTr("Import targets from file")
+        tooltip: qsTr("Import targets from file and replace current target list")
         onTriggered: importTargetDialog.open()
     }
     Action {
@@ -337,7 +334,7 @@ ApplicationWindow {
     Action {
         id: importenvAction
         enabled: context.hasModel
-        text: qsTr("Manage &environment models")
+        text: qsTr("Environment models")
         tooltip: qsTr("Manage finite element environment models")
         onTriggered: {
             if (importEnvModelDialog.visible)
@@ -397,9 +394,10 @@ ApplicationWindow {
 
     Action {
         id: moduleParameterAction
-        text: "Modules parameters"
+        text: "Parameters"
         tooltip: "Edit modules parameters"
         iconSource: "qrc:///icon/configure.png"
+        enabled: !context.isBusy
         onTriggered: moduleParameterDialog.open()
     }
 
@@ -422,10 +420,17 @@ ApplicationWindow {
     }
 
     Action {
-        id: showUserGuideAction
-        text: qsTr("User Guide")
+        id: showUserGuideActionHTML
+        text: qsTr("HTML User Guide")
         shortcut: "F1"
-        onTriggered: context.showUserGuide()
+        onTriggered: context.showUserGuideHTML()
+    }
+
+	Action {
+        id: showUserGuideActionPDF
+        text: qsTr("PDF User Guide")
+        shortcut: "F2"
+        onTriggered: context.showUserGuidePDF()
     }
 
     Action {
@@ -442,15 +447,6 @@ ApplicationWindow {
         onTriggered: {
             context.reloadFEMesh()
         }
-    }
-
-    Action {
-        id: bodyDimTargetGenAction
-        //checkable: true
-        text: qsTr("BodyDimTargetGen")
-        //iconSource: "qrc:///icon/module_personalizing_kriging.png"
-        tooltip: qsTr("Compute Target ControlPoints positions based on anthropometric dimension")
-        onTriggered: myBodyDimTargetGenDialog.open()
     }
 
     /*
@@ -534,6 +530,9 @@ ApplicationWindow {
         id: runScriptAction
         text: "Run script..."
         tooltip: "Run a python script"
+        shortcut: "Ctrl+Shift+R"
+        iconSource: "qrc:///icon/text-x-python.png"
+        enabled: !context.isBusy
         onTriggered: runScriptDialog.open()
     }
 
@@ -584,8 +583,9 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName)
+        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
             sofaModuleLoader.setSource(moduleAction.moduleSource);
+        }
         else
             context.logInfo("Simulation already loaded")
     }
@@ -605,7 +605,7 @@ ApplicationWindow {
         ModuleAction {
             id: anthroPersoAction
             checkable: true
-            text: qsTr("Anthropometry")
+            text: qsTr("Anthropo")
             iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
             tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
             moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
@@ -621,15 +621,6 @@ ApplicationWindow {
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
-            id: metaEditorAction
-            checkable: true
-            text: qsTr("MetaEditor")
-            tooltip: qsTr("MetaEditor")
-            iconSource : "qrc:///icon/module_metadata_editor.png"
-            moduleSource: "qrc:///module/metaEditor/metaEditor.qml"
-            onTriggered: defaultLoadModule(metaEditorAction)
-        }
-        ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Pre-Position"
@@ -637,7 +628,9 @@ ApplicationWindow {
             iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
-            onTriggered: sofaLoadModule(physPositioningInteractiveAction)
+            onTriggered: {
+                sofaLoadModule(physPositioningInteractiveAction);
+            }
         }
         ModuleAction {
             id: physPositioningDeformationAction
@@ -734,11 +727,24 @@ ApplicationWindow {
             MenuItem { action: clearTargetAction }
             MenuItem { action: importTargetAction }
             MenuItem { action: exportTargetAction }
+			MenuSeparator { }
+			MenuItem { action: targetInformationAction }	
+			onAboutToShow: {
+                if (context.isTargetLoaded()) {
+                    targetInformationAction.text = project.targetSize() + " targets"
+                    targetInformationAction.iconSource= "qrc:///icon/greenCircle.png"
+
+				}
+                else {
+                    targetInformationAction.text = "No target"
+                    targetInformationAction.iconSource= "qrc:///icon/redCircle.png"
+                }
+			}
         }
         Menu {
             id: menuHistory
             enabled: !context.isBusy && context.hasModel
-            title: qsTr("Model H&istory")
+            title: qsTr("History")
             MenuItem { action: renameCurrentModelAction }
             MenuItem { action: reloadFEmeshAction }
             MenuSeparator { }
@@ -774,7 +780,6 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Modules")
             MenuItem { action: checkAction }
-            MenuItem { action: metaEditorAction }
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
@@ -798,7 +803,8 @@ ApplicationWindow {
             enabled: !context.isBusy
             title: qsTr("&Help")
             MenuItem { action: aboutAction }
-            MenuItem { action: showUserGuideAction }
+            MenuItem { action: showUserGuideActionHTML }
+			MenuItem { action: showUserGuideActionPDF }
         }
     }
 
@@ -806,120 +812,151 @@ ApplicationWindow {
         id: moduleButtonStyle
         ButtonStyle {
             background : Rectangle {
-                implicitWidth: 100
+                Layout.fillWidth: true
                 border.width: 0
                 color: control.checked ? "dimgray" : "transparent"
             }
             label: ColumnLayout {
+                spacing: 1
                 Image {
                     Layout.alignment: Qt.AlignHCenter
                     source: control.iconSource
+                    sourceSize.width: 36
                 }
                 Label {
                     Layout.alignment: Qt.AlignHCenter
                     text: control.text
-                    font.bold: true
                     color: control.checked ? "white" : "black"
                 }
             }
         }
     }
 
+    Component {
+       id: moduleCategoryLabel
+       Rectangle {
+           Layout.fillWidth: true
+           implicitHeight: label.implicitHeight
+           color: "steelblue"
+           Label {
+               id: label
+               anchors.left: parent.left
+               anchors.leftMargin: 2
+               font.italic: true
+               font.bold: true
+               text: labelText
+           }
+       }
+    }
+
     RowLayout {
         anchors.fill: parent
+        spacing: 0
 
         ColumnLayout {
             id: leftPanel
-            width: 117
             Layout.fillHeight: true
-            Layout.fillWidth: true
+            Layout.maximumWidth: iconGrid.width
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.margins: 5
-            enabled: !context.isBusy
+            anchors.leftMargin: 0
+            anchors.topMargin: 5
+            anchors.bottomMargin: 5
 
             GridLayout {
                 id: iconGrid
-                Layout.alignment: Qt.AlignTop
+                Layout.alignment: Qt.AlignTop | Qt.AlignCenter
                 columnSpacing: 0
                 columns: 3
                 ToolButton { action: openAction }
                 ToolButton { action: saveAction }
                 ToolButton { action: moduleParameterAction }
-
+                ToolButton { action: runScriptAction }
             }
 
-           ScrollView {
-                implicitWidth: parent.width
+            ColumnLayout {
+                Layout.fillWidth: true
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
-                anchors.margins: 0
-
-               ColumnLayout {
-                    spacing: 0
-                    Button {
-                        action: checkAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: metaEditorAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: anthroPersoAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: bodysectionModuleAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: krigingAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: physPositioningInteractiveAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: physPositioningDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: contourDeformationAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: meshoptimizingAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
-                    Button {
-                        action: scalingParameterAction
-                        activeFocusOnPress: true
-                        style: moduleButtonStyle
-                    }
+                anchors.topMargin: 5
+                spacing: 0
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Pre-Process" }
+                Button {
+                    Layout.fillWidth: true
+                    action: checkAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Personalize" }
+                Button {
+                    Layout.fillWidth: true
+                    action: anthroPersoAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: bodysectionModuleAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: krigingAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Position" }
+                Button {
+                    Layout.fillWidth: true
+                    action: physPositioningInteractiveAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: physPositioningDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: contourDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.fillWidth: true
+                    property string labelText: "Post-Process" }
+                Button {
+                    Layout.fillWidth: true
+                    action: meshoptimizingAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: scalingParameterAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
                 }
             }
-        //}
 
-        Button {
-            id: logPanelButton
-            anchors.bottom: leftPanel.bottom
-            anchors.left: leftPanel.left
-			anchors.right: leftPanel.right
-            action: showLogPanelAction	
+            Button {
+                id: logPanelButton
+                anchors.bottom: leftPanel.bottom
+                anchors.left: leftPanel.left
+                anchors.right: leftPanel.right
+                action: showLogPanelAction
+            }
         }
-    }
 
         SplitView {
             anchors.top: parent.top
@@ -1028,6 +1065,26 @@ ApplicationWindow {
         width: 100
         height: width
         running: context.isBusy
+
+        Button {
+            id: cancelOperationButton
+            anchors.centerIn: parent
+            visible: context.busyCancelVisible
+            text: "Cancel"
+            onClicked: {
+                context.onCancelTaskButtonClicked();
+            }
+            enabled: !context.busyTaskCancelRequested
+        }
+        Connections {
+            target: context
+            onBusyTaskCancelRequestedChanged: {
+                if (busyTaskCancelRequested)
+                    context.logInfo("Cancel requested...");
+                else
+                    context.logInfo("Cancelled");
+            }
+        }
     }
 
     statusBar: StatusBar {
@@ -1060,15 +1117,37 @@ ApplicationWindow {
         }
     }
 
-    ImportGeomModelDialog {
-        id: importGeomModelDialog
+    ImportExportMetadataDialog {
+        id: importExportMetadataDialog
         onAccepted: {
-            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
+            if (importExportMetadataDialog.operation === "import")
+                context.loadMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
+            else
+                context.saveMetadata(importExportMetadataDialog.metadataFilePath,
+                                     importExportMetadataDialog.metadataType.anthropometry,
+                                     importExportMetadataDialog.metadataType.entities,
+                                     importExportMetadataDialog.metadataType.landmarks,
+                                     importExportMetadataDialog.metadataType.genericmeta,
+                                     importExportMetadataDialog.metadataType.contacts,
+                                     importExportMetadataDialog.metadataType.joints,
+                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.hbmParameter)
         }
     }
 
-    BodyDimTargetGenDialog {
-         id: myBodyDimTargetGenDialog
+    ImportGeomModelDialog {
+        id: importGeomModelDialog
+        onAccepted: {
+			context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderText.text, importGeomModelDialog.modelLengthUnit)
+        }
     }
 
     ImportEnvModelDialog {
@@ -1103,7 +1182,7 @@ ApplicationWindow {
             context.loadModel(importModelDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
@@ -1133,18 +1212,6 @@ ApplicationWindow {
         }
     }
 
-
-    FileDialog {
-        id: openDataBase
-        title: qsTr("Open anthropometric database")
-        nameFilters: ["Model files (*.xml)"]
-        onAccepted: {
-            console.log("Open anthropometric database.")
-            myBodyDimTargetGen.loadDB(openDataBase.fileUrl)
-        }
-
-    }
-
     FileDialog {
         id: saveAsDialog
         title: qsTr("Save project as...")
@@ -1160,7 +1227,7 @@ ApplicationWindow {
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
-    
+
     FileDialog {
         id: exportModelDialog
         title: qsTr("save model as...")

@@ -24,7 +24,7 @@ class Model(SofaPython.sml.Model):
         "Left_thigh":  ["Skin_of_body_proper", "Skin_of_left_free_lower_limb"],
         "Right_thigh": ["Skin_of_body_proper", "Skin_of_right_free_lower_limb"] }
 
-    def __init__(self):
+    def __init__(self, moduleName):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
@@ -77,7 +77,7 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
-                    if solid.name in self.articularCapsuleBoneMetadata:
+                    if piper.sofa.project().moduleParameter().getBool(moduleName, "capsuleEnabled") and solid.name in self.articularCapsuleBoneMetadata:
                         for metadata in self.articularCapsuleBoneMetadata[solid.name]:
                             group = self.getMeshGroupFromGenericMetadata(hbmModel.fem(), entity, metadata)
                             group.tags.add("capsule")
@@ -365,9 +365,12 @@ class Model(SofaPython.sml.Model):
         else :
             piper.app.logInfo("No bone collision")
 
-    def addSoftTissueContact(self, tags, doAttach=True, doCollision=True):
+    def addSoftTissueContact(self, tags, doAttach=True, doCollision="insert"):
         # create attached contact and collisions between soft tissues (capsule, ligaments) and bones
         # attach articular capsules to their bones on closing + collisions
+        # doCollision in {"none", "insert", "all"}
+        # TODO optimize using bone capsule roi
+        softTissueCollisions = list()
         for capsule in self.getSolidsByTags(tags):
             # bones to which the capsule is inserted on
             insertOnList = piper.anatomyDB.getInsertOnList(capsule.id, "Bone");
@@ -384,7 +387,7 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("None of the bone {0} can be found, collision and attachment for {1} are skipped".format(boneList, capsule.name))
             for bone in modelBoneList:
                 if doAttach:
-                    # attach capsule to bones
+                    # attach soft tissue to bones
                     contact = SofaPython.sml.Model.SurfaceLink()
                     contact.id = capsule.id+"_to_"+bone.id
                     contact.name = contact.id
@@ -395,8 +398,8 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = bone
                     self.surfaceLinks[contact.id]=contact
-                if doCollision:
-                    # capsule in collision with bones
+                if "insert" == doCollision:
+                    # soft tissue in collision with bones in insert on
                     contact = SofaPython.sml.Model.SurfaceLink()
                     contact.id = "collision__{0}__{1}".format(capsule.id, bone.id)
                     contact.name = contact.id
@@ -409,3 +412,33 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1].solid = bone
                     contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
                     self.surfaceLinks[contact.id]=contact
+                    softTissueCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
+            if "all" == doCollision:
+                jointName = piper.anatomyDB.getPartOfSubClassList(capsule.id, "Joint")[0]
+                jointBones = piper.anatomyDB.getSubPartOfList(jointName, "Bone")
+                for boneName in jointBones:
+                    if not boneName in self.solids:
+                        continue
+                    bone = self.solids[boneName]
+                    contact = SofaPython.sml.Model.SurfaceLink()
+                    contact.id = "collision__{0}__{1}".format(capsule.id, bone.id)
+                    contact.name = contact.id
+                    contact.tags.add("collision")
+                    contact.tags.add("ignoreInitialPenetration")
+                    contact.surfaces[0] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[0].solid = capsule
+                    contact.surfaces[0].mesh = contact.surfaces[0].solid.mesh[0]
+                    contact.surfaces[1] = SofaPython.sml.Model.Surface()
+                    contact.surfaces[1].solid = bone
+                    contact.surfaces[1].mesh = contact.surfaces[1].solid.mesh[0]
+                    self.surfaceLinks[contact.id]=contact
+                    softTissueCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
+        if len(softTissueCollisions):
+            piper.app.logInfo("{0} [{1}] collisions".format(len(softTissueCollisions), ", ".join(tags)))
+            piper.app.logDebug(', '.join(softTissueCollisions))
+        else :
+            piper.app.logInfo("No [{0}] collision".format(", ".join(tags)))
+
+
+
+

@@ -25,21 +25,21 @@ TEST(HumanBodyModel_test, doubleread) {
 	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(5, hbm.metadata().landmarks().size());
+    EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 	hbm.read("model_01.pmd");
 	EXPECT_EQ(36, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(5, hbm.metadata().landmarks().size());
+    EXPECT_EQ(4, hbm.metadata().landmarks().size());
 	EXPECT_EQ(3, hbm.metadata().joints().size());
 }
 
 TEST(HumanBodyModel_test, setSource) {
 	HumanBodyModel hbm;
     hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
-	EXPECT_EQ(41, hbm.fem().getNbNode());
+	EXPECT_EQ(44, hbm.fem().getNbNode());
 	EXPECT_EQ(4, hbm.metadata().entities().size());
-	EXPECT_EQ(5, hbm.metadata().landmarks().size());
+    EXPECT_EQ(6, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
     EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
     EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
@@ -51,7 +51,7 @@ TEST(HumanBodyModel_test, new_model_parse) {
 	std::string ruleFile="../formatrules/Formatrules_LSDyna_Fixed.pfr";
     HumanBodyModel hbm;
     hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
-	EXPECT_EQ(41, hbm.fem().getNbNode());
+	EXPECT_EQ(44, hbm.fem().getNbNode());
 	// entities
 	EXPECT_EQ(4, hbm.metadata().entities().size());
 	EXPECT_EQ(1, hbm.metadata().entity("Entity_4_Auto").get_groupElement1D().size());
@@ -61,22 +61,27 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(2, hbm.metadata().entity("Entity_2").get_groupElement2D().size());
     EXPECT_EQ(0, hbm.metadata().entity("Entity_2").get_groupElement3D().size());
 	//landmarks
-	EXPECT_EQ(5, hbm.metadata().landmarks().size());
-	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_1_point"));
+    EXPECT_EQ(6, hbm.metadata().landmarks().size());
+    EXPECT_TRUE(hbm.metadata().hasLandmark("pointcoord"));
+    EXPECT_TRUE(hbm.metadata().landmark("pointcoord").type() == Landmark::Type::POINT);
+    Coord coord = hbm.metadata().landmark("pointcoord").position(hbm.fem());
+    EXPECT_NEAR(coord[0], 12, 1e-3);
+    EXPECT_NEAR(coord[1], 13, 1e-3);
+    EXPECT_NEAR(coord[2], 14, 1e-3);
+    EXPECT_TRUE(hbm.metadata().hasLandmark("barycoord"));
+    EXPECT_TRUE(hbm.metadata().landmark("barycoord").type() == Landmark::Type::BARYCENTER);
+    coord = hbm.metadata().landmark("barycoord").position(hbm.fem());
+    EXPECT_NEAR(coord[0], 55, 1e-3);
+    EXPECT_NEAR(coord[1], 110, 1e-3);
+    EXPECT_NEAR(coord[2], 165, 1e-3);
+    EXPECT_TRUE(hbm.metadata().hasLandmark("LandMark_1_point"));
 	EXPECT_TRUE( hbm.metadata().landmark("LandMark_1_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("LandMark_11_point"));
 	EXPECT_TRUE( hbm.metadata().landmark("LandMark_11_point").type()==Landmark::Type::POINT);
 	EXPECT_TRUE( hbm.metadata().hasLandmark("Landmark_2"));
 	EXPECT_TRUE( hbm.metadata().landmark("Landmark_2").type()==Landmark::Type::SPHERE);
-    EXPECT_TRUE(hbm.metadata().hasLandmark("Landmark_3"));
-    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").type() == Landmark::Type::IITD_WORKAROUND_GOUPNODE);
-    EXPECT_TRUE(hbm.metadata().landmark("Landmark_3").get_groupNode().size() == 1);
-    Coord coord = hbm.metadata().landmark("Landmark_3").position(hbm.fem());
-    EXPECT_NEAR(coord[0] , 410.141, 1e-3);
-    EXPECT_NEAR(coord[1], -155.623, 1e-3);
-    EXPECT_NEAR(coord[2], -115.12, 1e-3);
     //control point
-    EXPECT_EQ(3, hbm.metadata().interactionControlPoints().size());
+    EXPECT_EQ(4, hbm.metadata().interactionControlPoints().size());
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_0"));
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_1"));
     EXPECT_EQ(1,hbm.metadata().interactionControlPoint("CP_0").getGroupNodeId().size());
@@ -507,5 +512,132 @@ TEST(EntityEnvelop, getInfoId_NodeEntity) {
     int check=0;
     for (auto const& cur : id)
         check += cur.id;
-    EXPECT_TRUE(check == 350);
+    EXPECT_EQ(350, check);
+}
+
+
+TEST(HumanBodyModel_test, ImportExportMetadataLSDyna) {
+    std::string sourceModelFile = "model_01.dyn";
+    std::string sourceModelDescrFile = "model_01_description_LSDyna.pmr";
+    std::string ruleFile = "../formatrules/Formatrules_LSDyna_Fixed.pfr";
+    std::string pmrImportFile = "model_01_description_LSDyna_importTest.pmr";
+    HumanBodyModel hbm;
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
+
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel.pmr";
+    hbm.metadata().exportMetadata(tmp.string(), hbm.fem());
+
+    hbm.metadata().importMetadata(pmrImportFile, hbm.fem());
+    // check metadata after import
+    EXPECT_EQ(38, hbm.fem().getNbNode());
+    // entities
+    EXPECT_EQ(2, hbm.metadata().entities().size());
+    //landmarks
+    EXPECT_EQ(2, hbm.metadata().landmarks().size());
+    //control point
+    EXPECT_EQ(2, hbm.metadata().interactionControlPoints().size());
+    //joint
+    EXPECT_EQ(1, hbm.metadata().joints().size());
+    //contact
+    EXPECT_EQ(1, hbm.metadata().contacts().size());
+    // generic metadata
+    EXPECT_EQ(2, hbm.metadata().genericmetadatas().size());
+    //hbmparameters
+    EXPECT_EQ(2, hbm.metadata().hbmParameters().size());
+    // anthropometry
+    EXPECT_EQ(32, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(50, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1500, hbm.metadata().anthropometry().height.value());
+
+    hbm.metadata().importMetadata(tmp.string(), hbm.fem());
+    //reimporte exported metadata + check
+    EXPECT_EQ(44, hbm.fem().getNbNode());
+    // entities
+    EXPECT_EQ(4, hbm.metadata().entities().size());
+    //landmarks
+    EXPECT_EQ(6, hbm.metadata().landmarks().size());
+    //control point
+    EXPECT_EQ(4, hbm.metadata().interactionControlPoints().size());
+    //joint
+    EXPECT_EQ(3, hbm.metadata().joints().size());
+    //contact
+    EXPECT_EQ(2, hbm.metadata().contacts().size());
+    // generic metadata
+    EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
+    //hbmparameters
+    EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
+    // anthropometry
+    EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
+}
+
+TEST(HumanBodyModel_test, ImportExportMetadataPamCrash) {
+    std::string sourceModelFile = "model_01.pc";
+    std::string sourceModelDescrFile = "model_01_description_PamCrash.pmr";
+    std::string ruleFile = "../formatrules/Formatrules_PamCrash.pfr";
+    std::string pmrImportFile = "model_01_description_PamCrash_importTest.pmr";
+    HumanBodyModel hbm;
+    hbm.setSource(ruleFile, sourceModelDescrFile, sourceModelFile, piper::units::Length::mm);
+
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel.pmr";
+    hbm.metadata().exportMetadata(tmp.string(), hbm.fem());
+
+    hbm.metadata().importMetadata(pmrImportFile, hbm.fem());
+    // check metadata after import
+    EXPECT_EQ(35, hbm.fem().getNbNode());
+    // entities
+    EXPECT_EQ(1, hbm.metadata().entities().size());
+    EXPECT_TRUE(hbm.metadata().hasEntity("'Entity_4_Auto'"));
+    //landmarks
+    EXPECT_EQ(1, hbm.metadata().landmarks().size());
+    EXPECT_TRUE(hbm.metadata().hasLandmark("Landmark_Node2"));
+    EXPECT_TRUE(hbm.metadata().landmark("Landmark_Node2").type() == Landmark::Type::BARYCENTER);
+    //control point
+    EXPECT_EQ(0, hbm.metadata().interactionControlPoints().size());
+    //joint
+    EXPECT_EQ(0, hbm.metadata().joints().size());
+    //contact
+    EXPECT_EQ(0, hbm.metadata().contacts().size());
+    // generic metadata
+    EXPECT_EQ(0, hbm.metadata().genericmetadatas().size());
+    //hbmparameters
+    EXPECT_EQ(2, hbm.metadata().hbmParameters().size());
+    EXPECT_TRUE(hbm.metadata().hasHbmParameter("Density_1"));
+    EXPECT_TRUE(hbm.metadata().hasHbmParameter("ModuleG_1"));
+    // anthropometry
+    EXPECT_EQ(32, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(50, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1500, hbm.metadata().anthropometry().height.value());
+
+    hbm.metadata().importMetadata(tmp.string(), hbm.fem());
+    //reimporte exported metadata + check
+    EXPECT_EQ(35, hbm.fem().getNbNode());
+    // entities
+    EXPECT_EQ(2, hbm.metadata().entities().size());
+    EXPECT_TRUE(hbm.metadata().hasEntity("'Entity_4_Auto'"));
+    EXPECT_TRUE(hbm.metadata().hasEntity("'Entity_5_Auto'"));
+    //landmarks
+    EXPECT_EQ(1, hbm.metadata().landmarks().size());
+    EXPECT_TRUE(hbm.metadata().hasLandmark("Landmark_Node"));
+    EXPECT_TRUE(hbm.metadata().landmark("Landmark_Node").type() == Landmark::Type::POINT);
+    //control point
+    EXPECT_EQ(0, hbm.metadata().interactionControlPoints().size());
+    //joint
+    EXPECT_EQ(0, hbm.metadata().joints().size());
+    //contact
+    EXPECT_EQ(0, hbm.metadata().contacts().size());
+    // generic metadata
+    EXPECT_EQ(0, hbm.metadata().genericmetadatas().size());
+    //hbmparameters
+    EXPECT_EQ(3, hbm.metadata().hbmParameters().size());
+    EXPECT_TRUE(hbm.metadata().hasHbmParameter("Density_1"));
+    EXPECT_TRUE(hbm.metadata().hasHbmParameter("ModuleG_1"));
+    EXPECT_TRUE(hbm.metadata().hasHbmParameter("Thickness_1"));
+    // anthropometry
+    EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
 }
