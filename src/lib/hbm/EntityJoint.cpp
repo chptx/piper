@@ -144,13 +144,13 @@ void EntityJoint::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) cons
     tinyxml2::XMLElement* xmlent1 = element->GetDocument()->NewElement("entity_master");
     xmlent1->SetAttribute("name", m_entity1Name.c_str());
     tinyxml2::XMLElement* xmlframe1 = element->GetDocument()->NewElement("setFrame");
-    std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<Frame>();
+    std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIds = fem.computePiperIdToIdKeyMap<FEFrame>();
     std::map<hbm::Id, std::pair<std::string, IdKey>>::const_iterator it = mpIds.find(m_entity1FrameId);
     if (it != mpIds.end() && it->second.first != "CreatedFrame")
         fe_ids[it->second.first].push_back(it->second.second);
     else {
         xmlframe1->SetAttribute("type", "global");
-        Id idorg = fem.get<Frame>(m_entity1FrameId)->getOriginId();
+        Id idorg = fem.get<FEFrame>(m_entity1FrameId)->getOriginId();
         std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsNode = fem.computePiperIdToIdKeyMap<Node>();
         fe_ids[mpIdsNode.at(idorg).first].push_back(mpIdsNode.at(idorg).second);
     }
@@ -168,7 +168,7 @@ void EntityJoint::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) cons
         fe_ids[it->second.first].push_back(it->second.second);
     else {
         xmlframe2->SetAttribute("type", "global");
-        Id idorg = fem.get<Frame>(m_entity2FrameId)->getOriginId();
+        Id idorg = fem.get<FEFrame>(m_entity2FrameId)->getOriginId();
         std::map<hbm::Id, std::pair<std::string, IdKey>> const& mpIdsNode = fem.computePiperIdToIdKeyMap<Node>();
         fe_ids[mpIdsNode.at(idorg).first].push_back(mpIdsNode.at(idorg).second);
     }

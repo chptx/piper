@@ -1,11 +1,11 @@
-<!ELEMENT piper-project (hbm?,EnvironmentModel*,targetList*,BodyDimDB?,BodySectionDimension?,moduleParameter?)>
+<!ELEMENT piper-project (hbm?,EnvironmentModel*,targetList*,BodyDimDB?,anthropometricModel?,moduleParameter?)>
 <!ATTLIST piper-project version CDATA #REQUIRED>
 
 <!ENTITY % target SYSTEM "./target.ent">
 %target;
 
-<!ENTITY % bodysection SYSTEM "./bodysection.ent">
-%bodysection;
+<!ENTITY % anthropometricModel SYSTEM "./anthropometricModel.ent">
+%anthropometricModel;
 
 <!ELEMENT hbm (#PCDATA)>
 <!ELEMENT BodyDimDB (#PCDATA)>

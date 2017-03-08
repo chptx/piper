@@ -691,7 +691,7 @@ namespace piper {
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
-                    FramePtr cur = femodel->get<Frame>(keyFrameA, idFrameA);
+                    FramePtr cur = femodel->get<FEFrame>(keyFrameA, idFrameA);
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -709,7 +709,7 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-                    FramePtr frglobal = std::make_shared<Frame>();
+                    FramePtr frglobal = std::make_shared<FEFrame>();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
                     frglobal->setOrigin(cur->getId());
 					femodel->set(frglobal, "CreatedFrame", IdKey(name));
@@ -717,7 +717,7 @@ namespace piper {
 				}
 				//
 				if (typeFrameB=="local") {
-                    FramePtr cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
+                    FramePtr cur = femodel->get<FEFrame>(keyFrameB, IdKey(idFrameB));
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -736,14 +736,14 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-                        FramePtr frglobal = std::make_shared<Frame>();
+                        FramePtr frglobal = std::make_shared<FEFrame>();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
                         frglobal->setOrigin(cur->getId());
 						femodel->set(frglobal, "CreatedFrame", IdKey(name + "_slave"));
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
-						newJoint.setEntity2FrameId(  femodel->get<Frame>( "CreatedFrame",IdKey(name))->getId());
+						newJoint.setEntity2FrameId(  femodel->get<FEFrame>( "CreatedFrame",IdKey(name))->getId());
 					}
 				}
 

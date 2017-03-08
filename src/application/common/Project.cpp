@@ -31,7 +31,7 @@ void Project::clear()
     m_model.clear();
     m_env.clear();
     m_target.clear();
-    m_bodysectionpersonalizer.clear();
+    m_anthropomodel.clearAnthropoModel();
     m_moduleParameter.setDefault();
 }
 
@@ -98,8 +98,8 @@ void Project::read(std::string const& projectFile)
     m_target.convertToUnit(model().metadata().ageUnit());
 
     // BodySectionDimension
-    m_bodysectionpersonalizer.clear();
-    m_bodysectionpersonalizer.parseXml(project.RootElement());
+    m_anthropomodel.clearAnthropoModel();
+    m_anthropomodel.parseXml(project.RootElement(), m_anthropomodel);
 
     // modules parameters
     m_moduleParameter.parseXml(project.RootElement());
@@ -144,7 +144,7 @@ void Project::write(std::string const& projectFile)
     xmlPiper->InsertEndChild(element);
 
     // BodySectionDimension
-    m_bodysectionpersonalizer.serialize(project.RootElement());
+    m_anthropomodel.serialize(project.RootElement());
 
     // modules parameters
     m_moduleParameter.serializeXml(project.RootElement());

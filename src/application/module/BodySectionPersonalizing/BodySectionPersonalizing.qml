@@ -1,12 +1,12 @@
-import QtQuick 2.3
+import QtQuick 2.5
+import QtQuick.Layouts 1.0
+import Qt.labs.settings 1.0
 import QtQuick.Controls 1.4
-import QtQuick.Layouts 1.2
-import QtQuick.Controls.Styles 1.2
-//import QtQuick.Controls.Private 1.0
 import QtQuick.Dialogs 1.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 import VtkQuick 1.0
 import "../anthropometry"
 
@@ -14,10 +14,10 @@ import "../anthropometry"
 
 
 
-
-ModuleLayout 
+ModuleLayout
 {
     id: root
+
 
 
     content: DefaultVtkViewer {}
@@ -41,7 +41,7 @@ ModuleLayout
                 Button {
                     id: loadButton
                     Layout.fillWidth: true
-                    action: importBodySectionAction
+                    action: importAnthropoModel
                 }
                 ModuleToolWindowButton {
                     id: targetDimensionButton
@@ -79,9 +79,24 @@ ModuleLayout
             id: moduletools
             title: qsTr("Module Tools")
             anchors.top: outputmodule.bottom
+            Layout.fillWidth: true
             ColumnLayout {
                 anchors.fill: parent
                 Layout.fillWidth: true
+                ModuleToolWindowButton {
+                    id: modeltreeButton
+                    text:"Anthropo. Model"
+                    shortcutChar: 'M'
+                    toolWindow: anthropoModelTree
+                    exclusiveGroup: moduletoolsGroup
+                }
+                ModuleToolWindowButton {
+                    id: segmentButton
+                    text:"Body \&Segment"
+                    shortcutChar: 'G'
+                    toolWindow: bodySegment
+                    exclusiveGroup: moduletoolsGroup
+                }
                 ModuleToolWindowButton {
                     id: sectionButton
                     text:"Adjust/Define Body Sections"
@@ -110,43 +125,89 @@ ModuleLayout
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
                 }
-                                
+
             }
         }
-        GroupBox
-        {
-            id: displaymodule
-            title: qsTr("Module Display")
-            anchors.top: moduletools.bottom
-            Layout.fillWidth: true
-            ColumnLayout {
-                CheckBox {
-                    id: optionShowTargetCheck
-                    Layout.fillWidth : true
-                    text: qsTr("Show target dimensions")
-                    onClicked: {
-                        myBodySectionPersonalizing.optionShowTarget=checked
-                    }
-                    Component.onCompleted: checked = false
+        AnthropoModelDisplayGUI {
+            id: myAnthropoModelDisplayGUI
+            Connections {
+                target: myBodySectionPersonalizing
+                onAnthropoModelChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refresh()
                 }
-                CheckBox {
-                    id: optionShowTargetControlPointCheck
-                    Layout.fillWidth : true
-                    text: qsTr("Show target control points")
-                    onClicked: myBodySectionPersonalizing.optionShowTargetControlPoint=checked
-                    Component.onCompleted: checked = false
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onAnthropoModelCleared: {
+                    console.log("onAnthropoModelCleared")
+                    if (visible)
+                        myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
+                }
+            }
+            Connections {
+                target: context
+                onModelUpdated: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refreshPreview()
+                }
+            }
+            Connections {
+                target: context
+                onVisDataLoaded: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refreshPreview()
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentBodySegmentChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentComponentChanged: {
+//                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentComponentDeleted: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.deleteComponent(myBodySectionPersonalizing.currentComponent,true)
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentBodySectionChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)
+                }
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentBodyDimChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
                 }
             }
         }
         VtkViewerCommonTools
         {
-            anchors.bottom: parent.bottom
+
         }
-        Listmodeldimensiontype {
-            id: mylistetype
+        AnthropoModelTree {
+            id: anthropoModelTree
         }
         BodyDimension {
             id: bodyDimension
+        }
+        BodySegment {
+            id: bodySegment
         }
         BodySection {
             id: bodySection
@@ -158,9 +219,9 @@ ModuleLayout
             id: krigingdeformation
         }
         Action {
-            id: importBodySectionAction
-            text: qsTr("Import Body Sections")
-            tooltip: qsTr("Import Body Sections and Body Dimensions described in xml file")
+            id: importAnthropoModel
+            text: qsTr("Import Anthropo. Model")
+            tooltip: qsTr("Import Anthropometric Model")
             onTriggered: {
                 openBodySectionDialog.open()
             }
@@ -169,7 +230,7 @@ ModuleLayout
             id: openBodySectionDialog
             title: qsTr("Import Body Section file")
             nameFilters: [ "xml files (*.xml)" ]
-            onAccepted: myBodySectionPersonalizing.importBodySection(openBodySectionDialog.fileUrl)
+            onAccepted: myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
         }
         Action {
             id: exportAction
@@ -187,56 +248,11 @@ ModuleLayout
             title: qsTr("export Body Section file")
             selectExisting: false
             nameFilters: [ "xml files (*.xml)" ]
-            onAccepted: myBodySectionPersonalizing.exportBodySection(exportBodySectionDialog.fileUrl)
-        }
-        PersoSourceTargetDialog {
-            id: persoSourceNoTargetDialog
-            tablemodel: myBodySectionPersonalizing.persoSourceTarget
-            showtarget: false
-            onSetCurrentItem: {
-                if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-                }
-            }
-            onClosing: {
-                myBodySectionPersonalizing.setCurrentBodydim("")
-                myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                bodyDimension.deselectAllBodydim()
-                persoSourceTargetDialog.deselectAll()
-            }
-            onVisibleChanged: {
-                if (visible) {
-                    myBodySectionPersonalizing.initPersoSourceTarget()
-                }
-                bodyDimension.deselectAllBodydim()
-            }
+            onAccepted: myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
         }
         PersoSourceTargetDialog {
             id: persoSourceTargetDialog
-            tablemodel: myBodySectionPersonalizing.persoSourceTarget
             showtarget: true
-            onTargetValueChanged: {
-                myBodySectionPersonalizing.setNewTargetValue( myBodySectionPersonalizing.persoSourceTarget.getDimName(section), newvalue)
-            }
-            onSetCurrentItem: {
-                if (row > -1) {
-                    myBodySectionPersonalizing.setCurrentBodydim(myBodySectionPersonalizing.persoSourceTarget.getDimName(row))
-                    myBodySectionPersonalizing.setCurrentBodysectiondim(myBodySectionPersonalizing.persoSourceTarget.getSectionName(row))
-                }
-            }
-            onClosing: {
-                myBodySectionPersonalizing.setCurrentBodydim("")
-                myBodySectionPersonalizing.setCurrentBodysectiondim("")
-                bodyDimension.deselectAllBodydim()
-                persoSourceTargetDialog.deselectAll()
-            }
-            onVisibleChanged: {
-                if (visible) {
-                    myBodySectionPersonalizing.initPersoSourceTarget()
-                }
-                bodyDimension.deselectAllBodydim()
-            }
         }
         MessageDialog {
             id: warningDialog
@@ -250,13 +266,19 @@ ModuleLayout
                 id: myBodySectionPersonalizing
             }
             Component.onCompleted: {
+                anthropoModelTree._myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
+//                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
+//                bodySegment._warningDialog = warningDialog
+//                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodyDimension._persoSourceTargetDialog = persoSourceNoTargetDialog
+                bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog
+                persoSourceTargetDialog._myBodySectionPersonalizing = myBodySectionPersonalizing
+                persoSourceTargetDialog._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
             }
         }
     }

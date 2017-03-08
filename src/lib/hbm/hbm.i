@@ -217,7 +217,7 @@ namespace piper {
 		}
 
 
-		class Frame {
+class FEFrame {
 			public:
 				Id const& getOriginId() const;
 		};

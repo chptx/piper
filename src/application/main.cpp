@@ -35,6 +35,7 @@
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
+#include <module/BodySectionPersonalizing/AnthropoTree.h>
 #include <module/contourDeformation/ContourDeformation.h>
 #include <module/bodyDimTargetGen/BodyDimTargetGen.h>
 #include <module/scalingParameter/ScalingParameter.h>
@@ -167,13 +168,14 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
         qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
-        qmlRegisterType<piper::BodySectionPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
-        qmlRegisterType<piper::BodySectionPersonalizing::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
-        qRegisterMetaType<piper::BodySectionPersonalizing::ModelTable*>("ModelTable*");
-        qRegisterMetaType<piper::BodySectionPersonalizing::ModelTableCombo*>("ModelTableCombo*");
-        qRegisterMetaType<piper::BodySectionPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
-		qRegisterMetaType<piper::BodySectionPersonalizing::PersoSourceTargetTable*>("PersoSourceTargetTable*");
-		qmlRegisterType<piper::BodySectionPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
+        qRegisterMetaType<piper::anthropoPersonalizing::AnthropoTreeProxy*>("AnthropoTreeProxy*");
+        qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");
+        qRegisterMetaType<piper::anthropoPersonalizing::ModelTable*>("ModelTable*");
+        qmlRegisterType<piper::anthropometricmodel::AnthropoModelDisplay>("piper.AnthropoModelDisplay", 1, 0, "AnthropoModelDisplay");
+        qRegisterMetaType<piper::anthropoPersonalizing::ModelTableCombo*>("ModelTableCombo*");
+        qRegisterMetaType<piper::anthropoPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
+        qRegisterMetaType<piper::anthropoPersonalizing::BodyDimensionSourceTargetTable*>("BodyDimensionSourceTargetTable*");
+        qmlRegisterType<piper::anthropoPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");
