@@ -585,14 +585,14 @@ namespace piper
             for (int i = 0; i < 3; i++)
             {
                 OBB->Corner[i] = bounds[i*2];
-                OBB->Axes[i][0] = i == 0 ? 1 : 0;
-                OBB->Axes[i][1] = i == 1 ? 1 : 0;
-                OBB->Axes[i][2] = i == 2 ? 1 : 0;
+                OBB->Axes[i][0] = i == 0 ? (bounds[1] - bounds[0]) : 0;
+                OBB->Axes[i][1] = i == 1 ? (bounds[3] - bounds[2]) : 0;
+                OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
             }
             OBBNodes.push_back(OBB);
             std::cout << "computing final kriging system" << std::endl;
             m_kriging.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
-                ctrlPtWeight, OBBNodes, true, true, 4000, 30000, 0.1); // TODO read the parameters from somewhere
+                ctrlPtWeight, OBBNodes, true, true, 6000, 30000, 0.15); // TODO read the parameters from somewhere
             std::cout << "computed" << std::endl;
             Nodes src = m_hbm->fem().getNodes();
             outputNodes->clear();
