@@ -125,9 +125,7 @@ ApplicationWindow {
          text: context.currentModel
          onAccepted: context.renameCurrentModel(text)
          onVisibleChanged: text = context.currentModel
-
      }
-
 
     Settings {
         id: settingsWindow
@@ -185,7 +183,6 @@ ApplicationWindow {
         category: "application"
 
         property url recentModelFolder
-        property url recentMetadataFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
         property alias recentProjects: recentProjects.projects
@@ -1166,7 +1163,8 @@ ApplicationWindow {
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentModelFolder;
+				if(context.doFolderExist(settings.recentModelFolder))
+					folder = settings.recentModelFolder;
 		}
         onAccepted: {
 			settings.recentModelFolder = folder;
@@ -1190,7 +1188,9 @@ ApplicationWindow {
 		onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentTargetFolder;
+				if(context.doFolderExist(settings.recentTargetFolder))
+					folder= settings.recentTargetFolder;
+				
 		}
         onAccepted: {
 			settings.recentTargetFolder = folder;
@@ -1205,7 +1205,8 @@ ApplicationWindow {
         nameFilters: ["Target files (*.ptt)"]
 		onVisibleChanged: {
             if(visible)
-                folder= settings.recentTargetFolder;
+				if(context.doFolderExist(settings.recentTargetFolder))
+					folder= settings.recentTargetFolder;
 		}
         onAccepted: {
             context.saveTarget(exportTargetDialog.fileUrl)
@@ -1220,7 +1221,8 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-				folder= settings.recentModelFolder;
+				if(context.doFolderExist(settings.recentModelFolder))
+					folder= settings.recentModelFolder;
 		}
         onAccepted: {
 			settings.recentModelFolder = folder;
@@ -1236,7 +1238,8 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-                folder= settings.recentModelFolder;
+				if(context.doFolderExist(settings.recentModelFolder))
+					folder= settings.recentModelFolder;
 		}
         onAccepted: {
             settings.recentModelFolder = folder;
@@ -1253,7 +1256,8 @@ ApplicationWindow {
         onVisibleChanged:
 		{
 			if(visible)
-                folder= settings.recentFEModelExportFolder;
+				if(context.doFolderExist(settings.recentFEModelExportFolder))
+					folder= settings.recentFEModelExportFolder;
 		}
         onAccepted: {
             settings.recentFEModelExportFolder = folder;

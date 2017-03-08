@@ -84,7 +84,8 @@ Dialog {
         nameFilters: ["pmr (*.pmr)"]
         onVisibleChanged: {
             if(visible)
-                folder = settings.recentFEModelImportFolder;
+				if(context.doFolderExist(settings.recentFEModelImportFolder))
+					folder = settings.recentFEModelImportFolder;
         }
         onAccepted: {
             settings.recentFEModelImportFolder = folder;
@@ -98,7 +99,8 @@ Dialog {
         nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
         onVisibleChanged: {
             if(visible)
-                folder = settings.recentFEModelImportFolder;
+				if(context.doFolderExist(settings.recentFEModelImportFolder))
+					folder = settings.recentFEModelImportFolder;
         }
         onAccepted: {
             settings.recentFEModelImportFolder = folder;

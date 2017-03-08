@@ -847,4 +847,13 @@ namespace piper {
 		return item->window();
 	}
 
+    bool Context::doFolderExist(QUrl folderUrl)
+    {
+        QFileInfo folder(folderUrl.toLocalFile());
+        if (folder.exists())
+            return true;
+        else
+            return false;
+    }
+
 }

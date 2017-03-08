@@ -232,6 +232,8 @@ namespace piper {
 		void reloadDisplay();
 		bool isTargetLoaded();
 		void reloadLandmarkDisplay();
+        bool doFolderExist(QUrl folderUrl);
+
     
 	signals:
 		void busyChanged(bool isBusy);

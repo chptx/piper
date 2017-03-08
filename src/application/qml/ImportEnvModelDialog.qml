@@ -183,7 +183,8 @@ ModuleToolWindow {
                     nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
                     onVisibleChanged: {
                         if(visible)
-                            folder = settings.recentEnvModelFolder;
+							if(context.doFolderExist(settings.recentEnvModelFolder))
+								folder = settings.recentEnvModelFolder;
                     }
     		        onAccepted: {
                         settings.recentEnvModelFolder = folder;
