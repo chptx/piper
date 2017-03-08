@@ -60,7 +60,7 @@ void HumanBodyModel::reloadFEMesh() {
     m_historydata.renameCurrentModel("*root");
     m_historydata.addNewHistory(modelname);
     m_historydata.setCurrentModel("*root");
-    m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath());
+    m_fem.reloadFEmesh(m_metadata);
     m_historydata.setCurrentModel(modelname);
 }
 

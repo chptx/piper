@@ -165,8 +165,8 @@ namespace piper {
 			vtk_representation.clear();
 		}
 
-		void FEModel::reloadFEmesh(string const& formatrulesFile, string const& modelrulesFile) {
-			this->parseMesh(formatrulesFile, modelrulesFile, PARSER_OPTION::NODES_ONLY);
+        void FEModel::reloadFEmesh(Metadata & metadata) {
+            this->parseMesh(metadata, PARSER_OPTION::NODES_ONLY);
 
 			//FEModel reloaded;
 			//// update node coord in root history
@@ -182,6 +182,9 @@ namespace piper {
 
 		void FEModel::readGeomMesh(Metadata& metadata) {
 			vector<string> listfiles;
+            parser::ParserModelFile* p = new parser::ParserModelFile();
+            p->setMetadataRulePath(metadata.rulePath());
+
 			getFiles(metadata.sourcePath(), ".obj", listfiles);
 			if (listfiles.size() == 0) {
 				stringstream str;
@@ -270,24 +273,24 @@ namespace piper {
 			}
 		}
 
-		void FEModel::parseMesh(Metadata& metadata) {
+        void FEModel::parseMesh(Metadata& metadata, PARSER_OPTION option) {
 			// parse mesh file
 			parser::ParserModelFile* p = new parser::ParserModelFile(metadata.sourceFormat(), metadata.rulePath());
             if (!metadata.sourcePath().empty()) //source path is already defined, let's use it
-                this->parse(p, PARSER_OPTION::WHOLE, metadata.sourcePath());
+                this->parse(p, option, metadata.sourcePath());
             else // let s use the one defined in pmr file
-                this->parse(p, PARSER_OPTION::WHOLE);
+                this->parse(p, option);
 			// fill metadata
 			fillMetadata(p, metadata);
 			delete p;
 		}
 
-		void FEModel::parseMesh(string const& formatrulesFile, string const& modelrulesFile, PARSER_OPTION option) {
-			// parse mesh file
-			parser::ParserModelFile* p = new parser::ParserModelFile(formatrulesFile, modelrulesFile);
-			this->parse(p, option);
-			delete p;
-		}
+		//void FEModel::parseMesh(string const& formatrulesFile, string const& modelrulesFile, PARSER_OPTION option) {
+		//	// parse mesh file
+		//	parser::ParserModelFile* p = new parser::ParserModelFile(formatrulesFile, modelrulesFile);
+		//	this->parse(p, option);
+		//	delete p;
+		//}
 
         void FEModel::parse(parser::ParserModelFile* p, PARSER_OPTION option, std::string const& sourceFile) {
             if (sourceFile.empty())

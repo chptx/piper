@@ -332,7 +332,7 @@ namespace piper {
 			*  \param modelrulesFile:
 			*
 			*/
-			void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile);
+            void reloadFEmesh(Metadata& metadata);
 
 			/*!
 			*  \brief parse hbm files using information in metdata
@@ -348,18 +348,18 @@ namespace piper {
 			*  \param metadata:
 			*
 			*/
-			void parseMesh(Metadata& metadata);
+            void parseMesh(Metadata& metadata, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
-			/*!
-			*  \brief parse hbm files using information in metdata
-			*
-			*  \param formatrulesFile:
-			*  \param modelrulesFile:
-			*  \param sourceModelFile:
-			*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
-			*
-			*/
-			void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+			///*!
+			//*  \brief parse hbm files using information in metdata
+			//*
+			//*  \param formatrulesFile:
+			//*  \param modelrulesFile:
+			//*  \param sourceModelFile:
+			//*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+			//*
+			//*/
+			//void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 			/*!
 			*  \brief parse hbm files
 			*
