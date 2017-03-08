@@ -375,17 +375,17 @@ class Model(SofaPython.sml.Model):
             # bones to which the capsule is inserted on
             insertOnList = piper.anatomyDB.getInsertOnList(capsule.id, "Bone");
             # find the bones in the model related to this capsule
-            modelBoneList = []
+            modelBoneSet = set()
             for boneList in insertOnList:
                 isModelBoneFound = False
                 for boneName in boneList:
                     if boneName in self.solids:
-                        modelBoneList.append(self.solids[boneName])
+                        modelBoneSet.add(self.solids[boneName])
                         isModelBoneFound = True
                         break
                 if not isModelBoneFound:
-                    piper.app.logWarning("None of the bone {0} can be found, collision and attachment for {1} are skipped".format(boneList, capsule.name))
-            for bone in modelBoneList:
+                    piper.app.logWarning("None of the bone {0} can be found, collision and attachment on that bone for {1} are skipped".format(boneList, capsule.name))
+            for bone in modelBoneSet:
                 if doAttach:
                     # attach soft tissue to bones
                     contact = SofaPython.sml.Model.SurfaceLink()
