@@ -1,4 +1,4 @@
-function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricDimension, Age, TargetAnthropometricDimension);
+function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricDimension, Age, TargetAnthropometricDimension, height);
 
 
 %========== Functions =====================================================
@@ -23,7 +23,7 @@ function W=NaturalCubicSpline(n,V)
 % natural cubic spline interpolation
 % parametric functions : x=f(t), y=f(t), z=f(t)
 % estimated t values (based on distances between successive points)
-d=sqrt(sum((V(2:end,:)-V(1:end-1,:)).^2,2));
+d=sqrt(sum((V(2:end,:)-V(1:end-1,:)).^2,2)); 
 t=[0;cumsum(d)]/sum(d);
 tt = reshape((d*ones(1,n+1)/(n+1))',numel(d*ones(1,n+1)/(n+1)),1);
 tt=[0;cumsum(tt)]/sum(tt);
@@ -651,15 +651,15 @@ Facet_Angles_M =[
 Mean_F_Age = interp1(x,Facet_Angles_M(:,1:2:end),Age);
 
 %--- NECK HEIGHT GEBOD (from old Kriging points) --------------------
-Neck_Height_Age = interp1([1.5 3 6],[83.6746 92.04 107.028],Age);
-Neck_Height_Source = interp1([1.5 3 6],[83.6746 92.04 107.028],Source_Age);
+Neck_Height_Age = interp1([1.5 3 6],[83.6746 92.04 107.028],Age, "linear", "extrap");
+Neck_Height_Source = interp1([1.5 3 6],[83.6746 92.04 107.028],Source_Age,"linear", "extrap");
 
 %--- NECK CIRCUMFERENCE GEBOD ---------------------------------------
-Neck_Circ_Age = interp1([1.5 3 6],[219.5 238.5 260],Age);
+Neck_Circ_Age = interp1([1.5 3 6],[219.5 238.5 260],Age,"linear", "extrap");
 
 %--- C2 Canal Diameter [mm] (Wang et al. 2001) (male) ---------------
-Mean_C2_Canal_Age = interp1([1.5 3 6],[13.6 14.2 15.4],Age);
-Mean_C2_Canal_Source = interp1([1.5 3 6],[13.6 14.2 15.4],Source_Age);
+Mean_C2_Canal_Age = interp1([1.5 3 6],[13.6 14.2 15.4],Age,"linear", "extrap");
+Mean_C2_Canal_Source = interp1([1.5 3 6],[13.6 14.2 15.4],Source_Age,"linear", "extrap");
 
 %===== Scale Control points ===============================================
 %--------------------------------------------------------------------

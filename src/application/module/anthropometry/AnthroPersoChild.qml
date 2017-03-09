@@ -66,56 +66,64 @@ ModuleToolWindow
             //anchors.fill: parent
             anchors.margins : itemMargin
 
-            SpinSliderComponent {
+            SpinSliderComponent 
+			{
                 id: ageTarget
                 title: "Target Age in months"
                 Layout.fillWidth : true
                 incValue: 1
 				minValue: 18
-                maxValue: 72
+                maxValue: 144
                 decimals: 1
                 Component.onCompleted: ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
                 updateValueWhileDragging: true
-                Connections {
+                Connections 
+				{
                     target: context
-                    onMetadataChanged: {
+                    onMetadataChanged: 
+					{
                         ageTarget.valueComponent = myAnthroChildScaling.getModelAge()
                     }
-					
                 }
-                onValueFinalized: {
+                onValueFinalized: 
+				{
 					myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
-					
+
 					if(ageTarget.valueComponent>=18 && ageTarget.valueComponent<36)
 						heightTarget.valueComponent= (((ageTarget.valueComponent-18)*146.5)/18)+805.5
-					if(ageTarget.valueComponent>=36 && ageTarget.valueComponent<=72)
-						heightTarget.valueComponent= (((ageTarget.valueComponent-36.1)*193.9)/36)+952.1
+					if(ageTarget.valueComponent>=36 && ageTarget.valueComponent<=144)
+						heightTarget.valueComponent= (((ageTarget.valueComponent-36)*519)/108)+952
 				}	
-		
             }
-			SpinSliderComponent {
+			
+			SpinSliderComponent 
+			{
                 id: heightTarget
                 title: "Target Height in mm"
                 Layout.fillWidth : true
                 incValue: 1
 				minValue: 805
-                maxValue: 1146
+                maxValue: 1471
                 decimals: 1
                 //Component.onCompleted: valueComponent = ssmyAnthroChildScaling.getModelAge()
                 updateValueWhileDragging: true
-                Connections {
+                Connections 
+				{
                     target: context
                 }
 				onValueFinalized:
 				{
 					if(heightTarget.valueComponent>=805.5 && heightTarget.valueComponent<952)
 						ageTarget.valueComponent= (((heightTarget.valueComponent-805.5)*18)/146.5)+18
- 					if(heightTarget.valueComponent>=952.1 && heightTarget.valueComponent<=1146)
-						ageTarget.valueComponent= (((heightTarget.valueComponent-952.1)*36)/193.9)+36.1
+ 					if(heightTarget.valueComponent>=952.1 && heightTarget.valueComponent<=1471)
+						ageTarget.valueComponent= (((heightTarget.valueComponent-952)*108)/519)+36
 				}
             }
-            RowLayout {
-                Label {
+			
+            RowLayout 
+			{
+                Label 
+				{
                     Layout.fillWidth : true
                     text: "Set of Control Points"
                     horizontalAlignment: TextInput.AlignHCenter
