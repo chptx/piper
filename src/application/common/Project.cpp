@@ -223,9 +223,7 @@ void Project::importModel(std::string const& modelrulesFile)
     // validity check of the model rules file
     validateXml(modelrulesFile, "ModelRules.dtd");
 
-    std::cout << "initSource : " << QCoreApplication::applicationDirPath().toStdString() << std::endl;
     m_model.initSource(modelrulesFile, QCoreApplication::applicationDirPath().toStdString());
-    std::cout << "sourceFormat() : " << m_model.metadata().sourceFormat() << std::endl;
     //check validity of the format rules file
     if (m_model.metadata().sourceFormat() != "none")
         validateXml(m_model.metadata().sourceFormat(), "FormatRules.dtd");

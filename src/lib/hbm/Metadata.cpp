@@ -106,7 +106,6 @@ void Metadata::setSource(std::string const& modelrulesFile, std::string const& f
                 vector<boost::filesystem::path> vpfr;
                 get_all_in_directory(boost::filesystem::path(formatrulesFileParent), ".pfr", vpfr);
                 for (auto const& cur : vpfr) {
-                    std::cout << formatrulesFileParent << " - " <<  cur.string() << std::endl;
                     boost::filesystem::path pfrpath = formatrulesFileParent / cur;
                     parser::ParserFormatRule formatrule(pfrpath.string());
                     if (formatrule.m_format.format == m_nameFormat) {
@@ -130,7 +129,6 @@ void Metadata::setSource(std::string const& modelrulesFile, std::string const& f
             }
         }
     }
-    std::cout << "m_sourceFormat " << m_sourceFormat << std::endl;
     updateModelPath(m_rules);
 
 }
