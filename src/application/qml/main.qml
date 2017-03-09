@@ -380,28 +380,6 @@ ApplicationWindow {
         tooltip: qsTr("Export nodes coordinates with original id in a simple ascii files (one per entity)")
         onTriggered: exportNodes.open()
     }
-
-	Action {
-        id: importMetadataAction
-        enabled: context.hasModel
-        text: qsTr("Import Piper Metadata")
-        tooltip: qsTr("Import a Piper metadata")
-        onTriggered: {
-            importExportMetadataDialog.operation="import"
-            importExportMetadataDialog.open()
-        }
-    }
-
-	 Action {
-        id: exportMetadataAction
-        enabled: context.hasModel
-        text: qsTr("Export Piper metadata")
-        tooltip: qsTr("Export Piper metadata")
-        onTriggered: {
-            importExportMetadataDialog.operation="export"
-            importExportMetadataDialog.open();
-        }
-    }
     
     Action {
         id: exportTargetAction
