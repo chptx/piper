@@ -295,7 +295,7 @@ ApplicationWindow {
     Action {
         id: importHBMmodelAction
         text: qsTr("Import HBM model")
-        tooltip: qsTr("Import a human body model described in a modul rule file (*.pmr)")
+        tooltip: qsTr("Import a human body model described in a model rule file (*.pmr)")
         onTriggered: importHBMmodelDialog.open()
     }
 //    Action {
