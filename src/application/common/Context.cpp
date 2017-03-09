@@ -311,7 +311,7 @@ namespace piper {
 
     void Context::showUserGuidePDF() {
 
-        QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/latex/index.pdf");
+        QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/user-guide.pdf");
         if (!QDesktopServices::openUrl(docUrl))
             pWarning() << "Documentation is not found, check your installation";
     }

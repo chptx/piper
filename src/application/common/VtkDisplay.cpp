@@ -183,7 +183,7 @@ namespace piper {
 				case 1:{
 					cam->SetPosition(0, 1, 0);
 					cam->SetFocalPoint(0, 0, 0);
-					cam->SetViewUp(0, 0, -1);
+					cam->SetViewUp(0, 0, 1);
 					break;
 				}
 				case 2:{
@@ -341,10 +341,6 @@ namespace piper {
         rw->scenePickerUpToDate = isInMotion; // fake-mark the scene picker as up to date in order to block updating it
     }
 
-	/// <summary>
-	/// Sets what type of data should be visualized.
-	/// </summary>
-	/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
 	void VtkDisplay::SetDisplayMode(DISPLAY_MODE type)
 	{
 		currentDisplayMode = (unsigned int)type;
@@ -356,10 +352,7 @@ namespace piper {
         currentDisplayMode = currentDisplayMode | mode;
         emit displayModeChanged();
     }
-    /// <summary>
-    /// Deactivates the specified display mode. If it is not active, nothing will change.
-    /// </summary>
-    /// <param name="mode">The mode to deactivate.</param>
+
     void VtkDisplay::DeactivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 

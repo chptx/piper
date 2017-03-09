@@ -103,6 +103,7 @@ ModuleToolWindow {
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets")
                         else if (targetAllLandmarks.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllLandmarkTargets")
+                        context.targetChanged();
                     }
                 }
             }

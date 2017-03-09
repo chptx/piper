@@ -3,9 +3,11 @@ Change Log     {#pageChangelog}
 
 v0.9.0 - 0x/2017
 ----------------
+
 - [phys-posi] add simulation of articular capsules, ligaments, cartilage, when appropriate entities are defined
 - [phys-posi] add a distance constraint between tibia and patella
 - [phys-posi] add relative motion in the frame controller
+- [phys-posi] bone and capsule collisions can be enabled/disabled directly in the module, disabling it speeds up the simulation
 - [application] ability to interrupt lengthy process (like Position modules loading)
 - [anatomyDB] add some articular capsules, ligaments and meniscus
 - [phys-posi] FIX wrong bone collision in rare cases

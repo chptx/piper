@@ -522,10 +522,26 @@ void Check::highlight(QString word)
 
 void Check::publishInfo(QString info)
 {
+    static const int chunkSize = 2048;
+    // infoAppend appends on a new line, continue splitting on <br/> to prevent html tags from being split on 2 lines
     QStringList splitted = info.split("<br/>");
     infoChanged("");
-    for (QString s : splitted)
-        infoAppend((s + "<br/>"));
+    for (QString s : splitted) {
+        if (s.size() < chunkSize)
+            infoAppend((s + "<br/>"));
+        else {
+            int current_index = 0;
+            while (current_index < s.size()) {
+                int next_index = s.indexOf(",", current_index+chunkSize);
+                if (-1 == next_index)
+                    next_index = current_index+chunkSize;
+                else
+                    next_index += 1; // infoAppend appends on a new line, to keep the ',' on the same line
+                infoAppend(s.mid(current_index, next_index-current_index));
+                current_index=next_index;
+            }
+        }
+    }
 }
 
 }
