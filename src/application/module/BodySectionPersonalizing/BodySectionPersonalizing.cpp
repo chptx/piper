@@ -813,7 +813,7 @@ namespace piper {
 
         QString BodySectionPersonalizing::currentComponentType() const {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
-                return QString::fromStdString(AnthropoComponentType_str[(unsigned int)m_anthropoModel.getAnthropoComponent(m_currentComponent)->type()]);
+                return QString::fromStdString(AnthropoComponentType_str.at(m_anthropoModel.getAnthropoComponent(m_currentComponent)->type()));
             else
                 return "";
         }

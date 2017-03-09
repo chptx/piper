@@ -207,7 +207,7 @@ namespace piper {
             void AnthropoComponentSerializeXml(AnthropoComponentType const& AnthropoComponent, tinyxml2::XMLElement* xmlAnthropoModel) const
             {
                 tinyxml2::XMLElement* xmlComponent = xmlAnthropoModel->GetDocument()->NewElement("anthropoComponent");
-                xmlComponent->SetAttribute("type", AnthropoComponentType_str[(unsigned int)AnthropoComponent->type()].c_str());
+                xmlComponent->SetAttribute("type", AnthropoComponentType_str.at(AnthropoComponent->type()).c_str());
                 AnthropoComponent->serializeXml(xmlComponent);
                 xmlAnthropoModel->InsertEndChild(xmlComponent);
             }

@@ -67,7 +67,8 @@ namespace piper {
         *  \brief Defined string equivalent to AnthropoDimensionType
         *
         */
-        static const std::array<std::string, 3> AnthropoComponentType_str = { { "SEGMENT", "SECTION", "DIMENSION" } };
+        static const std::map<AnthropoComponentType, std::string> AnthropoComponentType_str = { std::make_pair(AnthropoComponentType::SEGMENT, "SEGMENT"),
+            std::make_pair(AnthropoComponentType::SECTION, "SECTION"), std::make_pair(AnthropoComponentType::DIMENSION, "DIMENSION") };
         
         /** Base class for classes which anthropometric component (body section & body segment &  body dimension).
         *
