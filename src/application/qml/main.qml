@@ -182,6 +182,7 @@ ApplicationWindow {
         id: settings
         category: "application"
 
+        property url recentImportHBMmodelFolder
         property url recentModelFolder
         property url recentFEModelExportFolder
         property url recentTargetFolder
@@ -292,19 +293,26 @@ ApplicationWindow {
     }
 
     Action {
-        id: importFEmodelAction
-        text: qsTr("Import HBM from FE files")
-        tooltip: qsTr("Import a human body finite element model from vendor files (lsdyna, pamcrash,...)")
-        onTriggered: importFEModelDialog.open()
+        id: importHBMmodelAction
+        text: qsTr("Import HBM model")
+        tooltip: qsTr("Import a human body model described in a model rule file (*.pmr)")
+        onTriggered: importHBMmodelDialog.open()
     }
-    Action {
-        id: importGeomModelAction
-        text: qsTr("Import HBM from .obj files")
-        tooltip: qsTr("Import a human body skeleton model from obj files")
-        onTriggered: importGeomModelDialog.open()
-    }
+//    Action {
+//        id: importGeomModelAction
+//        text: qsTr("Import HBM from .obj files")
+//        tooltip: qsTr("Import a human body skeleton model from obj files")
+//        onTriggered: importGeomModelDialog.open()
+//    }
 
-     Action {
+//    Action {
+//        id: importFEmodelAction
+//        text: qsTr("Import HBM from FE files")
+//        tooltip: qsTr("Import a human body finite element model from files (lsdyna, pamcrash,...)")
+//        onTriggered: importFEModelDialog.open()
+//    }
+
+    Action {
         id: importModelAction
         enabled: true
         text: qsTr("Import Piper HBM")
@@ -344,8 +352,8 @@ ApplicationWindow {
     Action {
         id: exportFEmodelAction
         enabled: context.hasModel
-        text: qsTr("Export HBM to vendor files")
-        tooltip: qsTr("Export a human body finite element model copying/updating its original vendor files")
+        text: qsTr("Export HBM to FE files")
+        tooltip: qsTr("Export a human body finite element model copying/updating its original FE files")
         onTriggered: exportDialog.open();
     }
     
@@ -716,10 +724,9 @@ ApplicationWindow {
             Menu {
                 id: menuImport
                 title: qsTr("Import...")
-                MenuItem { action: importFEmodelAction }
-                MenuItem { action: importGeomModelAction}
+                MenuItem { action: importHBMmodelAction }
                 MenuItem { action: importModelAction }
-				MenuItem { action: importMetadataAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -727,7 +734,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
-				MenuItem { action: exportMetadataAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -1129,12 +1136,12 @@ ApplicationWindow {
         }
     }
 
-    ImportFEModelDialog {
-        id: importFEModelDialog
-        onAccepted: {
-            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath, importFEModelDialog.modelFilePath, importFEModelDialog.modelLengthUnit)
-        }
-    }
+//    ImportFEModelDialog {
+//        id: importFEModelDialog
+//        onAccepted: {
+//            context.importModel(importFEModelDialog.formatRulesFilePath, importFEModelDialog.modelRulesFilePath)
+//        }
+//    }
 
     ImportExportMetadataDialog {
         id: importExportMetadataDialog
@@ -1162,12 +1169,12 @@ ApplicationWindow {
         }
     }
 
-    ImportGeomModelDialog {
-        id: importGeomModelDialog
-        onAccepted: {
-            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
-        }
-    }
+//    ImportGeomModelDialog {
+//        id: importGeomModelDialog
+//        onAccepted: {
+//            context.importModel( qsTr(""), importGeomModelDialog.modelRulesFilePath, importGeomModelDialog.modelFolderPath, importGeomModelDialog.modelLengthUnit)
+//        }
+//    }
 
     ImportEnvModelDialog {
         id: importEnvModelDialog
@@ -1176,6 +1183,22 @@ ApplicationWindow {
 
     ModuleParameter {
         id: moduleParameterDialog
+    }
+
+    FileDialog {
+        id: importHBMmodelDialog
+        title: qsTr("Select HBM model...")
+        nameFilters: ["*.pmr"]
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentImportHBMmodelFolder))
+                    folder = settings.recentImportHBMmodelFolder;
+        }
+        onAccepted: {
+            settings.recentImportHBMmodelFolder = folder;
+            context.importModel(importHBMmodelDialog.fileUrl)
+        }
     }
 
     FileDialog {
@@ -1200,6 +1223,17 @@ ApplicationWindow {
         nameFilters: ["Piper model files (*.pmd)"]
         onAccepted: {
             context.loadModel(importModelDialog.fileUrl)
+        }
+    }
+
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
         }
     }
 
@@ -1284,6 +1318,17 @@ ApplicationWindow {
         onAccepted: {
             settings.recentFEModelExportFolder = folder;
             context.exportModel(exportDialog.fileUrl)
+        }
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
         }
     }
 

@@ -45,10 +45,9 @@ namespace piper {
                 void setFile(const std::string& file, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
                 TermDescription* Clone() const {return new ParserModelDescription(*this);}
-
             private:
                 void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
-			};
+            };
 
             class AssociationAnthropometry : public TermDescription {
             public:

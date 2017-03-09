@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE format_description SYSTEM "ModelRules.dtd">
 <model_description>
+    <units length="mm" mass="kg" age="year" />
+    <source>hbm_cube_entity.dyn</source>
+    <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
 	<entity name="Auto">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>1</id>

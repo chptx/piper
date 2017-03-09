@@ -26,9 +26,9 @@ namespace piper {
 	using namespace hbm;
 
 	// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
-	void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
+	void wrap_Project_importModel(Project *project, std::string const& modelrulesFile) {
 		try {
-			project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+			project->importModel( modelrulesFile);
 		}
 		catch (std::exception const& e) {
 			pCritical() << e.what();
@@ -322,11 +322,9 @@ namespace piper {
 		pInfo() << INFO << "New empty project";
 	}
 
-	void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
+	void Context::importModel(const QUrl& modelRulesFile)
 	{
-		performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,
-			formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(),
-			sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+		performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,modelRulesFile.toLocalFile().toStdString()),
 			true, false, false, false, false);
 	}
 

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
-
+    <units length="mm" mass="kg" age="year" />
+    <source>model_01.pc</source>
+    <format_rules format="LSDyna">../formatrules/Formatrules_PamCrash.pfr</format_rules>
     <anthropometry name="age">
         <units age="year"/>
         <value>28</value>

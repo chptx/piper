@@ -101,7 +101,6 @@ Dialog {
             if(visible)
 				if(context.doFolderExist(settings.recentFEModelImportFolder))
 					folder = settings.recentFEModelImportFolder;
-        }
         onAccepted: {
             settings.recentFEModelImportFolder = folder;
             modelFileText.text = selectModelDialog.fileUrl

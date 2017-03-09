@@ -9,10 +9,7 @@ modelPath = os.getenv("PIPER_MODEL_PATH")
 project = piper.app.Project()
 
 # import Child
-project.importModel("Formatrules_LSDyna_Fixed.pfr", 
-                    os.path.join(modelPath, "PIPER_ChildModel_6YO/Child_model.pmr"),
-                    os.path.join(modelPath, "PIPER_ChildModel_6YO/Child_model.dyn"),
-                    piper.hbm.Length_mm);
+project.importModel(os.path.join(modelPath, "PIPER_ChildModel_6YO/Child_model.pmr"));
 
 # save Child
 chilpProjectFile = os.path.join(piper.app.tempDirectoryPath(), "child.ppj")

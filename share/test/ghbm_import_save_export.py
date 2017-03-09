@@ -9,10 +9,7 @@ modelPath = os.getenv("PIPER_MODEL_PATH")
 project = piper.app.Project()
 
 # import GHBM
-project.importModel("Formatrules_LSDyna_Fixed.pfr", 
-                    os.path.join(modelPath, "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/GHBMC_M50_v4-1-1_description_LSDyna.pmr"),
-                    os.path.join(modelPath, "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/PIPER_GHBMC_M50-O_v4-1-1_20130901.dyn"), 
-                    piper.hbm.Length_mm);
+project.importModel(os.path.join(modelPath, "GHBM/lsdyna/GHBM_FixedFormat/GHBMC_M50-O_v4-1-1_2013-09-01/GHBMC_M50_v4-1-1_description_LSDyna.pmr"));
 
 # save GHBM
 ghbmProjectFile = os.path.join(piper.app.tempDirectoryPath(), "ghbm.ppj")

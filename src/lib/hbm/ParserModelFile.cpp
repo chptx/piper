@@ -25,17 +25,17 @@ namespace piper {
                 : m_context(formatrulesFile, modelrulesFile) {}
 
 
-			void ParserModelFile::doParsing( FEModel* femodel, string const& modelfile, PARSER_OPTION option) {
+            void ParserModelFile::doParsing(FEModel* femodel, std::string const& sourceFile, PARSER_OPTION option) {
 
                 m_context.setFEModel(femodel);
                 m_context.parsing();
 				if (option == PARSER_OPTION::NODES_ONLY)
 					m_context.parseOnlyNodeComponent(); //parse only node
 				else
-				m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
+				    m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
 
 				stack<string> incfile;
-                this->parsefile(modelfile);
+                this->parsefile(sourceFile);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                     incfile.push(*itv);
                 while (incfile.size() > 0) {
@@ -50,7 +50,7 @@ namespace piper {
                     // second: parse other model features (groups, frames...)
                     m_context.parseOnlyNonMeshComponent();
                     // apply second evaluation on keyword rules
-                    this->parsefile(modelfile);
+                    this->parsefile(sourceFile);
                     for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                         incfile.push(*itv);
                     while (incfile.size() > 0) {
@@ -117,7 +117,7 @@ namespace piper {
 			}
 
 
-            void ParserModelFile::parsefile(const string& filename) {
+            void ParserModelFile::parsefile(const std::string& filename) {
                 //set file ressource
                 m_context.incFileReset();
                 m_context.getFileRessourceParse().open(filename);

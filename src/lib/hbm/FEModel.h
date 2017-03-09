@@ -330,10 +330,9 @@ namespace piper {
 			*
 			*  \param formatrulesFile:
 			*  \param modelrulesFile:
-			*  \param sourceModelFile:
 			*
 			*/
-			void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+            void reloadFEmesh(Metadata& metadata);
 
 			/*!
 			*  \brief parse hbm files using information in metdata
@@ -349,27 +348,27 @@ namespace piper {
 			*  \param metadata:
 			*
 			*/
-			void parseMesh(Metadata& metadata);
+            void parseMesh(Metadata& metadata, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
-			/*!
-			*  \brief parse hbm files using information in metdata
-			*
-			*  \param formatrulesFile:
-			*  \param modelrulesFile:
-			*  \param sourceModelFile:
-			*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
-			*
-			*/
-			void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+			///*!
+			//*  \brief parse hbm files using information in metdata
+			//*
+			//*  \param formatrulesFile:
+			//*  \param modelrulesFile:
+			//*  \param sourceModelFile:
+			//*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+			//*
+			//*/
+			//void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 			/*!
 			*  \brief parse hbm files
 			*
 			*  \param p:  model file parser
-			*  \param filename:  string of hbm model file location
 			*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
-			*
+            *  \param optional sourceModelFile
+            *
 			*/
-			void parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+            void parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 			/*!
 			*  \brief update hbm files using information in metdata

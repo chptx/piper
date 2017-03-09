@@ -165,8 +165,8 @@ namespace piper {
 			vtk_representation.clear();
 		}
 
-		void FEModel::reloadFEmesh(string const& formatrulesFile, string const& modelrulesFile, string const& sourceModelFile) {
-			this->parseMesh(formatrulesFile, modelrulesFile, sourceModelFile, PARSER_OPTION::NODES_ONLY);
+        void FEModel::reloadFEmesh(Metadata & metadata) {
+            this->parseMesh(metadata, PARSER_OPTION::NODES_ONLY);
 
 			//FEModel reloaded;
 			//// update node coord in root history
@@ -182,6 +182,9 @@ namespace piper {
 
 		void FEModel::readGeomMesh(Metadata& metadata) {
 			vector<string> listfiles;
+            parser::ParserModelFile* p = new parser::ParserModelFile();
+            p->setMetadataRulePath(metadata.rulePath());
+
 			getFiles(metadata.sourcePath(), ".obj", listfiles);
 			if (listfiles.size() == 0) {
 				stringstream str;
@@ -196,6 +199,7 @@ namespace piper {
 				p->setMetadataRulePath(metadata.rulePath());
 				p->setFormatName("obj");
 				this->fillMetadata(p, metadata);
+                delete p;
 			}
 			vtk_representation = FEModelVTK(*this);
 		}
@@ -269,24 +273,25 @@ namespace piper {
 			}
 		}
 
-		void FEModel::parseMesh(Metadata& metadata) {
+        void FEModel::parseMesh(Metadata& metadata, PARSER_OPTION option) {
 			// parse mesh file
 			parser::ParserModelFile* p = new parser::ParserModelFile(metadata.sourceFormat(), metadata.rulePath());
-			this->parse(p, metadata.sourcePath(), PARSER_OPTION::WHOLE);
+            this->parse(p, metadata.sourcePath(), option);
 			// fill metadata
 			fillMetadata(p, metadata);
 			delete p;
 		}
 
-		void FEModel::parseMesh(string const& formatrulesFile, string const& modelrulesFile, string const& sourceModelFile, PARSER_OPTION option) {
-			// parse mesh file
-			parser::ParserModelFile* p = new parser::ParserModelFile(formatrulesFile, modelrulesFile);
-			this->parse(p, sourceModelFile, option);
-			delete p;
-		}
+		//void FEModel::parseMesh(string const& formatrulesFile, string const& modelrulesFile, PARSER_OPTION option) {
+		//	// parse mesh file
+		//	parser::ParserModelFile* p = new parser::ParserModelFile(formatrulesFile, modelrulesFile);
+		//	this->parse(p, option);
+		//	delete p;
+		//}
 
-		void FEModel::parse(parser::ParserModelFile* p, const string filename, PARSER_OPTION option) {
-			p->doParsing(this, filename, option);
+        void FEModel::parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option) {
+            p->doParsing(this, sourceFile,option);
+
 			// init vtk representation
 			if (option != PARSER_OPTION::NODES_ONLY) {//we have parsed sufficient info to generate a VTKrepresentation
 				vtk_representation = FEModelVTK(*this);
