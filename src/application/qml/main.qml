@@ -706,6 +706,7 @@ ApplicationWindow {
                 title: qsTr("Import...")
                 MenuItem { action: importHBMmodelAction }
                 MenuItem { action: importModelAction }
+                MenuItem { action: importMetadataAction }
             }
             //MenuItem { action: importFEmodelAction }
             Menu {
@@ -713,6 +714,7 @@ ApplicationWindow {
                 title: qsTr("Export...")
                 MenuItem { action: exportFEmodelAction }
                 MenuItem { action: exportModelAction }
+                MenuItem { action: exportMetadataAction }
                 MenuSeparator { }
                 MenuItem { action: exportLandmarksAction }
                 MenuItem { action: exportEntityNodesAction }
@@ -1204,6 +1206,17 @@ ApplicationWindow {
         }
     }
 
+    Action {
+        id: importMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Import Piper Metadata")
+        tooltip: qsTr("Import a Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="import"
+            importExportMetadataDialog.open()
+        }
+    }
+
     FileDialog {
         id: importTargetDialog
         title: qsTr("Import Target...")
@@ -1285,6 +1298,17 @@ ApplicationWindow {
         onAccepted: {
             settings.recentFEModelExportFolder = folder;
             context.exportModel(exportDialog.fileUrl)
+        }
+    }
+
+    Action {
+        id: exportMetadataAction
+        enabled: context.hasModel
+        text: qsTr("Export Piper metadata")
+        tooltip: qsTr("Export Piper metadata")
+        onTriggered: {
+            importExportMetadataDialog.operation="export"
+            importExportMetadataDialog.open();
         }
     }
 
