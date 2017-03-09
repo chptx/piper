@@ -1,0 +1,6 @@
+<!ENTITY % anthropometricModel SYSTEM "./anthropometricModel.ent">
+
+<!ELEMENT piper-anthropometricModel (anthropometricModel)>
+<!ATTLIST piper-anthropometricModel version CDATA #REQUIRED>
+
+%anthropometricModel;

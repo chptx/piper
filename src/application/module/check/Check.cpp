@@ -26,6 +26,7 @@
 #include "common/OctaveProcess.h"
 
 #include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
 
 namespace piper {
 
@@ -393,9 +394,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         out << endl;
 
         // body sections
-        size_t nb_sections = Context::instance().project().bodysectionpersonalizer().getListBodySection().size();
-        size_t nb_dims = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension().size();
-        out << INFO << "Body section personalizer :" << " Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
+        size_t nb_segments = Context::instance().project().anthropoModel().listAnthropoBodySegment().size();
+        size_t nb_sections = Context::instance().project().anthropoModel().listAnthropoBodySection().size();
+        size_t nb_dims = Context::instance().project().anthropoModel().listAnthropoBodyDimension().size();
+        out << INFO << "Anthropometric Model :" << " Number Body Segments: " << nb_segments << " | Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
 
         // FE model
         out << INFO << "FE model: " << endl;

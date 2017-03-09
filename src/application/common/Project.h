@@ -19,7 +19,7 @@
 #include "hbm/EnvironmentModels.h"
 #include "hbm/target.h"
 #include "ModuleParameter.h"
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "BodySectionPersonalizer/AnthropoModel.h"
 
 namespace piper {
 
@@ -48,7 +48,7 @@ public:
     hbm::TargetList& target() { return m_target; }
     hbm::TargetList const& target() const { return m_target; }
     ModuleParameter& moduleParameter() { return m_moduleParameter; }
-    BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
+    anthropometricmodel::AnthropoModel& anthropoModel() { return m_anthropomodel; }
 
     void clear();
 
@@ -93,7 +93,7 @@ private:
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
-    BodySectionPersonalizer m_bodysectionpersonalizer;
+    anthropometricmodel::AnthropoModel m_anthropomodel;
 
 
     /** xml validation of \a file against \a dtd

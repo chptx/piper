@@ -207,7 +207,6 @@ namespace piper {
             , m_currentControlPointSource("")
             , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
-            , m_kriging()
         {
             
             connect(&Context::instance(), &Context::modelUpdated, this, &Kriging::updateDisplay);
@@ -741,7 +740,7 @@ namespace piper {
             m_kriging.clearSystemMatrix();
             m_kriging.setControlPoints(coord_source, coord_target,
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
-            m_kriging.compute();
+            m_kriging.compute(true);
         }
 
         void Kriging::generatePreview() {

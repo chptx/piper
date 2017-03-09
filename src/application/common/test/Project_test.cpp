@@ -21,8 +21,9 @@ protected:
         EXPECT_TRUE(project.environment().isExistingName("Env_test"));
         EXPECT_EQ(0, project.target().anthropometricDimension.size());
         EXPECT_EQ(1, project.target().frameToFrame.size());
-        EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySection().size());
-        EXPECT_EQ(2, project.bodysectionpersonalizer().getListBodySectionDimension().size());
+        EXPECT_EQ(2, project.anthropoModel().listAnthropoBodySegment().size());
+        EXPECT_EQ(2, project.anthropoModel().listAnthropoBodySection().size());
+        EXPECT_EQ(2, project.anthropoModel().listAnthropoBodyDimension().size());
     }
 
     Project project;

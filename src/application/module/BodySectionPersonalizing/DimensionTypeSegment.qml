@@ -5,7 +5,6 @@ import QtQuick.Dialogs 1.0
 
 
 ListModel {
-    ListElement {  text: "CIRC" }
-    ListElement {  text: "WIDTH" }
-    ListElement {  text: "DEPTH"  }
+    ListElement {  text: "SEGMENT_LENGTH"  }
+    ListElement {  text: "SEGMENT_MULTILENGTH"  }
 }

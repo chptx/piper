@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <algorithm>
 #include <vector>
 #include <list>
 
@@ -354,8 +355,10 @@ std::vector<std::string> getPartOfSubClassList(std::string const& name, const st
             partOfListToBeRecursed.pop_front();
             partOfListToBeRecursed.insert(partOfListToBeRecursed.end(), l.begin(), l.end());
             for (std::string entity : l)
-                if (isEntitySubClassOf(entity, className))
-                    partOfList.push_back(entity);
+                if (isEntitySubClassOf(entity, className)) {
+                    // prevent duplicated insertion
+                    if (std::find(partOfList.rbegin(), partOfList.rend(), entity) == partOfList.rend()) partOfList.push_back(entity);
+                }
         }
         return partOfList;
     }

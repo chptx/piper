@@ -11,7 +11,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include "Frame.h"
+#include "FEFrame.h"
 
 namespace piper {
 	namespace hbm {

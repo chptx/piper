@@ -99,7 +99,7 @@ ColumnLayout {
 
         onCurrentRowChanged:  {
             if (currentRow > -1)
-                myComboSpinTable.setCurrentItem(model.getName(currentRow))
+                myComboSpinTable.setCurrentItem(model.getName(myTable.currentRow))
         }
         Menu { id: contextMenu
             MenuItem {
@@ -133,6 +133,7 @@ ColumnLayout {
         }//rowDelegate
         onModelChanged: {
             resizeColumnsToContents()
+            myTable.currentRow = -1
         }
     }
     Action {

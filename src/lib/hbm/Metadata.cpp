@@ -262,6 +262,12 @@ Landmark& Metadata::landmark(std::string const& name)
     return m_landmarks.at(name);
 }
 
+Landmark const& Metadata::landmark(std::string const& name) const
+{
+    // TODO check existence
+    return m_landmarks.at(name);
+}
+
 Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
 {
     return m_controlPoints;
