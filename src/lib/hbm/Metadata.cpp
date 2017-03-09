@@ -96,7 +96,7 @@ void Metadata::setSource(std::string const& modelrulesFile, std::string const& f
             m_sourceFormat = element->GetText();
     }
     if (m_nameFormat == "obj")
-        m_sourceFormat = "none";
+        m_sourceFormat = "";
     else {
         //if it is contain a path relative or not
         boost::filesystem::path sourceFormatPath(m_sourceFormat);
