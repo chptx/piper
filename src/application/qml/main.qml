@@ -352,8 +352,8 @@ ApplicationWindow {
     Action {
         id: exportFEmodelAction
         enabled: context.hasModel
-        text: qsTr("Export HBM to vendor files")
-        tooltip: qsTr("Export a human body finite element model copying/updating its original vendor files")
+        text: qsTr("Export HBM to FE files")
+        tooltip: qsTr("Export a human body finite element model copying/updating its original FE files")
         onTriggered: exportDialog.open();
     }
     
