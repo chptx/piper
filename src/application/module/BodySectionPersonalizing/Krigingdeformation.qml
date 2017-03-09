@@ -22,7 +22,6 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : itemMargin
 
-			tooltip: qsTr("Preview transformation (skin only)")
         Button
         {
             id: applyKrigingButton
