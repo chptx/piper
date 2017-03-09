@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE piper SYSTEM "ModelRules.dtd">
 <model_description>
-    <modelLengthUnit length="mm"/>
-    <format_rules format="LSDyna"/>
+    <units length="mm" mass="kg" age="year" />
+    <source>model_01.dyn</source>
+    <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
     <anthropometry name="height">
         <units length="mm"/>
         <value>1500</value>

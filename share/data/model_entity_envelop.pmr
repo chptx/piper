@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
-    <modelLengthUnit length="mm"/>
+    <units length="mm" mass="kg" age="year" />
     <source>model_entity_envelop.k</source>
+    <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
 	<entity name="Entity_1_2Douter">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>1</id>

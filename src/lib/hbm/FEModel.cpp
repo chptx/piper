@@ -276,10 +276,7 @@ namespace piper {
         void FEModel::parseMesh(Metadata& metadata, PARSER_OPTION option) {
 			// parse mesh file
 			parser::ParserModelFile* p = new parser::ParserModelFile(metadata.sourceFormat(), metadata.rulePath());
-            if (!metadata.sourcePath().empty()) //source path is already defined, let's use it
-                this->parse(p, option, metadata.sourcePath());
-            else // let s use the one defined in pmr file
-                this->parse(p, option);
+            this->parse(p, metadata.sourcePath(), option);
 			// fill metadata
 			fillMetadata(p, metadata);
 			delete p;
@@ -292,11 +289,8 @@ namespace piper {
 		//	delete p;
 		//}
 
-        void FEModel::parse(parser::ParserModelFile* p, PARSER_OPTION option, std::string const& sourceFile) {
-            if (sourceFile.empty())
-                p->doParsing(this, option);
-            else
-                p->doParsing(this, option, sourceFile);
+        void FEModel::parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option) {
+            p->doParsing(this, sourceFile,option);
 
 			// init vtk representation
 			if (option != PARSER_OPTION::NODES_ONLY) {//we have parsed sufficient info to generate a VTKrepresentation

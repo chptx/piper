@@ -68,7 +68,7 @@ public:
 	/// set current model in histroy
 	void setCurrentModel(std::string const& historyname);
 
-    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile);
+    void importModel(std::string const& modelrulesFile);
     void exportModel(std::string const& directory);
 	void reloadFEMesh();
 

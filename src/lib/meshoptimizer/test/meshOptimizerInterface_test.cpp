@@ -16,7 +16,7 @@ protected:
 
     virtual void SetUp()
     {
-        hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "meshoptimizer_optim_quality_3.pmr");
+        hbm.setSource("meshoptimizer_optim_quality_3.pmr");
         myInterface.reset();
         myInterface.setMetric(meshoptimizer::METRIC_TYPE::MESQUITE);
         myInterface.initialize(hbm.fem());

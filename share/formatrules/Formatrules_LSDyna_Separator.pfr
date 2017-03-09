@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE format_description SYSTEM "FormatRules.dtd">
 <format_description>
-    <formatInformation format="LSDyna">
+    <formatInformation format="LSDyna_separator">
         <comment>$</comment>
         <includeFile>*INCLUDE</includeFile>
         <separator>,</separator>

@@ -25,7 +25,7 @@ namespace piper {
                 : m_context(formatrulesFile, modelrulesFile) {}
 
 
-            void ParserModelFile::doParsing(FEModel* femodel, PARSER_OPTION option, std::string const& sourceFile) {
+            void ParserModelFile::doParsing(FEModel* femodel, std::string const& sourceFile, PARSER_OPTION option) {
 
                 m_context.setFEModel(femodel);
                 m_context.parsing();
@@ -35,10 +35,7 @@ namespace piper {
 				    m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
 
 				stack<string> incfile;
-                if (sourceFile.empty())
-                    this->parsefile();
-                else
-                    this->parsefile(sourceFile);
+                this->parsefile(sourceFile);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                     incfile.push(*itv);
                 while (incfile.size() > 0) {
@@ -53,10 +50,7 @@ namespace piper {
                     // second: parse other model features (groups, frames...)
                     m_context.parseOnlyNonMeshComponent();
                     // apply second evaluation on keyword rules
-                    if (sourceFile.empty())
-                        this->parsefile();
-                    else
-                        this->parsefile(sourceFile);
+                    this->parsefile(sourceFile);
                     for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                         incfile.push(*itv);
                     while (incfile.size() > 0) {
@@ -75,7 +69,6 @@ namespace piper {
 
 			void ParserModelFile::fillMetadata( FEModel* femodel, Metadata& metadata) {
                 metadata.setNameFormat(m_context.getParserFormatRule().m_format.format);
-                metadata.setSourceModelFile(m_context.getModelDescription().getSourceFile());
                 m_context.getModelDescription().fillmetadata(femodel, metadata);
 			}
 
@@ -125,14 +118,9 @@ namespace piper {
 
 
             void ParserModelFile::parsefile(const std::string& filename) {
-                std::string _filename;
-                if (filename.empty())
-                    _filename = m_context.getModelDescription().getSourceFile();
-                else
-                    _filename = filename;
                 //set file ressource
                 m_context.incFileReset();
-                m_context.getFileRessourceParse().open(_filename);
+                m_context.getFileRessourceParse().open(filename);
                 m_context.getFileRessourceParse().setSearchInfo(m_context.getParserFormatRule().m_format.commcar);
 
                 ParserFormatRule::keywordcont const listKw = m_context.getParserFormatRule().getListKeywords(); //list of key to be parsed

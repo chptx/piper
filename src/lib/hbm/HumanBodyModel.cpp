@@ -31,16 +31,26 @@ bool HumanBodyModel::empty() const
     return m_metadata.sourcePath().empty();
 }
 
-
-
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceFile)
-{
+void HumanBodyModel::setSource(std::string const& modelrulesFile, std::string const& sourceModelFile) {
     clear();
-    m_metadata.setSource(formatrulesFile, modelrulesFile, sourceFile);
-    if (formatrulesFile.size()>0) //use of parsing rule to import model
-        m_fem.parseMesh(m_metadata);
-    else // no use of parsing rules
+    m_metadata.setSource(modelrulesFile);
+    applySource(sourceModelFile);
+}
+
+void HumanBodyModel::initSource(std::string const& modelrulesFile, std::string const& formatrulesFileParent) {
+    clear();
+    m_metadata.setSource(modelrulesFile, formatrulesFileParent);
+}
+
+
+void HumanBodyModel::applySource(std::string const& sourceModelFile)
+{
+    if (!sourceModelFile.empty())
+        m_metadata.setSourceModelFile(sourceModelFile);
+    if (m_metadata.getNameFormat()=="obj") 
         m_fem.readGeomMesh(m_metadata);
+    else 
+        m_fem.parseMesh(m_metadata);
     m_fem.normalizedFrame(m_metadata.lengthUnit());
     m_historydata.renameCurrentModel("import_model");
 }

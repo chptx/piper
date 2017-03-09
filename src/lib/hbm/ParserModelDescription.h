@@ -45,22 +45,8 @@ namespace piper {
                 void setFile(const std::string& file, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
                 TermDescription* Clone() const {return new ParserModelDescription(*this);}
-
-                std::string const& getSourceFile() const;
             private:
                 void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
-                std::string m_sourcefile;
-            };
-
-
-            class AssociationModelLengthUnit : public TermDescription {
-            public:
-                AssociationModelLengthUnit() {}
-                bool parseXml(tinyxml2::XMLElement* element);
-                void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const { return new AssociationModelLengthUnit(*this); }
-            private:
-                std::string m_unit;
             };
 
             class AssociationAnthropometry : public TermDescription {

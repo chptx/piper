@@ -368,7 +368,7 @@ namespace piper {
             *  \param optional sourceModelFile
             *
 			*/
-            void parse(parser::ParserModelFile* p, PARSER_OPTION option = PARSER_OPTION::WHOLE, std::string const& sourceFile="" );
+            void parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 			/*!
 			*  \brief update hbm files using information in metdata

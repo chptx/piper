@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
-    <modelLengthUnit length="dm"/>
+    <units length="dm" mass="kg" age="year" />
     <source>.</source>
+    <format_rules format="obj"/>
     <!-- ENTITY -->
 	<entity name="Entity_1">
 		<keyword kw="obj">

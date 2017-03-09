@@ -82,7 +82,7 @@ public:
     void read(std::string const& projectFile);
     void write(std::string const& projectFile);
 
-    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile);
+    void importModel(std::string const& modelrulesFile);
     void exportModel(std::string const& directory);
 
     piper::hbm::HumanBodyModel& model();

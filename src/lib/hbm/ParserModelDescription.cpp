@@ -50,10 +50,6 @@ namespace piper {
                 }
             }
 
-            std::string const& ParserModelDescription::getSourceFile() const {
-                return m_sourcefile;
-            }
-
             void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
                 initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
                 tinyxml2::XMLDocument model;
@@ -70,18 +66,6 @@ namespace piper {
                 tinyxml2::XMLElement* element;
                 //
                 element = model.FirstChildElement("model_description");
-                // parse in a separate way the source file name
-                m_sourcefile = element->FirstChildElement("source")->GetText();
-                // make it absolute path
-                if (!m_sourcefile.empty()) {
-                    boost::filesystem::path sourcepath(m_sourcefile);
-                    if (!sourcepath.is_absolute()) {
-                        boost::filesystem::path absolutePath(file);
-                        absolutePath = boost::filesystem::absolute(absolutePath.parent_path());
-                        absolutePath /= sourcepath;
-                        m_sourcefile = absolutePath.string();
-                    }
-                }
                 //
                 TermDescription::parseXml(element);
 
@@ -92,7 +76,6 @@ namespace piper {
 			}
 
             void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
-                Factory<TermDescription>::Register("modelLengthUnit", new AssociationModelLengthUnit);
                 if (anthropometry)
                     Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
                 if (genericmetadata)
@@ -109,18 +92,6 @@ namespace piper {
                     Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
                 if (contact)
                     Factory<TermDescription>::Register("contact", new AssociationContact);
-            }
-
-            bool AssociationModelLengthUnit::parseXml(tinyxml2::XMLElement* element) {
-                if (element->Attribute(units::LengthUnit::type().c_str())) {
-                    m_unit = element->Attribute(units::LengthUnit::type().c_str());
-                    return true;
-                }
-                else return false;
-            }
-
-            void AssociationModelLengthUnit::fillmetadata(FEModel* femodel, Metadata& metadata) const {
-                metadata.setLengthUnit(units::LengthUnit::strToUnit(m_unit));
             }
 
             bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {

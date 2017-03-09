@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
-    <modelLengthUnit length="mm"/>
+    <units length="mm" mass="kg" age="year" />
     <source>meshoptimizer_optim_quality_3.dyn</source>
-    <format_rules format="LSDyna"/>
+    <format_rules format="LSDyna">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
 	<entity name="Auto">
 		<keyword kw="*SET_PART_LIST_TITLE">
 			<id>44 55 66 88</id>

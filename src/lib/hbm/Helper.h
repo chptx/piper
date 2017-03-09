@@ -43,6 +43,11 @@ namespace piper {
         */
         HBM_EXPORT boost::filesystem::path relativePath(const boost::filesystem::path &path, const boost::filesystem::path &relative_to);
 
+
+        /** Brief returns a string of the relative path of the file pointed by the parameter path. The returned path is relative to the path pointed by the parameter relative_to.
+        */
+        void get_all_in_directory(const boost::filesystem::path& root, const std::string& ext, std::vector<boost::filesystem::path>& ret);
+
 		std::string space2underscore(std::string const& text);
 
 

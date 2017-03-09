@@ -187,7 +187,7 @@ namespace piper {
 		void openProject(const QUrl& projectFile);
 		void saveProject(const QUrl& projectFile);
 
-		void importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile);
+		void importModel(const QUrl& modelRulesFile);
 		void loadModel(const QUrl& modelFile);
 		void saveModel(const QUrl& modelFile);
 		void exportModel(const QUrl& modelDirectory);

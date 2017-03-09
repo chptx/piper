@@ -37,7 +37,7 @@ namespace piper {
 			public:
                 ParserModelFile() {};
                 /*!
-				*  \brief Construct ParserModelFile with formatrules file (xml file) and model description file (xml)
+				*  \brief Construct ParserModelFile with formatrules file (xml file) only
 				*
 				*  \param formatrulesFile: xml file with general format information and rules to parse keyword FE format
 				*
@@ -59,7 +59,7 @@ namespace piper {
                 *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::MESH_ONLY: parse only nodes and elements, PARSER_OPION::WHOLE: parse whole model
                 *
 				*/
-                void doParsing(FEModel* femodel, PARSER_OPTION option = PARSER_OPTION::WHOLE, std::string const& sourceFile = "");
+                void doParsing(FEModel* femodel, std::string const& sourceFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 
 				/*!
@@ -76,6 +76,7 @@ namespace piper {
 				void fillMetadata( FEModel* femodel, Metadata& metadata);
 
                 void setMetadataRulePath(std::string const& filename);
+                void setFormatRulePath(std::string const& filename);
 
                 void setFormatName(std::string const& name);
 
@@ -86,7 +87,7 @@ namespace piper {
 
 				ParserContext m_context;
 
-				void parsefile(  const std::string& filename="");
+				void parsefile(  const std::string& filename);
 				void updatefile( const std::string& source, const std::string& target, std::vector<std::string> const& msg);
 
 			};
