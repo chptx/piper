@@ -84,7 +84,7 @@ Dialog {
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
 		param_Kriging_splitThresholdCPInput.text = moduleParameter.Kriging_splitThresholdCPInput;
 		param_Kriging_splitThresholdAPInput.text = moduleParameter.Kriging_splitThresholdAPInput;
-		param_Kriging_splitOverlapSlider.sliderValue = moduleParameter.Kriging_splitOverlapSlider;
+		param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
 
     }
 
@@ -455,7 +455,7 @@ Dialog {
 				{
 					Layout.row: 3
 					Layout.columnSpan : 2
-					id: param_Kriging_splitOverlapSlider
+					id: param_Kriging_splitBoxOverlap
 					sliderMaxValue: 0.49
 					sliderMinValue: 0.0
 					sliderStep: 0.01

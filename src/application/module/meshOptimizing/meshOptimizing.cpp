@@ -507,9 +507,9 @@ namespace piper {
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntitiesToProcess(entitiesToProcessNames);
 
-            m_smoothOptionInt[PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT);
-            m_smoothOptionInt[PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT);            
-            m_smoothOptionDouble[PARAM_KRIG_SPLIT_OVERLAP_SLIDER] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP_SLIDER);
+            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT);
+            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT);            
+            m_smoothOptionDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP);
             
             bool success = false;
             if (optionTaubinFIR()) {

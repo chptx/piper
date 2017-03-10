@@ -24,9 +24,11 @@ namespace piper {
 
     const std::string PARAM_MODULE_KRIG = "Kriging";
     const std::string PARAM_KRIG_DEF_NUGGET = "defaultNugget"; // nugget to apply when no nugget is chosen
+
+    // kriging in a box parameters - see KrigingPiperInterface::applyDeformationInABox
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT = "splitThresholdCPInput";
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT = "splitThresholdAPInput";
-    const std::string PARAM_KRIG_SPLIT_OVERLAP_SLIDER = "splitOverlapSlider";
+    const std::string PARAM_KRIG_SPLIT_OVERLAP = "splitBoxOverlap";
 
 /** Parameters for the piper modules.
  *

@@ -5,6 +5,8 @@
 #include "anatomyDB/query.h"
 
 #include <vtkPointData.h>
+#include <vtkKdTreePointLocator.h>
+#include <vtkMath.h>
 
 using namespace piper::hbm;
 
@@ -518,13 +520,14 @@ namespace piper
             }
         }
 
-        void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, double nugget)
+        void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
+            unsigned int boxSplitCP, unsigned int boxSplitAll, double boxOverlap, double nugget)
         {
+            std::cout << boxSplitCP << " " << boxSplitAll << " " << boxOverlap << std::endl;
+            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
             // first deform the skin
-            initDeformation((unsigned int)AnthropoComponentType::SECTION, nugget,
-                m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem()));
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(
-                m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem())->GetPointData()->GetArray("nid"));
+            initDeformation((unsigned int)AnthropoComponentType::SECTION, nugget, skinMesh);
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
             Nodes skinSrc;
             VId skinNodeIds;
             for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
@@ -535,7 +538,9 @@ namespace piper
                 skinSrc.setEntity(m_hbm->fem().getNodes().getEntity(nVal));
             }
             Nodes skinOut(skinSrc);
+            m_kriging.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
             m_kriging.applyDeformation(skinSrc, &skinOut);
+
             std::cout << "deformed skin" << std::endl;
             // now deform the bones
             initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, nugget);
@@ -556,21 +561,84 @@ namespace piper
             nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
             for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
                 inverseNid[nid->GetValue(i)] = i;
-            // write down vtk ids of bones and skin - these are the control point candidates. Also set the target positions to the target mesh
+
+            // DECIMATION - decimate based on variation of distance between the mesh and skin - in areas where it didn't change, no need to have many control points
+            // we have to create a vtk representation for the bone nodes
+            vtkSmartPointer<vtkPolyData> boneSrcVTK = vtkSmartPointer<vtkPolyData>::New();
+            vtkSmartPointer<vtkPoints> boneSrcPoints = vtkSmartPointer<vtkPoints>::New();
+            boneSrcPoints->SetNumberOfPoints(boneSrc.size());
+            vtkIdType id = 0;
+            for (NodePtr &n : boneSrc)
+                boneSrcPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+            boneSrcVTK->SetPoints(boneSrcPoints);
+            // first find closest bone node for each skin node before deformation and write down the distance
+            vtkSmartPointer<vtkKdTreePointLocator> pointLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
+            double curASource[3], curATarget[3], curBTarget[3];
+            double distThreshold = 0.001; // if the distance changed by at least 10% of the original distance, keep that point, otherwise don't use it as control point
             VId controlNodeCandidates;
+            auto aSrcIt = boneSrc.begin();
+            auto aTargetIt = boneOut.begin();
+            Nodes *bTarget = &skinOut;
+            int size = boneSrc.size();
+            vtkSmartPointer<vtkPolyData> testMesh = skinMesh;
+            for (int k = 0; k < 2; k++) // first find closest skin nodes for each bone node, then the other way around
+            {
+                pointLoc->SetDataSet(testMesh);
+                pointLoc->BuildLocator();
+                for (int i = 0; i < size; aSrcIt++, aTargetIt++, i++)
+                {
+                    NodePtr as = *aSrcIt;
+                    curASource[0] = as->getCoordX();
+                    curASource[1] = as->getCoordY();
+                    curASource[2] = as->getCoordZ();
+                    NodePtr at = *aTargetIt;
+                    curATarget[0] = at->getCoordX();
+                    curATarget[1] = at->getCoordY();
+                    curATarget[2] = at->getCoordZ();
+                    vtkIdType closestID = pointLoc->FindClosestPoint(curASource);
+                    // if the closest point in source and target are different, keep this point as control point - it clearly moved relative to the other mesh
+                    bool discard = closestID == pointLoc->FindClosestPoint(curATarget); 
+                    if (discard)
+                    {   // if it is candidate for discard, check variation of the distance between source and target
+                        double distPre = vtkMath::Distance2BetweenPoints(curASource, testMesh->GetPoint(closestID));
+                        auto targetBPoint = bTarget->begin(); // the coordinates of the skin point are on closestID-th position in the skinOut vector
+                        std::advance(targetBPoint, closestID);
+                        curBTarget[0] = targetBPoint->get()->getCoordX();
+                        curBTarget[1] = targetBPoint->get()->getCoordY();
+                        curBTarget[2] = targetBPoint->get()->getCoordZ();
+                        double distPost = vtkMath::Distance2BetweenPoints(curATarget, curBTarget);
+                        discard = abs((distPre / distPost) - 1) < distThreshold;
+                    }
+                    if (!discard) // use it as control point
+                    {
+                        // write down vtk ids of bones and skin - these are the control point candidates
+                        controlNodeCandidates.push_back(inverseNid[at->getId()]);
+                    }
+                }
+                aSrcIt = skinSrc.begin();
+                aTargetIt = skinOut.begin();
+                testMesh = boneSrcVTK;
+                bTarget = &boneOut;
+                size = skinSrc.size();
+            }
+            vtkSmartPointer<vtkBitArray> sel = vtkSelectionTools::ObtainSelectionArrayPoints(sourceModel, true);
+            for (Id id : controlNodeCandidates)
+            {
+                sel->SetValue(id, IS_PRIMITIVE_SELECTED);
+            }
+            std::cout << "skin nodes: " << skinOut.size() << ", bone nodes: " << boneOut.size()
+                << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
+            // write down target positions to the target mesh
             for (std::shared_ptr<Node> n : skinOut)
             {
                 targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                controlNodeCandidates.push_back(inverseNid[n->getId()]);
             }
             for (std::shared_ptr<Node> n : boneOut)
             {
                 targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                controlNodeCandidates.push_back(inverseNid[n->getId()]);
             }
-            
-            // TODO: decimate the points
-            boneNodeIds.insert(boneNodeIds.end(), skinNodeIds.begin(), skinNodeIds.end());
+            boneNodeIds.insert(boneNodeIds.end(), skinNodeIds.begin(), skinNodeIds.end()); // boneNodeIds will now contain both bones and skin points
+
             std::vector<bool> fixedNodes;
             fixedNodes.resize(targetModel->GetNumberOfPoints());
             std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
@@ -592,7 +660,7 @@ namespace piper
             OBBNodes.push_back(OBB);
             std::cout << "computing final kriging system" << std::endl;
             m_kriging.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
-                ctrlPtWeight, OBBNodes, true, true, 6000, 30000, 0.15); // TODO read the parameters from somewhere
+                ctrlPtWeight, OBBNodes, false, false, boxSplitCP, boxSplitAll, boxOverlap);
             std::cout << "computed" << std::endl;
             Nodes src = m_hbm->fem().getNodes();
             outputNodes->clear();
