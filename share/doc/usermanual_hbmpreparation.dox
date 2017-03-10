@@ -43,7 +43,7 @@ To define a landmark, the user has to define a group of nodes in the Finite Elem
 \section modeldescr Model description file
 
 The Model description file (xml based format with extension .pmr) is defined to:
-\li provide information about model units, locaion of file to parsed and identification of \ref genstruct to be used for parsing
+\li provide information about model units, location of file to be parsed and identification of \ref genstruct to be used for parsing
 \li describe the structure of the Human Body Model according to the description of the \ref secFrameworkMetadata of the model.\n
 Following PIPER components can be described:
 \li \ref entity

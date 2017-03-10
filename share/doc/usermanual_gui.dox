@@ -33,7 +33,7 @@ Open an existing Piper project <tt>.ppj</tt> file.
 - <b>Project &rarr; Save</b> :
 Save the current project, model, metadata, targets and links to the environment definition files.
 - <b>Project &rarr; Import &rarr; Import HBM from vendor files</b> :
-Creates a new Piper model from a human body model (From finite element model or from graphic format, only OBJ format is supported) . It Requires to select:
+Creates a new Piper model from a human body model (From finite element model or from graphic format, only OBJ format is supported) . It tequires to select:
   - xml file with model description (*.pmr) (\ref modeldescr)
 - <b>Project &rarr; Import &rarr; Import Piper metadata</b> :
 Import Piper metadata from a <tt>.pmr</tt> file metadata with selection of metadata types to import 
