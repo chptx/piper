@@ -81,17 +81,23 @@ namespace piper {
 			std::string display_name;
 			int degreesOfFreedom;
 
-			std::vector<std::string> dof1_axis;
+			std::vector<std::string> dof1_target;
 			std::vector<std::string> dof1_ref;
 			std::vector<std::string> dof1_normal;
+			double dof1_limit_max;
+			double dof1_limit_min;
 
-			std::vector<std::string> dof2_axis;
+			std::vector<std::string> dof2_target;
 			std::vector<std::string> dof2_ref;
 			std::vector<std::string> dof2_normal;
+			double dof2_limit_max;
+			double dof2_limit_min;
 
-			std::vector<std::string> dof3_axis;
+			std::vector<std::string> dof3_target;
 			std::vector<std::string> dof3_ref;
 			std::vector<std::string> dof3_normal;
+			double dof3_limit_max;
+			double dof3_limit_min;
 
 
         public:
