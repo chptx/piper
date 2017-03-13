@@ -4,10 +4,10 @@ clc
 
 %% Postural parameters
 srcposture = 6;
-trgtposture = 5;
-alpha = 1;
-latFlexTL = 0; % Max is 27.7°/-27.7° (Angle of thoraco-lumbar segment)
-latFlexC = 0; % Max is 7.4°/-7.4° (Angle of cervical segment)
+trgtposture = 1;
+alpha = 0;
+latFlexTL = 20; % Max is 27.7°/-27.7° (Angle of thoraco-lumbar segment)
+latFlexC = 5; % Max is 7.4°/-7.4° (Angle of cervical segment)
 % sightVectorusr = [2,0.5,-1]; % Used for inverse kinematics option. Will
                                % be replaced by the specific Inverse 
                                % Kinematic tool.
