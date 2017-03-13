@@ -21,7 +21,7 @@ ModuleToolWindow {
     }
 
     function addPelvicOrientationController() {
-        pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", [0,0,0,1,1,1]);
+        pelvicOrientationController = frameToolWindow.addController("W_Origin", "Pelvic_frame", false, [0,0,0,1,1,1]);
         if (null === pelvicOrientationController) {
             context.logWarning("Pelvic orientation controller could not be added, turning off alignment on gravity. Are Pelvic_frame required landmarks defined ?");
             alignOnGravity.checked = false;
@@ -240,16 +240,12 @@ ModuleToolWindow {
                     Connections {
                         target: spinePredictor
                         onComputeFinished: {
-//                            var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
                             sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
                                                                 context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
                             distanceItem.updateDistance();
                             if (null !== pelvicOrientationController) {
-                                var pelvisRotVec =
-                                        sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation",
-                                                                            sourcePosture.currentIndex, targetPosture.currentIndex,
-                                                                            postureValue.value);
+                                var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
                                 for (var i=0; i<3; ++i)
                                     pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
                                 context.logInfo("Pelvic orientation target updated");
