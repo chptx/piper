@@ -574,7 +574,7 @@ namespace piper
             // first find closest bone node for each skin node before deformation and write down the distance
             vtkSmartPointer<vtkKdTreePointLocator> pointLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
             double curASource[3], curATarget[3], curBTarget[3];
-            double distThreshold = 0.001; // if the distance changed by at least 10% of the original distance, keep that point, otherwise don't use it as control point
+            double distThreshold = 1.01; // if the distance changed by at least 10% of the original distance, keep that point, otherwise don't use it as control point
             VId controlNodeCandidates;
             auto aSrcIt = boneSrc.begin();
             auto aTargetIt = boneOut.begin();
@@ -607,7 +607,7 @@ namespace piper
                         curBTarget[1] = targetBPoint->get()->getCoordY();
                         curBTarget[2] = targetBPoint->get()->getCoordZ();
                         double distPost = vtkMath::Distance2BetweenPoints(curATarget, curBTarget);
-                        discard = abs((distPre / distPost) - 1) < distThreshold;
+                        discard = abs(distPre / distPost) < distThreshold;
                     }
                     if (!discard) // use it as control point
                     {

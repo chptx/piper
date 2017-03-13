@@ -2,7 +2,10 @@
 #include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 #include <vtkPointData.h>
 
-#include <vtkMath.h> // to delete, just debugging
+#include <vtkDoubleArray.h> // to delete, just debugging
+#include <vtkXMLUnstructuredGridWriter.h>
+#include <vtkXMLPolyDataWriter.h>
+#include <vtkCellData.h>
 
 #include <iostream>
 #include <exception>
@@ -505,10 +508,57 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
             }
         }
         // multiply by transformation matrix to get the geodesic deformation matrix
-        MatrixXd matDistanceGeodesic;
+  /*      MatrixXd matDistanceGeodesic;
         matDistanceGeodesic.resize(subsetSize, _nbCtrlPt);
-      //  matDistanceGeodesic = matDistanceEuclid * matTransform;
-        
+        matDistanceGeodesic = matDistanceEuclid * matTransform;*/
+
+
+  /*      std::vector<std::string> toRemove;
+        for (vtkIdType i = 0; i < modelDebug->GetPointData()->GetNumberOfArrays(); i++)
+        {
+            if (vtkBitArray::SafeDownCast(modelDebug->GetPointData()->GetArray(i)))
+                toRemove.push_back(modelDebug->GetPointData()->GetArray(i)->GetName());
+        }
+        for (std::string tor : toRemove)
+            modelDebug->GetPointData()->RemoveArray(tor.c_str());
+        toRemove.clear();
+        for (vtkIdType i = 0; i < modelDebug->GetCellData()->GetNumberOfArrays(); i++)
+        {
+            if (vtkBitArray::SafeDownCast(modelDebug->GetCellData()->GetArray(i)))
+                toRemove.push_back(modelDebug->GetCellData()->GetArray(i)->GetName());
+        }
+        for (std::string tor : toRemove)
+            modelDebug->GetCellData()->RemoveArray(tor.c_str());
+
+        for (int k = 0; k < _nbCtrlPt; k++)
+        {
+            vtkSmartPointer<vtkDoubleArray> bih = vtkSmartPointer<vtkDoubleArray>::New();
+            bih->SetNumberOfValues(modelDebug->GetNumberOfPoints());
+            vtkSmartPointer<vtkDoubleArray> euclid = vtkSmartPointer<vtkDoubleArray>::New();
+            euclid->SetNumberOfValues(modelDebug->GetNumberOfPoints());
+            std::stringstream s;
+            s << "biharmonic" << k;
+            bih->SetName(s.str().c_str());
+            s.clear();
+            s.str("");
+            s << "euclid" << k;
+            euclid->SetName(s.str().c_str());
+            for (vtkIdType i = 0; i < bih->GetNumberOfTuples(); i++)
+            {
+                bih->SetValue(i, matDistanceGeodesic(i, k));
+                euclid->SetValue(i, matDistanceEuclid(i, k));
+            }
+            modelDebug->GetPointData()->AddArray(bih);
+            modelDebug->GetPointData()->AddArray(euclid);
+        }
+
+        vtkSmartPointer<vtkXMLUnstructuredGridWriter> wr = vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+        wr->SetInputData(modelDebug);
+        wr->SetFileName("d:\\child.vtu");
+        wr->Write();*/
+
+        MatrixXd matDistanceGeodesicSkinOnly;
+        matDistanceGeodesicSkinOnly.resize(subsetSize, _nbCtrlPt);
         vtkSmartPointer<vtkSurfaceDistance> geo = vtkSmartPointer<vtkSurfaceDistance>::New();
         geo->SetInputData(_srcSurface);
         geo->SetComputeForSource(false);
@@ -522,12 +572,48 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
             for (int j = 0; j < chosen->GetNumberOfTuples(); j++)
             {
                 if (chosen->GetValue(j))
-                    matDistanceGeodesic(i, chosenC++) = (*matGeo)(srcOffsetI, j);
+                    matDistanceGeodesicSkinOnly(i, chosenC++) = (*matGeo)(srcOffsetI, j);
             }
         }
 
+  /*      toRemove.clear();
+        for (vtkIdType i = 0; i < _srcSurface->GetPointData()->GetNumberOfArrays(); i++)
+        {
+            if (vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(i)))
+                toRemove.push_back(_srcSurface->GetPointData()->GetArray(i)->GetName());
+        }
+        for (std::string tor : toRemove)
+            _srcSurface->GetPointData()->RemoveArray(tor.c_str());
+        toRemove.clear();
+        for (vtkIdType i = 0; i < _srcSurface->GetCellData()->GetNumberOfArrays(); i++)
+        {
+            if (vtkBitArray::SafeDownCast(_srcSurface->GetCellData()->GetArray(i)))
+                toRemove.push_back(_srcSurface->GetCellData()->GetArray(i)->GetName());
+        }
+        for (std::string tor : toRemove)
+            _srcSurface->GetCellData()->RemoveArray(tor.c_str());
+
+        for (int k = 0; k < _nbCtrlPt; k++)
+        {
+            vtkSmartPointer<vtkDoubleArray> bih = vtkSmartPointer<vtkDoubleArray>::New();
+            bih->SetNumberOfValues(_srcSurface->GetNumberOfPoints());
+            std::stringstream s;
+            s << "biharmonic" << k;
+            bih->SetName(s.str().c_str());
+            for (vtkIdType i = 0; i < bih->GetNumberOfTuples(); i++)
+            {
+                bih->SetValue(i, matDistanceGeodesicSkinOnly(i, k));
+            }
+            _srcSurface->GetPointData()->AddArray(bih);
+        }
+
+        vtkSmartPointer<vtkXMLPolyDataWriter> wrp = vtkSmartPointer<vtkXMLPolyDataWriter>::New();
+        wrp->SetInputData(_srcSurface);
+        wrp->SetFileName("d:\\child.vtp");
+        wrp->Write();*/
+
         // apply geodesic deformation matrix
-        (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = matDistanceGeodesic * *_solutionMat;
+        (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = matDistanceGeodesicSkinOnly * *_solutionMat;
         // the solution is only displacement -> add it to the source
         (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) = 
             (*srcMesh).bottomLeftCorner((srcMesh->rows() - srcOffset), srcMesh->cols()) + (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols());
