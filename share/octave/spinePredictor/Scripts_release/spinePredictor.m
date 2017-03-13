@@ -32,7 +32,7 @@ pkg load io
 % latFlexC = 0; % Max is 7.4 deg / -7.4 deg (Angle of cervical segment)
 % alignChoice = 1;
 
-currentdir = pwd; % Because Octave has bugs concerning relative paths...
+% currentdir = pwd; % Because Octave has bugs concerning relative paths...
 % systemPath = [currentdir '\..\ReferenceSpine\CS.dat'];
 % gravVectorPath = [currentdir '\..\tmp\gravity.dat']; % a path to a default file should be set in sofa
 % outdirusr = [currentdir '\..\TransformedSpine\']; % Output directory path for the transformed/positioned spine.
