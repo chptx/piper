@@ -1,8 +1,8 @@
 arg_list = argv();
 
-close all
-clear all
-clc
+%  close all
+%  clear all
+%  clc
 
 %% For debugging purposes
 % arg_list = {'../Datas/CS.dat' '../tmp/gravity.dat' '1' '5' '0.5' '0' '0' '../TransformedSpine/' '1'}; % Test using Matlab
