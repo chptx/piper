@@ -270,6 +270,15 @@ TEST(AnatomyDB_test, getSynonymFromBibliography) {
     EXPECT_EQ("", anatomydb::getSynonymFromBibliography("LHJCPEL", "FMA"));
 }
 
+TEST(AnatomyDB_test, isEntityFromBibliography) {
+    EXPECT_TRUE(anatomydb::isEntityFromBibliography("Left_femur", "FMA"));
+    EXPECT_FALSE(anatomydb::isEntityFromBibliography("Pelvic_skeleton", "Kepple1997"));
+    EXPECT_TRUE(anatomydb::isEntityFromBibliography("T9_frame", "ISB_BCS"));
+    EXPECT_FALSE(anatomydb::isEntityFromBibliography("T9_frame", "ISB_JCS"));
+    EXPECT_TRUE(anatomydb::isEntityFromBibliography("C1_C2_arch_frame", "ISB_JCS"));
+    EXPECT_FALSE(anatomydb::isEntityFromBibliography("C1_C2_arch_frame", "ISB_BCS"));
+}
+
 TEST(AnatomyDB_test, getEntityBibliographyList) {
     std::vector<std::string> bibliographyList = anatomydb::getEntityBibliographyList("RASIS");
     ASSERT_GE(bibliographyList.size(), 2);

@@ -400,6 +400,17 @@ std::vector<std::string> getEntityBibliographyList(std::string const& name)
     return bibliographyList;
 }
 
+bool isEntityFromBibliography(std::string const& entity, std::string const& bibliography)
+{
+    QSqlQuery query;
+    query.prepare("SELECT * FROM fromBibliography "
+                  "WHERE fromBibliography.entity=:entityId AND fromBibliography.fromBibliography=:bibliographyId");
+    query.bindValue(":entityId", getEntityId(entity));
+    query.bindValue(":bibliographyId", getEntityId(bibliography));
+    query.exec();
+    return query.next();
+}
+
 std::vector<std::string> getLandmarkBoneList(std::string const& name)
 {
     std::vector<std::string> entityList;
