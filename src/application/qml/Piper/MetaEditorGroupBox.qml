@@ -37,8 +37,8 @@ GroupBox {
         ModuleToolWindowButton {
             Layout.row: 0
             Layout.column: 2
-            iconSource: "qrc:///icon/editor-genericmetadata.png"
-            tooltip: "GenericMetadata Editor"
+            iconSource: "qrc:///icon/editor-namedmetadata.png"
+            tooltip: "NamedMetadata Editor"
             toolWindow: editorGenericMetadataWindow
         }
         ModuleToolWindowButton {

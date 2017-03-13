@@ -8,7 +8,7 @@ import Piper 1.0
 
 ModuleToolWindow
 {
-    title: "GenericMetadata Display Options"
+    title: "Named Metadata Display Options"
 
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
@@ -87,7 +87,7 @@ ModuleToolWindow
             TableViewColumn
             {
                 role: "role"
-                title: "GenericMetadata"
+                title: "Named Metadata"
             }
             onClicked:toggleDisplay(row);
 

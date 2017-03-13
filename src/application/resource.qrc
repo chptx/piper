@@ -72,6 +72,7 @@
         <file>icon/display-contour.png</file>
         <file>icon/display-contourcl.png</file>
         <file>icon/display-genericmetadata.png</file>
+        <file>icon/display-namedmetadata.png</file>
         <file>icon/display-target.png</file>
         <file>icon/display-control-point.png</file>
         <file>icon/editor-entity.png</file>
@@ -79,6 +80,7 @@
         <file>icon/editor-frame.png</file>
         <file>icon/editor-contour.png</file>
         <file>icon/editor-genericmetadata.png</file>
+        <file>icon/editor-namedmetadata.png</file>
         <file>icon/editor-joint.png</file>
         <file>icon/editor-control-point.png</file>
         <file>icon/display-config.png</file>
