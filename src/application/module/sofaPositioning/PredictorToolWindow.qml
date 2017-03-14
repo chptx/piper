@@ -76,7 +76,8 @@ ModuleToolWindow {
                 columns: 2
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    text:"Source posture:"
+                    text:"Posture <i>A</i>:"
+                    textFormat: Text.StyledText
                 }
                 ComboBox {
                     id: sourcePosture
@@ -86,7 +87,8 @@ ModuleToolWindow {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    text:"Target posture:"
+                    text:"Posture <i>B</i>:"
+                    textFormat: Text.StyledText
                 }
                 ComboBox {
                     id: targetPosture
@@ -95,7 +97,7 @@ ModuleToolWindow {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    text:"Posture value:"
+                    text:"Target posture:"
                 }
                 RowLayout {
                     Slider {
@@ -107,6 +109,9 @@ ModuleToolWindow {
                     }
                     Label {
                         text: postureValue.value.toFixed(1)
+                    }
+                    ToolTip {
+                        text: "alpha value in [0,1] to select a target posture in [<i>A</i>, <i>B</i>] "
                     }
                 }
 
@@ -134,6 +139,9 @@ ModuleToolWindow {
                                     metadata.gravity = g;
                                 }
                             }
+                            ToolTip {
+                                text: "g_" + DofConstant.dofLabel[index]
+                            }
                         }
                     }
                     Switch {
@@ -145,6 +153,9 @@ ModuleToolWindow {
                             else
                                 removePelvicOrientationController();
                         }
+                        ToolTip {
+                            text: "Add a frame controller to adapt the orientation of the pelvis to the target posture"
+                        }
                     }
                     Item {
                         Layout.fillWidth: true
@@ -153,6 +164,9 @@ ModuleToolWindow {
                         spacing : 2
                         Label {
                             text: "g="
+                            ToolTip {
+                                text: "Gravity vector direction (norm does not matter)"
+                            }
                         }
                         Loader {
                             property int index: 0
