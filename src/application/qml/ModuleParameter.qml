@@ -82,9 +82,9 @@ Dialog {
         param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
 
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
-		param_Kriging_splitThresholdCPInput.text = moduleParameter.Kriging_splitThresholdCPInput;
-		param_Kriging_splitThresholdAPInput.text = moduleParameter.Kriging_splitThresholdAPInput;
-		param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
+		param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
+		param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
+        param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
 
     }
 
@@ -427,10 +427,15 @@ Dialog {
 				{
 					Layout.row: 1
 					Layout.column: 1
-					id: param_Kriging_splitThresholdCPInput
+					id: param_Kriging_splitThresholdCP
 					font.pointSize : 9
 					horizontalAlignment : Text.AlignRight
 					validator: IntValidator {bottom: 0; }
+                    onTextChanged: 
+					{
+                        if (acceptableInput)
+                            moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
+                    }
 				}
 				Text
 				{
@@ -446,10 +451,15 @@ Dialog {
 				{
 					Layout.row: 2
 					Layout.column : 1
-					id: param_Kriging_splitThresholdAPInput
+					id: param_Kriging_splitThresholdAP
 					validator: IntValidator {bottom: 0; }
 					font.pointSize : 9
-					horizontalAlignment : Text.AlignRight					
+                    horizontalAlignment : Text.AlignRight			
+                    onTextChanged :
+                    {
+                        if (acceptableInput)
+                            moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
+                    }
 				}
 				LabeledSlider
 				{
@@ -460,6 +470,11 @@ Dialog {
 					sliderMinValue: 0.0
 					sliderStep: 0.01
 					sliderText: "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume): "
+                    onSliderValueModified :
+                    {
+                        moduleParameter.Kriging_splitBoxOverlap = sliderValue
+                    }
+				}
 				}
             }
         }
