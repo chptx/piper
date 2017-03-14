@@ -657,7 +657,7 @@ ApplicationWindow {
         ModuleAction {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Smoothing")
+            text: qsTr("Smooth")
             tooltip: qsTr("Mesh Optimization")
             iconSource: "qrc:///icon/module_smoothing.png"
             moduleSource: "qrc:///module/meshOptimizing/meshOptimizing.qml"
@@ -787,10 +787,11 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
-            MenuItem { action: krigingAction }
             MenuSeparator { }
             MenuItem { action: physPositioningInteractiveAction }
             MenuItem { action: physPositioningDeformationAction }
+            MenuSeparator { }
+            MenuItem { action: krigingAction }
             MenuItem { action: contourDeformationAction }
             MenuSeparator { }
             MenuItem { action: meshoptimizingAction }
@@ -855,12 +856,12 @@ ApplicationWindow {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 0
+//        spacing: 0
 
         ColumnLayout {
             id: leftPanel
             Layout.fillHeight: true
-            Layout.maximumWidth: iconGrid.width
+            Layout.maximumWidth: modulesGrid.width
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -879,13 +880,16 @@ ApplicationWindow {
                 ToolButton { action: runScriptAction }
             }
 
-            ColumnLayout {
+            GridLayout {
+                id: modulesGrid
                 Layout.fillWidth: true
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
                 anchors.topMargin: 5
-                spacing: 0
+//                spacing: 0
+                columns: 2
                 Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Pre-Process" }
                 Button {
@@ -895,27 +899,25 @@ ApplicationWindow {
                     style: moduleButtonStyle
                 }
                 Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
                     Layout.fillWidth: true
-                    property string labelText: "Personalize" }
+                    property string labelText: "Scale" }
                 Button {
                     Layout.fillWidth: true
                     action: anthroPersoAction
                     activeFocusOnPress: true
                     style: moduleButtonStyle
+                    text: "Anthro"
                 }
                 Button {
                     Layout.fillWidth: true
                     action: bodysectionModuleAction
                     activeFocusOnPress: true
                     style: moduleButtonStyle
-                }
-                Button {
-                    Layout.fillWidth: true
-                    action: krigingAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
+                    text: "Section"
                 }
                 Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Position" }
                 Button {
@@ -923,10 +925,22 @@ ApplicationWindow {
                     action: physPositioningInteractiveAction
                     activeFocusOnPress: true
                     style: moduleButtonStyle
+                    text: "Pre"
                 }
                 Button {
                     Layout.fillWidth: true
                     action: physPositioningDeformationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
+                    text: "Fine"
+                }
+                Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
+                    property string labelText: "Tools" }
+                Button {
+                    Layout.fillWidth: true
+                    action: krigingAction
                     activeFocusOnPress: true
                     style: moduleButtonStyle
                 }
@@ -937,6 +951,7 @@ ApplicationWindow {
                     style: moduleButtonStyle
                 }
                 Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Post-Process" }
                 Button {
@@ -950,6 +965,7 @@ ApplicationWindow {
                     action: scalingParameterAction
                     activeFocusOnPress: true
                     style: moduleButtonStyle
+                    text: "Param"
                 }
             }
 
