@@ -2,6 +2,7 @@ import QtQuick 2.0
 import QtQuick.Controls 1.3
 import QtQuick.Layouts 1.1
 import QtQuick.Dialogs 1.2
+import Qt.labs.settings 1.0
 
 Dialog {
     title: "Import Geometric model"
@@ -11,6 +12,11 @@ Dialog {
 //    property url modelFolderPath
     property url modelRulesFilePath
 //    property alias modelLengthUnit : lengthUnitChooser.currentText
+
+    Settings {
+        id: settings
+        property url recentObjImportFolder
+    }
 
     Component.onCompleted: {width=500;}
 
@@ -47,7 +53,7 @@ Dialog {
             tooltip: qsTr("Select model folder")
             iconSource: "qrc:///icon/document-open.png"
             onClicked: selectModelDialog.open()
-        }
+		}
 //        Label {
 //            Layout.alignment: Qt.AlignRight
 //            text: "Model units:"
@@ -67,13 +73,21 @@ Dialog {
         }
     }
 
-    FileDialog {
+    FileDialog 
+	{
         id: selectModelDialog
         title: qsTr("Select model folder...")
         selectFolder: true
-        onAccepted: {
-            modelFolderPath = selectModelDialog.folder
-            modelFolderText.text = selectModelDialog.folder
+        onAccepted: 
+		{
+			settings.recentObjImportFolder = folder
+            modelFolderText.text = selectModelDialog.fileUrl
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentObjImportFolder))
+					folder = settings.recentObjImportFolder
         }
     }
 
