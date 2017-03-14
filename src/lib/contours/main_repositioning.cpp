@@ -1813,7 +1813,7 @@ namespace piper {
 
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			VId left_leg;
-			meta_ent.genericmetadata("Left_full_leg").getGMNodesIds(fem, left_leg);    // Flesh Nodes
+			meta_ent.genericmetadata("Flesh_left_leg").getGMNodesIds(fem, left_leg);    // Flesh Nodes
 
 			/*!< Backup Coordinates */
 			for (auto it = left_leg.begin(); it != left_leg.end(); it++)
@@ -8506,6 +8506,8 @@ namespace piper {
         void MainRepositioning::Left_Knee_Spline_RepositioningcontourCL(double flexion_angle, FEModel& fem,
                                                                         Metadata& meta_ent, string tmpPath){
 			std::string name;
+
+			std::cout << "innnnn" << std::endl;
 			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
 			name = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->name;
 			thigh = meta_ent.ctrl_line.root->childrenjts.at(1)->childbodyregion->brcont;

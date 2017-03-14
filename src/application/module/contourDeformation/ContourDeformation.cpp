@@ -1196,9 +1196,9 @@ namespace piper {
 								  {
 									  pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 								  }
-								  else if (!m_meta.hasGenericmetadata("Left_full_leg"))
+								  else if (!m_meta.hasGenericmetadata("Flesh_left_leg"))
 								  {
-									  pCritical() << "Missing Left_full_leg genericmetadata";
+									  pCritical() << "Missing Flesh_left_leg genericmetadata";
 								  }
 								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
 									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
@@ -2541,7 +2541,7 @@ namespace piper {
 								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
 								  main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-
+								  enableReposButton = true;
 								  break;
 					   }
 					   case 1:{
@@ -2694,7 +2694,7 @@ namespace piper {
 								  switch (reposSide){
 
 								  case 0:{
-											 if (m_meta.hasGenericmetadata("Left_full_leg")){
+											 if (m_meta.hasGenericmetadata("Flesh_left_leg")){
 												 pInfo() << "Perform Delaunnay : Flexion of left Knee";
 												 pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 
