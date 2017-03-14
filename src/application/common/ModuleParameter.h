@@ -29,6 +29,9 @@ namespace piper {
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT = "splitThresholdCP";
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT = "splitThresholdAP";
     const std::string PARAM_KRIG_SPLIT_OVERLAP = "splitBoxOverlap";
+    // parameters for decimation by comparison of average displacement of neighboring points within a given radius 
+    const std::string PARAM_KRIG_DEC_RADIUS = "decimationRadius";
+    const std::string PARAM_KRIG_DEC_DEVIATION = "decimationDeviation";
 
 /** Parameters for the piper modules.
  *

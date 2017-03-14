@@ -521,9 +521,9 @@ namespace piper
         }
 
         void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
-            unsigned int boxSplitCP, unsigned int boxSplitAll, double boxOverlap, double nugget)
+            unsigned int boxSplitCP, unsigned int boxSplitAll, double boxOverlap, double decimateRadius, double decimateAvgDev, double nugget)
         {
-            std::cout << boxSplitCP << " " << boxSplitAll << " " << boxOverlap << std::endl;
+            std::cout << boxSplitCP << " " << boxSplitAll << " " << boxOverlap << " " << decimateRadius << " " << decimateAvgDev << std::endl;
             vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
             // first deform the skin
             initDeformation((unsigned int)AnthropoComponentType::SECTION, nugget, skinMesh);
@@ -562,6 +562,21 @@ namespace piper
             for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
                 inverseNid[nid->GetValue(i)] = i;
 
+            vtkSmartPointer<vtkPoints> skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
+            skinAndBonesTargetPoints->SetNumberOfPoints(boneOut.size() + skinOut.size());
+            int counter = 0;
+            // write down target positions to the target mesh
+            for (std::shared_ptr<Node> n : boneOut)
+            {
+                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                skinAndBonesTargetPoints->SetPoint(counter++, targetModel->GetPoint(inverseNid[n->getId()]));
+            }
+            for (std::shared_ptr<Node> n : skinOut)
+            {
+                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                skinAndBonesTargetPoints->SetPoint(counter++, targetModel->GetPoint(inverseNid[n->getId()]));
+            }
+
             // DECIMATION - decimate based on variation of distance between the mesh and skin - in areas where it didn't change, no need to have many control points
             // we have to create a vtk representation for the bone nodes
             vtkSmartPointer<vtkPolyData> boneSrcVTK = vtkSmartPointer<vtkPolyData>::New();
@@ -572,8 +587,8 @@ namespace piper
                 boneSrcPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
             boneSrcVTK->SetPoints(boneSrcPoints);
             // first find closest bone node for each skin node before deformation and write down the distance
-            vtkSmartPointer<vtkKdTreePointLocator> pointLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
-            double curASource[3], curATarget[3], curBTarget[3];
+           vtkSmartPointer<vtkKdTreePointLocator> pointLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
+       /*     double curASource[3], curATarget[3], curBTarget[3];
             double distThreshold = 1.01; // if the distance changed by at least 10% of the original distance, keep that point, otherwise don't use it as control point
             VId controlNodeCandidates;
             auto aSrcIt = boneSrc.begin();
@@ -620,7 +635,72 @@ namespace piper
                 testMesh = boneSrcVTK;
                 bTarget = &boneOut;
                 size = skinSrc.size();
+            }*/
+
+            // DECIMATION 2 - based on average displacement around points
+            VId controlNodeCandidates;
+            vtkSmartPointer<vtkPoints> skinAndBonesPoints = vtkSmartPointer<vtkPoints>::New();
+            skinAndBonesPoints->DeepCopy(boneSrcPoints);
+            skinAndBonesPoints->InsertPoints(skinAndBonesPoints->GetNumberOfPoints(), skinMesh->GetNumberOfPoints(), 0, skinMesh->GetPoints());
+            std::cout << "skin&bone points: " << skinAndBonesPoints->GetNumberOfPoints() 
+                << " boneOut size: " << boneOut.size() << ", skinout size: " << skinOut.size() << std::endl;
+            vtkSmartPointer<vtkPolyData> skinAndBonesSrc = vtkSmartPointer<vtkPolyData>::New();
+            skinAndBonesSrc->SetPoints(skinAndBonesPoints);
+            pointLoc->SetDataSet(skinAndBonesSrc);
+            pointLoc->BuildLocator();
+            double curPointSrc[3], curPointTarget[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
+            vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
+            bool *mapRejected = new bool[skinAndBonesSrc->GetNumberOfPoints()];
+            std::fill(mapRejected, mapRejected + skinAndBonesSrc->GetNumberOfPoints(), false);
+            for (vtkIdType i = 0; i < skinAndBonesSrc->GetNumberOfPoints(); i++)
+            {
+                skinAndBonesPoints->GetPoint(i, curPointSrc);
+                skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
+                pointLoc->FindPointsWithinRadius(decimateRadius, curPointSrc, neighbors);
+                avgDisplacement[0] = 0;
+                avgDisplacement[1] = 0;
+                avgDisplacement[2] = 0;
+                double distSum = 0;
+                for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                {
+                    if (mapRejected[neighbors->GetId(j)])
+                        continue;
+                    skinAndBonesPoints->GetPoint(neighbors->GetId(j), tempSource);
+                    skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
+                 //   double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc);
+                    distSum += 1;
+                    vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
+             //       vtkMath::MultiplyScalar(tempDisplacement, distWeight); // weigh by distance
+                    vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
+                }
+                // compute the weighted average from the sum
+                if (distSum != 0)
+                {
+                    vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum);
+                    vtkMath::Add(avgDisplacement, curPointSrc, avgDisplacement); // avgDisplacement becomes avgTarget
+                    if (sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointTarget)) <= decimateAvgDev)
+                        mapRejected[i] = true;
+                }
+                if (!mapRejected[i])
+                {
+                    size_t indexInOrigMesh = 0;
+                    if (i < boneOut.size()) // it's a bone point, look up it's ID in the boneOut/boneSrc vector
+                    {
+                        auto iter = boneOut.begin();
+                        std::advance(iter, i);
+                        indexInOrigMesh = inverseNid[iter->get()->getId()];
+                    }
+                    else // it's a skin
+                    {
+                        auto iter = skinOut.begin();
+                        std::advance(iter, i - boneOut.size());
+                        indexInOrigMesh = inverseNid[iter->get()->getId()];
+                    }
+                    controlNodeCandidates.push_back(indexInOrigMesh);
+                }                    
             }
+            delete []mapRejected;
+            
             vtkSmartPointer<vtkBitArray> sel = vtkSelectionTools::ObtainSelectionArrayPoints(sourceModel, true);
             for (Id id : controlNodeCandidates)
             {
@@ -628,15 +708,7 @@ namespace piper
             }
             std::cout << "skin nodes: " << skinOut.size() << ", bone nodes: " << boneOut.size()
                 << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
-            // write down target positions to the target mesh
-            for (std::shared_ptr<Node> n : skinOut)
-            {
-                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            }
-            for (std::shared_ptr<Node> n : boneOut)
-            {
-                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            }
+
             boneNodeIds.insert(boneNodeIds.end(), skinNodeIds.begin(), skinNodeIds.end()); // boneNodeIds will now contain both bones and skin points
 
             std::vector<bool> fixedNodes;

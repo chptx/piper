@@ -85,6 +85,8 @@ Dialog {
 		param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
 		param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
         param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
+        param_Kriging_decimationRadius.text = moduleParameter.Kriging_decimationRadius;
+        param_Kriging_decimationDeviation.text = moduleParameter.Kriging_decimationDeviation;
 
     }
 
@@ -475,6 +477,53 @@ Dialog {
                         moduleParameter.Kriging_splitBoxOverlap = sliderValue
                     }
 				}
+                Text
+				{
+					Layout.row: 4
+					Layout.column : 0
+					id: deciRadius
+					text : qsTr("Influence radius of points when considering decimation: ")
+					fontSizeMode : Text.Fit;
+					minimumPixelSize: 9;
+					horizontalAlignment : Text.AlignLeft
+				}
+				TextField
+				{
+					Layout.row: 4
+					Layout.column : 1
+					id: param_Kriging_decimationRadius
+                    validator : DoubleValidator{ bottom: 0; }
+					font.pointSize : 9
+                    horizontalAlignment : Text.AlignRight				
+                    onTextChanged :
+                    {
+                        if (acceptableInput)
+                            moduleParameter.Kriging_decimationRadius = parseFloat(text);
+                    }
+				}
+                Text
+				{
+					Layout.row: 5
+					Layout.column : 0
+					id: deciDeviation
+					text : qsTr("Maximal deviation from average displacement (decimate point if lower): ")
+					fontSizeMode : Text.Fit;
+					minimumPixelSize: 9;
+					horizontalAlignment : Text.AlignLeft
+				}
+				TextField
+				{
+					Layout.row: 5
+					Layout.column : 1
+					id: param_Kriging_decimationDeviation
+                    validator : DoubleValidator{ bottom: 0; }
+					font.pointSize : 9
+                    horizontalAlignment : Text.AlignRight		
+                    onTextChanged :
+                    {
+                        if (acceptableInput)
+                            moduleParameter.Kriging_decimationDeviation = parseFloat(text);
+                    }
 				}
             }
         }
