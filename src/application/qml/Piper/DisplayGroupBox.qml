@@ -33,8 +33,8 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            iconSource: "qrc:///icon/display-genericmetadata.png"
-            tooltip: "GenericMetadata"
+            iconSource: "qrc:///icon/display-namedmetadata.png"
+            tooltip: "Named Metadata"
             toolWindow: displayGenericMetadataWindow
             onClicked: {
                 if(checked)
