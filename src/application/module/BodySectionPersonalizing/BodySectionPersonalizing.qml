@@ -86,20 +86,20 @@ ModuleLayout
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
                 }
-                ModuleToolWindowButton {
-                    id: segmentButton
-                    text:"Body \&Segment"
-                    shortcutChar: 'G'
-                    toolWindow: bodySegment
-                    exclusiveGroup: moduletoolsGroup
-                }
-                ModuleToolWindowButton {
-                    id: sectionButton
-                    text:"Adjust/Define Body Sections"
-                    shortcutChar: 'A'
-                    toolWindow: bodySection
-                    exclusiveGroup: moduletoolsGroup
-                }
+//                ModuleToolWindowButton {
+//                    id: segmentButton
+//                    text:"Body \&Segment"
+//                    shortcutChar: 'G'
+//                    toolWindow: bodySegment
+//                    exclusiveGroup: moduletoolsGroup
+//                }
+//                ModuleToolWindowButton {
+//                    id: sectionButton
+//                    text:"Adjust/Define Body Sections"
+//                    shortcutChar: 'A'
+//                    toolWindow: bodySection
+//                    exclusiveGroup: moduletoolsGroup
+//                }
                 ModuleToolWindowButton {
                     id: dimensionButton
                     text:"Link Dimensions to Sections"
