@@ -730,7 +730,8 @@ void AnthropoBodySection::setCenterOnParent(bool const& truefalse) {
 AnthropoBodyDimension::AnthropoBodyDimension()
     : AbstractAnthropoComponent()
     , m_targetvalue(-1.0)
-    , m_componentReference(nullptr) {}
+    , m_componentReference(nullptr)
+    , m_relativescaling(false) {}
 
 void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
 
@@ -742,6 +743,10 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
     std::transform(lowertype.begin(), lowertype.end(), lowertype.begin(), ::tolower);
     xmltype->SetText(lowertype.c_str());
     element->InsertEndChild(xmltype);
+    // relative scaling
+    tinyxml2::XMLElement* xmlscaling = element->GetDocument()->NewElement("scaling");
+    xmlscaling->SetAttribute("relative", m_relativescaling);
+    element->InsertEndChild(xmlscaling);
     //component ref
     if (m_componentReference != nullptr) {
         tinyxml2::XMLElement* xmlcompref = element->GetDocument()->NewElement("componentReference");
@@ -767,6 +772,9 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
     AbstractAnthropoComponent::parseXml(element, anthropomodel);
 
     setType(element->FirstChildElement("type")->GetText());
+    if (element->FirstChildElement("scaling") != nullptr)
+        element->FirstChildElement("scaling")->QueryBoolAttribute("relative", &m_relativescaling);
+        //m_relativescaling = element->FirstChildElement("scaling")->Attribute("relative");
     if (element->FirstChildElement("componentReference") != nullptr) {
         std::string componentname = element->FirstChildElement("componentReference")->Attribute("name");
         if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
@@ -923,5 +931,15 @@ double AnthropoBodyDimension::getValue(piper::hbm::HumanBodyModel *const model) 
     }
     return value;
 }
+
+bool const& AnthropoBodyDimension::isScalingRelative() const {
+    return m_relativescaling;
+}
+
+
+void AnthropoBodyDimension::setScalingRelative(bool const& truefalse) {
+    m_relativescaling = truefalse;
+}
+
 
 #pragma endregion AnthropoBodyDimension
