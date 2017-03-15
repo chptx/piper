@@ -652,8 +652,13 @@ namespace piper
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
             bool *mapRejected = new bool[skinAndBonesSrc->GetNumberOfPoints()];
             std::fill(mapRejected, mapRejected + skinAndBonesSrc->GetNumberOfPoints(), false);
+            vtkIdType *randomOrder = new vtkIdType[skinAndBonesSrc->GetNumberOfPoints()];
             for (vtkIdType i = 0; i < skinAndBonesSrc->GetNumberOfPoints(); i++)
+                randomOrder[i] = i;
+            std::random_shuffle(&randomOrder[0], &randomOrder[skinAndBonesSrc->GetNumberOfPoints()]);
+            for (vtkIdType k = 0; k < skinAndBonesSrc->GetNumberOfPoints(); k++)
             {
+                vtkIdType i = randomOrder[k];
                 skinAndBonesPoints->GetPoint(i, curPointSrc);
                 skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
                 pointLoc->FindPointsWithinRadius(decimateRadius, curPointSrc, neighbors);
@@ -667,24 +672,27 @@ namespace piper
                         continue;
                     skinAndBonesPoints->GetPoint(neighbors->GetId(j), tempSource);
                     skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
-                 //   double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc);
-                    distSum += 1;
+                    double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
+                    if (distWeight < DBL_EPSILON)
+                        continue;
+                    distWeight = 1 / distWeight;
+                    distSum += distWeight;
                     vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
-             //       vtkMath::MultiplyScalar(tempDisplacement, distWeight); // weigh by distance
+                    vtkMath::MultiplyScalar(tempDisplacement, distWeight);
                     vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
                 }
                 // compute the weighted average from the sum
                 if (distSum != 0)
                 {
-                    vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum);
+                    vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
                     vtkMath::Add(avgDisplacement, curPointSrc, avgDisplacement); // avgDisplacement becomes avgTarget
                     if (sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointTarget)) <= decimateAvgDev)
                         mapRejected[i] = true;
                 }
                 if (!mapRejected[i])
                 {
-                    size_t indexInOrigMesh = 0;
-                    if (i < boneOut.size()) // it's a bone point, look up it's ID in the boneOut/boneSrc vector
+                    vtkIdType indexInOrigMesh = 0;
+                    if (i < (vtkIdType)boneOut.size()) // it's a bone point, look up it's ID in the boneOut/boneSrc vector
                     {
                         auto iter = boneOut.begin();
                         std::advance(iter, i);
