@@ -40,9 +40,9 @@ void ModuleParameter::setDefault()
 
     // Kriging
     init(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET, static_cast<double>(0.));
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT, static_cast<unsigned int>(4000));
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT, static_cast<unsigned int>(30000));
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP_SLIDER, static_cast<double>(0.1));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP, static_cast<unsigned int>(4000));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP, static_cast<unsigned int>(30000));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));
 }
 
 bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)
