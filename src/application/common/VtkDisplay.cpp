@@ -1137,7 +1137,7 @@ namespace piper {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
-            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && it->second->GetVisibility()) // if it is active and pickable, perform the selection on it
+            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && actor->GetVisibility()) // if it is active and pickable, perform the selection on it
             {
                 if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
                 {
@@ -2117,7 +2117,7 @@ namespace piper {
                         data = dummyData;
                     }
                     AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName,
-                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false);
+                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
                     SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
                 }
@@ -2168,7 +2168,6 @@ namespace piper {
         HighlightPoints(name, true, radius, false, SELECTED_PRIMITIVES);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), highlights._p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
-        actors[name]->GetPointHighlights()->SetPickable(false);
         actors[name]->SetPointHighlights(backup);
 
         resetCamera = false; // we don't want to reset the camera after adding the highlighters

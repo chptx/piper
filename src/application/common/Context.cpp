@@ -702,28 +702,29 @@ namespace piper {
 
 	void Context::createGenericMetadataActorsFromHBM()
 	{
-		pInfo() << START << QStringLiteral("Loading genericMetadata of the FE model to visualize...");
-		// Get the fem model and intilize the VTK Unstructured grid
-		HumanBodyModel* m_hbm = &m_project.model();
+        pInfo() << START << QStringLiteral("Loading genericMetadata of the FE model to visualize...");
+        // Get the fem model and intilize the VTK Unstructured grid
+        HumanBodyModel* m_hbm = &m_project.model();
 
-		FEModel& fem = m_hbm->fem();
-		FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
-		if (fem.getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_hbm->metadata().genericmetadatas().size()) // only reload the genericMetadatas if their numbers do not add up
-			vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
-		auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
-		// for each genericMetadata, create its actor
-		for (auto it = map->begin(); it != map->end(); it++)
-		{
-			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
-			std::string hightlightActorName = m_display.HighlightPoints(it->first, true, m_display.POINTHIGHLIGHT_RADIUS / m_display.POINTHIGHLIGH_SMALL_FACTOR, false);
-			double r = vtkMath::Random(.4, 1.0), g = vtkMath::Random(.4, 1.0), b = vtkMath::Random(.4, 1.0);
-			m_display.SetObjectColor(it->first, r, g, b);
-			m_display.SetObjectColor(hightlightActorName, r, g, b);
-			loadedModelActors.push_back(it->first);
-		}
-		m_display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-		genericMetadatasLoadedInDisplay = true;
-		pInfo() << DONE;
+        FEModel& fem = m_hbm->fem();
+        FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
+        if (fem.getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_hbm->metadata().genericmetadatas().size()) // only reload the genericMetadatas if their numbers do not add up
+            vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
+        auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
+        // for each genericMetadata, create its actor
+        for (auto it = map->begin(); it != map->end(); it++)
+        {
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
+            m_display.UpdateActor(it->first); // the actor must be updated before highlighting, otherwise the mapper won't have the data loaded
+            std::string hightlightActorName = m_display.HighlightPoints(it->first, true, m_display.POINTHIGHLIGHT_RADIUS / m_display.POINTHIGHLIGH_SMALL_FACTOR, false);
+            double r = vtkMath::Random(.4, 1.0), g = vtkMath::Random(.4, 1.0), b = vtkMath::Random(.4, 1.0);
+            m_display.SetObjectColor(it->first, r, g, b);
+            m_display.SetObjectColor(hightlightActorName, r, g, b);
+            loadedModelActors.push_back(it->first);
+        }
+        m_display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+        genericMetadatasLoadedInDisplay = true;
+        pInfo() << DONE;
 	}
 
 	void Context::createEnvironment()
