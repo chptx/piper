@@ -439,37 +439,37 @@ TEST(HumanBodyModel_test, geometric_model) {
     EXPECT_EQ(4, hbm.metadata().landmark("land_2").node.size());
 }
 
-TEST(HumanBodyModel_test, EntityEnvelop) {
-    HumanBodyModel hbm;
-    hbm.setSource("model_entity_envelop.pmr");
-    //
-    std::vector<ElemDef> elem_entity_1, elem_entity_2, elem_entity_3, elem_entity_env1, elem_entity_env2;
-    double vol1, vol2, vol_env1, vol_env2, vol_env3;
-    Entity const& entity_1 = hbm.metadata().entity("Entity_1_2Douter");
-    entity_1.getEntityElemDef(hbm.fem(), elem_entity_1);
-    vol1 = Element2D::computeVolume(elem_entity_1, hbm.fem());
-    elem_entity_env1 = entity_1.getEnvelopElements(hbm.fem());
-    EXPECT_TRUE(entity_1.isEnvelopValid);
-    vol_env1 = Element2D::computeVolume(elem_entity_env1, hbm.fem());
-    EXPECT_NEAR(vol1, 8.0, 1e-4);
-    EXPECT_NEAR(vol_env1, 8.0, 1e-4);
-    //
-    Entity const& entity_2 = hbm.metadata().entity("Entity_2_2Dinner");
-    entity_2.getEntityElemDef(hbm.fem(), elem_entity_2);
-    vol2 = Element2D::computeVolume(elem_entity_2, hbm.fem());
-    elem_entity_env2 = entity_2.getEnvelopElements(hbm.fem());
-    EXPECT_TRUE(entity_2.isEnvelopValid);
-    vol_env2 = Element2D::computeVolume(elem_entity_env2, hbm.fem());
-    EXPECT_NEAR(vol2, -8.0,1e-4);
-    EXPECT_NEAR(vol_env2, 8.0, 1e-4);
-    //
-    Entity const& entity_3 = hbm.metadata().entity("Entity_3_3D");
-    entity_3.getEntityElemDef(hbm.fem(), elem_entity_3);
-    elem_entity_3 = entity_3.getEnvelopElements(hbm.fem());
-    EXPECT_TRUE(entity_3.isEnvelopValid);
-    vol_env3 = Element2D::computeVolume(elem_entity_3, hbm.fem());
-    EXPECT_NEAR(vol_env3, 8.0, 1e-4);
-}
+//TEST(HumanBodyModel_test, EntityEnvelop) {
+//    HumanBodyModel hbm;
+//    hbm.setSource("model_entity_envelop.pmr");
+//    //
+//    std::vector<ElemDef> elem_entity_1, elem_entity_2, elem_entity_3, elem_entity_env1, elem_entity_env2;
+//    double vol1, vol2, vol_env1, vol_env2, vol_env3;
+//    Entity const& entity_1 = hbm.metadata().entity("Entity_1_2Douter");
+//    entity_1.getEntityElemDef(hbm.fem(), elem_entity_1);
+//    vol1 = Element2D::computeVolume(elem_entity_1, hbm.fem());
+//    elem_entity_env1 = entity_1.getEnvelopElements(hbm.fem());
+//    EXPECT_TRUE(entity_1.isEnvelopValid);
+//    vol_env1 = Element2D::computeVolume(elem_entity_env1, hbm.fem());
+//    EXPECT_NEAR(vol1, 8.0, 1e-4);
+//    EXPECT_NEAR(vol_env1, 8.0, 1e-4);
+//    //
+//    Entity const& entity_2 = hbm.metadata().entity("Entity_2_2Dinner");
+//    entity_2.getEntityElemDef(hbm.fem(), elem_entity_2);
+//    vol2 = Element2D::computeVolume(elem_entity_2, hbm.fem());
+//    elem_entity_env2 = entity_2.getEnvelopElements(hbm.fem());
+//    EXPECT_TRUE(entity_2.isEnvelopValid);
+//    vol_env2 = Element2D::computeVolume(elem_entity_env2, hbm.fem());
+//    EXPECT_NEAR(vol2, -8.0,1e-4);
+//    EXPECT_NEAR(vol_env2, 8.0, 1e-4);
+//    //
+//    Entity const& entity_3 = hbm.metadata().entity("Entity_3_3D");
+//    entity_3.getEntityElemDef(hbm.fem(), elem_entity_3);
+//    elem_entity_3 = entity_3.getEnvelopElements(hbm.fem());
+//    EXPECT_TRUE(entity_3.isEnvelopValid);
+//    vol_env3 = Element2D::computeVolume(elem_entity_3, hbm.fem());
+//    EXPECT_NEAR(vol_env3, 8.0, 1e-4);
+//}
 
 TEST(HumanBodyModel_test, history) {
     HumanBodyModel hbm;

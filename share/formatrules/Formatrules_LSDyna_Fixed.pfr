@@ -18,7 +18,7 @@
         <componentGElement3D>*SET_SOLID_TITLE *SET_SOLID *PART</componentGElement3D>
         <componentGGroup>*SET_PART_LIST_TITLE *SET_PART_LIST *PART</componentGGroup>
         <componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-        <componentModelParameter> *DEFINE_CURVE *DEFINE_CURVE_TITLE *MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE *MAT_VISCOELASTIC_TITLE *MAT_FABRIC_TITLE *MAT_ELASTIC_FLUID_TITLE *MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
+        <componentModelParameter>*MAT_GENERAL_VISCOELASTIC_TITLE *DEFINE_CURVE *DEFINE_CURVE_TITLE *MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE *MAT_VISCOELASTIC_TITLE *MAT_FABRIC_TITLE *MAT_ELASTIC_FLUID_TITLE *MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
         <elementOrdering>
             <penta>1 2 5 4 3 6</penta>
         </elementOrdering>	
@@ -845,7 +845,7 @@
         </objectParameter>
     </rule>
 
-    <!-- <rule keyword="*MAT_GENERAL_VISCOELASTIC_TITLE">
+    <rule keyword="*MAT_GENERAL_VISCOELASTIC_TITLE">
         <nextLine/>
         <nextLine/>
         <parseRule>
@@ -853,6 +853,7 @@
             <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
             <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="K"/></parse>
         </parseRule>
+        <nextLine/>
         <nextLine/>
         <doWhile>
             <condition>
@@ -868,7 +869,6 @@
                 <nextLine/>
             </body>
         </doWhile>
-        <nextLine/>
         <objectParameter>
             <setId><variable name="PropId"/></setId>
             <setValue>
@@ -888,7 +888,7 @@
                 <value><variable name="Beta"/></value>
             </setValue>				
         </objectParameter>
-    </rule> -->
+    </rule>
 
     <rule keyword="*MAT_FABRIC_TITLE">
         <nextLine/>

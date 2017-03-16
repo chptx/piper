@@ -716,6 +716,11 @@ namespace piper {
                             int count = 0;
                             for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
                                 if (*itbool) {
+                                    if (updatecontext.isupdateline.size() == 15) {
+                                        int a = 1;
+                                    }
+                                    updatecontext.map_count_var[count].find(methodcontext.method_input[0]);
+                                    set<string> listparam = femodel->get<FEModelParameter>(*itvid)->getListParameterNames();
                                     if (updatecontext.map_count_var[count].find(methodcontext.method_input[0]) !=
                                         updatecontext.map_count_var[count].end()) {
                                         set<string> listparam = femodel->get<FEModelParameter>(*itvid)->getListParameterNames();
@@ -727,7 +732,8 @@ namespace piper {
                                         *itstr = std::string(ss.str());
                                         //}
                                         //
-                                        ++itvid;
+                                        if (curobjidpiper.size()>1)
+                                            ++itvid;
                                         ++itstr;
                                         count++;
                                     }

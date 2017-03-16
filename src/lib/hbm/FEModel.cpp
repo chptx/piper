@@ -867,7 +867,7 @@ namespace piper {
 		}
 
 		void FEModel::setParametersValue(const Id& id, string const& name, vector<double>const& value) {
-			m_parameters.setValue(id, name, value);
+			m_parameters.appendValue(id, name, value);
 		}
 
 

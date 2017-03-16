@@ -19,7 +19,7 @@
         <componentGElement3D>*SET_SOLID_TITLE *SET_SOLID *PART</componentGElement3D>
         <componentGGroup>*SET_PART_LIST_TITLE *SET_PART_LIST *PART</componentGGroup>
         <componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-        <componentModelParameter>*DEFINE_CURVE_TITLE *DEFINE_CURVE *MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE *MAT_VISCOELASTIC_TITLE *MAT_FABRIC_TITLE *MAT_ELASTIC_FLUID_TITLE *MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
+        <componentModelParameter>*MAT_GENERAL_VISCOELASTIC_TITLE *DEFINE_CURVE_TITLE *DEFINE_CURVE *MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE *MAT_VISCOELASTIC_TITLE *MAT_FABRIC_TITLE *MAT_ELASTIC_FLUID_TITLE *MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
         <elementOrdering>
             <penta>1 2 5 4 3 6</penta>
         </elementOrdering>	
@@ -1011,5 +1011,51 @@
             </setValue>
         </objectParameter>
     </rule>
-    
+ 
+    <rule keyword="*MAT_GENERAL_VISCOELASTIC_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="0" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="0" offset="1" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="0" offset="2" repeat="1" separator="none"><variableAssign name="K"/></parse>
+        </parseRule>
+        <nextLine/>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="*">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="F" length="0" offset="0" repeat="1" separator="none" default="0"><variableAssign name="G"/></parse>
+                    <parse format="F" length="0" offset="1" repeat="1" separator="none" default="0"><variableAssign name="Beta"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>BulkModulus</type>
+                <value><variable name="K"/></value>
+            </setValue>
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>
+            <setValue>
+                <type>ShearModulus</type>
+                <value><variable name="G"/></value>
+            </setValue>
+            <setValue>
+                <type>DecayConstant</type>
+                <value><variable name="Beta"/></value>
+            </setValue>				
+        </objectParameter>
+    </rule>
+
+ 
 </format_description>

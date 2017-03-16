@@ -109,6 +109,7 @@ protected:
 		femodel.clear();
 		p = new parser::ParserModelFile( rulefile, modeldescrfile);
         femodel.parse(p, modelfile);
+        std::map<piper::hbm::Id, std::pair<std::string, IdKey>> tmp = femodel.computePiperIdToIdKeyMap<FEModelParameter>();
 		// expected values
 		nodeid=7020563; //node FE id to test and cord
 		coordx= 3.84251;
@@ -256,7 +257,7 @@ protected:
 		EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
             (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12) == 0)) {
-            EXPECT_EQ(18, femodel.getNbParameters());
+            EXPECT_EQ(19, femodel.getNbParameters());
             EXPECT_EQ(0.6, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YoungModulus")[0]);
             EXPECT_EQ(0.007, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YeldStress")[0]);
             EXPECT_EQ(1.1e-006, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("Density")[0]);
@@ -268,12 +269,12 @@ protected:
             EXPECT_TRUE(fabs(0.701641 - valuesThick[3]) < 1e-7);
             EXPECT_EQ(1.5, femodel.get<FEModelParameter>("*MAT_ELASTIC_FLUID_TITLE", 1502)->get("BulkModulus")[0]);
             EXPECT_EQ(0.50000E-6, femodel.get<FEModelParameter>("*MAT_ELASTIC_FLUID_TITLE", 1502)->get("Density")[0]);
-            //EXPECT_EQ(0.15, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkModulus")[0]);
-            //EXPECT_EQ(1.22000E-6, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("Density")[0]);
-            //EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus").size());
-            //EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant").size());
-            //EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus")[0]);
-            //EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant")[0]);
+            EXPECT_EQ(0.15, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkModulus")[0]);
+            EXPECT_EQ(1.22000E-6, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("Density")[0]);
+            EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus").size());
+            EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant").size());
+            EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus")[0]);
+            EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant")[0]);
             EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusA")[0]);
             EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusB")[0]);
             EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusC")[0]);
@@ -401,12 +402,12 @@ TEST_P(FEModel_test, updatemodel)
 
 	//check new value parameter
 	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
-		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
-			EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( "*MAT_PLASTIC_KINEMATIC_TITLE",7000015)->get("Density")[0] - newValue1[0]));
-			EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( "*MAT_PLASTIC_KINEMATIC_TITLE",7000015)->get("YoungModulus")[0] - newValue2[0]));
-			std::vector<double> checkvaluethick=mcheck.get<FEModelParameter>( "*ELEMENT_SHELL_THICKNESS",7000410)->get("Thickness");
-			EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
-	}
+        (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12) == 0)) {
+        EXPECT_GE(newValue1[0], mcheck.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("Density")[0]);
+        EXPECT_GE(newValue2[0], mcheck.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YoungModulus")[0]);
+        std::vector<double> checkvaluethick = mcheck.get<FEModelParameter>("*ELEMENT_SHELL_THICKNESS", 7000410)->get("Thickness");
+        EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
+    }
 	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 		std::vector<double> tmp=mcheck.get<FEModelParameter>( "MATER",101)->get("ModuleG");
 		EXPECT_GE(1e-6,std::abs(mcheck.get<FEModelParameter>( "MATER",101)->get("Density")[0] - newValue1[0]));
@@ -555,7 +556,7 @@ TEST(FEModel_test, parse_meshonly) {
     EXPECT_EQ(2, femodel.getNbGroupElements3D());
     EXPECT_EQ(0, femodel.getNbGroupGroups());
     EXPECT_EQ(0, femodel.getNbFrames());
-    EXPECT_EQ(18, femodel.getNbParameters());
+    EXPECT_EQ(19, femodel.getNbParameters());
     femodel.clear();
 }
 
