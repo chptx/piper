@@ -56,6 +56,15 @@ TEST_F(BodySectionPersonalizer_test, write) {
     checkAnthropoModel();
 }
 
+TEST_F(BodySectionPersonalizer_test, setRelactiveScaling) {
+    mypersonalizer.setScalingRelative(true);
+    EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+    EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
+    mypersonalizer.setScalingRelative(false);
+    EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+    EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
+}
+
 //TEST(BodySection_test, initBodySection) {
 //    BodySection bodysection("test");
 //    EXPECT_TRUE("test"==bodysection.name());

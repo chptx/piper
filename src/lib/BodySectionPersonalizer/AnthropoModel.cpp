@@ -478,6 +478,13 @@ void AnthropoModel::setHeightcontrolPoints(std::string const& name) {
     defineHeightcontrolPoints();
 }
 
+void AnthropoModel::setScalingRelative(bool const& truefalse) {
+    for (auto & dim : m_bodydimension) {
+        dim.second.get()->setScalingRelative(truefalse);
+    }
+}
+
+
 void AnthropoModel::defineHeightcontrolPoints() {
     m_controlpointsHeight_source.clear();
     if (m_hbm->metadata().hasInteractionControlPoint(m_controlpointset)) {

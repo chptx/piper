@@ -134,6 +134,14 @@ namespace piper {
             */
             void setHeightcontrolPoints(std::string const& name);
 
+            /*!
+            *  \brief set the type of scaling for all dimensions of the model
+            *
+            * \param type: boolean equal to false if the dimension defines an absolute value and true for a relative scale value
+            */
+
+            void setScalingRelative(bool const& truefalse);
+
             std::set<std::string> const& getRootComponentName() const {
                 return m_roots;
             }
