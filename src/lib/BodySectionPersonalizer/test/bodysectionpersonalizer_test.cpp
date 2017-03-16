@@ -65,6 +65,13 @@ TEST_F(BodySectionPersonalizer_test, setRelactiveScaling) {
     EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
 }
 
+TEST_F(BodySectionPersonalizer_test, overconstrained) {
+    AnthropoModel mypersonalizer; 
+    //mypersonalizer.read("anthropoModelTest_overconstrainted1.xml");
+    EXPECT_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted1.xml"), std::runtime_error);
+    EXPECT_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted2.xml"), std::runtime_error);
+}
+
 //TEST(BodySection_test, initBodySection) {
 //    BodySection bodysection("test");
 //    EXPECT_TRUE("test"==bodysection.name());

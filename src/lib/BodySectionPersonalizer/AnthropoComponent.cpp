@@ -864,7 +864,7 @@ bool AnthropoBodyDimension::setAnthropoComponent(AbstractAnthropoComponentNode* 
     // first check if it define an over constrained component
     component->setAnthropoBodyDimension(this);
     if (!component->checkComponentDimensions()) {
-        std::cout << " checkComponentDimensions false" << std::endl;
+        component->removeAnthropoBodyDimension(this->name());
         return false;
     }
     m_component[component] = weight;

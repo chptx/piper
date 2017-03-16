@@ -176,11 +176,20 @@ void AnthropoModel::read(std::string const& file) {
         throw std::runtime_error(str.str().c_str());
     }
     parseXml(model.RootElement(), *this);
-
+    check();
 
 }
 
 void AnthropoModel::check() {
+    for (auto & cur : m_components) {
+        if (!cur.second->checkComponentDimensions()) {
+            std::stringstream str;
+            str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
+            throw std::runtime_error(str.str().c_str());
+            clear();
+            return;
+        }
+    }
     if (m_hbm != nullptr) {
         std::stringstream ss;
         ss << "Error while checking the Anthropometric Model: " << std::endl;
@@ -188,12 +197,7 @@ void AnthropoModel::check() {
 
         // for each section & segment, check metadata, check also component overconstrained
         for (auto & cur : m_components) {
-            cur.second->checkmetadata(m_hbm);
-            if (!cur.second->checkComponentDimensions()) {
-                std::stringstream str;
-                str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
-                throw std::runtime_error(str.str().c_str());
-            }
+            cur.second->checkmetadata(m_hbm);            
         }
        for (auto & cur : m_bodydimension)
             cur.second->checkmetadata(m_hbm);

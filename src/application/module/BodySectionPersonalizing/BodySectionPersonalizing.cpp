@@ -687,7 +687,6 @@ namespace piper {
             m_anthropoModel.read(filename);
             std::set<std::string> const& listing = m_anthropoModel.listAnthropoBodySection();
             std::set<std::string> const& listingsegment = m_anthropoModel.listAnthropoBodySegment();
-            m_anthropoModel.check();
 
             std::string msgseg;
             if (listingsegment.size() > 0) {
@@ -979,22 +978,23 @@ namespace piper {
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
             AnthropoBodyDimension* dimension =  m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString());
             //get old type
-            //std::string oldtype_str = anthropometricmodel::AnthropoDimensionType_str[(unsigned int)dimension->getType()];
+            std::string oldtype_str = anthropometricmodel::AnthropoDimensionType_str[(unsigned int)dimension->getType()];
+
             std::string newtype_str = dimtype.toStdString();
+
             dimension->setType(AnthropoBodyDimension::AnthropoBodyDimensionTypefromString(newtype_str));
-            //if (0 != oldtype_str.substr(0, 6).compare(newtype_str.substr(0, 6))) {
-            //    dimension->removeReferenceAnthropoComponent();
-            //    std::map<std::string, double> const& listcomp = dimension.getAnthropoComponent();
-            //    for (auto const& cur : listcomp)
-            //        dimension.removeAnthropoComponent(cur.first);
-            //    //setCurrentAnthropoComp("");
-            //    emit this->modelAnthropoCompChanged();
-            //}
-            //emit this->modelBodydimChanged();
+            for (auto const& cur : dimension->getAnthropoComponent()) {
+                if (!cur.first->checkComponentDimensions()) {
+                    dimension->setType(AnthropoBodyDimension::AnthropoBodyDimensionTypefromString(oldtype_str));
+                    pInfo() << WARNING << "The type of dimension " << dimname.toStdString() << " was not modified.It will overconstrained at least one component in the model.";
+                    return;
+                }
+            }
             if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
                 emit this->modelDimensionSegmentChanged();
             else
                 emit this->modelDimensionSectionChanged();
+            return;
 
         }
 
@@ -1225,7 +1225,7 @@ namespace piper {
                 return true;
             }
             else {
-                pInfo() << WARNING << "THe component " << compname.toStdString() << " was not added.It will overconstrained if the dimension " << nameBodydim.toStdString() <<  " is considered";
+                pInfo() << WARNING << "The component " << compname.toStdString() << " was not added.It will be overconstrained if the dimension " << nameBodydim.toStdString() <<  " is considered";
                 return false;
             }
         }
