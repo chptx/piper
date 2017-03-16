@@ -28,7 +28,7 @@ namespace piper {
     // kriging in a box parameters - see KrigingPiperInterface::applyDeformationInABox
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT = "splitThresholdCP";
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT = "splitThresholdAP";
-    const std::string PARAM_KRIG_SPLIT_OVERLAP_SLIDER = "splitOverlapSlider";
+    const std::string PARAM_KRIG_SPLIT_OVERLAP_SLIDER = "splitBoxOverlap";
 
 /** Parameters for the piper modules.
  *

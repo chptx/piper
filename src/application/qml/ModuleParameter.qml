@@ -465,7 +465,7 @@ Dialog {
 				{
 					Layout.row: 3
 					Layout.columnSpan : 2
-					id: param_Kriging_splitOverlapSlider
+                    id : param_Kriging_splitBoxOverlap
 					sliderMaxValue: 0.49
 					sliderMinValue: 0.0
 					sliderStep: 0.01
@@ -474,7 +474,6 @@ Dialog {
                     {
                         moduleParameter.Kriging_splitBoxOverlap = sliderValue
                     }
-				}
 				}
             }
         }
