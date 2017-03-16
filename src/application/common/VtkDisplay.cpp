@@ -1736,12 +1736,10 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), true, this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, false, SELECTED_POINT_GROUPS, true);
-                        pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
+                        HighlightPoints(pickedActor->GetName(), true, POINTHIGHLIGHT_RADIUS, false, SELECTED_POINT_GROUPS, true); // do not use the small_factor - this radius is what landmarks are using
                         SetActorPointHighlightsColor(pickedActor->GetName(), highlights._p_secondHighlighterColor); // ..and assign a new color to it
                     }
-                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR 
-                        + POINTHIGHLIGHT_RADIUS / (5 * POINTHIGHLIGH_SMALL_FACTOR)); // highlight the points by rendering slightly bigger spheres around them
+                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS * 1.1); // highlight the points by rendering slightly bigger spheres around them
                     rw->Render();
                 }
             }
