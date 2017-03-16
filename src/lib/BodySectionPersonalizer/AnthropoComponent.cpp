@@ -179,12 +179,15 @@ void AbstractAnthropoComponentNode::setTargetComputed(bool const& truefalse) {
 
 void AbstractAnthropoComponentNode::setAnthropoBodyDimension(AnthropoBodyDimension* dim) {
     m_dim.insert(dim);
+    m_isTargetComputed = false;
 }
 
 void AbstractAnthropoComponentNode::removeAnthropoBodyDimension(std::string const& dimname) {
     for (auto & cur : m_dim) {
-        if (cur->name()==dimname)
+        if (cur->name() == dimname) {
             m_dim.erase(cur);
+            m_isTargetComputed = false;
+        }
         break;
     }
     //m_dim.erase(dim);
@@ -256,6 +259,7 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         m_isTargetComputed = true;
     }
 }
+
 
 bool AbstractAnthropoComponentNode::doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling) {
     if (m_dim.size() == 0)
@@ -398,6 +402,28 @@ void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const
                 return;
             }
         }
+    }
+}
+
+bool AnthropoBodySection::checkComponentDimensions() const {
+    // if only one dim, it is ok
+    if (m_dim.size() == 1)
+        return true;
+
+    int nb_circ = 0;
+    int nb_depth = 0;
+    int nb_width = 0;
+    for (auto const& cur : m_dim) {
+        AnthropoDimensionType const& dimtyp = cur->getType();
+        if (dimtyp == AnthropoDimensionType::SECTION_CIRC)
+            nb_circ += 1;
+        else if (dimtyp == AnthropoDimensionType::SECTION_WIDTH)
+            nb_width += 1;
+        else
+            nb_depth += 1;
+    }
+    if (nb_circ > 1 || nb_width > 1 || nb_depth > 1 || (nb_circ == 1 && nb_width == 1 && nb_depth == 1)) {
+        return false;
     }
 }
 
@@ -834,15 +860,23 @@ AnthropoDimensionType const& AnthropoBodyDimension::getType() const {
     return m_type;
 }
 
-void AnthropoBodyDimension::setAnthropoComponent(AbstractAnthropoComponentNode* component, double const& weight) {
+bool AnthropoBodyDimension::setAnthropoComponent(AbstractAnthropoComponentNode* component, double const& weight) {
+    // first check if it define an over constrained component
+    component->setAnthropoBodyDimension(this);
+    if (!component->checkComponentDimensions()) {
+        std::cout << " checkComponentDimensions false" << std::endl;
+        return false;
+    }
     m_component[component] = weight;
-    component->setTargetComputed(false);
+    //component->setTargetComputed(false);
+    return true;
 }
 
 void AnthropoBodyDimension::removeAnthropoComponent(std::string const& name) {
     for (auto cur : m_component) {
         if (cur.first->name() == name) {
-            cur.first->setTargetComputed(false);
+            //cur.first->setTargetComputed(false);
+            cur.first->removeAnthropoBodyDimension(this->m_name);
             m_component.erase(cur.first);
             break;
         }

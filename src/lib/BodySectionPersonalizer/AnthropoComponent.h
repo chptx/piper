@@ -216,6 +216,9 @@ namespace piper {
             std::set<AbstractAnthropoComponentNode*>&  getChildren();
             std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
 
+            virtual bool checkComponentDimensions() const = 0;
+
+
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
 
@@ -274,6 +277,7 @@ namespace piper {
             * \param model: a human body model
             */
             virtual void checkmetadata(piper::hbm::HumanBodyModel const * const model);
+            virtual bool checkComponentDimensions() const;
             /*!
             *  \brief check if a control point is defined at center of the body section
             *
@@ -489,7 +493,7 @@ namespace piper {
             * \param name: the name of the anthropometric component
             * \param weight: weight associated with the anthropometric component
             */
-            void setAnthropoComponent(AbstractAnthropoComponentNode* component, double const& weight = 1.0);
+            bool setAnthropoComponent(AbstractAnthropoComponentNode* component, double const& weight = 1.0);
             /*!
             *  \brief remove a anthropometric component
             *

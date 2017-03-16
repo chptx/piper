@@ -283,4 +283,12 @@ void AnthropoBodySegment::setControlPointtLandmark(bool const& truefalse) {
     //setComputed(false);
 }
 
+bool AnthropoBodySegment::checkComponentDimensions() const {
+    // if only one dim, it is ok
+    if (m_dim.size() == 1)
+        return true;
+    else
+        return false;
+}
+
 #pragma endregion AnthropoBodySegment

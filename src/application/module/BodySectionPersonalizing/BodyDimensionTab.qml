@@ -200,9 +200,10 @@ Rectangle {
                     internalTableModel: tab.dimensionComponent
                     onAddInTable: {
                         if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-                            bodydimsectionTableView.setCurrent( comboItem)
-                            _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
+                            if (_myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)) {
+                                bodydimsectionTableView.setCurrent( comboItem)
+                                _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
+                            }
                         }
                     }
                     onSetCurrentItem: {

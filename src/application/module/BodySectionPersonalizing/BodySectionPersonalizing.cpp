@@ -1214,14 +1214,20 @@ namespace piper {
             return values;
         }
 
-        void BodySectionPersonalizing::addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight) {
+        bool BodySectionPersonalizing::addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight) {
             AbstractAnthropoComponentNode* componentptr = m_anthropoModel.getAnthropoComponent(compname.toStdString());
-            m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setAnthropoComponent(componentptr, weight.toDouble());
-            //  
-            if (m_anthropoModel.hasAnthropoBodySegment(compname.toStdString()))
-                emit this->modelDimensionSegmentChanged();
-            else
-                emit this->modelDimensionSectionChanged();
+            if (m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setAnthropoComponent(componentptr, weight.toDouble())) {
+                //  
+                if (m_anthropoModel.hasAnthropoBodySegment(compname.toStdString()))
+                    emit this->modelDimensionSegmentChanged();
+                else
+                    emit this->modelDimensionSectionChanged();
+                return true;
+            }
+            else {
+                pInfo() << WARNING << "THe component " << compname.toStdString() << " was not added.It will overconstrained if the dimension " << nameBodydim.toStdString() <<  " is considered";
+                return false;
+            }
         }
 
         void BodySectionPersonalizing::removeAnthropoComp(QString const& nameBodydim, QString const& compname) {
