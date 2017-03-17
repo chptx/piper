@@ -82,7 +82,7 @@ namespace piper {
                     throw std::runtime_error("AnthropometricMetadata::setValue: negative value not allowed");
                 m_value = value;
             }
-            double const& value() const { return m_value; }
+            double value() const { return m_value; }
 
             /// convert the metadata value
             void convertToUnit(UnitType targetUnit) {
@@ -130,7 +130,7 @@ namespace piper {
         class HBM_EXPORT Anthropometry {
 
         public:
-            Anthropometry() {};
+            Anthropometry() {}
             void setAnthropometry(tinyxml2::XMLElement* element);
             void serializeXml(tinyxml2::XMLElement* element);
             void serializePmr(tinyxml2::XMLElement* element);
