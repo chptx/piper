@@ -57,7 +57,6 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/main.qml
-    qml/ImportFEModelDialog.qml
     qml/ImportExportMetadataDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
