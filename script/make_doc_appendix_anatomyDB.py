@@ -16,10 +16,13 @@ capsuleList = [entity for entity in piper.anatomyDB.getSubClassOfList("Articular
 capsuleList.sort()
 ligamentList = [entity for entity in piper.anatomyDB.getSubClassOfList("Ligament")]
 ligamentList.sort()
+cartilageList = [entity for entity in piper.anatomyDB.getSubClassOfList("Cartilage")]
+cartilageList.sort()
+
 skinList = [entity for entity in piper.anatomyDB.getSubClassOfList("Skin")]
 skinList.sort()
 
-entityList = skinList + boneList + capsuleList + ligamentList
+entityList = skinList + boneList + capsuleList + ligamentList + cartilageList
 
 with open(os.path.join(genDocDir,"appendix_anatomyDB_entity.md"), 'w') as file:
     file.write("Appendix: List of entities     {#pageAppendixEntity}\n")
