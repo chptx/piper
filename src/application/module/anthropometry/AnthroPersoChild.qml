@@ -234,6 +234,7 @@ ModuleToolWindow
 				{
 					if(checked)
 					{
+						console.warn("Over than 10.5 years old, the result of the child scaling script may be visualy unrealistic !")
 						ageTarget.maxValue = 216
 						heightTarget.maxValue = 1792
 					}
