@@ -15,6 +15,7 @@ Dialog {
         "",
         "",
         "",
+        "",
         "Add an offset to collision computation (bone, capsule, ligament)",
         "Number of affine frames sampled per capsule",
         "Enable the distance constraints between the patella and the tibial tuberosity",
@@ -25,14 +26,12 @@ Dialog {
         "Enable frames and collisions for articular capsules and ligaments",
         "",
         "",
-        "",
         "Must be on to be able to update HBM nodes position"
     ]
 
     property var help_param_PhysPosiDefo : [
         "",
         "Enable frames and collisions for articular capsules and ligaments",
-        "",
         "",
         ""
     ]
@@ -60,6 +59,7 @@ Dialog {
     function initParameterValue() {
         param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
+        param_PhysPosi_voxelSize.value = moduleParameter.PhysPosi_voxelSize;
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
         param_PhysPosi_nbAffinePerCapsule.value = moduleParameter.PhysPosi_nbAffinePerCapsule
@@ -68,7 +68,6 @@ Dialog {
 
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_capsuleEnabled.checked = moduleParameter.PhysPosiInter_capsuleEnabled
-        param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
         param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
@@ -77,7 +76,6 @@ Dialog {
 
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
         param_PhysPosiDefo_capsuleEnabled.checked = moduleParameter.PhysPosiDefo_capsuleEnabled
-        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
         param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
 
@@ -155,6 +153,20 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
+                    text: "voxel size:"
+                }
+                SpinBox {
+                    id: param_PhysPosi_voxelSize
+                    minimumValue: 0
+                    maximumValue: 0.1
+                    decimals: 3
+                    stepSize: 0.001 // 1 mm
+                    suffix: "m"
+                    onValueChanged: { moduleParameter.PhysPosi_voxelSize=value; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 3
                     text: "Number of collision vertices:"
                 }
                 SpinBox {
@@ -168,7 +180,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
+                    Layout.row: 4
                     text: "Collision offset (m):"
                 }
                 TextField {
@@ -183,7 +195,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
+                    Layout.row: 5
                     text: "Number frames per capsule:"
                 }
                 SpinBox {
@@ -197,7 +209,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 5
+                    Layout.row: 6
                     text: "Tibia/Patella constraint:"
                 }
                 Switch {
@@ -206,7 +218,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 6
+                    Layout.row: 7
                     text: "soft joint stiffness:"
                 }
                 StiffnessInput {
@@ -245,20 +257,6 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "voxel size:"
-                }
-                SpinBox {
-                    id: param_PhysPosiInter_voxelSize
-                    minimumValue: 0
-                    maximumValue: 0.1
-                    decimals: 3
-                    stepSize: 0.001 // 1 mm
-                    suffix: "m"
-                    onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
                     text: "voxel coarsening:"
                 }
                 SpinBox {
@@ -273,7 +271,7 @@ Dialog {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
+                    Layout.row: 3
                     text: "affine density:"
                 }
                 SpinBox {
@@ -287,7 +285,7 @@ Dialog {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 5
+                    Layout.row: 4
                     text: "HBM nodes update:"
                 }
                 Switch {
@@ -296,7 +294,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 6
+                    Layout.row: 5
                     text: "Target stiffness:"
                 }
                 StiffnessInput {
@@ -307,7 +305,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 7
+                    Layout.row: 6
                     text: "Spine target stiffness:"
                 }
                 StiffnessInput {
@@ -346,20 +344,6 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "voxel size:"
-                }
-                SpinBox {
-                    id: param_PhysPosiDefo_voxelSize
-                    minimumValue: 0
-                    maximumValue: 0.1
-                    decimals: 3
-                    stepSize: 0.001 // 1 mm
-                    suffix: "m"
-                    onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
                     text: "affine density:"
                 }
                 SpinBox {
@@ -372,7 +356,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
+                    Layout.row: 3
                     text: "Target stiffness:"
                 }
                 StiffnessInput {

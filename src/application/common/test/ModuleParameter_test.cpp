@@ -10,7 +10,7 @@ TEST(ModuleParameter_test, init) {
     ModuleParameter parameter;
     EXPECT_EQ(0, parameter.getUInt("PhysPosiInter","affineDensity"));
     EXPECT_EQ(1000, parameter.getUInt("PhysPosiDefo","affineDensity"));
-    EXPECT_DOUBLE_EQ(8e-3, parameter.getDouble("PhysPosiInter", "voxelSize"));
+    EXPECT_DOUBLE_EQ(8e-3, parameter.getDouble("PhysPosi", "voxelSize"));
     EXPECT_EQ(2, parameter.getUInt("PhysPosiInter","voxelCoarsening"));
     EXPECT_FALSE(parameter.getBool("PhysPosiDefo", "boneCollisionEnabled"));
 }
@@ -22,7 +22,7 @@ TEST(ModuleParameter_test, parseXml) {
     ASSERT_FALSE(xmlProject.Error());
     parameter.parseXml(xmlProject.RootElement());
     EXPECT_EQ(10,parameter.getUInt("PhysPosiInter","affineDensity"));
-    EXPECT_DOUBLE_EQ(1e-3, parameter.getDouble("PhysPosiInter", "voxelSize"));
+    EXPECT_DOUBLE_EQ(1e-3, parameter.getDouble("PhysPosi", "voxelSize"));
 }
 
 TEST(ModuleParameter_test, serializeXml) {
