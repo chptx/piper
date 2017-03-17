@@ -103,12 +103,21 @@ namespace piper {
 %template(LandmarkTargetCont) std::list<piper::hbm::LandmarkTarget>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
+%template(AgeTargetCont) std::list<piper::hbm::AgeTarget>;
+%template(WeightTargetCont) std::list<piper::hbm::WeightTarget>;
+%template(HeightTargetCont) std::list<piper::hbm::HeightTarget>;
+
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
 typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
 %template(unitToStr) piper::units::unitToStr<piper::units::Length>;
+%template(unitToStrAge) piper::units::unitToStr<piper::units::Age>;
+%template(unitToStrMass) piper::units::unitToStr<piper::units::Mass>;
+%template(TargetAgeUnit) piper::hbm::TargetUnit<piper::units::Age>;
+%template(TargetWeightUnit) piper::hbm::TargetUnit<piper::units::Mass>;
+
 
 namespace piper {
 
@@ -384,6 +393,8 @@ class FEFrame {
 		typedef std::map<std::string, piper::hbm::GenericMetadata> GenericMetadataCont;
 
 		piper::units::Length lengthUnit() const;
+		piper::units::Mass massUnit() const;
+		piper::units::Age ageUnit() const;
 
 		bool isGravityDefined() const;
 		piper::hbm::Coord const& gravity() const;
@@ -455,6 +466,27 @@ class FEFrame {
 			void setValue(ValueType const& value);
 		};
 
+        class AgeTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Age> {
+		public:
+            AgeTarget();
+			double value() const;
+            void setValue(double value);
+		};
+
+  		class HeightTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+		public:
+            HeightTarget();
+			double value() const;
+            void setValue(double value);
+		};
+        
+        class WeightTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Mass> {
+		public:
+            WeightTarget();
+			double value() const;
+            void setValue(double value);
+		};
+
 		class TargetList {
 		public:
 			TargetList();
@@ -464,6 +496,9 @@ class FEFrame {
 			void add(LandmarkTarget const& t);
 			void add(JointTarget const& t);
 			void add(FrameToFrameTarget const& t);
+            void add(AgeTarget const& t);
+            void add(WeightTarget const& t);
+            void add(HeightTarget const& t);
 
 			void read(std::string const& filename);
 			void write(std::string const& filename) const;
@@ -472,7 +507,9 @@ class FEFrame {
 			std::list<LandmarkTarget> landmark;
 			std::list<JointTarget> joint;
 			std::list<FrameToFrameTarget> frameToFrame;
-
+			std::list<AgeTarget> age;
+			std::list<WeightTarget> weight;
+			std::list<HeightTarget> height;
 		};
 
 	}
