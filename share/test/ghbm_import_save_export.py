@@ -23,9 +23,11 @@ piper.test.expect_true(os.path.exists(ghbmExportDir+"/PIPER_GHBMC_M50-O_v4-1-1_2
 
 #check metadata anthropometry
 age = model.metadata().anthropometry().age.value()
-ageunit = piper.hbm.unitToStrAge((model.metadata().ageUnit())
+ageunit = piper.hbm.unitToStrAge(model.metadata().ageUnit())
 piper.test.expect_true(ageunit, "year")
 piper.test.expect_true(age, 28.0)
+model.metadata().anthropometry().age.setValue(44)
+piper.test.expect_true(age, 44.0)
 weight = model.metadata().anthropometry().weight.value()
 weightunit = piper.hbm.unitToStrMass(model.metadata().massUnit())
 piper.test.expect_true(weightunit, "kg")
