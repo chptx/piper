@@ -132,25 +132,21 @@
     <hbmParameter>
         <name>density_1</name>
         <source>density</source>
-        <scalefactor>1 </scalefactor>
         <feparameter>2 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>density_2</name>
         <source>density</source>
-        <scalefactor>1 </scalefactor>
         <feparameter>0 3 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>thickness_1</name>
         <source>thickness</source>
-        <scalefactor>1 </scalefactor>
         <feparameter>4 5 6 7 </feparameter>
     </hbmParameter>
     <hbmParameter>
         <name>youngmodulus_1</name>
         <source>youngmodulus</source>
-        <scalefactor>1 </scalefactor>
         <feparameter>2 3 </feparameter>
     </hbmParameter>
     <genericmetadata>

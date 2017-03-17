@@ -3,6 +3,7 @@
 #include "logging.h"
 
 #include "hbmscalingparameter/HbmScalingParameter.h"
+#include "hbm/HumanBodyModel.h"
 
 namespace piper {
 
@@ -13,7 +14,7 @@ namespace piper {
     }
 
     void applyTargetScalingParameter(piper::Project & model, piper::hbm::TargetList const& target) {
-        piper::hbmscalingparameter::applyScalingParameterTarget(model.model().metadata(), target);
+        piper::hbmscalingparameter::applyScalingParameterTarget(model.model(), target);
     }
 
 } // namespace piper

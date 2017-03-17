@@ -282,7 +282,8 @@ namespace piper {
 			std::size_t getNbParameters() const { return m_parameters.size(); }
 			const FEModelParameters& getParameters() const { return m_parameters; }
 			FEModelParameter const& getFEModelParameter(const Id& id) const;
-			void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
+            void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
+            void appendParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
 			void setParameters(const FEModelParameters& p) {
 				m_parameters.clear();
 				m_parameters = p;
@@ -417,9 +418,6 @@ namespace piper {
 			*
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
-
-			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
-			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
 			bool setMeshDef_NID();
 			bool setMeshDef_INDEX();

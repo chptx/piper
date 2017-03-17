@@ -19,12 +19,12 @@ namespace piper
 namespace hbm
 {
     class TargetList;
-    class Metadata;
+    class HumanBodyModel;
 }
 namespace hbmscalingparameter
 {
     HBMSCALINGPARAMETER_EXPORT void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, double value);
-    HBMSCALINGPARAMETER_EXPORT void applyScalingParameterTarget(piper::hbm::Metadata& metadata, piper::hbm::TargetList const& target);
+    HBMSCALINGPARAMETER_EXPORT void applyScalingParameterTarget(piper::hbm::HumanBodyModel& hbm, piper::hbm::TargetList const& target);
 }
 }
 

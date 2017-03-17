@@ -866,10 +866,13 @@ namespace piper {
 			return *m_ggroup.getEntity(id);
 		}
 
-		void FEModel::setParametersValue(const Id& id, string const& name, vector<double>const& value) {
+        void FEModel::appendParametersValue(const Id& id, string const& name, vector<double>const& value) {
 			m_parameters.appendValue(id, name, value);
 		}
 
+        void FEModel::setParametersValue(const Id& id, string const& name, vector<double>const& value) {
+            m_parameters.setValue(id, name, value);
+        }
 
 		FEModelParameter const& FEModel::getFEModelParameter(const Id& id) const {
 			return *m_parameters.getEntity(id);
@@ -1431,40 +1434,6 @@ namespace piper {
 		{
 			return t_rotation;
 		}
-
-		void FEModel::updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
-			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
-				if (it->second.scaleFactor() != 1.0) {
-					string cursource = it->second.source();
-					VId curFEparam = it->second.FEparameters;
-					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
-						vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
-						for (vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv *= it->second.scaleFactor();
-						}
-						m_parameters.getEntity(*itt)->setValue(cursource, values);
-					}
-				}
-			}
-		}
-
-		void FEModel::restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter) {
-			for (Metadata::HbmParameterCont::const_iterator it = hbmparameter.begin(); it != hbmparameter.end(); ++it) {
-				if (it->second.scaleFactor() != 1.0) {
-					string cursource = it->second.source();
-					VId curFEparam = it->second.FEparameters;
-					for (VId::const_iterator itt = curFEparam.begin(); itt != curFEparam.end(); ++itt) {
-						vector<double> values = m_parameters.getEntity(*itt)->get(cursource);
-						for (vector<double>::iterator itv = values.begin(); itv != values.end(); ++itv) {
-							*itv /= it->second.scaleFactor();
-						}
-						m_parameters.getEntity(*itt)->setValue(cursource, values);
-					}
-				}
-			}
-		}
-
-
 
 		template<>
 		NodePtr FEModel::get<Node>(const string& key, const IdKey& id) {

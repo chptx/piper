@@ -8,7 +8,7 @@
 #include "common/XMLValidationProcess.h"
 
 #include "hbmscalingparameter/HbmScalingParameter.h"
-
+#include "hbm/HumanBodyModel.h"
 #include "ScalingParameter.h"
 
 #include <QString>
@@ -118,16 +118,14 @@ void ScalingParameter::initscaling()
             if (itt->name() == it->first) {
                 spy = true; //a target for this scaling parameter is already defined in the project
                 m_scalefactor[it->first] = itt->value();
-                it->second.setScaleFactor(itt->value());
             }
         }
 
         if (!spy) {
-            m_scalefactor[it->first] = it->second.scaleFactor();
             // add target
             ScalingParameterTarget newtarget;
             newtarget.setName(it->first);
-            newtarget.setValue(it->second.scaleFactor());
+            newtarget.setValue(1.0);
             hbmparamtarget.push_back(newtarget);
         }
 
@@ -152,7 +150,7 @@ void ScalingParameter::doScaling(){
 void ScalingParameter::doScalingParameter(){
 
     TargetList& target = Context::instance().project().target();
-    Metadata& metadata = Context::instance().project().model().metadata();
+    HumanBodyModel& hbm = Context::instance().project().model();
     for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
         std::string name = (*it)->m_name.toStdString();
         double value = (*it)->m_scalefactor;
@@ -160,7 +158,7 @@ void ScalingParameter::doScalingParameter(){
         hbmscalingparameter::defineScalingParameterTarget(target, name, value);
     }
     //apply targets
-    hbmscalingparameter::applyScalingParameterTarget(metadata, target);
+    hbmscalingparameter::applyScalingParameterTarget(hbm, target);
 }
 
 void ScalingParameter::loadScaling( QUrl filename) {
