@@ -2,6 +2,7 @@
 #include <boost/filesystem.hpp>
 
 #include "common/ModuleParameter.h"
+#include "common/helper.h"
 
 using namespace piper;
 
@@ -26,7 +27,7 @@ TEST(ModuleParameter_test, parseXml) {
 
 TEST(ModuleParameter_test, serializeXml) {
     // temporary file
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    boost::filesystem::path tmp = piper::tempDirectoryPath();
     tmp /= "piper_common_test_ModuleParameter.xml";
     {
         // save an xml file with parameters
