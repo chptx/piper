@@ -34,6 +34,7 @@
 #include "EntityJoint.h"
 #include "EntityContact.h"
 #include "Landmark.h"
+#include "AnthropoMetadata.h"
 #include "EnvironmentModels.h"
 #include "units/units.h"
 #include "target.h"
@@ -332,6 +333,44 @@ class FEFrame {
 			piper::hbm::VId getNodeIdVec(const piper::hbm::FEModel& femodel) const;
 		};
 
+        template <typename UnitType>
+        class AnthropoMetadata : public BaseMetadata {
+        public:
+
+            AnthropoMetadata();
+            bool isDefined() const;
+            void setValue(double const& value);
+            double value() const;
+        };
+
+        %template(AnthropoMetadataLengthTmpl) AnthropoMetadata<piper::units::Length>;
+
+        class AnthropoMetadataHeight : public AnthropoMetadata<piper::units::Length> {
+        public:
+            AnthropoMetadataHeight();
+        };
+
+        %template(AnthropoMetadataMassTmpl) AnthropoMetadata<piper::units::Mass>;
+
+        class AnthropoMetadataWeight : public AnthropoMetadata<piper::units::Mass> {
+        public:
+            AnthropoMetadataWeight();
+        };
+
+        %template(AnthropoMetadataAgeTmpl) AnthropoMetadata<piper::units::Age>;
+
+        class AnthropoMetadataAge : public AnthropoMetadata<piper::units::Age> {
+        public:
+            AnthropoMetadataAge();
+        };
+
+        class Anthropometry {
+        public:
+            AnthropoMetadataAge age;
+            AnthropoMetadataWeight weight;
+            AnthropoMetadataHeight height;
+        };
+
 		%nodefaultctor Metadata;
 		%nodefaultdtor Metadata;
 		class Metadata {
@@ -361,6 +400,8 @@ class FEFrame {
 		LandmarkCont const& landmarks() const;
 
 		GenericMetadataCont const& genericmetadatas() const;
+
+        Anthropometry& anthropometry();
 
 		};
 

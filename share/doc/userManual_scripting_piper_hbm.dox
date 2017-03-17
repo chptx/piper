@@ -102,6 +102,34 @@ public:
 
 };
 
+/** Base class for Anthropometry metadata
+ * \ingroup piper_hbm
+ */
+template <typename UnitType>
+class AnthropoMetadata : public BaseMetadata {
+public:
+
+    AnthropoMetadata();
+    bool isDefined() const;
+    void setValue(double const& value);
+    double value() const;
+};
+
+/** Anthropometry height metadata
+ * \ingroup piper_hbm
+ */
+class AnthropoMetadataHeight : public AnthropoMetadata<piper::units::Length> { }
+
+/** Anthropometry weight metadata
+ * \ingroup piper_hbm
+ */
+class AnthropoMetadataWeight : public AnthropoMetadata<piper::units::Mass> { }
+
+/** Anthropometry age metadata
+ * \ingroup piper_hbm
+ */
+class AnthropoMetadataAge : public AnthropoMetadata<piper::units::Age> { }
+
 /** This class stores a FE frame
  * \ingroup piper_hbm
  */
