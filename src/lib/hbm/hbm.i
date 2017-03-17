@@ -57,7 +57,11 @@ namespace piper {
 namespace piper {
 	namespace units {
 	enum class Length {m, dm, cm, mm};
-	}
+
+	enum class Mass { kg, hg, g, dg, cg, mg };
+	
+    enum class Age { year, month };
+    }
 
 	namespace hbm {
 
@@ -115,7 +119,13 @@ typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(unitToStr) piper::units::unitToStr<piper::units::Length>;
 %template(unitToStrAge) piper::units::unitToStr<piper::units::Age>;
 %template(unitToStrMass) piper::units::unitToStr<piper::units::Mass>;
+%nodefaultctor TargetAgeUnit;
+%nodefaultdtor TargetAgeUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetAgeUnit;
 %template(TargetAgeUnit) piper::hbm::TargetUnit<piper::units::Age>;
+%nodefaultctor TargetWeightUnit;
+%nodefaultdtor TargetWeightUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetWeightUnit;
 %template(TargetWeightUnit) piper::hbm::TargetUnit<piper::units::Mass>;
 
 
