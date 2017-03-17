@@ -22,6 +22,7 @@ project.exportModel(ghbmExportDir)
 piper.test.expect_true(os.path.exists(ghbmExportDir+"/PIPER_GHBMC_M50-O_v4-1-1_20130901.dyn"), "GHBM model was not exported in {0}".format(ghbmExportDir))
 
 #check metadata anthropometry
+model = project.model()
 age = model.metadata().anthropometry().age.value()
 ageunit = piper.hbm.unitToStrAge(model.metadata().ageUnit())
 piper.test.expect_true(ageunit, "year")
