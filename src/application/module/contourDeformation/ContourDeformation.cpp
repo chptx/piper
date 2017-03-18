@@ -3909,39 +3909,39 @@ namespace piper {
 			std::map<std::string, std::vector<std::string>> tree;
 			bodyRegions.push(br);
 			bodyRegions.pop();
-			
+
 			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
 				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-			//	childBr.clear();
-			//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-			//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-			//	map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-			//}
-			//map.insert(QString::fromStdString(br->name), QVariant(list));
+				//	childBr.clear();
+				//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
+				//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+				//	map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
+				//}
+				//map.insert(QString::fromStdString(br->name), QVariant(list));
 
-			////std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-			//while (!bodyRegions.empty()){
-			//	br = bodyRegions.top();
-			//	bodyRegions.pop();
-			//	//std::cout << "\nBody reigion : \""+br->name+"\" ";
-			//	list.clear();
-			//	for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-			//		list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-			//		//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
-			//		childBr.clear();
-			//		if (br->childrenjts.at(i)->childbodyregion){
-			//			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-			//			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-			//			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-			//		}
-			//	}
-			//	map.insert(QString::fromStdString(br->name), QVariant(list));
-			//}
-			
-			//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-			return list;
+				////std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+				//while (!bodyRegions.empty()){
+				//	br = bodyRegions.top();
+				//	bodyRegions.pop();
+				//	//std::cout << "\nBody reigion : \""+br->name+"\" ";
+				//	list.clear();
+				//	for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				//		list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+				//		//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
+				//		childBr.clear();
+				//		if (br->childrenjts.at(i)->childbodyregion){
+				//			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
+				//			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+				//			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
+				//		}
+				//	}
+				//	map.insert(QString::fromStdString(br->name), QVariant(list));
+				//}
+
+				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+				return list;
+			}
 		}
-		
 	}
 }
 

@@ -60,7 +60,7 @@ namespace piper {
 
 				ContourCLj* getJoint(std::string);
 
-				ContourCLbr* getBodyRegion(string name);
+				ContourCLbr* getBodyRegion(std::string name);
 
 				std::map<std::string, std::vector<std::string>> undefinedCLElements;
 
