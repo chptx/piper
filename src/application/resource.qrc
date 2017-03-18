@@ -18,6 +18,7 @@
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/scalingParameter/scalingParameter.qml</file>
+        <file>module/scalingParameter/ValuesTable.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
         <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
         <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>

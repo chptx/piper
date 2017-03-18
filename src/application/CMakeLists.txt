@@ -132,7 +132,8 @@ set(QML_FILES
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
-	module/meshOptimizing/meshOptimizing.qml
+	module/scalingParameter/ValuesTable.qml
+    module/meshOptimizing/meshOptimizing.qml
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
