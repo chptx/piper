@@ -24,6 +24,7 @@ ModuleToolWindow
         anchors.fill: parent
         selectionMode:SelectionMode.SingleSelection
         model: _myScalingParameter.getModel()
+        itemDelegate: editableDelegate
 
         TableViewColumn {
             id: nameColumn
@@ -38,7 +39,6 @@ ModuleToolWindow
             title: "Target Scaling Factor"
             movable: false
             resizable: false
-            itemDelegate: editableDelegate
         } // TableViewColumn
     } // TableView
 
