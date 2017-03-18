@@ -437,7 +437,7 @@ namespace piper {
 
 		template< >
 		void FEModel::set<FEModelParameter>(FEModelParameterPtr param) {
-			setComponent(&m_parameters, param);
+            setComponent(m_parameters.getActive().get(), param);
 		}
 
 
@@ -816,7 +816,7 @@ namespace piper {
 
 		template< >
 		void FEModel::deleteComponent<FEModelParameter>(const Id& id) {
-			m_parameters.delEntity(id);
+            m_parameters.getActive()->delEntity(id);
 			m_registorModelparameter.unregisteredId(id);
 		}
 
@@ -867,15 +867,15 @@ namespace piper {
 		}
 
         void FEModel::appendParametersValue(const Id& id, string const& name, vector<double>const& value) {
-			m_parameters.appendValue(id, name, value);
+            m_parameters.getActive()->appendValue(id, name, value);
 		}
 
         void FEModel::setParametersValue(const Id& id, string const& name, vector<double>const& value) {
-            m_parameters.setValue(id, name, value);
+            m_parameters.getActive()->setValue(id, name, value);
         }
 
 		FEModelParameter const& FEModel::getFEModelParameter(const Id& id) const {
-			return *m_parameters.getEntity(id);
+            return *m_parameters.getActive()->getEntity(id);
 		}
 
 		Node const& FEModel::getNode(const Id& id) const {
@@ -1026,12 +1026,12 @@ namespace piper {
 
 		template< >
 		FEModelParameterPtr FEModel::get<FEModelParameter>(const Id& id) {
-			return m_parameters.getEntity(id);
+            return m_parameters.getActive()->getEntity(id);
 		}
 
 		template< >
 		const FEModelParameterPtr FEModel::get<FEModelParameter>(const Id& id) const {
-			return m_parameters.getEntity(id);
+            return m_parameters.getActive()->getEntity(id);
 		}
 
 		void FEModel::writeModel(const string& filemesh) {
@@ -1087,9 +1087,9 @@ namespace piper {
 			}
 
 			// parameters
-			for (FEModelParameters::const_iterator it = m_parameters.begin(); it != m_parameters.end(); ++it) {
+            for (FEModelParameters::const_iterator it = m_parameters.getActive()->begin(); it != m_parameters.getActive()->end(); ++it) {
 				element = model.NewElement("ModelParameters");
-				m_parameters.curDef(it)->serializeXml(element);
+                m_parameters.getActive()->curDef(it)->serializeXml(element);
 				xmlPiper->InsertEndChild(element);
 			}
 
@@ -1216,7 +1216,7 @@ namespace piper {
 			element = model.FirstChildElement("piper")->FirstChildElement("ModelParameters");
 			while (element != nullptr) {
 				FEModelParameterPtr p = make_shared<FEModelParameter>(element);
-				m_parameters.setEntity(p);
+                m_parameters.getActive()->setEntity(p);
 				element = element->NextSiblingElement("ModelParameters");
 			}
 
@@ -1646,17 +1646,20 @@ namespace piper {
 		}
 
 		void FEModel::deleteHistory(std::vector<std::string> const& vnames) {
-			m_nodes.deleteHistory(vnames);
+            m_nodes.deleteHistory(vnames);
+            m_parameters.deleteHistory(vnames);
 		}
 
 		void FEModel::addNewHistory(string const& stringID) {
-			m_nodes.addNewHistory(stringID);
+            m_nodes.addNewHistory(stringID);
+            m_parameters.addNewHistory(stringID);
 		}
 
 		void FEModel::setActive(string const& stringID) {
 			m_meshdefstate->setActive(this, stringID);
 			updateVTKRepresentation();
-		}
+            m_parameters.setActive(stringID);
+        }
 
 		const Nodes& FEModel::getNodes(string const& historyName) const {
 			return *m_nodes.getHistory(historyName);
@@ -1667,7 +1670,8 @@ namespace piper {
 		}
 
 		void FEModel::renameActiveHistory(std::string const& stringID) {
-			m_nodes.renameActiveHistory(stringID);
+            m_nodes.renameActiveHistory(stringID);
+            m_parameters.renameActiveHistory(stringID);
 		}
 
 		GroupNodePtr FEModel::get_GroupNodePtr(){
