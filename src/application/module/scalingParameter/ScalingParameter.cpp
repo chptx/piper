@@ -218,14 +218,15 @@ void ScalingParameter::loadTargetfromContext() {
 void ScalingParameter::saveTargettoContext() const {
     piper::hbm::TargetList& targetlist = Context::instance().project().target();
     targetlist.scalingparameter.clear();
-    for (auto const& cur : m_scalefactor) {
-        if (cur.second != 1.0) {
+    for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+        if ((*it)->m_scalefactor != 1.0) {
             piper::hbm::ScalingParameterTarget newTarget;
-            newTarget.setName(cur.first);
-            newTarget.setValue(cur.second);
+            newTarget.setName((*it)->m_name.toStdString());
+            newTarget.setValue((*it)->m_scalefactor);
             targetlist.add(newTarget);
         }
     }
+    emit Context::instance().targetChanged();
 }
 
 void ScalingParameter::resetTarget() {
