@@ -136,6 +136,9 @@ std::string tempDirectoryPath(std::string const& module="");
         piper::Context::instance().targetChanged();
     }
 
+    void historyListChanged() {
+        piper::Context::instance().historyListChanged();
+    }
 
 %}
 
