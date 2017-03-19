@@ -267,42 +267,8 @@ bool AbstractAnthropoComponentNode::doComputeScaleTransformation(piper::hbm::Hum
     // get weighted scaled factor for each dimension associate with the segment
     Eigen::Vector3d scales(0,0,0);
 
-    bool spy = true;
-    for (auto const& cur : m_dim) {
-        if (cur->isDefined() && cur->isTargetValueDefined()) {
-            double current = cur->getValue(model);
-            double target = cur->getTargetValue();
-            double weight = cur->getScalingWeight(this);
-            double scale = weight * target / current;
-            switch (cur->getType()) {
-            case AnthropoDimensionType::SECTION_CIRC: {
-                scales[0] += scale;
-                scales[1] += scale;
-                break;
-            }
-            case AnthropoDimensionType::SECTION_DEPTH: {
-                scales[0] += scale;
-                break;
-            }
-            case AnthropoDimensionType::SECTION_WIDTH: {
-                scales[1] += scale;
-                break;
-            }
-            case AnthropoDimensionType::SEGMENT_LENGTH: {
-                scales[2] += scale;
-                break;
-            }
-            case AnthropoDimensionType::SEGMENT_MULTILENGTH: {
-                scales[0] += scale;
-                scales[1] += scale;
-                scales[2] += scale;
-                break;
-            }
-            }
-        }
-        else
-            spy = false;
-    }
+
+    bool spy = doComputeScaleValue(model, scales);
     //
     scales[0] = ((scales[0] == 0.0) ? 1.0 : scales[0]);
     scales[1] = ((scales[1] == 0.0) ? 1.0 : scales[1]);
@@ -425,6 +391,7 @@ bool AnthropoBodySection::checkComponentDimensions() const {
     if (nb_circ > 1 || nb_width > 1 || nb_depth > 1 || (nb_circ == 1 && nb_width == 1 && nb_depth == 1)) {
         return false;
     }
+    return true;
 }
 
 bool AnthropoBodySection::hasControlPointatCenter() const { return m_center; }
@@ -559,6 +526,35 @@ double AnthropoBodySection::getValue(piper::hbm::HumanBodyModel *const model, An
         m_component = m_sectionentity * m_component;
     }
     return value;
+}
+
+bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & scales) {
+    for (auto const& cur : m_dim) {
+        if (cur->isDefined() && cur->isTargetValueDefined()) {
+            double current = cur->getValue(model);
+            double target = cur->getTargetValue();
+            double weight = cur->getScalingWeight(this);
+            double scale = weight * target / current;
+            switch (cur->getType()) {
+            case AnthropoDimensionType::SECTION_CIRC: {
+                scales[0] += scale;
+                scales[1] += scale;
+                break;
+            }
+            case AnthropoDimensionType::SECTION_DEPTH: {
+                scales[0] += scale;
+                break;
+            }
+            case AnthropoDimensionType::SECTION_WIDTH: {
+                scales[1] += scale;
+                break;
+            }
+            }
+        }
+        else
+            return false;
+    }
+    return true;
 }
 
 void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {

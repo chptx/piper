@@ -134,6 +134,7 @@ namespace piper {
             std::vector<bool> m_cp_viapoint, m_cp_landmark;
 
             virtual void doCompute(piper::hbm::HumanBodyModel *const model);
+            bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
 
             static void getPointatPosition(Eigen::Matrix3Xd& segmentcoord, double const& position, AnthropoFrame& frame);
         };

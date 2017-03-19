@@ -238,6 +238,7 @@ namespace piper {
             virtual void computeTarget(piper::hbm::HumanBodyModel *const model);
 
             bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
+            virtual bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values) = 0;
 
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
@@ -417,7 +418,7 @@ namespace piper {
             double m_rotY, m_rotaxis;
 
             void doCompute(piper::hbm::HumanBodyModel *const model);
-
+            bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
 
             struct sort_pred {
                 bool operator()(const std::pair<size_t, double> &left, const std::pair<size_t, double> &right) {

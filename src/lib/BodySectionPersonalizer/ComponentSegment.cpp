@@ -291,4 +291,30 @@ bool AnthropoBodySegment::checkComponentDimensions() const {
         return true;
 }
 
+bool AnthropoBodySegment::doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & scales) {
+    for (auto const& cur : m_dim) {
+        if (cur->isDefined() && cur->isTargetValueDefined()) {
+            double current = cur->getValue(model);
+            double target = cur->getTargetValue();
+            double weight = cur->getScalingWeight(this);
+            double scale = weight * target / current;
+            switch (cur->getType()) {
+            case AnthropoDimensionType::SEGMENT_LENGTH: {
+                scales[2] += scale;
+                break;
+            }
+            case AnthropoDimensionType::SEGMENT_MULTILENGTH: {
+                scales[0] += scale;
+                scales[1] += scale;
+                scales[2] += scale;
+                break;
+            }
+            }
+        }
+        else
+            return false;
+    }
+    return true;
+}
+
 #pragma endregion AnthropoBodySegment
