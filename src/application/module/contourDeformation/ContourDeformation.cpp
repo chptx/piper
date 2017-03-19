@@ -2140,6 +2140,9 @@ namespace piper {
 
 									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  /// neck repositioning through delaunnay
+
+
 									  main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
 									  enableReposButton = true;
 
@@ -2189,7 +2192,17 @@ namespace piper {
 									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
 								  }
 								  else{
+									  pInfo() << "enters the func";
+									  reposAngle = flexion_angle;
 
+									  pInfo() << "Neck Lateral Flexion of Contours start";
+									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  pInfo() << "angle" << flexion_angle;
+									  main_repo.CervicalVertebraeEntityLateral2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+									  main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+									  enableReposButton = true;
+/*									  pInfo() << "lateral flexion starting";
 									  std::vector<std::string> landmarkvec;
 									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(0));
 
@@ -2204,7 +2217,7 @@ namespace piper {
 									  pInfo() << "Absolute angle" << angle;
 
 									  double angle_limit = angle + flexion_angle;
-
+									  pInfo() << "lateral flexion angle processing";
 									  if (angle_limit > 20){
 										  flexion_angle = 20 - angle;
 										  pInfo() << "But as it exceeds the max angle limit by which one can do the lateral flexion at cervical joint. The max angle limit is 20.00 degree so the maximum extension which can occur from the current position is " << flexion_angle;
@@ -2219,10 +2232,12 @@ namespace piper {
 									  pInfo() << "Neck Lateral Flexion of Contours start";
 									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  pInfo() << "angle" << flexion_angle;
 									  main_repo.CervicalVertebraeEntityLateral2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 									  angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
 									  pInfo() << "Final Absolute angle" << angle;
 									  enableReposButton = true;
+									  */
 								  }
 
 								  break;
@@ -2547,6 +2562,12 @@ namespace piper {
 					   case 1:{
 								  // Lateral Flexion
 								  //func
+
+						   vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						   main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
+
 								  break;
 					   }
 					   case 2:{
@@ -3109,7 +3130,7 @@ namespace piper {
 								  }
 								  else{
 									  pInfo() << "Lateral Flexion of neck";
-									  main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+//									  main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
 								  }
 								  break;
 					   }

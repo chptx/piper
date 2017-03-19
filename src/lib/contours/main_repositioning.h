@@ -359,6 +359,7 @@ namespace piper {
 
 			void shoulderFlexion(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void ThoraxLateral(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
 		};
 

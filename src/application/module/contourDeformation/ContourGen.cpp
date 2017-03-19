@@ -391,8 +391,8 @@ namespace piper {
         }
 
 
-        tant1 = (p0-z1)/1.5;
-        tant2 = (z2-p1)/1.2;
+        tant1 = (p0-z1)/1.2;
+        tant2 = (z2-p1)/1.0;
 //        tant1 = p0-z1;
  //       tant2 = z2-p1;
 
