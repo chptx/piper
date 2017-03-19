@@ -147,6 +147,7 @@ namespace piper {
 			std::string const& getCurrent() const;
 			void addNewHistory(std::string const& stringID);
 			void setCurrentModel(std::string const& stringID);
+            std::string getValidHistoryName(std::string const& stringID);
 		};
 
 		%nodefaultctor HumanBodyModel;
@@ -497,6 +498,13 @@ class FEFrame {
             void setValue(double value);
 		};
 
+        class ScalingParameterTarget : public AbstractTarget {
+		public:
+            ScalingParameterTarget();
+			std::vector<double>const& value() const;
+            void setValue(std::vector<double> const& value);
+		};
+
 		class TargetList {
 		public:
 			TargetList();
@@ -509,6 +517,7 @@ class FEFrame {
             void add(AgeTarget const& t);
             void add(WeightTarget const& t);
             void add(HeightTarget const& t);
+            void add(ScalingParameterTarget const& t);
 
 			void read(std::string const& filename);
 			void write(std::string const& filename) const;
@@ -520,6 +529,7 @@ class FEFrame {
 			std::list<AgeTarget> age;
 			std::list<WeightTarget> weight;
 			std::list<HeightTarget> height;
+            std::list<ScalingParameterTarget> scalingparameter;
 		};
 
 	}

@@ -109,6 +109,11 @@ void metadataChanged();
  */
 void targetChanged();
 
+/** Call it after you change project history.
+ * \ingroup piper_app
+ */
+void historyListChanged();
+
 /// \}
 
 }

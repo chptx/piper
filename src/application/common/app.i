@@ -12,6 +12,7 @@
 
 %include "std_string.i"
 %include "std_list.i"
+%include "std_vector.i"
 
 %{
 #include <units/units.h>
@@ -39,6 +40,7 @@
 }
 
 %template(Listui) std::list<unsigned int>;
+%template(vecDouble) std::vector<double>;
 
 namespace piper {
 
