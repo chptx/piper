@@ -369,7 +369,7 @@ namespace piper {
 				vb[1]->get(paramname, 0);
 				std::vector<double> value;
 				vb[0]->get(value);
-				femodel->setParametersValue(id, paramname, value);
+                femodel->appendParametersValue(id, paramname, value);
 			}
 
 

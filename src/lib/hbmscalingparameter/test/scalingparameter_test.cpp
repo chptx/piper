@@ -37,20 +37,19 @@ TEST(ScalingParameter_test, applyScalingValue) {
     scale1 = 2;
     TargetList target;
     piper::hbmscalingparameter::defineScalingParameterTarget(target, "Density_1", scale1);
-    piper::hbmscalingparameter::applyScalingParameterTarget(hbm.metadata(), target);
     std::vector<double> valuescheck1(valuesbefore1);
     for (double &v : valuescheck1) { v *= scale1; }
     scale2 = 10;
     piper::hbmscalingparameter::defineScalingParameterTarget(target, "Thickness_1", scale2);
-    piper::hbmscalingparameter::applyScalingParameterTarget(hbm.metadata(), target);
+    piper::hbmscalingparameter::applyScalingParameterTarget(hbm, target);
     std::vector<double> valuescheck2(valuesbefore2);
     for (double &v : valuescheck2) { v *= scale2; }
     // check new values
     valuesafter1 = hbm.fem().get<FEModelParameter>(idparam1)->get(source1);
     valuesafter2 = hbm.fem().get<FEModelParameter>(idparam2)->get(source2);
-    // value after is not changed as scaling values are apply during export only
-    EXPECT_EQ(valuesafter1, valuesbefore1);
-    EXPECT_EQ(valuesafter2, valuesafter2);
+    // 
+    EXPECT_EQ(valuesafter1, valuescheck1);
+    EXPECT_EQ(valuesafter2, valuescheck2);
     //export
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     hbm.exportModel(tmp.string());

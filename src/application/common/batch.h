@@ -24,9 +24,15 @@ namespace piper {
 PIPERCOMMON_EXPORT void physPosiDeform(piper::Project & model, piper::hbm::TargetList const& target);
 
 /** This function defines scaling parameter value (\a value) for \a parametername in \a target.
+* \ingroup piper_app
+*/
+PIPERCOMMON_EXPORT void definesTargetScalingParameter(piper::hbm::TargetList& target, std::string const&  parameter, double const& value);
+
+
+/** This function defines scaling parameter vector of values (\a value) for \a parametername in \a target.
  * \ingroup piper_app
  */
-PIPERCOMMON_EXPORT void definesTargetScalingParameter(piper::hbm::TargetList& target, std::string const&  parameter, double const value);
+PIPERCOMMON_EXPORT void definesTargetScalingParameterVector(piper::hbm::TargetList& target, std::string const&  parameter, std::vector<double> const& value);
 
 /** This function defines scaling parameter value defined in \a target to \a model.
  * \ingroup piper_app

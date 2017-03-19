@@ -64,9 +64,9 @@ More options are available, refer to <tt>"piper --help"</tt> output.
 \section secScriptingReference PIPER Python packages
 
 The PIPER specific functions are made available in batch thanks to several Python packages :
-- \ref piper_app
-- \ref piper_hbm
-- \ref piper_anatomydb
+- application Context, Project manipulation, logging functions and more: \ref piper_app
+- access HBM data, Metadata, Target and more: \ref piper_hbm
+- access anatomy database queries and anatomical frames computation: \ref piper_anatomydb
 
 */
 

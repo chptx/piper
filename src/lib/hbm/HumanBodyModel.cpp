@@ -84,12 +84,8 @@ void HumanBodyModel::write(std::string const& file)
 
 void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {
 	m_fem.restoreFrame();
-    // apply scaling to parameter 
-    m_fem.updateFEModelParameters(m_metadata.hbmParameters());
 	m_fem.update( m_metadata, directory, msg);
     m_fem.normalizedFrame(m_metadata.lengthUnit());
-    // restore scaling to parameter 
-    m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
 }
 
 std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
@@ -176,15 +172,9 @@ VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
        
         fem.restoreFrame();
        
-        // apply scaling to parameter 
-        fem.updateFEModelParameters(met.hbmParameters());
-       
         fem.update(met, directory, msg);
        
         fem.normalizedFrame(met.lengthUnit());
-       
-        // restore scaling to parameter 
-        fem.restoreFEModelParameters(met.hbmParameters());
         
     }
 }

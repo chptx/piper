@@ -1,6 +1,7 @@
 #include "gtest/gtest.h"
 #include "common/Project.h"
 #include "common/logging.h"
+#include "common/helper.h"
 
 #include <boost/filesystem.hpp>
 
@@ -36,7 +37,7 @@ TEST_F(Project_test, read) {
 
 TEST_F(Project_test, write) {
     // write current model to tmp
-    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    boost::filesystem::path tmp = piper::tempDirectoryPath();
     tmp /= "piper_common_test_project.ppj";
     project.write(tmp.string());
 

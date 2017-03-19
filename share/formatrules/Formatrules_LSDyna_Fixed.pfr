@@ -18,7 +18,7 @@
         <componentGElement3D>*SET_SOLID_TITLE *SET_SOLID *PART</componentGElement3D>
         <componentGGroup>*SET_PART_LIST_TITLE *SET_PART_LIST *PART</componentGGroup>
         <componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-        <componentModelParameter>*MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
+        <componentModelParameter>*MAT_GENERAL_VISCOELASTIC_TITLE *DEFINE_CURVE *DEFINE_CURVE_TITLE *MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE *MAT_VISCOELASTIC_TITLE *MAT_FABRIC_TITLE *MAT_ELASTIC_FLUID_TITLE *MAT_RIGID_TITLE *MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA *SECTION_SHELL_TITLE</componentModelParameter>
         <elementOrdering>
             <penta>1 2 5 4 3 6</penta>
         </elementOrdering>	
@@ -763,7 +763,7 @@
 		</objectJoint>
 	</rule>
  -->
-
+ 
     <rule keyword="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
         <nextLine/>
         <nextLine/>
@@ -786,6 +786,142 @@
         </objectParameter>
     </rule>
 
+    <rule keyword="*MAT_VISCOELASTIC_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="K"/></parse>
+            <parse format="F" length="10" offset="30" repeat="1" separator="none"><variableAssign name="G0"/></parse>
+            <parse format="F" length="10" offset="40" repeat="1" separator="none"><variableAssign name="Gi"/></parse>
+            <parse format="F" length="10" offset="50" repeat="1" separator="none"><variableAssign name="Beta"/></parse>
+        </parseRule>
+        <nextLine/>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>BulkModulus</type>
+                <value><variable name="K"/></value>
+            </setValue>
+            <setValue>
+                <type>InstantaneousShearModulus</type>
+                <value><variable name="G0"/></value>
+            </setValue>
+            <setValue>
+                <type>InfiniteShearModulus</type>
+                <value><variable name="Gi"/></value>
+            </setValue>
+            <setValue>
+                <type>DecayConstant</type>
+                <value><variable name="Beta"/></value>
+            </setValue>
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>		
+        </objectParameter>
+    </rule>
+
+    <rule keyword="*MAT_ELASTIC_FLUID_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="10" offset="60" repeat="1" separator="none"><variableAssign name="K"/></parse>
+        </parseRule>
+        <nextLine/>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>BulkModulus</type>
+                <value><variable name="K"/></value>
+            </setValue>
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>		
+        </objectParameter>
+    </rule>
+
+    <rule keyword="*MAT_GENERAL_VISCOELASTIC_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="K"/></parse>
+        </parseRule>
+        <nextLine/>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="*">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="F" length="10" offset="0" repeat="1" separator="none"><variableAssign name="G"/></parse>
+                    <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Beta"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>BulkModulus</type>
+                <value><variable name="K"/></value>
+            </setValue>
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>
+            <setValue>
+                <type>ShearModulus</type>
+                <value><variable name="G"/></value>
+            </setValue>
+            <setValue>
+                <type>DecayConstant</type>
+                <value><variable name="Beta"/></value>
+            </setValue>				
+        </objectParameter>
+    </rule>
+
+    <rule keyword="*MAT_FABRIC_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="Ea"/></parse>
+            <parse format="F" length="10" offset="30" repeat="1" separator="none"><variableAssign name="Eb"/></parse>
+            <parse format="F" length="10" offset="40" repeat="1" separator="none"><variableAssign name="Ec"/></parse>
+        </parseRule>
+        <nextLine/>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>YoungModulusA</type>
+                <value><variable name="Ea"/></value>
+            </setValue>
+            <setValue>
+                <type>YoungModulusB</type>
+                <value><variable name="Eb"/></value>
+            </setValue>
+            <setValue>
+                <type>YoungModulusC</type>
+                <value><variable name="Ec"/></value>
+            </setValue>			
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>		
+        </objectParameter>
+    </rule>	
+
     <rule keyword="*MAT_PLASTIC_KINEMATIC_TITLE">
         <nextLine/>
         <nextLine/>
@@ -793,6 +929,7 @@
             <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
             <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
             <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="E"/></parse>
+            <parse format="F" length="10" offset="40" repeat="1" separator="none"><variableAssign name="SigY"/></parse>
         </parseRule>
         <nextLine/>
         <objectParameter>
@@ -800,6 +937,37 @@
             <setValue>
                 <type>YoungModulus</type>
                 <value><variable name="E"/></value>
+            </setValue>
+            <setValue>
+                <type>YeldStress</type>
+                <value><variable name="SigY"/></value>
+            </setValue>
+            <setValue>
+                <type>Density</type>
+                <value><variable name="Rho"/></value>
+            </setValue>		
+        </objectParameter>
+    </rule>
+
+	<rule keyword="*MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="PropId"/></parse>
+            <parse format="F" length="10" offset="10" repeat="1" separator="none"><variableAssign name="Rho"/></parse>
+            <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="E"/></parse>
+            <parse format="F" length="10" offset="40" repeat="1" separator="none"><variableAssign name="SigY"/></parse>
+        </parseRule>
+        <nextLine/>
+        <objectParameter>
+            <setId><variable name="PropId"/></setId>
+            <setValue>
+                <type>YoungModulus</type>
+                <value><variable name="E"/></value>
+            </setValue>
+            <setValue>
+                <type>YeldStress</type>
+                <value><variable name="SigY"/></value>
             </setValue>
             <setValue>
                 <type>Density</type>
@@ -868,6 +1036,49 @@
             <setValue>
                 <type>Thickness</type>
                 <value><variable name="Thick"/></value>
+            </setValue>
+        </objectParameter>
+    </rule>
+
+    <rule keyword="*DEFINE_CURVE">
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="CurveId"/></parse>
+            <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="ScaleFactorAbs"/></parse>
+            <parse format="F" length="10" offset="30" repeat="1" separator="none"><variableAssign name="ScaleFactorOrd"/></parse> 			
+        </parseRule>
+        <nextLine/>           
+        <objectParameter>
+            <setId><variable name="CurveId"/></setId>
+            <setValue>
+                <type>ScaleFactorAbscissa</type>
+                <value><variable name="ScaleFactorAbs"/></value>
+            </setValue>
+            <setValue>
+                <type>ScaleFactorOrdinate</type>
+                <value><variable name="ScaleFactorOrd"/></value>
+            </setValue>
+        </objectParameter>
+    </rule>
+
+    <rule keyword="*DEFINE_CURVE_TITLE">
+        <nextLine/>
+        <nextLine/>
+        <parseRule>
+            <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="CurveId"/></parse>
+            <parse format="F" length="10" offset="20" repeat="1" separator="none"><variableAssign name="ScaleFactorAbs"/></parse>
+            <parse format="F" length="10" offset="30" repeat="1" separator="none"><variableAssign name="ScaleFactorOrd"/></parse> 			
+        </parseRule>
+        <nextLine/>           
+        <objectParameter>
+            <setId><variable name="CurveId"/></setId>
+            <setValue>
+                <type>ScaleFactorAbscissa</type>
+                <value><variable name="ScaleFactorAbs"/></value>
+            </setValue>
+            <setValue>
+                <type>ScaleFactorOrdinate</type>
+                <value><variable name="ScaleFactorOrd"/></value>
             </setValue>
         </objectParameter>
     </rule>

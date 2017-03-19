@@ -714,6 +714,7 @@ namespace piper {
                             methodcontext.getInput(localvar, 1)->getLast()->get(paramname, 0);
                             std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
                             int count = 0;
+                            int countVal = 0;
                             for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
                                 if (*itbool) {
                                     if (updatecontext.map_count_var[count].find(methodcontext.method_input[0]) !=
@@ -723,13 +724,18 @@ namespace piper {
                                         stringstream ss;
                                         vector<double> paramvalue = femodel->get<FEModelParameter>(*itvid)->get(paramname);
                                         //
-                                        updateValueCoord(*itstr, ss, paramvalue, pp);
+                                        if (paramvalue.size() != pp.m_repeat)
+                                            updateValueCoord(*itstr, ss, paramvalue[countVal], pp);
+                                        else
+                                            updateValueCoord(*itstr, ss, paramvalue, pp);
                                         *itstr = std::string(ss.str());
                                         //}
                                         //
-                                        ++itvid;
+                                        if (curobjidpiper.size()>1)
+                                            ++itvid;
                                         ++itstr;
                                         count++;
+                                        countVal++;
                                     }
                                     else {
                                         ++itstr;

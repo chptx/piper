@@ -18,6 +18,7 @@
         <file>module/sofaDisplay/QualityOptionsTab.qml</file>
         <file>module/sofaDisplay/sofaDisplay.qml</file>
         <file>module/scalingParameter/scalingParameter.qml</file>
+        <file>module/scalingParameter/ValuesTable.qml</file>
         <file>module/meshOptimizing/meshOptimizing.qml</file>
         <file>module/meshOptimizing/MesquiteOptionWindow.qml</file>
         <file>module/meshOptimizing/CreaseDetectionOptionWindow.qml</file>
@@ -31,7 +32,6 @@
         <file>icon/module_check.png</file>
         <file>icon/module_smoothing.png</file>
         <file>icon/module_smoothing_clicked.png</file>
-        <file>qml/ImportFEModelDialog.qml</file>
         <file>qml/ImportExportMetadataDialog.qml</file>
         <file>qml/ImportGeomModelDialog.qml</file>
         <file>qml/FormatRulesChooser.qml</file>
