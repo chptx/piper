@@ -356,7 +356,8 @@ TEST_P(FEModel_test, updatemodel)
 	std::vector<double> newValue1;
 	std::vector<double> newValue2;
 	std::vector<double> newValueThick;
-	if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
+    std::vector<double> newValueParam;
+    if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16) == 0) ||
 		(strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12)==0)) {
 			//modify parameter for material keyword
 			newValue1.push_back( 10.0);
@@ -369,6 +370,10 @@ TEST_P(FEModel_test, updatemodel)
 			newValueThick.push_back( 12.0);
 			newValueThick.push_back( 13.5);
 			femodel.get<FEModelParameter>( "*ELEMENT_SHELL_THICKNESS",7000410)->setValue("Thickness",newValueThick);
+            newValueParam.push_back(10.0);
+            newValueParam.push_back(11.0);
+            newValueParam.push_back(12.0);
+            femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->setValue("ShearModulus", newValueParam);
 	}
 	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 		//modify parameter for material keyword
@@ -407,6 +412,8 @@ TEST_P(FEModel_test, updatemodel)
         EXPECT_GE(newValue2[0], mcheck.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YoungModulus")[0]);
         std::vector<double> checkvaluethick = mcheck.get<FEModelParameter>("*ELEMENT_SHELL_THICKNESS", 7000410)->get("Thickness");
         EXPECT_TRUE(VectorMatch(newValueThick, checkvaluethick));
+        std::vector<double> checkvalueParam = mcheck.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus");
+        EXPECT_TRUE(VectorMatch(newValueParam, checkvalueParam));
     }
 	else if (strncmp(TestWithParam<const char*>::GetParam(), "Pamcrash", 8)==0) {
 		std::vector<double> tmp=mcheck.get<FEModelParameter>( "MATER",101)->get("ModuleG");
