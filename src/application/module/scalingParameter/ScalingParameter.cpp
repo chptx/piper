@@ -153,7 +153,9 @@ void ScalingParameter::doApplyScaling(){
     for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
         hbm::ScalingParameterTarget newtarget;
         newtarget.setName((*it)->m_name.toStdString());
-        newtarget.setValue((*it)->m_scalefactor);
+        std::vector<double> newval;
+        newval.push_back((*it)->m_scalefactor);
+        newtarget.setValue(newval);
         target.add(newtarget);
     }
     //apply targets
@@ -205,7 +207,7 @@ void ScalingParameter::loadTargetfromContext() {
     std::list<piper::hbm::ScalingParameterTarget>const& targetlist = Context::instance().project().target().scalingparameter;
     for (auto const& cur : targetlist) {
         if (m_scalefactor.find(cur.name()) != m_scalefactor.end())
-            m_scalefactor[cur.name()] = cur.value();
+            m_scalefactor[cur.name()] = cur.value()[0];
         else
             pWarning() << " For Target value ( " << QString::fromStdString(cur.name()) << " ), no parameter with same name is defined in metadata.";
     }
@@ -222,7 +224,9 @@ void ScalingParameter::saveTargettoContext() const {
         if ((*it)->m_scalefactor != 1.0) {
             piper::hbm::ScalingParameterTarget newTarget;
             newTarget.setName((*it)->m_name.toStdString());
-            newTarget.setValue((*it)->m_scalefactor);
+            std::vector<double> newval;
+            newval.push_back((*it)->m_scalefactor);
+            newTarget.setValue(newval);
             targetlist.add(newTarget);
         }
     }
