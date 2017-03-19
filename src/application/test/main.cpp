@@ -55,6 +55,7 @@ PIPER_INTEGRATION_TEST(target)
 
 PIPER_INTEGRATION_TEST(child_import_save_export)
 PIPER_INTEGRATION_TEST(child_positioning_physics)
+PIPER_INTEGRATION_TEST(child_scaling_parameters)
 
 PIPER_INTEGRATION_TEST(ghbm_import_save_export)
 
