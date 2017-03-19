@@ -3880,11 +3880,36 @@ namespace piper {
 		}
 
 		void ContourDeformation::processNextTarget(){
+
+			int currentElementIndex = m_tsynth.currentElementStatus.first;
+			int currentDofIndex = m_tsynth.currentElementStatus.second;
+			if (currentElementIndex >= m_tsynth.CLElementVector.size()){
+				m_tsynth.reposParameters = {-1,-1,-1,-1};
+				return;
+			}
+			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
+			if (m_meta.ctrl_line.getBodyRegion(currentElement) != NULL){
+				ContourCLbr* br = m_meta.ctrl_line.getBodyRegion(currentElement);
+				if (currentDofIndex < br->degreesOfFreedom)
+					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
+				else
+					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
+			}
+			else if (m_meta.ctrl_line.getJoint(currentElement) != NULL){
+				ContourCLj* joint = m_meta.ctrl_line.getJoint(currentElement);
+				if (currentDofIndex < joint->degreesOfFreedom)
+					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
+				else
+					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
+			}
+
 			m_tsynth.calculateReposParameters();
 			std::vector<double> reposParams = m_tsynth.getReposParameters();
-			while (reposParams.at(3) < 1 && reposParams.at(3) > -1){
-				m_tsynth.calculateReposParameters();
-				reposParams = m_tsynth.getReposParameters();
+			std::cout << "\nParameters calculated : reposFunc = " << reposParams.at(0) << "\treposType =" << reposParams.at(1) << "\treposSide =" << reposParams.at(2) << "\treposAngle =" << reposParams.at(3);
+			// Angle threshold of 2 degrees 
+			double angle = reposParams.at(3);
+			while (angle < 2 && angle > -2){	
+				processNextTarget();
 			}
 		}
 
@@ -3902,43 +3927,43 @@ namespace piper {
 			ContourCLbr* br;
 			if (m_meta.ctrl_line.root)
 				br = m_meta.ctrl_line.root;
-			//stack<ContourCLbr*> bodyRegions;
-			//bodyRegions.push(br);
-			//br = bodyRegions.top();
-			//bodyRegions.pop();
-			//list.clear();
-			//for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-			//	list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-			//	childBr.clear();
-			//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-			//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-			//	map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-			//}
-			//map.insert(QString::fromStdString(br->name), QVariant(list));
+			stack<ContourCLbr*> bodyRegions;
+			std::map<std::string, std::vector<std::string>> tree;
+			bodyRegions.push(br);
+			bodyRegions.pop();
 
-			////std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-			//while (!bodyRegions.empty()){
-			//	br = bodyRegions.top();
-			//	bodyRegions.pop();
-			//	//std::cout << "\nBody reigion : \""+br->name+"\" ";
-			//	list.clear();
-			//	for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-			//		list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-			//		//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
-			//		childBr.clear();
-			//		if (br->childrenjts.at(i)->childbodyregion){
-			//			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-			//			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-			//			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-			//		}
-			//	}
-			//	map.insert(QString::fromStdString(br->name), QVariant(list));
-			//}
-			
-			//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-			return list;
+			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+				//	childBr.clear();
+				//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
+				//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+				//	map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
+				//}
+				//map.insert(QString::fromStdString(br->name), QVariant(list));
+
+				////std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+				//while (!bodyRegions.empty()){
+				//	br = bodyRegions.top();
+				//	bodyRegions.pop();
+				//	//std::cout << "\nBody reigion : \""+br->name+"\" ";
+				//	list.clear();
+				//	for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				//		list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+				//		//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
+				//		childBr.clear();
+				//		if (br->childrenjts.at(i)->childbodyregion){
+				//			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
+				//			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+				//			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
+				//		}
+				//	}
+				//	map.insert(QString::fromStdString(br->name), QVariant(list));
+				//}
+
+				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
+				return list;
+			}
 		}
-		
 	}
 }
 
