@@ -2555,7 +2555,8 @@ namespace piper {
 								  // Flexion
 								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
-								  main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//								  main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 								  enableReposButton = true;
 								  break;
 					   }
