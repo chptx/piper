@@ -475,7 +475,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         //
         out << "scalingparameter (" << targetList.scalingparameter.size() << ") ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size()  << " values)";
         out << "] [";
         //
         out << "controlPoint (" << targetList.controlPoint.size() << ") ";
