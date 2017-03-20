@@ -249,6 +249,11 @@ namespace piper {
 		return QString::fromStdString(piper::tempDirectoryPath(module.toStdString(), doCreate));
 	}
 
+    QString Context::shareDirPath() const
+    {
+        return piper::shareFolderPath();
+    }
+
 	void Context::clearProject()
 	{
 		m_project.clear();

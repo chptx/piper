@@ -3,6 +3,9 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.3
 import QtQuick.Dialogs 1.2
 import Qt.labs.settings 1.0
+import Qt.labs.folderlistmodel 2.1
+
+import Piper 1.0
 
 Dialog {
     id: root
@@ -10,36 +13,89 @@ Dialog {
     standardButtons: StandardButton.Ok | StandardButton.Cancel
     visible: false
 
-    Component.onCompleted: {width=300;}
+    Component.onCompleted: {width=500;}
+
+    FolderListModel {
+        id: standardScriptsModel
+        folder: "file://"+context.shareDirPath()+"/python/scripting"
+        nameFilters: [ "*.py" ]
+        showDirs: false
+    }
 
     GridLayout {
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.fill: parent
+//        anchors.right: parent.right
         columns: 3
         Label {
-            Layout.alignment: Qt.AlignRight
+            Layout.alignment: Qt.AlignRight | Qt.AlignTop
             text: "Script:"
+        }
+        Rectangle {
+            color: "white"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.minimumHeight: 50
+            ListView {
+                id: standardScriptListView
+                anchors.fill: parent
+                model: standardScriptsModel
+                delegate: standardScriptDelegate
+                currentIndex: -1
+
+                Component {
+                    id: standardScriptDelegate
+                    Rectangle {
+                        width: standardScriptListView.width
+                        height: scriptLabel.height
+                        color: ListView.isCurrentItem ? "steelblue" : "transparent"
+                        Label {
+                            id: scriptLabel
+                            text: fileName
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: standardScriptListView.currentIndex = index
+                        }
+                    }
+                }
+                onCurrentIndexChanged: {
+                    if (-1 === currentIndex)
+                        return;
+                    pythonScript.setPathUrl(standardScriptsModel.get(currentIndex, "fileURL"));
+                    root.update();
+                }
+            }
+            ToolTip {
+                text: "Select a supported python script"
+            }
+        }
+
+        Button {
+            tooltip: "Select your custom python script"
+            iconSource: "qrc:///icon/document-open.png"
+            onClicked: selectScriptDialog.open()
+        }
+
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Path:"
         }
         TextField {
             id: pythonScriptFileText
             readOnly: true
+            Layout.columnSpan: 2
             Layout.fillWidth: true
-            placeholderText: "Select python file"
-        }
-        Button {
-            tooltip: "Select python file"
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectScriptDialog.open()
+            placeholderText: "Select python script"
         }
         Label {
-            Layout.alignment: Qt.AlignRight
+            Layout.alignment: Qt.AlignRight | Qt.AlignTop
             text: "Description:"
         }
         TextArea {
             id: pythonScriptDescriptionText
             Layout.fillWidth: true
-            Layout.fillHeight: true
             Layout.columnSpan: 2
+            Layout.fillHeight: true
             Layout.minimumHeight: 30
             readOnly: true
             function update() {
@@ -95,6 +151,7 @@ Dialog {
                 folder = settings.recentScriptFolder
         }
         onAccepted: {
+            standardScriptListView.currentIndex = -1;
             settings.recentScriptFolder = folder;
             pythonScript.setPathUrl(selectScriptDialog.fileUrl);
             root.update();
