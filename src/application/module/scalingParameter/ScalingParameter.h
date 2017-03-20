@@ -68,13 +68,12 @@ public slots:
 void doInitscaling();
 
 signals:
-    void modelScaled();
     void modelChanged();
 private:
     std::map<std::string, double> m_scalefactor;
     TableParameterModel* m_tablemodel;
 
-    void setOperationSignals(bool modelScaled);
+    //void setOperationSignals(bool modelScaled);
     void doApplyScaling();
     void doSetResultinHistory(std::string const& historyname);
 
