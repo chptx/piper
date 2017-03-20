@@ -164,10 +164,6 @@ namespace piper {
 		/// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
 		Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
-		/** Run script at \a scriptPath. The script is run asynchroneously.
-		*/
-		Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
-
 		Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
 
 		void removeEnvModel(std::string const& name);
@@ -372,8 +368,6 @@ namespace piper {
 		unsigned int m_memoryUsage; ///< current memory usage (in MB)
 
 		OctaveProcess m_octaveProcess;
-
-		PythonScript m_pythonScript;
 
 		void setProjectFile(QUrl const& projectFile);
 

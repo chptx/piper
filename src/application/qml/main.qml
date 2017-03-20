@@ -7,6 +7,7 @@ import QtQuick.Dialogs 1.1
 import Qt.labs.settings 1.0
 
 import Piper 1.0
+import piper.scripting 1.0
 
 import SofaScene 1.0
 import SofaBasics 1.0
@@ -455,6 +456,9 @@ ApplicationWindow {
     /*
      * Scripting
      */
+    PythonScript {
+        id: pythonScript
+    }
     QtObject {
         id: scripting
         property int maxRecentScripts: 5
@@ -478,13 +482,16 @@ ApplicationWindow {
                 return;
             }
             var scriptArgs = recentScriptsArgs[index];
-            runScript(scriptArgs[0], (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []));
+            pythonScript.setPathUrl(scriptArgs[0]);
+            pythonScript.setArgs( (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []) );
+            runScript();
         }
 
-        function runScript(scriptPath, scriptArgs) {
-            context.runScript(scriptPath, scriptArgs);
+        function runScript() {
+            pythonScript.runAsynchronous();
 
-            var thisScriptArg = [Qt.resolvedUrl(scriptPath)].concat(scriptArgs);
+            // TODO update the recent scripts only if script was successfull
+            var thisScriptArg = [Qt.resolvedUrl(pythonScript.pathUrl())].concat(pythonScript.args());
             var i = recentScriptsArgs.map(function(sa) {return sa[0]}).indexOf(thisScriptArg[0]);
             if (i!==-1) {
                 recentScriptsArgs.splice(i,1);
@@ -1347,15 +1354,7 @@ ApplicationWindow {
     }
 
     RunScriptDialog {
-        id: runScriptDialog
-        onAccepted: {
-            var args;
-            if (runScriptDialog.scriptArguments.length > 0)
-                args = runScriptDialog.scriptArguments.split(" ");
-            else
-                args = [];
-            scripting.runScript(runScriptDialog.scriptFilePath, args);
-        }
+        id: runScriptDialog        
     }
     
     MessageDialog {

@@ -829,16 +829,6 @@ namespace piper {
 
 #pragma endregion
 
-	void Context::runScript(QUrl scriptPath, QStringList args)
-	{
-		void(*runScriptWrapper)(piper::PythonScript*, void (PythonScript::*)(QString, QStringList), QString, QStringList)
-			= &piper::wrapClassMethodCall<piper::PythonScript, void (PythonScript::*)(QString, QStringList), QString, QStringList>;
-
-		performAsynchronousOperation(
-			std::bind(runScriptWrapper, &m_pythonScript, &PythonScript::run, scriptPath.toLocalFile(), args),
-			false, false, false, false, false);
-	}
-
 	QQuickWindow* Context::itemWindow(QQuickItem* item) const
 	{
 		if (!item)
