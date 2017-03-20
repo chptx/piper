@@ -198,7 +198,7 @@ ModuleToolWindow
             Button
             {
                 id: applyKrigingButton
-                //action: applyKrigingAction
+                action: applyKrigingAction
 				text: "Apply"
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
