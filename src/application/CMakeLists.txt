@@ -162,7 +162,6 @@ set(QML_FILES
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml
-    module/anthropometry/AnthroPersoWindow.qml
     module/anthropometry/AnthroPersoAdultDeformation.qml
 )
 
