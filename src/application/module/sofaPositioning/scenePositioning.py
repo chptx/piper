@@ -135,7 +135,7 @@ def createSceneAndController(rootNode):
 
         # export entities nodes
         # TODO: avoid computing twice the nodes coordinates (once in model_allNodes and then in each entity)
-        for solid in sceneCommon.model.getSolidsByTags({"ligament", "skin"}):
+        for solid in sceneCommon.model.getSolidsByTags({"ligament", "capsule", "skin"}):
             # piper entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
@@ -149,7 +149,7 @@ def createSceneAndController(rootNode):
                     dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
                 entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
         for solid in sceneCommon.model.getSolidsByTags({"bone"}):
-            # piper skin or bone (cartilage) entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
+            # piper bone and cartilage entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
             rigidNode = sceneCommon.scene.rigids[solid.id].node
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
