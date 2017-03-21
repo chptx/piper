@@ -376,82 +376,82 @@ Dialog {
         }
 
         GroupBox
-        {            
+        {
             Layout.fillWidth: true
             title: "Kriging"
-            GridLayout 
-			{
-				id: layout_param_Kriging
+            GridLayout
+            {
+                id: layout_param_Kriging
                 columns: 3
                 Label
-				{
+                {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 0
                     text : qsTr("Default nugget:")
                     horizontalAlignment : Text.AlignRight
-    	        }
-                TextField 
-				{
-    		        id: param_Kriging_defaultNugget
+                }
+                TextField
+                {
+                    id: param_Kriging_defaultNugget
                     horizontalAlignment : Text.AlignLeft
                     textColor: acceptableInput ? "black" : "red"
                     validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
-                    onTextChanged: 
-					{
+                    onTextChanged:
+                    {
                         if (acceptableInput)
                             moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
-    	        }
+                }
                 Label
-				{
+                {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 1
                     text : "Maximum points per box:"
-				}
-				TextField
-				{
+                }
+                TextField
+                {
                     id: param_Kriging_splitThresholdCP
-					horizontalAlignment : Text.AlignRight
-					validator: IntValidator {bottom: 0; }
-                    onTextChanged: 
-					{
+                    horizontalAlignment : Text.AlignRight
+                    validator: IntValidator {bottom: 0; }
+                    onTextChanged:
+                    {
                         if (acceptableInput)
                             moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
                     }
-				}
+                }
                 Label
-				{
+                {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
                     text : "Maximum total points:"
-				}
-				TextField
-				{
+                }
+                TextField
+                {
                     id: param_Kriging_splitThresholdAP
-					validator: IntValidator {bottom: 0; }
-                    horizontalAlignment : Text.AlignRight			
+                    validator: IntValidator {bottom: 0; }
+                    horizontalAlignment : Text.AlignRight
                     onTextChanged :
                     {
                         if (acceptableInput)
                             moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
                     }
-				}
-				LabeledSlider
-				{
+                }
+                LabeledSlider
+                {
                     id : param_Kriging_splitBoxOverlap
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 3
-					Layout.columnSpan : 2
-					sliderMaxValue: 0.49
-					sliderMinValue: 0.0
-					sliderStep: 0.01
+                    Layout.columnSpan : 2
+                    sliderMaxValue: 0.49
+                    sliderMinValue: 0.0
+                    sliderStep: 0.01
                     sliderText: "Overlap of splitted boxes:"
                     sliderValue:  moduleParameter.Kriging_splitBoxOverlap
                     onSliderValueModified:
                     {
                         moduleParameter.Kriging_splitBoxOverlap = sliderValue
                     }
-				}
+                }
             }
         }
     }
