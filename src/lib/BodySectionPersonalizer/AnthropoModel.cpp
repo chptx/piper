@@ -370,7 +370,6 @@ void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, 
     default: { //AnthropoComponentType::DIMENSION
         m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
         m_bodydimension[compname]->setName(compname);
-        m_roots.insert(compname);
         break;
     }
     }

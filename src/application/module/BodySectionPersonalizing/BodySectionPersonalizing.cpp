@@ -948,9 +948,6 @@ namespace piper {
                 m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
                 emit this->modelDimensionSectionChanged();
             }
-            //m_currentBodydim = "";
-            //m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
-            //emit this->modelBodydimChanged();
         }
 
         bool BodySectionPersonalizing::newBodySegment(QString const& segmentname) {
@@ -978,8 +975,7 @@ namespace piper {
             if (!m_anthropoModel.hasAnthropoBodyDimension(dimname.toStdString())) {
                 m_anthropoModel.newAnthropoComponent(AnthropoComponentType::DIMENSION, dimname.toStdString());
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setType(type.toStdString());
-                m_currentBodydim = dimname.toStdString();
-                //emit this->modelBodydimChanged();
+                setCurrentComponent(dimname);
                 if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
                     emit this->modelDimensionSegmentChanged();
                 else
