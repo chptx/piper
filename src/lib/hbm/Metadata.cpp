@@ -44,6 +44,7 @@ void Metadata::clear()
     m_controlPoints.clear();
     m_entities.clear();
     m_joints.clear();
+    m_anatomicalJoints.clear();
     m_contacts.clear();
 	m_hbmparameters.clear();
     m_genmetadatas.clear();
