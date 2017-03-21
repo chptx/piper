@@ -358,7 +358,9 @@ namespace piper {
 
 
             void fileRessourceUpdate::write(std::string const& line) {
-                m_file << line << std::endl;
+                // do not use std::endl - that, apart from writing "\n", also flushes out the stream which can slow down writing significantly 
+                // especially when writing to for example a network drive
+                m_file << line << "\n";
             }
 
             ParserFormatRule::Kw const& fileRessourceParse::getCurrentLineKeyword() const {
@@ -664,28 +666,28 @@ namespace piper {
 
                 else if (curobjtype == "Frame") {
                     if (methodcontext.method_name == "setId") {
-                        apply_setId<Frame>();
+                        apply_setId<FEFrame>();
                     }
                     else if (methodcontext.method_name == "setName") {
-                        applyMethod< apply_setName<Frame>>();
+                        applyMethod< apply_setName<FEFrame>>();
                     }
                     else if (methodcontext.method_name == "setOrigin") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setOrigin<Frame>>(kwsource);
+						applyMethod< apply_setOrigin<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstAxis") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setFirstAxis<Frame>>(kwsource);
+						applyMethod< apply_setFirstAxis<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setPlane") {
                         ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
-						applyMethod< apply_setPlane<Frame>>(kwsource);
+						applyMethod< apply_setPlane<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstDirection") {
-                        applyMethod< apply_setFirstDirection<Frame>>();
+                        applyMethod< apply_setFirstDirection<FEFrame>>();
                     }
                     else if (methodcontext.method_name == "setSecondDirection") {
-                        applyMethod< apply_setSecondDirection<Frame>>();
+                        applyMethod< apply_setSecondDirection<FEFrame>>();
                     }
                 }
 
@@ -712,6 +714,7 @@ namespace piper {
                             methodcontext.getInput(localvar, 1)->getLast()->get(paramname, 0);
                             std::transform(paramname.begin(), paramname.end(), paramname.begin(), ::tolower);
                             int count = 0;
+                            int countVal = 0;
                             for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
                                 if (*itbool) {
                                     if (updatecontext.map_count_var[count].find(methodcontext.method_input[0]) !=
@@ -721,13 +724,18 @@ namespace piper {
                                         stringstream ss;
                                         vector<double> paramvalue = femodel->get<FEModelParameter>(*itvid)->get(paramname);
                                         //
-                                        updateValueCoord(*itstr, ss, paramvalue, pp);
+                                        if (paramvalue.size() != pp.m_repeat)
+                                            updateValueCoord(*itstr, ss, paramvalue[countVal], pp);
+                                        else
+                                            updateValueCoord(*itstr, ss, paramvalue, pp);
                                         *itstr = std::string(ss.str());
                                         //}
                                         //
-                                        ++itvid;
+                                        if (curobjidpiper.size()>1)
+                                            ++itvid;
                                         ++itstr;
                                         count++;
+                                        countVal++;
                                     }
                                     else {
                                         ++itstr;

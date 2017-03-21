@@ -350,7 +350,14 @@ namespace piper {
 
 
        
-            
+            void updateValueCoord(string& str, stringstream& ss, double& coord, const ParseParam& pp) {
+                std::vector<double> vcoord;
+                vcoord.push_back(coord);
+                if (pp.m_length>0) // fixed format
+                    updateValueinLineFixeFormat(str, ss, vcoord, pp);
+                else
+                    updateValueinLineSeparatorFormat(str, ss, vcoord, pp);
+            }
 
 			void updateValueCoord( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
 				if (pp.m_length>0) // fixed format

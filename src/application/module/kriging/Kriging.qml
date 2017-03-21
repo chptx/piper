@@ -42,8 +42,8 @@ ModuleLayout
                 ModuleToolWindowButton
                 {
                     id: controlPointsButton
-                    text:"\&Control Points"
-                    toolWindow: controlPoints
+                    text:"\&Source Points"
+                    toolWindow: sourcePoints
                     shortcutChar: "C"
                     checkable: true
                 }
@@ -74,11 +74,13 @@ ModuleLayout
                 {
                     id: previewButton
                     action: previewAction
+					tooltip: qsTr("Preview transformation (skin only)")
                     Layout.fillWidth: true
                 }
                 Button
                 {
                     id: applyKrigingButton
+					tooltip: qsTr("Apply Kriging transformation")
                     action: applyKrigingAction
                     Layout.fillWidth: true
                 }
@@ -133,9 +135,9 @@ ModuleLayout
             tableHeight: 130
         }
 
-        ControlPoints
+        SourcePoints
         {
-            id: controlPoints
+            id: sourcePoints
             sizeWidth: 200
             tableHeight: 180
         }
@@ -146,7 +148,7 @@ ModuleLayout
                 id: kriging
             }
             Component.onCompleted: {
-                controlPoints._kriging = kriging
+                sourcePoints._kriging = kriging
                 targetPoints._kriging = kriging
                 kriging.InitModuleData(krigingAutoLoaControlPointsName);
                 if (krigingAutoLoaControlPointsName !== "none") {

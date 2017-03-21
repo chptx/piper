@@ -22,7 +22,9 @@ ModuleToolWindow {
         iconSource: "qrc:/icon/cursor.png"
         text: "B"
         tooltip: "Fixed bone interactor"
-        exclusiveGroup: interactorExclusiveGroup
+        property string leftButtonHelp: "click on a bone to (un)fix it"
+        property string middleButtonHelp: cameraInteractor.middleButtonHelp
+        property string rightButtonHelp: cameraInteractor.rightButtonHelp
         onToggled: {
             if (checked)
                 SofaApplication.interactorComponent = selectFixBone;

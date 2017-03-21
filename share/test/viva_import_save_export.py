@@ -9,10 +9,7 @@ modelPath = os.getenv("PIPER_MODEL_PATH")
 project = piper.app.Project()
 
 # import ViVa
-project.importModel("Formatrules_LSDyna_Fixed.pfr", 
-                    os.path.join(modelPath, "VIVA_OpenHBM_F50_20160912/VIVA_description_LSDyna.pmr"),
-                    os.path.join(modelPath, "VIVA_OpenHBM_F50_20160912/run_VIVA_OpenHBM_F50_20160912.key"),
-                    piper.hbm.Length_mm);
+project.importModel(os.path.join(modelPath, "VIVA_OpenHBM_F50_20160912/VIVA_description_LSDyna.pmr"));
 
 # save ViVa
 vivaProjectFile = os.path.join(piper.app.tempDirectoryPath(), "viva.ppj")

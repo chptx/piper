@@ -5,16 +5,36 @@ import QtQuick.Layouts 1.0
 import SofaBasics 1.0
 import SofaScene 1.0
 
+import Piper 1.0
 import piper.QTargetLoader 1.0
 
-Button {
+GroupBox {
+    title: "Load"
 
     property QTargetLoader targetLoader
 
-    Layout.alignment: Qt.AlignRight
-    text: "Load"
-    tooltip: "Load target list"
-    onClicked: targetLoader.process("Default")
+    GridLayout {
+        width: parent.width
+        columns: 2
+        Button {
+            action: importTargetAction
+            text: "Import targets..."
+        }
+        TargetInfo {
+            Layout.row: 1
+        }
+        Button {
+            Layout.alignment: Qt.AlignRight
+            text: "Load"
+            tooltip: "Load the current target list into the simulation"
+            enabled: project.targetSize()
+            onClicked: targetLoader.process("Default")
+            Connections {
+                target: context
+                onTargetChanged: { enabled = project.targetSize(); }
+            }
+        }
+    }
 }
 
 //GroupBox {

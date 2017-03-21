@@ -76,9 +76,7 @@
 
 namespace piper {
 	MetaEditor::MetaEditor()
-	{
-		Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default		
-	}
+    { }
 
 	MetaEditor::~MetaEditor() { }
 

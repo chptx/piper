@@ -67,7 +67,7 @@ Window {
     onActiveFocusItemChanged: {
         // make inactive window transluscent
         if (activeFocusItem!=null) opacity=1.0;
-        else opacity=0.7;
+        else opacity=0.9;
     }
 
 }

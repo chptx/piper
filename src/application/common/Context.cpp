@@ -26,9 +26,9 @@ namespace piper {
 	using namespace hbm;
 
 	// explicit wrapping for Project::importModel because QtConcurrent::run does not support more than 5 parameters (6 required with the generic piper::wrapClassMethodCall solution)
-	void wrap_Project_importModel(Project *project, std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit) {
+	void wrap_Project_importModel(Project *project, std::string const& modelrulesFile) {
 		try {
-			project->importModel(formatrulesFile, modelrulesFile, sourceModelFile, lengthUnit);
+			project->importModel( modelrulesFile);
 		}
 		catch (std::exception const& e) {
 			pCritical() << e.what();
@@ -112,6 +112,8 @@ namespace piper {
 		, m_busyTaskCancelRequested(false)
 		, m_memoryUsage(0)
 	{
+        m_display.SetDisplayMode(DISPLAY_MODE::ENTITIES); // show entities by default
+
 		connect(&m_operationWatcher, &QFutureWatcher<void>::started, this, &Context::setBusy);
 		connect(this, &Context::modelChanged, this, &Context::reloadVisualization); // whenever model changes, reload visualization
 		connect(this, &Context::modelChanged, this, &Context::metadataChanged); // whenever model changes, metadata change
@@ -247,6 +249,11 @@ namespace piper {
 		return QString::fromStdString(piper::tempDirectoryPath(module.toStdString(), doCreate));
 	}
 
+    QString Context::shareDirPath() const
+    {
+        return piper::shareFolderPath();
+    }
+
 	void Context::clearProject()
 	{
 		m_project.clear();
@@ -288,7 +295,7 @@ namespace piper {
 		pInfo() << piper::FAILEDMSG << message;
 	}
 
-	void Context::showUserGuide() {
+	void Context::showUserGuideHTML() {
 		//        if (QProcess::NotRunning == m_qtAssistantProcess.state()) {
 		//            // let's start
 		//            m_qtAssistantProcess.setProgram(QCoreApplication::applicationDirPath() + "/assistant");
@@ -307,17 +314,22 @@ namespace piper {
 			pWarning() << "Documentation is not found, check your installation";
 	}
 
+    void Context::showUserGuidePDF() {
+
+        QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/user-guide.pdf");
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation is not found, check your installation";
+    }
+
 	void Context::newEmptyProject()
 	{
 		clearProject();
 		pInfo() << INFO << "New empty project";
 	}
 
-	void Context::importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit)
+	void Context::importModel(const QUrl& modelRulesFile)
 	{
-		performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,
-			formatRulesFile.toLocalFile().toStdString(), modelRulesFile.toLocalFile().toStdString(),
-			sourceModelFile.toLocalFile().toStdString(), units::LengthUnit::strToUnit(lengthUnit.toStdString())),
+		performAsynchronousOperation(std::bind(&wrap_Project_importModel, &m_project,modelRulesFile.toLocalFile().toStdString()),
 			true, false, false, false, false);
 	}
 
@@ -695,28 +707,29 @@ namespace piper {
 
 	void Context::createGenericMetadataActorsFromHBM()
 	{
-		pInfo() << START << QStringLiteral("Loading genericMetadatas of the FE model to visualize...");
-		// Get the fem model and intilize the VTK Unstructured grid
-		HumanBodyModel* m_hbm = &m_project.model();
+        pInfo() << START << QStringLiteral("Loading genericMetadata of the FE model to visualize...");
+        // Get the fem model and intilize the VTK Unstructured grid
+        HumanBodyModel* m_hbm = &m_project.model();
 
-		FEModel& fem = m_hbm->fem();
-		FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
-		if (fem.getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_hbm->metadata().genericmetadatas().size()) // only reload the genericMetadatas if their numbers do not add up
-			vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
-		auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
-		// for each genericMetadata, create its actor
-		for (auto it = map->begin(); it != map->end(); it++)
-		{
-			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
-			std::string hightlightActorName = m_display.HighlightPoints(it->first, true, m_display.POINTHIGHLIGHT_RADIUS / m_display.POINTHIGHLIGH_SMALL_FACTOR, false);
-			double r = vtkMath::Random(.4, 1.0), g = vtkMath::Random(.4, 1.0), b = vtkMath::Random(.4, 1.0);
-			m_display.SetObjectColor(it->first, r, g, b);
-			m_display.SetObjectColor(hightlightActorName, r, g, b);
-			loadedModelActors.push_back(it->first);
-		}
-		m_display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
-		genericMetadatasLoadedInDisplay = true;
-		pInfo() << DONE;
+        FEModel& fem = m_hbm->fem();
+        FEModelVTK* vtkUnstructuredGenericMetadataMesh = fem.getFEModelVTK();
+        if (fem.getFEModelVTK()->getVTKGenericMetadataMesh()->size() != m_hbm->metadata().genericmetadatas().size()) // only reload the genericMetadatas if their numbers do not add up
+            vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
+        auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
+        // for each genericMetadata, create its actor
+        for (auto it = map->begin(); it != map->end(); it++)
+        {
+            m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
+            m_display.UpdateActor(it->first); // the actor must be updated before highlighting, otherwise the mapper won't have the data loaded
+            std::string hightlightActorName = m_display.HighlightPoints(it->first, true, m_display.POINTHIGHLIGHT_RADIUS / m_display.POINTHIGHLIGH_SMALL_FACTOR, false);
+            double r = vtkMath::Random(.4, 1.0), g = vtkMath::Random(.4, 1.0), b = vtkMath::Random(.4, 1.0);
+            m_display.SetObjectColor(it->first, r, g, b);
+            m_display.SetObjectColor(hightlightActorName, r, g, b);
+            loadedModelActors.push_back(it->first);
+        }
+        m_display.ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+        genericMetadatasLoadedInDisplay = true;
+        pInfo() << DONE;
 	}
 
 	void Context::createEnvironment()
@@ -821,21 +834,20 @@ namespace piper {
 
 #pragma endregion
 
-	void Context::runScript(QUrl scriptPath, QStringList args)
-	{
-		void(*runScriptWrapper)(piper::PythonScript*, void (PythonScript::*)(QString, QStringList), QString, QStringList)
-			= &piper::wrapClassMethodCall<piper::PythonScript, void (PythonScript::*)(QString, QStringList), QString, QStringList>;
-
-		performAsynchronousOperation(
-			std::bind(runScriptWrapper, &m_pythonScript, &PythonScript::run, scriptPath.toLocalFile(), args),
-			false, false, false, false, false);
-	}
-
 	QQuickWindow* Context::itemWindow(QQuickItem* item) const
 	{
 		if (!item)
 			return nullptr;
 		return item->window();
 	}
+
+    bool Context::doFolderExist(QUrl folderUrl)
+    {
+        QFileInfo folder(folderUrl.toLocalFile());
+        if (folder.exists())
+            return true;
+        else
+            return false;
+    }
 
 }

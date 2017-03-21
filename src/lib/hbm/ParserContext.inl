@@ -347,7 +347,7 @@ namespace piper {
 			//	//std::vector<IdKey> addvendorid;
 			//	//vb[0]->convertIdKey( addvendorid);
 			//	//Id idframe;
-			//	//if (IdGenerator<Frame>::searchId(idframe, kwsource, addvendorid[0])) {
+			//	//if (IdGenerator<FEFrame>::searchId(idframe, kwsource, addvendorid[0])) {
 			//	//	Eigen::Quaternion<double> quat=femodel->getFrameOrientation( idframe);
 			//	//	Eigen::Matrix3d orient =  quat.toRotationMatrix();
 			//	//	Coord org=femodel->getFrameOrigin( idframe);
@@ -369,7 +369,7 @@ namespace piper {
 				vb[1]->get(paramname, 0);
 				std::vector<double> value;
 				vb[0]->get(value);
-				femodel->setParametersValue(id, paramname, value);
+                femodel->appendParametersValue(id, paramname, value);
 			}
 
 

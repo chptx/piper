@@ -20,7 +20,6 @@ ColumnLayout {
     function clear() {
         myTable.selection.clear()
         myTable.currentRow=-1
-        //setCurrentItem("")
     }
 
 
@@ -88,7 +87,7 @@ ColumnLayout {
                 }//MouseArea
             }//Rectangle
         }//rowDelegate
-        onModelChanged: resizeColumnsToContents()
+        //onModelChanged: resizeColumnsToContents()
     }
     Action {
         id: removeAction

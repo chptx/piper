@@ -10,7 +10,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Crease detection"
+    title: "Detect creases in surface mesh by comparing to baseline model"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -20,12 +20,6 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : 10
         
-        Button 
-        {
-            Layout.fillWidth : true
-		    id: computeQuality
-		    action : computeQualityAction
-        }// Button
         BaseModelSelectGroupBox
         {
             Layout.fillWidth: true
@@ -66,8 +60,8 @@ ModuleToolWindow
                         {
     				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
     				        myMeshoptimizingSurfSmooth.resetQualityStatus()
-                        }
-                    }
+                        }	
+					}
                 } 
                 LabeledSlider
                 {
@@ -88,7 +82,6 @@ ModuleToolWindow
                     Layout.fillHeight : true
                     id: checkboxGenBoxesAndSelect
                     text : qsTr("Generate boxes around selected elements and select points within them")
-                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     //tooltip : qsTr("Will switch from skin to full mesh visualization.")
                     onClicked : myMeshoptimizingSurfSmooth.optionGenerateBoxesAndSelect = checkboxGenBoxesAndSelect.checked
                     Component.onCompleted : checked = false
@@ -104,7 +97,6 @@ ModuleToolWindow
                     Layout.fillHeight : true
                     id: checkboxMergeBoxes
                     text : qsTr("Merge generated boxes that are overlapping each other")
-                    //apparently tooltips are not supported by all components in qt and some workaround (own implementation of tooltips using mouse events) has to be used....
                     //tooltip : qsTr("Will switch from skin to full mesh visualization.")
                     onClicked : myMeshoptimizingSurfSmooth.optionMergeBoxes = checkboxMergeBoxes.checked
                     Component.onCompleted : checked = false
@@ -145,6 +137,12 @@ ModuleToolWindow
                 }
             }
         }
+		Button 
+        {
+            Layout.fillWidth : true
+		    id: computeQuality
+		    action : computeQualityAction
+        }// Button
     }
     Component.onCompleted: {
         myMeshoptimizingSurfSmooth.metric = qsTr("Crease detection");

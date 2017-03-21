@@ -26,6 +26,7 @@
 #include "common/OctaveProcess.h"
 
 #include "anatomyDB/query.h"
+#include "anatomyDB/FrameFactory.h"
 
 namespace piper {
 
@@ -357,10 +358,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << INFO << "No contact";
         out << endl;
 
-        // Generic Metadata
+        // Named Metadata
         if (model.metadata().genericmetadatas().size() > 0) {
             const Metadata::GenericMetadataCont& genericMetadatas = model.metadata().genericmetadatas();
-            out << INFO << "Generic metadata (" << genericMetadatas.size() << "): ";
+            out << INFO << "Named metadata (" << genericMetadatas.size() << "): ";
             for (Metadata::GenericMetadataCont::const_iterator it = genericMetadatas.begin() ; it != genericMetadatas.end() ; ++it) {
                 out << QString::fromStdString( it->second.name());
                 if (verbose) {
@@ -370,7 +371,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             }
         }
         else
-            out << INFO << "No generic metadata";
+            out << INFO << "No named metadata";
         out << endl;
 
         // Control points
@@ -393,9 +394,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         out << endl;
 
         // body sections
-        size_t nb_sections = Context::instance().project().bodysectionpersonalizer().getListBodySection().size();
-        size_t nb_dims = Context::instance().project().bodysectionpersonalizer().getListBodySectionDimension().size();
-        out << INFO << "Body section personalizer :" << " Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
+        size_t nb_segments = Context::instance().project().anthropoModel().listAnthropoBodySegment().size();
+        size_t nb_sections = Context::instance().project().anthropoModel().listAnthropoBodySection().size();
+        size_t nb_dims = Context::instance().project().anthropoModel().listAnthropoBodyDimension().size();
+        out << INFO << "Anthropometric Model :" << " Number Body Segments: " << nb_segments << " | Number Body Sections: " << nb_sections << " | Number Body Dimensions: " << nb_dims << endl;;
 
         // FE model
         out << INFO << "FE model: " << endl;
@@ -473,7 +475,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         //
         out << "scalingparameter (" << targetList.scalingparameter.size() << ") ";
         for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size()  << " values)";
         out << "] [";
         //
         out << "controlPoint (" << targetList.controlPoint.size() << ") ";
@@ -520,10 +522,26 @@ void Check::highlight(QString word)
 
 void Check::publishInfo(QString info)
 {
+    static const int chunkSize = 2048;
+    // infoAppend appends on a new line, continue splitting on <br/> to prevent html tags from being split on 2 lines
     QStringList splitted = info.split("<br/>");
     infoChanged("");
-    for (QString s : splitted)
-        infoAppend((s + "<br/>"));
+    for (QString s : splitted) {
+        if (s.size() < chunkSize)
+            infoAppend((s + "<br/>"));
+        else {
+            int current_index = 0;
+            while (current_index < s.size()) {
+                int next_index = s.indexOf(",", current_index+chunkSize);
+                if (-1 == next_index)
+                    next_index = current_index+chunkSize;
+                else
+                    next_index += 1; // infoAppend appends on a new line, to keep the ',' on the same line
+                infoAppend(s.mid(current_index, next_index-current_index));
+                current_index=next_index;
+            }
+        }
+    }
 }
 
 }

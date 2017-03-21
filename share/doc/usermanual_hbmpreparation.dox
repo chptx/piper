@@ -42,7 +42,9 @@ To define a landmark, the user has to define a group of nodes in the Finite Elem
 <hr>
 \section modeldescr Model description file
 
-The Model description file (xml based format with extension .pmr) is defined to describe the structure of the Human Body Model according to the description of the \ref secFrameworkMetadata of the model.\n
+The Model description file (xml based format with extension .pmr) is defined to:
+\li provide information about model units, location of file to be parsed and identification of \ref genstruct to be used for parsing
+\li describe the structure of the Human Body Model according to the description of the \ref secFrameworkMetadata of the model.\n
 Following PIPER components can be described:
 \li \ref entity
 \li \ref joint
@@ -57,6 +59,14 @@ Structure of the model description file:
 
 <-- Root element of the description document -->
 <model_description>
+    
+	<-- model units (required) -->
+    <units length="mm" mass="kg" age="year" />
+	<-- source file or source directory (required) -->
+    <source>model_01_separator.dyn</source>
+	<-- source format rule file (required) -->
+    <format_rules format="LSDyna_separator">../formatrules/Formatrules_LSDyna_Separator.pfr</format_rules>
+
 
 	<-- define entity: repeat for each entity in the model -->
 	<entity name="entityname">
@@ -89,6 +99,54 @@ Structure of the model description file:
 	
 </model_description>
 \endcode
+
+
+\subsection modelunits "model units" element
+
+Length units: m, dm, cm, mm\n
+Mass unit: kg, dg, cg, mg\n
+Age unit: year, month\n
+
+\code{.xml}
+	<-- model units (required) -->
+    <units length="mm" mass="kg" age="year" />
+\endcode
+
+\subsection source "source" element
+The path of the main file to be imported to create the piper HBM need to be specified as follow. THe path can be absolute or relative:
+\code{.xml}
+	<-- source file or source directory (required) -->
+    <source>model_01_separator.dyn</source>
+\endcode
+
+\subsection formatrule "Format" element
+
+For LSDyna and pamCrash FE format, format rule afile are provided with PIPER application, so only format name is required. following format names are available;
+- LSDyna_fix: for FE files in LSDyna fix (or block) format
+\code{.xml}
+	<-- source format rule file (required) -->
+    <format_rules format="LSDyna_fix"/>
+\endcode
+
+- LSDyna_separator: for FE files in LSDyna format with comma separator
+\code{.xml}
+	<-- source format rule file (required) -->
+    <format_rules format="LSDyna_separator"/>
+\endcode
+
+- PamCrash: for FE files in pamcrash format
+\code{.xml}
+	<-- source format rule file (required) -->
+    <format_rules format="PamCrash"/>
+\endcode
+
+If format rules required for parsing is not one of those provided with PIPER application, the format rule path (relative or absolute) can be specified:
+\code{.xml}
+	<-- source format rule file (required) -->
+    <format_rules format="myFormatName">../myformatrules/Formatrules_myformat.pfr</format_rules>
+\endcode
+
+\subsection componentid "FE component identification" element
 
 
 Depending on the FE format of the input Human Body model, a FE component (nodes, groups, material...) is associated with an unique identifier which can be an integer or a name.

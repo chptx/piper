@@ -31,22 +31,28 @@ def createSceneAndController(rootNode):
     
     sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
-    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosiDefo","voxelSize") # m
+    param = sceneCommon.scene.param # shortcut
+    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosi","voxelSize") # m
     sceneCommon.scene.param.coarseningFactor = 1
-    sceneCommon.scene.param.nodeDensity = piper.sofa.project().moduleParameter().getUInt("PhysPosiDefo","affineDensity") # m^-3
+    param.nodeDensity["default"] = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
+    param.numberOfNodes["capsule"] = piper.sofa.project().moduleParameter().getUInt("PhysPosi","nbAffinePerCapsule")
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 
-#    affineNodeIds = piper.sofa.project().moduleParameter().getListUInt("PhysPosi","customAffineAtNodes")
-#    piper.app.logDebug("affineNodeIds: {0}".format(affineNodeIds))
-#    fem = piper.app.Context.instance().project().model().fem()
-#    for nodeId in affineNodeIds:
-#        coord = fem.getNode(nodeId).get().flatten()
-#        sceneCommon.scene.param.samplingAdditionalPosition.append(coord)
+#    if piper.sofa.project().moduleParameter().getDouble("PhysPosiDefo","capsuleEnabled"):
+#        sceneCommon.addExtraFrames()
+
+    param.softTissueTags={"skin"}
+    param.mappedObjectTags=set()
+    if piper.sofa.project().moduleParameter().getBool(sceneCommon.currentModule, "capsuleEnabled"):
+        param.softTissueTags.update({"ligament","capsule"})
+    else:
+        param.mappedObjectTags.update({"ligament","capsule"})
 
     sceneCommon.scene.param.GPDensity = 1
     sceneCommon.scene.param.GPType = "332"
 
+    param.sampleSurfaceRatherThanVolume = {"capsule"}
     sceneCommon.scene.param.samplingMethod='local'
 
     sceneCommon.scene.param.exportShapeFunction = True

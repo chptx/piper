@@ -44,7 +44,7 @@ Dialog {
 
             CheckBox {
                 id: check_all
-                text: "all metadatas"
+                text: "all metadata"
                 checked: (settings.anthropometry && settings.entities && settings.landmarks &&
                           settings.controlpoint && settings.genericmeta && settings.joints && settings.contacts && settings.hbmParameter)
                 onClicked: {
@@ -103,7 +103,7 @@ Dialog {
             }
             CheckBox {
                 id: check_genericmeta
-                text: "generic metadata"
+                text: "named metadata"
                 checked: settings.genericmeta
                 onCheckedChanged: settings.genericmeta = checked
             }

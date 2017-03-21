@@ -74,6 +74,10 @@ while abs(ltarget-l)/l > 0.0001 % 0.01% error tolerated on the spline's length.
         
     end
 end
+%% Solution 1
+% Qtransf = rot3d([Qtl;Qc(2:end,:)],[0,0,0]); 
+
+%% Solution 2 (v.1.8.6)
 Qtransf = rot3d([Qtl;Qc(2:end,:)],[0,0,dtheta]); % Transformation with variation of angle to give a correct angle for the pelvis.
 
 end

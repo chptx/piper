@@ -133,6 +133,10 @@ INSERT INTO insertOn(entity,insertOn)
     SELECT entity.id,insertOn.id FROM entity_user, entity, entity AS insertOn
     WHERE NOT entity_user.insertOn_02=""
         AND entity_user.name=entity.name AND entity_user.insertOn_02=insertOn.name;
+INSERT INTO insertOn(entity,insertOn)
+    SELECT entity.id,insertOn.id FROM entity_user, entity, entity AS insertOn
+    WHERE NOT entity_user.insertOn_03=""
+        AND entity_user.name=entity.name AND entity_user.insertOn_03=insertOn.name;
 DROP TABLE entity_user;
 
 -- populate database - regions.csv  -- Addition of the anatomical regions
@@ -272,6 +276,10 @@ INSERT INTO partOf(entity,partof) SELECT entity.id, joint.id
     FROM joint_extra_info_tmp, entity, entity AS joint
     WHERE NOT entityPartOfJoint_02=""
         AND entityPartOfJoint_02=entity.name AND joint_extra_info_tmp.joint=joint.name;
+INSERT INTO partOf(entity,partof) SELECT entity.id, joint.id
+    FROM joint_extra_info_tmp, entity, entity AS joint
+    WHERE NOT entityPartOfJoint_03=""
+        AND entityPartOfJoint_03=entity.name AND joint_extra_info_tmp.joint=joint.name;
 INSERT INTO partOf(entity,partof) SELECT frame.id,joint.id
     FROM joint_extra_info_tmp, entity AS frame, entity AS joint
     WHERE NOT framePartOfJoint_01=""

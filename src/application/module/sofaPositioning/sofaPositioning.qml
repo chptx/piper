@@ -16,10 +16,6 @@ ModuleLayout {
 
     property bool scenePreparation: true
 
-    ExclusiveGroup {
-        id: interactorExclusiveGroup
-    }
-
     Shortcut {
         sequence: "F4"
         onActivated: controlToolWindow.sofaSceneAnimateAction.trigger()
@@ -30,7 +26,9 @@ ModuleLayout {
         checkable: true
         checked: true
         tooltip: "Camera only"
-        exclusiveGroup: interactorExclusiveGroup
+        property string leftButtonHelp: "double-click to set the rotation center"
+        property string middleButtonHelp: "click to pan view, wheel to zoom"
+        property string rightButtonHelp: "click to rotate view"
         onTriggered: {
             SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         }
@@ -49,8 +47,8 @@ ModuleLayout {
     }
 
     Action {
-        id: reloadModule        
-        onTriggered: loadSimulation()
+        id: reloadModule
+        onTriggered: physPositioningInteractiveAction.trigger()
     }
 
     EnvironmentUpdater {id: envUpdater}
@@ -162,29 +160,15 @@ ModuleLayout {
             action: controlToolWindow.sofaSceneAnimateAction
         }
 
-        GroupBox {
-            title: "Mouse manipulator"
-            GridLayout {
-                columns: 3
-                MouseInteractorToolButton {
-                    action: cameraInteractor
-                }
-                MouseInteractorToolButton {
-                    action: fixedBoneToolWindow.interactor
-                }
-                MouseInteractorToolButton {
-                    action: landmarkToolWindow.interactor
-                }
-//                MouseInteractorToolButton {
-//                    action: frameToolWindow.interactor
-//                }
-                MouseInteractorToolButton {
-                    action: spineToolWindow.interactor
-                }
-            }
-            Component.onCompleted: {
-                enabled = context.hasModel;
-            }
+        MouseToolSelection {
+            Layout.fillWidth: true
+            mouseToolActionArray: [
+                cameraInteractor,
+                fixedBoneToolWindow.interactor,
+                landmarkToolWindow.interactor,
+//                frameToolWindow.interactor,
+                spineToolWindow.interactor
+            ]
         }
 
         ModuleToolWindowButton {

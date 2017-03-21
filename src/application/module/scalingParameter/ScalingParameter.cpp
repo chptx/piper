@@ -1,22 +1,17 @@
-#include <utility>
-#include <fstream>
-#include <string>
-#include <tinyxml/tinyxml2.h>
+#include "ScalingParameter.h"
 
 #include "common/message.h"
 #include "common/logging.h"
-#include "common/XMLValidationProcess.h"
 
 #include "hbmscalingparameter/HbmScalingParameter.h"
+#include "hbm/HumanBodyModel.h"
 
-#include "ScalingParameter.h"
-
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
+//#include <QString>
+//#include <QTextStream>
+//#include <QFileInfo>
+//#include <QProcess>
+//#include <QCoreApplication>
+//#include <QtQuick>
 
 
 
@@ -65,21 +60,12 @@ bool TableParameterModel::setData(const QModelIndex &index, const QVariant &valu
     return true;
 }
 
-void TableParameterModel::construct( const std::set<std::string>& listnames) {
-	items.clear();
-	for (auto it=listnames.begin(); it!=listnames.end(); ++it) {
-		items.append( new ModelParameterItem(QString::fromStdString(*it), 1.0));
-	}
-	this->beginResetModel();
-	this->endResetModel();
-}
-
 void TableParameterModel::construct( std::map<std::string, double> mapvalues) {
 	items.clear();
-	for (auto it=mapvalues.begin(); it!=mapvalues.end(); ++it) {
+    this->beginResetModel();
+    for (auto it = mapvalues.begin(); it != mapvalues.end(); ++it) {
 		items.append(new ModelParameterItem(QString::fromStdString(it->first), it->second));
 	}
-	this->beginResetModel();
 	this->endResetModel();
 }
 
@@ -99,79 +85,102 @@ void TableParameterModel::clear() {
 
 ScalingParameter::ScalingParameter(): m_tablemodel( new TableParameterModel( ))
 {
-    connect(&Context::instance(), &Context::modelChanged, this, &ScalingParameter::initscaling);
-    connect(&Context::instance(), &Context::targetChanged, this, &ScalingParameter::initscaling);
-    initscaling(); 
+    connect(&Context::instance(), &Context::modelChanged, this, &ScalingParameter::doInitscaling);
+
+    doInitscaling();
 }
 
-void ScalingParameter::initscaling()
+void ScalingParameter::doInitscaling()
 {
-	//m_info.clear();
-	m_tablemodel->clear();
-
+    std::map<std::string, double> new_scalefactor;
     Metadata::HbmParameterCont& hbmparam = Context::instance().project().model().metadata().hbmParameters();
-    std::list<ScalingParameterTarget>& hbmparamtarget = Context::instance().project().target().scalingparameter;
     for (Metadata::HbmParameterCont::iterator it = hbmparam.begin(); it != hbmparam.end(); ++it) {
-        std::list<ScalingParameterTarget>::iterator itt = hbmparamtarget.begin();
-        bool spy = false;
-        for (auto itt = hbmparamtarget.begin(); itt != hbmparamtarget.end(); ++itt) {
-            if (itt->name() == it->first) {
-                spy = true; //a target for this scaling parameter is already defined in the project
-                m_scalefactor[it->first] = itt->value();
-                it->second.setScaleFactor(itt->value());
-            }
-        }
-
-        if (!spy) {
-            m_scalefactor[it->first] = it->second.scaleFactor();
-            // add target
-            ScalingParameterTarget newtarget;
-            newtarget.setName(it->first);
-            newtarget.setValue(it->second.scaleFactor());
-            hbmparamtarget.push_back(newtarget);
-        }
-
+        if (m_scalefactor.find(it->first) != m_scalefactor.end())
+            new_scalefactor[it->first] = m_scalefactor[it->first];
+        else
+            new_scalefactor[it->first] = 1.0;
     }
-
+    m_scalefactor = new_scalefactor;
+    m_tablemodel->clear();
     m_tablemodel->construct(m_scalefactor);
-
 }
-
+//
+//void ScalingParameter::setOperationSignals(bool modelScaled)
+//{
+//    disconnect(&Context::instance(), &Context::operationFinished, this, &ScalingParameter::modelScaled);
+//    if (modelScaled)
+//        connect(&Context::instance(), &Context::operationFinished, this, &ScalingParameter::modelScaled);
+//}
 
 TableParameterModel* ScalingParameter::getModel(  )  {	
 	return m_tablemodel;
 }
 
-void ScalingParameter::doScaling(){
-    pInfo() << START << QStringLiteral("Apply Scaling values to parameters...") ;
-    doScalingParameter();
-	pInfo() << DONE << QStringLiteral("Apply Scaling values to parameters...") ;
-    return;
+void ScalingParameter::setResultinHistory(QString const& historyName) {
+    void(*setResultinHistoryWrapper)(piper::scalingparameter::ScalingParameter*, void (piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const&)
+        = &piper::wrapClassMethodCall < piper::scalingparameter::ScalingParameter, void(piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const& >;
+
+    Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
+        this, &piper::scalingparameter::ScalingParameter::doSetResultinHistory, historyName.toStdString()),
+        false, true, true, false, false);
 }
 
-void ScalingParameter::doScalingParameter(){
+void ScalingParameter::doSetResultinHistory(std::string const& historyname) {
+    pInfo() << START << "Save model in history ";
+    FEModel& femodel = Context::instance().project().model().fem(); //shortcut
+    Context::instance().addNewHistory(QString::fromStdString(historyname));
+    std::string curmodel = Context::instance().currentModel().toStdString();
+    doApplyScaling();
+    pInfo() << DONE << "Model parameter scaling is saved in history as " << curmodel;
+    //emit Context::instance().modelUpdated();
 
-    TargetList& target = Context::instance().project().target();
-    Metadata& metadata = Context::instance().project().model().metadata();
+}
+
+//void ScalingParameter::applyScaling() {
+//    setOperationSignals( true);
+//    void(*applyScalingWrapper)(piper::scalingparameter::ScalingParameter*, void (piper::scalingparameter::ScalingParameter::*)())
+//        = &piper::wrapClassMethodCall < piper::scalingparameter::ScalingParameter, void (piper::scalingparameter::ScalingParameter::*)() >;
+//    Context::instance().performAsynchronousOperation(std::bind(applyScalingWrapper, this, &piper::scalingparameter::ScalingParameter::doApplyScaling),
+//        false, false, false, false, false);
+//}
+//
+//
+void ScalingParameter::doApplyScaling(){
+    pInfo() << START << QStringLiteral("Apply Scaling values to parameters.");
+    HumanBodyModel& hbm = Context::instance().project().model();
+    TargetList target;
     for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
-        std::string name = (*it)->m_name.toStdString();
-        double value = (*it)->m_scalefactor;
-        // defines its targets
-        hbmscalingparameter::defineScalingParameterTarget(target, name, value);
+        hbm::ScalingParameterTarget newtarget;
+        newtarget.setName((*it)->m_name.toStdString());
+        std::vector<double> newval;
+        newval.push_back((*it)->m_scalefactor);
+        newtarget.setValue(newval);
+        target.add(newtarget);
     }
     //apply targets
-    hbmscalingparameter::applyScalingParameterTarget(metadata, target);
+    hbmscalingparameter::applyScalingParameterTarget(hbm, target);
+    pInfo() << DONE << "Model parameter are scaled." ;
 }
 
-void ScalingParameter::loadScaling( QUrl filename) {
+void ScalingParameter::loadTargetfromFile(QUrl const& filename) {
+    if (filename.toLocalFile().toStdString().size() > 0) {
+        void(*loadTargetScaleFactorWrapper)(piper::scalingparameter::ScalingParameter*, void (piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const&)
+            = &piper::wrapClassMethodCall < piper::scalingparameter::ScalingParameter, void(piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const& >;
+
+        Context::instance().performAsynchronousOperation(std::bind(loadTargetScaleFactorWrapper,
+            this, &piper::scalingparameter::ScalingParameter::doLoadTargetfromFile, filename.toLocalFile().toStdString()),
+            false, false, false, false, false);
+    }
+}
+
+void ScalingParameter::doLoadTargetfromFile(std::string const& filename) {
 	std::ifstream myFile;
-    myFile.open(filename.toLocalFile().toStdString());
+    myFile.open(filename);
     if(!myFile.is_open()){
-        std::cerr<<" unable to open "<<filename.toLocalFile().toStdString()<<std::endl;
+        std::cerr<<" unable to open "<<filename <<std::endl;
         return;
     }
  
-	std::map<std::string, double> scalingvalues;
 	std::string name;
     double value;
     std::string myString;
@@ -181,33 +190,54 @@ void ScalingParameter::loadScaling( QUrl filename) {
         std::stringstream elem(myString.c_str());
         if (elem >> name >> value){
 			std::transform(name.begin(), name.end(), name.begin(), ::tolower);
-            if (m_scalefactor.find(name) != m_scalefactor.end()) {
-                scalingvalues[name] = value;
+            if (m_scalefactor.find(name) != m_scalefactor.end())
                 m_scalefactor[name] = value;
-            }
             else
-                pWarning() << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model!" ;
+                pWarning() << " Parameter ( " << QString::fromStdString(name) << " ) is not defined in metadata of the model. Target scale factor value can not be applied" ;
         }
-
     }
-
 	myFile.close();
-
-    pInfo() << INFO << " Scaling values file : " << filename.fileName() ;
-    pInfo() << INFO << " Defined Scaling values : " ;
-	if (scalingvalues.size()!=0) {
-		for (auto it = scalingvalues.begin() ; it != scalingvalues.end() ; ++it ) {
-			std::string curname=it->first;
-            pInfo() << QString::fromStdString(curname) << " = " << it->second << " " ;
-		}
-	}
-	else
-        pInfo() << "No scaling value is defined in the file." ;
-
-
     m_tablemodel->construct(m_scalefactor);
     return;
 }
+
+void ScalingParameter::loadTargetfromContext() {
+    std::list<piper::hbm::ScalingParameterTarget>const& targetlist = Context::instance().project().target().scalingparameter;
+    for (auto const& cur : targetlist) {
+        if (m_scalefactor.find(cur.name()) != m_scalefactor.end())
+            m_scalefactor[cur.name()] = cur.value()[0];
+        else
+            pWarning() << " For Target value ( " << QString::fromStdString(cur.name()) << " ), no parameter with same name is defined in metadata.";
+    }
+    m_tablemodel->construct(m_scalefactor);
+    return;
+
+
+}
+
+void ScalingParameter::saveTargettoContext() const {
+    piper::hbm::TargetList& targetlist = Context::instance().project().target();
+    targetlist.scalingparameter.clear();
+    for (auto it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+        if ((*it)->m_scalefactor != 1.0) {
+            piper::hbm::ScalingParameterTarget newTarget;
+            newTarget.setName((*it)->m_name.toStdString());
+            std::vector<double> newval;
+            newval.push_back((*it)->m_scalefactor);
+            newTarget.setValue(newval);
+            targetlist.add(newTarget);
+        }
+    }
+    emit Context::instance().targetChanged();
+}
+
+void ScalingParameter::resetTarget() {
+    for (auto & cur : m_scalefactor)
+        cur.second = 1.0;
+    m_tablemodel->clear();
+    m_tablemodel->construct(m_scalefactor);
+}
+
 
 }
 

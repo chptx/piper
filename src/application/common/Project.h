@@ -19,7 +19,7 @@
 #include "hbm/EnvironmentModels.h"
 #include "hbm/target.h"
 #include "ModuleParameter.h"
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "BodySectionPersonalizer/AnthropoModel.h"
 
 namespace piper {
 
@@ -46,8 +46,9 @@ public:
     hbm::EnvironmentModels& environment() { return m_env; }
     /// @return the current TargetList
     hbm::TargetList& target() { return m_target; }
+    hbm::TargetList const& target() const { return m_target; }
     ModuleParameter& moduleParameter() { return m_moduleParameter; }
-    BodySectionPersonalizer& bodysectionpersonalizer() { return m_bodysectionpersonalizer; }
+    anthropometricmodel::AnthropoModel& anthropoModel() { return m_anthropomodel; }
 
     void clear();
 
@@ -67,7 +68,7 @@ public:
 	/// set current model in histroy
 	void setCurrentModel(std::string const& historyname);
 
-    void importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
+    void importModel(std::string const& modelrulesFile);
     void exportModel(std::string const& directory);
 	void reloadFEMesh();
 
@@ -77,6 +78,7 @@ public:
     void addEnvironment(std::string const& name, std::string const& envModelFile, std::string const& formatRulesFile, units::Length lengthUnit);
 
     Q_INVOKABLE bool isGravityDefined() const { return model().metadata().isGravityDefined(); }
+    Q_INVOKABLE unsigned int targetSize() const { return static_cast<unsigned int>(target().size()); }
 
     /// save the model metadata to \a metadataFile (piper metadata in .pmr)
     void saveMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
@@ -91,7 +93,7 @@ private:
     std::string m_bodyDimDBFileName;
     ModuleParameter m_moduleParameter;
 
-    BodySectionPersonalizer m_bodysectionpersonalizer;
+    anthropometricmodel::AnthropoModel m_anthropomodel;
 
 
     /** xml validation of \a file against \a dtd

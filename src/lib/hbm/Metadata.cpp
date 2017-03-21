@@ -1,6 +1,7 @@
 #include "Metadata.h"
 
 #include "ParserModelDescription.h"
+#include "ParserFormatRule.h"
 #include "Contour.h"
 
 #include <iostream>
@@ -49,12 +50,87 @@ void Metadata::clear()
     m_anthropometry.clear();
 }
 
-void Metadata::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile)
+void Metadata::setSourceModelFile(std::string const& sourceModelFile) {
+    m_source = sourceModelFile;
+}
+
+void Metadata::setSource(std::string const& modelrulesFile, std::string const& formatrulesFileParent)
 {
     clear();
-    m_sourceFormat = formatrulesFile;
+    tinyxml2::XMLDocument model;
+    model.LoadFile(modelrulesFile.c_str());
+    if (model.Error()) {
+        clear();
+        std::stringstream str;
+        str << "Failed to load model file: " << modelrulesFile << std::endl;
+        if (model.ErrorName())	    str << model.ErrorName() << std::endl;
+        if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
+        if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+        throw std::runtime_error(str.str().c_str());
+    }
+
+    tinyxml2::XMLElement* element;
+    tinyxml2::XMLElement* xmlPiper = model.FirstChildElement("model_description");
+
     m_rules = modelrulesFile;
-    m_source = sourceModelFile;
+    // units
+    element = xmlPiper->FirstChildElement("units");
+    if (element->Attribute(units::LengthUnit::type().c_str()))
+        setLengthUnit(units::UnitTraits<units::Length>::strToUnit(element->Attribute(units::LengthUnit::type().c_str())));
+    if (element->Attribute(units::MassUnit::type().c_str()))
+        setMassUnit(units::UnitTraits<units::Mass>::strToUnit(element->Attribute(units::MassUnit::type().c_str())));
+    if (element->Attribute(units::AgeUnit::type().c_str()))
+        setAgeUnit(units::UnitTraits<units::Age>::strToUnit(element->Attribute(units::AgeUnit::type().c_str())));
+
+
+    // source
+    element = xmlPiper->FirstChildElement("source");
+    if (element != nullptr && element->GetText() != NULL)
+        m_source = element->GetText();
+
+	//format rules
+    element = xmlPiper->FirstChildElement("format_rules");
+    if (element != nullptr){
+        m_nameFormat = element->Attribute("format");
+        if (element != nullptr && element->GetText() != NULL)
+            m_sourceFormat = element->GetText();
+    }
+    if (m_nameFormat == "obj")
+        m_sourceFormat = "";
+    else {
+        //if it is contain a path relative or not
+        boost::filesystem::path sourceFormatPath(m_sourceFormat);
+        if (!formatrulesFileParent.empty()) {
+            if (sourceFormatPath.empty()) {
+                // look for an pfr file that define this format in formatrulesFileParent
+                vector<boost::filesystem::path> vpfr;
+                get_all_in_directory(boost::filesystem::path(formatrulesFileParent), ".pfr", vpfr);
+                for (auto const& cur : vpfr) {
+                    boost::filesystem::path pfrpath = formatrulesFileParent / cur;
+                    parser::ParserFormatRule formatrule(pfrpath.string());
+                    if (formatrule.m_format.format == m_nameFormat) {
+                        m_sourceFormat = pfrpath.string();
+                    }
+                }
+            }
+            else {
+                if (sourceFormatPath.parent_path().empty()) {
+                    //look for file in m_rules directory
+                    boost::filesystem::path checkrelative = m_rules / sourceFormatPath;
+                    //look for file in formatrulesFileParent directory
+                    boost::filesystem::path checkparent = formatrulesFileParent / sourceFormatPath;
+                    if (boost::filesystem::exists(checkrelative)) {// if in m_rules directory, take it
+                        m_sourceFormat = checkrelative.string();
+                    }
+                    else if (boost::filesystem::exists(checkparent)) {// if in formatrulesFileParent directory, take it
+                        m_sourceFormat = checkparent.string();
+                    }
+                }
+            }
+        }
+    }
+    updateModelPath(m_rules);
+
 }
 
 
@@ -181,6 +257,12 @@ Metadata::LandmarkCont const& Metadata::landmarks() const
 }
 
 Landmark& Metadata::landmark(std::string const& name)
+{
+    // TODO check existence
+    return m_landmarks.at(name);
+}
+
+Landmark const& Metadata::landmark(std::string const& name) const
 {
     // TODO check existence
     return m_landmarks.at(name);
@@ -381,6 +463,8 @@ void Metadata::read(std::string file)
         element = element->NextSiblingElement("anthropometry");
     }
     //m_anthropometry.convertToUnit(m_lengthUnit, m_massUnit, m_ageUnit);
+
+
 }
 
 template <typename MetadataType>
@@ -482,15 +566,15 @@ void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthro
 
 void Metadata::write(const std::string &file)
 {
-   // compute new source and mesh, update modelPath
+    // compute new source and mesh, update modelPath
     boost::filesystem::path filePath(file);
     boost::filesystem::path sourcePath(this->sourcePath());
-	boost::filesystem::path rulePath(this->rulePath());
-	boost::filesystem::path formatrulePath(this->sourceFormat());
-    m_mesh = filePath.stem().string()+".vtu";
-	m_source = relativePath(sourcePath, filePath.parent_path()).string();
-	m_rules = relativePath(rulePath, filePath.parent_path()).string();
-	m_sourceFormat = relativePath(formatrulePath, filePath.parent_path()).string();
+    boost::filesystem::path rulePath(this->rulePath());
+    boost::filesystem::path formatrulePath(this->sourceFormat());
+    m_mesh = filePath.stem().string() + ".vtu";
+    m_source = relativePath(sourcePath, filePath.parent_path()).string();
+    m_rules = relativePath(rulePath, filePath.parent_path()).string();
+    m_sourceFormat = relativePath(formatrulePath, filePath.parent_path()).string();
 
 	updateModelPath(file);
 	

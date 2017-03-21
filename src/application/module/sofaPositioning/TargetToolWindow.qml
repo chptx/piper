@@ -95,7 +95,7 @@ ModuleToolWindow {
                 Button {
                     Layout.alignment: Qt.AlignRight
                     text: "Create"
-                    tooltip: "Create target list"
+                    tooltip: "Create target list over the current one"
                     onClicked: {
                         if (targetUserDefined.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createUserTargets")
@@ -103,14 +103,14 @@ ModuleToolWindow {
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllBoneTargets")
                         else if (targetAllLandmarks.checked)
                             sofaScene.sofaPythonInteractor.call("targetInteractor", "createAllLandmarkTargets")
+                        context.targetChanged();
                     }
                 }
             }
 
         }
         TargetLoad {
-//            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignRight
+            Layout.fillWidth: true
             targetLoader: targetLoader
         }
     }

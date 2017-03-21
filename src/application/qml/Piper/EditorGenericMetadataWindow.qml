@@ -7,7 +7,7 @@ import QtQuick.Dialogs 1.1
 import Piper 1.0
 
 ModuleToolWindow {
-    title: "GenericMetadata Editor"
+    title: "Named Metadata Editor"
 
     property string create: ""
     minimumHeight: 375
@@ -36,7 +36,7 @@ ModuleToolWindow {
                         id: tabPositionGroup
                     }
                     RadioButton {
-                        text: "Create GMD"
+                        text: "Create"
                         id: createLandmarkRadioButton
                         checked: true
                         exclusiveGroup: tabPositionGroup
@@ -52,7 +52,7 @@ ModuleToolWindow {
                         }
                     }
                     RadioButton {
-                        text: "Edit GMD"
+                        text: "Edit"
                         id: editLandmarkRadioButton
                         exclusiveGroup: tabPositionGroup
                         onCheckedChanged: {
@@ -77,7 +77,7 @@ ModuleToolWindow {
                 }
                 TextField {
                     id: addElementSetName
-                    placeholderText: qsTr("Generic Metadata Name")
+                    placeholderText: qsTr("Named Metadata Name")
                 }
             }
 
@@ -125,7 +125,7 @@ ModuleToolWindow {
 
                     TableViewColumn {
                         role: "elementSets"
-                        title: "GenericMetadatas"
+                        title: "GenericMetadata"
                     }
                     onClicked: toggleDisplay(row)
                     function getList(query) {

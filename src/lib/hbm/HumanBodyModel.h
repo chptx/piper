@@ -39,9 +39,14 @@ public:
     bool empty() const;
 
 
+    /// initialize source info: clear the model set source info (format rule path, source model file and model units)
+    void initSource(std::string const& modelrulesFile, std::string const& formatrulesFileParent = "");
 
-    /// clear the model and set it from the new source
-    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit);
+    /// apply source and set a new surce model file. source must initialized before
+    void applySource(std::string const& sourceModelFile = "");
+
+    /// set source info and apply it (with optional another source model file)
+    void setSource(std::string const& modelrulesFile, std::string const& sourceModelFile = "");
 
     /// read model from @param file
     void read(std::string const& file);

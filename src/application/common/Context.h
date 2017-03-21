@@ -107,6 +107,8 @@ namespace piper {
 
 		Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate = false);
 
+        Q_INVOKABLE QString shareDirPath() const;
+
 		Q_INVOKABLE QString versionDate() { return PIPER_VERSION_DATE; }
 		Q_INVOKABLE QString versionGitHash() { return PIPER_VERSION_GIT_HASH; }
 
@@ -119,6 +121,7 @@ namespace piper {
 		Q_INVOKABLE void setVerboseLevel(unsigned int level) { LoggingParameter::instance().setVerboseLevel(static_cast<LoggingParameter::VerboseLevel>(level)); }
 
 		QString const currentModel();
+        Q_INVOKABLE void setDefaultModuleParameter() {m_project.moduleParameter().setDefault();}
 		QStringList const getHistory();
 		// accessing list as Q_PROPERTY is ineffective and apparently can cause some bugs - when you want to only read the list
 		// without assigning it as a dataModel for some qml component, use this method instead of the historyList property
@@ -163,10 +166,6 @@ namespace piper {
 		/// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
 		Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
-		/** Run script at \a scriptPath. The script is run asynchroneously.
-		*/
-		Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
-
 		Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
 
 		void removeEnvModel(std::string const& name);
@@ -186,7 +185,7 @@ namespace piper {
 		void openProject(const QUrl& projectFile);
 		void saveProject(const QUrl& projectFile);
 
-		void importModel(const QUrl& formatRulesFile, const QUrl& modelRulesFile, const QUrl& sourceModelFile, QString lengthUnit);
+		void importModel(const QUrl& modelRulesFile);
 		void loadModel(const QUrl& modelFile);
 		void saveModel(const QUrl& modelFile);
 		void exportModel(const QUrl& modelDirectory);
@@ -223,11 +222,16 @@ namespace piper {
 		bool isSomethingSelected();
 
 		/// Start the Qt assitant process or promote the window if already started
-		void showUserGuide();
+		void showUserGuideHTML();
+
+        /// Open the PDF documentation
+        void showUserGuidePDF();
 
 		void reloadDisplay();
 		bool isTargetLoaded();
 		void reloadLandmarkDisplay();
+        bool doFolderExist(QUrl folderUrl);
+
     
 	signals:
 		void busyChanged(bool isBusy);
@@ -366,8 +370,6 @@ namespace piper {
 		unsigned int m_memoryUsage; ///< current memory usage (in MB)
 
 		OctaveProcess m_octaveProcess;
-
-		PythonScript m_pythonScript;
 
 		void setProjectFile(QUrl const& projectFile);
 

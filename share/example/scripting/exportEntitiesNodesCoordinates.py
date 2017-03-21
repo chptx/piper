@@ -1,12 +1,15 @@
+# Export nodes coordinates from a model in history
+# 
+# arguments: 
+# /path/to/export/directory [history name]
+
 import os
 import os.path
 import shutil
+import exceptions
 
 import piper.hbm
 import piper.app
-
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/export/directory [history name]")
 
 model = piper.app.Context.instance().project().model()
 
@@ -14,7 +17,7 @@ model = piper.app.Context.instance().project().model()
 if model.empty():
     piper.app.logWarning("Model is empty")
 elif not ( len(sys.argv) in {2,3} ) :
-    printUsage()
+    raise RuntimeError("Invalid arguments")
 else :
     exportDirectory = sys.argv[1]
     
@@ -26,8 +29,8 @@ else :
         
     shutil.rmtree(exportDirectory, ignore_errors=True)
     os.makedirs(exportDirectory)
-    metadata = piper.app.Context.instance().project().model().metadata()
-    fem = piper.app.Context.instance().project().model().fem()
+    metadata = model.metadata()
+    fem = model.fem()
     piperIdToIdKey = fem.computePiperIdToIdKeyMapNode();
     for (name,entity) in metadata.entities().iteritems() :
         ids = entity.getEntityNodesIds(fem)

@@ -224,7 +224,7 @@ namespace piper {
 
 		
 		hbm::Id ContoursHbmInterface::register_new_frame(std::vector<hbm::Id> rfid, hbm::FEModel& c_femodel){
-			hbm::FramePtr xyz = std::make_shared<hbm::Frame>();
+			hbm::FramePtr xyz = std::make_shared<hbm::FEFrame>();
 //			xyz->register_frameinfo(rfid);
 			xyz->setOrigin(rfid.at(0));
 			xyz->setFirstDirection(rfid.at(1));

@@ -31,18 +31,27 @@ bool HumanBodyModel::empty() const
     return m_metadata.sourcePath().empty();
 }
 
-
-
-void HumanBodyModel::setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
-{
+void HumanBodyModel::setSource(std::string const& modelrulesFile, std::string const& sourceModelFile) {
     clear();
-    m_metadata.setSource(formatrulesFile, modelrulesFile, sourceModelFile);
-    if (formatrulesFile.size()>0) //use of parsing rule to import model
-        m_fem.parseMesh(m_metadata);
-    else // no use of parsing rules
+    m_metadata.setSource(modelrulesFile);
+    applySource(sourceModelFile);
+}
+
+void HumanBodyModel::initSource(std::string const& modelrulesFile, std::string const& formatrulesFileParent) {
+    clear();
+    m_metadata.setSource(modelrulesFile, formatrulesFileParent);
+}
+
+
+void HumanBodyModel::applySource(std::string const& sourceModelFile)
+{
+    if (!sourceModelFile.empty())
+        m_metadata.setSourceModelFile(sourceModelFile);
+    if (m_metadata.getNameFormat()=="obj") 
         m_fem.readGeomMesh(m_metadata);
-    m_metadata.setLengthUnit(lengthUnit);
-    m_fem.normalizedFrame(lengthUnit);
+    else 
+        m_fem.parseMesh(m_metadata);
+    m_fem.normalizedFrame(m_metadata.lengthUnit());
     m_historydata.renameCurrentModel("import_model");
 }
 
@@ -61,7 +70,7 @@ void HumanBodyModel::reloadFEMesh() {
     m_historydata.renameCurrentModel("*root");
     m_historydata.addNewHistory(modelname);
     m_historydata.setCurrentModel("*root");
-    m_fem.reloadFEmesh(m_metadata.sourceFormat(), m_metadata.rulePath(), m_metadata.sourcePath());
+    m_fem.reloadFEmesh(m_metadata);
     m_historydata.setCurrentModel(modelname);
 }
 
@@ -75,12 +84,8 @@ void HumanBodyModel::write(std::string const& file)
 
 void HumanBodyModel::exportModel(std::string const& directory, std::vector<std::string> const& msg) {
 	m_fem.restoreFrame();
-    // apply scaling to parameter 
-    m_fem.updateFEModelParameters(m_metadata.hbmParameters());
 	m_fem.update( m_metadata, directory, msg);
     m_fem.normalizedFrame(m_metadata.lengthUnit());
-    // restore scaling to parameter 
-    m_fem.restoreFEModelParameters(m_metadata.hbmParameters());
 }
 
 std::size_t HumanBodyModel::exportLandmarks(std::string const& filename)
@@ -167,15 +172,9 @@ VId HumanBodyModel::findBoneNodes(bool skip1D, bool skip2D, bool skip3D)
        
         fem.restoreFrame();
        
-        // apply scaling to parameter 
-        fem.updateFEModelParameters(met.hbmParameters());
-       
         fem.update(met, directory, msg);
        
         fem.normalizedFrame(met.lengthUnit());
-       
-        // restore scaling to parameter 
-        fem.restoreFEModelParameters(met.hbmParameters());
         
     }
 }

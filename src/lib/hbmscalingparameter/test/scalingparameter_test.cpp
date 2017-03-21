@@ -25,7 +25,7 @@ TEST(ScalingParameter_test, applyScalingValue) {
     Id idparam1, idparam2;
     std::string source1, source2;
     std::vector<double> valuesbefore1, valuesbefore2, valuesafter1, valuesafter2, valuesupdated1, valuesupdated2;
-    hbm.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", "model_01.dyn", piper::units::Length::mm);
+    hbm.setSource("model_01_description_LSDyna.pmr");
     //get parameter before scaling
     idparam1 = hbm.metadata().hbmParameter("Density_1").FEparameters[0];
     source1 = hbm.metadata().hbmParameter("Density_1").source();
@@ -37,27 +37,26 @@ TEST(ScalingParameter_test, applyScalingValue) {
     scale1 = 2;
     TargetList target;
     piper::hbmscalingparameter::defineScalingParameterTarget(target, "Density_1", scale1);
-    piper::hbmscalingparameter::applyScalingParameterTarget(hbm.metadata(), target);
     std::vector<double> valuescheck1(valuesbefore1);
     for (double &v : valuescheck1) { v *= scale1; }
     scale2 = 10;
     piper::hbmscalingparameter::defineScalingParameterTarget(target, "Thickness_1", scale2);
-    piper::hbmscalingparameter::applyScalingParameterTarget(hbm.metadata(), target);
+    piper::hbmscalingparameter::applyScalingParameterTarget(hbm, target);
     std::vector<double> valuescheck2(valuesbefore2);
     for (double &v : valuescheck2) { v *= scale2; }
     // check new values
     valuesafter1 = hbm.fem().get<FEModelParameter>(idparam1)->get(source1);
     valuesafter2 = hbm.fem().get<FEModelParameter>(idparam2)->get(source2);
-    // value after is not changed as scaling values are apply during export only
-    EXPECT_EQ(valuesafter1, valuesbefore1);
-    EXPECT_EQ(valuesafter2, valuesafter2);
+    // 
+    EXPECT_EQ(valuesafter1, valuescheck1);
+    EXPECT_EQ(valuesafter2, valuescheck2);
     //export
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     hbm.exportModel(tmp.string());
     hbm.clear();
     //re import and check updated value
     tmp /= "model_01.dyn";
-    hbmexport.setSource("../formatrules/Formatrules_LSDyna_Fixed.pfr", "model_01_description_LSDyna.pmr", tmp.string(), piper::units::Length::mm);
+    hbmexport.setSource("model_01_description_LSDyna.pmr", tmp.string());
     //re import and check updated value
     valuesupdated1 = hbmexport.fem().get<FEModelParameter>(idparam1)->get(source1);
     EXPECT_TRUE(VectorMatch(valuesupdated1, valuescheck1));

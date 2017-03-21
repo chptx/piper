@@ -15,7 +15,7 @@ QStringList SpinePredictor::postureNames() const
 void SpinePredictor::setupOctaveProcess(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity)
 {
     op->setScriptPath("spinePredictor/Scripts_release/spinePredictor.m");
-    op->setScriptArguments(QStringList() << inputCSFile << inputGravityFile << QString::number(sourcePosture+1) << QString::number(targetPosture+1) << QString::number(postureValue) << outputDir << (alignOnGravity ? "1" : "0") );
+    op->setScriptArguments(QStringList() << inputCSFile << inputGravityFile << QString::number(sourcePosture+1) << QString::number(targetPosture+1) << QString::number(postureValue) << QString::number(0.) << QString::number(0.) << outputDir << (alignOnGravity ? "1" : "0") );
 }
 
 void SpinePredictor::compute(piper::OctaveProcess* op, QString inputCSFile, QString inputGravityFile, int sourcePosture, int targetPosture, double postureValue, QString outputDir, bool alignOnGravity)

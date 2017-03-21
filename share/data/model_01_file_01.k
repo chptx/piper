@@ -78,7 +78,7 @@ $HMNAME MATS 7000015MATL3_7000015
 *MAT_PLASTIC_KINEMATIC_TITLE
 MATL3_7000015
 $#     mid        ro         e        pr      sigy      etan      beta    
-   70000151.10000E-60.600000020.300000010.00700000     0.000     0.000
+   70000151.10000E-60.600000000.300000010.00700000     0.000     0.000
 $#     src       srp        fs        vp  
      0.000     0.000     0.000     0.000
 *PART
@@ -143,7 +143,7 @@ $#                a1                  o1
           1.00000000         22.60000038
 *DEFINE_CURVE
 $#    lcid      sidr       sfa       sfo      offa      offo    dattyp     lcint
-   7000004         0 1.0000000 1.0000000     0.000     0.000         0         0
+   7000004         0 0.6000000 1.0000000     0.000     0.000         0         0
 $#                a1                  o1  
                0.000          0.16249999
        1.000000e-006          0.17160000
@@ -278,4 +278,51 @@ $#   secid    elform      shrf       nip     propt   qr/irid     icomp     setyp
    7000022        16 1.0000000         2 1.0000000         0         0         1
 $#      t1        t2        t3        t4      nloc     marea      idof    edgset
        0.0       0.0       0.0     1.200-1.0000000     0.000     0.000         0
+*MAT_ELASTIC_FLUID_TITLE
+$#
+test_MAT_ELASTIC_FLUID_TITLE
+$#     mid        ro         e        pr        da        db         k 
+      15020.50000E-6       0.0       0.0       0.0       0.0       1.5
+$#      vc        cp  
+       0.2       0.0
+*MAT_GENERAL_VISCOELASTIC_TITLE
+$#
+test_MAT_GENERAL_VISCOELASTIC_TITLE
+$#     mid        ro      bulk       pcf        ef      tref         a         b
+      15061.22000E-6      0.15       0.0       0.0       0.0       0.0       0.0
+$#    lcid        nt    bstart     tramp     lcidk       ntk   bstartk    trampk
+         0         0       0.0       0.0         0         0       0.0       0.0
+$#      gi     betai        ki    betaki      
+    0.1234       0.0       0.0       0.0
+$#      gi     betai        ki    betaki      
+   0.00321     0.012       0.0       0.0
+$#      gi     betai        ki    betaki      
+   0.00123    0.0124       0.0       0.0
+*MAT_FABRIC_TITLE
+$#
+test_MAT_FABRIC_TITLE
+$#     mid        ro        ea        eb        ec      prba      prca      prcb
+      15081.25600E-6    0.1234       0.0       0.0      0.54       0.0       0.0
+$#     gab       gbc       gca       cse        el       prl    lratio      damp
+       0.0       0.0       0.0       1.0   0.85412      0.56       0.1      0.03
+$#    aopt       flc       fac       ela      lnrc      form     fvopt    tsrfac
+       0.0       0.0       0.0       0.0       0.0         0       0.0       0.0
+$#      xp        yp        zp        a1        a2        a3        xd        xl
+       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.0
+$#      v1        v2        v3        d1        d2        d3      beta    isrefg
+       0.0       0.0       0.0       0.0       0.0       0.0       0.0         0
+*MAT_VISCOELASTIC_TITLE
+test_MAT_VISCOELASTIC_TITLE
+$#     mid        ro      bulk        g0        gi      beta    
+      41571.10000E-6   0.01234   0.001394.30000E-4      0.21
+*MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE
+test_MAT_PIECEWISE_LINEAR_PLASTICITY_TITLE
+$#     mid        ro         e        pr      sigy      etan      fail      tdel
+      71031.70000E-6       5.0       0.2      0.12       0.0     0.012       0.0
+$#       c         p      lcss      lcsr        vp       lcf   
+       0.0       0.0      7103         0       0.0         0
+$#    eps1      eps2      eps3      eps4      eps5      eps6      eps7      eps8
+       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.0
+$#     es1       es2       es3       es4       es5       es6       es7       es8
+       0.0       0.0       0.0       0.0       0.0       0.0       0.0       0.0
 *END

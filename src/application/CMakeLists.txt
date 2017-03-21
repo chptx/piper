@@ -29,6 +29,8 @@ set(HEADER_FILES
     QTargetLoader.h
     module/BodySectionPersonalizing/BodySectionPersonalizing.h
     module/BodySectionPersonalizing/AnthropoModelDisplay.h
+    module/BodySectionPersonalizing/AnthropoTree.h
+    module/BodySectionPersonalizing/AnthropoTreeItem.h
 	module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
@@ -46,6 +48,8 @@ set(SOURCE_FILES
     QTargetLoader.cpp
     module/BodySectionPersonalizing/BodySectionPersonalizing.cpp
     module/BodySectionPersonalizing/AnthropoModelDisplay.cpp
+    module/BodySectionPersonalizing/AnthropoTree.cpp
+    module/BodySectionPersonalizing/AnthropoTreeItem.cpp
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
@@ -53,7 +57,6 @@ set(SOURCE_FILES
 
 set(QML_FILES
     qml/main.qml
-    qml/ImportFEModelDialog.qml
     qml/ImportExportMetadataDialog.qml
     qml/FormatRulesChooser.qml
     qml/LengthUnitChooser.qml
@@ -98,6 +101,8 @@ set(QML_FILES
     qml/Piper/SpinSliderComponent.qml
     qml/Piper/StiffnessInput.qml
     qml/Piper/ToolTip.qml
+    qml/Piper/TargetInfo.qml
+    qml/Piper/MouseToolSelection.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -127,20 +132,25 @@ set(QML_FILES
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
-	module/meshOptimizing/meshOptimizing.qml
+	module/scalingParameter/ValuesTable.qml
+    module/meshOptimizing/meshOptimizing.qml
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
     qml/ModuleParameter.qml
+    module/BodySectionPersonalizing/AnthropoComponent.qml
+    module/BodySectionPersonalizing/AnthropoModelTree.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
+    module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
-	module/BodySectionPersonalizing/ComboTableSpinComponent.qml
-    module/BodySectionPersonalizing/Listmodeldimensiontype.qml
+    module/BodySectionPersonalizing/DimensionTypeSection.qml
+    module/BodySectionPersonalizing/DimensionTypeSegment.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
     module/BodySectionPersonalizing/Krigingdeformation.qml
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
+    module/BodySectionPersonalizing/BodySegment.qml
 	module/contourDeformation/contourDeformation.qml
 	module/contourDeformation/PersonalizationWindow.qml
 	module/contourDeformation/RepositioningWindow.qml	
@@ -152,7 +162,6 @@ set(QML_FILES
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml
-    module/anthropometry/AnthroPersoWindow.qml
     module/anthropometry/AnthroPersoAdultDeformation.qml
 )
 
@@ -180,7 +189,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours BodySectionPersonalizer)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours AnthropoModel)
 
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     add_dependencies(piper _app _hbm _sofa _anatomyDB) # cmake variables ${SWIG_MODULE_hbm_REAL_NAME} shoud be used, but are not defined here

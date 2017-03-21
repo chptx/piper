@@ -20,8 +20,6 @@ ModuleToolWindow
 
 	Component.onCompleted: adjustWindowSizeToContent()
 
-
-
     //Selected items in predictor list
     property var selectedPredictorItemsArray: []
     property var selectedPredictorItemsList: []
@@ -30,6 +28,11 @@ ModuleToolWindow
     property var selectedMeasureOfInterestItemsList: []
 
     property AnthropometryModule _myAnthropometryModule
+
+	property var genderByDataset
+	property var selectedDatasetName
+	property var ageNameByDataset
+	property var raceNameByDataset
 
     ScrollView 
     {
@@ -98,7 +101,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: sampleDirText
                                     placeholderText: qsTr("Select sample folder")
-                                    text: "file:/"+_myAnthropometryModule.getAbsoluteSamplePath()
+                                    text: settings.recentTargetFolder
 
                                     onTextChanged:
                                     {
@@ -131,7 +134,7 @@ ModuleToolWindow
                                     Layout.column: 1
                                     id: regressDirText
                                     placeholderText: qsTr("Select regression folder")
-                                    text: "file:/"+_myAnthropometryModule.getAbsoluteRegressionPath()
+                                    text: settings.recentRegressFolder
                                     onTextChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -303,9 +306,7 @@ ModuleToolWindow
                                 iconSource: "qrc:///icon/document-open.png"
                                 onClicked:
                                 {
-									//selectRegressFileDialog.folder = regressDirText.text
                                     selectRegressFileDialog.open()
-									
                                 } 
                             }
                         }
@@ -318,7 +319,6 @@ ModuleToolWindow
                     anchors.top: choseBetweenSelectOrGenerateRegFileRow.bottom
                     anchors.topMargin: 10
                     visible: false
-
                     GroupBox
                     {
                         title: "Regression Information"
@@ -339,7 +339,8 @@ ModuleToolWindow
                                 {
                                     id: anthroDataCombo
                                     Layout.column: 1
-                                    model: [" ", "ANSUR", "SNYDER"]
+									Layout.minimumWidth: 150
+                                    model: [" ", "Adult Dataset (ANSUR)", "Child Dataset (SNYDER)"]
                                     onCurrentIndexChanged:
                                     {
                                         updateEnabledCreateTargetsButton() 
@@ -364,28 +365,38 @@ ModuleToolWindow
                                         {
                                             currentIndex = 0
                                         }
-                                        else if(currentText ==="ANSUR")
+                                        else if(currentIndex ===1)	//ANSUR
                                         {
-                                            predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList("ANSUR"))
                                             predictorBox.visible= true;
 											measureOfInterestBox.visible = false;
                                             if(nbBinsCombo.currentIndex !==0)
                                             {
                                                 repeatBinsGrid.visible = true
                                             }
-                                         
+											genderByDataset = "GENDER"
+											selectedDatasetName = "ANSUR"
+											ageNameByDataset = "AGE-ANSUR88"
+											raceNameByDataset = "RACE_OF_SUBJECT-ANSUR88"
                                         }
-                                        else if(currentText ==="SNYDER")
+                                        else if(currentIndex ===2)	//SNYDER
                                         {
-                                            predictorList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
-											measureOfInterestList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList(anthroDataCombo.currentText))
+                                            predictorList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList("SNYDER"))
+											measureOfInterestList.treeView.setDataList(myAnthropometryModule.getDataBaseMemberList("SNYDER"))
                                             predictorBox.visible= true;
 											measureOfInterestBox.visible = true;
                                              if(nbBinsCombo.currentIndex !==0)
                                             {
                                                 repeatBinsGrid.visible = false
                                             }
+											genderByDataset = "Gender"
+											selectedDatasetName = "SNYDER"
+											ageNameByDataset = "Age_in_Years"
+											raceNameByDataset= "Race"
                                         }
+										var memoryNbBinsCombo = nbBinsCombo.currentIndex
+										nbBinsCombo.currentIndex = 0
+										nbBinsCombo.currentIndex = memoryNbBinsCombo
                                     }
                                 }
                             }
@@ -461,17 +472,10 @@ ModuleToolWindow
                                 updateEnabledCreateTargetsButton() 
                                 if(openExistingRegFile.checked== true)
                                     currentIndex = 0
-                                if(anthroDataCombo.currentIndex === 1 && anthroDataCombo.currentText === "ANSUR")
-                                {
+                                if(selectedDatasetName === "ANSUR" || selectedDatasetName === "SNYDER")
                                     repeatBinsGrid.visible = true;
-                                }
-                                else if(anthroDataCombo.currentIndex === 2 && anthroDataCombo.currentText === "SNYDER")
-                                {
-                                    repeatBinsGrid.visible = true;
-                                }else
-								{
+                                else
 									repeatBinsGrid.visible = false;
-								}
                             }
                         }
                         Grid
@@ -532,7 +536,6 @@ ModuleToolWindow
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
                                         text: "Gender :"
-
                                     }
                                     ComboBox 
                                     {
@@ -567,20 +570,18 @@ ModuleToolWindow
                                         anchors.leftMargin: 5
 										currentIndex: 0
                                         model: {
-											if(anthroDataCombo.currentText==="ANSUR")
+											if(anthroDataCombo.currentIndex===1)
 												model= [ " ", "Hispanic", "Black", "White" , "Asian" ]
-											if(anthroDataCombo.currentText==="SNYDER")
+											if(anthroDataCombo.currentIndex===2)
 												model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
 										}
-										
-										
+
                                         width: 75
                                         onCurrentIndexChanged:
                                         {
                                             updateEnabledCreateTargetsButton() 
                                         }
                                     }
-
                                     Label 
                                     {
                                         id: ageLabel
@@ -589,76 +590,67 @@ ModuleToolWindow
                                         anchors.left: popCriteriasParams.left
                                         anchors.leftMargin: 5
                                         text: "Age range :"
-
                                     }
-                                    ComboBox 
+									SpinBox 
                                     {
-                                        id: ageRangeCombo
-                                        anchors.top: raceCombo.bottom
-                                        anchors.topMargin: 8
-                                        anchors.left: popPorcentageLabel.right
-                                        anchors.leftMargin: 5
-										currentIndex: 0
-                                        model: {
-											if(anthroDataCombo.currentText==="ANSUR")
-												model= [" ", "[17,24]","[25,34]","[35,44]","[45,51]"]
-											if(anthroDataCombo.currentText==="SNYDER")
-												model= [" ", "[0,5]","[6,10]","[11,15]","[15,19]"]
+                                        id: minAgeRangeVal
+										anchors.top: raceCombo.bottom
+										anchors.topMargin: 8
+										anchors.left: raceCombo.left
+										value: minimumValue
+                                        stepSize: 1
+										minimumValue:
+										{
+											if(anthroDataCombo.currentIndex===1) //Ansur
+												minimumValue: 17
+											if(anthroDataCombo.currentIndex===2) //Snyder
+												minimumValue: 1
 										}
-                                        width: 75
-                                        onCurrentIndexChanged:
-                                        {
-                                            updateEnabledCreateTargetsButton() 
-                                        }
+										maximumValue:
+										{
+											if(anthroDataCombo.currentIndex===1) //Ansur
+												minimumValue: 50
+											if(anthroDataCombo.currentIndex===2) //Snyder
+												minimumValue: 18
+										}
+										onValueChanged: 
+										{
+											if(minAgeRangeVal.value >= maxAgeRangeVal.value)
+												minAgeRangeVal.value = maxAgeRangeVal.value-1
+										}
                                     }
 
-                                    /* Not implemented in the scripts yet
-                                    Label 
-                                    {
-                                        id: bmiLabel
-                                        anchors.top: ageLabel.bottom
-                                        anchors.topMargin: 15
-                                        anchors.left: popCriteriasParams.left
-                                        anchors.leftMargin: 10
-                                        text: "BMI range: From"
-                                    }
                                     SpinBox 
                                     {
-                                        id: bmiSpinboxMin
-                                        anchors.top: ageRangeCombo.bottom
-                                        anchors.topMargin: 10
-                                        anchors.left: bmiLabel.right
-                                        anchors.leftMargin: 10
-                                        minimumValue: 16
-                                        maximumValue: 39
-                                        stepSize: 0.5
+                                        id: maxAgeRangeVal
+										anchors.top: raceCombo.bottom
+										anchors.topMargin: 8
+										anchors.right: raceCombo.right
+                                        value: maximumValue
+                                        stepSize: 1
+										minimumValue:
+										{
+											if(anthroDataCombo.currentIndex===1) //Ansur
+												minimumValue: 18
+											if(anthroDataCombo.currentIndex===2) //Snyder
+												minimumValue: 2
+										}
+										maximumValue:
+										{
+											if(anthroDataCombo.currentIndex===1) //Ansur
+												maximumValue: 51
+											if(anthroDataCombo.currentIndex===2) //Snyder
+												maximumValue: 19
+										}
+										onValueChanged: 
+										{
+											if(maxAgeRangeVal.value <= minAgeRangeVal.value)
+												maxAgeRangeVal.value = minAgeRangeVal.value+1
+										}
                                     }
-                                    Label 
-                                    {
-                                        id: bmiLabel2
-                                        anchors.top: ageLabel.bottom
-                                        anchors.topMargin: 15
-                                        anchors.left: bmiSpinboxMin.right
-                                        anchors.leftMargin: 10
-                                        text: " to :"
-                                    }
-                                    SpinBox 
-                                    {
-                                        id: bmiSpinboxMax
-                                        anchors.top: ageRangeCombo.bottom
-                                        anchors.topMargin: 10
-                                        anchors.left: bmiLabel2.right
-                                        anchors.leftMargin: 10
-                                        minimumValue: 17
-                                        maximumValue: 40
-                                        value: 40
-                                        stepSize: 0.5
-                                    }
-                                    */
                                 }
                             }
                         }
-						
                     }
                 }
                 RowLayout
@@ -677,8 +669,6 @@ ModuleToolWindow
                         text: "Generate Regression"
                         onClicked: 
                         {
-                            
-                            
                             sendInputDataToCpp()   
                         }
                     }
@@ -698,7 +688,6 @@ ModuleToolWindow
                             sampleInformationRow.visible= true
                             generateNewRegFileButtonRow.visible= false
                         }
-
                     }
                 }
                 RowLayout
@@ -882,7 +871,6 @@ ModuleToolWindow
                                 Layout.row: 5
                                 GridLayout
                                 {
-                                    
                                     rows: 2
                                     columns: 5
                                     
@@ -979,8 +967,8 @@ ModuleToolWindow
                     Button
                     {
                         id: generateData
-                        tooltip: qsTr("Generate")
-                        iconSource: "qrc:///icon/arrow-right.png"
+                        text: qsTr("Generate Target")
+                        //iconSource: "qrc:///icon/arrow-right.png"
                         enabled: false
                         onClicked:
                         {
@@ -1077,7 +1065,8 @@ ModuleToolWindow
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentTargetFolder
+				if(context.doFolderExist(settings.recentTargetFolder))
+					folder = settings.recentTargetFolder
 		}
 	
     }
@@ -1094,7 +1083,8 @@ ModuleToolWindow
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentRegressFolder
+				if(context.doFolderExist(settings.recentRegressFolder))
+					folder = settings.recentRegressFolder
 		}
     }      
 
@@ -1113,7 +1103,8 @@ ModuleToolWindow
 		onVisibleChanged:
 		{
 			if(visible)
-				folder = settings.recentRegressFolder
+				if(context.doFolderExist(settings.recentRegressFolder))
+					folder = settings.recentRegressFolder
 		}
     }      
 										
@@ -1129,7 +1120,7 @@ ModuleToolWindow
         var nbLines = 0;
 
         userInputArray = [[]];
-
+		
 	   userInputArray[nbLines++] =  "Parameter,"+"CodeDir,"+ _myAnthropometryModule.getAbsoluteScriptPath()
 
        userInputArray[nbLines++] =  "Parameter,"+"DatabaseDir,"+ _myAnthropometryModule.getAbsoluteDatabasePath()
@@ -1139,9 +1130,9 @@ ModuleToolWindow
 
         if(sampleDirText.text != "")
             userInputArray[nbLines++] = "Parameter,SampleDir,"+ sampleDirText.text;
-
-        if(anthroDataCombo.currentIndex != 0)
-            userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+anthroDataCombo.currentText+",,,,,,,,,"
+		 	 
+        if(selectedDatasetName !== "")
+            userInputArray[nbLines++] = "RegressionInformation,AnthropometricDataset,"+selectedDatasetName+",,,,,,,,,"
 
         //Get list of selected predictors
         //selectedPredictorItemsArray = 
@@ -1152,11 +1143,7 @@ ModuleToolWindow
         //Get list of all of the measures of interest //default
 		var selectedMoiItemsList = []
 
-		if(anthroDataCombo.currentText=== "ANSUR")
-			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("ANSUR")
-
-		else if(anthroDataCombo.currentText=== "SNYDER")
-			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList("SNYDER")
+		selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList(selectedDatasetName)
 
         if(selectedPredictorItemsList.length !== 0 )
         {
@@ -1176,12 +1163,12 @@ ModuleToolWindow
             }  
         }
         //Get all of measure of interest if DB= ANSUR
-        if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true && anthroDataCombo.currentText === "ANSUR")
+        if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true && selectedDatasetName === "ANSUR")	
             for(var i=0; i<selectedMoiItemsList.length; ++i)
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
 		
 		//Get list of measure of interest selected by user if DB = SNYDER
-		if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true  && anthroDataCombo.currentText === "SNYDER")
+		if(selectedMoiItemsList.length !== 0 && generateNewRegFile.checked == true  && selectedDatasetName === "SNYDER")
             for(var i=0; i<selectedMeasureOfInterestItemsList.length; ++i)
                 userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMeasureOfInterestItemsList[i]+",,,,,,,,,"
          
@@ -1199,21 +1186,19 @@ ModuleToolWindow
         {
             var nbCriterias =0;
             var subString = ""
-
-            if(anthroDataCombo.currentText === "ANSUR")
-				subString += ",criteria,GENDER,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
 			
-			if(anthroDataCombo.currentText === "SNYDER")
-				subString += ",criteria,Gender,value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
-				
-			nbCriterias++	 
-
+			//Write the gender criteria  to substring
+			if(rectNbBinsRepeat.itemAt(i).children[3].currentIndex!== 0)
+			{
+				subString += ",criteria,"+genderByDataset+",value,"+rectNbBinsRepeat.itemAt(i).children[3].currentIndex
+				nbCriterias++	
+			} 
+			//Write the ethnicity criteria  to substring
             if(rectNbBinsRepeat.itemAt(i).children[5].currentIndex !== 0 )
             {
-				if(anthroDataCombo.currentText === "ANSUR")
+				subString += ",criteria,"+raceNameByDataset+",value,"
+				if(selectedDatasetName === "ANSUR")	
 				{
-					subString += ",criteria,RACE_OF_SUBJECT-ANSUR88,value,"
-                
 					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
 						subString += "1"
 
@@ -1226,10 +1211,8 @@ ModuleToolWindow
 					 else if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "Asian")
 						subString += "4"
 				}
-				else if(anthroDataCombo.currentText === "SNYDER")
+				else if(selectedDatasetName === "SNYDER")
 				{
-					subString += ",criteria,Race,value,"
-
 					if(rectNbBinsRepeat.itemAt(i).children[5].currentText === "White")
 						subString += "1"
 
@@ -1248,24 +1231,16 @@ ModuleToolWindow
                     
                 nbCriterias++
             }
-            //Add age criterias to substring
-            if(rectNbBinsRepeat.itemAt(i).children[7].currentIndex !== 0)
-            {
-				if(anthroDataCombo.currentText === "ANSUR")
-				{
-					subString += ",criteria,AGE-ANSUR88,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
-					nbCriterias++
-				}
-				else if(anthroDataCombo.currentText === "SNYDER")
-				{
-					subString += ",criteria,Age_In_Years,value,"+'"'+rectNbBinsRepeat.itemAt(i).children[7].currentText+'"'
-                    nbCriterias++
-				}
-            }
-			
+			//Write the ethnicity criteria  to substring
+			subString += ",criteria,"+ageNameByDataset+",value,"
+
+			var ageRangeStr= "["+rectNbBinsRepeat.itemAt(i).children[7].value+","+rectNbBinsRepeat.itemAt(i).children[8].value+"]"
+			subString += '"'+ageRangeStr+'"'
+
+			nbCriterias++
+
             userInputArray[nbLines++] = "RegressionInformation,PopulationDescriptor,Bin,"+(i+1)+",percentage,"+rectNbBinsRepeat.itemAt(i).children[1].text+",NCriteria,"+nbCriterias+""+subString+",,,"
         }
-           
 
         if(sampleTypeCombo.currentIndex !== 0)
         {
@@ -1530,23 +1505,22 @@ ModuleToolWindow
 
 	function displayInLogOutputFiles()
 	{
-		if( generateNewRegFile.checked===true)
-			context.logInfo("The new regression file location : "+_myAnthropometryModule.getAbsoluteRegressionPath()+"/"+generateNewRegFileTextfield.text+".mat")
+		if(generateNewRegFile.checked===true)
+			context.logInfo("The new regression file location : "+settings.recentRegressFolder+"/"+generateNewRegFileTextfield.text+".mat")
 
-		if( meanOnlyFileText.text !== "")
+		if(meanOnlyFileText.text !== "")
 		{
 			if(nbSamplesSampledValueSlider.value > 1)
-				context.logInfo("The meanOnly target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+meanOnlyFileText.text)
+				context.logInfo("The meanOnly target/sample files location : "+settings.recentTargetFolder+"/ with the prefix : "+meanOnlyFileText.text)
 			else
-				context.logInfo("The meanOnly target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+meanOnlyFileText.text+".ptt")
+				context.logInfo("The meanOnly target/sample file has been generated in : "+settings.recentTargetFolder+"/"+meanOnlyFileText.text+".ptt")
 		}
-
-		if( sampledOutputFileText.text !== "")
+		if(sampledOutputFileText.text !== "")
 		{
 			if(nbSamplesFixedValueSlider.value > 1)
-				context.logInfo("The sampledOutput target/sample files location : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/ with the prefix : "+sampledOutputFileText.text)
+				context.logInfo("The sampledOutput target/sample files location : "+settings.recentTargetFolder+"/ with the prefix : "+sampledOutputFileText.text)
 			else
-				context.logInfo("The sampledOutput target/sample file has been generated in : "+_myAnthropometryModule.getAbsoluteSamplePath()+"/"+sampledOutputFileText.text+".ptt")
+				context.logInfo("The sampledOutput target/sample file has been generated in : "+settings.recentTargetFolder+"/"+sampledOutputFileText.text+".ptt")
 		}
 	}
 

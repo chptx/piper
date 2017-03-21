@@ -1,0 +1,45 @@
+<!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
+
+<!ELEMENT anthropoComponent (name,parentPosition?,
+       ((viapoint*) |
+        (skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
+        (type,scaling?,(componentReference,component+)?))
+        )>
+        
+<!ATTLIST anthropoComponent type (SEGMENT|SECTION|DIMENSION) #REQUIRED>
+
+<!ELEMENT name (#PCDATA)>
+<!ELEMENT parentPosition (#PCDATA)>
+<!ATTLIST parentPosition cp_defined CDATA #IMPLIED>
+
+<!-- AnthropoBodySegment -->
+<!ELEMENT viapoint (#PCDATA)>
+<!ATTLIST viapoint cp_viapoint CDATA #IMPLIED>
+<!ATTLIST viapoint cp_landmark CDATA #IMPLIED>
+
+
+<!-- AnthropoBodySection -->
+<!ELEMENT skinRegion (#PCDATA)>
+<!ELEMENT controlPoint (#PCDATA)>
+<!ATTLIST controlPoint center CDATA #REQUIRED>
+<!ATTLIST controlPoint minmaxWidth CDATA #REQUIRED>
+<!ATTLIST controlPoint minmaxDepth CDATA #REQUIRED>
+<!ELEMENT orient (#PCDATA)>
+<!ELEMENT rotaxis (#PCDATA)>
+<!ELEMENT centerPosition EMPTY>
+<!ATTLIST centerPosition onParent CDATA #REQUIRED>
+
+
+<!-- AnthropoBodyDimension -->
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT scaling (#PCDATA)>
+<!ATTLIST scaling relative CDATA #REQUIRED>
+<!ELEMENT componentReference (#PCDATA)>
+<!ATTLIST componentReference name CDATA #REQUIRED>
+<!ELEMENT component (name,weight)>
+<!ELEMENT weight (#PCDATA)>
+
+
+<!-- AnthropoTree -->
+<!ELEMENT anthropoTree (node+)>
+<!ELEMENT node (name,node*)>

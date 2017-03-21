@@ -1,4 +1,4 @@
-import QtQuick 2.0
+import QtQuick 2.5
 import QtQuick.Layouts 1.0
 import Qt.labs.settings 1.0
 import QtQuick.Controls 1.4
@@ -15,6 +15,29 @@ ModuleLayout {
     id: root
 
     property bool scenePreparation: true
+
+    Shortcut {
+        sequence: "F4"
+        onActivated: controlToolWindow.sofaSceneAnimateAction.trigger()
+    }
+
+    Action {
+        id: cameraInteractor
+        checkable: true
+        checked: true
+        tooltip: "Camera only"
+        property string leftButtonHelp: "double-click to set the rotation center"
+        property string middleButtonHelp: "click to pan view, wheel to zoom"
+        property string rightButtonHelp: "click to rotate view"
+        onTriggered: {
+            SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
+        }
+    }
+
+    Action {
+        id: reloadModule
+        onTriggered: physPositioningDeformationAction.trigger()
+    }
 
     EnvironmentUpdater {id: envUpdater}
     Connections {
@@ -48,14 +71,8 @@ ModuleLayout {
         visualizationToolWindow.init();
     }
 
-    Action {
-        id: reloadModule
-        onTriggered: loadSimulation()
-    }
-
     Component.onCompleted: {
         loadSimulation();
-        SofaApplication.interactorComponent = SofaApplication.interactorComponentMap[SofaApplication.defaultInteractorName];
         visible = true;
     }
     Component.onDestruction: {
@@ -112,6 +129,12 @@ ModuleLayout {
         Button {
             Layout.fillWidth: true
             action: controlToolWindow.sofaSceneAnimateAction
+        }
+        MouseToolSelection {
+            Layout.fillWidth: true
+            mouseToolActionArray: [
+                cameraInteractor
+            ]
         }
         ModuleToolWindowButton {
             text: "\&Control"

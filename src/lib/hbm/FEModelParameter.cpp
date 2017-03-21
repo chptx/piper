@@ -20,8 +20,14 @@ namespace piper {
 		void FEModelParameter::setValue( const std::string& valuename, const std::vector<double>& value) {
 			string lowervaluename( valuename);
 			std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
-			m_def[lowervaluename] = value;
+            m_def[lowervaluename] = value;
 		}
+
+        void FEModelParameter::appendValue(const std::string& valuename, const std::vector<double>& value) {
+            string lowervaluename(valuename);
+            std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+            m_def[lowervaluename].insert(m_def[lowervaluename].end(), value.begin(), value.end());
+        }
 
 		vector<double> FEModelParameter::get( const string& valuename) const {
 			string lowervaluename( valuename);
@@ -108,7 +114,12 @@ namespace piper {
 			//updateListParameters( id);
 		}
 
-
+        void FEModelParameters::appendValue(const Id& id, const std::string& valuename, const std::vector<double>& value) {
+            string lowervaluename(valuename);
+            std::transform(lowervaluename.begin(), lowervaluename.end(), lowervaluename.begin(), ::tolower);
+            this->getEntity(id)->appendValue(lowervaluename, value);
+            //updateListParameters( id);
+        }
 
 
 	}

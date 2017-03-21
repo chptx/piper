@@ -1,3 +1,5 @@
+# Compute the centroid of each vertebra and print it in the application log
+
 # numpy is a standard package for matrix manipulation
 import numpy
 

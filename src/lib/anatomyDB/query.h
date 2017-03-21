@@ -103,6 +103,9 @@ ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& na
 /// @return bibliography entries for entity \a name
 ANATOMYDB_EXPORT std::vector<std::string> getEntityBibliographyList(std::string const& name);
 
+/// @return true if \a entity is from \a bibliography
+ANATOMYDB_EXPORT bool isEntityFromBibliography(std::string const& entity, std::string const& bibliography);
+
 /// @return the list of entities to which landmark \a name belongs (partOf relation)
 ANATOMYDB_EXPORT std::vector<std::string> getLandmarkBoneList(std::string const& name);
 

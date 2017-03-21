@@ -20,50 +20,77 @@
         </target>
     </targetList>
 	<BodyDimDB></BodyDimDB>
-    <BodySectionDimension>
-        <dimension name="CALF_CIRC_UP"  type="circ">
-            <referencesection name="CALF_CIRC_L1"/>
-            <sectiondimension name="CALF_CIRC_L1">1.0</sectiondimension> 
-            <sectiondimension name="CALF_CIRC_L2">0.6</sectiondimension> 
-        </dimension>
-        <dimension name="CALF_CIRC_DOWN"  type="width">
-            <referencesection name="CALF_CIRC_L2"/>
-            <sectiondimension name="CALF_CIRC_L2">0.4</sectiondimension> 
-        </dimension> 
-        <section name="CALF_CIRC_L1">
-            <segment>
-                <proximalLandmark>landmark1 </proximalLandmark>
-                <distalLandmark>landmark2 </distalLandmark>
-                <position>0.47999999999999998</position>
-            </segment>
-            <frame name="global"/>
+    <anthropometricModel>
+        <anthropoComponent type="SEGMENT">
+            <name>shoulder_elbow</name>
+            <viapoint>landmark1</viapoint>
+            <viapoint>landmark2</viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>forearm_hand</name>
+            <viapoint>landmark1</viapoint>
+            <viapoint>landmark1 landmark2 </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>section_1</name>
+            <parentPosition>0.69999999999999996</parentPosition>
             <skinRegion>Skin_left_arm </skinRegion>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
-            <orient>20</orient>
-            <rotaxis>90</rotaxis>
-        </section>
-        <section name="CALF_CIRC_L2">
-            <segment>
-                <proximalLandmark>landmark1 </proximalLandmark>
-                <distalLandmark>landmark2 </distalLandmark>
-                <position>0.52000000000000002</position>
-            </segment>
-            <frame name="global"/>
-            <skinRegion>Skin_left_arm </skinRegion>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 45 135 180 -135 -45 </controlPoint>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
-        </section>
-        <controlpoint>controlpoint_1</controlpoint>
-    </BodySectionDimension>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>section_2</name>
+            <parentPosition>0.5</parentPosition>
+            <skinRegion>Skin_left_arm </skinRegion>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>        
+        <anthropoComponent type="DIMENSION">
+            <name>dim_1</name>
+            <type>section_circ</type>
+            <componentReference name="section_1"/>
+            <component>
+                <name>section_1</name>
+                <weight>1</weight>
+            </component>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>dim_2</name>
+            <type>section_width</type>
+            <componentReference name="section_2"/>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>             
+        <anthropoTree>
+            <node>
+                <name>shoulder_elbow</name>
+                <node>
+                    <name>section_1</name>        
+                </node>
+            </node>
+            <node>
+                <name>forearm_hand</name>
+                <node>
+                    <name>section_2</name>        
+                </node>
+            </node>        
+        </anthropoTree>
+    </anthropometricModel>
 	<moduleParameter>
 		<parameterValue module="PhysPosi" parameter="boneCollision">true</parameterValue>
 		<parameterValue module="PhysPosi" parameter="autoStopNbIterationMax">50</parameterValue>
 		<parameterValue module="PhysPosi" parameter="autoStopVelocity">9.9999999999999995e-07</parameterValue>
         <parameterValue module="PhysPosi" parameter="customAffineAtNodes">50936 60936</parameterValue>
 		<parameterValue module="PhysPosiInter" parameter="affineDensity">10</parameterValue>
-		<parameterValue module="PhysPosiInter" parameter="voxelSize">0.001</parameterValue>
+		<parameterValue module="PhysPosi" parameter="voxelSize">0.001</parameterValue>
 		<parameterValue module="PhysPosiDefo" parameter="affineDensity">1000</parameterValue>
-		<parameterValue module="PhysPosiDefo" parameter="voxelSize">0.0050000000000000001</parameterValue>
 	</moduleParameter>
 </piper-project>

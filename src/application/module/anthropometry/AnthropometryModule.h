@@ -2,7 +2,7 @@
 
 #include "kriging/KrigingPiperInterface.h"
 #include "common/KrigingDisplay.h"
-#include "BodySectionPersonalizer/BodySectionPersonalizer.h"
+#include "BodySectionPersonalizer/AnthropoModel.h"
 #include <vtkPolyData.h>
 
 namespace piper {
@@ -38,8 +38,6 @@ public slots:
     void checkIfResultFolderExists();
     void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
     QList<QVariant> getPredictorListFromCSV();
-    QString getAbsoluteRegressionPath();
-    QString getAbsoluteSamplePath();
     QString getAbsoluteScriptPath();
     QString getAbsoluteDatabasePath();
     void getNumberOfSubject();
@@ -59,7 +57,7 @@ private:
     // sets signals to be emitted after the next Context::operationFinished
     void setOperationSignals(bool anthropoModelChanged, bool previewModelChanged, bool targetsUpdated, bool modelDeformed);
 
-    BodySectionPersonalizer& myBodySectionpersonalizer;
+    anthropometricmodel::AnthropoModel& m_anthropomodel;
     Nodes hbm_nodes;
     bool previewDone;
 

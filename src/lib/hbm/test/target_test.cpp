@@ -107,7 +107,7 @@ protected:
 		ScalingParameterTarget const& target = targetList.scalingparameter.front();
 		EXPECT_EQ("YoungModulusMaterialtarget", target.name());
 		double checkvalue = 0.52;
-		EXPECT_EQ(checkvalue, target.value());
+		EXPECT_EQ(checkvalue, target.value()[0]);
 	}
 
     void checkAnthropometricDimensiontarget()

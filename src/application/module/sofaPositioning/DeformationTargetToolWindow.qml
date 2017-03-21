@@ -84,28 +84,10 @@ ModuleToolWindow {
     }
 
     ColumnLayout {
-
-        RowLayout {
-            width: parent.width
-            Button {
-                Layout.fillWidth: true
-                text:"Remove All"
-                tooltip: "Remove all targets"
-                onClicked: {
-                    sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setNoneFixed");
-                    sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "removeAllControllers");
-                    sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "removeAllControllers");
-                    sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeAllControllers");
-                    context.logInfo("Removed all targets");
-                    errorValue.text="N/A"
-                }
-            }
-            TargetLoad {
-                Layout.fillWidth: true
-                targetLoader: sofaDeformationTargetLoader
-            }
+        TargetLoad {
+            Layout.fillWidth: true
+            targetLoader: sofaDeformationTargetLoader
         }
-
         GridLayout {
             columns: 2
             Label {
@@ -127,11 +109,10 @@ ModuleToolWindow {
                     visible: "N/A" === errorValue.text
                     text: "Value available only with "
                 }
-
                 Connections {
                     target: sofaScene
-                    onStepEnd : update()
-                    onReseted : update()
+                    onStepEnd : errorValue.update()
+                    onReseted : errorValue.update()
                 }
             }
 
@@ -151,7 +132,20 @@ ModuleToolWindow {
                 }
             }
         }
-
+        Button {
+            Layout.alignment: Qt.AlignRight
+            text:"Remove All"
+            tooltip: "Remove all targets from the current simulation"
+            onClicked: {
+                if (!sofaScene.ready) return;
+                sofaScene.sofaPythonInteractor.call("fixedBonesInteractor", "setNoneFixed");
+                sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "removeAllControllers");
+                sofaScene.sofaPythonInteractor.call("jointControllerInteractor", "removeAllControllers");
+                sofaScene.sofaPythonInteractor.call("frameControllerInteractor", "removeAllControllers");
+                context.logInfo("Removed all targets");
+                errorValue.text="N/A"
+            }
+        }
     }
     //TODO: remove all current targets
 

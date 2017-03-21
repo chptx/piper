@@ -445,7 +445,7 @@ ModuleToolWindow
                             TableViewColumn
                             {
                                 role: "role"
-                                title: "GenericMetadatas"
+                                title: "GenericMetadata"
                             }
 
                             Component.onCompleted:

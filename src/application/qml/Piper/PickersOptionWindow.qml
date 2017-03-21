@@ -25,7 +25,7 @@ ModuleToolWindow
                 GridLayout
                 {
                     id: pickerButtons
-                    Label 
+                    Label
                     {
                         Layout.preferredWidth: longestLabel.width
                         Layout.alignment : Qt.AlignVCenter | Qt.AlignHCenter
@@ -98,7 +98,7 @@ ModuleToolWindow
                     Label 
                     {
                         Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                        text: "Rubber band"
+                        text: "Rubber band (surface only)"
                         Layout.row: 2
                         Layout.column: 0
 
@@ -492,8 +492,8 @@ ModuleToolWindow
                     if (checked)
                     {
                         hintLabel.text = hintLabel.text // to refresh the label if it was invisible...don't ask me why, but this way it works
-                        root.adjustWindowSizeToContent();
                     }
+					root.adjustWindowSizeToContent();
                 }
             }
             Label

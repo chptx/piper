@@ -10,7 +10,7 @@ import piper.EnvManager 1.0
 
 ModuleToolWindow {
     id: root
-    title: "Manage environment models"
+    title: "Environment models"
 
     property alias envFilePath: selectEnvModelDialog.fileUrl
 	property alias formatRulesFilePath : formatRulesChooser.filePath
@@ -183,7 +183,8 @@ ModuleToolWindow {
                     nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
                     onVisibleChanged: {
                         if(visible)
-                            folder = settings.recentEnvModelFolder;
+							if(context.doFolderExist(settings.recentEnvModelFolder))
+								folder = settings.recentEnvModelFolder;
                     }
     		        onAccepted: {
                         settings.recentEnvModelFolder = folder;

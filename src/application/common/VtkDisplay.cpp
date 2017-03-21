@@ -183,7 +183,7 @@ namespace piper {
 				case 1:{
 					cam->SetPosition(0, 1, 0);
 					cam->SetFocalPoint(0, 0, 0);
-					cam->SetViewUp(0, 0, -1);
+					cam->SetViewUp(0, 0, 1);
 					break;
 				}
 				case 2:{
@@ -341,10 +341,6 @@ namespace piper {
         rw->scenePickerUpToDate = isInMotion; // fake-mark the scene picker as up to date in order to block updating it
     }
 
-	/// <summary>
-	/// Sets what type of data should be visualized.
-	/// </summary>
-	/// <param name="type">The type. You can use bitwise operations to set more modes at once.</param>
 	void VtkDisplay::SetDisplayMode(DISPLAY_MODE type)
 	{
 		currentDisplayMode = (unsigned int)type;
@@ -356,10 +352,7 @@ namespace piper {
         currentDisplayMode = currentDisplayMode | mode;
         emit displayModeChanged();
     }
-    /// <summary>
-    /// Deactivates the specified display mode. If it is not active, nothing will change.
-    /// </summary>
-    /// <param name="mode">The mode to deactivate.</param>
+
     void VtkDisplay::DeactivateDisplayMode(unsigned int mode)
     {
         currentDisplayMode = currentDisplayMode & (0xFFFFFFFF ^ mode); // mask current mode by inverse of the mode that is supposed to be deactivated 
@@ -854,6 +847,14 @@ namespace piper {
         }
     }
 
+    double VtkDisplay::GetObjectOpacity(std::string name) {
+        if (actors.find(name) != actors.end()) // if there is such object
+        {
+            return actors[name]->GetProperty()->GetOpacity();
+        }
+        else return -1;
+    }
+
     void VtkDisplay::SetObjectOpacity(std::string name, float alpha)
     {
         if (actors.find(name) != actors.end()) // if there is such object
@@ -1124,7 +1125,7 @@ namespace piper {
             {
                 if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
                 {
-                    if (selectCells)
+                    if (selectCells && it->second->GetOriginalDataSet()->GetNumberOfCells() > 0)
                         deselectCells(it->second);
                     if (selectPoints)
                         deselectPoints(it->second);
@@ -1136,7 +1137,7 @@ namespace piper {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
             vtkSmartPointer<VtkDisplayActor>  actor = it->second;
-            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && it->second->GetVisibility()) // if it is active and pickable, perform the selection on it
+            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && actor->GetVisibility()) // if it is active and pickable, perform the selection on it
             {
                 if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
                 {
@@ -1158,7 +1159,7 @@ namespace piper {
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
                 // update the information about number of selected cells and points
-                if (selectCells)
+                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
                 {
                     vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
                     int counter = 0;
@@ -1184,7 +1185,7 @@ namespace piper {
                 }
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
-                if (selectCells)
+                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
                 if (selectPoints)
                 {
@@ -1643,7 +1644,6 @@ namespace piper {
             st->ObtainSelectionArrayCells(actor->GetOriginalDataSet(), true);
 
         st->ObtainSelectionArrayCells(data, true)->Modified(); // call modified so that mapper knows he has to re-read the scalars during rendering
-
         actor->AllCellsDeselected();
     }
 
@@ -1736,12 +1736,10 @@ namespace piper {
                             for (int i = 0; i < landmarkPoints->size(); i++) // for each of the points
                                 highlightedPoints->SetValue(landmarkPoints->at(i), value); // turn highglights on or off based on whether the landmark is selected or not
                         }
-                        HighlightPoints(pickedActor->GetName(), true, this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, false, SELECTED_POINT_GROUPS, true);
-                        pickedActor->GetPointHighlights()->SetPickable(false); // take the newly created actor for the highlight, set it as non-pickable
+                        HighlightPoints(pickedActor->GetName(), true, POINTHIGHLIGHT_RADIUS, false, SELECTED_POINT_GROUPS, true); // do not use the small_factor - this radius is what landmarks are using
                         SetActorPointHighlightsColor(pickedActor->GetName(), highlights._p_secondHighlighterColor); // ..and assign a new color to it
                     }
-                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR 
-                        + POINTHIGHLIGHT_RADIUS / (5 * POINTHIGHLIGH_SMALL_FACTOR)); // highlight the points by rendering slightly bigger spheres around them
+                    HighlightSelectedPoints(pickedActor->GetName(), POINTHIGHLIGHT_RADIUS * 1.1); // highlight the points by rendering slightly bigger spheres around them
                     rw->Render();
                 }
             }
@@ -2119,7 +2117,7 @@ namespace piper {
                         data = dummyData;
                     }
                     AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName,
-                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false);
+                        DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
                     SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
                 }
@@ -2170,7 +2168,6 @@ namespace piper {
         HighlightPoints(name, true, radius, false, SELECTED_PRIMITIVES);
         SetObjectColor(actors[name]->GetPointHighlights()->GetName(), highlights._p_colorOfSelection);
         actors[name]->SetSelectedPointHighlights(actors[name]->GetPointHighlights());
-        actors[name]->GetPointHighlights()->SetPickable(false);
         actors[name]->SetPointHighlights(backup);
 
         resetCamera = false; // we don't want to reset the camera after adding the highlighters

@@ -47,6 +47,13 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.rigidAffine.SceneSimu(rootNode, sceneCommon.model, tmpDir)
     param = sceneCommon.scene.param # shortcut
 
+    param.softTissueTags={"skin"}
+    param.mappedObjectTags=set()
+    if piper.sofa.project().moduleParameter().getBool(sceneCommon.currentModule, "capsuleEnabled"):
+        param.softTissueTags.update({"ligament","capsule"})
+    else:
+        param.mappedObjectTags.update({"ligament","capsule"})
+
     param.jointIsComplianceByTag["default"] = True
     param.jointComplianceByTag["default"] = 1e-10
     param.jointIsComplianceByTag["soft"]=False
@@ -128,7 +135,7 @@ def createSceneAndController(rootNode):
 
         # export entities nodes
         # TODO: avoid computing twice the nodes coordinates (once in model_allNodes and then in each entity)
-        for solid in sceneCommon.model.getSolidsByTags({"ligament", "skin"}):
+        for solid in sceneCommon.model.getSolidsByTags({"ligament", "capsule", "skin"}):
             # piper entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
@@ -142,7 +149,7 @@ def createSceneAndController(rootNode):
                     dofRigidNode=sceneCommon.scene.nodes["dofRigid"], dofAffineNode=sceneCommon.scene.nodes["dofAffine"], cell="@cell.cell", isMechanical=False ) # position=allNodesMO,
                 entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+solid.id, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
         for solid in sceneCommon.model.getSolidsByTags({"bone"}):
-            # piper skin or bone (cartilage) entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
+            # piper bone and cartilage entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
             rigidNode = sceneCommon.scene.rigids[solid.id].node
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
@@ -326,7 +333,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             if len(controller.progressiveTarget.target[0])!=7:
                 return "N/A"
             cumErr += la.norm( np.asarray(controller.getCurrentPosition()) - np.asarray(controller.getTarget()) )
-        return str(math.sqrt(cumErr))
+        return "{0:f}".format(cumErr)
 
     def setAllTargetsCompliance(self, compliance):
         i=0
