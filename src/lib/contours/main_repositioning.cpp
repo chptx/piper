@@ -25305,7 +25305,7 @@ namespace piper {
 			Id dir3id = dir3->getId();
 			p->setSecondDirection(dir3id);
 			
-			fem1.set<Frame>(p);
+//			fem1.set<Frame>(p);
 
 
 
@@ -25837,7 +25837,7 @@ namespace piper {
 
 			Id dir3id = dir3->getId();
 			p->setSecondDirection(dir3id);
-			fem1.set<Frame>(p);
+//			fem1.set<Frame>(p);
 			spineResult << "piper id of 2nd dir :  " << dir3id << std::endl;
 
 			spineResult << "frameid :  " << p->getId() << std::endl;
