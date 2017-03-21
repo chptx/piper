@@ -135,7 +135,7 @@ def createSceneAndController(rootNode):
 
         # export entities nodes
         # TODO: avoid computing twice the nodes coordinates (once in model_allNodes and then in each entity)
-        for solid in sceneCommon.model.getSolidsByTags({"ligament", "capsule", "skin"}):
+        for solid in sceneCommon.model.getSolidsByTags(param.softTissueTags):
             # piper entities might be grouped in a single sml solid, each piper entity is a sml mesh in that case
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
