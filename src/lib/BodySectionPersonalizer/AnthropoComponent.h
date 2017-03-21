@@ -475,13 +475,13 @@ namespace piper {
             *
             * \param type: the AnthropoDimensionType
             */
-            void setType(AnthropoDimensionType const& type);
+            bool setType(AnthropoDimensionType const& type);
             /*!
             *  \brief set anthropometric dimension type
             *
             * \param type: string that defines the type
             */
-            void setType(std::string const& type);
+            bool setType(std::string const& type);
             /*!
             *  \brief get the type of the anthropometric dimension
             *
@@ -506,7 +506,7 @@ namespace piper {
             *
             * \param name: the name of the anthropometric component
             */
-            void setReferenceAnthropoComponent(AbstractAnthropoComponentNode* component);
+            bool setReferenceAnthropoComponent(AbstractAnthropoComponentNode* component);
             /*!
             *  \brief get the anthropometric component used to compute scale factor (target value / value of anthropometric dimensions on current hbm)
             *

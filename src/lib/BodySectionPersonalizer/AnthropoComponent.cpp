@@ -844,16 +844,22 @@ std::map<AbstractAnthropoComponentNode*, double> const& AnthropoBodyDimension::g
     return m_component;
 }
 
-void AnthropoBodyDimension::setType(std::string const& type) {
-    m_type = AnthropoBodyDimensionTypefromString(type);
-    for (auto & cur : m_component)
-        cur.first->setTargetComputed(false);
+bool AnthropoBodyDimension::setType(std::string const& type) {
+    return setType(AnthropoBodyDimensionTypefromString(type));
 }
 
-void AnthropoBodyDimension::setType(AnthropoDimensionType const& type) {
+bool AnthropoBodyDimension::setType(AnthropoDimensionType const& type) {
+    AnthropoDimensionType oldtype = m_type;
     m_type = type;
+    for (auto & cur : m_component) {
+        if (!cur.first->checkComponentDimensions()) {
+            m_type = oldtype;
+            return false;
+        }
+    }
     for (auto & cur : m_component)
         cur.first->setTargetComputed(false);
+    return true;
 }
 
 AnthropoDimensionType const& AnthropoBodyDimension::getType() const {
@@ -867,14 +873,16 @@ bool AnthropoBodyDimension::setAnthropoComponent(AbstractAnthropoComponentNode* 
         component->removeAnthropoBodyDimension(this->name());
         return false;
     }
-    m_component[component] = weight;
-    //component->setTargetComputed(false);
-    return true;
+    else {
+        m_component[component] = weight;
+        //component->setTargetComputed(false);
+        return true;
+    }
 }
 
 void AnthropoBodyDimension::removeAnthropoComponent(std::string const& name) {
-    if (this->m_componentReference != nullptr && this->m_componentReference->name() == name)
-        this->removeReferenceAnthropoComponent();
+    //if (this->m_componentReference != nullptr && this->m_componentReference->name() == name)
+    //    this->removeReferenceAnthropoComponent();
     for (auto cur : m_component) {
         if (cur.first->name() == name) {
             cur.first->removeAnthropoBodyDimension(this->m_name);
@@ -884,11 +892,13 @@ void AnthropoBodyDimension::removeAnthropoComponent(std::string const& name) {
     }
 }
 
-void AnthropoBodyDimension::setReferenceAnthropoComponent(AbstractAnthropoComponentNode* component) {
+bool AnthropoBodyDimension::setReferenceAnthropoComponent(AbstractAnthropoComponentNode* component) {
     m_componentReference = component;
-    setAnthropoComponent(m_componentReference);
+    if (!setAnthropoComponent(m_componentReference))
+        return false;
     for (auto & cur : m_component)
         cur.first->setTargetComputed(false);
+    return true;
 }
 
 std::string AnthropoBodyDimension::getReferenceAnthropoComponent() const {

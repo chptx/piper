@@ -993,33 +993,27 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setBodydimType(QString const& dimname, QString const& dimtype) {
-            AnthropoBodyDimension* dimension =  m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString());
-            //get old type
-            std::string oldtype_str = anthropometricmodel::AnthropoDimensionType_str[(unsigned int)dimension->getType()];
-
-            std::string newtype_str = dimtype.toStdString();
-
-            dimension->setType(AnthropoBodyDimension::AnthropoBodyDimensionTypefromString(newtype_str));
-            for (auto const& cur : dimension->getAnthropoComponent()) {
-                if (!cur.first->checkComponentDimensions()) {
-                    dimension->setType(AnthropoBodyDimension::AnthropoBodyDimensionTypefromString(oldtype_str));
-                    pInfo() << WARNING << "The type of dimension " << dimname.toStdString() << " was not modified.It will overconstrained at least one component in the model.";
-                    return;
-                }
+            AnthropoBodyDimension* dimension = m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString());
+            if (!dimension->setType(AnthropoBodyDimension::AnthropoBodyDimensionTypefromString(dimtype.toStdString()))) {
+                pInfo() << WARNING << "The type of dimension " << dimname.toStdString() << " was not modified.It will overconstrained at least one component in the model.";
+                return;
             }
             if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
                 emit this->modelDimensionSegmentChanged();
             else
                 emit this->modelDimensionSectionChanged();
             return;
-
         }
 
         bool BodySectionPersonalizing::setBodydimRef(QString const& dimname, QString const& dimref) {
             if ((isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getType()) && m_anthropoModel.hasAnthropoBodySegment(dimref.toStdString())) ||
                 (!isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getType()) && m_anthropoModel.hasAnthropoBodySection(dimref.toStdString()))) {
-                m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setReferenceAnthropoComponent(
-                    m_anthropoModel.getAnthropoComponent(dimref.toStdString()));
+                if (!m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setReferenceAnthropoComponent(
+                    m_anthropoModel.getAnthropoComponent(dimref.toStdString()))) {
+                    pInfo() << WARNING << "The component " << dimref.toStdString() << " was not added in current dimensions.It will be overconstrained if the dimension " << dimname.toStdString() << " is considered";
+                    return false;
+
+                }
                 if (m_anthropoModel.hasAnthropoBodySegment(dimref.toStdString())) {
                     emit this->modelDimensionSegmentChanged();
                 }
