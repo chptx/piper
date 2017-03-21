@@ -866,16 +866,16 @@ namespace piper {
 		}
 
 		QString ContourDeformation::ui_getLandmarkDescriptionFromAnatomyDB(QString name){
-//			return QString::fromStdString(anatomydb::getEntityDescription(name.toStdString()));
+			return QString::fromStdString(anatomydb::getEntityDescription(name.toStdString()));
 			return QString::fromStdString("");
 		}
 
 		QList<QString> ContourDeformation::ui_getAnatomyDBLandmarks(){
 			QList<QString> list;
 			std::vector<std::string> landmarkList;
-//			anatomydb::getLandmarkList(landmarkList);
-//			for (unsigned int i = 0; i < landmarkList.size(); i++)
-//				list.append(QString::fromStdString(landmarkList.at(i)));
+			anatomydb::getLandmarkList(landmarkList);
+			for (unsigned int i = 0; i < landmarkList.size(); i++)
+				list.append(QString::fromStdString(landmarkList.at(i)));
 			return list;
 		}
 

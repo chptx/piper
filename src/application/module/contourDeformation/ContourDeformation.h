@@ -13,6 +13,8 @@
 #include <vtkRendererCollection.h>
 #include "ContourGen.h"
 #include "TargetSynth.h"
+#include "anatomyDB/query.h"
+#include "anatomyDB/check.h"
 
 namespace piper {
 	namespace contourdeformation {
