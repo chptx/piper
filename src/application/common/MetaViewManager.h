@@ -56,6 +56,7 @@ namespace piper {
 			QList<QString> getGenericMetadataList();
 			QList<QString> getControlPointList();
 			QList<QString> getControlPointRoleList();
+			QList<double> getControlPointNumberList();
 			QList<QString> getTargetList();
 			QList<QString> getTargetTypeList();
 

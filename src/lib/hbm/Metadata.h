@@ -202,6 +202,7 @@ public:
 	void removeLandmark(std::string);
 	void removeGenericMetadata(std::string);
 	void removeJoint(std::string);
+	void removeInteractionControlPoint(std::string);
 
 private:
 

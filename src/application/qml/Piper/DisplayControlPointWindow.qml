@@ -67,6 +67,7 @@ ModuleToolWindow
             model: listModel
             property variant vals;
             property variant roles;
+            property variant numbers;
             onRowCountChanged:          //Every time the nb of elements in the list change
             {
                 allSelection()
@@ -77,9 +78,10 @@ ModuleToolWindow
                 nb = 0;
                 vals = contextMetaManager.getControlPointList();
                 roles = contextMetaManager.getControlPointRoleList();
+                numbers = contextMetaManager.getControlPointNumberList();
                 for(var i =0; i<vals.length; i++)
                 {
-                    listModel.append({name: vals[i], role: roles[i]});
+                    listModel.append({name: vals[i], role: roles[i], number: numbers[i]});
                     nb++;
                 }
             }
@@ -92,6 +94,11 @@ ModuleToolWindow
             {
                 role: "role"
                 title: "Roles"
+            }
+            TableViewColumn
+            {
+                role: "number"
+                title: "Number"
             }
             Connections
             {

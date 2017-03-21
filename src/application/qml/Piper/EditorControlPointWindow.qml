@@ -38,15 +38,12 @@ ModuleToolWindow {
                 var type = contextMetaManager.getTypeOfControlPoint(create)
                 if (type === "POINT") {
                     controlPointType.currentIndex = 2
-                    //controlPointType.model = ["POINT", "SPHERE", "BARYCENTER"]
                     moveControlPoint.enabled = true
                 } else if (type === "BARYCENTER") {
                     controlPointType.currentIndex = 1
-                    //controlPointType.model = ["BARYCENTER", "POINT", "SPHERE"]
                     moveControlPoint.enabled = false
                 } else if (type === "SPHERE") {
                     controlPointType.currentIndex = 0
-                    //controlPointType.model = ["SPHERE", "POINT", "BARYCENTER"]
                     moveControlPoint.enabled = false
                 }
             } else {
@@ -174,28 +171,6 @@ ModuleToolWindow {
                         }
                     }
                 }
-                RadioButton {
-                    text: "Copy ControlPoint"
-                    id: copyControlPointRadioButton
-                    exclusiveGroup: tabPositionGroup
-                    onCheckedChanged: {
-                        if (checked === true) {
-                            controlPointName.text = ""
-                            controlPointName.visible = true
-                            searchTextField.visible = true
-                            tableView.visible = true
-                            typeSelection.visible = false
-                            controlPointTypeHint.visible = false
-                            pickersColumn.visible = false
-                            addControlPoint.visible = false
-                            updateControlPoint.visible = false
-                            removeControlPoint.visible = false
-                            copyControlPoint.visible = true
-                            copyControlPointLabel.visible = true
-                            copyControlPointName.visible = true
-                        }
-                    }
-                }
             }
         }
 
@@ -295,50 +270,17 @@ ModuleToolWindow {
 
             property variant vals
             property variant types
+            property variant numbers
 
-            onRowCountChanged: {
-                if (tableView.rowCount === 1) {
+            function processClickedItem(index) {
+
+                if (tableView.selection.contains(index)) {
                     updateControlPoint.enabled = true
                     removeControlPoint.enabled = true
                 } else {
                     updateControlPoint.enabled = false
                     removeControlPoint.enabled = false
                 }
-            }
-
-            function processClickedItem(index) {
-
-                if (tableView.selection.contains(index)) {
-                    contextMetaManager.controlPointDisplay(
-                                true, listModel.get(index).role, false)
-                } else {
-                    contextMetaManager.controlPointDisplay(
-                                false, listModel.get(index).role, false)
-                }
-
-                if (tableView.selection.contains(index)) {
-                    myMetaEditor.selectControlPointActors(true, listModel.get(
-                                                              index).role)
-
-                    updateControlPoint.enabled = true
-                    removeControlPoint.enabled = true
-
-                    if (listModel.get(index).type === "POINT") {
-                        moveControlPoint.enabled = true
-                    } else {
-                        moveControlPoint.enabled = false
-                    }
-                    oldIndex = controlPointType.find(listModel.get(index).type)
-                    controlPointType.currentIndex = controlPointType.find(
-                                listModel.get(index).type)
-                    controlPointName.text = listModel.get(index).role
-                    copyControlPointName.text = listModel.get(index).role
-                } else {
-                    myMetaEditor.selectControlPointActors(false, listModel.get(
-                                                              index).role)
-                }
-                if (copyControlPointRadioButton.checked === true)
-                    controlPointName.text = ""
             }
 
             TableViewColumn {
@@ -353,6 +295,13 @@ ModuleToolWindow {
                 title: "Role"
                 width: 80
             }
+            TableViewColumn
+            {
+                id: ccNumber
+                role: "number"
+                title: "Number"
+                width: 80
+            }
 
             onClicked: processClickedItem(row)
 
@@ -360,11 +309,14 @@ ModuleToolWindow {
                 listModel.clear()
                 vals = contextMetaManager.getControlPointList()
                 types = contextMetaManager.getControlPointRoleList()
+                numbers = contextMetaManager.getControlPointNumberList()
+
                 for (var i = 0; i < vals.length; i++) {
                     if (!query) {
                         listModel.append({
                                              role: vals[i],
-                                             type: types[i]
+                                             type: types[i],
+                                             number: numbers[i]
                                          })
                     } else {
                         if (vals[i].toUpperCase().indexOf(
@@ -372,7 +324,8 @@ ModuleToolWindow {
                                         )) !== -1) {
                             listModel.append({
                                                  role: vals[i],
-                                                 type: types[i]
+                                                 type: types[i],
+                                                 number: numbers[i]
                                              })
                         }
                     }
@@ -380,13 +333,9 @@ ModuleToolWindow {
             }
             Connections {
                 target: context
-                onMetadataUpdated: {
+                onMetadataChanged:  {
                     tableView.getList()
                 }
-            }
-            Component.onCompleted: {
-                getList()
-                ccType.width = tableView.width - ccRole.width - 5
             }
         }
 
@@ -400,22 +349,7 @@ ModuleToolWindow {
                 id: controlPointType
                 Layout.fillWidth: true
                 currentIndex: -1
-
                 model: ["NONE", "SOURCE", "TARGET"]
-                onCurrentTextChanged: {
-                    if (currentIndex != oldIndex
-                            && controlPointType.currentIndex !== controlPointType.find(
-                                listModel.get(tableView.currentRow).type)) {
-                        dialogControlPointChange.open()
-                    }
-                    if (currentText != "POINT") {
-                        moveControlPoint.enabled = false
-                        boxNodePickerButton.enabled = true
-                    } else {
-                        moveControlPoint.enabled = true
-                        boxNodePickerButton.enabled = false
-                    }
-                }
             }
 
             Button {
@@ -775,12 +709,7 @@ ModuleToolWindow {
                 text: "Create"
                 tooltip: "Create the new Control Point"
                 onClicked: {
-                    myMetaEditor.getSelectedNodeIDsBusyIndicator(
-                                controlPointName.text, mainWindow.lmrkType, 1)
-                    listModel.append({
-                                         role: controlPointName.text,
-                                         type: mainWindow.lmrkType
-                                     })
+                    myMetaEditor.getSelectedNodeIDsBusyIndicator(controlPointName.text, controlPointType.currentText, 1)
                 }
             }
             Button {
@@ -792,9 +721,7 @@ ModuleToolWindow {
                 onClicked: {
                     for (var i = 0; i < listModel.count; i++) {
                         if (tableView.selection.contains(i)) {
-                            myMetaEditor.getSelectedNodeIDsBusyIndicator(
-                                        listModel.get(i).role,
-                                        mainWindow.lmrkType, 1, 1)
+                            myMetaEditor.getSelectedNodeIDsBusyIndicator(listModel.get(i).role, controlPointType.currentText, 1, 1)
                             tableView.selection.clear()
                             updateControlPoint.enabled = false
                             removeControlPoint.enabled = false
@@ -819,22 +746,6 @@ ModuleToolWindow {
             text: "ControlPoint name already exists."
             font.pixelSize: 10
             color: "red"
-        }
-        RowLayout {
-            Button {
-                id: copyControlPoint
-                enabled: false
-                visible: false
-                text: "Copy"
-                tooltip: "Copy"
-                onClicked: {
-                    myMetaEditor.getSelectedNodeIDsBusyIndicator(
-                                controlPointName.text, mainWindow.lmrkType, 0)
-                    listModel.append({
-                                         role: controlPointName.text
-                                     })
-                }
-            }
         }
     }
 }

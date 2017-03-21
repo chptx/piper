@@ -699,6 +699,11 @@ void Metadata::removeJoint(std::string name)
 	m_joints.erase(name);
 }
 
+void Metadata::removeInteractionControlPoint(std::string name)
+{
+	m_controlPoints.erase(name);
+}
+
 void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 
 	std::string file = "LandmarksTest.xml";
