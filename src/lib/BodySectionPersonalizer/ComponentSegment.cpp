@@ -164,7 +164,11 @@ bool AnthropoBodySegment::isDefined() const {
         return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
-        return (m_viapoint.size() >= 2);
+        if (parent == nullptr)
+            return (m_viapoint.size() >= 2);
+        else
+            return (m_viapoint.size() >= 2 && parent->isDefined());
+
     }
 }
 

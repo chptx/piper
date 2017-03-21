@@ -86,13 +86,13 @@ void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel&
             std::map<AbstractAnthropoComponentNode*, double> const& comp = cur.second->getAnthropoComponent();
             std::string compref = cur.second->getReferenceAnthropoComponent();
             AnthropoDimensionType type = cur.second->getType();
-            if (m_bodysection.find(compref) == m_bodysection.end() &&
+            if (!compref.empty() && m_bodysection.find(compref) == m_bodysection.end() &&
                 m_bodysegment.find(compref) == m_bodysegment.end())
                 missingrefcomp[cur.first] = compref;
-            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
+            if (!compref.empty() && (type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
                 && m_bodysection.find(compref) != m_bodysection.end())
                 wrongtype[cur.first].push_back(compref);
-            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
+            else if (!compref.empty() && (type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
                 && m_bodysegment.find(compref) != m_bodysegment.end())
                 wrongtype[cur.first].push_back(compref);
             if (comp.size() > 0) {
@@ -100,10 +100,10 @@ void AnthropoModel::parseXml(tinyxml2::XMLElement* parentElement, AnthropoModel&
                     if (m_bodysection.find(curcomp.first->name()) == m_bodysection.end() &&
                         m_bodysegment.find(curcomp.first->name()) == m_bodysegment.end())
                         missingcomp[cur.first].push_back(curcomp.first->name());
-                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) && 
+                    if (!compref.empty() &&  (type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
                         m_bodysection.find(compref) != m_bodysection.end())
                         wrongtype[cur.first].push_back(curcomp.first->name());
-                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) && 
+                    else if (!compref.empty() &&  (type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
                         m_bodysegment.find(compref) != m_bodysegment.end())
                         wrongtype[cur.first].push_back(curcomp.first->name());
                 }
@@ -376,56 +376,38 @@ void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, 
     }
 }
 
-void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
-    switch (comptype) {
-    case AnthropoComponentType::SEGMENT: {
-        if (m_bodysegment.find(compname) != m_bodysegment.end()) {
-            // 
-            if (m_components[compname]->hasParent()) {
-                m_components[compname]->getParent()->removeChild(m_components[compname].get());
+void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children) {
+    if (comptype != AnthropoComponentType::DIMENSION) {
+        if (m_bodysegment.find(compname) != m_bodysegment.end() ||
+            m_bodysection.find(compname) != m_bodysection.end()) {
+            for (auto & cur : m_bodydimension)
+                cur.second->removeAnthropoComponent(compname);
+            // delete children if required
+            if (children) {
+                for (auto & child : m_components[compname]->getChildren()) {
+                    deleteAnthropoComponent(child->type(), child->name(), true);
+                }
+            }
+            else {
+                for (auto & child : m_components[compname]->getChildren()) {
+                    child->removeParent();
+                    m_roots.insert(child->name());
+                }
             }
             m_components[compname]->removeParent();
-            std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
-            for (auto & child : children) {
-                child->setParent(nullptr);
-                m_roots.insert(child->name());
-            }
             if (m_roots.find(compname) != m_roots.end())
                 m_roots.erase(compname);
             m_components.erase(compname);
-            m_bodysegment.erase(compname);
+            if (comptype == AnthropoComponentType::SEGMENT)
+                m_bodysegment.erase(compname);
+            else
+                m_bodysection.erase(compname);
         }
-        for (auto & cur : m_bodydimension)
-            cur.second->removeAnthropoComponent(compname);
-        break;
     }
-    case AnthropoComponentType::SECTION: {
-        if (m_bodysection.find(compname) != m_bodysection.end()) {
-            // 
-            if (m_components[compname]->getParent())
-                m_components[compname]->getParent()->removeChild(m_components[compname].get());
-            m_components[compname]->removeParent();
-            std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
-            for (auto & child : children) {
-                child->setParent(nullptr);
-                m_roots.insert(child->name());
-            }
-            if (m_roots.find(compname) != m_roots.end())
-                m_roots.erase(compname);
-            m_components.erase(compname);
-            m_bodysection.erase(compname);
-        }
-        for (auto & cur : m_bodydimension)
-            cur.second->removeAnthropoComponent(compname);
-        break;
-    }
-    default: { //AnthropoComponentType::DIMENSION
+    else  { //AnthropoComponentType::DIMENSION
         if (m_bodydimension.find(compname) != m_bodydimension.end()) {
             m_bodydimension.erase(compname);
         }
-        break;
-    }
-
     }
 }
 

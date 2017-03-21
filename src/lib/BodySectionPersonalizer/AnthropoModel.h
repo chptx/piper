@@ -113,7 +113,7 @@ namespace piper {
             * \param comptype: the component type
             * \param compname: the component name
             */
-            void deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname);
+            void deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children=false);
             /*!
             *  \brief rename a anthropometric component
             *

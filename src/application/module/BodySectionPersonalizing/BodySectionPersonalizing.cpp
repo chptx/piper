@@ -480,8 +480,8 @@ namespace piper {
 
 
             connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::listBodysectionChanged);
-            //connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::currentBodySectionChanged);
-            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
+            connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::currentBodySectionChanged);
+            //connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelBodydimChanged);
             connect(this, &BodySectionPersonalizing::modelBodysectionChanged, this, &BodySectionPersonalizing::modelDimensionSectionChanged);
             connect(this, &BodySectionPersonalizing::currentBodySectionChanged, this, &BodySectionPersonalizing::anthropoModelChanged);
             connect(this, &BodySectionPersonalizing::currentBodySectionChanged, this, &BodySectionPersonalizing::optionMinMaxWidthChanged);
@@ -905,15 +905,36 @@ namespace piper {
 
         void BodySectionPersonalizing::deleteComponent(QString const& compname) {
             if (m_anthropoModel.hasAnthropoComponent(compname.toStdString())) {
-                m_anthropoModel.deleteAnthropoComponent(m_anthropoModel.getAnthropoComponent(compname.toStdString())->type(), compname.toStdString());
-                emit currentComponentDeleted(); 
+                AnthropoComponentType typecomp = m_anthropoModel.getAnthropoComponent(compname.toStdString())->type();
+                m_anthropoModel.deleteAnthropoComponent(typecomp, compname.toStdString());
+                emit currentComponentDeleted();
                 setCurrentComponent(QString(""));
-                emit anthropoModelChanged();
+                if (typecomp == AnthropoComponentType::SEGMENT)
+                    emit modelBodySegmentChanged();
+                else
+                    emit modelBodysectionChanged();
             }
         }
 
-        void BodySectionPersonalizing::deleteComponentAndChild(QString const& sectionname) {
-
+        void BodySectionPersonalizing::deleteComponentAndChild(QString const& compname) {
+            if (m_anthropoModel.hasAnthropoComponent(compname.toStdString())) {
+                AnthropoComponentType typecomp = m_anthropoModel.getAnthropoComponent(compname.toStdString())->type();
+                std::set<AbstractAnthropoComponentNode*> children = m_anthropoModel.getAnthropoComponent(compname.toStdString())->getChildren();
+                std::vector<std::string> childnames;
+                for (auto & child : children)
+                    childnames.push_back(child->name());
+                for (auto & child : childnames) {
+                    deleteComponentAndChild( QString::fromStdString(child));
+                }
+                setCurrentComponent(compname);
+                m_anthropoModel.deleteAnthropoComponent(typecomp, compname.toStdString()); 
+                emit currentComponentDeleted();
+                setCurrentComponent(QString(""));
+                if (typecomp == AnthropoComponentType::SEGMENT)
+                    emit modelBodySegmentChanged();
+                else
+                    emit modelBodysectionChanged();
+            }
         }
 
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {

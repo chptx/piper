@@ -62,12 +62,12 @@ ModuleToolWindow
         id: anthropoComponent
     }
     Menu { id: contextMenuTreeView
-        MenuItem {
-            action: newComponent
-        }
-        MenuItem {
-            action: editComponent
-        }
+//        MenuItem {
+//            action: newComponent
+//        }
+//        MenuItem {
+//            action: editComponent
+//        }
         MenuItem {
             action: deleteComponent
         }
@@ -120,30 +120,30 @@ ModuleToolWindow
                 text: styleData.value
             }
         }
-//        rowDelegate: Item {
-//            Rectangle {
-//                anchors {
-//                    left: parent.left
-//                    right: parent.right
-//                    verticalCenter: parent.verticalCenter
-//                }
-//                height: parent.height
-//                color: styleData.selected ? 'lightblue' : 'white'
-//                MouseArea {
-//                    anchors.fill: parent
-//                    acceptedButtons: Qt.RightButton
-//                    propagateComposedEvents: true
-//                    onReleased: {
-//                        if (styleData.selected) {
-//                            if (mouse.button === Qt.RightButton) {
-//                                contextMenuTreeView.popup()
-//                            }//if
-//                        }//if
-//                        mouse.accepted = false
-//                    }//onReleased
-//                }//MouseArea
-//            }//Rectangle
-//        }//rowDelegate
+        rowDelegate: Item {
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                }
+                height: parent.height
+                color: styleData.selected ? 'lightblue' : 'white'
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    propagateComposedEvents: true
+                    onReleased: {
+                        if (styleData.selected) {
+                            if (mouse.button === Qt.RightButton) {
+                                contextMenuTreeView.popup()
+                            }//if
+                        }//if
+                        mouse.accepted = false
+                    }//onReleased
+                }//MouseArea
+            }//Rectangle
+        }//rowDelegate
     }
 
 
@@ -177,7 +177,7 @@ ModuleToolWindow
         id: deleteComponentAndChild
         text: qsTr("Delete Component and Child")
         onTriggered:
-            nameBodySegmentDialog.open()
+            _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
 }
 

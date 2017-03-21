@@ -122,7 +122,8 @@ void AbstractAnthropoComponentNode::setPosition(double const& value) {
 
 void AbstractAnthropoComponentNode::setParent(AbstractAnthropoComponentNode * component) {
     parent = component;
-    component->addChild(this);
+    if (component!= nullptr)
+        component->addChild(this);
     setComputed(false);
 }
 
@@ -131,9 +132,11 @@ AbstractAnthropoComponentNode* AbstractAnthropoComponentNode::getParent() {
 }
 
 void AbstractAnthropoComponentNode::removeParent() {
-    parent->removeChild(this);
-    parent = nullptr;
-    setComputed(false);
+    if (parent != nullptr) {
+        parent->removeChild(this);
+        parent = nullptr;
+        setComputed(false);
+    }
 }
 
 void AbstractAnthropoComponentNode::addChild(AbstractAnthropoComponentNode * component) {
@@ -167,30 +170,31 @@ void AbstractAnthropoComponentNode::setComputed(bool const& truefalse) {
             child->setComputed(truefalse);
     }
     if (!m_isComputed)
-        m_isTargetComputed = false;
+        setTargetComputed(false);
 }
 
 void AbstractAnthropoComponentNode::setTargetComputed(bool const& truefalse) {
     m_isTargetComputed = truefalse;
-    for (auto & cur : children)
-        cur->setTargetComputed(truefalse);
+    if (!truefalse) {
+        for (auto & cur : children)
+            cur->setTargetComputed(truefalse);
+    }
 }
 
 
 void AbstractAnthropoComponentNode::setAnthropoBodyDimension(AnthropoBodyDimension* dim) {
     m_dim.insert(dim);
-    m_isTargetComputed = false;
+    setTargetComputed(false);
 }
 
 void AbstractAnthropoComponentNode::removeAnthropoBodyDimension(std::string const& dimname) {
     for (auto & cur : m_dim) {
         if (cur->name() == dimname) {
             m_dim.erase(cur);
-            m_isTargetComputed = false;
+            setTargetComputed(false);
         }
         break;
     }
-    //m_dim.erase(dim);
 }
 
 Eigen::Matrix3Xd const& AbstractAnthropoComponentNode::getComponentControlPoints(piper::hbm::HumanBodyModel *const model) {
@@ -237,7 +241,7 @@ AnthropoFrame AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm:
 
 void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *const model) {
     if (compute(model) && !m_isTargetComputed) {
-        m_isTargetComputed = false;
+        setTargetComputed(false);
         // re init target
         m_TargetTransf.setIdentity();
         m_componentTarget = m_component;
@@ -256,7 +260,7 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         //apply transformaion
         m_componentTarget = m_TargetTransf * m_componentTarget;
         m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
-        m_isTargetComputed = true;
+        setTargetComputed(true);
     }
 }
 
@@ -869,9 +873,10 @@ bool AnthropoBodyDimension::setAnthropoComponent(AbstractAnthropoComponentNode* 
 }
 
 void AnthropoBodyDimension::removeAnthropoComponent(std::string const& name) {
+    if (this->m_componentReference != nullptr && this->m_componentReference->name() == name)
+        this->removeReferenceAnthropoComponent();
     for (auto cur : m_component) {
         if (cur.first->name() == name) {
-            //cur.first->setTargetComputed(false);
             cur.first->removeAnthropoBodyDimension(this->m_name);
             m_component.erase(cur.first);
             break;
@@ -897,7 +902,7 @@ void AnthropoBodyDimension::removeReferenceAnthropoComponent() {
     m_componentReference = nullptr;
     for (auto & cur : m_component)
         cur.first->setTargetComputed(false);
-    m_component.clear();
+    //m_component.clear();
 }
 
 void AnthropoBodyDimension::setTargetValue(double const& value) {

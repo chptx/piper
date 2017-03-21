@@ -3,7 +3,7 @@
 <!ELEMENT anthropoComponent (name,parentPosition?,
        ((viapoint*) |
         (skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
-        (type,scaling?,(componentReference,component+)?))
+        (type,scaling?,(componentReference?,component+)?))
         )>
         
 <!ATTLIST anthropoComponent type (SEGMENT|SECTION|DIMENSION) #REQUIRED>
