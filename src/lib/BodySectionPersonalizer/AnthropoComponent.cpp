@@ -507,6 +507,11 @@ double AnthropoBodySection::getValueTarget(piper::hbm::HumanBodyModel *const mod
     computeTarget(model);    
     if (!m_isTargetComputed)
         return value;
+    Eigen::Isometry3d b;
+    b.translation() = m_TargetTransf.translation();
+    b.linear() = m_TargetTransf.rotation();
+    b = b * m_sectionentity.matrix();
+    m_componentTarget = b.inverse() * m_componentTarget;
     switch (type) {
     case AnthropoDimensionType::SECTION_CIRC: {
         value = computeSectionCircumference(m_componentTarget);
@@ -523,6 +528,7 @@ double AnthropoBodySection::getValueTarget(piper::hbm::HumanBodyModel *const mod
     default:
         throw std::runtime_error("Unknown dimensions type for a body section");
     }
+    m_componentTarget = b * m_componentTarget;
     return value;
 }
 
@@ -556,8 +562,6 @@ double AnthropoBodySection::getValue(piper::hbm::HumanBodyModel *const model, An
 
 void AnthropoBodySection::optimScalingSection(double const& scaleX, double const& scaleY, double& scaleCirc, Eigen::Matrix3Xd component, double const& targevalue) {
     Eigen::Vector3d _scales;
-    for (size_t n = 0; n < 3; n++)
-        std::cout << component.col(n)[0] << " , " << component.col(n)[1] << " , " << component.col(n)[2] << std::endl;
     if (scaleX == 0.0) {
         component.row(0).swap(component.row(1));
         _scales[0] = scaleY;
@@ -619,7 +623,7 @@ bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
             return false;
     }
     for (auto const& cur : m_dim) {
-        std::cout << "doComputeScaleValue " << AnthropoDimensionType_str[(unsigned int)cur->getType()] << std::endl;
+        //std::cout << "doComputeScaleValue " << AnthropoDimensionType_str[(unsigned int)cur->getType()] << std::endl;
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             if (cur->getType() == AnthropoDimensionType::SECTION_CIRC) {
                 double current = cur->getValue(model);
