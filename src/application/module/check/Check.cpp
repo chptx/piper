@@ -269,18 +269,19 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                     out << endl;
                 warningOccured = false;
                 out << QString::fromStdString( id_joint.second.name()) << ", ";
-                if (!anatomydb::exists(id_joint.second.name()) || anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
-                    out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name()) << " ";
+                if (!anatomydb::exists(id_joint.second.name()) || !anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
+                    out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name());
                     warningOccured=true;
                 }
                 else {
-                    for (std::string const& entity: anatomydb::getSubPartOfList(id_joint.second.name(), "Bone"))
-                        if (entitiesId.count(anatomydb::getEntityId(entity))==0) {
-                            out << endl << WARNING
-                                << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
-                                << " missing entity " << QString::fromStdString(entity) ;
-                            warningOccured=true;
-                        }
+                    // TODO need for a recursive version of getSubPartOfList for this check
+//                    for (std::string const& entity: anatomydb::getSubPartOfList(id_joint.second.name(), "Bone"))
+//                        if (entitiesId.count(anatomydb::getEntityId(entity))==0) {
+//                            out << endl << WARNING
+//                                << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
+//                                << " missing entity " << QString::fromStdString(entity) ;
+//                            warningOccured=true;
+//                        }
                     if (anatomicalFrameOption) {
                         std::string message;
                         for(std::string const& frame : anatomydb::getSubPartOfList(id_joint.second.name(), "Frame"))
