@@ -454,6 +454,60 @@ class Model(SofaPython.sml.Model):
         else :
             piper.app.logInfo("No [{0}] collision".format(", ".join(tags)))
 
+    def addAnatomicalJoint(self):
+        metadata = piper.sofa.project().model().metadata()
+        if 0 == len(metadata.anatomicalJoints()):
+            return
+        # fill the frame factory with landmarks
+        ff = piper.anatomyDB.FrameFactory.instance()
+        # create the joints
+        for joint in metadata.anatomicalJoints().values():
+            smlJoint = SofaPython.sml.Model.JointGeneric()
+            smlJoint.id = joint.name()
+            smlJoint.name = joint.name()
+            frames = piper.anatomyDB.getSubPartOfList(joint.name(),"Frame") # TODO check also for "ISB_JCS"
+            if not len(frames) == 2:
+                piper.app.logWarning("In joint {0} incorrect number of frames {1} - ignored".format(joint.name(), frames))
+                continue
+            smlJoint.solids=[] # initialized with [None,None]
+            for frame in frames:
+                # get bone to which the frame belongs, look for group of bones too
+                bone = piper.anatomyDB.getPartOfSubClassList(frame,"Bone")
+                while len(bone) > 0 :
+                    if bone[0] in self.solids:
+                        # if found, append the solid to the smlJoint
+                        smlJoint.solids.append(self.solids[bone[0]])
+                        break
+                    else:
+                        bone = piper.anatomyDB.getPartOfSubClassList(bone[0],"Bone")
+            if not len(smlJoint.solids) == 2:
+                piper.app.logWarning("In joint {0} articulated solids not found - ignored".format(jointName))
+                continue
+            # now compute offset
+            smlJoint.offsets=[] # initialized with [None,None]
+            for frame in frames:
+                try:
+                    vec = ff.computeFrame(frame)
+                except:
+                    piper.app.logWarning("In joint {0} frame {1} cannot be computed - error {2}".format(jointName,frame, sys.exc_value))
+                else:
+                    smlOffset = SofaPython.sml.Model.Offset()
+                    smlOffset.name = frame
+                    smlOffset.value = vec.toVec().flatten().tolist()
+                    smlJoint.offsets.append(smlOffset)
+
+            if not len(smlJoint.offsets) == 2:
+                continue
+            # and lastly the dof
+            for index,isDof in enumerate(joint.getDofVec()):
+                if isDof:
+                    dof = SofaPython.sml.Model.Dof()
+                    dof.index = index
+                    smlJoint.dofs.append(dof)
+            if joint.getConstrainedDofType() == piper.hbm.AnatomicalJoint.ConstrainedDofType_SOFT:
+                smlJoint.tags.add("soft")
+            self.genericJoints[smlJoint.id]=smlJoint
+
 
 
 
