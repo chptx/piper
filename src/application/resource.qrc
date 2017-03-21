@@ -176,6 +176,7 @@
         <file>qml/Piper/DisplayControlPointWindow.qml</file>
         <file>qml/Piper/DisplayTargetWindow.qml</file>
         <file>qml/Piper/DispSettingsGroupBox.qml</file>
+		<file>qml/Piper/ClippingPlaneWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>qml/Piper/LandmarkTreeBrowser.qml</file>
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
@@ -199,6 +200,7 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+		<file>icon/clip.png</file>
         <file>icon/redCircle.png</file>
         <file>icon/redCircle_mini.png</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
