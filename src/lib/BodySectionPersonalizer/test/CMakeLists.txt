@@ -12,6 +12,7 @@ endif()
 
 set(SOURCE_FILES
 	bodysectionpersonalizer_test.cpp
+    anthropomodel_test.cpp
 )
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)

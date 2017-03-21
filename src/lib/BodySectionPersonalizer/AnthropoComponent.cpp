@@ -9,6 +9,7 @@
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 
+#include <boost/math/tools/minima.hpp>
 
 using namespace piper::anthropometricmodel;
 
@@ -501,6 +502,29 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
     }
     return local;
 }
+double AnthropoBodySection::getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
+    double value = -1.0;
+    computeTarget(model);    
+    if (!m_isTargetComputed)
+        return value;
+    switch (type) {
+    case AnthropoDimensionType::SECTION_CIRC: {
+        value = computeSectionCircumference(m_componentTarget);
+        break;
+    }
+    case AnthropoDimensionType::SECTION_DEPTH: {
+        value = computeSectionDetph(m_componentTarget);
+        break;
+    }
+    case AnthropoDimensionType::SECTION_WIDTH: {
+        value = computeSectionWidth(m_componentTarget);
+        break;
+    }
+    default:
+        throw std::runtime_error("Unknown dimensions type for a body section");
+    }
+    return value;
+}
 
 double AnthropoBodySection::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
     double value = -1.0;
@@ -511,49 +535,110 @@ double AnthropoBodySection::getValue(piper::hbm::HumanBodyModel *const model, An
         m_component = m_sectionentity.inverse() * m_component;
         switch (type) {
         case AnthropoDimensionType::SECTION_CIRC: {
-            for (int n = 0; n < m_component.cols() - 1; ++n)
-                value += (m_component.col(n) - m_component.col(n + 1)).norm();
+            value = computeSectionCircumference(m_component);
             break;
         }
         case AnthropoDimensionType::SECTION_DEPTH: {
-            value = m_component.row(0).maxCoeff() - m_component.row(0).minCoeff();
+            value = computeSectionDetph(m_component);
             break;
         }
         case AnthropoDimensionType::SECTION_WIDTH: {
-            value = m_component.row(1).maxCoeff() - m_component.row(1).minCoeff();
+            value = computeSectionWidth(m_component);
             break;
         }
         default:
             throw std::runtime_error("Unknown dimensions type for a body section");
-
         }
         m_component = m_sectionentity * m_component;
     }
     return value;
 }
 
+void AnthropoBodySection::optimScalingSection(double const& scaleX, double const& scaleY, double& scaleCirc, Eigen::Matrix3Xd component, double const& targevalue) {
+    Eigen::Vector3d _scales;
+    for (size_t n = 0; n < 3; n++)
+        std::cout << component.col(n)[0] << " , " << component.col(n)[1] << " , " << component.col(n)[2] << std::endl;
+    if (scaleX == 0.0) {
+        component.row(0).swap(component.row(1));
+        _scales[0] = scaleY;
+        _scales[1] = scaleX;
+        _scales[2] = 1;
+    }
+    else {
+        _scales[0] = scaleX;
+        _scales[1] = scaleY;
+        _scales[2] = 1;
+    }
+    optimObjectiveFuntion myOptim(component, _scales, targevalue);
+    int bits = std::numeric_limits<double>::digits;
+    std::pair<double, double> r = boost::math::tools::brent_find_minima(myOptim, 0.2, 4.0, bits);
+    scaleCirc = r.first;
+    //std::cout.precision(std::numeric_limits<double>::digits10);
+    //std::cout << "x at minimum = " << r.first << ", f(" << r.first << ") = " << r.second << std::endl;
+    }
+
+double AnthropoBodySection::computeSectionCircumference(Eigen::Matrix3Xd const& component) {
+    double value = 0;
+    for (int n = 0; n < component.cols() - 1; ++n)
+        value += (component.col(n) - component.col(n + 1)).norm();
+    value += (component.col(component.cols() - 1) - component.col(0)).norm();
+    return value;
+}
+
+double AnthropoBodySection::computeSectionDetph(Eigen::Matrix3Xd const& component) {
+    double value = 0;
+    value = component.row(0).maxCoeff() - component.row(0).minCoeff();
+    return value;
+}
+
+double AnthropoBodySection::computeSectionWidth(Eigen::Matrix3Xd const& component) {
+    double value = 0;
+    value = component.row(1).maxCoeff() - component.row(1).minCoeff();
+    return value;
+}
+
+
 bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & scales) {
+    // first apply non circ dim
     for (auto const& cur : m_dim) {
         if (cur->isDefined() && cur->isTargetValueDefined()) {
-            double current = cur->getValue(model);
-            double target = cur->getTargetValue();
-            double weight = cur->getScalingWeight(this);
-            double scale = weight * target / current;
-            switch (cur->getType()) {
-            case AnthropoDimensionType::SECTION_CIRC: {
-                scales[0] += scale;
-                scales[1] += scale;
-                break;
+            if (cur->getType() != AnthropoDimensionType::SECTION_CIRC) {
+                double current = cur->getValue(model);
+                double target = cur->getTargetValue();
+                double weight = cur->getScalingWeight(this);
+                double scale = weight * target / current;
+                if (cur->getType() == AnthropoDimensionType::SECTION_DEPTH) {
+                    scales[0] += scale;
+                }
+                else if (cur->getType() == AnthropoDimensionType::SECTION_WIDTH) {
+                    scales[1] += scale;
+                }
             }
-            case AnthropoDimensionType::SECTION_DEPTH: {
-                scales[0] += scale;
-                break;
+        }
+        else
+            return false;
+    }
+    for (auto const& cur : m_dim) {
+        std::cout << "doComputeScaleValue " << AnthropoDimensionType_str[(unsigned int)cur->getType()] << std::endl;
+        if (cur->isDefined() && cur->isTargetValueDefined()) {
+            if (cur->getType() == AnthropoDimensionType::SECTION_CIRC) {
+                double current = cur->getValue(model);
+                double target = cur->getTargetValue();
+                double weight = cur->getScalingWeight(this);
+                double scale = weight * target / current;
+                if (scales[0] != 0 || scales[1] != 0) {
+                    optimScalingSection(scales[0], scales[1], scale, m_sectionentity.inverse() * m_component, target);
+                    if (scales[0] != 0)
+                        scales[1] = scale;
+                    if (scales[1] != 0)
+                        scales[0] = scale;
+                }
+                else {
+                    scales[0] += scale;
+                    scales[1] += scale;
+                }
             }
-            case AnthropoDimensionType::SECTION_WIDTH: {
-                scales[1] += scale;
-                break;
-            }
-            }
+
         }
         else
             return false;
@@ -988,3 +1073,14 @@ void AnthropoBodyDimension::setScalingRelative(bool const& truefalse) {
 
 
 #pragma endregion AnthropoBodyDimension
+
+optimObjectiveFuntion::optimObjectiveFuntion(Eigen::Matrix3Xd component, Eigen::Vector3d scalingmatrix, double const& targetvalue)
+    : _component(component)
+    , _scalingmatrix(scalingmatrix)
+    , _target(targetvalue) {}
+
+optimObjectiveFuntion::optimObjectiveFuntion(const optimObjectiveFuntion &obj) {
+    _component = obj._component;
+    _scalingmatrix = obj._scalingmatrix;
+    _target = obj._target;
+}

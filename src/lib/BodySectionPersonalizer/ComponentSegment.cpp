@@ -191,9 +191,9 @@ double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, An
 }
 
 void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
-    //std::cout << "doCompute segment 0 " << m_name << std::endl;
-    m_component.resize(0, 0);
-    m_controlpoints.resize(0, 0);
+    //std::cout << "doCompute segment 0 " << m_component.cols() << std::endl;
+    m_component.resize(3, 0);
+    m_controlpoints.resize(3, 0);
     m_sectionentity.setIdentity();
     int number = 0;
     if (m_position != -1.0 && m_cp_onparent)

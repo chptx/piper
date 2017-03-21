@@ -36,10 +36,10 @@ namespace piper {
         *  \brief Defined type of body section dimension
         *
         */
-        enum class AnthropoDimensionType {
-            SECTION_CIRC = 0,     ///< defined a skin circumference
-            SECTION_WIDTH,     ///< defined a  width
+        enum class AnthropoDimensionType {                  
+            SECTION_WIDTH = 0,     ///< defined a  width
             SECTION_DEPTH,     ///< defined a  depth
+            SECTION_CIRC,   ///< defined a skin circumference
             SEGMENT_LENGTH,     ///< defined a  length
             SEGMENT_MULTILENGTH,     ///< defined a length on multi linear segment
         };
@@ -176,6 +176,7 @@ namespace piper {
             * \return value: value of the dimension
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
+            virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
             /*!
             *  \brief get the normalized position of the reference frame on parent component
             *
@@ -383,6 +384,7 @@ namespace piper {
             * \return value: value of the dimension
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
+            virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
             /*!
             *  \brief check if minimal information is provided to compute a body section
             *
@@ -409,6 +411,11 @@ namespace piper {
             * \param truefalse: true to define center of section on parent
             */
             void setCenterOnParent(bool const& truefalse);
+
+            static double computeSectionCircumference(Eigen::Matrix3Xd const& component);
+            static double computeSectionDetph(Eigen::Matrix3Xd const& component);
+            static double computeSectionWidth(Eigen::Matrix3Xd const& component);
+
         private:
             std::set<std::string> m_skinregion;
             //control point
@@ -427,6 +434,7 @@ namespace piper {
             };
 
             static double angulardistance(double const& v1, double const& v2);
+            static void optimScalingSection(double const& scaleX, double const& scaleY, double& scaleCirc, Eigen::Matrix3Xd component, double const& targevalue);
         };
 
         /**
@@ -578,7 +586,25 @@ namespace piper {
         };
 
 
-
+        struct optimObjectiveFuntion
+        {
+            optimObjectiveFuntion(Eigen::Matrix3Xd component, Eigen::Vector3d scalingmatrix, double const& targetvalue);
+            optimObjectiveFuntion(const optimObjectiveFuntion &obj);
+            double operator()(double const& x)
+            { //
+                _scalingmatrix[1] = x;
+                AnthropoFrame scaling;
+                scaling.setIdentity();
+                ScalingMatrix scalingmatrix = _scalingmatrix.asDiagonal();
+                scaling = scalingmatrix * scaling;
+                double crit = _target - AnthropoBodySection::computeSectionCircumference(scaling * _component);
+                //std::cout << "for x = " << x << " target : " << _target << " current : " << AnthropoBodySection::computeSectionCircumference(scaling * _component) << std::endl;
+                return abs(crit);
+            }
+            double _target;
+            Eigen::Vector3d _scalingmatrix;
+            Eigen::Matrix3Xd _component;
+        };
 
     }
 }
