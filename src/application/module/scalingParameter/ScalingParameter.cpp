@@ -104,20 +104,19 @@ void ScalingParameter::doInitscaling()
     m_tablemodel->clear();
     m_tablemodel->construct(m_scalefactor);
 }
-
-void ScalingParameter::setOperationSignals(bool modelScaled)
-{
-    disconnect(&Context::instance(), &Context::operationFinished, this, &ScalingParameter::modelScaled);
-    if (modelScaled)
-        connect(&Context::instance(), &Context::operationFinished, this, &ScalingParameter::modelScaled);
-}
+//
+//void ScalingParameter::setOperationSignals(bool modelScaled)
+//{
+//    disconnect(&Context::instance(), &Context::operationFinished, this, &ScalingParameter::modelScaled);
+//    if (modelScaled)
+//        connect(&Context::instance(), &Context::operationFinished, this, &ScalingParameter::modelScaled);
+//}
 
 TableParameterModel* ScalingParameter::getModel(  )  {	
 	return m_tablemodel;
 }
 
 void ScalingParameter::setResultinHistory(QString const& historyName) {
-    setOperationSignals( false);
     void(*setResultinHistoryWrapper)(piper::scalingparameter::ScalingParameter*, void (piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const&)
         = &piper::wrapClassMethodCall < piper::scalingparameter::ScalingParameter, void(piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const& >;
 
@@ -165,7 +164,6 @@ void ScalingParameter::doApplyScaling(){
 
 void ScalingParameter::loadTargetfromFile(QUrl const& filename) {
     if (filename.toLocalFile().toStdString().size() > 0) {
-        setOperationSignals( false);
         void(*loadTargetScaleFactorWrapper)(piper::scalingparameter::ScalingParameter*, void (piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const&)
             = &piper::wrapClassMethodCall < piper::scalingparameter::ScalingParameter, void(piper::scalingparameter::ScalingParameter::*)(std::string const&), std::string const& >;
 

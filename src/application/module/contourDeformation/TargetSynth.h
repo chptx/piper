@@ -52,21 +52,32 @@ namespace piper {
 			// currentElementStatus : the first attribute tells the current position in the vector 
 			// the second attribute tell how many degrees of freedom have been processes of the current BR/Joint
 			std::pair<int, int> currentElementStatus;
+			// 
+			std::map<std::string, std::vector<int> > elementStatusMap;
 
+			// This function is used to change the current br/joint and the current degree of freedom
 			void updateElementStatus(int, int);
 
 			// This vector holds the order of BR/joints that need to be repositioned 
 			std::vector<std::string> CLElementVector;
 
+			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
 			std::vector<double> reposParameters;
 
+			// This function calculates 
 			void calculateReposParameters();
 
 			// this function initializes values of currentElementStatus, CLElementVector, degreeOfFreedomForElement
 			void init();
 
+			void initializeCLElementVector();
+
 			// this functions return the reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
 			std::vector<double> getReposParameters();
+
+			// Hardcoded maps for reposFunc & side
+			std::map<std::string, int> reposFuncMap;
+			std::map<std::string, int> reposSideMap;
 
 			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
 			std::vector<double> getLandmarkTargetCoordinates(std::string target);
@@ -118,6 +129,8 @@ namespace piper {
                                                      std::vector <std::string> axes3, std::vector<std::string> l_mark);
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
                                       Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
+
+		   void hardcodingStuff();
 
 
         private:

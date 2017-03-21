@@ -176,6 +176,7 @@
         <file>qml/Piper/DisplayControlPointWindow.qml</file>
         <file>qml/Piper/DisplayTargetWindow.qml</file>
         <file>qml/Piper/DispSettingsGroupBox.qml</file>
+		<file>qml/Piper/ClippingPlaneWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>qml/Piper/LandmarkTreeBrowser.qml</file>
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
@@ -191,7 +192,6 @@
         <file>module/anthropometry/AnthroPersoAdultDeformation.qml</file>
         <file>module/sofaPositioning/PredictorToolWindow.qml</file>
         <file>module/sofaPositioning/DeformationTargetToolWindow.qml</file>
-        <file>module/anthropometry/AnthroPersoWindow.qml</file>
         <file>icon/module_bodySection.png</file>
         <file>qml/Piper/DefaultVtkViewer.qml</file>
         <file>qml/RunScriptDialog.qml</file>
@@ -200,10 +200,13 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
+		<file>icon/clip.png</file>
         <file>icon/redCircle.png</file>
+        <file>icon/redCircle_mini.png</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
         <file>qml/Piper/TargetInfo.qml</file>
         <file>icon/greenCircle.png</file>
+        <file>icon/greenCircle_mini.png</file>
         <file>qml/Piper/MouseToolSelection.qml</file>
         <file>icon/text-x-python.png</file>
     </qresource>

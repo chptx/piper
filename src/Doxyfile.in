@@ -827,7 +827,8 @@ EXAMPLE_PATH           = @CMAKE_CURRENT_SOURCE_DIR@/../share/formatrules/ \
                          @CMAKE_CURRENT_SOURCE_DIR@/../share/data \
                          @CMAKE_CURRENT_SOURCE_DIR@/lib/anatomyDB/example/ \
                          @CMAKE_CURRENT_SOURCE_DIR@/../share/test \
-                         @CMAKE_CURRENT_SOURCE_DIR@/../share/example
+                         @CMAKE_CURRENT_SOURCE_DIR@/../share/example \
+                         @CMAKE_CURRENT_SOURCE_DIR@/../share/python
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
 # EXAMPLE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp and
