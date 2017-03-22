@@ -191,7 +191,6 @@
 		<keyword kw="*ELEMENT_SHELL_BETA" />
 	</hbm_parameter>
 
-
 <!-- 	<parameter name="Density">
 		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
 			<id>7000014</id>

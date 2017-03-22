@@ -32,6 +32,7 @@
         <anthropoComponent type="DIMENSION">
             <name>dim_1</name>
             <type>section_circ</type>
+            <scaling relative="true" />
             <componentReference name="section_1"/>
             <component>
                 <name>section_1</name>

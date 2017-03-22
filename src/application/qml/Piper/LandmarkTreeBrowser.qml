@@ -199,7 +199,7 @@ ColumnLayout
                     searchTree.searchField.search.text = main.anatomyDBLandmarks[treeView.currentIndex]
                     for (var i = 0; i < list.length; i++)
                     {
-                        if (model.data(list[i]) == qsTr(entityName))
+                        if (model.data(list[i]) === qsTr(entityName))
                         {
                             setCurrentIndex(list[i], ItemSelectionModel.Select);
                             treeView.focus = true;

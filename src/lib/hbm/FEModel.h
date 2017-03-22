@@ -279,14 +279,11 @@ namespace piper {
 			void normalizedFrame(const units::Length &unit);
 			void restoreFrame();
 			// ------------- Utilities: Parameters -------------
-			std::size_t getNbParameters() const { return m_parameters.size(); }
-			const FEModelParameters& getParameters() const { return m_parameters; }
+            std::size_t getNbParameters() const { return m_parameters.getActive()->size(); }
+            const FEModelParameters& getParameters() const { return *m_parameters.getActive(); }
 			FEModelParameter const& getFEModelParameter(const Id& id) const;
-			void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
-			void setParameters(const FEModelParameters& p) {
-				m_parameters.clear();
-				m_parameters = p;
-			};
+            void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
+            void appendParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
 			/*!
 			* \brief Get orientation of the frame identified by its id
 			* \param id, id of the frame
@@ -418,9 +415,6 @@ namespace piper {
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
 
-			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
-			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
-
 			bool setMeshDef_NID();
 			bool setMeshDef_INDEX();
 
@@ -542,7 +536,7 @@ namespace piper {
 		        /// container for FEFrame components
 			Frames m_frames;
 			/// container for Model parameter components
-			FEModelParameters m_parameters;
+            History<FEModelParameters> m_parameters;
 
 
 			// transformations for this model. Index 0 = X-axis, 1 = Y, 2 = Z

@@ -192,8 +192,9 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::VtkDisplay*>("VtkDisplay*");
 		qRegisterMetaType<piper::MetaViewManager*>("MetaViewManager*");
 		qRegisterMetaType<piper::MetaEditor*>("MetaEditor*");
-        qRegisterMetaType<piper::OctaveProcess*>();
+//        qRegisterMetaType<piper::OctaveProcess*>();
         qmlRegisterType<piper::SpinePredictor>("piper.predictors", 1,0, "SpinePredictor");
+        qmlRegisterType<piper::PythonScript>("piper.scripting", 1,0, "PythonScript");
 
         qmlRegisterType<AnatomicTreeModel>("AnatomicTreeModel", 1, 0, "AnatomicTreeModel");
         qmlRegisterType<piper::MetadataQmlProxy>("piper.proxy", 1, 0, "MetadataQmlProxy");

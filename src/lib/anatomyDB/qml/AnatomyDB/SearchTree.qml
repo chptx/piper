@@ -237,6 +237,11 @@ Item {
                 navigation.forceActiveFocus()
                 toCurrent()
             }
+            onVisibleChanged:
+			{
+				if(!visible)
+					search.text = ""
+			}
         }
 
         RowLayout {

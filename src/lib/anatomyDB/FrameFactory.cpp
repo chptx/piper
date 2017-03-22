@@ -12,7 +12,7 @@ void LandmarkCont::add(std::string const& name, Vector3 const& coord)
     if (exists(name))
         refName = getReferenceName(name);
     if (find(refName) != end())
-        throw std::runtime_error("Landmark already existing: "+name+" ("+refName+")");
+        throw std::runtime_error("Landmark already existing: "+name);
     insert(std::make_pair(refName, coord));
 }
 

@@ -75,6 +75,24 @@ namespace piper {
 			return joint;
 		}
 
+		ContourCLbr* ContourCL::getBodyRegion(string name){
+			ContourCLbr* br = root;
+			stack<ContourCLbr*> bodyRegions;
+			bodyRegions.push(br);
+			while (!bodyRegions.empty()){
+				br = bodyRegions.top();
+				bodyRegions.pop();
+				if (br->name == name)
+					return br;
+				for (unsigned int i = 0; i < br->childrenjts.size(); i++)
+					if (br->childrenjts.at(i)->childbodyregion)
+						bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+
+			}
+			//std::cout << "\t ****Returning NULL";
+			return NULL;
+		}
+
 		void ContourCL::printSkele(){
 
 /*			if (breg == nullptr){

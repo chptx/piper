@@ -148,7 +148,9 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         set(SWIG_OUTPUT_FILE "${CMAKE_SWIG_OUTDIR}/${PROJECT_NAME}PYTHON_wrap.cxx")
         add_custom_command(OUTPUT ${SWIG_OUTPUT_FILE}
                            COMMAND ${SWIG_EXECUTABLE} -c++ -python -includeall -module ${PROJECT_NAME} -outdir ${CMAKE_SWIG_OUTDIR} -o ${SWIG_OUTPUT_FILE} ${CMAKE_SWIG_FLAGS} ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE} 
-                           COMMAND ${SED_EXECUTABLE} -i -e "s/piper::hbm::TargetUnit< enum piper::units::Length >/piper::hbm::TargetUnit< piper::units::Length >/g" ${SWIG_OUTPUT_FILE}
+                           COMMAND ${SED_EXECUTABLE} -i -e "s/< enum piper::units::Length >/< piper::units::Length >/g" ${SWIG_OUTPUT_FILE}
+                           COMMAND ${SED_EXECUTABLE} -i -e "s/< enum piper::units::Mass >/< piper::units::Mass >/g" ${SWIG_OUTPUT_FILE}
+                           COMMAND ${SED_EXECUTABLE} -i -e "s/< enum piper::units::Age >/< piper::units::Age >/g" ${SWIG_OUTPUT_FILE}
                            DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${SWIG_FILE}
                            COMMENT "Generate and patch hbm python module source file in ${SWIG_OUTPUT_FILE}" )
         add_library(_hbm SHARED ${SWIG_OUTPUT_FILE})

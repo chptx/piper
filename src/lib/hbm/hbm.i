@@ -34,6 +34,7 @@
 #include "EntityJoint.h"
 #include "EntityContact.h"
 #include "Landmark.h"
+#include "AnthropoMetadata.h"
 #include "EnvironmentModels.h"
 #include "units/units.h"
 #include "target.h"
@@ -56,7 +57,11 @@ namespace piper {
 namespace piper {
 	namespace units {
 	enum class Length {m, dm, cm, mm};
-	}
+
+	enum class Mass { kg, hg, g, dg, cg, mg };
+	
+    enum class Age { year, month };
+    }
 
 	namespace hbm {
 
@@ -80,6 +85,7 @@ namespace piper {
 
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
+%template(AnatomicalJointCont)  std::map<std::string, piper::hbm::AnatomicalJoint>;
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<piper::hbm::Id>;
 %template(VId) std::vector<piper::hbm::Id>;
@@ -102,12 +108,27 @@ namespace piper {
 %template(LandmarkTargetCont) std::list<piper::hbm::LandmarkTarget>;
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
+%template(AgeTargetCont) std::list<piper::hbm::AgeTarget>;
+%template(WeightTargetCont) std::list<piper::hbm::WeightTarget>;
+%template(HeightTargetCont) std::list<piper::hbm::HeightTarget>;
+
 
 %nodefaultctor TargetUnit;
 %nodefaultdtor TargetUnit;
 typedef piper::units::TargetUnit<piper::units::Length> TargetLengthUnit;
 %template(TargetLengthUnit) piper::hbm::TargetUnit<piper::units::Length>;
 %template(unitToStr) piper::units::unitToStr<piper::units::Length>;
+%template(unitToStrAge) piper::units::unitToStr<piper::units::Age>;
+%template(unitToStrMass) piper::units::unitToStr<piper::units::Mass>;
+%nodefaultctor TargetAgeUnit;
+%nodefaultdtor TargetAgeUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetAgeUnit;
+%template(TargetAgeUnit) piper::hbm::TargetUnit<piper::units::Age>;
+%nodefaultctor TargetWeightUnit;
+%nodefaultdtor TargetWeightUnit;
+typedef piper::units::TargetUnit<piper::units::Length> TargetWeightUnit;
+%template(TargetWeightUnit) piper::hbm::TargetUnit<piper::units::Mass>;
+
 
 namespace piper {
 
@@ -127,6 +148,7 @@ namespace piper {
 			std::string const& getCurrent() const;
 			void addNewHistory(std::string const& stringID);
 			void setCurrentModel(std::string const& stringID);
+            std::string getValidHistoryName(std::string const& stringID);
 		};
 
 		%nodefaultctor HumanBodyModel;
@@ -172,28 +194,31 @@ namespace piper {
 			piper::hbm::VId get_groupGroup();
 		};
 
-		class EntityJoint : public BaseMetadata {
+        class BaseJointMetadata: public BaseMetadata {
+        public:
+            enum class ConstrainedDofType {HARD, SOFT};
+            ConstrainedDofType getConstrainedDofType() const;
+            // std::array<bool,6> const& getDof() const; // not yet available in swig
+        };
+        // workaround for the EntityJoint::getDof() method
+        %extend BaseJointMetadata {
+            std::vector<bool> getDofVec() const {
+                std::vector<bool> dofVec;
+                dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
+                return dofVec;
+            }
+        }
+
+        class EntityJoint : public BaseJointMetadata {
 		public:
-
-			enum class ConstrainedDofType {HARD, SOFT};
-
 			std::string const& getEntity1() const;
 			std::string const& getEntity2() const;
 			piper::hbm::Id const& getEntity1FrameId() const;
 			piper::hbm::Id const& getEntity2FrameId() const;
-			ConstrainedDofType getConstrainedDofType() const;
-			// std::array<bool,6> const& getDof() const; // not yet available in swig
 
 		};
 
-		// workaround for the EntityJoint::getDof() method
-		%extend EntityJoint {
-			std::vector<bool> getDofVec() const {
-				std::vector<bool> dofVec;
-				dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
-				return dofVec;
-			}
-		}
+        class AnatomicalJoint : public BaseJointMetadata { };
 
 		class EntityContact {
 			public:
@@ -332,6 +357,44 @@ class FEFrame {
 			piper::hbm::VId getNodeIdVec(const piper::hbm::FEModel& femodel) const;
 		};
 
+        template <typename UnitType>
+        class AnthropoMetadata : public BaseMetadata {
+        public:
+
+            AnthropoMetadata();
+            bool isDefined() const;
+            void setValue(double const& value);
+            double value() const;
+        };
+
+        %template(AnthropoMetadataLengthTmpl) AnthropoMetadata<piper::units::Length>;
+
+        class AnthropoMetadataHeight : public AnthropoMetadata<piper::units::Length> {
+        public:
+            AnthropoMetadataHeight();
+        };
+
+        %template(AnthropoMetadataMassTmpl) AnthropoMetadata<piper::units::Mass>;
+
+        class AnthropoMetadataWeight : public AnthropoMetadata<piper::units::Mass> {
+        public:
+            AnthropoMetadataWeight();
+        };
+
+        %template(AnthropoMetadataAgeTmpl) AnthropoMetadata<piper::units::Age>;
+
+        class AnthropoMetadataAge : public AnthropoMetadata<piper::units::Age> {
+        public:
+            AnthropoMetadataAge();
+        };
+
+        class Anthropometry {
+        public:
+            AnthropoMetadataAge age;
+            AnthropoMetadataWeight weight;
+            AnthropoMetadataHeight height;
+        };
+
 		%nodefaultctor Metadata;
 		%nodefaultdtor Metadata;
 		class Metadata {
@@ -339,12 +402,15 @@ class FEFrame {
 
 		typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 		typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+        typedef std::map<std::string, piper::hbm::AnatomicalJoint> AnatomicalJointCont;
 		typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 		typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 		typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
 		typedef std::map<std::string, piper::hbm::GenericMetadata> GenericMetadataCont;
 
 		piper::units::Length lengthUnit() const;
+		piper::units::Mass massUnit() const;
+		piper::units::Age ageUnit() const;
 
 		bool isGravityDefined() const;
 		piper::hbm::Coord const& gravity() const;
@@ -353,6 +419,7 @@ class FEFrame {
 		piper::hbm::Entity const& entity(const std::string& entityname) const;
 
 		JointCont const& joints() const;
+        AnatomicalJointCont const& anatomicalJoints() const;
 
 		ContactCont const& contacts() const;
 
@@ -361,6 +428,8 @@ class FEFrame {
 		LandmarkCont const& landmarks() const;
 
 		GenericMetadataCont const& genericmetadatas() const;
+
+        Anthropometry& anthropometry();
 
 		};
 
@@ -414,6 +483,34 @@ class FEFrame {
 			void setValue(ValueType const& value);
 		};
 
+        class AgeTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Age> {
+		public:
+            AgeTarget();
+			double value() const;
+            void setValue(double value);
+		};
+
+  		class HeightTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+		public:
+            HeightTarget();
+			double value() const;
+            void setValue(double value);
+		};
+        
+        class WeightTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Mass> {
+		public:
+            WeightTarget();
+			double value() const;
+            void setValue(double value);
+		};
+
+        class ScalingParameterTarget : public AbstractTarget {
+		public:
+            ScalingParameterTarget();
+			std::vector<double>const& value() const;
+            void setValue(std::vector<double> const& value);
+		};
+
 		class TargetList {
 		public:
 			TargetList();
@@ -423,6 +520,10 @@ class FEFrame {
 			void add(LandmarkTarget const& t);
 			void add(JointTarget const& t);
 			void add(FrameToFrameTarget const& t);
+            void add(AgeTarget const& t);
+            void add(WeightTarget const& t);
+            void add(HeightTarget const& t);
+            void add(ScalingParameterTarget const& t);
 
 			void read(std::string const& filename);
 			void write(std::string const& filename) const;
@@ -431,7 +532,10 @@ class FEFrame {
 			std::list<LandmarkTarget> landmark;
 			std::list<JointTarget> joint;
 			std::list<FrameToFrameTarget> frameToFrame;
-
+			std::list<AgeTarget> age;
+			std::list<WeightTarget> weight;
+			std::list<HeightTarget> height;
+            std::list<ScalingParameterTarget> scalingparameter;
 		};
 
 	}

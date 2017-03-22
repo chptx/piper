@@ -544,6 +544,19 @@ namespace piper {
             */
             virtual bool isDefined() const;
 
+            /*!
+            *  \brief return false if the dimension defines an absolute value and true for a relative scale value
+            *
+            */
+            bool const& isScalingRelative() const;
+            /*!
+            *  \brief set the type of scaling
+            *
+            * \param type: boolean equal to false if the dimension defines an absolute value and true for a relative scale value
+            */
+            void setScalingRelative(bool const& truefalse);
+
+
             static AnthropoDimensionType AnthropoBodyDimensionTypefromString(std::string const& typestr);
 
         private:
@@ -552,7 +565,7 @@ namespace piper {
             std::map<AbstractAnthropoComponentNode*, double> m_component;
             AbstractAnthropoComponentNode* m_componentReference;
             double m_targetvalue;
-
+            bool m_relativescaling;
 
 
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);

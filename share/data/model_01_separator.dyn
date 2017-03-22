@@ -1,9 +1,5 @@
-$# LS-DYNA Keyword file created by LS-PrePost 4.2 (Beta) - 12Apr2015(09:00)
-$# Created on Apr-24-2015 (21:16:40)
-$**********Below lines are header comments of tmp.dyn_Append**********
-$**********Below lines are header comments of GHBMC_M50-O_v4-1-1_20130901.k **********
-$**********Below lines are header comments of GHBMC_M50_v4-1-1_Control.k **********
-$**********Below lines are header comments of PIPER_GHBM_model.k **********
+$# LS-DYNA Keyword file created by LS-PrePost(R) V4.3 - 12Dec2016(05:00)
+$# Created on Mar-16-2017 (15:04:45)
 $
 *KEYWORD
 *TITLE
@@ -26,7 +22,7 @@ GHBMC M50 Full Body Model: Occupant
 *CONTROL_OUTPUT
 ,,1,,,,100,5000
 ,,2,50
-2,,1
+2,,1,,,,10
 *CONTROL_SHELL
 30,1,-1,1,2,2,1
 1,,,1
@@ -87,8 +83,6 @@ MATL3_7000011
 *HOURGLASS_TITLE
 Plex_default
 7000001,1,0.1
-*ELEMENT_SOLID
-7045559,7000033,7020551,7020553,7020563,7020561,7020597,7020598,7020603,7020602
 *NODE
 7020551,-0.869206,-92.6012,9.03719
 7020553,0.546867,-93.7365,14.2672
@@ -105,17 +99,17 @@ LandMark_1_point
 10001,,,,,MECH
 17048430
 *SET_NODE_LIST_TITLE
-LandMark_11_point
-1999991,,,,,MECH
-7020603,7020598,7020597
-*SET_NODE_LIST_TITLE
 LandMark_2_barycenter
 10002,,,,,MECH
-17048430,7048434,7048470
+17048430,7048434,7048470,7020598
 *SET_NODE_LIST_TITLE
 FBM_All-Nodes_NodeSet
 1999990,,,,,MECH
 7020551,7020553,7020561,7020563,7020597,7020598,7020602,7020603
+*SET_NODE_LIST_TITLE
+LandMark_11_point
+1999991,,,,,MECH
+7020603
 *SET_PART_LIST_TITLE
 Entity_4_Auto
 1,,,,,MECH

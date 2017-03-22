@@ -102,6 +102,34 @@ public:
 
 };
 
+/** Base class for Anthropometry metadata
+ * \ingroup piper_hbm
+ */
+template <typename UnitType>
+class AnthropoMetadata : public BaseMetadata {
+public:
+
+    AnthropoMetadata();
+    bool isDefined() const;
+    void setValue(double const& value);
+    double value() const;
+};
+
+/** Anthropometry height metadata
+ * \ingroup piper_hbm
+ */
+class AnthropoMetadataHeight : public AnthropoMetadata<piper::units::Length> { }
+
+/** Anthropometry weight metadata
+ * \ingroup piper_hbm
+ */
+class AnthropoMetadataWeight : public AnthropoMetadata<piper::units::Mass> { }
+
+/** Anthropometry age metadata
+ * \ingroup piper_hbm
+ */
+class AnthropoMetadataAge : public AnthropoMetadata<piper::units::Age> { }
+
 /** This class stores a FE frame
  * \ingroup piper_hbm
  */
@@ -281,6 +309,27 @@ public:
     void setValue(ValueType const& value);
 };
 
+class AgeTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Age> {
+public:
+    AgeTarget();
+	double value() const;
+    void setValue(double value);
+};
+
+class HeightTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+public:
+    HeightTarget();
+	double value() const;
+    void setValue(double value);
+};
+
+class WeightTarget : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Mass> {
+public:
+    WeightTarget();
+	double value() const;
+    void setValue(double value);
+};
+        
 /** This class stores a list of targets
  * It is composed by different types of targets.
  * \ingroup piper_hbm
@@ -294,7 +343,10 @@ public:
     void add(LandmarkTarget const& t);
     void add(JointTarget const& t);
     void add(FrameToFrameTarget const& t);
-
+    void add(AgeTarget const& t);
+    void add(WeightTarget const& t);
+    void add(HeightTarget const& t);
+            
     void read(std::string const& filename);
     void write(std::string const& filename) const;
 
@@ -302,8 +354,7 @@ public:
     std::list<LandmarkTarget> landmark;
     std::list<JointTarget> joint;
     std::list<FrameToFrameTarget> frameToFrame;
-
+    std::list<AgeTarget> age;}
+    std::list<WeightTarget> weight;}
+    std::list<HeightTarget> height;
 };
-
-}
-}

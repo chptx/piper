@@ -143,6 +143,19 @@ GroupBox
                 contextVtkDisplay.SetCamera(2);
             }
         }
+        ModuleToolWindowButton
+        {
+            Layout.row: 3
+            Layout.column : 0
+            iconSource: "qrc:///icon/clip.png"
+            tooltip: "Clipping Plane"
+            toolWindow: clippingPlaneWindow
+        }
+    }
+
+    ClippingPlaneWindow
+    {
+        id: clippingPlaneWindow
     }
 }
 

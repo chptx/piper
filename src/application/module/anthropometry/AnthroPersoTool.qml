@@ -26,15 +26,42 @@ ModuleLayout
         {
             anchors.top: parent.top
             id: moduleSpecificControls
-            GroupBox
+		    GroupBox
             {
-                id: moduletools
+                id: createAntrhoTools
+                Layout.fillWidth: true
+                title: qsTr("Create Anthro Target (ptt)")
+				ColumnLayout
+                {
+					ModuleToolWindowButton
+					{
+						text:"From Dataset"
+						shortcutChar: "A"
+						toolWindow: anthroPerso
+						tooltip: qsTr("Create anthropometry target based on available databases using Parkinson and Reed method") 
+						Layout.fillWidth: true
+						checkable: true
+					}
+					Button{
+						text:"From Gebod"
+						Layout.fillWidth: true
+						onClicked:{
+							 myBodyDimTargetGenDialog.open()
+							 geBodVals.enabled = true
+						}
+					}
+				}
+			}
+
+			GroupBox
+            {
+                id: scalingTools
                 Layout.fillWidth: true
                 title: qsTr("Scaling Tools")
 
                 ExclusiveGroup
                 {
-                    id: moduletoolsGroup
+                    id: scalingToolsGroup
                 }
 
                 ColumnLayout
@@ -45,9 +72,10 @@ ModuleLayout
                         text:"\&PIPER-child scaling"
                         shortcutChar: "C"
                         toolWindow: anthroPersoChild
+						//onClicked: anthroPersoChild.listControlPoints.currentIndex = 1
                         Layout.fillWidth: true
                         checkable: true
-                        exclusiveGroup: moduletoolsGroup
+                        exclusiveGroup: scalingToolsGroup
                     }
                     ModuleToolWindowButton
                     {
@@ -56,25 +84,8 @@ ModuleLayout
                         toolWindow: anthroPersoAdultDeformation
                         Layout.fillWidth: true
                         checkable: true
-                        exclusiveGroup: moduletoolsGroup
+                        exclusiveGroup: scalingToolsGroup
                     }
-                }
-            }
-            ModuleToolWindowButton
-            {
-                text:"\&Create anthropometry"
-                shortcutChar: "A"
-                toolWindow: anthroPerso
-                Layout.fillWidth: true
-                checkable: true
-            }
-            Button{
-                text:"Generate GEBOD targets"
-                visible: true;
-                Layout.fillWidth: true
-                onClicked:{
-                     myBodyDimTargetGenDialog.open()
-                     geBodVals.enabled = true
                 }
             }
         }

@@ -1,11 +1,13 @@
 #include <Python.h>
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QTextDocument>
 
 #include <gtest/gtest.h>
 
 #include <common/logging.h>
+#include <common/helper.h>
 
 void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
@@ -18,15 +20,29 @@ void gtestMessageHandler(QtMsgType type, const QMessageLogContext &context, cons
     }
 }
 
+void cleanup()
+{
+    pDebug() << "Cleaning up PIPER test_common...";
+
+    // Python
+    Py_Finalize();
+
+    // remove tmp directory
+    QDir(QString::fromStdString(piper::tempDirectoryPath())).removeRecursively();
+}
+
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
+
     piper::LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
 //    piper::LoggingParameter::instance().addMessageHandler(gtestMessageHandler);
 
-    // Python initialization
-    Py_SetProgramName(argv[0]);
+    // create this piper instance temporary path
+    piper::tempDirectoryPath("", true);
+
     // python initialization
+    Py_SetProgramName(argv[0]);
     Py_Initialize();
     // add piper package path
     QString pythonInit =
@@ -37,5 +53,8 @@ int main(int argc, char *argv[])
     PyRun_SimpleString(pythonInit.toUtf8());
 
     ::testing::InitGoogleTest(&argc, argv);
+
+    std::atexit(cleanup);
+
     return RUN_ALL_TESTS();
 }

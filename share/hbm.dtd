@@ -96,8 +96,7 @@
 <!ELEMENT values (#PCDATA)>
 
 
-<!ELEMENT hbmParameter (name,source,scalefactor,feparameter)>
-<!ELEMENT scalefactor (#PCDATA)>
+<!ELEMENT hbmParameter (name,source,feparameter)>
 <!ELEMENT feparameter (#PCDATA)>
 
 

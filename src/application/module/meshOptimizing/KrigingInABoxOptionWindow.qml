@@ -218,12 +218,6 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
         // set default parameters 
-        //splitThresholdCPInput.text = qsTr("4000")
-        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("controlPointsCountToSplitBox"), 4000)
-        //splitThresholdAPInput.text = qsTr("30000")
-        myMeshoptimizingSurfSmooth.setSmoothOptionInt(qsTr("totalPointsCountToSplitBox"), 30000)
-        //splitOverlapSlider.sliderValue = 0.1
-        myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("overlapOfSplittedBoxes"), 0.1)
         checkboxNuggetByDistance.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), true)
         internalNodeNuggetInput.enabled = false

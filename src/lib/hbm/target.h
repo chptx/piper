@@ -234,15 +234,15 @@ public:
 	/// @return a string representation of the target type
 	static std::string type() { return "ScalingParameter"; }
 
-	double const& value() const { return m_value; }
-	void setValue(double const& value) { m_value = value; }
+    std::vector<double> const& value() const { return m_value; }
+    void setValue(std::vector<double> const& value) { m_value = value; }
 
     void parseXml(const tinyxml2::XMLElement* element);
 	virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
 	/// the coordinate
-	double m_value;
+	std::vector<double> m_value;
 };
 
 /** A class to represent an anthropometric dimensions target.

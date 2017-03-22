@@ -12,16 +12,12 @@ import "../anthropometry"
 
 
 
-
-
 ModuleLayout
 {
     id: root
-
-
-
     content: DefaultVtkViewer {}
-    toolbar:ColumnLayout {
+    toolbar:ColumnLayout 
+	{
         anchors.fill: parent
 
         ExclusiveGroup
@@ -90,20 +86,20 @@ ModuleLayout
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
                 }
-                ModuleToolWindowButton {
-                    id: segmentButton
-                    text:"Body \&Segment"
-                    shortcutChar: 'G'
-                    toolWindow: bodySegment
-                    exclusiveGroup: moduletoolsGroup
-                }
-                ModuleToolWindowButton {
-                    id: sectionButton
-                    text:"Adjust/Define Body Sections"
-                    shortcutChar: 'A'
-                    toolWindow: bodySection
-                    exclusiveGroup: moduletoolsGroup
-                }
+//                ModuleToolWindowButton {
+//                    id: segmentButton
+//                    text:"Body \&Segment"
+//                    shortcutChar: 'G'
+//                    toolWindow: bodySegment
+//                    exclusiveGroup: moduletoolsGroup
+//                }
+//                ModuleToolWindowButton {
+//                    id: sectionButton
+//                    text:"Adjust/Define Body Sections"
+//                    shortcutChar: 'A'
+//                    toolWindow: bodySection
+//                    exclusiveGroup: moduletoolsGroup
+//                }
                 ModuleToolWindowButton {
                     id: dimensionButton
                     text:"Link Dimensions to Sections"
@@ -230,8 +226,17 @@ ModuleLayout
             id: openBodySectionDialog
             title: qsTr("Import Body Section file")
             nameFilters: [ "xml files (*.xml)" ]
-            onAccepted: myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
-        }
+            onAccepted:{
+				myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
+				settings.recentAnthroModelImportFolder = folder
+			}
+			onVisibleChanged:
+			{
+				if(visible)
+					if(context.doFolderExist(settings.recentAnthroModelImportFolder))
+						folder = settings.recentAnthroModelImportFolder
+			}
+		}
         Action {
             id: exportAction
             text: qsTr("Export Body Section")
@@ -254,6 +259,14 @@ ModuleLayout
             id: persoSourceTargetDialog
             showtarget: true
         }
+
+		Settings 
+		{
+			id: settings
+			category: "application"
+			property url recentAnthroModelImportFolder
+		}
+
         MessageDialog {
             id: warningDialog
             title: "WARNING:"

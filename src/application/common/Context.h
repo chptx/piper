@@ -107,6 +107,8 @@ namespace piper {
 
 		Q_INVOKABLE QString tempDirectoryPath(QString module = "", bool doCreate = false);
 
+        Q_INVOKABLE QString shareDirPath() const;
+
 		Q_INVOKABLE QString versionDate() { return PIPER_VERSION_DATE; }
 		Q_INVOKABLE QString versionGitHash() { return PIPER_VERSION_GIT_HASH; }
 
@@ -164,10 +166,6 @@ namespace piper {
 		/// <param name="forceReload">If set to <c>true</c>, the selected data will be force to reload. Otherwise (default), it will be loaded only if it was not loaded yet.</param>
 		Q_INVOKABLE void loadDataIntoDisplay(bool loadFullMesh, bool loadEntities, bool loadLandmarks, bool loadGenericMetadatas, bool forceReload = false);
 
-		/** Run script at \a scriptPath. The script is run asynchroneously.
-		*/
-		Q_INVOKABLE void runScript(QUrl scriptPath, QStringList args);
-
 		Q_INVOKABLE QQuickWindow* itemWindow(QQuickItem* item) const;
 
 		void removeEnvModel(std::string const& name);
@@ -203,7 +201,7 @@ namespace piper {
 		void exportLandmarks(const QUrl &filename);
 		void exportEntityNodes(const QUrl &directory);
 
-		void loadMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+        void loadMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
 		void saveMetadata(const QUrl& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
 
@@ -372,8 +370,6 @@ namespace piper {
 		unsigned int m_memoryUsage; ///< current memory usage (in MB)
 
 		OctaveProcess m_octaveProcess;
-
-		PythonScript m_pythonScript;
 
 		void setProjectFile(QUrl const& projectFile);
 
