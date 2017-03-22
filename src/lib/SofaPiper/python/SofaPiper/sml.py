@@ -102,7 +102,6 @@ class Model(SofaPython.sml.Model):
             else:
                 piper.app.logWarning("Unknown entity: "+entity.name()+" - ignored")
                 continue
-            piper.app.logDebug("Add simulated "+solid.name)
             self.solids[solid.id] = solid
         # cartilage entities
         self.addCartilageToBone(cartilageEntities)
@@ -205,6 +204,10 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1].solid = skinSolid
                     self.surfaceLinks[contact.id]=contact
 
+        self.logEntityInfo("bone")
+        self.logEntityInfo("capsule")
+        self.logEntityInfo("ligament")
+
         # create joints from piper entities joints
         for entityJoint in hbmModel.metadata().joints().values():
             joint = SofaPython.sml.Model.JointGeneric()
@@ -237,6 +240,9 @@ class Model(SofaPython.sml.Model):
             if entityJoint.getConstrainedDofType() == piper.hbm.EntityJoint.ConstrainedDofType_SOFT:
                 joint.tags.add("soft")
             self.genericJoints[joint.id]=joint
+        piper.app.logInfo("{0} joints".format(len(self.genericJoints)))
+        if len(self.genericJoints)>0:
+            piper.app.logDebug(", ".join(self.genericJoints.keys()))
 
         # create contacts from piper entities contact
         for entityContact in hbmModel.metadata().contacts().values():
@@ -286,8 +292,17 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning(str(e)+" - ignored contact "+entityContact.name())
                     continue
                 contact.surfaces[1].mesh.group[groupName] = meshGroup
-
             self.surfaceLinks[contact.id]=contact
+        slidingContacts = self.getSurfaceLinksByTags({"sliding"})
+        piper.app.logInfo("{0} sliding contacts".format(len(slidingContacts)))
+        if len(slidingContacts)>0:
+            piper.app.logDebug(", ".join(map(lambda contact:contact.name, slidingContacts)))
+
+    def logEntityInfo(self, tag):
+        infoSolids = self.getSolidsByTags({tag})
+        piper.app.logInfo("{0} {1} entities".format(len(infoSolids), tag))
+        if len(infoSolids)>0:
+            piper.app.logDebug(", ".join(map(lambda solid:solid.name, infoSolids)))
 
     def getMeshGroupFromGenericMetadata(self, fem, entity, metadata):
         nodeIds = metadata.getNodeIdVec(fem)
@@ -302,6 +317,7 @@ class Model(SofaPython.sml.Model):
 
     def addCartilageToBone(self, cartilageEntities):
         hbmModel = piper.sofa.project().model()
+        addedCartilage = list()
         for cartilage in cartilageEntities:
             boneList = piper.anatomyDB.getInsertOnList(cartilage, "Bone")
             if len(boneList)>1:
@@ -318,7 +334,12 @@ class Model(SofaPython.sml.Model):
                     mesh.source = cartilage
                     self.meshes[mesh.id] = mesh
                     bone.addMesh(mesh)
-                    break
+                    addedCartilage.append(cartilage)
+                    break # TODO warning when no bone is found
+        piper.app.logInfo("{0} cartilage entities".format(len(addedCartilage)))
+        if len(addedCartilage)>0:
+            piper.app.logDebug(", ".join(addedCartilage))
+
 
     def addBoneCollision(self):
         # create collision between bones for bones anatomically involved in the same joint

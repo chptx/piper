@@ -61,7 +61,7 @@ def init(moduleName) :
         try:
             ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
         except BaseException, e:
-            piper.app.logWarning(str(e)+" - ignored")
+            piper.app.logDebug(str(e)+" - ignored")
     global model
     model = SofaPiper.sml.Model(moduleName)
     if piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"):
@@ -103,7 +103,12 @@ def addLandmarks():
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
         entity = None
         if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
-            entity = findLandmarkRigid(name)
+            landmarkBoneList = piper.anatomyDB.getLandmarkBoneList(name)
+            if 0 == len(landmarkBoneList):
+                continue
+            entity = findBoneRigid(landmarkBoneList)
+        else:
+            continue
         mappedPoint=None
         if entity is None:
             # default is to attach the landmark to the flesh
@@ -119,6 +124,8 @@ def addLandmarks():
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
         controllableLandmarks[name] = mappedPoint
+    piper.app.logInfo("{0} anatomical landmarks added".format(len(controllableLandmarks)))
+    if len(controllableLandmarks): piper.app.logDebug(", ".join(controllableLandmarks.keys()))
 
 def setBoneVisualTag():
     scene.param.color["selected"] = [.8,.0,.0,1]
