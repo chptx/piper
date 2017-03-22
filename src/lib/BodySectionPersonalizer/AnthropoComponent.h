@@ -48,7 +48,7 @@ namespace piper {
         *  \brief Defined string equivalent to AnthropoDimensionType
         *
         */
-        static const std::array<std::string, 5> AnthropoDimensionType_str = { { "SECTION_CIRC", "SECTION_WIDTH", "SECTION_DEPTH", "SEGMENT_LENGTH", "SEGMENT_MULTILENGTH" } };
+        static const std::array<std::string, 5> AnthropoDimensionType_str = { { "SECTION_WIDTH", "SECTION_DEPTH", "SECTION_CIRC", "SEGMENT_LENGTH", "SEGMENT_MULTILENGTH" } };
 
         enum class AnthropoComponentType {
             SEGMENT = 0,     ///< 
