@@ -209,7 +209,13 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
             landmark.clear();
             for (auto const& name_landmark: model.metadata().landmarks()) {
-                landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+                try {
+                    landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+                }
+                catch(std::runtime_error const& e) {
+                    out << endl << WARNING << e.what();
+                    warningOccured = true;
+                }
             }
             std::string message;
             for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
@@ -231,7 +237,6 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 out << "None";
             }
             out << endl;
-            landmark.clear();
         }
 
 		// joints
@@ -298,6 +303,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         else
             out << INFO << "No anatomical joint";
         out << endl;
+
+        if (anatomicalFrameOption) {
+            anatomydb::FrameFactory::instance().landmark().clear();
+        }
 
         // contacts
         if (model.metadata().contacts().size() > 0) {
