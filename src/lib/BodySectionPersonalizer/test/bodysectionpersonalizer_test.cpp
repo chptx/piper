@@ -68,7 +68,7 @@ TEST_F(BodySectionPersonalizer_test, setRelactiveScaling) {
 TEST_F(BodySectionPersonalizer_test, overconstrained) {
     AnthropoModel mypersonalizer; 
     //mypersonalizer.read("anthropoModelTest_overconstrainted1.xml");
-    EXPECT_NO_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted1.xml"), std::runtime_error);
+    EXPECT_NO_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted1.xml"));
     EXPECT_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted2.xml"), std::runtime_error);
 }
 
