@@ -172,6 +172,23 @@ bool AnthropoBodySegment::isDefined() const {
     }
 }
 
+double AnthropoBodySegment::getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
+    double value = -1.0;
+    if (!compute(model))
+        return value;
+    if (type == AnthropoDimensionType::SEGMENT_MULTILENGTH) {
+        //compute norm of inter segment
+        Eigen::VectorXd normseg(m_componentTarget.cols());
+        value = 0;
+        for (Eigen::Matrix3Xd::Index n = 0; n < m_componentTarget.cols() - 1; n++)
+            value += (m_componentTarget.col(n + 1) - m_componentTarget.col(n)).norm();
+    }
+    else {
+        value = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm();
+    }
+    return value;
+}
+
 double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
     double value = -1.0;
     if (!compute(model))
@@ -187,7 +204,6 @@ double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, An
         value = (m_component.col(m_component.cols() - 1) - m_component.col(0)).norm();
     }
     return value;
-
 }
 
 void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {

@@ -393,7 +393,7 @@ bool AnthropoBodySection::checkComponentDimensions() const {
         else
             nb_depth += 1;
     }
-    if (nb_circ > 1 || nb_width > 1 || nb_depth > 1 || (nb_circ == 1 && nb_width == 1 && nb_depth == 1)) {
+    if ((nb_circ > 0 && nb_width>0 && nb_depth>0)) {
         return false;
     }
     return true;
@@ -622,31 +622,36 @@ bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
         else
             return false;
     }
+    double scale = 0.0;
+    double target = 0.0;
     for (auto const& cur : m_dim) {
         //std::cout << "doComputeScaleValue " << AnthropoDimensionType_str[(unsigned int)cur->getType()] << std::endl;
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             if (cur->getType() == AnthropoDimensionType::SECTION_CIRC) {
                 double current = cur->getValue(model);
-                double target = cur->getTargetValue();
+                double curTarget = cur->getTargetValue();
                 double weight = cur->getScalingWeight(this);
-                double scale = weight * target / current;
-                if (scales[0] != 0 || scales[1] != 0) {
-                    optimScalingSection(scales[0], scales[1], scale, m_sectionentity.inverse() * m_component, target);
-                    if (scales[0] != 0)
-                        scales[1] = scale;
-                    if (scales[1] != 0)
-                        scales[0] = scale;
-                }
-                else {
-                    scales[0] += scale;
-                    scales[1] += scale;
-                }
+                target += weight * curTarget;
+                scale += weight * curTarget / current;
             }
-
         }
         else
             return false;
     }
+    if (scale != 0.0) {
+        if (scales[0] != 0 || scales[1] != 0) {
+            optimScalingSection(scales[0], scales[1], scale, m_sectionentity.inverse() * m_component, target);
+            if (scales[0] != 0)
+                scales[1] = scale;
+            if (scales[1] != 0)
+                scales[0] = scale;
+        }
+        else {
+            scales[0] += scale;
+            scales[1] += scale;
+        }
+    }
+
     return true;
 }
 

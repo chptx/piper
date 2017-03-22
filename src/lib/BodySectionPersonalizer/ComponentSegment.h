@@ -99,7 +99,7 @@ namespace piper {
             * \return value: value of the dimension
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
-            virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) { return - 1; };
+            virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
             /*!
             *  \brief check if the component is defined (with minimal description available)
             *
