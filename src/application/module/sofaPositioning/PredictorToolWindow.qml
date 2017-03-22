@@ -122,23 +122,29 @@ ModuleToolWindow {
                 RowLayout {
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text:"thoraco-lumbar:"
+                        text:"thoraco-lumbar (°):"
                     }
                     TextField {
                         id: latFlexTL
                         validator: DoubleValidator {bottom: -27.7; top: 27.7; notation:DoubleValidator.StandardNotation}
                         textColor: acceptableInput ? "black" : "red"
                         text: "0"
+                        ToolTip {
+                            text: "thoraco-lumbar lateral flexion in [-27.7, 27.7]"
+                        }
                     }
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text:"cervical:"
+                        text:"cervical (°):"
                     }
                     TextField {
                         id: latFlexC
                         validator: DoubleValidator {bottom: -7.4; top: 7.4; notation:DoubleValidator.StandardNotation}
                         textColor: acceptableInput ? "black" : "red"
                         text: "0"
+                        ToolTip {
+                            text: "cervical lateral flexion in [-7.4, 7.4]"
+                        }
                     }
                 }
 
