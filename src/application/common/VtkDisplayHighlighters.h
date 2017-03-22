@@ -23,6 +23,7 @@
 
 #include <vtkOpenGLActor.h>
 #include "lib/hbm/FEModelVTK.h"
+#include "lib/hbm/VtkSelectionTools.h"
 #include <vtkAxesActor.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
@@ -31,14 +32,11 @@
 #include <memory>
 
 
-class vtkOBBNode;
 class vtkLookupTable;
 class vtkGlyph3DMapper;
 class vtkFloatArray;
 
 namespace piper {
-
-    typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
     const std::string SELECTION_BOX_ACTOR = "piper_cur_selection_box";
     

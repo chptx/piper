@@ -728,7 +728,7 @@ namespace piper
             boost::container::vector<vtkOBBNodePtr> OBBNodes;
             // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
             // but let's not do this to avoid numerical instability. Instead build an axis-aligned bounding box using the bounds of the polydata
-            vtkOBBNodePtr OBB = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr OBB = std::make_shared<vtkOBBNodeWNeighbors>();
             double *bounds = targetModel->GetBounds();
             for (int i = 0; i < 3; i++)
             {

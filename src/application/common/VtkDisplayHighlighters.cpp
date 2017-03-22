@@ -385,7 +385,7 @@ namespace piper {
 
     vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
     {
-        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
+        vtkOBBNodePtr obb = std::make_shared<vtkOBBNodeWNeighbors>();
         for (int i = 0; i < 3; i++)
         {
             obb->Axes[i][0] = boxAxes[i][0];

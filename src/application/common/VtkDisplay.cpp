@@ -1254,7 +1254,7 @@ namespace piper {
         double size[3];
         for (vtkSmartPointer<vtkPoints> cluster : clusters)
         {
-            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNodeWNeighbors>();
             vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
             // add the highlighter for the box to the scene
             vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
@@ -1299,7 +1299,7 @@ namespace piper {
         double size[3];
         for (vtkSmartPointer<vtkPoints> cluster : clusters)
         {
-            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNodeWNeighbors>();
             vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
             // add the highlighter for the box to the scene
             vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
