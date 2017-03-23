@@ -104,7 +104,7 @@ namespace piper {
             *
             * \return: true is component is defined
             */
-            virtual bool isDefined() const = 0;
+            virtual bool isDefined() const=0;
 
             /// get AnthropoComponentType from string that define the type
             static AnthropoComponentType AnthropoComponentTypefromString(std::string const& typestr);
@@ -203,6 +203,18 @@ namespace piper {
             * \param truefalse: if set to false, target will be recompute when needed
             */
             void setTargetComputed(bool const& truefalse);
+            /*!
+            *  \brief check if center of section is on parent
+            *
+            * \return: true if center of section is on parent
+            */
+            bool const& centerOnParent() const { return m_centerParent; }
+            /*!
+            *  \brief set center of section on parent
+            *
+            * \param truefalse: true to define center of section on parent
+            */
+            void setCenterOnParent(bool const& truefalse);
 
             //TODO_EJ: add doc
             void setComputed(bool const& truefalse);
@@ -227,7 +239,7 @@ namespace piper {
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
             AnthropoFrame m_sectionentity, m_TargetTransf;
             double m_position;
-
+            bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
 
             virtual bool const& isComputed() const;
@@ -399,18 +411,7 @@ namespace piper {
             * \return: local frame at the requested position
             */
             virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position);
-            /*!
-            *  \brief check if center of section is on parent
-            *
-            * \return: true if center of section is on parent
-            */
-            bool centerOnParent() const { return m_centerParent; }
-            /*!
-            *  \brief set center of section on parent
-            *
-            * \param truefalse: true to define center of section on parent
-            */
-            void setCenterOnParent(bool const& truefalse);
+
 
             static double computeSectionCircumference(Eigen::Matrix3Xd const& component);
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
@@ -419,7 +420,7 @@ namespace piper {
         private:
             std::set<std::string> m_skinregion;
             //control point
-            bool m_minmaxWidth, m_minmaxDepth, m_center, m_centerParent;
+            bool m_minmaxWidth, m_minmaxDepth, m_center;
             std::vector<double> m_pos_controlpoints;
             //section center and normale
             double m_rotY, m_rotaxis;

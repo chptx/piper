@@ -160,7 +160,7 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    if (m_position != -1.0) {
+    if (m_position != -1.0 || m_centerParent || m_cp_onparent) {
         return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
@@ -168,7 +168,6 @@ bool AnthropoBodySegment::isDefined() const {
             return (m_viapoint.size() >= 2);
         else
             return (m_viapoint.size() >= 2 && parent->isDefined());
-
     }
 }
 

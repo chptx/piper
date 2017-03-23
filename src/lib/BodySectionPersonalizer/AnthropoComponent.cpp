@@ -56,7 +56,8 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
     , m_isTargetComputed(false)
     , parent(nullptr)
     , m_position(-1.0)
-    , m_cp_onparent(true) {
+    , m_cp_onparent(false)
+    , m_centerParent(false) {
     m_sectionentity.setIdentity();
 }
 
@@ -69,6 +70,9 @@ void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element
         element->FirstChildElement("parentPosition")->QueryBoolAttribute("cp_defined", &m_cp_onparent);
         elemValue >> m_position;
     }
+    if (element->FirstChildElement("centerPosition") != nullptr)
+        element->FirstChildElement("centerPosition")->QueryBoolAttribute("onParent", &m_centerParent);
+
 }
 
 void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) const
@@ -80,6 +84,11 @@ void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) 
         xmlseg->SetText(m_position);
         xmlseg->SetAttribute("cp_defined", m_cp_onparent);
         element->InsertEndChild(xmlseg);
+    }
+    if (m_centerParent) {
+        tinyxml2::XMLElement* xmlcenter = element->GetDocument()->NewElement("centerPosition");
+        xmlcenter->SetAttribute("onParent", m_centerParent);
+        element->InsertEndChild(xmlcenter);
     }
 }
 
@@ -182,6 +191,10 @@ void AbstractAnthropoComponentNode::setTargetComputed(bool const& truefalse) {
     }
 }
 
+void AbstractAnthropoComponentNode::setCenterOnParent(bool const& truefalse) {
+    m_centerParent = truefalse;
+    setComputed(false);
+}
 
 void AbstractAnthropoComponentNode::setAnthropoBodyDimension(AnthropoBodyDimension* dim) {
     m_dim.insert(dim);
@@ -300,7 +313,6 @@ AnthropoBodySection::AnthropoBodySection()
     , m_center(false)
     , m_rotY(0.0)
     , m_rotaxis(0.0)
-    , m_centerParent(false)
 {
 }
 
@@ -312,10 +324,6 @@ void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {
     tinyxml2::XMLElement* xmlSkin = element->GetDocument()->NewElement("skinRegion");
     hbm::serializeValueCont(xmlSkin, m_skinregion);
     element->InsertEndChild(xmlSkin);
-    tinyxml2::XMLElement* xmlcenter = element->GetDocument()->NewElement("centerPosition");
-    xmlcenter->SetAttribute("onParent", m_centerParent);
-    element->InsertEndChild(xmlcenter);
-
 
     // control points
     tinyxml2::XMLElement* xmlCp = element->GetDocument()->NewElement("controlPoint");
@@ -338,8 +346,6 @@ void AnthropoBodySection::parseXml(const tinyxml2::XMLElement* element, Anthropo
     AbstractAnthropoComponentNode::parseXml(element, anthropomodel);
     hbm::parseValueCont(m_skinregion, element->FirstChildElement("skinRegion"));
     //
-    if (element->FirstChildElement("centerPosition") != nullptr)
-        element->FirstChildElement("centerPosition")->QueryBoolAttribute("onParent", &m_centerParent);
 
     if (element->FirstChildElement("orient") != nullptr) {
         std::stringstream elemValue(element->FirstChildElement("orient")->GetText());
@@ -838,10 +844,7 @@ bool AnthropoBodySection::isDefined() const {
 
 }
 
-void AnthropoBodySection::setCenterOnParent(bool const& truefalse) {
-    m_centerParent = truefalse;
-    setComputed(false);
-}
+
 
 #pragma endregion AnthropoBodySection
 

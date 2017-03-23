@@ -9,8 +9,8 @@
         <anthropoComponent type="SECTION">
             <name>upperSection</name>
             <parentPosition cp_defined="1">0.90000000000000002</parentPosition>
-            <skinRegion>Skin_of_body_proper </skinRegion>
             <centerPosition onParent="0"/>
+            <skinRegion>Skin_of_body_proper </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
@@ -18,8 +18,8 @@
         <anthropoComponent type="SECTION">
             <name>middleSection</name>
             <parentPosition cp_defined="1">0.40000000000000002</parentPosition>
-            <skinRegion>Skin_of_body_proper </skinRegion>
             <centerPosition onParent="0"/>
+            <skinRegion>Skin_of_body_proper </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
@@ -27,8 +27,8 @@
         <anthropoComponent type="SECTION">
             <name>lowerSection</name>
             <parentPosition cp_defined="1">0.150000000000000002</parentPosition>
-            <skinRegion>Skin_of_body_proper </skinRegion>
             <centerPosition onParent="0"/>
+            <skinRegion>Skin_of_body_proper </skinRegion>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>

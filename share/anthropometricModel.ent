@@ -1,7 +1,7 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
-       ((viapoint*) |
+       ((centerPosition?,viapoint*) |
         (skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
         (type,scaling?,(componentReference?,component+)?))
         )>
