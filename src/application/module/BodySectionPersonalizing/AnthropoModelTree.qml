@@ -65,9 +65,9 @@ ModuleToolWindow
 //        MenuItem {
 //            action: newComponent
 //        }
-//        MenuItem {
-//            action: editComponent
-//        }
+        MenuItem {
+            action: editComponent
+        }
         MenuItem {
             action: deleteComponent
         }
