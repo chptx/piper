@@ -56,7 +56,7 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
     , m_isTargetComputed(false)
     , parent(nullptr)
     , m_position(-1.0)
-    , m_cp_onparent(false)
+    , m_cp_onparent(true)
     , m_centerParent(false) {
     m_sectionentity.setIdentity();
 }
