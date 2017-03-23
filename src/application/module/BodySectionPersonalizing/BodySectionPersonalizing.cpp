@@ -1502,6 +1502,8 @@ namespace piper {
             emit this->modelBodysectionChanged();
             emit this->modelDimensionSegmentChanged();
             emit this->modelDimensionSectionChanged();
+            emit this->currentComponentChanged();
+
  
             emit m_hbmcontrolpoints->dataChanged();
             emit this->optionScaleSkeletonChanged();
