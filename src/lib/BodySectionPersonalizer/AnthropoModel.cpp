@@ -186,7 +186,7 @@ void AnthropoModel::check() {
             std::stringstream str;
             str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
             throw std::runtime_error(str.str().c_str());
-            clear();
+            clearAnthropoModel();
             return;
         }
     }

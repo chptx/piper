@@ -146,10 +146,6 @@ namespace piper {
                 return m_roots;
             }
 
-            void clear() {};
-            void updateTargets() {};
-            void addTarget(std::string const& targetname, double const& value) {};
-            void computeControlPoints() {};           
             std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
                 return m_controlpointsHeight_source;
             };

@@ -350,7 +350,7 @@ using namespace std;
         void AnthropometryModule::doLoadAnthropoModel(std::string const& filename) {
             pInfo() << START << "Read Body Section file";
             validateXml(filename);
-            m_anthropomodel.clear();
+            m_anthropomodel.clearAnthropoModel();
             m_anthropomodel.setModel(&Context::instance().project().model());
             m_anthropomodel.read(filename);
             std::set<std::string> const& listing = m_anthropomodel.listAnthropoBodySection();
@@ -450,22 +450,20 @@ using namespace std;
                 std::set<std::string> listbodydim, listtarget;
                 for (auto const& cur : listdim) {
                     listbodydim.insert(cur);
-                    m_anthropomodel.addTarget(cur, -1); // reset the loaded targets
+                    m_anthropomodel.getAnthropoBodyDimension(cur)->setTargetValue(-1); // reset the loaded targets
                 }
                 for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
                     if (listbodydim.find(bodysectiondimtarget.name()) == listbodydim.end())
                         pInfo() << WARNING << "No body section dimension defined on HBM for the target " << bodysectiondimtarget.name();
                     else
-                        m_anthropomodel.addTarget(bodysectiondimtarget.name(), bodysectiondimtarget.value());
+                        m_anthropomodel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget.value());
                 }
-                m_anthropomodel.updateTargets();
 
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     m_anthropomodel.setTargetHeight(Context::instance().project().target().height.begin()->value());
                     //m_anthropomodel.setHeightcontrolPoints( m_setname);
                     m_anthropomodel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-                    m_anthropomodel.updateTargets();
                 }
                 m_targetsLoaded = true;
                 if (previewDone)
