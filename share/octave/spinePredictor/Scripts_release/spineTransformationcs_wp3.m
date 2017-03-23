@@ -245,12 +245,12 @@ switch alignChoice
                 for i=1:24
                     points{1,i} = {systemTransf1{i,1}(1,:)};
                 end
-                Qtransf = hobbysplines0(points,'cycle',false);
+                Qtransf = hobbysplines0(points);
             elseif latFlexC ~= 0
                 for i=1:24
                     points{1,i} = {systemTransf1{i,1}(1,:)};
                 end
-                Qtransf = hobbysplines0(points,'cycle',false);
+                Qtransf = hobbysplines0(points);
             else
                 [Qtransf, sL5save, tL5save, sC7save, tC7save, sC1save, tC1save, htl, hc, thetac, R, thetaz, errsave] = fitSpline(systemTransf1, 1000, 0.0001, 18) % Works but slow
             end
@@ -284,28 +284,27 @@ else systemC0 = systemRefC0;
 end
 
 %% Check plots n°6
-% figure('Name','system before and after transformation + correction for pelvis angle')
-% hold on
-% systemPlot(system0,20)
-% view(3)
-% axis equal
+figure('Name','system before and after transformation + correction for pelvis angle')
+hold on
+systemPlot(system0,20)
+view(3)
+axis equal
 % systemPlot(systemOrig1,20)
-% systemPlot(systemTransf1,20)
-% systemPlot(systemRefSacr,20)
+systemPlot(systemTransf1,20)
+systemPlot(systemRefSacr,20)
 % systemPlot(systemTransflocalL5,20) % Comment if not present
 % systemPlot(systemRefC0,20) % Comment if not present
-% systemPlot(systemSacr,20) % Comment if not present
+systemPlot(systemSacr,20) % Comment if not present
 % systemPlot(systemC0,20) % Comment if not present
-% if exist('systemGlob','var')
-%    systemPlot(systemGlob,100);
-% end
-% if exist('systemGrav','var')
-%    systemPlot(systemGrav,100);
-% end
-% plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
-% plot3(Qt1(:,1),Qt1(:,2),Qt1(:,3),'LineWidth',2)
-% plot3(Qt2(:,1),Qt2(:,2),Qt2(:,3),'LineWidth',2)
-% plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
+if exist('systemGlob','var')
+   systemPlot(systemGlob,100);
+end
+if exist('systemGrav','var')
+   systemPlot(systemGrav,100);
+end
+plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
+plot3(Qt1(:,1),Qt1(:,2),Qt1(:,3),'LineWidth',2)
+plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
 %% Vertebrae, landmarks, etc. writing
 systemwrite([outdir 'CS.dat'], systemTransf1, systemSacr, systemC0); % Writing the local CS.
 dlmwrite([outdir 'splinePoints.dat'], sampleDist(Qtransf,lengthcurve(Qtransf)/1000)); % Writing of the spline's points to a file.

@@ -1,4 +1,4 @@
-function [AllQ] = hobbysplines0(points,varargin)
+function [AllQ] = hobbysplines0(points)
 %HOBBYSPLINES Draws open or closed smooth curves from keypoints
 %
 % hobbysplines({[x1 y1], [x2 y2],... ,[xN yN]},[opts])
@@ -50,29 +50,14 @@ function [AllQ] = hobbysplines0(points,varargin)
 % 
 % Copyright 2013 Will Robertson and The University of Adelaide
 % All rights reserved.
-%% Parse inputs
-p = inputParser;
-p.addRequired('points',@iscell)
-p.addOptional('tension',1);
-p.addOptional('offset',[0 0]);
-p.addOptional('cycle',true);
-p.addOptional('color','black');
-p.addOptional('debug',false);
-p.addOptional('linestyle',{'linewidth',3});
-p.parse(points,varargin{:});
-cycle = p.Results.cycle;
-offset = p.Results.offset;
-debug = p.Results.debug;
-points = p.Results.points;
-if numel(offset) == 2, offset(3) = 0; end
-color = p.Results.color;
-linestyle = p.Results.linestyle;
-if ~iscell(linestyle)
-    linestyle = {linestyle};
-end
-if cycle
-    points{end+1} = points{1};
-end
+%% fixed inputs (initially parsed)
+tension = 1;
+cycle = false;
+offset = [0 0 0];
+debug = false;
+color = 'black';
+linestyle = {'linewidth',3};
+
 Npoints = numel(points);
 z = cell(Npoints,1); % points
 w = cell(Npoints,1); % unit vectors of direction of curve through each point
@@ -81,8 +66,8 @@ tout = cell(Npoints,1); % tension of curve out from point
 for n = 1:Npoints
     pp = points{n};
     w{n} = [NaN NaN NaN];
-    tout{n} = p.Results.tension;
-    tin{n} = p.Results.tension;
+    tout{n} = tension;
+    tin{n} = tension;
     if iscell(pp)
         % for input in the form pp := { [x1 y1 z1] s1 t1_in t1_out }
         veclen = numel(pp);
@@ -193,7 +178,7 @@ rho = (2+alpha)/(1+(1-c)*ct+c*cp);
 sigma = (2-alpha)/(1+(1-c)*cp+c*ct);
 end
 function [Q] = plot_bezier(P1,P2,P3,P4,linestyle)
-N = 50;
+N = 100;
 t = linspace(0,1,N)';
 c1 = 3*(P2 - P1);
 c2 = 3*(P1 - 2*P2 + P3);
