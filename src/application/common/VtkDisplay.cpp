@@ -2017,11 +2017,13 @@ namespace piper {
                     1, highlights._p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
                 lut->SetAlpha(actor->GetProperty()->GetOpacity());
             }
+            actorsMapper->SetScalarModeToUsePointData();
+            actorsMapper->GetInput()->GetPointData()->SetActiveScalars(scalarArrayName.data());
             actor->GetProperty()->SetOpacity(lut->GetAlpha());
             actorsMapper->SetLookupTable(lut); // use the specified one
             actorsMapper->SetScalarVisibility(1);
-            actorsMapper->SetScalarModeToUseCellData();
-            actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
+         //   actorsMapper->SetScalarModeToUseCellData();
+          //  actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
             if (lut->GetAlpha() < 1)
                 rw->hasTransparentObjects = true;
         }

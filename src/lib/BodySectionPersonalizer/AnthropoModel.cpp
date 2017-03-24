@@ -736,6 +736,15 @@ namespace piper
                 double *point = targetModel->GetPoint(inverseNid[n->getId()]);
                 n->setCoord(point[0], point[1], point[2]);
             }
+            vtkSmartPointer<vtkDoubleArray> nuggetMap = vtkSmartPointer<vtkDoubleArray>::New();
+            nuggetMap->SetNumberOfComponents(1);
+            nuggetMap->SetNumberOfTuples(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetNumberOfPoints());
+            for (vtkIdType i = 0; i < nuggetMap->GetNumberOfTuples(); i++)
+            {
+                nuggetMap->SetValue(i, ctrlPtWeight[i]);
+            }
+            nuggetMap->SetName("nuggetmap");
+            m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->AddArray(nuggetMap);
         }
 
         void AnthropoModel::applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget) {

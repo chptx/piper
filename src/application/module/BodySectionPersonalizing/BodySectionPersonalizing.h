@@ -374,7 +374,7 @@ namespace piper {
             // KRIGING
             Q_INVOKABLE void krige();
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
-
+            Q_INVOKABLE void generatePreview();
 
             void setOperationSignals(bool moduleData, bool anthropomodel);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);

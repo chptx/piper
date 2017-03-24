@@ -15,6 +15,8 @@
 #include <vtkProperty.h>
 #include <vtkPointData.h>
 
+#include <vtkColorTransferFunction.h>
+
 namespace piper {
     using namespace hbm;
     using namespace anthropometricmodel;
@@ -1543,6 +1545,34 @@ namespace piper {
             if (type.substr(0, 7) == "SECTION")
                 return false;
             return true;
+        }
+        
+        void BodySectionPersonalizing::generatePreview()
+        {
+
+            vtkSmartPointer<vtkDoubleArray> map = vtkDoubleArray::SafeDownCast(
+                Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nuggetmap"));
+            auto entites = Context::instance().project().model().fem().getFEModelVTK()->getVTKEntityMesh();
+            for (auto ent : *entites)
+            {
+                ent.second->GetPointData()->AddArray(map);
+                Context::instance().display().UpdateActor(ent.first);
+            }
+            double minVal = DBL_MAX;
+            double maxVal = DBL_MIN;
+            for (vtkIdType i = 0; i < map->GetNumberOfTuples(); i++)
+            {
+                if (map->GetValue(i) > maxVal)
+                    maxVal = map->GetValue(i);
+                if (map->GetValue(i) < minVal)
+                    minVal = map->GetValue(i);
+            }
+            vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+            ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
+            ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
+            Context::instance().display().UpdateActor("full_model");
+            Context::instance().display().HighlightElementsByScalars("", "nuggetmap", ctf);
+            Context::instance().display().Render();
         }
     }
 }
