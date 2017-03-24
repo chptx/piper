@@ -302,6 +302,10 @@ double const* AbstractAnthropoComponentNode::getLocalFrameMatrix(piper::hbm::Hum
 }
 
 
+AnthropoFrame const& AbstractAnthropoComponentNode::getLocalFrame(piper::hbm::HumanBodyModel *const model) {
+    compute(model);
+    return m_sectionentity;
+}
 
 
 #pragma region AnthropoBodySection

@@ -5,6 +5,7 @@
 #include "hbm/HumanBodyModel.h"
 
 using namespace piper::anthropometricmodel;
+using namespace piper::hbm;
 
 
 #pragma region AnthropoBodySegment
@@ -286,7 +287,11 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     //std::cout << "doCompute segment 3-2 " << m_name << std::endl;
     transformation = realign * transformation;
     m_sectionentity = transformation * m_sectionentity;
-    m_sectionentity.translation() = m_component.col(0);
+
+    if (!m_centerParent)
+        m_sectionentity.translation() = m_component.col(0);
+    else 
+        m_sectionentity.translation() = getCenterFromParentIntersection(parent, model);
     //std::cout << "doCompute segment 3-3 " << m_name << std::endl;
     setComputed(true);
     //std::cout << "doCompute segment 4 " << m_name << std::endl;
@@ -334,6 +339,124 @@ bool AnthropoBodySegment::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
             return false;
     }
     return true;
+}
+
+
+Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoComponentNode* parent, HumanBodyModel *const model) const {
+    // from http://geomalgorithms.com/a07-_distance.html
+
+    double const SMALL_NUM = 0.00000001;
+    if (parent->type() == AnthropoComponentType::SEGMENT) {
+        Eigen::Matrix3Xd const& segmentcoord = parent->getComponentCoord(model);
+        Coord S1P0 = m_component.col(0);
+        Coord S1P1 = m_component.col(m_component.cols() - 1);
+        Coord S2P0 = segmentcoord.col(0);
+        Coord S2P1 = segmentcoord.col(segmentcoord.cols() - 1);
+
+        Coord u = S1P1 - S1P0;
+        Coord v = S2P1 - S2P0;
+        Coord w = S1P0 - S2P0;
+
+        double a = u.dot(u);
+        double b = u.dot(v);
+        double c = v.dot(v);
+        double d = u.dot(w);
+        double e = v.dot(w);
+        double D = a*c - b*b;
+        double sc, sN, sD = D;
+        double tc, tN, tD = D;;
+
+        // compute the line parameters of the two closest points
+        if (D < SMALL_NUM) { // the lines are almost parallel
+            sN = 0.0;         // force using point P0 on segment S1
+            sD = 1.0;         // to prevent possible division by 0.0 later
+            tN = e;
+            tD = c;
+        }
+        else {                 // get the closest points on the infinite lines
+            sN = (b*e - c*d);
+            tN = (a*e - b*d);
+            if (sN < 0.0) {        // sc < 0 => the s=0 edge is visible
+                sN = 0.0;
+                tN = e;
+                tD = c;
+            }
+            else if (sN > sD) {  // sc > 1  => the s=1 edge is visible
+                sN = sD;
+                tN = e + b;
+                tD = c;
+            }
+        }
+
+        if (tN < 0.0) {            // tc < 0 => the t=0 edge is visible
+            tN = 0.0;
+            // recompute sc for this edge
+            if (-d < 0.0)
+                sN = 0.0;
+            else if (-d > a)
+                sN = sD;
+            else {
+                sN = -d;
+                sD = a;
+            }
+        }
+        else if (tN > tD) {      // tc > 1  => the t=1 edge is visible
+            tN = tD;
+            // recompute sc for this edge
+            if ((-d + b) < 0.0)
+                sN = 0;
+            else if ((-d + b) > a)
+                sN = sD;
+            else {
+                sN = (-d + b);
+                sD = a;
+            }
+        }
+        // finally do the division to get sc and tc
+        sc = (abs(sN) < SMALL_NUM ? 0.0 : sN / sD);
+        tc = (abs(tN) < SMALL_NUM ? 0.0 : tN / tD);
+
+        Coord P1inter = S1P0 + (sc * u);
+        Coord P2inter = S2P0 + (tc * v);
+
+        // get the difference of the two closest points
+        double ShortDist = (w + P1inter - P2inter).norm();  // =  S1(sc) - S2(tc)
+
+        //std::cout << "P1inter : " << P1inter[0] << " , " << P1inter[1] << " , " << P1inter[2] << std::endl;
+        //std::cout << "P2inter : " << P2inter[0] << " , " << P2inter[1] << " , " << P2inter[2] << std::endl;
+        //std::cout << "dist(P1inter,P2inter) : " << ShortDist << std::endl;
+        return P1inter;
+    }
+    else {
+        // compute insertection between xy plane parent section frame and segment
+        Coord S1P0 = m_component.col(0);
+        Coord S1P1 = m_component.col(m_component.cols() - 1);
+
+        Coord PVO = parent->getLocalFrame(model).translation();
+        Coord PVn = parent->getLocalFrame(model).rotation().col(2);
+        
+        Coord u = S1P1 - S1P0;
+        Coord w = S1P0 - PVO;
+
+        double D = PVn.dot(u);
+        double N = -PVn.dot(w);
+
+        if (fabs(D) < SMALL_NUM) {           // segment is parallel to plane
+            if (N == 0)                      // segment lies in plane
+                return S1P0;
+            else
+                return S1P0;                    // no intersection
+        }
+        // they are not parallel
+        // compute intersect param
+        float sI = N / D;
+        if (sI < 0 || sI > 1)
+            return S1P0;                        // no intersection
+
+        //*I = S.P0 + sI * u;                  // compute segment intersect point
+        return S1P0 + sI * u;
+
+    }
 }
 
 #pragma endregion AnthropoBodySegment

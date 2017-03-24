@@ -138,6 +138,8 @@ namespace piper {
             bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
 
             static void getPointatPosition(Eigen::Matrix3Xd& segmentcoord, double const& position, AnthropoFrame& frame);
+
+            hbm::Coord getCenterFromParentIntersection(AbstractAnthropoComponentNode* parent, piper::hbm::HumanBodyModel *const model) const;
         };
 
 

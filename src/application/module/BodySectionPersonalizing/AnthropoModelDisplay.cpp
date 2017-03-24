@@ -335,8 +335,19 @@ namespace piper {
                 drawnHightlight[name].push_back(COMPONENT_HIGHLIGHT + name);
                 m_display.SetObjectColor(COMPONENT_TARGET + name, ANTHROPO_COLOR_TARGET_SELECTED_1);
                 m_display.SetObjectColor(COMPONENT_CP_TARGET + name, ANTHROPO_COLOR_TARGET_SELECTED_1);
-                if (subcompo) {
-                    // highlight target
+                if (subcompo && m_anthropomodel.getAnthropoComponent(name)->isDefined()) {
+                    hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
+                    // display section frame
+                    double const* tmp = m_anthropomodel.getAnthropoComponent(name)->getLocalFrameMatrix(phbm);
+                    double tmp_transpose[16];
+                    for (int i = 0; i < 4; ++i) {
+                        for (int j = 0; j < 4; ++j) {
+                            double value = tmp[i + j * 4];
+                            tmp_transpose[j + i * 4] = value;
+                        }
+                    }
+                    drawnHightlight[name].push_back(COMPONENT_FRAME);
+                    m_display.AddAxesActor(drawer.frame(tmp_transpose, 50.0), COMPONENT_FRAME, false);
                     //draw landmark
                     std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
                     QVariantList landvisibility;

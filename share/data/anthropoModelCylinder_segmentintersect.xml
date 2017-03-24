@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-anthropometricModel version="0.9.0">
+    <anthropometricModel>
+        <anthropoComponent type="SEGMENT">
+            <name>compSegment</name>
+            <viapoint cp_viapoint="1" cp_landmark="0">point_sup </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">point_inf </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>compSegment2</name>
+            <centerPosition onParent="true"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">start_seg2 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">end_seg2 </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_segment</name>
+            <type>SEGMENT_LENGTH</type>
+            <scaling relative="0"/>
+            <componentReference name="compSegment"/>
+            <component>
+                <name>compSegment</name>
+                <weight>1.0</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_segment2</name>
+            <type>SEGMENT_LENGTH</type>
+            <scaling relative="0"/>
+            <componentReference name="compSegment2"/>
+            <component>
+                <name>compSegment2</name>
+                <weight>1.0</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoTree>
+            <node>
+                <name>compSegment</name>
+                <node>
+                    <name>compSegment2</name>
+                </node>
+            </node>
+        </anthropoTree>
+    </anthropometricModel>
+</piper-anthropometricModel>

@@ -169,6 +169,12 @@ namespace piper {
             */
             double const* getLocalFrameMatrix(piper::hbm::HumanBodyModel *const model);
             /*!
+            *  \brief get local frame
+            *
+            * \return: const reference to the AnthropoFrame
+            */
+            AnthropoFrame const& getLocalFrame(piper::hbm::HumanBodyModel *const model);
+            /*!
             *  \brief get the value of the component dimensions according to a AnthropoDimensionType
             *
             * \param hbm: pointer to an hbm

@@ -21,4 +21,15 @@
 			<id>19</id>
 		</keyword>
 	</landmarks>
+    	<!-- LANDMARK -->
+	<landmarks name="start_seg2" type="point">
+		<keyword kw="*NODE">
+			<id>35</id>
+		</keyword>
+	</landmarks>
+	<landmarks name="end_seg2" type="point">
+		<keyword kw="*NODE">
+			<id>125</id>
+		</keyword>
+	</landmarks>
 </model_description>
