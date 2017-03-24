@@ -619,7 +619,7 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
             pointTargetLoc->SetDataSet(skinAndBonesTarget);
             pointTargetLoc->BuildLocator();
 
-            double curPointSrc[3], curPointTarget[3], avgDisplacement[2][3], tempTarget[3], tempSource[3], tempDisplacement[3];
+            double curPointSrc[3], curPointTarget[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
             bool *mapRejected = new bool[skinAndBonesSrc->GetNumberOfPoints()];
             std::fill(mapRejected, mapRejected + skinAndBonesSrc->GetNumberOfPoints(), false);
@@ -627,6 +627,7 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
             for (vtkIdType i = 0; i < skinAndBonesSrc->GetNumberOfPoints(); i++)
                 randomOrder[i] = i;
             std::random_shuffle(&randomOrder[0], &randomOrder[skinAndBonesSrc->GetNumberOfPoints()]);
+            double wBone = 1 - (boneOut.size() / (boneOut.size() + skinOut.size()));
             for (vtkIdType k = 0; k < skinAndBonesSrc->GetNumberOfPoints(); k++)
             {
                 vtkIdType i = randomOrder[k];
@@ -636,38 +637,53 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
                 double curNugget = nugget;
                 for (int l = 0; l < 2; l++) // do it for target and source positions
                 {
-                    avgDisplacement[l][0] = 0;
-                    avgDisplacement[l][1] = 0;
-                    avgDisplacement[l][2] = 0;
+                    avgDisplacement[0] = 0;
+                    avgDisplacement[1] = 0;
+                    avgDisplacement[2] = 0;
                     double distSum = 0;
+                    int noOfSkin = 0, noOfBone = 0;
                     for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                     {
-                        if (mapRejected[neighbors->GetId(j)])
+
+                        if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
+                            continue;
+                        if (neighbors->GetId(j) < (vtkIdType) boneOut.size())
+                            noOfBone++;
+                        else
+                            noOfSkin++;
+                    }
+                    for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                    {
+                        if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
                             continue;
                         skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
                         skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
                         double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
                         if (distWeight < DBL_EPSILON)
                             continue;
-                        distWeight = 1;// / distWeight;
+                        bool isABone = neighbors->GetId(j) < (vtkIdType)boneOut.size();
+                        if (l==0)
+                            distWeight = 1 / distWeight;
+                        else
+                            distWeight = (isABone ? wBone : (1 - wBone)) / (distWeight * (isABone ? noOfBone : noOfSkin));
                         distSum += distWeight;
                         vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
                         vtkMath::MultiplyScalar(tempDisplacement, distWeight);
-                        vtkMath::Add(avgDisplacement[l], tempDisplacement, avgDisplacement[l]);
+                        vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
                     }
                     // compute the weighted average from the sum
                     if (distSum != 0)
                     {
-                        vtkMath::MultiplyScalar(avgDisplacement[l], 1 / distSum); // average the weights
-                        vtkMath::Add(avgDisplacement[l], curPointSrc, avgDisplacement[l]); // avgDisplacement becomes avgTarget
-                        double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement[l], curPointTarget));
+                        vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
+                        if (l == 1)
+                            curNugget = -4 * vtkMath::Norm(avgDisplacement);
+                        vtkMath::Add(avgDisplacement, curPointSrc, avgDisplacement); // avgDisplacement becomes avgTarget
+                        double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointTarget));
                         if (l == 0) // src processing = decimation
                         {
                             if (deviationFromAvg <= decimateAvgDev)
                                 mapRejected[i] = true;
                         }
-                        else // targets processing = setting nugget
-                            curNugget = -3*deviationFromAvg;
                     }
                     if (l == 0)
                         pointTargetLoc->FindPointsWithinRadius(decimateRadius, curPointTarget, neighbors);
