@@ -894,13 +894,15 @@ namespace piper
                     {
                         cpBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
                         cpBoxLocators[n.first->ID]->SetDataSet(cpHolder);
-                        cpBoxLocators[n.first->ID]->BuildLocator();
+                        if (cpHolder->GetNumberOfPoints() > 0)
+                            cpBoxLocators[n.first->ID]->BuildLocator();
                     }
                     #pragma omp section
                     {
                         apBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
                         apBoxLocators[n.first->ID]->SetDataSet(apHolder);
-                        apBoxLocators[n.first->ID]->BuildLocator();
+                        if (apHolder->GetNumberOfPoints() > 0)
+                            apBoxLocators[n.first->ID]->BuildLocator();
                     }
                 }
             }
@@ -923,7 +925,7 @@ namespace piper
 
                 // add nodes and control points near boundary to this boxe's set of nodes/CPs to ensure smooth transformation between boxes
                 double corners[4][3]; // coordinates of the four corners of the boundary face
-                int N = 20; // parameter, how many nearest neighbors to search for
+                int N = 40; // parameter, how many nearest neighbors to search for
                 for (int k = 0; k < 6; k++)
                 {
                     for (vtkOBBNodePtr n : iter->first->faceNeighbors[k])

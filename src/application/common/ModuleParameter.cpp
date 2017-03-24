@@ -43,8 +43,8 @@ void ModuleParameter::setDefault()
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP, static_cast<unsigned int>(4000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP, static_cast<unsigned int>(30000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION, static_cast<double>(0.3));
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS, static_cast<double>(50));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION, static_cast<double>(0.2));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS, static_cast<double>(30));
 }
 
 bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)
