@@ -40,7 +40,9 @@ public slots:
     QList<QVariant> getPredictorListFromCSV();
     QString getAbsoluteScriptPath();
     QString getAbsoluteDatabasePath();
+    QString getAbsolutePathFromFile(QString filePath);
     void getNumberOfSubject();
+    QString returnFolderPathFromFilePath(QString filePath);
 signals:
     void testOctaveComputeResultChanged(int result);
     void deformed();
