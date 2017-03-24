@@ -2,7 +2,6 @@
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
 #include <vtkPointData.h>
-#include <vtkKdTreePointLocator.h>
 #include <vtkMath.h>
 
 
@@ -664,6 +663,74 @@ namespace piper
             krigingDeformer->ClearSystemMatrix();
     }
 
+    void KrigingPiperInterface::extractFaceNeighborhood(vtkSmartPointer<vtkKdTreePointLocator> cpLocator,
+        vtkSmartPointer<vtkKdTreePointLocator> apLocator, int paramNClosestPoints, double(&face)[4][3],
+        vtkSmartPointer<vtkIdList> addCP, vtkSmartPointer<vtkIdList> addAP)
+    {
+        vtkSmartPointer<vtkIdList> nearestNeighbors = vtkSmartPointer<vtkIdList>::New();
+        double farthestPoint[3];
+        vtkIdType i;
+        // start at a corner as the boundary sample point
+        cpLocator->FindClosestNPoints(paramNClosestPoints, face[0], nearestNeighbors);
+        for (i = 0; i < nearestNeighbors->GetNumberOfIds(); i++)
+            addCP->InsertUniqueId(nearestNeighbors->GetId(i));
+
+        // now process nodes to deform within the radius of the boundary sample point
+        cpLocator->GetDataSet()->GetPoint(nearestNeighbors->GetId(nearestNeighbors->GetNumberOfIds() - 1), farthestPoint);
+        double radius = sqrt(vtkMath::Distance2BetweenPoints(face[0], farthestPoint));
+        apLocator->FindPointsWithinRadius(radius, face[0], nearestNeighbors);
+        for (i = 0; i < nearestNeighbors->GetNumberOfIds(); i++)
+            addAP->InsertUniqueId(nearestNeighbors->GetId(i));
+
+        // direction vectors - we will cover the face starting from corner 0 to the opposite one (index 2)
+        double dir1[3], dir3[3]; // directions to face-points with indices 1 and 3
+        vtkMath::Subtract(face[1], face[0], dir1);
+        double dir1norm = vtkMath::Norm(dir1);
+        if (dir1norm == 0)  return;
+        vtkMath::Subtract(face[3], face[0], dir3);
+        double dir3norm = vtkMath::Norm(dir3);
+        if (dir3norm == 0)  return;
+        double coveredSquare = radius; // the edge length of the square inside the sphere on the surface of the face - a safe "covered area" measure        
+        // now process recursively the three remaining quadriliterals of this face when the covered square gets cutted off
+        double subQuad[4][3];
+        // make face[0] + dir1/2/3 = corner points of the three new subquads -> normalize, then multiply by coveredSquare distance
+        vtkMath::MultiplyScalar(dir1, coveredSquare / dir1norm);
+        vtkMath::MultiplyScalar(dir3, coveredSquare / dir3norm);
+        if (dir1norm > coveredSquare) // we have not yet covered the border of the face along the direction of point 1
+        {
+            for (i = 0; i < 3; i++)
+            {
+                subQuad[0][i] = face[0][i] + dir1[i];
+                subQuad[1][i] = face[1][i];
+                subQuad[2][i] = face[1][i] + dir3[i];
+                subQuad[3][i] = face[0][i] + dir1[i] + dir3[i];
+            }
+            extractFaceNeighborhood(cpLocator, apLocator, paramNClosestPoints, subQuad, addCP, addAP);
+        }
+        if (dir3norm > coveredSquare) // we have not yet covered the border of the face along the direction of point 3
+        {
+            for (i = 0; i < 3; i++)
+            {
+                subQuad[0][i] = face[0][i] + dir3[i];
+                subQuad[1][i] = face[0][i] + dir1[i] + dir3[i];
+                subQuad[2][i] = face[3][i] + dir1[i];
+                subQuad[3][i] = face[3][i];
+            }
+            extractFaceNeighborhood(cpLocator, apLocator, paramNClosestPoints, subQuad, addCP, addAP);
+
+            if (dir1norm > coveredSquare) // if both dir1 and dir3 were not covered yet, there is also the third quadrilateral (in the direction of point 2)
+            {
+                for (i = 0; i < 3; i++)
+                {
+                    subQuad[0][i] = face[0][i] + dir1[i] + dir3[i];
+                    subQuad[1][i] = face[1][i] + dir3[i];
+                    subQuad[2][i] = face[2][i];
+                    subQuad[3][i] = face[3][i] + dir1[i];
+                }
+                extractFaceNeighborhood(cpLocator, apLocator, paramNClosestPoints, subQuad, addCP, addAP);
+            }
+        }
+    }
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
         VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
@@ -727,7 +794,7 @@ namespace piper
             // select nodes on the boundary of the box as control points
             // do it by checking if they have a neighbour outside the box
             vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
-            for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+     /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
             {
                 if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
                     && control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)// ...and is not a control node already, it is a candidate to be a control node
@@ -753,7 +820,7 @@ namespace piper
                         }
                     }
                 }
-            }
+            }*/
 
             // split box into smaller one if there are too many control points / other nodes inside of it
             // first "squeeze" the control points and selected points array, i.e. create an array that has only the indices of the selected nodes
@@ -761,7 +828,7 @@ namespace piper
             controlNodesSqueezed->SetNumberOfComponents(1);
             vtkSmartPointer<vtkIntArray> selNodesSqueezed = vtkSmartPointer<vtkIntArray>::New();
             selNodesSqueezed->SetNumberOfComponents(1);
-            for (vtkIdType i = 0; i < control_nodes->GetNumberOfTuples(); i++)
+            for (i = 0; i < control_nodes->GetNumberOfTuples(); i++)
             {
                 if (control_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED) controlNodesSqueezed->InsertNextValue(i);
                 if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED) selNodesSqueezed->InsertNextValue(i);
@@ -785,8 +852,64 @@ namespace piper
             krigMatrixTime = 0;
 #endif
 
+            // build point locators for finding relevant control points and regular points near boundaries
+            std::map<vtkIdType , vtkSmartPointer<vtkKdTreePointLocator>> cpBoxLocators;
+            std::map<vtkIdType, vtkSmartPointer<vtkKdTreePointLocator>> apBoxLocators;
+            double CP[3];
+            i = 0;
+            for (auto &n : splittedBoxes)
+            {
+                vtkSmartPointer<vtkPoints> pointsCP = vtkSmartPointer<vtkPoints>::New();
+                pointsCP->SetNumberOfPoints(n.second[0]->GetNumberOfTuples());
+                vtkSmartPointer<vtkIdTypeArray> origCPID = vtkSmartPointer<vtkIdTypeArray>::New();
+                origCPID->SetNumberOfValues(n.second[0]->GetNumberOfTuples());
+                origCPID->SetName("CPorig");
+                for (vtkIdType j = 0; j < n.second[0]->GetNumberOfTuples(); j++)
+                {
+                    referencePoints->GetPoint(n.second[0]->GetValue(j), CP);
+                    origCPID->SetValue(j, n.second[0]->GetValue(j));
+                    pointsCP->SetPoint(j, CP);
+                }
+                vtkSmartPointer<vtkPoints> pointsAP = vtkSmartPointer<vtkPoints>::New();
+                pointsAP->SetNumberOfPoints(n.second[1]->GetNumberOfTuples());
+                vtkSmartPointer<vtkIdTypeArray> origAPID = vtkSmartPointer<vtkIdTypeArray>::New();
+                origAPID->SetNumberOfValues(n.second[1]->GetNumberOfTuples());
+                origAPID->SetName("APorig");
+                for (vtkIdType j = 0; j < n.second[1]->GetNumberOfTuples(); j++)
+                {
+                    referencePoints->GetPoint(n.second[1]->GetValue(j), CP);
+                    origAPID->SetValue(j, n.second[1]->GetValue(j));
+                    pointsAP->SetPoint(j, CP);
+                }
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                cpHolder->SetPoints(pointsCP);
+                cpHolder->GetPointData()->AddArray(origCPID);
+                vtkSmartPointer<vtkPolyData> apHolder = vtkSmartPointer<vtkPolyData>::New();
+                apHolder->GetPointData()->AddArray(origAPID);
+                apHolder->SetPoints(pointsAP);
+                n.first->ID = i++;
+                #pragma omp parallel sections
+                {
+                    #pragma omp section
+                    {
+                        cpBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                        cpBoxLocators[n.first->ID]->SetDataSet(cpHolder);
+                        cpBoxLocators[n.first->ID]->BuildLocator();
+                    }
+                    #pragma omp section
+                    {
+                        apBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                        apBoxLocators[n.first->ID]->SetDataSet(apHolder);
+                        apBoxLocators[n.first->ID]->BuildLocator();
+                    }
+                }
+            }
+
             for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
             {
+                // do not process "insignificant" boxes - but still keep them to be potentially used as neighbors
+                if (iter->second[0]->GetNumberOfTuples() < 5)
+                    continue;
 #if PIPER_KRIGING_PROFILING
                 start = clock();
                 int addedBoundaryCtrlNds = 0;
@@ -797,13 +920,129 @@ namespace piper
                     sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                     control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                 }
-                for (vtkIdType ctrlIter = 0; ctrlIter < (*iter).second[0]->GetNumberOfTuples(); ctrlIter++)
-                    control_nodes->SetValue((*iter).second[0]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
-                for (vtkIdType ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
-                    sel_nodes->SetValue((*iter).second[1]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
+
+                // add nodes and control points near boundary to this boxe's set of nodes/CPs to ensure smooth transformation between boxes
+                double corners[4][3]; // coordinates of the four corners of the boundary face
+                int N = 20; // parameter, how many nearest neighbors to search for
+                for (int k = 0; k < 6; k++)
+                {
+                    for (vtkOBBNodePtr n : iter->first->faceNeighbors[k])
+                    {
+                        if (n != NULL) // if there is a neighboring box, process the boundary
+                        {
+                            vtkSmartPointer<vtkIdTypeArray> cpOrig = vtkIdTypeArray::SafeDownCast(
+                                cpBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("CPorig"));
+                            vtkSmartPointer<vtkIdTypeArray> apOrig = vtkIdTypeArray::SafeDownCast(
+                                apBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("APorig"));
+                            // if the box has only few control points, use them all
+                            if (cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints() <= N)
+                            {
+                                for (i = 0; i < cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
+                                    iter->second[0]->InsertNextValue(cpOrig->GetValue(i));
+                                for (i = 0; i < apBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
+                                    iter->second[1]->InsertNextValue(apOrig->GetValue(i));
+                            }
+                            else
+                            {
+                                vtkSmartPointer<vtkIdList> addCP = vtkSmartPointer<vtkIdList>::New();
+                                vtkSmartPointer<vtkIdList> addAP = vtkSmartPointer<vtkIdList>::New();
+                                iter->first->GetBoundaryFace(k, corners);
+                                extractFaceNeighborhood(cpBoxLocators[n->ID], apBoxLocators[n->ID],
+                                    N, corners, addCP, addAP);
+                                // write the results
+                                for (i = 0; i < addCP->GetNumberOfIds(); i++)
+                                    iter->second[0]->InsertNextValue(cpOrig->GetValue(addCP->GetId(i)));
+                                for (i = 0; i < addAP->GetNumberOfIds(); i++)
+                                    iter->second[1]->InsertNextValue(apOrig->GetValue(addAP->GetId(i)));
+                            }
+                        }
+                    }
+                }
+
+                for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[0]->GetNumberOfTuples(); ctrlIter++)
+                    control_nodes->SetValue(iter->second[0]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
+                for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[1]->GetNumberOfTuples(); ctrlIter++)
+                    sel_nodes->SetValue(iter->second[1]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
+
+                // add points to deform from neigboring boxes - for each face neighbor, consider it + all it's neighbors to get a fully enclosed area around current box
+       /*         std::vector<vtkOBBNodePtr> neighbors;
+                for (i = 0; i < 6; i++) // for each face neighbor of this boxes
+                {
+                    vtkOBBNodePtr curNei = iter->first->faceNeighbors[i];
+                    if (curNei)
+                    {
+                        neighbors.push_back(curNei);
+                        // the axes of each box are ordered by length -> they do not have to be aligned with the neighbor
+                        // -> there is (probably) no clever way to determine which boxes have already been added to the collections -> compare it - there will be at most 9*6 boxes, so it doesn't cost anything
+                        for (int j = 0; j < 6; j++)
+                        {
+                            if (curNei->faceNeighbors[j])
+                            {
+                                bool isAlreadyIn = false;
+                                for (vtkOBBNodePtr &o : neighbors)
+                                {
+                                    if (o == curNei)
+                                    {
+                                        isAlreadyIn = true;
+                                        break;
+                                    }
+                                }
+                                if (!isAlreadyIn)
+                                    neighbors.push_back(curNei);
+                            }
+                        }
+                    }
+                }
+                int counter = 0;
+                for (vtkOBBNodePtr neighbor : neighbors)
+                {
+                    for (auto &boxSet : splittedBoxes) // find this neighbor in the collection that has it's points as well
+                    {
+                        if (neighbor == boxSet.first)
+                        {
+                            // mark points of that box as selected
+                            for (vtkIdType ctrlIter = 0; ctrlIter < boxSet.second[1]->GetNumberOfTuples(); ctrlIter++)
+                            {
+                                if (sel_nodes->GetValue(boxSet.second[1]->GetValue(ctrlIter)) == IS_NOT_PRIMITIVE_SELECTED)
+                                    counter++;
+                                sel_nodes->SetValue(boxSet.second[1]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
+
+                            }
+                        }
+                    }
+                }
+                std::cout << "added " << counter << " extra points to krige" << std::endl;
+                double boxCentroid[3];
+                counter = 0;
+                for (auto &boxSet : splittedBoxes) // add one control point for each other box
+                {
+                    for (i = 0; i < 3; i++) // centroid = corner + 0.5 * direction to opposite corner
+                        boxCentroid[i] = boxSet.first->Corner[i]
+                            + boxSet.first->Axes[0][i] * 0.5 + boxSet.first->Axes[1][i] * 0.5 + boxSet.first->Axes[2][i] * 0.5;
+                    // find a point close enough to the center - we don't need to go through all of them
+                    // let's do / 8 -> if the point is in the inner 25% of the box (1/8 eps in both direction from the actual centroid -> 1/4 of volume)
+                    double eps0 = vtkMath::Norm(boxSet.first->Axes[0]) / 2; 
+                    double eps1 = vtkMath::Norm(boxSet.first->Axes[1]) / 2;
+                    double eps2 = vtkMath::Norm(boxSet.first->Axes[2]) / 2;
+
+                    for (i = 0; i < boxSet.second[0]->GetNumberOfTuples(); i++) // go through the CP candidates
+                    {
+                        referencePoints->GetPoint(boxSet.second[0]->GetValue(i), CP);
+                        if ((CP[0] > boxCentroid[0] - eps0) && (CP[0] < boxCentroid[0] + eps0)
+                            && (CP[1] > boxCentroid[1] - eps1) && (CP[1] < boxCentroid[1] + eps1)
+                            && (CP[2] > boxCentroid[2] - eps2) && (CP[2] < boxCentroid[2] + eps2)
+                            )
+                        {
+                            if (control_nodes->GetValue(boxSet.second[0]->GetValue(i)) == IS_NOT_PRIMITIVE_SELECTED)
+                                counter++;
+                            control_nodes->SetValue(boxSet.second[0]->GetValue(i), IS_PRIMITIVE_SELECTED);
+                        }
+                    }
+                }
+                std::cout << "added " << counter << " extra control points" << std::endl;*/
 
                 // add boundary control nodes to each splitted bounding box
-                for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+         /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
                     if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
                         && control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)// ...and is not a control node already, it is a candidate to be a control node
@@ -828,7 +1067,7 @@ namespace piper
                             }
                         }
                     }
-                }
+                }*/
                 if (decimateControlPoints)
                 {
                     // decimate control points
@@ -868,21 +1107,19 @@ namespace piper
                 {
                     // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
                     // or write the new points to the mesh in case of progressive smoothing being active
-                    for (vtkIdType ctrlIter = 0; ctrlIter < (*iter).second[1]->GetNumberOfTuples(); ctrlIter++)
+                    for (vtkIdType ctrlIter = 0; ctrlIter < sel_nodes->GetNumberOfTuples(); ctrlIter++)
                     {
-                        if (useProgressiveKriging)
+                        if (sel_nodes->GetValue(ctrlIter) == IS_PRIMITIVE_SELECTED)
                         {
-                            // write the results now - progressive smoothing
-                            deformedMesh->GetPoints()->SetPoint((*iter).second[1]->GetValue(ctrlIter),
-                                result->GetPoint((*iter).second[1]->GetValue(ctrlIter))[0],
-                                result->GetPoint((*iter).second[1]->GetValue(ctrlIter))[1],
-                                result->GetPoint((*iter).second[1]->GetValue(ctrlIter))[2]);
-                            result->SetPoint((*iter).second[1]->GetValue(ctrlIter), 0, 0, 0);
-                        }
-                        else
-                        {
-                            timesModified->SetValue((*iter).second[1]->GetValue(ctrlIter), //(*iter).second[1]->GetValue(ctrlIter) = index of a selected point
-                                timesModified->GetValue((*iter).second[1]->GetValue(ctrlIter)) + 1);
+                            if (useProgressiveKriging)
+                            {
+                                double *point = result->GetPoint(ctrlIter);
+                                // write the results now - progressive smoothing
+                                deformedMesh->GetPoints()->SetPoint(ctrlIter, point[0], point[1], point[2]);
+                                result->SetPoint(ctrlIter, 0, 0, 0);
+                            }
+                            else
+                                timesModified->SetValue(ctrlIter, timesModified->GetValue(ctrlIter) + 1);
                         }
                     }
                 }
@@ -932,7 +1169,7 @@ namespace piper
         {
             // if it is selected for kriging, add it to the srcNodes
             // if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
-            if (selectedIDs->GetValue(i) == 1)
+            if (selectedIDs->GetValue(i) == IS_PRIMITIVE_SELECTED)
             {
                 NodePtr node = std::make_shared<Node>();
                 node->setId(i);
@@ -940,7 +1177,7 @@ namespace piper
                 node->setCoord(point[0], point[1], point[2]);
                 nodes.setEntity(node);
             }
-            if (controlIDs->GetValue(i) == 1) // if it is a control point, create coordinates for target and source
+            if (controlIDs->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it is a control point, create coordinates for target and source
             {
                 n.setId(i);
                 double *point = originalMeshPoints->GetPoint(i);
