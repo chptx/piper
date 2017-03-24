@@ -7,6 +7,8 @@
 
 using namespace piper::hbm;
 
+using namespace piper;
+
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
 TEST(Kriging_test, testMove3DPointsToFEModel){

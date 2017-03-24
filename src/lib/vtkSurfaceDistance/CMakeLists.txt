@@ -38,5 +38,5 @@ add_library(vtkSurfaceDistance ${HEADER_FILES} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME}  ${VTK_LIBRARIES})
 
 INSTALL (TARGETS vtkSurfaceDistance DESTINATION lib)
-INSTALL (FILES vtkSurfaceDistance DESTINATION include)
+INSTALL (FILES ${HEADER_FILES} DESTINATION include/piper/vtkSurfaceDistance)
 
