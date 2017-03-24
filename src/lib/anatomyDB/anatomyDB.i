@@ -64,6 +64,7 @@ bool isSkin(std::string const& name);
 bool isLandmark(std::string const& name);
 bool isEntitySubClassOf(std::string const& name, std::string const& className);
 bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
+bool isEntityFromBibliography(std::string const& entity, std::string const& bibliography);
 
 std::vector<std::string> getSubClassOfList(std::string const& className);
 std::vector<std::string> getParentClassList(std::string const& name);

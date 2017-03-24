@@ -53,5 +53,11 @@ v1.8.3 (21/10/2016)
 v1.8.4 (25/10/2016)
 - Modified spinePredictor.m and spineTransformationcs_wp3.m to account for a user-defined flag (alignChoice = arglist{6} / boolean) to align the spine to the gravity vector (gravVector = arglist{7} / [x,y,z] array)
 
+v.1.9.0 (06/03/2017)
+- Corrected behaviour according to alignChoice,
+- !! Added two arguments for the definition of lateral inflexion (check spinePredictor.m) --> thus arguments' order has been modified' !! :
+	latFlexTL = str2double(arg_list{6}); % default should be set to 0 in sofa. Max is 27.7 deg / -27.7 deg (Angle of thoraco-lumbar segment)
+	latFlexC = str2double(arg_list{7}); % default should be set to 0 in sofa. Max is 7.4 deg / -7.4 deg (Angle of cervical segment)
+- Checked script behaviour for an extensive range of combinations of gravity vector / initial spine posture ans orientation / alignChoice ; including special cases (generally +/- 90 deg orientations).
 
 

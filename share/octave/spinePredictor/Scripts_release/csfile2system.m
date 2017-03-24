@@ -25,7 +25,7 @@ for i=1:size(vert,1)
     end
 end
 
-%% Sacrum system
+%% Sacrum system (currently processed separately)
 
 systemSacr = cell(1,1);
 % systemSacr{1} = zeros(4,3);
@@ -39,9 +39,9 @@ for j=1:size(A,1)
     end
 end
 
-flagSacr = not(isempty(systemSacr{1}));
+flagSacr = not(isempty(systemSacr{1})); % not used currently
 
-%% C0 system
+%% C0 system (currently processed separately)
 systemC0 = cell(1,1);
 % systemC0{1} = zeros(4,3);
 
@@ -54,7 +54,7 @@ for j=1:size(A,1)
     end
 end
 
-flagC0 = not(isempty(systemC0{1}));
+flagC0 = not(isempty(systemC0{1})); % not used currently
 
 fprintf('Done.\n');
 end

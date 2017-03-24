@@ -32,6 +32,7 @@
         <anthropoComponent type="DIMENSION">
             <name>dim_1</name>
             <type>section_circ</type>
+            <scaling relative="true" />
             <componentReference name="section_1"/>
             <component>
                 <name>section_1</name>
@@ -51,6 +52,15 @@
                 <weight>0.7</weight>
             </component>
         </anthropoComponent>             
+        <anthropoComponent type="DIMENSION">
+            <name>dim_3</name>
+            <type>section_depth</type>
+            <componentReference name="section_2"/>
+            <component>
+                <name>section_2</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent> 
         <anthropoTree>
             <node>
                 <name>shoulder_elbow</name>

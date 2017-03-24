@@ -15,6 +15,7 @@ Dialog {
         "",
         "",
         "",
+        "",
         "Add an offset to collision computation (bone, capsule, ligament)",
         "Number of affine frames sampled per capsule",
         "Enable the distance constraints between the patella and the tibial tuberosity",
@@ -25,7 +26,6 @@ Dialog {
         "Enable frames and collisions for articular capsules and ligaments",
         "",
         "",
-        "",
         "Must be on to be able to update HBM nodes position"
     ]
 
@@ -33,8 +33,16 @@ Dialog {
         "",
         "Enable frames and collisions for articular capsules and ligaments",
         "",
-        "",
         ""
+    ]
+
+    property var help_param_Kriging : [
+        "",
+            "Maximum amount of control points per box (box will be splitted if it has more)",
+            "Maximum amount of all points per box (box will be splitted if it has more)",
+            "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
+            "Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated",
+        "Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter"
     ]
 
     property int helpLabelWidth : 200
@@ -60,6 +68,7 @@ Dialog {
     function initParameterValue() {
         param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
         param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
+        param_PhysPosi_voxelSize.value = moduleParameter.PhysPosi_voxelSize;
         param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
         param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
         param_PhysPosi_nbAffinePerCapsule.value = moduleParameter.PhysPosi_nbAffinePerCapsule
@@ -68,7 +77,6 @@ Dialog {
 
         param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
         param_PhysPosiInter_capsuleEnabled.checked = moduleParameter.PhysPosiInter_capsuleEnabled
-        param_PhysPosiInter_voxelSize.value = moduleParameter.PhysPosiInter_voxelSize;
         param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
         param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
         param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
@@ -77,13 +85,12 @@ Dialog {
 
         param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
         param_PhysPosiDefo_capsuleEnabled.checked = moduleParameter.PhysPosiDefo_capsuleEnabled
-        param_PhysPosiDefo_voxelSize.value = moduleParameter.PhysPosiDefo_voxelSize;
         param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
         param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
 
         param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
-		param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
-		param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
+        param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
+        param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
         param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
         param_Kriging_decimationRadius.text = moduleParameter.Kriging_decimationRadius;
         param_Kriging_decimationDeviation.text = moduleParameter.Kriging_decimationDeviation;
@@ -111,7 +118,7 @@ Dialog {
         initParameterHelp(layout_param_PhysPosi, help_param_PhysPosi);
         initParameterHelp(layout_param_PhysPosiInter, help_param_PhysPosiInter);
         initParameterHelp(layout_param_PhysPosiDefo, help_param_PhysPosiDefo);
-
+        initParameterHelp(layout_param_Kriging, help_param_Kriging);
     }
 
 
@@ -157,6 +164,20 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
+                    text: "voxel size:"
+                }
+                SpinBox {
+                    id: param_PhysPosi_voxelSize
+                    minimumValue: 0
+                    maximumValue: 0.1
+                    decimals: 3
+                    stepSize: 0.001 // 1 mm
+                    suffix: "m"
+                    onValueChanged: { moduleParameter.PhysPosi_voxelSize=value; }
+                }
+                Label {
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 3
                     text: "Number of collision vertices:"
                 }
                 SpinBox {
@@ -170,7 +191,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
+                    Layout.row: 4
                     text: "Collision offset (m):"
                 }
                 TextField {
@@ -185,7 +206,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
+                    Layout.row: 5
                     text: "Number frames per capsule:"
                 }
                 SpinBox {
@@ -199,7 +220,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 5
+                    Layout.row: 6
                     text: "Tibia/Patella constraint:"
                 }
                 Switch {
@@ -208,7 +229,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 6
+                    Layout.row: 7
                     text: "soft joint stiffness:"
                 }
                 StiffnessInput {
@@ -247,20 +268,6 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "voxel size:"
-                }
-                SpinBox {
-                    id: param_PhysPosiInter_voxelSize
-                    minimumValue: 0
-                    maximumValue: 0.1
-                    decimals: 3
-                    stepSize: 0.001 // 1 mm
-                    suffix: "m"
-                    onValueChanged: { moduleParameter.PhysPosiInter_voxelSize=value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
                     text: "voxel coarsening:"
                 }
                 SpinBox {
@@ -275,7 +282,7 @@ Dialog {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
+                    Layout.row: 3
                     text: "affine density:"
                 }
                 SpinBox {
@@ -289,7 +296,7 @@ Dialog {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 5
+                    Layout.row: 4
                     text: "HBM nodes update:"
                 }
                 Switch {
@@ -298,7 +305,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 6
+                    Layout.row: 5
                     text: "Target stiffness:"
                 }
                 StiffnessInput {
@@ -309,7 +316,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 7
+                    Layout.row: 6
                     text: "Spine target stiffness:"
                 }
                 StiffnessInput {
@@ -348,20 +355,6 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "voxel size:"
-                }
-                SpinBox {
-                    id: param_PhysPosiDefo_voxelSize
-                    minimumValue: 0
-                    maximumValue: 0.1
-                    decimals: 3
-                    stepSize: 0.001 // 1 mm
-                    suffix: "m"
-                    onValueChanged: { moduleParameter.PhysPosiDefo_voxelSize = value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
                     text: "affine density:"
                 }
                 SpinBox {
@@ -374,7 +367,7 @@ Dialog {
                 }
                 Label {
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
+                    Layout.row: 3
                     text: "Target stiffness:"
                 }
                 StiffnessInput {
@@ -393,21 +386,19 @@ Dialog {
             GridLayout 
 			{
 				id: layout_param_Kriging
-				columns: 2
-                Text 
+                columns: 3
+                Label
 				{
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 0
                     text : qsTr("Default nugget:")
                     horizontalAlignment : Text.AlignRight
-					Layout.row: 0
-					Layout.column: 0
     	        }
                 TextField 
 				{
     		        id: param_Kriging_defaultNugget
                     horizontalAlignment : Text.AlignLeft
                     textColor: acceptableInput ? "black" : "red"
-					Layout.row: 0
-					Layout.column: 1
                     validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
                     onTextChanged: 
 					{
@@ -415,22 +406,15 @@ Dialog {
                             moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
     	        }
-				Text
+                Label
 				{
-					Layout.row: 1
-					Layout.column: 0
-					id: splitThresholdCP
-					text : qsTr("Maximum amount of control points per box (box will be splitted if it has more): ")
-					fontSizeMode : Text.Fit;
-					minimumPixelSize: 9;
-					horizontalAlignment : Text.AlignLeft
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 1
+                    text : "Maximum points per box:"
 				}
 				TextField
 				{
-					Layout.row: 1
-					Layout.column: 1
-					id: param_Kriging_splitThresholdCP
-					font.pointSize : 9
+                    id: param_Kriging_splitThresholdCP
 					horizontalAlignment : Text.AlignRight
 					validator: IntValidator {bottom: 0; }
                     onTextChanged: 
@@ -439,23 +423,16 @@ Dialog {
                             moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
                     }
 				}
-				Text
+                Label
 				{
-					Layout.row: 2
-					Layout.column : 0
-					id: splitThresholdAP
-					text : qsTr("Maximum amount of all points per box (box will be splitted if it has more): ")
-					fontSizeMode : Text.Fit;
-					minimumPixelSize: 9;
-					horizontalAlignment : Text.AlignLeft
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 2
+                    text : "Maximum total points:"
 				}
 				TextField
 				{
-					Layout.row: 2
-					Layout.column : 1
-					id: param_Kriging_splitThresholdAP
+                    id: param_Kriging_splitThresholdAP
 					validator: IntValidator {bottom: 0; }
-					font.pointSize : 9
                     horizontalAlignment : Text.AlignRight			
                     onTextChanged :
                     {
@@ -465,27 +442,26 @@ Dialog {
 				}
 				LabeledSlider
 				{
-					Layout.row: 3
+                    id : param_Kriging_splitBoxOverlap
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 3
 					Layout.columnSpan : 2
-					id: param_Kriging_splitBoxOverlap
 					sliderMaxValue: 0.49
 					sliderMinValue: 0.0
 					sliderStep: 0.01
-					sliderText: "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume): "
-                    onSliderValueModified :
+                    sliderText: "Overlap of splitted boxes:"
+                    sliderValue:  moduleParameter.Kriging_splitBoxOverlap
+                    onSliderValueModified:
                     {
                         moduleParameter.Kriging_splitBoxOverlap = sliderValue
                     }
-				}
-                Text
+                }
+                Label
 				{
 					Layout.row: 4
 					Layout.column : 0
 					id: deciRadius
 					text : qsTr("Influence radius of points when considering decimation: ")
-					fontSizeMode : Text.Fit;
-					minimumPixelSize: 9;
-					horizontalAlignment : Text.AlignLeft
 				}
 				TextField
 				{
@@ -501,15 +477,12 @@ Dialog {
                             moduleParameter.Kriging_decimationRadius = parseFloat(text);
                     }
 				}
-                Text
+                Label
 				{
 					Layout.row: 5
 					Layout.column : 0
 					id: deciDeviation
-					text : qsTr("Maximal deviation from average displacement (decimate point if lower): ")
-					fontSizeMode : Text.Fit;
-					minimumPixelSize: 9;
-					horizontalAlignment : Text.AlignLeft
+					text : qsTr("Maximal deviation from average displacement: ")
 				}
 				TextField
 				{

@@ -32,7 +32,8 @@ namespace piper {
 			explicit FEModelParameter(tinyxml2::XMLElement* element);
 	
 
-			void setValue( const std::string& valuename, const std::vector<double>& value); 
+            void setValue(const std::string& valuename, const std::vector<double>& value);
+            void appendValue(const std::string& valuename, const std::vector<double>& value);
 			std::vector<double> get( const std::string& valuename) const; 
 			void deleteParam( const std::string& valuename);
 			std::set<std::string> getListParameterNames() const;
@@ -55,7 +56,8 @@ namespace piper {
             void setEntity(std::shared_ptr<FEModelParameter> param);
 
 			//const std::map<std::string, SId>& getListParameters() const {return m_listparam;};
-			void setValue( const Id& id, const std::string& valuename, const std::vector<double>& value); 
+            void setValue(const Id& id, const std::string& valuename, const std::vector<double>& value);
+            void appendValue(const Id& id, const std::string& valuename, const std::vector<double>& value);
 
 
 		private:

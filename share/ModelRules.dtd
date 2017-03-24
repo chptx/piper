@@ -1,15 +1,33 @@
 <!-- ************************************* -->
+<!-- MODEL LENGTH UNIT-->
+<!-- ************************************* -->
+<!ELEMENT units EMPTY>
+<!ATTLIST units length  (m|dm|cm|mm)    #IMPLIED>
+<!ATTLIST units mass  (kg|dg|cg|mg)   #IMPLIED>
+<!ATTLIST units age     (year|month)    #IMPLIED>
+<!ELEMENT value                         (#PCDATA)>
+
+<!-- ************************************* -->
+<!-- Format rules-->
+<!-- ************************************* -->
+<!ELEMENT format_rules (#PCDATA)>
+<!ATTLIST format_rules format CDATA #IMPLIED>
+
+<!-- ************************************* -->
+<!-- model source file-->
+<!-- ************************************* -->
+<!ELEMENT source (#PCDATA)>
+
+
+
+<!-- ************************************* -->
 <!-- ANTHROPO METADATA-->
 <!-- ************************************* -->
 <!ELEMENT anthropometry		(units?,value)>
 <!ATTLIST anthropometry
 		  name			(gender|age|height|weight)			#REQUIRED
 >
-<!ELEMENT units EMPTY>
-<!ATTLIST units length  (m|dm|cm|mm)    #IMPLIED>
-<!ATTLIST units mass  (kg|dg|cg|mg)   #IMPLIED>
-<!ATTLIST units age     (year|month)    #IMPLIED>
-<!ELEMENT value                         (#PCDATA)>
+
 
 
 
@@ -128,4 +146,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*>
+<!ELEMENT model_description 	(units,source,format_rules,(anthropometry|entity|contact|landmarks|joint|hbm_parameter|genericmetadata|controlPoint)*)>

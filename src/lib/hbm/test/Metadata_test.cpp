@@ -142,14 +142,12 @@ protected:
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("density_1"));
 		EXPECT_EQ("density", metadata.hbmParameter("density_1").source());
-		EXPECT_EQ(1.0, metadata.hbmParameter("density_1").scaleFactor());
 		VId vcheck;
 		vcheck.push_back(2);
 		EXPECT_TRUE(VectorMatch(vcheck, metadata.hbmParameter("density_1").FEparameters));
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("density_2"));
 		EXPECT_EQ("density", metadata.hbmParameter("density_2").source());
-        EXPECT_FLOAT_EQ(1.0, metadata.hbmParameter("density_2").scaleFactor());
 		vcheck.clear();
 		vcheck.push_back(0);
 		vcheck.push_back(3);
@@ -157,7 +155,6 @@ protected:
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("youngmodulus_1"));
 		EXPECT_EQ("youngmodulus", metadata.hbmParameter("youngmodulus_1").source());
-		EXPECT_EQ(1.0, metadata.hbmParameter("youngmodulus_1").scaleFactor());
 		vcheck.clear();
 		vcheck.push_back(2);
 		vcheck.push_back(3);
@@ -165,7 +162,6 @@ protected:
 		
 		EXPECT_TRUE(metadata.hasHbmParameter("thickness_1"));
 		EXPECT_EQ("thickness", metadata.hbmParameter("thickness_1").source());
-        EXPECT_FLOAT_EQ(1.0, metadata.hbmParameter("thickness_1").scaleFactor());
 		vcheck.clear();
 		vcheck.push_back(4);
 		vcheck.push_back(5);

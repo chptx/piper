@@ -90,8 +90,7 @@
 		<parameterValue module="PhysPosi" parameter="autoStopVelocity">9.9999999999999995e-07</parameterValue>
         <parameterValue module="PhysPosi" parameter="customAffineAtNodes">50936 60936</parameterValue>
 		<parameterValue module="PhysPosiInter" parameter="affineDensity">10</parameterValue>
-		<parameterValue module="PhysPosiInter" parameter="voxelSize">0.001</parameterValue>
+		<parameterValue module="PhysPosi" parameter="voxelSize">0.001</parameterValue>
 		<parameterValue module="PhysPosiDefo" parameter="affineDensity">1000</parameterValue>
-		<parameterValue module="PhysPosiDefo" parameter="voxelSize">0.0050000000000000001</parameterValue>
 	</moduleParameter>
 </piper-project>

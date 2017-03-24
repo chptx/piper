@@ -4,7 +4,7 @@ function [systemTarget,splineRef1, splineParameters, systemTSacr, systemTC0]=ini
 %% Path to the main files
 currentdir = pwd;
 if ~exist('systemPath','var')
-    systemPath = [currentdir '\..\Datas\CS.dat']; % Default spine coordinate system path.
+    systemPath = [currentdir '/../Datas/CS.dat']; % Default spine coordinate system path.
 end
 
 %% Reference spline parameters
@@ -19,15 +19,28 @@ htl = 4.46E+02;
 hc = 97.59;
 thetac = 15;
 
+%% N.B. Any reference posture may be chosen and these data can be extracted from the transformation parameters
+% TransformationParamPath = [currentdir '/../Datas/TransformationParameters.xlsx']; % Path to the transformation parameters xls file.
+% TransformationParam = readTransfoParamxls(TransformationParamPath); % All the parameters needed for the spline transformation from one posture to another.
+
 %% Creation of the bodyspine and the coordinate system associated
 [systemVert, systemVSacr, systemVC0] = csfile2system(systemPath);
 l = lengthcurve(systemOrig(systemVert)); % Length of the spine.
 
-%% Reference spline creation
+%% Check plots n°1 (Input CS)
+% figure('Name','Input system and reference spline')
+% hold on
+% systemPlot(systemVert,20)
+% view(3)
+% axis equal
+% systemPlot(systemVSacr,20) % Comment if not present
+% systemPlot(systemVC0,20) % Comment if not present
+
+%% Create a reference spline that has the same length as the input spine segment
 fprintf('Creating the reference spline...\n');
 dh = 1; % Correction for the new spline to be the same length as the original spine.
 ltarget = 0;
-n = 0; % Number of loop.
+n = 0; % Number of loops.
 delta = 0.5;
 cond1 = 0;
 cond2 = 0;
@@ -51,30 +64,46 @@ while abs(ltarget-l)/l > 0.0001 % 0.01% error tolerated on the spline's length.
             delta = delta/2;
             cond1 = 0;
         end
-        dh = dh+delta;
-        
+        dh = dh+delta;    
     end
 end
-splineRef = [Qtl;Qc(2:end,:)];
+splineRef = [Qtl;Qc(2:end,:)]; % Concatenation of Thoraco-lumbar and cervical splines
 fprintf('Done.\n');
 
-%% Creation of the transformed spine's CS
+%% Check plots n°1bis (Reference splines in local L5C7 CS)
+% plot3(Qtl(:,1),Qtl(:,2),Qtl(:,3),'LineWidth',2)
+% plot3(Qc(:,1),Qc(:,2),Qc(:,3),'LineWidth',2)
+
+%% Creation of the transformed spine's CS back in its initial position in the Global CS
 [systemTarget,] = spline2vert(systemOrig(systemVert),splineRef,0,0);
-R = rotMatrix(systemTarget{1},systemVert{1});
+R = rotMatrix(systemTarget{1},systemVert{1}); % Rotation between CSs in the L5-C7 X-Y CS where the spline was created, and the initial CS (Global)
 systemTarget = rotSystem(systemTarget,R);
 systemTarget = transSystem(systemTarget,systemVert{1}(1,:));
 splineRef1 = translation((R*splineRef')',systemVert{1}(1,:));
-splineParameters = {sL5, tL5, sC7, tC7, sC1, tC1, htl, hc, thetac, R};
+splineParameters = {sL5, tL5, sC7, tC7, sC1, tC1, htl, hc, thetac, R}; % Spline parameters are updated. They are now the same as the Reference Spline parameters
 
-%% Specific case of C0 and Sacrum/Hip bones
+%% Specific case of C0 and Sacrum/Hip bones (if any)
+% C0 is rigidly linked to C1. C0 rotations and constraints (such as e.g.
+% keeping eyesight horizontal) should not be processed here but by either
+% direct or inverse kinematics modules
 if  isempty(systemVC0{1}) == false
     RC1_ini2trgt = rotMatrix(systemVert{end},systemTarget{end});
     vectC12C0_ini = systemVC0{1}(1,:) - systemVert{end}(1,:);
     systemTC0 = rotSystem(systemVC0,RC1_ini2trgt);
-    systemTC0{1}(1,:) = systemTarget{end}(1,:) + (RC1_ini2trgt*vectC12C0_ini')' ;
+    systemTC0{1}(1,:) = systemTarget{end}(1,:) + (RC1_ini2trgt*vectC12C0_ini')' ; 
 else systemTC0 = systemVC0;
 end
+systemTSacr = systemVSacr; % assumes that there always is a CS for the Sacrum
 
-systemTSacr = systemVSacr;
+%% Check plots n°2 vertebral CS and spline before and after transformation
+% figure('Name','Input system and traget after initial positioning in reference posture')
+% hold on
+% systemPlot(systemVert,20)
+% view(3)
+% axis equal
+% systemPlot(systemTarget,20)
+% plot3(splineRef1(:,1),splineRef1(:,2),splineRef1(:,3),'LineWidth',2)
+% systemPlot(systemTC0,20); % Comment if not present
+% systemPlot(systemTSacr,20); % Comment if not present
 
 end

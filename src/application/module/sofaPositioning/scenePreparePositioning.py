@@ -33,7 +33,7 @@ def createSceneAndController(rootNode):
 
     param = sceneCommon.scene.param # shortcut
 #   lazy parameters
-    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosiInter","voxelSize") # m
+    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosi","voxelSize") # m
     sceneCommon.scene.param.coarseningFactor = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","voxelCoarsening")
     param.nodeDensity["default"] = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
     param.numberOfNodes["capsule"] = piper.sofa.project().moduleParameter().getUInt("PhysPosi","nbAffinePerCapsule")

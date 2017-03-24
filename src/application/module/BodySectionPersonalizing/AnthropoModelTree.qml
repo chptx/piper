@@ -62,9 +62,9 @@ ModuleToolWindow
         id: anthropoComponent
     }
     Menu { id: contextMenuTreeView
-        MenuItem {
-            action: newComponent
-        }
+//        MenuItem {
+//            action: newComponent
+//        }
         MenuItem {
             action: editComponent
         }
@@ -177,7 +177,7 @@ ModuleToolWindow
         id: deleteComponentAndChild
         text: qsTr("Delete Component and Child")
         onTriggered:
-            nameBodySegmentDialog.open()
+            _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
 }
 

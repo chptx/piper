@@ -156,10 +156,7 @@ void LandmarkTarget::doConvertToUnit(units::Length targetLengthUnit)
 void ScalingParameterTarget::parseXml(const tinyxml2::XMLElement* element)
 {
 	AbstractTarget::parseXml(element);
-
-
-	std::stringstream ss(element->FirstChildElement("value")->GetText());
-	ss >> m_value;
+    parseValueCont(m_value, element->FirstChildElement("value"));
 }
 
 void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -167,9 +164,7 @@ void ScalingParameterTarget::serializeXml(tinyxml2::XMLElement* element) const
 	AbstractTarget::serializeXml(element);
 
     tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    std::stringstream ss;
-    ss << m_value;
-    xmlValue->SetText(ss.str().c_str());
+    serializeValueCont(xmlValue, m_value);
     element->InsertEndChild(xmlValue);
 }
 /*

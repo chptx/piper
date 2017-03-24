@@ -215,32 +215,22 @@ void Project::setCurrentModel(std::string const& historyname) {
 }
 
 
-void Project::importModel(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, units::Length lengthUnit)
+void Project::importModel(std::string const& modelrulesFile)
 {   
-    std::string formatrulesFileinfo(formatrulesFile);
-    QString _formatrulesFile = QString::fromStdString(formatrulesFile);
-    if (formatrulesFileinfo.size() == 0)
-        formatrulesFileinfo = "none";
-    else {
-        QFileInfo formatrulesFileInfo(_formatrulesFile);
-        if (formatrulesFileInfo.dir() == QDir()) { // if formatrulesFile contains just a file name, this is maybe a standard formatrules profided along with the application
-            if (!formatrulesFileInfo.exists()) // if formatrulesFile does not exist, append to it the application path
-                _formatrulesFile = QCoreApplication::applicationDirPath() + "/" + _formatrulesFile;
-        }
-    }
     pInfo() << START
-            << "New model | format rules: " << formatrulesFileinfo
-            << " | model description: " << modelrulesFile
-            << " | source: " << sourceModelFile;
-
-    // validity check of the format rules file is necessary
-    if (_formatrulesFile.toStdString().size()>0)
-        validateXml(_formatrulesFile.toStdString(), "FormatRules.dtd");
+        << "New model | model description: " << modelrulesFile;
 
     // validity check of the model rules file
     validateXml(modelrulesFile, "ModelRules.dtd");
 
-    model().setSource(_formatrulesFile.toStdString(), modelrulesFile, sourceModelFile, lengthUnit);
+    m_model.initSource(modelrulesFile, QCoreApplication::applicationDirPath().toStdString());
+    //check validity of the format rules file
+    if (!m_model.metadata().sourceFormat().empty())
+        validateXml(m_model.metadata().sourceFormat(), "FormatRules.dtd");
+
+    // apply the source th create the model
+    m_model.applySource();
+
     pInfo() << DONE;
 }
 

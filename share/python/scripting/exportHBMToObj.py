@@ -1,19 +1,20 @@
+# This script exports the current HBM, bones and skin entities, to obj files.
+# Each entity is exported in a seperate file
 #
-# This script exports the current HBM, bones and skin entities, to obj files
-# 
+# arguments: 
+# /path/to/mesh/directory
+
 # author: Thomas Lemaire, Matthieu Mear, date: 2017
-#
+
 
 import sys
+import exceptions
 import os.path
 import json
 
 import piper.hbm
 import piper.app
 import piper.anatomyDB
-
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/meshDir")
 
 def writeObj(fem, entities, objDirPath):
     nodeIdToObjIndex = dict()
@@ -49,7 +50,7 @@ model = piper.app.Context.instance().project().model()
 if model.empty():
     piper.app.logWarning("Model is empty")
 elif 2 != len(sys.argv) :
-    printUsage()
+    raise RuntimeError("Invalid arguments")
 else :
     # create destination directory if necessary
     if not os.path.exists(sys.argv[1]):

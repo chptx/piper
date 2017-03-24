@@ -11,26 +11,51 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
+#include <QObject>
 #include <QString>
+#include <QUrl>
 #include <QStringList>
 
 namespace piper {
 
 /** This class offers an simple interface to run an external python script.
  *
+ * \todo make the runAsynchronous() spawn its own thread, not using the mechanism in Context, to have its own "scriptFinished" signal
  * \author Thomas Lemaire \date 2016
- * \todo option to get standard output/error to the log, see http://stackoverflow.com/questions/24386818/how-can-i-get-output-of-pyerr-print-in-windows-or-save-it-as-a-string
  */
-class PIPERCOMMON_EXPORT PythonScript {
+class PIPERCOMMON_EXPORT PythonScript : public QObject {
+    Q_OBJECT
+
 public:
     PythonScript();
 
-    /// run the script file at \a scriptPath with arguments in \a args
+    QString path() {return m_scriptPath;}
+    void setPath(QString scriptPath) {m_scriptPath = scriptPath;}
+    Q_INVOKABLE QUrl pathUrl() const;
+    Q_INVOKABLE void setPathUrl(QUrl scriptPath);
+
+    Q_INVOKABLE QStringList args() const {return m_args;}
+    Q_INVOKABLE void setArgs(QStringList args = QStringList()) {m_args = args;}
+    Q_INVOKABLE QString description() const;
+
+    /** Run the script asynchroneously.
+    */
+    Q_INVOKABLE void runAsynchronous();
+
+    /// run the current script file with its current arguments
     void run(QString scriptPath, QStringList args = QStringList());
+    void run();
     bool success() const {return m_success;}
+
+signals:
+    void descriptionChanged();
 
 private:
     bool m_success;
+    QString m_scriptPath;
+    QStringList m_args;
+
+    void updateDescription();
 };
 
 }

@@ -39,7 +39,7 @@ namespace piper {
 		typedef std::shared_ptr<Element3D> Element3DPtr;
 		typedef std::shared_ptr<Element2D> Element2DPtr;
 		typedef std::shared_ptr<Element1D> Element1DPtr;
-		typedef std::shared_ptr<Frame> FramePtr;
+        typedef std::shared_ptr<Frame> FramePtr;
 		typedef std::shared_ptr<Group> GroupPtr;
 		typedef std::shared_ptr<GroupNode> GroupNodePtr;
 		typedef std::shared_ptr<GroupElements1D> GroupElements1DPtr;
@@ -275,18 +275,15 @@ namespace piper {
 			// ------------- Utilities: Frames -------------
 			std::size_t getNbFrames() const { return m_frames.size(); }
 			const Frames& getFrames() const { return m_frames; }
-			Frame const& getFrame(const Id& id) const;
+            Frame const& getFrame(const Id& id) const;
 			void normalizedFrame(const units::Length &unit);
 			void restoreFrame();
 			// ------------- Utilities: Parameters -------------
-			std::size_t getNbParameters() const { return m_parameters.size(); }
-			const FEModelParameters& getParameters() const { return m_parameters; }
+            std::size_t getNbParameters() const { return m_parameters.getActive()->size(); }
+            const FEModelParameters& getParameters() const { return *m_parameters.getActive(); }
 			FEModelParameter const& getFEModelParameter(const Id& id) const;
-			void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
-			void setParameters(const FEModelParameters& p) {
-				m_parameters.clear();
-				m_parameters = p;
-			};
+            void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
+            void appendParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
 			/*!
 			* \brief Get orientation of the frame identified by its id
 			* \param id, id of the frame
@@ -330,10 +327,9 @@ namespace piper {
 			*
 			*  \param formatrulesFile:
 			*  \param modelrulesFile:
-			*  \param sourceModelFile:
 			*
 			*/
-			void reloadFEmesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+            void reloadFEmesh(Metadata& metadata);
 
 			/*!
 			*  \brief parse hbm files using information in metdata
@@ -349,27 +345,27 @@ namespace piper {
 			*  \param metadata:
 			*
 			*/
-			void parseMesh(Metadata& metadata);
+            void parseMesh(Metadata& metadata, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
-			/*!
-			*  \brief parse hbm files using information in metdata
-			*
-			*  \param formatrulesFile:
-			*  \param modelrulesFile:
-			*  \param sourceModelFile:
-			*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
-			*
-			*/
-			void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+			///*!
+			//*  \brief parse hbm files using information in metdata
+			//*
+			//*  \param formatrulesFile:
+			//*  \param modelrulesFile:
+			//*  \param sourceModelFile:
+			//*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
+			//*
+			//*/
+			//void parseMesh(std::string const& formatrulesFile, std::string const& modelrulesFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 			/*!
 			*  \brief parse hbm files
 			*
 			*  \param p:  model file parser
-			*  \param filename:  string of hbm model file location
 			*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
-			*
+            *  \param optional sourceModelFile
+            *
 			*/
-			void parse(parser::ParserModelFile* p, const std::string filename, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+            void parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 			/*!
 			*  \brief update hbm files using information in metdata
@@ -418,9 +414,6 @@ namespace piper {
 			*
 			*/
 			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
-
-			void updateFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
-			void restoreFEModelParameters(Metadata::HbmParameterCont const& hbmparameter);
 
 			bool setMeshDef_NID();
 			bool setMeshDef_INDEX();
@@ -540,10 +533,10 @@ namespace piper {
 			Elements2D m_elem2D;
 			/// container for 1D element components
 			Elements1D m_elem1D;
-			/// container for Frame components
+		        /// container for Frame components
 			Frames m_frames;
 			/// container for Model parameter components
-			FEModelParameters m_parameters;
+            History<FEModelParameters> m_parameters;
 
 
 			// transformations for this model. Index 0 = X-axis, 1 = Y, 2 = Z
@@ -564,7 +557,7 @@ namespace piper {
 			IdRegistrator<Group, GroupElements2D> m_registorGroupE2D;
 			IdRegistrator<Group, GroupElements3D> m_registorGroupE3D;
 			IdRegistrator<Group, GroupGroups> m_registorGroupGroup;
-			IdRegistrator<Frame, Frame> m_registorFrame;
+		        IdRegistrator<Frame, Frame> m_registorFrame;
 			IdRegistrator<FEModelParameter, FEModelParameter> m_registorModelparameter;
 			FEModelVTK vtk_representation; //the geometry of this FEModel repres
 			template<typename T, typename TT>
@@ -578,7 +571,7 @@ namespace piper {
 		template< > HBM_EXPORT void FEModel::set<Element3D>(Element3DPtr element);
 		template< >	HBM_EXPORT void FEModel::set<Element2D>(Element2DPtr element);
 		template< >	HBM_EXPORT void FEModel::set<Element1D>(Element1DPtr element);
-		template< >	HBM_EXPORT void FEModel::set<Frame>(FramePtr element);
+                template< >	HBM_EXPORT void FEModel::set<Frame>(FramePtr element);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>(GroupNodePtr gnode);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements1D>(GroupElements1DPtr gelem);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>(GroupElements2DPtr gelem);
@@ -590,7 +583,7 @@ namespace piper {
 		template< > HBM_EXPORT void FEModel::set<Element3D>(Element3DPtr element, const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT void FEModel::set<Element2D>(Element2DPtr element, const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT void FEModel::set<Element1D>(Element1DPtr element, const std::string& key, const IdKey& id);
-		template< >	HBM_EXPORT void FEModel::set<Frame>(FramePtr frame, const std::string& key, const IdKey& id);
+                template< >	HBM_EXPORT void FEModel::set<Frame>(FramePtr frame, const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>(GroupNodePtr gnode, const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements1D>(GroupElements1DPtr gelem, const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>(GroupElements2DPtr gelem, const std::string& key, const IdKey& id);
@@ -602,7 +595,7 @@ namespace piper {
 		template< > HBM_EXPORT void FEModel::set<Element3D>(Element3DPtr element, const std::string& key);
 		template< >	HBM_EXPORT void FEModel::set<Element2D>(Element2DPtr element, const std::string& key);
 		template< >	HBM_EXPORT void FEModel::set<Element1D>(Element1DPtr element, const std::string& key);
-		template< >	HBM_EXPORT void FEModel::set<Frame>(FramePtr frame, const std::string& key);
+                template< >	HBM_EXPORT void FEModel::set<Frame>(FramePtr frame, const std::string& key);
 		template< >	HBM_EXPORT void FEModel::set<GroupNode>(GroupNodePtr gnode, const std::string& key);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements1D>(GroupElements1DPtr gelem, const std::string& key);
 		template< >	HBM_EXPORT void FEModel::set<GroupElements2D>(GroupElements2DPtr gelem, const std::string& key);
@@ -615,7 +608,7 @@ namespace piper {
 		template< >	HBM_EXPORT Element1DPtr FEModel::get<Element1D>(const Id& id);
 		template< >	HBM_EXPORT Element2DPtr FEModel::get<Element2D>(const Id& id);
 		template< >	HBM_EXPORT Element3DPtr FEModel::get<Element3D>(const Id& id);
-		template< >	HBM_EXPORT FramePtr FEModel::get<Frame>(const Id& id);
+                template< >	HBM_EXPORT FramePtr FEModel::get<Frame>(const Id& id);
 		template< >	HBM_EXPORT GroupNodePtr FEModel::get<GroupNode>(const Id& id);
 		template< >	HBM_EXPORT GroupElements1DPtr FEModel::get<GroupElements1D>(const Id& id);
 		template< >	HBM_EXPORT GroupElements2DPtr FEModel::get<GroupElements2D>(const Id& id);
@@ -628,7 +621,7 @@ namespace piper {
 		template< >	HBM_EXPORT const Element1DPtr FEModel::get<Element1D>(const Id& id) const;
 		template< >	HBM_EXPORT const Element2DPtr FEModel::get<Element2D>(const Id& id) const;
 		template< >	HBM_EXPORT const Element3DPtr FEModel::get<Element3D>(const Id& id) const;
-		template< >	HBM_EXPORT const FramePtr FEModel::get<Frame>(const Id& id) const;
+        template< >	HBM_EXPORT const FramePtr FEModel::get<Frame>(const Id& id) const;
 		template< >	HBM_EXPORT const GroupNodePtr FEModel::get<GroupNode>(const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements1DPtr FEModel::get<GroupElements1D>(const Id& id) const;
 		template< >	HBM_EXPORT const GroupElements2DPtr FEModel::get<GroupElements2D>(const Id& id) const;
@@ -640,7 +633,7 @@ namespace piper {
 		template< >	HBM_EXPORT Element1DPtr FEModel::get<Element1D>(const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT Element2DPtr FEModel::get<Element2D>(const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT Element3DPtr FEModel::get<Element3D>(const std::string& key, const IdKey& id);
-		template< >	HBM_EXPORT FramePtr FEModel::get<Frame>(const std::string& key, const IdKey& id);
+                template< >	HBM_EXPORT FramePtr FEModel::get<Frame>(const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT GroupPtr FEModel::get<Group>(const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT GroupNodePtr FEModel::get<GroupNode>(const std::string& key, const IdKey& id);
 		template< >	HBM_EXPORT GroupElements1DPtr FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id);
@@ -653,7 +646,7 @@ namespace piper {
 		template< >	HBM_EXPORT const Element1DPtr FEModel::get<Element1D>(const std::string& key, const IdKey& id) const;
 		template< >	HBM_EXPORT const Element2DPtr FEModel::get<Element2D>(const std::string& key, const IdKey& id) const;
 		template< >	HBM_EXPORT const Element3DPtr FEModel::get<Element3D>(const std::string& key, const IdKey& id) const;
-		template< >	HBM_EXPORT const FramePtr FEModel::get<Frame>(const std::string& key, const IdKey& id) const;
+                template< >	HBM_EXPORT const FramePtr FEModel::get<Frame>(const std::string& key, const IdKey& id) const;
 		template< >	HBM_EXPORT const GroupNodePtr FEModel::get<GroupNode>(const std::string& key, const IdKey& id) const;
 		template< >	HBM_EXPORT const GroupElements1DPtr FEModel::get<GroupElements1D>(const std::string& key, const IdKey& id) const;
 		template< >	HBM_EXPORT const GroupElements2DPtr FEModel::get<GroupElements2D>(const std::string& key, const IdKey& id) const;
@@ -665,7 +658,7 @@ namespace piper {
 		template< >	HBM_EXPORT std::string FEModel::infoId<Element1D>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<Element2D>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<Element3D>(const Id& id) const;
-		template< >	HBM_EXPORT std::string FEModel::infoId<Frame>(const Id& id) const;
+                template< >	HBM_EXPORT std::string FEModel::infoId<Frame>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<GroupNode>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<GroupElements1D>(const Id& id) const;
 		template< >	HBM_EXPORT std::string FEModel::infoId<GroupElements2D>(const Id& id) const;
@@ -680,7 +673,7 @@ namespace piper {
 		template< >	HBM_EXPORT void FEModel::getInfoId<Element1D>(const Id& idpiper, std::string& key, IdKey& id) const;
 		template< >	HBM_EXPORT void FEModel::getInfoId<Element2D>(const Id& idpiper, std::string& key, IdKey& id) const;
 		template< >	HBM_EXPORT void FEModel::getInfoId<Element3D>(const Id& idpiper, std::string& key, IdKey& id) const;
-		template< >	HBM_EXPORT void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, IdKey& id) const;
+                 template< >	HBM_EXPORT void FEModel::getInfoId<Frame>(const Id& idpiper, std::string& key, IdKey& id) const;
 		template< >	HBM_EXPORT void FEModel::getInfoId<GroupNode>(const Id& idpiper, std::string& key, IdKey& id) const;
 		template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, std::string& key, IdKey& id) const;
 		template< >	HBM_EXPORT void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, std::string& key, IdKey& id) const;
@@ -698,13 +691,13 @@ namespace piper {
 		template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupElements3D>() const;
 		template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<GroupGroups>() const;
 		template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<FEModelParameter>() const;
-		template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Frame>() const;
+        template< >	HBM_EXPORT std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Frame>() const;
 
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Node>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element1D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element2D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<Element3D>(const Id& id);
-		template< >	HBM_EXPORT void FEModel::deleteComponent<Frame>(const Id& id);
+        template< >	HBM_EXPORT void FEModel::deleteComponent<Frame>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<GroupNode>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<GroupElements1D>(const Id& id);
 		template< >	HBM_EXPORT void FEModel::deleteComponent<GroupElements2D>(const Id& id);

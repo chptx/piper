@@ -554,18 +554,16 @@ namespace piper {
 							Context::instance().display().SetFrameVisible(name.str(), true);
 							Context::instance().display().Render();
 						}
-						else{
-							// Create Frame if it does not exist
-							if (m_fem.get<Frame>(id)->isCompletelyDefined())
-							{
-								Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
-								Eigen::Isometry3d frame(framequat);
-								frame.translation() = m_fem.getFrameOrigin(id);
-								frame.matrix().transposeInPlace();
-								Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
-									name.str(), false);
-								Context::instance().display().Refresh(false);
-							}
+                        else if(m_fem.get<Frame>(id)->isCompletelyDefined())
+						// Create Frame if it does not exist                           				 
+						{
+							Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+							Eigen::Isometry3d frame(framequat);
+							frame.translation() = m_fem.getFrameOrigin(id);
+							frame.matrix().transposeInPlace();
+							Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+								name.str(), false);
+							Context::instance().display().Refresh(false);
 						}
 					}
 					else { // no need to check if it exists or not - if it doesnt, nothing will happen

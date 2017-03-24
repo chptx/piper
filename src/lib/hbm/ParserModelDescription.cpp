@@ -50,8 +50,6 @@ namespace piper {
                 }
             }
 
-
-
             void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
                 initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
                 tinyxml2::XMLDocument model;
@@ -68,6 +66,7 @@ namespace piper {
                 tinyxml2::XMLElement* element;
                 //
                 element = model.FirstChildElement("model_description");
+                //
                 TermDescription::parseXml(element);
 
             }

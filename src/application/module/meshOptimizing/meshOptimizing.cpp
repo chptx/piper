@@ -507,8 +507,8 @@ namespace piper {
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntitiesToProcess(entitiesToProcessNames);
 
-            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT);
-            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT);            
+            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP);
+            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP);            
             m_smoothOptionDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP);
             
             bool success = false;

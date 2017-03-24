@@ -33,3 +33,9 @@ TEST(PythonScript_test, run_scriptArguments) {
     script.run("PythonScript_04.py", QStringList() << "1" << "2");
     EXPECT_TRUE(script.success());
 }
+
+TEST(PythonScript_test, description) {
+    PythonScript script;
+    script.setPath("PythonScript_01.py");
+    EXPECT_EQ("Trivial python test\n", script.description());
+}

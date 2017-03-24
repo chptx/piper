@@ -97,13 +97,13 @@ namespace piper
                     std::map<AbstractAnthropoComponentNode*, double> const& comp = cur.second->getAnthropoComponent();
                     std::string compref = cur.second->getReferenceAnthropoComponent();
                     AnthropoDimensionType type = cur.second->getType();
-                    if (m_bodysection.find(compref) == m_bodysection.end() &&
+            if (!compref.empty() && m_bodysection.find(compref) == m_bodysection.end() &&
                         m_bodysegment.find(compref) == m_bodysegment.end())
                         missingrefcomp[cur.first] = compref;
-                    if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
+            if (!compref.empty() && (type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH)
                         && m_bodysection.find(compref) != m_bodysection.end())
                         wrongtype[cur.first].push_back(compref);
-                    else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
+            else if (!compref.empty() && (type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH)
                         && m_bodysegment.find(compref) != m_bodysegment.end())
                         wrongtype[cur.first].push_back(compref);
                     if (comp.size() > 0) {
@@ -111,10 +111,10 @@ namespace piper
                             if (m_bodysection.find(curcomp.first->name()) == m_bodysection.end() &&
                                 m_bodysegment.find(curcomp.first->name()) == m_bodysegment.end())
                                 missingcomp[cur.first].push_back(curcomp.first->name());
-                            if ((type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
+                    if (!compref.empty() &&  (type == AnthropoDimensionType::SEGMENT_LENGTH || type == AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
                                 m_bodysection.find(compref) != m_bodysection.end())
                                 wrongtype[cur.first].push_back(curcomp.first->name());
-                            else if ((type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
+                    else if (!compref.empty() &&  (type != AnthropoDimensionType::SEGMENT_LENGTH && type != AnthropoDimensionType::SEGMENT_MULTILENGTH) &&
                                 m_bodysegment.find(compref) != m_bodysegment.end())
                                 wrongtype[cur.first].push_back(curcomp.first->name());
                         }
@@ -187,15 +187,29 @@ namespace piper
                 throw std::runtime_error(str.str().c_str());
             }
             parseXml(model.RootElement(), *this);
-
+    check();
 
         }
 
         void AnthropoModel::check() {
+    for (auto & cur : m_components) {
+        if (!cur.second->checkComponentDimensions()) {
+            std::stringstream str;
+            str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
+            throw std::runtime_error(str.str().c_str());
+            clearAnthropoModel();
+            return;
+        }
+    }
             if (m_hbm != nullptr) {
-                // for each section & segment, check metadata
-                for (auto & cur : m_components)
-                    cur.second->checkmetadata(m_hbm);
+        std::stringstream ss;
+        ss << "Error while checking the Anthropometric Model: " << std::endl;
+        bool spyerror = false;
+
+        // for each section & segment, check metadata, check also component overconstrained
+        for (auto & cur : m_components) {
+            cur.second->checkmetadata(m_hbm);            
+        }
                 for (auto & cur : m_bodydimension)
                     cur.second->checkmetadata(m_hbm);
             }
@@ -367,62 +381,43 @@ namespace piper
             default: { //AnthropoComponentType::DIMENSION
                          m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
                          m_bodydimension[compname]->setName(compname);
-                         m_roots.insert(compname);
                          break;
             }
             }
         }
 
-        void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
-            switch (comptype) {
-            case AnthropoComponentType::SEGMENT: {
-                                                     if (m_bodysegment.find(compname) != m_bodysegment.end()) {
-                                                         // 
-                                                         if (m_components[compname]->hasParent()) {
-                                                             m_components[compname]->getParent()->removeChild(m_components[compname].get());
-                                                         }
-                                                         m_components[compname]->removeParent();
-                                                         std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
-                                                         for (auto & child : children) {
-                                                             child->setParent(nullptr);
-                                                             m_roots.insert(child->name());
-                                                         }
+void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children) {
+    if (comptype != AnthropoComponentType::DIMENSION) {
+        if (m_bodysegment.find(compname) != m_bodysegment.end() ||
+            m_bodysection.find(compname) != m_bodysection.end()) {
+            for (auto & cur : m_bodydimension)
+                cur.second->removeAnthropoComponent(compname);
+            // delete children if required
+            if (children) {
+                for (auto & child : m_components[compname]->getChildren()) {
+                    deleteAnthropoComponent(child->type(), child->name(), true);
+                }
+            }
+            else {
+                for (auto & child : m_components[compname]->getChildren()) {
+                    child->removeParent();
+                    m_roots.insert(child->name());
+                }
+            }
+            m_components[compname]->removeParent();
                                                          if (m_roots.find(compname) != m_roots.end())
                                                              m_roots.erase(compname);
                                                          m_components.erase(compname);
-                                                         m_bodysegment.erase(compname);
+            if (comptype == AnthropoComponentType::SEGMENT)
+                m_bodysegment.erase(compname);
+            else
+                m_bodysection.erase(compname);
                                                      }
-                                                     for (auto & cur : m_bodydimension)
-                                                         cur.second->removeAnthropoComponent(compname);
-                                                     break;
             }
-            case AnthropoComponentType::SECTION: {
-                                                     if (m_bodysection.find(compname) != m_bodysection.end()) {
-                                                         // 
-                                                         if (m_components[compname]->getParent())
-                                                             m_components[compname]->getParent()->removeChild(m_components[compname].get());
-                                                         m_components[compname]->removeParent();
-                                                         std::set<AbstractAnthropoComponentNode*>& children = m_components[compname]->getChildren();
-                                                         for (auto & child : children) {
-                                                             child->setParent(nullptr);
-                                                             m_roots.insert(child->name());
-                                                         }
-                                                         if (m_roots.find(compname) != m_roots.end())
-                                                             m_roots.erase(compname);
-                                                         m_components.erase(compname);
-                                                         m_bodysection.erase(compname);
-                                                     }
-                                                     for (auto & cur : m_bodydimension)
-                                                         cur.second->removeAnthropoComponent(compname);
-                                                     break;
-            }
-            default: { //AnthropoComponentType::DIMENSION
+    else  { //AnthropoComponentType::DIMENSION
                          if (m_bodydimension.find(compname) != m_bodydimension.end()) {
                              m_bodydimension.erase(compname);
                          }
-                         break;
-            }
-
             }
         }
 
@@ -431,19 +426,19 @@ namespace piper
                 if (m_components.find(newname) != m_components.end())
                     return;
                 if (m_components.find(oldname) != m_components.end()) {
-                    std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
+            //std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
                     std::swap(m_components[newname], m_components.find(oldname)->second);
-                    std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
+            //std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
                     m_components[newname]->setName(newname);
                     //m_components[newname] = m_components[oldname];
                     m_components.erase(oldname);
-                    std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
+            //std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
                 }
                 else return;
                 for (auto const& cur : m_roots)
-                    std::cout << "m_roots " << cur << std::endl;
+            //std::cout << "m_roots " << cur << std::endl;
                 if (m_roots.find(oldname) != m_roots.end()) {
-                    std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
+            //std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
                     m_roots.erase(oldname);
                     m_roots.insert(newname);
                 }
@@ -488,6 +483,13 @@ namespace piper
                 m_controlpointset = "";
             defineHeightcontrolPoints();
         }
+
+void AnthropoModel::setScalingRelative(bool const& truefalse) {
+    for (auto & dim : m_bodydimension) {
+        dim.second.get()->setScalingRelative(truefalse);
+    }
+}
+
 
         void AnthropoModel::defineHeightcontrolPoints() {
             m_controlpointsHeight_source.clear();

@@ -26,8 +26,8 @@ namespace piper {
     const std::string PARAM_KRIG_DEF_NUGGET = "defaultNugget"; // nugget to apply when no nugget is chosen
 
     // kriging in a box parameters - see KrigingPiperInterface::applyDeformationInABox
-    const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP_INPUT = "splitThresholdCP";
-    const std::string PARAM_KRIG_SPLIT_THRESHOLD_AP_INPUT = "splitThresholdAP";
+    const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP = "splitThresholdCP";
+    const std::string PARAM_KRIG_SPLIT_THRESHOLD_AP = "splitThresholdAP";
     const std::string PARAM_KRIG_SPLIT_OVERLAP = "splitBoxOverlap";
     // parameters for decimation by comparison of average displacement of neighboring points within a given radius 
     const std::string PARAM_KRIG_DEC_RADIUS = "decimationRadius";

@@ -61,6 +61,10 @@ ModuleToolWindow
                 }
                 name.focus=false
             }
+            Connections {
+                target: _myBodySectionPersonalizing
+                onCurrentComponentChanged: name.text = _myBodySectionPersonalizing.currentComponent
+            }
         }
         Label {
             Layout.columnSpan: 1

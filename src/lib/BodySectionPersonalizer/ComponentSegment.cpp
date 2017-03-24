@@ -160,12 +160,32 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    if (m_position != -1.0) {
+    if (m_position != -1.0 || m_centerParent) {
         return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
-        return (m_viapoint.size() >= 2);
+        if (parent == nullptr)
+            return (m_viapoint.size() >= 2);
+        else
+            return (m_viapoint.size() >= 2 && parent->isDefined());
     }
+}
+
+double AnthropoBodySegment::getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
+    double value = -1.0;
+    if (!compute(model))
+        return value;
+    if (type == AnthropoDimensionType::SEGMENT_MULTILENGTH) {
+        //compute norm of inter segment
+        Eigen::VectorXd normseg(m_componentTarget.cols());
+        value = 0;
+        for (Eigen::Matrix3Xd::Index n = 0; n < m_componentTarget.cols() - 1; n++)
+            value += (m_componentTarget.col(n + 1) - m_componentTarget.col(n)).norm();
+    }
+    else {
+        value = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm();
+    }
+    return value;
 }
 
 double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
@@ -183,13 +203,12 @@ double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, An
         value = (m_component.col(m_component.cols() - 1) - m_component.col(0)).norm();
     }
     return value;
-
 }
 
 void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
-    //std::cout << "doCompute segment 0 " << m_name << std::endl;
-    m_component.resize(0, 0);
-    m_controlpoints.resize(0, 0);
+    //std::cout << "doCompute segment 0 " << m_component.cols() << std::endl;
+    m_component.resize(3, 0);
+    m_controlpoints.resize(3, 0);
     m_sectionentity.setIdentity();
     int number = 0;
     if (m_position != -1.0 && m_cp_onparent)
@@ -281,6 +300,40 @@ void AnthropoBodySegment::setControlPointViaPoint(bool const& truefalse) {
 void AnthropoBodySegment::setControlPointtLandmark(bool const& truefalse) { 
     //m_cp_landmark = truefalse; 
     //setComputed(false);
+}
+
+bool AnthropoBodySegment::checkComponentDimensions() const {
+    // if only one dim, it is ok
+    if (m_dim.size() > 1)
+        return false;
+    else
+        return true;
+}
+
+bool AnthropoBodySegment::doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & scales) {
+    for (auto const& cur : m_dim) {
+        if (cur->isDefined() && cur->isTargetValueDefined()) {
+            double current = cur->getValue(model);
+            double target = cur->getTargetValue();
+            double weight = cur->getScalingWeight(this);
+            double scale = weight * target / current;
+            switch (cur->getType()) {
+            case AnthropoDimensionType::SEGMENT_LENGTH: {
+                scales[2] += scale;
+                break;
+            }
+            case AnthropoDimensionType::SEGMENT_MULTILENGTH: {
+                scales[0] += scale;
+                scales[1] += scale;
+                scales[2] += scale;
+                break;
+            }
+            }
+        }
+        else
+            return false;
+    }
+    return true;
 }
 
 #pragma endregion AnthropoBodySegment

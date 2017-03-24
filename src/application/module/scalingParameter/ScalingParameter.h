@@ -40,7 +40,6 @@ public:
 	Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-	void construct( const std::set<std::string>& listnames);
 	void construct( std::map<std::string, double> mapvalues);
 	void clear();
 	//private:
@@ -52,25 +51,31 @@ public:
 class ScalingParameter : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel)
+        Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel NOTIFY modelChanged)
 public:
     ScalingParameter();
 	Q_INVOKABLE TableParameterModel* getModel( ) ;
     
-    Q_INVOKABLE void doScaling();
-    Q_INVOKABLE void loadScaling( QUrl filename);
-    void doScalingParameter();
+    //Q_INVOKABLE void applyScaling();
+    Q_INVOKABLE void loadTargetfromFile(QUrl const& filename);
+    Q_INVOKABLE void loadTargetfromContext();
+    Q_INVOKABLE void saveTargettoContext() const;
+    Q_INVOKABLE void resetTarget();
+    Q_INVOKABLE void setResultinHistory(QString const& historyName);
+    void doLoadTargetfromFile(std::string const&  filename);
 
 public slots:
-void initscaling();
+void doInitscaling();
 
 signals:
     void modelChanged();
-
 private:
     std::map<std::string, double> m_scalefactor;
     TableParameterModel* m_tablemodel;
 
+    //void setOperationSignals(bool modelScaled);
+    void doApplyScaling();
+    void doSetResultinHistory(std::string const& historyname);
 
 };
 

@@ -15,7 +15,7 @@ class BodySectionPersonalizer_test : public ::testing::Test {
 protected:
 
     virtual void SetUp() {
-        mypersonalizer.read("Bodysection.xml");
+        mypersonalizer.read("anthropoModelTest.xml");
     }
 
     void checkAnthropoModel() {
@@ -28,6 +28,8 @@ protected:
         EXPECT_EQ(2, mypersonalizer.listAnthropoBodyDimension().size());
         EXPECT_TRUE(mypersonalizer.hasAnthropoBodyDimension("dim_1"));
         EXPECT_TRUE(mypersonalizer.hasAnthropoBodyDimension("dim_2"));
+        EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+        EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
         EXPECT_TRUE(mypersonalizer.getAnthropoComponent("section_1")->getParent()->name() == "shoulder_elbow");
         EXPECT_TRUE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().size() == 1);
         EXPECT_FALSE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().find(mypersonalizer.getAnthropoBodySection("section_1")) == mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().end());
@@ -52,6 +54,22 @@ TEST_F(BodySectionPersonalizer_test, write) {
     mypersonalizer.clearAnthropoModel();
     mypersonalizer.read(tmp.string());
     checkAnthropoModel();
+}
+
+TEST_F(BodySectionPersonalizer_test, setRelactiveScaling) {
+    mypersonalizer.setScalingRelative(true);
+    EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+    EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
+    mypersonalizer.setScalingRelative(false);
+    EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+    EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
+}
+
+TEST_F(BodySectionPersonalizer_test, overconstrained) {
+    AnthropoModel mypersonalizer; 
+    //mypersonalizer.read("anthropoModelTest_overconstrainted1.xml");
+    EXPECT_NO_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted1.xml"));
+    EXPECT_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted2.xml"), std::runtime_error);
 }
 
 //TEST(BodySection_test, initBodySection) {

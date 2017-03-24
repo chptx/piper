@@ -62,8 +62,10 @@ public:
     /// Clear all metadata
     void clear();
 
+    void setSourceModelFile(std::string const& sourceModelFile);
+
     /// clear the metadata and set the new source
-    void setSource(std::string const& formatrulesFile, std::string const& modelrulesFile, std::string const& sourceModelFile);
+    void setSource(std::string const& modelrulesFile, std::string const& formatrulesFileParent="");
 
 	/// set source for environment model
     void setSourceEnv(std::string const& envfile);

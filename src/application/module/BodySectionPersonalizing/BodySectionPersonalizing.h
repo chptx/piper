@@ -349,7 +349,7 @@ namespace piper {
             
 
             Q_INVOKABLE void setAnthropoCompWeight(QString const& dimname, QString const& compname, const QVariant &weight = 1.0);
-            Q_INVOKABLE void addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
+            Q_INVOKABLE bool addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
             Q_INVOKABLE void removeAnthropoComp(QString const& nameBodydim, QString const& compname);
             Q_INVOKABLE QString currentBodyDim() const;
             

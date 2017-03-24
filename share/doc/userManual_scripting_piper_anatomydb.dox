@@ -51,6 +51,9 @@ bool isEntitySubClassOf(std::string const& name, std::string const& className);
 bool isEntityPartOf(std::string const& entity, std::string const& parent, bool recursive=false);
 
 /// \ingroup piper_anatomydb
+bool isEntityFromBibliography(std::string const& entity, std::string const& bibliography);
+
+/// \ingroup piper_anatomydb
 std::vector<std::string> getSubClassOfList(std::string const& className);
 
 /// \ingroup piper_anatomydb

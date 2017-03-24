@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE model_description SYSTEM "ModelRules.dtd">
+<model_description>
+    <units length="mm" mass="kg" age="year" />
+    <source>model_Cylinder.dyn</source>
+    <format_rules format="LSDyna_fix">../formatrules/Formatrules_LSDyna_Fixed.pfr</format_rules>
+	<!-- ENTITY -->
+	<entity name="Skin_of_body_proper">
+		<keyword kw="*SET_PART_LIST_TITLE">
+			<id>1</id>
+		</keyword>
+	</entity>
+	<!-- LANDMARK -->
+	<landmarks name="point_sup" type="point">
+		<keyword kw="*NODE">
+			<id>179</id>
+		</keyword>
+	</landmarks>
+	<landmarks name="point_inf" type="point">
+		<keyword kw="*NODE">
+			<id>19</id>
+		</keyword>
+	</landmarks>
+</model_description>

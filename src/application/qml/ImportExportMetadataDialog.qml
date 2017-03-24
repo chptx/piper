@@ -103,7 +103,7 @@ Dialog {
             }
             CheckBox {
                 id: check_genericmeta
-                text: "generic metadata"
+                text: "named metadata"
                 checked: settings.genericmeta
                 onCheckedChanged: settings.genericmeta = checked
             }

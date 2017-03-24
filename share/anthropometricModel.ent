@@ -1,9 +1,9 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
-       ((viapoint*) |
+       ((centerPosition?,viapoint*) |
         (skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
-        (type,(componentReference,component+)?))
+        (type,scaling?,(componentReference?,component+)?))
         )>
         
 <!ATTLIST anthropoComponent type (SEGMENT|SECTION|DIMENSION) #REQUIRED>
@@ -32,6 +32,8 @@
 
 <!-- AnthropoBodyDimension -->
 <!ELEMENT type (#PCDATA)>
+<!ELEMENT scaling (#PCDATA)>
+<!ATTLIST scaling relative CDATA #REQUIRED>
 <!ELEMENT componentReference (#PCDATA)>
 <!ATTLIST componentReference name CDATA #REQUIRED>
 <!ELEMENT component (name,weight)>

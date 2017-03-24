@@ -1,4 +1,4 @@
-function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricDimension, Age, TargetAnthropometricDimension);
+function nodes = ChildScaling_compute(nodes,Source_Age,AnthropometricDimension, Age, TargetAnthropometricDimension, height);
 
 
 %========== Functions =====================================================
@@ -23,7 +23,7 @@ function W=NaturalCubicSpline(n,V)
 % natural cubic spline interpolation
 % parametric functions : x=f(t), y=f(t), z=f(t)
 % estimated t values (based on distances between successive points)
-d=sqrt(sum((V(2:end,:)-V(1:end-1,:)).^2,2));
+d=sqrt(sum((V(2:end,:)-V(1:end-1,:)).^2,2)); 
 t=[0;cumsum(d)]/sum(d);
 tt = reshape((d*ones(1,n+1)/(n+1))',numel(d*ones(1,n+1)/(n+1)),1);
 tt=[0;cumsum(tt)]/sum(tt);
@@ -95,48 +95,53 @@ Neck_Circumference = TargetAnthropometricDimension.('NECK_CIRCUMFERENCE');
 
 
 %----------- Head_Circumference -------------------------------------
-Head_Circumference =[49.5 49.5 49.5 50.1 50.7 51.0 51.3 52.1 52.4 52.8 53.0,...
-    53.3 53.9 54.3 54.8 55.4 55.6 55.8]*10;
-
+%Head_Circumference =[49.5 49.5 49.5 50.1 50.7 51.0 51.3 52.1 52.4 52.8 53.0,...
+%    53.3 53.9 54.3 54.8 55.4 55.6 55.8]*10;
+%
 x_age = [1.5 2 3.5 4.5 5.5 6.5 7.5 8.5 9.5 10.5 11.5 12.5 13.5 14.5 15.5 16.5 17.5 19];
-Head_circ = interp1(x_age,Head_Circumference,Age);
+%Head_circ = interp1(x_age,Head_Circumference,Age);
 %----------- Head_Breadth -------------------------------------------
 Head_Breadth =[13.4 13.4 13.4 13.6 13.95 14.05 14.0 14.1 14.2 14.3 14.4 14.5,...
     14.7 14.8 14.8 15.0 15.0 15.1]*10;
 
 Head_breadth = interp1(x_age,Head_Breadth,Age);
+Head_breadth_Source = interp1(x_age,Head_Breadth,Source_Age);
 %----------- Head_Length --------------------------------------------
 Head_Length =[17.4 17.4 17.4 17.9 18.02 18.02 18.02 18.4 18.6 18.5 18.6 18.8 18.8,...
     19.1 19.2 19.3 19.1 19.4]*10;
 
 Head_length = interp1(x_age,Head_Length,Age);
+Head_length_Source = interp1(x_age,Head_Length,Source_Age);
 %----------- Lower Face Height --------------------------------------------
 Lower_Face_Height =[8.1 8.1 8.1 8.2 8.25 8.55 9.1 9.3 9.6 9.7 10.0 10.1 10.4,...
     10.8 10.9 11.2 11.0 11.3]*10;
 
 Lower_face = interp1(x_age,Lower_Face_Height,Age);
+Lower_face_Source = interp1(x_age,Lower_Face_Height,Source_Age);
 %----------- Head Heigth --------------------------------------------
-Head_Heigth =[17.3 17.3 17.3 17.7 17.8 18.4 18.7 18.9 19.0 19.5 19.8 19.9 20.2,...
-    20.4 20.7 21.2 21.0 21.3]*10;
-
-Head_height = interp1(x_age,Head_Heigth,Age);
+% Head_Heigth =[17.3 17.3 17.3 17.7 17.8 18.4 18.7 18.9 19.0 19.5 19.8 19.9 20.2,...
+%     20.4 20.7 21.2 21.0 21.3]*10;
+% 
+% Head_height = interp1(x_age,Head_Heigth,Age);
+% Head_height_Source = interp1(x_age,Head_Heigth,Source_Age);
 %----------- Tragion to top of Head ---------------------------------------
 Tragion_to_Top_Head =[11.1 11.1 11.1 11.6 11.8 11.8 11.8 11.7 11.7 12.0 12.2,...
     12.2 12.2 12.2 12.3 12.5 12.4 12.7]*10;
 
 Trag_Top_Head = interp1(x_age,Tragion_to_Top_Head,Age);
-
+Trag_Top_Head_source = interp1(x_age,Tragion_to_Top_Head,Source_Age);
 %----------- Ear-Sellion Depth --------------------------------------------
-Ear_Sellion_Depth =[8.0 8.0 8.0 8.3 8.6 8.6 8.9 8.8 8.9 9.3 9.6 9.3 9.6 9.8,...
-    9.8 9.8 9.8 10.1]*10;
-
-Ear_sellion = interp1(x_age,Ear_Sellion_Depth,Age);
+% Ear_Sellion_Depth =[8.0 8.0 8.0 8.3 8.6 8.6 8.9 8.8 8.9 9.3 9.6 9.3 9.6 9.8,...
+%     9.8 9.8 9.8 10.1]*10;
+% 
+% Ear_sellion = interp1(x_age,Ear_Sellion_Depth,Age);
+% Ear_sellion_Source = interp1(x_age,Ear_Sellion_Depth,Source_Age);
 %----------- Nose Length --------------------------------------------
-Nose_Length =[2.9 2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
-    4.7 4.6 5.0]*10;
-
-Nose_length = interp1(x_age,Nose_Length,Age);
-
+% Nose_Length =[2.9 2.9 2.9 3.1 3.3 3.4 3.5 3.7 3.9 4.0 4.2 4.3 4.4 4.6 4.7,...
+%     4.7 4.6 5.0]*10;
+% 
+% Nose_length = interp1(x_age,Nose_Length,Age);
+% Nose_length_Source = interp1(x_age,Nose_Length,Source_Age);
 %------------------------------------------------------------------------------- 
 ID = nodes(:,1); %Node number ID
 
@@ -202,7 +207,7 @@ Offs_torso_T1_1 = nodes(find(ID==301111),[2 4])-nodes(find(ID==84),[2 4]);
 %----- HEAD -----------------------------------------------------
 %----------- Head Length -------------------------------------
 Head_Nodes = 203:216;
-Head_length_Source = norm(nodes(find(ID==203),2:4)-nodes(find(ID==204),2:4));
+%Head_length_Source = norm(nodes(find(ID==203),2:4)-nodes(find(ID==204),2:4));
 Scale_H_Length = Head_length/Head_length_Source;
 
 v_H_length = nodes(find(ID==203),2:4)-nodes(find(ID==204),2:4);
@@ -219,7 +224,7 @@ nodes(find(ID==215),2:4) = nodes(find(ID==215),2:4)-n_H_length*d;
 nodes(find(ID==216),2:4) = nodes(find(ID==216),2:4)-n_H_length*d;
 
 %----------- Head_Breadth -------------------------------------------
-Head_breadth_Source = norm(nodes(find(ID==206),2:4)-nodes(find(ID==205),2:4));
+%Head_breadth_Source = norm(nodes(find(ID==206),2:4)-nodes(find(ID==205),2:4));
 Scale_H_Breadth = Head_breadth/Head_breadth_Source;
 
 v_H_breadth = nodes(find(ID==206),2:4)-nodes(find(ID==205),2:4);
@@ -235,7 +240,7 @@ nodes(find(ID==213),2:4) = nodes(find(ID==213),2:4)+n_H_breadth*d;
 nodes(find(ID==215),2:4) = nodes(find(ID==215),2:4)+n_H_breadth*d;
 
 %----------- Lower Face Height --------------------------------------------
-Lower_face_Source = norm(nodes(find(ID==207),2:4)-nodes(find(ID==208),2:4));
+%Lower_face_Source = norm(nodes(find(ID==207),2:4)-nodes(find(ID==208),2:4));
 Scale_LFHeight = Lower_face/Lower_face_Source;
 
 v_H_LFHeight = nodes(find(ID==207),2:4)-nodes(find(ID==208),2:4);
@@ -261,9 +266,9 @@ end
 % end
 
 %----------- Head Heigth --------------------------------------------
-Trag_Top_Head_source = (nodes(find(ID==212),4)-nodes(find(ID==205),4));
+%Trag_Top_Head_source = (nodes(find(ID==212),4)-nodes(find(ID==205),4));
 
-Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source*0.78378;
+Scale_Top_H_height = Trag_Top_Head/Trag_Top_Head_source%*0.78378;
 
 n_Top_head_height = [0 0 1];
 d = Trag_Top_Head_source*Scale_Top_H_height-Trag_Top_Head_source;
@@ -644,6 +649,7 @@ Body_diameter_M =[
 
 x = 1:18;
 Mean_D_Age = interp1(x,Body_diameter_M(:,1),Age);
+Mean_D_Age_Source = interp1(x,Body_diameter_M(:,1),Source_Age);
 
 %--- Vertebral Body cevical length [mm] (Kasai et al. 1996) (male) --
 Cervical_length_M =[
@@ -667,6 +673,7 @@ Cervical_length_M =[
 70.7 2.7];
 
 Mean_L_Age = interp1(x,Cervical_length_M(:,1),Age);
+Mean_L_Age_Source = interp1(x,Cervical_length_M(:,1),Source_Age);
 
 %--- Facet angels [deg] (Kasai et al. 1996) [c7 c6 c5 c4 c3] --------
 Facet_Angles_M =[
@@ -690,17 +697,19 @@ Facet_Angles_M =[
     39.5 4.2 41.2 4.1 42.3 2.5 36.1 4.5 27.4 4.0];
 
 Mean_F_Age = interp1(x,Facet_Angles_M(:,1:2:end),Age);
+Mean_F_Age_Source = interp1(x,Facet_Angles_M(:,1:2:end),Source_Age);
 
 %--- NECK HEIGHT GEBOD (from old Kriging points) --------------------
-Neck_Height_Age = interp1([1.5 3 6],[83.6746 92.04 107.028],Age);
-Neck_Height_Source = interp1([1.5 3 6],[83.6746 92.04 107.028],Source_Age);
+Neck_Height_Age = interp1([1.5 3 6],[83.6746 92.04 107.028],Age, "linear", "extrap");
+Neck_Height_Source = interp1([1.5 3 6],[83.6746 92.04 107.028],Source_Age,"linear", "extrap");
 
 %--- NECK CIRCUMFERENCE GEBOD ---------------------------------------
-Neck_Circ_Age = interp1([1.5 3 6],[219.5 238.5 260],Age);
+Neck_Circ_Age = interp1([1.5 3 6],[219.5 238.5 260],Age,"linear", "extrap");
+Neck_Circ_Age_Source = interp1([1.5 3 6],[219.5 238.5 260],Source_Age,"linear", "extrap");
 
 %--- C2 Canal Diameter [mm] (Wang et al. 2001) (male) ---------------
-Mean_C2_Canal_Age = interp1([1.5 3 6],[13.6 14.2 15.4],Age);
-Mean_C2_Canal_Source = interp1([1.5 3 6],[13.6 14.2 15.4],Source_Age);
+Mean_C2_Canal_Age = interp1([1.5 3 6],[13.6 14.2 15.4],Age,"linear", "extrap");
+Mean_C2_Canal_Source = interp1([1.5 3 6],[13.6 14.2 15.4],Source_Age,"linear", "extrap");
 
 %===== Scale Control points ===============================================
 %--------------------------------------------------------------------
@@ -744,8 +753,9 @@ Width = (norm(Neck_R(1,:)-Neck_L(1,:)));
 a = Width/2;
 b = Depth/2;
 h = (a-b)^2/(a+b)^2;
-Neck_Circ_FE = pi*(a+b)*(1+3*h/(10+sqrt(4-3*h)));
-scale_Circ = Neck_Circ_FE/Neck_Circ_Age;
+%Neck_Circ_FE = pi*(a+b)*(1+3*h/(10+sqrt(4-3*h)));
+%scale_Circ = Neck_Circ_FE/Neck_Circ_Age;
+scale_Circ = Neck_Circ_Age_Source/Neck_Circ_Age;
 
 FB_u = (Neck_F(1,:)-Neck_B(1,:));
 n_depth_u = (FB_u)/norm(FB_u);
@@ -780,7 +790,8 @@ dist_dia(7) = norm(vect_dia);
 dir_dia(7,:) = vect_dia/dist_dia(7);
 
 mean_D = sum(dist_dia(2:6))/5;
-scale_D = Mean_D_Age/mean_D;
+%scale_D = Mean_D_Age/mean_D;
+scale_D = Mean_D_Age/Mean_D_Age_Source;
 dia_Scaled = dist_dia*scale_D;
 
 
@@ -843,7 +854,8 @@ for i = 1:6
 end
 
 Length = sum(length_height(2:end));
-Scale_L = Mean_L_Age/Length;
+%Scale_L = Mean_L_Age/Length;
+Scale_L = Mean_L_Age/Mean_L_Age_Source;
 Length_Scaled = length_height*Scale_L;
 
 for i = 1:6
@@ -884,7 +896,8 @@ for i = 1:5
     Facet_angle(i) = acosd((dot(Facet_vector,Body_vector))/(norm(Facet_vector)*norm(Body_vector)));            
 end
 
-scale_f = fliplr(Mean_F_Age)./Facet_angle;
+%scale_f = fliplr(Mean_F_Age)./Facet_angle;
+scale_f = Mean_F_Age/Mean_F_Age_Source;
 Scaled_facet = Facet_angle.*scale_f;
 Adjust_angle = Facet_angle-Scaled_facet;
 alpha_f_new = alpha_f-Adjust_angle;
@@ -913,7 +926,8 @@ Spine_current_length = norm(Spine_Vector)
 Spine_Direction = -Spine_Vector/Spine_current_length;
 Scaled_baseline_length = Spine_length_Source*Scale_lit
 Scale_Current = Scaled_baseline_length/Spine_current_length;
-Scaled_Current_length = Scale_Current*Spine_current_length
+%Scaled_Current_length = Scale_Current*Spine_current_length
+Scaled_Current_length = Scale_lit*Spine_current_length
 Distribut_offset = (Scaled_Current_length-Spine_current_length)/6
 
 for i = 1:6

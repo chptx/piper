@@ -113,7 +113,7 @@ namespace piper {
             * \param comptype: the component type
             * \param compname: the component name
             */
-            void deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname);
+            void deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children=false);
             /*!
             *  \brief rename a anthropometric component
             *
@@ -134,14 +134,18 @@ namespace piper {
             */
             void setHeightcontrolPoints(std::string const& name);
 
+            /*!
+            *  \brief set the type of scaling for all dimensions of the model
+            *
+            * \param type: boolean equal to false if the dimension defines an absolute value and true for a relative scale value
+            */
+
+            void setScalingRelative(bool const& truefalse);
+
             std::set<std::string> const& getRootComponentName() const {
                 return m_roots;
             }
 
-            void clear() {};
-            void updateTargets() {};
-            void addTarget(std::string const& targetname, double const& value) {};
-            void computeControlPoints() {};           
             std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
                 return m_controlpointsHeight_source;
             };

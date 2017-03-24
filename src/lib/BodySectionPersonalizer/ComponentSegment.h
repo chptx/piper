@@ -99,6 +99,7 @@ namespace piper {
             * \return value: value of the dimension
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
+            virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type);
             /*!
             *  \brief check if the component is defined (with minimal description available)
             *
@@ -125,12 +126,16 @@ namespace piper {
             * \param truefalse: true to define control points at landmark location
             */
             void setControlPointtLandmark(bool const& truefalse);
+
+            virtual bool checkComponentDimensions() const;
+
         private:
             typedef std::set<std::string> listlandmark;
             std::vector<listlandmark> m_viapoint;
             std::vector<bool> m_cp_viapoint, m_cp_landmark;
 
             virtual void doCompute(piper::hbm::HumanBodyModel *const model);
+            bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
 
             static void getPointatPosition(Eigen::Matrix3Xd& segmentcoord, double const& position, AnthropoFrame& frame);
         };
