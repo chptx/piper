@@ -1201,8 +1201,8 @@ namespace piper {
 								  {
 									  pCritical() << "Missing Flesh_left_leg genericmetadata";
 								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+								  else if (!m_meta.hasEntity("Skin_of_left_free_lower_limb")){
+									  pCritical() << "Missing entity so contours can't be craeted on left free lower limb";
 								  }
 								  else
 								  {
@@ -1217,13 +1217,15 @@ namespace piper {
 									  main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 
+                                      ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
+									  
 									  std::vector<std::string> landmarkvec;
-									  if (m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
-										  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-										  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+									  if (knee->flexionaxeslandmarks.size() == 2){
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(1));
 
-										  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-										  m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointangle = angle;
+										  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, knee->joint_splinet1, knee->joint_splinet2);
+										  knee->jointangle = angle;
 
 
 										  pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
@@ -2556,8 +2558,8 @@ namespace piper {
 								  // Flexion
 								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
-//								  main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-								  main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//								  main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 								  enableReposButton = true;
 								  break;
 					   }
