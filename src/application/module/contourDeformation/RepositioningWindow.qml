@@ -349,7 +349,7 @@ ModuleToolWindow {
                                 selectReposSide.enabled = true
                                 break;
                             case "Thorax":
-                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion"]
                                 selectReposSide.enabled = false
                                 break;
                             case "Lumbar":
@@ -406,6 +406,9 @@ ModuleToolWindow {
                                 case "Abduction/Adduction":
                                     myContourDeformation.ui_setReposType(1)
                                     break;
+                                case "Lateral Flexion":
+                                    myContourDeformation.ui_setReposType(1)
+                                    break;
                                 case "Internal/External Rotation":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
@@ -421,9 +424,7 @@ ModuleToolWindow {
                                 case "Inversion/Aversion":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
-                                case "Lateral Flexion":
-                                    myContourDeformation.ui_setReposType(3)
-                                    break;
+
                             }
                         }
                     }

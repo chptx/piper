@@ -2152,7 +2152,7 @@ namespace piper {
 					   }
 
 						   // Lateral Flexion  
-					   case 3:{
+					   case 1:{
 								  pInfo() << " Lateral Flexion ";
 								  if (!m_meta.hasEntity("Atlas"))
 								  {
@@ -3124,7 +3124,7 @@ namespace piper {
 								  break;
 					   }
 
-					   case 3:{
+					   case 1:{
 								  //Lateral Flexion
 								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
 								  {
@@ -3253,7 +3253,7 @@ namespace piper {
 								  break;
 					   }
 
-					   case 3:{
+					   case 1:{
 								  // Lateral Flexion
 								  switch (reposSide){
 
