@@ -203,11 +203,10 @@
         <file>icon/view-refresh.png</file>
 		<file>icon/clip.png</file>
         <file>icon/redCircle.png</file>
-        <file>icon/redCircle_mini.png</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
         <file>qml/Piper/TargetInfo.qml</file>
         <file>icon/greenCircle.png</file>
-        <file>icon/greenCircle_mini.png</file>
+        <file>icon/orangeCircle.png</file>
         <file>qml/Piper/MouseToolSelection.qml</file>
         <file>icon/text-x-python.png</file>
     </qresource>

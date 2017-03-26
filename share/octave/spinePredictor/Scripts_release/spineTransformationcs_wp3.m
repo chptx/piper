@@ -180,6 +180,7 @@ end
 % systemPlot(systemS,20)
 % systemPlot(systemStransf,20)
 % plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
+% plot3(Qt1(:,1),Qt1(:,2),Qt1(:,3),'LineWidth',2)
 % plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
 
 %% Creation of the transformed vertebrae local systems.
@@ -191,7 +192,6 @@ for i=1:size(systemS,1)
     Rstand{i} = rotMatrix(systemS{i},system0{i});   % Rotation matrix between the standing spline's local systems
                                                     % and the standing vertebrae local systems.
 end
-
 systemOrig1 = system0; % Backup of the original system.
 system0 = vert2system (system0,systemS,Rstand);
 systemTransf = vert2system(system0,systemStransf,Rstand);
@@ -237,15 +237,33 @@ switch alignChoice
         systemTransflocalL5 = rotSystem(systemTransf,RBack2L5Current');
         vectback2L5Current = systemTransf{1}(1,:) - systemTransflocalL5{1}(1,:);
         systemTransf1 = transSystem(systemTransflocalL5,vectback2L5Current);
-        [Qtransf, sL5save, tL5save, sC7save, tC7save, sC1save, tC1save, htl, hc, thetac, R, thetaz, errsave] = fitSpline(systemTransf1, 1000, 0.0001, 18) % Works but slow
+%% Wip based on fitting spline 
+% Will not work to extract spline postural spline parameters out of the
+% sagittal plane (which actually makes sense)
+        if exist('latFlexTL','var') || exist('latFlexC','var')
+            if latFlexTL ~= 0
+                for i=1:24
+                    points{1,i} = {systemTransf1{i,1}(1,:)};
+                end
+                Qtransf = hobbysplines0(points);
+            elseif latFlexC ~= 0
+                for i=1:24
+                    points{1,i} = {systemTransf1{i,1}(1,:)};
+                end
+                Qtransf = hobbysplines0(points);
+            else
+                [Qtransf, sL5save, tL5save, sC7save, tC7save, sC1save, tC1save, htl, hc, thetac, R, thetaz, errsave] = fitSpline(systemTransf1, 1000, 0.0001, 18) % Works but slow
+            end
+        end
     case 1
-        Rotomoulage = rotMatrix(systemGrav{1},systemGlob{1});
-        systemTransfTemp1 = rotSystem(systemTransf,Rotomoulage);
+        PassageGrav = rotMatrix(systemGrav{1},systemGlob{1});
+        systemTransfTemp1 = rotSystem(systemTransf,PassageGrav);
         systemTransfTemp2 = rotSystemAngle(systemTransfTemp1,[0,0,-(sL5+TransformationParam(10,posture_ref)-90)*pi/180]);
-        systemTransfTemp3 = rotSystem(systemTransfTemp2,Rotomoulage');  
+        systemTransfTemp3 = rotSystem(systemTransfTemp2,PassageGrav');  
         vectback2L5Current = systemTransf{1}(1,:) - systemTransfTemp3{1}(1,:);
-        systemTransf1 = transSystem(systemTransfTemp3,vectback2L5Current);                
-        [Qtransf, sL5save, tL5save, sC7save, tC7save, sC1save, tC1save, htl, hc, thetac, R, thetaz, errsave] = fitSpline(systemTransf1, 1000, 0.0001, 18) % Works but slow
+        systemTransf1 = transSystem(systemTransfTemp3,vectback2L5Current);        
+        CorrectRot = rotMatrix(systemTransf{1},systemTransfTemp3{1});
+        Qtransf = translation((CorrectRot*Qtransf')',vectback2L5Current);
 end
 
 %% Case of Sacrum and Skull(C0)
@@ -266,26 +284,27 @@ else systemC0 = systemRefC0;
 end
 
 %% Check plots n°6
-% figure('Name','system before and after transformation + correction for pelvis angle')
-% hold on
-% systemPlot(system0,20)
-% view(3)
-% axis equal
+figure('Name','system before and after transformation + correction for pelvis angle')
+hold on
+systemPlot(system0,20)
+view(3)
+axis equal
 % systemPlot(systemOrig1,20)
-% systemPlot(systemTransf1,20)
-% systemPlot(systemRefSacr,20)
+systemPlot(systemTransf1,20)
+systemPlot(systemRefSacr,20)
 % systemPlot(systemTransflocalL5,20) % Comment if not present
 % systemPlot(systemRefC0,20) % Comment if not present
-% systemPlot(systemSacr,20) % Comment if not present
+systemPlot(systemSacr,20) % Comment if not present
 % systemPlot(systemC0,20) % Comment if not present
-% if exist('systemGlob','var')
-%    systemPlot(systemGlob,100);
-% end
-% if exist('systemGrav','var')
-%    systemPlot(systemGrav,100);
-% end
-% plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
-% plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
+if exist('systemGlob','var')
+   systemPlot(systemGlob,100);
+end
+if exist('systemGrav','var')
+   systemPlot(systemGrav,100);
+end
+plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
+plot3(Qt1(:,1),Qt1(:,2),Qt1(:,3),'LineWidth',2)
+plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
 %% Vertebrae, landmarks, etc. writing
 systemwrite([outdir 'CS.dat'], systemTransf1, systemSacr, systemC0); % Writing the local CS.
 dlmwrite([outdir 'splinePoints.dat'], sampleDist(Qtransf,lengthcurve(Qtransf)/1000)); % Writing of the spline's points to a file.

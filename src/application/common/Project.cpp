@@ -187,11 +187,11 @@ void Project::saveModel(std::string const& modelFile)
     pInfo() << DONE;
 }
 
-void Project::loadMetadata(std::string const& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+void Project::loadMetadata(std::string const& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter) {
     pInfo() << START << "Load metadata: " << metadataFile;
     // validity check
     validateXml(metadataFile, "ModelRules.dtd");
-    model().metadata().importMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
+    model().metadata().importMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, anatomicalJoint, controlpoint, HbmParameter);
     pInfo() << DONE;
 }
 

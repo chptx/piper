@@ -117,6 +117,39 @@ ModuleToolWindow {
 
                 Label {
                     Layout.alignment: Qt.AlignRight
+                    text:"Lateral flexion:"
+                }
+                RowLayout {
+                    Label {
+                        Layout.alignment: Qt.AlignRight
+                        text:"thoraco-lumbar (°):"
+                    }
+                    TextField {
+                        id: latFlexTL
+                        validator: DoubleValidator {bottom: -27.7; top: 27.7; notation:DoubleValidator.StandardNotation}
+                        textColor: acceptableInput ? "black" : "red"
+                        text: "0"
+                        ToolTip {
+                            text: "thoraco-lumbar lateral flexion in [-27.7, 27.7]"
+                        }
+                    }
+                    Label {
+                        Layout.alignment: Qt.AlignRight
+                        text:"cervical (°):"
+                    }
+                    TextField {
+                        id: latFlexC
+                        validator: DoubleValidator {bottom: -7.4; top: 7.4; notation:DoubleValidator.StandardNotation}
+                        textColor: acceptableInput ? "black" : "red"
+                        text: "0"
+                        ToolTip {
+                            text: "cervical lateral flexion in [-7.4, 7.4]"
+                        }
+                    }
+                }
+
+                Label {
+                    Layout.alignment: Qt.AlignRight
                     text:"Align on gravity:"
                 }
                 RowLayout {
@@ -241,14 +274,14 @@ ModuleToolWindow {
                     Layout.alignment: Qt.AlignRight
                     text: "Update"
                     tooltip: "Update the target spine posture"
-                    enabled: sourcePosture.currentIndex !== targetPosture.currentIndex
+                    enabled: sourcePosture.currentIndex !== targetPosture.currentIndex && latFlexC.acceptableInput && latFlexTL.acceptableInput
                     onClicked: {
                         var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
                         var inputGravityFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_gravity.dat";
                         if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
                             && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
                             // context.octaveProcessPtr(),
-                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, parseFloat(latFlexTL.text), parseFloat(latFlexC.text), context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
                         }
                     }
                     Connections {

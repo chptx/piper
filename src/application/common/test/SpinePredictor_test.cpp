@@ -23,6 +23,8 @@ TEST(SpinePredictor_test, compute) {
                                        3, // seated erect
                                        5, // forward flexed
                                        0.5,
+                                       15.,
+                                       -6.,
                                        tmpDir+"/",
                                        false) );
     EXPECT_TRUE( QFileInfo::exists(tmpDir+"/CS.dat") );

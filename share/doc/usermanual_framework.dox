@@ -39,40 +39,45 @@ The metadata are used to describe anatomical structure and functional constraint
 
 \subsubsection secFrameworkMetadataEntity Entity
 
-An entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER anatomy database of entities (\ref pageAppendixEntity), and the nature of the entity (skin, bone, ligament,...) and other information are deduced from this database.
+An \e entity defines an anatomical structure of the Human Body Model (bones, organs....). An entity corresponds to a set of group of elements (or group of groups) defined in the Finite Element Model. Naming of the entities must respect the PIPER anatomy database of entities (\ref pageAppendixEntity), and the nature of the entity (skin, bone, ligament,...) and other information are deduced from this database.
 This dictionary is based on the <a href="http://sig.biostr.washington.edu/projects/fm">FMA ontology (http://sig.biostr.washington.edu/projects/fm)</a>.
 
-\subsubsection secFrameworkMetadataJoint Joint 
+\subsubsection secFrameworkMetadataJoint Joint
 
-An entity joint can be used to describe the articulation between two entities. An entity joint is defined by:
+A \e joint can be used to describe the articulation between two entities. An entity joint is defined by:
 - names of entities involved in the joint.
 - a coordinate system associated with each entity involved in the joint.
 - the definition of degree of freedom of the joint.
 
+\subsubsection secFrameworkMetadataAnatJoint Anatomical Joint
+An <em>anatomical joint</em> is similar to a \e joint. It is defined by its name which must be in \ref pageAppendixJoint and its degree of freedom. From the name the following anatomical knowledge is deduced : 
+- the entities involved in the joint
+- the coordinate system associated with each entity are computed from the landmarks (see \ref pageAppendixFrame)
+
 \subsubsection secFrameworkMetadataLandmark Landmark
 
-A Landmark can be used to described a specific anatomical location. Three types of landmark can be defined:
+A \e landmark can be used to described a specific anatomical location. Three types of landmark can be defined:
 - type point: anatomical location corresponds to 3D coordinates.
 - type sphere: anatomical location corresponds to the center of the least squares sphere deduced from a group of nodes.
 - type barycenter: anatomical location corresponds to the barycenter of group of nodes.
 
-Naming of the Landmark must respect the PIPER anatomy Database of Landmark (\ref pageAppendixLandmark).
-
-\subsubsection secFrameworkMetadataParam Model Parameter
-
-A parameter is a scalar value that corresponds to a property in the Finite Element model. It can be a material law parameter, a part property...
+Naming of the landmark must respect the PIPER anatomy Database of Landmark (\ref pageAppendixLandmark).
 
 \subsubsection secFrameworkMetadataContact Contact
 
-A contact is defined between two entities. the contact can be defined as a "sliding" contact or an "attached" contact.
+A \e contact is defined between two entities. the contact can be defined as a "sliding" contact or an "attached" contact.
 
 \subsubsection secFrameworkMetadataInteractiveControlPoint Control Points
 
 It defines a set of control points to be used in \ref modulekriging.
 
+\subsubsection secFrameworkMetadataParam Model Parameter
+
+A \e parameter is a scalar value that corresponds to a property in the Finite Element model. It can be a material law parameter, a part property...
+
 \subsubsection secFrameworkMetadataNamedMetadata Named Metadata
 
-It defines a set of model geometrical elements (nodes, 2d and 3d elements) and associates a \e name to it. It is used in specific modules such as \ref modulePhysPosiInter or \ref moduleContourDeformation .
+A <em>named metadata</em> defines a set of model geometrical elements (nodes, 2d and 3d elements) and associates a \e name to it. It is used in specific modules such as \ref modulePhysPosiInter or \ref moduleContourDeformation .
 
 \section secFrameworkModule Module
 

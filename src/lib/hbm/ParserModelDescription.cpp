@@ -50,8 +50,8 @@ namespace piper {
                 }
             }
 
-            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
-                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
+            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter) {
+                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, anatomicalJoint, controlpoint, HbmParameter);
                 tinyxml2::XMLDocument model;
                 model.LoadFile(file.c_str());
                 if (model.Error()) {
@@ -75,7 +75,7 @@ namespace piper {
                 setFile(file);
 			}
 
-            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter) {
                 if (anthropometry)
                     Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
                 if (genericmetadata)
@@ -86,6 +86,8 @@ namespace piper {
                     Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
                 if (joint)
                     Factory<TermDescription>::Register("joint", new AssociationJoint);
+                if (anatomicalJoint)
+                    Factory<TermDescription>::Register("anatomicalJoint", new AssociationAnatomicalJoint);
                 if (controlpoint)
                     Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
                 if (HbmParameter)
@@ -758,6 +760,39 @@ namespace piper {
 				//
 				metadata.addJoint( newJoint);
 			}
+
+
+
+
+            bool AssociationAnatomicalJoint::parseXml( tinyxml2::XMLElement* element) {
+                name = element->Attribute("name");
+                parseValueCont(dof, element->FirstChildElement("setDof"));
+                if (dof.size()!=6) {
+                    stringstream str;
+                    str << "For joint: " << name << endl;
+                    str << " dof size is is not equal to 6 "<<endl;
+                    throw std::runtime_error(str.str().c_str());
+                }
+                if (element->FirstChildElement("setConstrainedDofType"))
+                    constrainedDofType = element->FirstChildElement("setConstrainedDofType")->Attribute("value");
+                return true;
+            }
+
+            void AssociationAnatomicalJoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
+                AnatomicalJoint newJoint( name);
+
+                std::array<bool,6> arraydof;
+                int n=0;
+                for (std::vector<bool>::const_iterator it=dof.begin(); it!=dof.end(); ++it) {
+                    arraydof[n] = *it;
+                    n++;
+                }
+                newJoint.setDof( arraydof);
+                if (!constrainedDofType.empty())
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType.at(constrainedDofType));
+                //
+                metadata.addAnatomicalJoint( newJoint);
+            }
 
 			bool Associationparameter::parseXml( tinyxml2::XMLElement* element) {
 				// fill context to keep this information 

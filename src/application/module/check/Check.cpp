@@ -209,7 +209,13 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             anatomydb::LandmarkCont & landmark = anatomydb::FrameFactory::instance().landmark();
             landmark.clear();
             for (auto const& name_landmark: model.metadata().landmarks()) {
-                landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+                try {
+                    landmark.add(name_landmark.second.name(), name_landmark.second.position(model.fem()));
+                }
+                catch(std::runtime_error const& e) {
+                    out << endl << WARNING << e.what();
+                    warningOccured = true;
+                }
             }
             std::string message;
             for(std::string const& frameName : anatomydb::getSubClassOfFromBibliographyList("Frame","ISB_BCS")) {
@@ -231,7 +237,6 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 out << "None";
             }
             out << endl;
-            landmark.clear();
         }
 
 		// joints
@@ -269,18 +274,19 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                     out << endl;
                 warningOccured = false;
                 out << QString::fromStdString( id_joint.second.name()) << ", ";
-                if (!anatomydb::exists(id_joint.second.name()) || anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
-                    out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name()) << " ";
+                if (!anatomydb::exists(id_joint.second.name()) || !anatomydb::isEntitySubClassOf(id_joint.second.name(),"Joint")) {
+                    out << endl << WARNING << "Unknown anatomical joint " << QString::fromStdString(id_joint.second.name());
                     warningOccured=true;
                 }
                 else {
-                    for (std::string const& entity: anatomydb::getSubPartOfList(id_joint.second.name(), "Bone"))
-                        if (entitiesId.count(anatomydb::getEntityId(entity))==0) {
-                            out << endl << WARNING
-                                << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
-                                << " missing entity " << QString::fromStdString(entity) ;
-                            warningOccured=true;
-                        }
+                    // TODO need for a recursive version of getSubPartOfList for this check
+//                    for (std::string const& entity: anatomydb::getSubPartOfList(id_joint.second.name(), "Bone"))
+//                        if (entitiesId.count(anatomydb::getEntityId(entity))==0) {
+//                            out << endl << WARNING
+//                                << "Anatomical joint: " << QString::fromStdString(id_joint.second.name())
+//                                << " missing entity " << QString::fromStdString(entity) ;
+//                            warningOccured=true;
+//                        }
                     if (anatomicalFrameOption) {
                         std::string message;
                         for(std::string const& frame : anatomydb::getSubPartOfList(id_joint.second.name(), "Frame"))
@@ -297,6 +303,10 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         else
             out << INFO << "No anatomical joint";
         out << endl;
+
+        if (anatomicalFrameOption) {
+            anatomydb::FrameFactory::instance().landmark().clear();
+        }
 
         // contacts
         if (model.metadata().contacts().size() > 0) {
@@ -449,38 +459,45 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
         TargetList const& targetList = Context::instance().project().target();
         //
         out << "anthropometricDimension (" << targetList.anthropometricDimension.size() << ") ";
-        for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
+        if (verbose)
+            for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
+                out << " - " << QString::fromStdString(target.name()) << "(" << target.value() << ")";
         out << "] [";
         //
         out << "fixedBone (" << targetList.fixedBone.size() << ") ";
-        for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
-            out << " - " << QString::fromStdString(target.name());
+        if (verbose)
+            for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
+                out << " - " << QString::fromStdString(target.name());
         out << "] [";
         //
         out << "landmark (" << targetList.landmark.size() << ") ";
-        for (hbm::LandmarkTarget const& target : targetList.landmark)
-            out << " - " << QString::fromStdString(target.name());
+        if (verbose)
+            for (hbm::LandmarkTarget const& target : targetList.landmark)
+                out << " - " << QString::fromStdString(target.name());
         out << "] [";
         //
         out << "joint (" << targetList.joint.size() << ") ";
-        for (hbm::JointTarget const& target : targetList.joint)
-            out << " - " << QString::fromStdString(target.name());
+        if (verbose)
+            for (hbm::JointTarget const& target : targetList.joint)
+                out << " - " << QString::fromStdString(target.name());
         out << "] [";
         //
         out << "frameToFrame (" << targetList.frameToFrame.size() << ") ";
-        for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
-            out << " - " << QString::fromStdString(target.name());
+        if (verbose)
+            for (hbm::FrameToFrameTarget const& target : targetList.frameToFrame)
+                out << " - " << QString::fromStdString(target.name());
         out << "] [";
         //
         out << "scalingparameter (" << targetList.scalingparameter.size() << ") ";
-        for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size()  << " values)";
+        if (verbose)
+            for (hbm::ScalingParameterTarget const& target : targetList.scalingparameter)
+                out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size()  << " values)";
         out << "] [";
         //
         out << "controlPoint (" << targetList.controlPoint.size() << ") ";
-        for (hbm::ControlPoint const& target : targetList.controlPoint)
-            out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
+        if (verbose)
+            for (hbm::ControlPoint const& target : targetList.controlPoint)
+                out << " - " << QString::fromStdString(target.name()) << "(" << target.value().size() << ")";
         out << "]";
         //
         if (!targetList.age.empty())
