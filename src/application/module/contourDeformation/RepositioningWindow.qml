@@ -152,24 +152,46 @@ ModuleToolWindow {
             Rectangle{
                 height:groupBox.height; width:175
                 color: "transparent"
-                GroupBox{
-                        height:parent.height;
-                    ColumnLayout{
-                            RowLayout{
-                            Label{text:"Model Opacity : "}
-                            SpinBox {
-                                id: fullModelOpacity;
-                                decimals: 2
-                                minimumValue: 0.00
-                                maximumValue: 1.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                                    myContourDeformation.setOpacity(fullModelOpacity.value);
+                ColumnLayout{
+                    GroupBox{
+                            height:parent.height;
+                        ColumnLayout{
+                                RowLayout{
+                                Label{text:"Model Opacity : "}
+                                SpinBox {
+                                    id: fullModelOpacity;
+                                    decimals: 2
+                                    minimumValue: 0.00
+                                    maximumValue: 1.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                        myContourDeformation.setOpacity(fullModelOpacity.value);
+                                    }
                                 }
                             }
-                        }
 
+                        }
+                    }
+                    GroupBox{
+                            height:parent.height;
+                        ColumnLayout{
+                                RowLayout{
+                                Label{text:"ContourCL Opacity : "}
+                                SpinBox {
+                                    id: clOpacity;
+                                    decimals: 2
+                                    minimumValue: 0.00
+                                    maximumValue: 1.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                        myContourDeformation.setCLOpacity(clOpacity.value);
+                                    }
+                                }
+                            }
+
+                        }
                     }
                 }
             }
