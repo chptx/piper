@@ -219,6 +219,7 @@ namespace piper {
 
         pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
         pointHighlight->SetInputData(sourceData);
+        pointHighlight->SetScaleModeToNoDataScaling();
 
         return pointHighlight;
 	}

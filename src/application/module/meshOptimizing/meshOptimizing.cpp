@@ -1156,7 +1156,7 @@ namespace piper {
                                 nbCellsAboveMaximalRange++;
                         }
                         Context::instance().display().UpdateActor(name);
-                        Context::instance().display().HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
+                        Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, name, ctf);
                     }
                     else
                     {
@@ -1221,7 +1221,7 @@ namespace piper {
                                     quality->SetValue(i, quality->GetValue(i) - refQualityMap[it->first]->GetValue(i));
                             }
                             Context::instance().display().UpdateActor(it->first);
-                            Context::instance().display().HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                            Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, it->first, ctf);
                             for (int k = 0; k< quality->GetNumberOfTuples(); k++)
                             {
                                 if (quality->GetValue(k) < range1[0])

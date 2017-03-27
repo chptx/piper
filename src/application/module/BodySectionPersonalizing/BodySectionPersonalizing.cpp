@@ -1590,7 +1590,7 @@ namespace piper {
             ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
             ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
             Context::instance().display().UpdateActor("full_model");
-            Context::instance().display().HighlightElementsByScalars("", "nuggetmap", ctf);
+            Context::instance().display().HighlightElementsByScalars("nuggetmap", true, "", ctf);
             Context::instance().display().Render();
         }
     }

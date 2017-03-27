@@ -283,29 +283,27 @@ namespace piper {
                         double eucDist = sqrt(vtkMath::Distance2BetweenPoints(point1, point2));
                         std::cout << "geodist: " << (*mat)(selectedNode, selectedNode2) << ", eucDist: " << eucDist << std::endl;
                     }
-                    vtkSmartPointer<vtkDoubleArray> interpolatedMap = vtkSmartPointer<vtkDoubleArray>::New();
-                    interpolatedMap->SetNumberOfComponents(1);
-                    interpolatedMap->SetNumberOfValues(entity->GetNumberOfCells());
-                    interpolatedMap->SetName("interpolatedHeatMap");
+                    vtkSmartPointer<vtkDoubleArray> heatMap = vtkSmartPointer<vtkDoubleArray>::New();
+                    heatMap->SetNumberOfComponents(1);
+                    heatMap->SetNumberOfValues(entity->GetNumberOfPoints());
+                    heatMap->SetName("heatMap");
                     double maxVal = std::numeric_limits<double>::min();
                     double minVal = std::numeric_limits<double>::max();
-                    for (vtkIdType i = 0; i < entity->GetNumberOfCells(); i++)
+                    for (vtkIdType i = 0; i < entity->GetNumberOfPoints(); i++)
                     {
-                        vtkIdList *points = entity->GetCell(i)->GetPointIds();
-                        double val = ((*mat)(selectedNode, points->GetId(0))
-                            + (*mat)(selectedNode, points->GetId(1)) + (*mat)(selectedNode, points->GetId(2))) / 3;
+                        double val = ((*mat)(selectedNode, i));
                         if (maxVal < val)
                             maxVal = val;
                         if (minVal > val)
                             minVal = val;
-                        interpolatedMap->SetValue(i, val);
+                        heatMap->SetValue(i, val);
                     }
-                    entity->GetCellData()->AddArray(interpolatedMap);
+                    entity->GetPointData()->AddArray(heatMap);
                     vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
                     ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
                     ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
 
-                    Context::instance().display().HighlightElementsByScalars(name, "interpolatedHeatMap", ctf);
+                    Context::instance().display().HighlightElementsByScalars("heatMap", true, name, ctf);
                 }
             }
             Context::instance().display().Refresh();
@@ -331,35 +329,28 @@ namespace piper {
                     geoH->SetInputData(entity);
                     geoH->SetComputeForSource(true);
                     geoH->SetSourcePoints(source);
+                    geoH->SetComputeDistance(SurfaceDistance::Biharmonic);
                     geoH->Update();
                     geoH->PrintSelf(std::cout, *vtkIndent::New());
                     vtkSmartPointer<vtkPolyData> output = geoH->GetOutput();
                     vtkSmartPointer<vtkDoubleArray> heatMap = vtkDoubleArray::SafeDownCast(
                         output->GetPointData()->GetArray(vtkSurfaceDistance::surfaceDistanceMapName.c_str()));
-                    vtkSmartPointer<vtkDoubleArray> interpolatedMap = vtkSmartPointer<vtkDoubleArray>::New();
-                    interpolatedMap->SetNumberOfComponents(1);
-                    interpolatedMap->SetNumberOfValues(output->GetNumberOfCells());
-                    interpolatedMap->SetName("interpolatedHeatMap");
                     double maxVal = std::numeric_limits<double>::min();
                     double minVal = std::numeric_limits<double>::max();
-                    for (vtkIdType i = 0; i < output->GetNumberOfCells(); i++)
+                    for (vtkIdType i = 0; i < output->GetNumberOfPoints(); i++)
                     {
-                        vtkIdList *points = output->GetCell(i)->GetPointIds();
-                        double val = (heatMap->GetValue(points->GetId(0))
-                            + heatMap->GetValue(points->GetId(1)) + heatMap->GetValue(points->GetId(2))) / 3;
+                        double val = heatMap->GetValue(i);
                         if (maxVal < val)
                             maxVal = val;
                         if (minVal > val)
                             minVal = val;
-                        interpolatedMap->SetValue(i, val);
                     }
-                    output->GetCellData()->AddArray(interpolatedMap);
                     vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
                     ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
                     ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
 
                     Context::instance().display().AddVtkPointSet(output, name + "_heat", false, DISPLAY_MODE::ENTITIES, true, false);
-                    Context::instance().display().HighlightElementsByScalars(name + "_heat", "interpolatedHeatMap", ctf);
+                    Context::instance().display().HighlightElementsByScalars(vtkSurfaceDistance::surfaceDistanceMapName.c_str(), true, name + "_heat", ctf);
                     Context::instance().display().SetActorVisible(name, false);
                 }
             }
