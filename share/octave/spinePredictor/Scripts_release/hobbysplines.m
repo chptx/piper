@@ -61,7 +61,7 @@ function Q = hobbysplines(points,N,varargin)
 % p.addOptional('linestyle',{'linewidth',3});
 % p.parse(points,varargin{:});
 tension = 1;
-cycle = true;
+cycle = false;
 offset = [0 0];
 debug = false;
 color = 'black';

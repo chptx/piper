@@ -90,6 +90,25 @@ with open(os.path.join(genDocDir,"appendix_anatomyDB_frame.md"), 'w') as file:
             landmarkListStr,
             ", ".join(piper.anatomyDB.getEntityBibliographyList(frame)) ))
         
+# appendix_anatomyDB_joint.md
+jointList = [joint for joint in piper.anatomyDB.getSubClassOfFromBibliographyList("Joint", "FMA")]
+jointList.sort()
+with open(os.path.join(genDocDir,"appendix_anatomyDB_joint.md"), 'w') as file:
+    file.write("Appendix: List of joints     {#pageAppendixJoint}\n")
+    file.write("==========\n")
+    
+    file.write("| Joint name | Description | Frames | Bibliography |\n")
+    file.write("|------------|-------------|--------|--------------|\n")
+    for joint in jointList:
+        frames = piper.anatomyDB.getSubPartOfList(joint,"Frame")
+        # in that case, the joint cannot be used as an anatomical joint, skip it for the doc
+        if 0 == len(frames):
+            continue
+        file.write("| {0} | {1} | {2} | {3} |\n".format(
+            joint,
+            piper.anatomyDB.getEntityDescription(joint),
+            ", ".join(frames),
+            ", ".join(piper.anatomyDB.getEntityBibliographyList(joint)) ))
 
 
 

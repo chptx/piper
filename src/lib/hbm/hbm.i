@@ -85,6 +85,7 @@ namespace piper {
 
 %template(EntityCont) std::map<std::string, piper::hbm::Entity>;
 %template(JointCont)  std::map<std::string, piper::hbm::EntityJoint>;
+%template(AnatomicalJointCont)  std::map<std::string, piper::hbm::AnatomicalJoint>;
 %template(ContactCont) std::map<std::string, piper::hbm::EntityContact>;
 %template(SId) std::set<piper::hbm::Id>;
 %template(VId) std::vector<piper::hbm::Id>;
@@ -193,28 +194,31 @@ namespace piper {
 			piper::hbm::VId get_groupGroup();
 		};
 
-		class EntityJoint : public BaseMetadata {
+        class BaseJointMetadata: public BaseMetadata {
+        public:
+            enum class ConstrainedDofType {HARD, SOFT};
+            ConstrainedDofType getConstrainedDofType() const;
+            // std::array<bool,6> const& getDof() const; // not yet available in swig
+        };
+        // workaround for the EntityJoint::getDof() method
+        %extend BaseJointMetadata {
+            std::vector<bool> getDofVec() const {
+                std::vector<bool> dofVec;
+                dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
+                return dofVec;
+            }
+        }
+
+        class EntityJoint : public BaseJointMetadata {
 		public:
-
-			enum class ConstrainedDofType {HARD, SOFT};
-
 			std::string const& getEntity1() const;
 			std::string const& getEntity2() const;
 			piper::hbm::Id const& getEntity1FrameId() const;
 			piper::hbm::Id const& getEntity2FrameId() const;
-			ConstrainedDofType getConstrainedDofType() const;
-			// std::array<bool,6> const& getDof() const; // not yet available in swig
 
 		};
 
-		// workaround for the EntityJoint::getDof() method
-		%extend EntityJoint {
-			std::vector<bool> getDofVec() const {
-				std::vector<bool> dofVec;
-				dofVec.insert(dofVec.begin(), self->getDof().begin(), self->getDof().end());
-				return dofVec;
-			}
-		}
+        class AnatomicalJoint : public BaseJointMetadata { };
 
 		class EntityContact {
 			public:
@@ -398,6 +402,7 @@ class FEFrame {
 
 		typedef std::map<std::string, piper::hbm::Entity> EntityCont;
 		typedef std::map<std::string, piper::hbm::EntityJoint> JointCont;
+        typedef std::map<std::string, piper::hbm::AnatomicalJoint> AnatomicalJointCont;
 		typedef std::map<std::string, piper::hbm::EntityContact> ContactCont;
 		typedef std::map<std::string, piper::hbm::Landmark> LandmarkCont;
 		typedef std::map<std::string, piper::hbm::InteractionControlPoint> InteractionControlPointCont;
@@ -414,6 +419,7 @@ class FEFrame {
 		piper::hbm::Entity const& entity(const std::string& entityname) const;
 
 		JointCont const& joints() const;
+        AnatomicalJointCont const& anatomicalJoints() const;
 
 		ContactCont const& contacts() const;
 

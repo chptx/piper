@@ -822,12 +822,11 @@ ApplicationWindow {
 
     RowLayout {
         anchors.fill: parent
-//        spacing: 0
 
         ColumnLayout {
             id: leftPanel
             Layout.fillHeight: true
-            Layout.maximumWidth: modulesGrid.width
+            Layout.maximumWidth: 110
             anchors.top: parent.top 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -852,7 +851,6 @@ ApplicationWindow {
                 anchors.top: iconGrid.bottom
                 anchors.bottom: logPanelButton.top
                 anchors.topMargin: 5
-//                spacing: 0
                 columns: 2
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2

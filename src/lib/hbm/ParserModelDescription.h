@@ -42,11 +42,11 @@ namespace piper {
 			public:
 				ParserModelDescription() {};
 				ParserModelDescription(const std::string& file);
-                void setFile(const std::string& file, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+                void setFile(const std::string& file, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true,  bool controlpoint = true, bool HbmParameter = true);
 
                 TermDescription* Clone() const {return new ParserModelDescription(*this);}
             private:
-                void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+                void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
             };
 
             class AssociationAnthropometry : public TermDescription {
@@ -142,6 +142,17 @@ namespace piper {
 				std::vector<bool> dof;
                 std::string constrainedDofType;
 			};
+
+            class AssociationAnatomicalJoint: public TermDescription {
+            public:
+                AssociationAnatomicalJoint() {}
+                bool parseXml( tinyxml2::XMLElement* element);
+                void fillmetadata(FEModel* femodel, Metadata& metadata) const;
+                TermDescription* Clone() const {return new AssociationAnatomicalJoint(*this);}
+            protected:
+                std::vector<bool> dof;
+                std::string constrainedDofType;
+            };
 
 			class Associationparameter: public TermDescription {
 			public:
