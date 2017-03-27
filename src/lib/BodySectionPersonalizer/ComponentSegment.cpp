@@ -191,7 +191,7 @@ double AnthropoBodySegment::getValueTarget(piper::hbm::HumanBodyModel *const mod
 
 double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
     double value = -1.0;
-    if (!compute(model))
+    if (!isDefined() || !compute(model))
         return value;
     if (type == AnthropoDimensionType::SEGMENT_MULTILENGTH) {
         //compute norm of inter segment
