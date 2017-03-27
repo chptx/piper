@@ -8904,6 +8904,10 @@ namespace piper {
 			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
 			*/
 			size_t = knee.size();		/*!< Size of Left Foot Contours */
+			std::ofstream keyword_file("spline.k");
+			keyword_file << size_t << std::endl;
+			int knum = 0;
+			keyword_file << "*NODE";
 			for (int j = 0; j<size_t; j++){
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = knee.at(j)->contour_points;
@@ -8918,13 +8922,18 @@ namespace piper {
 				test_abcd << "Knee : " << endl;
 				test_abcd << j << "  " << tvalue << endl;
 
+				Node centi = knee.at(j)->centroid_calculation();
+				double centx = knee.at(j)->centroid.getCoordX();
+				double centy = knee.at(j)->centroid.getCoordY();
+				double centz = knee.at(j)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+				keyword_file << endl << setw(8) << knum++ << setw(16) << knee.at(j)->centroid.getCoordX() << setw(16) << knee.at(j)->centroid.getCoordY() << setw(16) << knee.at(j)->centroid.getCoordZ();
+
+
 				if (tvalue >= 0 && tvalue < 1){
-					Node centi = knee.at(j)->centroid_calculation();
-					double centx = knee.at(j)->centroid.getCoordX();
-					double centy = knee.at(j)->centroid.getCoordY();
-					double centz = knee.at(j)->centroid.getCoordZ();
-					vectors contours_parallel_axis_a1(centx, centy, centz);
-					vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+					
 
 					if (j < 4){
 						Eigen::MatrixXd tvaluemat(1, 4);
@@ -8951,7 +8960,8 @@ namespace piper {
 					}
 				}
 				else{
-					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					if (j>4)
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 					test_abcd << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				}
@@ -8964,6 +8974,7 @@ namespace piper {
 
 			thigh.insert(thigh.end(), knee.begin(), knee.end());
 
+			keyword_file << std::endl << "*END";
 
 			/**
 			* Step 7
