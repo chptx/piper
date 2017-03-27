@@ -1409,21 +1409,24 @@ namespace piper {
 											 {
 												 pCritical() << "Missing Left_FootFlesh genericmetadata";
 											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
+												 pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
 											 }
 											 else{
 												 pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
 												 std::vector<std::string> landmarkvec;
 
-												 if (m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
-													 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-													 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+												 ContourCLj* ankle = m_meta.ctrl_line.getJoint("anklel");
+												 std::cout << ankle->name << std::endl;
+
+												 if (ankle->flexionaxeslandmarks.size() == 2){
+													 landmarkvec.push_back(ankle->flexionaxeslandmarks.at(0));
+													 landmarkvec.push_back(ankle->flexionaxeslandmarks.at(1));
 
 
 
-													 double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-													 m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointangle = angle;
+													 double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, ankle->joint_splinet1, ankle->joint_splinet2);
+													 ankle->jointangle = angle;
 
 													 pInfo() << "current angle between tibia and second metatarsal of footskeleton is :" << angle << " The max and min angle between tibia and second metatarsal of foot skeleton can be 126 and 81 degree respectively.";
 													 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
