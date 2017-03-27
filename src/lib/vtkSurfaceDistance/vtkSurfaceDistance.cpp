@@ -227,9 +227,9 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
         #pragma omp parallel for shared(solution) private(j, solII)
         for (vtkIdType i = 0; i < nChosen; i++)
         {
-            solII = solution(sources[i], sources[i]);
+            solII = solution(sources[i], i);
             for (j = 0; j < nChosen; j++)
-                (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], sources[j]) - 2 * solution(sources[i], sources[j]));
+                (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], j) - 2 * solution(sources[i], j));
         }
     }
 }
