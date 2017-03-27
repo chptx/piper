@@ -255,7 +255,7 @@ AnthropoFrame AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm:
 
 void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *const model) {
     if (compute(model) && !m_isTargetComputed) {
-        setTargetComputed(false);
+        //setTargetComputed(false);
         // re init target
         m_TargetTransf.setIdentity();
         m_componentTarget = m_component;
