@@ -1281,18 +1281,6 @@ namespace piper {
 								  {
 									  pCritical() << "Missing femur_twist_axis_b_right landmark";
 								  }
-								  else if (!m_meta.hasLandmark("calf_contours_twist_axis_a_right")){
-									  pCritical() << "Missing calf_contours_twist_axis_a_right landmark";
-								  }
-								  else if (!m_meta.hasLandmark("calf_contours_twist_axis_b_right")){
-									  pCritical() << "Missing calf_contours_twist_axis_b_right landmark";
-								  }
-								  else if (!m_meta.hasLandmark("femur_anatomical_axis_a_right")){
-									  pCritical() << "Missing femur_anatomical_axis_a_right landmark";
-								  }
-								  else if (!m_meta.hasLandmark("femur_anatomical_axis_b_right")){
-									  pCritical() << "Missing femur_anatomical_axis_b_right landmark";
-								  }
 								  else if (!m_meta.hasLandmark("distal_diaphysis_of_right_femur"))
 								  {
 									  pCritical() << "Missing distal_diaphysis_of_right_femur landmark";
@@ -1313,8 +1301,8 @@ namespace piper {
 								  {
 									  pCritical() << "Missing Right_full_leg genericmetadata";
 								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+								  else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
+									  pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
 								  }
 								  else{
 #ifdef CONTOUR_INPUT
@@ -1329,14 +1317,20 @@ namespace piper {
 									  main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 #endif
 
+									  ContourCLj* knee = m_meta.ctrl_line.getJoint("kneer");
+									  std::cout << knee->name << std::endl;
+
 
 									  std::vector<std::string> landmarkvec;
-									  if (m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.size() == 2){
-										  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-										  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+									  if (knee->flexionaxeslandmarks.size() == 2){
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(1));
+										  std::cout << "1";
 
-										  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-										  m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointangle = angle;
+										  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, knee->joint_splinet1, knee->joint_splinet2);
+										  knee->jointangle = angle;
+
+										  std::cout << "2";
 
 										  pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
 										  pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";

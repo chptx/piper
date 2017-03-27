@@ -8960,8 +8960,9 @@ namespace piper {
 					}
 				}
 				else{
-					if (j>4)
+					if (j > 3)
 						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+
 					test_abcd << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				}
@@ -9047,26 +9048,12 @@ namespace piper {
 
 		void MainRepositioning::Right_Knee_Spline_RepositioningcontourCL(double flexion_angle, FEModel& fem, Metadata& meta_ent, string tmpPath){
 			std::string name;
-			std::vector<hbm::Contour*> thigh, knee, ankle_to_calf, ankle, foot;
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->name;
-			thigh = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->brcont;
-//			std::cout << name << " contour count: " << thigh.size() << std::endl;
 
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
-			knee = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
-//			std::cout << name << " contour count: " << knee.size() << std::endl;
-
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-//			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
-
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
-			ankle = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-//			std::cout << name << " contour count: " << ankle.size() << std::endl;
-
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			foot = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-//			std::cout << name << " contour count: " << foot.size() << std::endl;
+			std::vector<hbm::Contour*> thigh = meta_ent.ctrl_line.getBodyRegion("Right_thigh")->brcont;
+			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Right_leg")->brcont;
+			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Right_foot")->brcont;
+			std::vector<hbm::Contour*> knee = meta_ent.ctrl_line.getJoint("kneer")->jointcont;
+			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("ankler")->jointcont;
 		
 			/**
 			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
@@ -9100,13 +9087,6 @@ namespace piper {
 			coord = fem.get<Node>(*nid_content.begin())->get();
 			vectors femur_twist_axis_b(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_a_right");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors calf_contours_twist_axis_a(coord[0], coord[1], coord[2]);
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "calf_contours_twist_axis_b_right");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors calf_contours_twist_axis_b(coord[0], coord[1], coord[2]);
 
 
 			double diffx, diffy, diffz;
@@ -9365,7 +9345,8 @@ namespace piper {
 					}
 				}
 				else{
-					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					if (j > 3)
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 //					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				}
