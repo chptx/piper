@@ -2,7 +2,7 @@
 
 <!ELEMENT anthropoComponent (name,parentPosition?,
        ((centerPosition?,viapoint*) |
-        (skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
+        (centerPosition?,skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
         (type,scaling?,(componentReference?,component+)?))
         )>
         
