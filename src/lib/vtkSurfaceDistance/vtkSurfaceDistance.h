@@ -108,6 +108,9 @@ public:
     /// that is equal to zero for the source points and grows with surface distance from them.
     /// For the global mode, result is a nptsXnpts symmetric matrix that in i-th row and j-th column 
     /// contains the surface distance of the point i to the point j, obtainable through GetDistanceMatrix().
+    /// Note that for the biharmonic distance, there is no simplified way to compute the distance from one point to each other,
+    /// so all distances are computed and only the distance for the chosen point written in the output array - 
+    /// this means the computation is significantly longer, but at least the complete DistanceMatrix can be obtained.
     /// </summary>
     /// <param name="_arg">If set to true, only one distance field will be computed,
     /// using the points set through SetSourcePoints as sources.

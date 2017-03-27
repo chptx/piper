@@ -120,23 +120,23 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
         else // if biharmonic distance, take only the first source - biharmonic distance cannot compute distance to a group of nodes
         {
             std::vector<vtkIdType> chosenIDs;
+            vtkIdType id = -1;
             // setup the source array - 1 for source nodes, 0 for the rest
             for (vtkIdType i = 0; i < SourcePoints->GetNumberOfIds(); i++)
             {
-                vtkIdType id = SourcePoints->GetId(i);
-                if (id <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
+                if (SourcePoints->GetId(i) <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
                 {
-                    chosenIDs.push_back(id);
+                    id = SourcePoints->GetId(i);
                     break;
                 }
             }
-            if (chosenIDs.empty())
+            if (id == -1)
                 return 0;
-            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, 1);
-            processSingleSourcesBiharmonic(chosenIDs);
+            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
+            processSingleSourcesBiharmonic(chosenIDs); // we have to process all, there is no simplified way to compute biharmonic for only one point to each other
 
             for (vtkIdType i = 0; i < npts; i++)
-                result->SetValue(i, (*DistanceMatrix)(i, 0));
+                result->SetValue(i, (*DistanceMatrix)(i, id));
         }
         output->GetPointData()->AddArray(result);
     }
@@ -227,9 +227,9 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
         #pragma omp parallel for shared(solution) private(j, solII)
         for (vtkIdType i = 0; i < nChosen; i++)
         {
-            solII = solution(sources[i], i);
+            solII = solution(sources[i], sources[i]);
             for (j = 0; j < nChosen; j++)
-                (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], j) - 2 * solution(sources[i], j));
+                (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], sources[j]) - 2 * solution(sources[i], sources[j]));
         }
     }
 }
@@ -513,7 +513,8 @@ void vtkSurfaceDistance::buildMatricesGeodesicByHeat()
 void vtkSurfaceDistance::PrintSelf(ostream& os, vtkIndent indent)
 {
     this->Superclass::PrintSelf(os, indent);
-    if (DistanceMatrix != NULL)
+    if (DistanceMatrix != NULL &&
+        DistanceMatrix->cols() == DistanceMatrix->rows()) // if this is false, the distance matrix was computed just for one point - no way to compare the metrics
     {
         int nonzero = 0;
         int posi = 0;
