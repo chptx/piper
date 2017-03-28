@@ -1,6 +1,6 @@
 name,description,bibliography_00,synonym_01,bibliography_01,subClassOf_01,subClassOf_02,partOf,insertOn_01,insertOn_02,insertOn_03
-Articular_capsule_of_right_glenohumeral_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
-Articular_capsule_of_left_glenohumeral_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
+Articular_capsule_of_right_glenohumeral_joint,,FMA,,,Articular_capsule,Anatomical_entity,Right_glenohumeral_joint,Right_scapula,Right_humerus,
+Articular_capsule_of_left_glenohumeral_joint,,FMA,,,Articular_capsule,Anatomical_entity,Left_glenohumeral_joint,Left_scapula,Left_humerus,
 Articular_capsule_of_right_acromioclavicular_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
 Articular_capsule_of_left_acromioclavicular_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
 Articular_capsule_of_right_sternoclavicular_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
