@@ -684,39 +684,45 @@ namespace piper {
             pInfo() << START << "Read Anthropometric Model file";
             validateXml(filename);
 
-            m_anthropoModel.read(filename);
-            std::set<std::string> const& listing = m_anthropoModel.listAnthropoBodySection();
-            std::set<std::string> const& listingsegment = m_anthropoModel.listAnthropoBodySegment();
+            try {
+                m_anthropoModel.read(filename);
+                std::set<std::string> const& listing = m_anthropoModel.listAnthropoBodySection();
+                std::set<std::string> const& listingsegment = m_anthropoModel.listAnthropoBodySegment();
 
-            std::string msgseg;
-            if (listingsegment.size() > 0) {
-                for (auto const& cur : listingsegment)
-                    msgseg = msgseg + cur + " - ";
+                std::string msgseg;
+                if (listingsegment.size() > 0) {
+                    for (auto const& cur : listingsegment)
+                        msgseg = msgseg + cur + " - ";
+                }
+                else msgseg = " No body segment defined.";
+                pInfo() << INFO << "Body Segments : " << msgseg;
+
+                std::string msg;
+                if (listing.size() > 0) {
+                    for (auto const& cur : listing)
+                        msg = msg + cur + " - ";
+                }
+                else msg = " No body section defined.";
+                pInfo() << INFO << "Body Sections : " << msg;
+
+                //determine value of ANSUR dim
+                std::set<std::string> const listingdim = m_anthropoModel.listAnthropoBodyDimension();
+                std::string msgdim;
+                if (listing.size() > 0) {
+                    for (auto const& cur : listing)
+                        msgdim = msgdim + cur + " - ";
+                }
+                else msgdim = " No body Dimension defined.";
+                pInfo() << INFO << "Body Dimensions : " << msgdim;
+                m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+                pInfo() << DONE;
+
+                updateModuleGUI();
             }
-            else msgseg = " No body segment defined.";
-            pInfo() << INFO << "Body Segments : " << msgseg;
-
-            std::string msg;
-            if (listing.size() > 0) {
-                for (auto const& cur : listing)
-                    msg = msg + cur + " - ";
+            catch (std::exception const& e) {
+                m_anthropoModel.clearAnthropoModel();
+                pCritical() << "Reading Anthropomodel: " << e.what();
             }
-            else msg = " No body section defined.";
-            pInfo() << INFO << "Body Sections : " << msg;
-
-            //determine value of ANSUR dim
-            std::set<std::string> const listingdim = m_anthropoModel.listAnthropoBodyDimension();
-            std::string msgdim;
-            if (listing.size() > 0) {
-                for (auto const& cur : listing)
-                    msgdim = msgdim + cur + " - ";
-            }
-            else msgdim = " No body Dimension defined.";
-            pInfo() << INFO << "Body Dimensions : " << msgdim;
-            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
-            pInfo() << DONE;
-
-            updateModuleGUI();
         }
 
         AnthropoTreeProxy* BodySectionPersonalizing::anthropoTree() const {
