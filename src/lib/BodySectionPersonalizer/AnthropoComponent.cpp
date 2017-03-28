@@ -388,7 +388,7 @@ void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const
 
 bool AnthropoBodySection::checkComponentDimensions() const {
     // if only one dim, it is ok
-    if (m_dim.size() == 1)
+    if (m_dim.size() <= 1)
         return true;
 
     int nb_circ = 0;
