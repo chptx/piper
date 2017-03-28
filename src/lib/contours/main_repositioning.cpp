@@ -13177,30 +13177,51 @@ namespace piper {
 			vec_point.clear();
 		}
 
-		void MainRepositioning::Delaunay_Left_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
+		void MainRepositioning::Delaunay_Left_Foot_Repositioning( FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
+
+
+
+
+			std::set<hbm::Id> fleshID;
+			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Left_FootFlesh");
+
+			VId foot_skele, ulna, hand, humerus;
+			meta_ent.entity("Skeleton_of_left_foot").getEntityNodesIds(fem, foot_skele);
+
+
+			set<Id>::iterator it;
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				Id x = *it;
+				for (int i = 0; i < foot_skele.size(); i++){
+					if (x == foot_skele.at(i)){
+						fleshID.erase(it);
+					}
+				}
+			}
 
 
 
 			std::vector<NodePtr> Left_dev_lower_leg_ini;
 			std::set<Id> Left_dev_lower_leg_ids;
+			std::map<Id, ModCoord> modcordin;
+			std::map<Id, ModCoord> modify_cord;
 
-			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
-			Left_dev_lower_leg_ids = *sidnodes;
 
-			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
+			/*!< Backup Coordinates */
+			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
 			{
 				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
 			}
-			//				meta_ent.modifiedcord = modify_cord;
+
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
-
 			std::vector<point> vec_point;
 			vec_point.clear();
+
 
 			std::string tetgen_in_path = tmpPath + "/Left_foot_contour.node";
 			std::string tetgen_out_path = tmpPath + "/Left_foot_contour_final_run.node";
@@ -13221,10 +13242,8 @@ namespace piper {
 			}
 
 
-			*sidnodes = Left_dev_lower_leg_ids;
 			Left_dev_lower_leg_ini.clear();
 			Left_dev_lower_leg_ids.clear();
-			sidnodes_Left_dev_lower_leg.clear();
 			vec_point.clear();
 		}
 
