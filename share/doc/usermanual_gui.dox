@@ -38,12 +38,8 @@ Creates a new Piper model from a human body model (From finite element model or 
 - <b>Project &rarr; Import &rarr; Import Piper metadata</b> :
 Import Piper metadata from a <tt>.pmr</tt> file metadata with selection of metadata types to import 
 \image html app_importMetadata.png "Import metadata from pmr file" 
-- <b>Project &rarr; Import &rarr; Import Piper HBM</b> :
-Import a Piper model from a <tt>.pmd</tt> file, geometry and metadata.
 - <b>Project &rarr; Export &rarr; Export HBM to vendor files</b> :
 Exports the model (transformed by the Piper application) in a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with updated node coordinates and updated parameter values.
-- <b>Project &rarr; Export &rarr; Export Piper model</b> :
-Export the Piper model, the geometry in the <tt>.vtu</tt> in the VTK format, and metadata in the <tt>.pmd</tt> file.
 - <b>Project &rarr; Export &rarr; Export Piper metadata</b> :
 Export Piper metadata to a <tt>.pmr</tt> file with selection of metadata types to export. All current metadata of selected types are deleted and replaced by imported ones.
 \image html app_exportMetadata.png "Import metadata from pmr file" 
