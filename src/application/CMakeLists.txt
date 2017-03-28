@@ -103,6 +103,7 @@ set(QML_FILES
     qml/Piper/ToolTip.qml
     qml/Piper/TargetInfo.qml
     qml/Piper/MouseToolSelection.qml
+	qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
