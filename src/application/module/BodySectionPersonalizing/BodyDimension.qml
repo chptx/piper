@@ -170,6 +170,10 @@ ModuleToolWindow
     Component.onCompleted: {
         persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
         persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
+        dimensionSegmentTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        dimensionSegmentTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
+//        dimensionSectionTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
+//        dimensionSectionTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
         adjustWindowSizeToContent();
         height += 240;
         width += 350;
