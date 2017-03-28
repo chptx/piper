@@ -64,6 +64,7 @@ ModuleLayout {
                 sofaScene.reload()
             else
                 sofaScene.source = sceneFile;
+            cameraInteractor.trigger();
         }
     }
 
