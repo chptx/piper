@@ -116,6 +116,7 @@ ModuleToolWindow
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
                         tabsegment.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                        tabsegment.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSegmentComp
@@ -132,6 +133,7 @@ ModuleToolWindow
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
                         tabsection.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                        tabsection.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSectionComp

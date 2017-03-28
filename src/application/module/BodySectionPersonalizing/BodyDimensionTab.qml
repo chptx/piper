@@ -38,6 +38,7 @@ Rectangle {
         bodydimTableView.selection.clear()
         bodydimsectionass.enabled=false
         bodydimsectionTableView.clear()
+        bodydimTableView.currentRow=-1
     }
 
     color: "lightgray"
