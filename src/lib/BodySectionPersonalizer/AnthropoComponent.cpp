@@ -374,10 +374,21 @@ void AnthropoBodySection::parseXml(const tinyxml2::XMLElement* element, Anthropo
 }
 
 void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const model) {
-    // skin entity
+    // section entity
+    std::set<std::string> m_skinregionmodel;
     if (m_skinregion.size() > 0) {
         for (auto const& cur : m_skinregion) {
-            if (!model->metadata().hasEntity(cur)) {
+            // deal with synonyms
+            std::vector<std::string> syn;
+            if (anatomydb::isAnatomicalEntity(cur))
+                syn = anatomydb::getSynonymList(cur);
+            else
+                syn.push_back(cur);
+            for (auto const& cur : syn) {
+                if (model->metadata().hasEntity(cur)) {
+                    m_skinregionmodel.insert(cur);
+                    break;
+                }
                 std::stringstream str;
                 str << "[FAILED] Definition of Body section section: " << std::endl;
                 str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
@@ -385,6 +396,7 @@ void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const
                 return;
             }
         }
+        m_skinregion = m_skinregionmodel;
     }
 }
 
@@ -707,21 +719,17 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
         }
         else { // need to extract "real env" in a VTK mesh
-            std::cout << "it is a bone entity" << std::endl;
             std::vector<ElemDef> elemdef;
             VId envNodeId;
             bool isMeshDefIndex = model->fem().getMeshDefType() == MeshDefType::INDEX;
             elemdef = model->metadata().entity(cur).getEnvelopElements(model->fem());
             envNodeId = model->metadata().entity(cur).getEnvelopNodes(model->fem());
-            std::cout << "it is a bone entity 0 " << std::endl;
             vtkSmartPointer<vtkUnstructuredGrid> curentityVTKenv = vtkSmartPointer<vtkUnstructuredGrid>::New();
             curentityVTKenv->Allocate();
             vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
             curentityVTKenv->SetPoints(points);
-            std::cout << "it is a bone entity 1 " << std::endl;
             points = curentityVTKenv->GetPoints();
             points->SetNumberOfPoints(envNodeId.size());
-            std::cout << "it is a bone entity 2 " << std::endl;
             int i = 0;
             std::map<Id, Id> inverseNid;
             for (auto const& curid : envNodeId) {
@@ -736,16 +744,13 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
                 inverseNid[curid] = i;
                 i++;
             }
-            std::cout << "it is a bone entity 3 " << std::endl;
             vtkIdType list[4];
             for (auto & cur : elemdef) {
                 for (auto n = 0; n < cur.size(); ++n)
                     list[n] = isMeshDefIndex ? cur[n] : inverseNid[cur[n]];
                 curentityVTKenv->InsertNextCell(VTK_TRIANGLE, cur.size(), list);
             }
-            std::cout << "it is a bone entity 4 " << std::endl;
             appendFilter->AddInputData(curentityVTKenv);
-            std::cout << "it is a bone entity 5 " << std::endl;
         }
     appendFilter->Update();
     if (appendFilter->GetOutput()->GetNumberOfPoints() > 0) {
