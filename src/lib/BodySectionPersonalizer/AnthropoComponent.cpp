@@ -8,6 +8,8 @@
 #include <vtkAppendFilter.h>
 #include <vtkPlane.h>
 #include <vtkCutter.h>
+#include <vtkUnstructuredGrid.h>
+#include <vtkPointData.h>
 
 #include <boost/math/tools/minima.hpp>
 
@@ -694,12 +696,57 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
         m_sectionentity = transformation * m_sectionentity;
         m_sectionentity.translation() = origin;
     }
+    // identify if we delas with a bone entity or a skin one
+
     //define vtk object that gather all skin entities
     vtkSmartPointer<vtkUnstructuredGrid> skinregionVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
     // combine skin regions entioty meshes
     vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
     for (auto const& cur : m_skinregion)
-        appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
+        if (anatomydb::isSkin(cur)) {
+            appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
+        }
+        else { // need to extract "real env" in a VTK mesh
+            std::cout << "it is a bone entity" << std::endl;
+            std::vector<ElemDef> elemdef;
+            VId envNodeId;
+            bool isMeshDefIndex = model->fem().getMeshDefType() == MeshDefType::INDEX;
+            elemdef = model->metadata().entity(cur).getEnvelopElements(model->fem());
+            envNodeId = model->metadata().entity(cur).getEnvelopNodes(model->fem());
+            std::cout << "it is a bone entity 0 " << std::endl;
+            vtkSmartPointer<vtkUnstructuredGrid> curentityVTKenv = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            curentityVTKenv->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            curentityVTKenv->SetPoints(points);
+            std::cout << "it is a bone entity 1 " << std::endl;
+            points = curentityVTKenv->GetPoints();
+            points->SetNumberOfPoints(envNodeId.size());
+            std::cout << "it is a bone entity 2 " << std::endl;
+            int i = 0;
+            std::map<Id, Id> inverseNid;
+            for (auto const& curid : envNodeId) {
+            //for (std::shared_ptr<Node> n : model->fem().getNodes()) {
+                double coord[3];
+                std::shared_ptr<Node> n = model->fem().get<Node>(curid);
+                int feNodeId = isMeshDefIndex ? i :n->getId();
+                coord[0] = n->getCoordX();
+                coord[1] = n->getCoordY();
+                coord[2] = n->getCoordZ();
+                points->SetPoint(i, coord);
+                inverseNid[curid] = i;
+                i++;
+            }
+            std::cout << "it is a bone entity 3 " << std::endl;
+            vtkIdType list[4];
+            for (auto & cur : elemdef) {
+                for (auto n = 0; n < cur.size(); ++n)
+                    list[n] = isMeshDefIndex ? cur[n] : inverseNid[cur[n]];
+                curentityVTKenv->InsertNextCell(VTK_TRIANGLE, cur.size(), list);
+            }
+            std::cout << "it is a bone entity 4 " << std::endl;
+            appendFilter->AddInputData(curentityVTKenv);
+            std::cout << "it is a bone entity 5 " << std::endl;
+        }
     appendFilter->Update();
     if (appendFilter->GetOutput()->GetNumberOfPoints() > 0) {
         skinregionVTK->ShallowCopy(appendFilter->GetOutput());
