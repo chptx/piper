@@ -393,6 +393,8 @@ namespace piper {
             bool optionScaleSkeleton() const;
             QString heightcontrolPoints() const;
             QString targetHeight() const;
+            // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
+            void resetKrigingInterface() const;
 
         signals:
             void deformed();

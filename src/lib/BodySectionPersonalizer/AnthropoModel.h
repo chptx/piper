@@ -43,6 +43,7 @@ namespace piper {
             AnthropoModel(piper::hbm::HumanBodyModel* hbmref);
             void setModel(piper::hbm::HumanBodyModel* hbmref);
             void resetModel();
+            void resetKrigingInterface();
             void read(std::string const& file);
             void write(std::string const& file);
             void serialize(tinyxml2::XMLElement* element) const;
@@ -163,6 +164,10 @@ namespace piper {
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget,
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
             
+            void scaleSkin(double globalNugget);
+
+            void scaleBones(double globalNugget);
+
             /// <summary>
             /// Scales the hbm set as the referenced model of this AnthropoModel using the "Smart dense-control-points kriging",
             /// i.e. scales bones and skin separately using only control points respective to bones/skin and then
@@ -177,10 +182,9 @@ namespace piper {
             /// The nodes coordinates of the hbm instance set as reference model will not be directly changed - do it yourself using this container.</param>
             /// <param name="splitBoxThresholdCP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
             /// <param name="splitBoxThresholdTP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
-            /// <param name="splitBoxOverlap">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
-            /// <param name="splitBoxOverlap">Decimation parameter, what radius is considered around each control node candidate to compare
+            /// <param name="decimateRadius">Decimation parameter, what radius is considered around each control node candidate to compare
             /// the average displacement of the points within that radius with the displacement of the candidate point (if they are similar, point is not used as control point).</param>
-            /// <param name="splitBoxOverlap">Decimation parameter, the maximum deviation between the average displacement of points in surroundings
+            /// <param name="decimateAvgDev">Decimation parameter, the maximum deviation between the average displacement of points in surroundings
             /// of a given point and the displacement of that point for which the point is considered inconsequential for kriging (and therefore is not used).</param>
             /// <param name="nuggetBoneToSkinWeight">When computing nugget automatically, this defines the importance of bone/skin, i.e. which should be
             /// respected more.Takes value 0-1: if it is 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while
@@ -188,7 +192,7 @@ namespace piper {
             /// <param name="globalNugget">The nugget to be assigned to each control point.</param>
             /// <seealso cref="applyDeformation"/>
             void scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes,
-                unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap, double decimateRadius, double decimateAvgDev,
+                unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double decimateRadius, double decimateAvgDev,
                 double nuggetBoneToSkinWeight, double globalNugget = 0.0);
             
             /// <summary>
@@ -215,6 +219,8 @@ namespace piper {
             std::string m_controlpointset;
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
             KrigingPiperInterface m_kriging;
+            piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
+            bool m_skinTransValid = false, m_bonesTransValid = false;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);

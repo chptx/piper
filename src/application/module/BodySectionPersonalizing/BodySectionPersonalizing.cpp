@@ -479,9 +479,11 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::bodySectionSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
             connect(this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
 
-            // connection signal to update GUI
+            connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::resetKrigingInterface);
+            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::resetKrigingInterface);
 
-            
+            // connection signal to update GUI
+                        
             connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
             m_anthropoModel.setModel(&Context::instance().project().model());
@@ -537,7 +539,10 @@ namespace piper {
             }
 		}
 
-
+        void BodySectionPersonalizing::resetKrigingInterface() const
+        {
+            m_anthropoModel.resetKrigingInterface();
+        }
 
 		QStringList BodySectionPersonalizing::hbmlandmarks() const {
 			return m_hbmlandmarks->data();
@@ -592,30 +597,24 @@ namespace piper {
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
             std::vector<std::string> listlandmarks;
 			listlandmarks.push_back("Add");
-			if (landmarks.size() > 0) {
-				for (auto const& cur : landmarks)
-					listlandmarks.push_back(cur.first);
-			}
+			for (auto const& cur : landmarks)
+				listlandmarks.push_back(cur.first);
 			m_hbmlandmarks->init(listlandmarks);
 			// init skin entities from hbm
 			std::vector<std::string> listskins;
             listskins.push_back("Add");
             hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
-			if (entities.size() > 0) {
-				for (auto const& cur : entities) {
-					if (cur.first.substr(0, 4) == "Skin")
-						listskins.push_back(cur.first);
-				}
+			for (auto const& cur : entities) {
+				if (anatomydb::isSkin(cur.first))
+					listskins.push_back(cur.first);
 			}
             m_hbmskinentities->init(listskins);
             // init list of set of control ponts from hbm metadata
             hbm::Metadata::InteractionControlPointCont const& controlpoints = Context::instance().project().model().metadata().interactionControlPoints();
             std::vector<std::string> listcontrolpoints;
             listcontrolpoints.push_back(" ");
-            if (controlpoints.size() > 0) {
-                for (auto const& cur : controlpoints)
-                        listcontrolpoints.push_back(cur.first);
-            }
+            for (auto const& cur : controlpoints)
+                    listcontrolpoints.push_back(cur.first);
             m_hbmcontrolpoints->init(listcontrolpoints);
             // init current
             m_currentComponent = "";
@@ -623,7 +622,6 @@ namespace piper {
             m_currentBodySegment = "";
             m_currentBodysection = "";
             // clean model
-            //
             m_anthropoModel.resetModel();
        }
 
@@ -785,6 +783,7 @@ namespace piper {
             m_modelDimensionSection->construct(dimname, dim, dimref);
             return m_modelDimensionSection;
         }
+
         ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp(QString const& dimname) const {
             ModelAssBodySection* m_modelAnthropoComp = new ModelAssBodySection();
             m_modelAnthropoComp->clear();
@@ -1523,7 +1522,6 @@ namespace piper {
             m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
                 Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
                 Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP),
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION),
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_BONETOSKINWEIGHT),

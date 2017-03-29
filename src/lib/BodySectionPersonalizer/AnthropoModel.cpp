@@ -28,11 +28,18 @@ namespace piper
             resetModel();
         }
 
+        void AnthropoModel::resetKrigingInterface()
+        {
+            m_skinTransValid = false;
+            m_bonesTransValid = false;
+        }
+
         void AnthropoModel::resetModel() {
             for (auto& comp : m_components) {
                 comp.second->setTargetComputed(false);
                 comp.second->setComputed(false);
             }
+            resetKrigingInterface();
         }
 
 
@@ -187,29 +194,29 @@ namespace piper
                 throw std::runtime_error(str.str().c_str());
             }
             parseXml(model.RootElement(), *this);
-    check();
-
+            check();
         }
 
-        void AnthropoModel::check() {
-    for (auto & cur : m_components) {
-        if (!cur.second->checkComponentDimensions()) {
-            std::stringstream str;
-            str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
-            throw std::runtime_error(str.str().c_str());
-            clearAnthropoModel();
-            return;
-        }
-    }
+        void AnthropoModel::check()
+        {
+            for (auto & cur : m_components) {
+                if (!cur.second->checkComponentDimensions()) {
+                    std::stringstream str;
+                    str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
+                    throw std::runtime_error(str.str().c_str());
+                    clearAnthropoModel();
+                    return;
+                }
+            }
             if (m_hbm != nullptr) {
-        std::stringstream ss;
-        ss << "Error while checking the Anthropometric Model: " << std::endl;
-        bool spyerror = false;
+            std::stringstream ss;
+            ss << "Error while checking the Anthropometric Model: " << std::endl;
+            bool spyerror = false;
 
-        // for each section & segment, check metadata, check also component overconstrained
-        for (auto & cur : m_components) {
-            cur.second->checkmetadata(m_hbm);            
-        }
+            // for each section & segment, check metadata, check also component overconstrained
+            for (auto & cur : m_components) {
+                cur.second->checkmetadata(m_hbm);            
+            }
                 for (auto & cur : m_bodydimension)
                     cur.second->checkmetadata(m_hbm);
             }
@@ -241,6 +248,11 @@ namespace piper
             m_bodysegment.clear();
             m_components.clear();
             m_roots.clear();
+            m_skinSource.clear();
+            m_skinTransformed.clear();
+            m_bonesSource.clear();
+            m_bonesTransformed.clear();
+            resetKrigingInterface();
         }
 
         std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
@@ -365,18 +377,18 @@ namespace piper
         void AnthropoModel::newAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname) {
             switch (comptype) {
             case AnthropoComponentType::SEGMENT: {
-                                                     m_components[compname] = std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment());
-                                                     m_components[compname]->setName(compname);
-                                                     m_bodysegment.insert(compname);
-                                                     m_roots.insert(compname);
-                                                     break;
+                m_components[compname] = std::shared_ptr<AnthropoBodySegment>(new AnthropoBodySegment());
+                m_components[compname]->setName(compname);
+                m_bodysegment.insert(compname);
+                m_roots.insert(compname);
+                break;
             }
             case AnthropoComponentType::SECTION: {
-                                                     m_components[compname] = std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection());
-                                                     m_components[compname]->setName(compname);
-                                                     m_bodysection.insert(compname);
-                                                     m_roots.insert(compname);
-                                                     break;
+                m_components[compname] = std::shared_ptr<AnthropoBodySection>(new AnthropoBodySection());
+                m_components[compname]->setName(compname);
+                m_bodysection.insert(compname);
+                m_roots.insert(compname);
+                break;
             }
             default: { //AnthropoComponentType::DIMENSION
                          m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
@@ -386,41 +398,44 @@ namespace piper
             }
         }
 
-void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children) {
-    if (comptype != AnthropoComponentType::DIMENSION) {
-        if (m_bodysegment.find(compname) != m_bodysegment.end() ||
-            m_bodysection.find(compname) != m_bodysection.end()) {
-            for (auto & cur : m_bodydimension) {
-                cur.second->removeAnthropoComponent(compname);
-                if (cur.second->getReferenceAnthropoComponent() == compname)
-                    cur.second->removeReferenceAnthropoComponent();
-            }
-            // delete children if required
-            if (children) {
-                for (auto & child : m_components[compname]->getChildren()) {
-                    deleteAnthropoComponent(child->type(), child->name(), true);
+        void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children) {
+            if (comptype != AnthropoComponentType::DIMENSION) {
+                if (m_bodysegment.find(compname) != m_bodysegment.end() ||
+                    m_bodysection.find(compname) != m_bodysection.end()) 
+                {
+                    for (auto & cur : m_bodydimension) {
+                        cur.second->removeAnthropoComponent(compname);
+                        if (cur.second->getReferenceAnthropoComponent() == compname)
+                            cur.second->removeReferenceAnthropoComponent();
+                    }
+                    // delete children if required
+                    if (children) {
+                        for (auto & child : m_components[compname]->getChildren()) {
+                            deleteAnthropoComponent(child->type(), child->name(), true);
+                        }
+                    }
+                    else {
+                        for (auto & child : m_components[compname]->getChildren()) {
+                            child->removeParent();
+                            m_roots.insert(child->name());
+                        }
+                    }
+                    m_components[compname]->removeParent();
+                                                                 if (m_roots.find(compname) != m_roots.end())
+                                                                     m_roots.erase(compname);
+                                                                 m_components.erase(compname);
+                    if (comptype == AnthropoComponentType::SEGMENT)
+                        m_bodysegment.erase(compname);
+                    else
+                        m_bodysection.erase(compname);
                 }
             }
-            else {
-                for (auto & child : m_components[compname]->getChildren()) {
-                    child->removeParent();
-                    m_roots.insert(child->name());
+            else  
+            { //AnthropoComponentType::DIMENSION
+                if (m_bodydimension.find(compname) != m_bodydimension.end()) 
+                {
+                    m_bodydimension.erase(compname);
                 }
-            }
-            m_components[compname]->removeParent();
-                                                         if (m_roots.find(compname) != m_roots.end())
-                                                             m_roots.erase(compname);
-                                                         m_components.erase(compname);
-            if (comptype == AnthropoComponentType::SEGMENT)
-                m_bodysegment.erase(compname);
-            else
-                m_bodysection.erase(compname);
-                                                     }
-            }
-    else  { //AnthropoComponentType::DIMENSION
-                         if (m_bodydimension.find(compname) != m_bodydimension.end()) {
-                             m_bodydimension.erase(compname);
-                         }
             }
         }
 
@@ -449,27 +464,27 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
 
             switch (comptype) {
             case AnthropoComponentType::SEGMENT: {
-                                                     m_bodysegment.erase(oldname);
-                                                     m_bodysegment.insert(newname);
-                                                     break;
+                m_bodysegment.erase(oldname);
+                m_bodysegment.insert(newname);
+                break;
             }
             case AnthropoComponentType::SECTION: {
-                                                     m_bodysection.erase(oldname);
-                                                     m_bodysection.insert(newname);
-                                                     break;
+                m_bodysection.erase(oldname);
+                m_bodysection.insert(newname);
+                break;
             }
             default: { //AnthropoComponentType::DIMENSION
-                         if (m_bodydimension.find(newname) != m_bodydimension.end())
-                             break;
-                         if (m_bodydimension.find(oldname) == m_bodydimension.end())
-                             break;
-                         else {
-                             std::swap(m_bodydimension[newname], m_bodydimension.find(oldname)->second);
-                             m_bodydimension[newname]->setName(newname);
-                             //m_bodydimension[newname] = m_bodydimension[oldname];
-                             m_bodydimension.erase(oldname);
-                         }
-                         break;
+                if (m_bodydimension.find(newname) != m_bodydimension.end())
+                    break;
+                if (m_bodydimension.find(oldname) == m_bodydimension.end())
+                    break;
+                else {
+                    std::swap(m_bodydimension[newname], m_bodydimension.find(oldname)->second);
+                    m_bodydimension[newname]->setName(newname);
+                    //m_bodydimension[newname] = m_bodydimension[oldname];
+                    m_bodydimension.erase(oldname);
+                }
+                break;
             }
 
             }
@@ -487,11 +502,11 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
             defineHeightcontrolPoints();
         }
 
-void AnthropoModel::setScalingRelative(bool const& truefalse) {
-    for (auto & dim : m_bodydimension) {
-        dim.second.get()->setScalingRelative(truefalse);
-    }
-}
+        void AnthropoModel::setScalingRelative(bool const& truefalse) {
+            for (auto & dim : m_bodydimension) {
+                dim.second.get()->setScalingRelative(truefalse);
+            }
+        }
 
 
         void AnthropoModel::defineHeightcontrolPoints() {
@@ -526,60 +541,77 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
             }
         }
 
+        void AnthropoModel::scaleSkin(double globalNugget)
+        {
+            if (!m_skinTransValid)
+            {
+                vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+                // first deform the skin
+                initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, skinMesh);
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+                m_skinSource.clear();
+                m_skinTransformed.clear();
+                VId skinNodeIds;
+                for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                {
+                    vtkIdType nVal = nid->GetValue(i);
+                    skinNodeIds.push_back(nVal); // will be useful later when setting the final kriging system
+                    // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
+                    m_skinSource.setEntity(m_hbm->fem().getNodes().getEntity(nVal));
+                }
+                m_skinTransformed.makeCopy(m_skinSource);
+                m_kriging.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+                m_kriging.applyDeformation(m_skinSource, &m_skinTransformed);
+                m_skinTransValid = true;
+            }
+        }
+
+        void AnthropoModel::scaleBones(double globalNugget)
+        {
+            if (!m_bonesTransValid)
+            {
+                // now deform the bones
+                initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, globalNugget);
+                // get list of bone entities
+                VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
+                m_bonesSource.clear();
+                m_bonesTransformed.clear();
+                for (Id id : boneNodeIds)
+                    m_bonesSource.setEntity(m_hbm->fem().getNodes().getEntity(id));
+                m_bonesTransformed.makeCopy(m_bonesSource);
+                m_kriging.applyDeformation(m_bonesSource, &m_bonesTransformed);
+                m_bonesTransValid = true;
+            }
+        }
+
         void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
-            unsigned int boxSplitCP, unsigned int boxSplitAll, double boxOverlap, 
+            unsigned int boxSplitCP, unsigned int boxSplitAll,
             double decimateRadius, double decimateAvgDev,
             double nuggetBoneToSkinWeight, double globalNugget)
         {
-            std::cout << boxSplitCP << " " << boxSplitAll << " " << boxOverlap << " " << decimateRadius << " " << decimateAvgDev << " " << nuggetBoneToSkinWeight << std::endl;
+            std::cout << boxSplitCP << " " << boxSplitAll << " " << " " << decimateRadius << " " << decimateAvgDev << " " << nuggetBoneToSkinWeight << std::endl;
+            scaleSkin(globalNugget);
+            scaleBones(globalNugget);
             vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
-            // first deform the skin
-            initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, skinMesh);
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-            Nodes skinSrc;
-            VId skinNodeIds;
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-            {
-                vtkIdType nVal = nid->GetValue(i);
-                skinNodeIds.push_back(nVal); // will be useful later when setting the final kriging system
-                // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
-                skinSrc.setEntity(m_hbm->fem().getNodes().getEntity(nVal));
-            }
-            Nodes skinOut(skinSrc);
-            m_kriging.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
-            m_kriging.applyDeformation(skinSrc, &skinOut);
-
-            std::cout << "deformed skin" << std::endl;
-            // now deform the bones
-            initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, globalNugget);
-            // get list of bone entities
-            VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
-            Nodes boneSrc;
-            for (Id id : boneNodeIds)
-                boneSrc.setEntity(m_hbm->fem().getNodes().getEntity(id));
-            Nodes boneOut(boneSrc);
-            m_kriging.applyDeformation(boneSrc, &boneOut);
-            std::cout << "deformed bones" << std::endl;
-
             // now use the obtained out-points as control points and deform everything
             vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
             vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
             targetModel->DeepCopy(sourceModel);
             std::map<Id, vtkIdType> inverseNid;
-            nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
             for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
                 inverseNid[nid->GetValue(i)] = i;
 
             vtkSmartPointer<vtkPoints> skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
-            skinAndBonesTargetPoints->SetNumberOfPoints(boneOut.size() + skinOut.size());
+            skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
             int counter = 0;
             // write down target positions to the target mesh
-            for (std::shared_ptr<Node> n : boneOut)
+            for (std::shared_ptr<Node> n : m_bonesTransformed)
             {
                 targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
                 skinAndBonesTargetPoints->SetPoint(counter++, targetModel->GetPoint(inverseNid[n->getId()]));
             }
-            for (std::shared_ptr<Node> n : skinOut)
+            for (std::shared_ptr<Node> n : m_skinTransformed)
             {
                 targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
                 skinAndBonesTargetPoints->SetPoint(counter++, targetModel->GetPoint(inverseNid[n->getId()]));
@@ -592,17 +624,17 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
                 nuggetBoneToSkinWeight = 0.5; // if there is nonsense in the input, use default value
 
             // we have to create a vtk representation for the bone nodes
-            vtkSmartPointer<vtkPoints> boneSrcPoints = vtkSmartPointer<vtkPoints>::New();
-            boneSrcPoints->SetNumberOfPoints(boneSrc.size());
+            vtkSmartPointer<vtkPoints> bonesSourcePoints = vtkSmartPointer<vtkPoints>::New();
+            bonesSourcePoints->SetNumberOfPoints(m_bonesSource.size());
             vtkIdType id = 0;
-            for (NodePtr &n : boneSrc)
-                boneSrcPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+            for (NodePtr &n : m_bonesSource)
+                bonesSourcePoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
             vtkSmartPointer<vtkPoints> boneAndSkinTargetPoints = vtkSmartPointer<vtkPoints>::New();
-            boneAndSkinTargetPoints->SetNumberOfPoints(boneOut.size() + skinOut.size());
+            boneAndSkinTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
             id = 0;
-            for (NodePtr &n : boneOut)
+            for (NodePtr &n : m_bonesTransformed)
                 boneAndSkinTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            for (NodePtr &n : skinOut)
+            for (NodePtr &n : m_skinTransformed)
                 boneAndSkinTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
             // first find closest bone node for each skin node before deformation and write down the distance
            vtkSmartPointer<vtkKdTreePointLocator> pointSrcLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
@@ -611,10 +643,10 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
             // DECIMATION 2 - based on average displacement around points
             VId controlNodeCandidates;
             vtkSmartPointer<vtkPoints> skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
-            skinAndBonesPointsSrc->DeepCopy(boneSrcPoints);
+            skinAndBonesPointsSrc->DeepCopy(bonesSourcePoints);
             skinAndBonesPointsSrc->InsertPoints(skinAndBonesPointsSrc->GetNumberOfPoints(), skinMesh->GetNumberOfPoints(), 0, skinMesh->GetPoints());
             std::cout << "skin&bone points: " << skinAndBonesPointsSrc->GetNumberOfPoints()
-                << " boneOut size: " << boneOut.size() << ", skinout size: " << skinOut.size() << std::endl;
+                << " bonesTransformed size: " << m_bonesTransformed.size() << ", skinTransformed size: " << m_skinTransformed.size() << std::endl;
             vtkSmartPointer<vtkPolyData> skinAndBonesSrc = vtkSmartPointer<vtkPolyData>::New();
             skinAndBonesSrc->SetPoints(skinAndBonesPointsSrc);
             pointSrcLoc->SetDataSet(skinAndBonesSrc);
@@ -656,7 +688,7 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
 
                         if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
                             continue;
-                        if (neighbors->GetId(j) < (vtkIdType) boneOut.size())
+                        if (neighbors->GetId(j) < (vtkIdType)m_bonesTransformed.size())
                             noOfBone++;
                         else
                             noOfSkin++;
@@ -670,7 +702,7 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
                         double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
                         if (distWeight < DBL_EPSILON)
                             continue;
-                        bool isABone = neighbors->GetId(j) < (vtkIdType)boneOut.size();
+                        bool isABone = neighbors->GetId(j) < (vtkIdType)m_bonesTransformed.size();
                         distWeight = 1 / distWeight;
                         vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
                         if (isABone)
@@ -727,16 +759,16 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
                 if (!mapRejected[i])
                 {
                     vtkIdType indexInOrigMesh = 0;
-                    if (i < (vtkIdType)boneOut.size()) // it's a bone point, look up it's ID in the boneOut/boneSrc vector
+                    if (i < (vtkIdType)m_bonesTransformed.size()) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
                     {
-                        auto iter = boneOut.begin();
+                        auto iter = m_bonesTransformed.begin();
                         std::advance(iter, i);
                         indexInOrigMesh = inverseNid[iter->get()->getId()];
                     }
                     else // it's a skin
                     {
-                        auto iter = skinOut.begin();
-                        std::advance(iter, i - boneOut.size());
+                        auto iter = m_skinTransformed.begin();
+                        std::advance(iter, i - m_bonesTransformed.size());
                         indexInOrigMesh = inverseNid[iter->get()->getId()];
                     }
                     controlNodeCandidates.push_back(indexInOrigMesh);
@@ -752,11 +784,9 @@ void AnthropoModel::setScalingRelative(bool const& truefalse) {
             {
                 sel->SetValue(id, IS_PRIMITIVE_SELECTED);
             }
-            std::cout << "skin nodes: " << skinOut.size() << ", bone nodes: " << boneOut.size()
+            std::cout << "skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
                 << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
-
-            boneNodeIds.insert(boneNodeIds.end(), skinNodeIds.begin(), skinNodeIds.end()); // boneNodeIds will now contain both bones and skin points
-
+            
             std::vector<bool> fixedNodes;
             fixedNodes.resize(targetModel->GetNumberOfPoints());
             std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
