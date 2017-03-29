@@ -4,24 +4,24 @@
 # as written by the exportSelectedGeometryToObj.py script
 #
 # TODO: make it more robust to invalid data
-# 
-# author:  Matthieu Mear date: 2017
 #
+# arguments:
+#  /path/to/mesh.k [history name]
+ 
+# author:  Matthieu Mear date: 2017
+
+
 
 import piper.hbm
 import piper.app
-#import piper.hbm.HistoryManager
 
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.k [history name]")
-    
 model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
     piper.app.logWarning("Model is empty")
 elif not ( len(sys.argv) in {2,3} ) :
-    printUsage()
+    raise RuntimeError("Invalid arguments")
 else :
     DynaFilePath = sys.argv[1]
     # reading Dyna vertices and updating the corresponding node

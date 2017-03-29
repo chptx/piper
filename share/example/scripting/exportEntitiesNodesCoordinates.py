@@ -1,7 +1,7 @@
 # Export nodes coordinates from a model in history
 # 
 # arguments: 
-# /path/to/export/directory [history name]
+#   /path/to/export/directory [history name]
 
 import os
 import os.path

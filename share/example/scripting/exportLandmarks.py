@@ -1,6 +1,7 @@
+# This script exports the landmarks position to a csv file
 #
-# This script exports the landmarks position to a csv csv file
-#
+# arguments :
+#   /path/to/landmarks.csv
 
 import csv
 
@@ -8,16 +9,13 @@ import piper.hbm
 import piper.app
 import piper.anatomyDB
 
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/landmarks.csv")
-
 model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
     piper.app.logWarning("Model is empty")
 elif not ( 2 == len(sys.argv) ) :
-    printUsage()
+    raise RuntimeError("Invalid arguments")
 else :
     csvFilePath = sys.argv[1]
     metadata = piper.app.Context.instance().project().model().metadata()
