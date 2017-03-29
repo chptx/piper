@@ -39,7 +39,8 @@ void ModuleParameter::setDefault()
     init("PhysPosiDefo", "targetDefaultStiffness", static_cast<double>(1e4));
 
     // Kriging
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET, static_cast<double>(0.));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT, static_cast<double>(0.));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_BONETOSKINWEIGHT, static_cast<double>(0.5));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP, static_cast<unsigned int>(4000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP, static_cast<unsigned int>(30000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));

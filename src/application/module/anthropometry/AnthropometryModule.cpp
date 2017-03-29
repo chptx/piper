@@ -472,7 +472,7 @@ namespace piper {
             pInfo() << START << "Load anthropometricDimension targets";
             loadTargets();
             //collect control points and configure kriring matrix system
-            //m_anthropomodel.initDeformation(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
+            //m_anthropomodel.initDeformation(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
 
             //apply kriging
             previewDone = true;
@@ -762,7 +762,7 @@ namespace piper {
             if (subset.second.getAssociation() == "skin")
             {
                 if (isnan(subset.second.getGlobalWeight()))
-                    m_skinNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET);
+                    m_skinNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
                 else
                     m_skinNugget = subset.second.getGlobalWeight();
                 target = &coord_target_skin;
@@ -770,7 +770,7 @@ namespace piper {
             else
             {
                 if (isnan(subset.second.getGlobalWeight()))
-                    m_innerNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET);
+                    m_innerNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
                 else
                     m_innerNugget = subset.second.getGlobalWeight();
             }

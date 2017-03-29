@@ -859,7 +859,7 @@ namespace piper {
             collectControlPoints(coord_source, coord_target);
             m_kriging.clearSystemMatrix();
             m_kriging.setControlPoints(coord_source, coord_target,
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
             m_kriging.compute(true);
         }
 

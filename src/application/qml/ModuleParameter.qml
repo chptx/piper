@@ -37,11 +37,12 @@ Dialog {
     ]
 
     property var help_param_Kriging : [
-        "",
-            "Maximum amount of control points per box (box will be splitted if it has more)",
-            "Maximum amount of all points per box (box will be splitted if it has more)",
-            "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
-            "Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated",
+        "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
+        "When computing nugget automatically, this defines the importance of bone/skin, i.e. which should be respected more. Takes value 0-1: if it is 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.",
+        "Maximum amount of control points per box (box will be splitted if it has more)",
+        "Maximum amount of all points per box (box will be splitted if it has more)",
+        "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
+        "Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated",
         "Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter"
     ]
 
@@ -94,6 +95,7 @@ Dialog {
         param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
         param_Kriging_decimationRadius.text = moduleParameter.Kriging_decimationRadius;
         param_Kriging_decimationDeviation.text = moduleParameter.Kriging_decimationDeviation;
+        param_Kriging_nuggetBoneWeight.sliderValue = moduleParameter.Kriging_nuggetBoneWeight;
 
     }
 
@@ -406,10 +408,26 @@ Dialog {
                             moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
     	        }
+                LabeledSlider
+				{
+                    id : param_Kriging_nuggetBoneWeight
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 1
+					Layout.columnSpan : 2
+					sliderMaxValue: 1
+					sliderMinValue: 0.0
+					sliderStep: 0.05
+                    sliderText: "Bone-skin nugget distribution ratio:"
+                    sliderValue:  moduleParameter.Kriging_nuggetBoneWeight
+                    onSliderValueModified:
+                    {
+                        moduleParameter.Kriging_nuggetBoneWeight = sliderValue
+                    }
+                }
                 Label
 				{
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 1
+                    Layout.row: 2
                     text : "Maximum points per box:"
 				}
 				TextField
@@ -426,7 +444,7 @@ Dialog {
                 Label
 				{
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 2
+                    Layout.row: 3
                     text : "Maximum total points:"
 				}
 				TextField
@@ -444,7 +462,7 @@ Dialog {
 				{
                     id : param_Kriging_splitBoxOverlap
                     Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
+                    Layout.row: 4
 					Layout.columnSpan : 2
 					sliderMaxValue: 0.49
 					sliderMinValue: 0.0
@@ -458,14 +476,14 @@ Dialog {
                 }
                 Label
 				{
-					Layout.row: 4
+					Layout.row: 5
 					Layout.column : 0
 					id: deciRadius
 					text : qsTr("Influence radius of points when considering decimation: ")
 				}
 				TextField
 				{
-					Layout.row: 4
+					Layout.row: 5
 					Layout.column : 1
 					id: param_Kriging_decimationRadius
                     validator : DoubleValidator{ bottom: 0; }
@@ -479,14 +497,14 @@ Dialog {
 				}
                 Label
 				{
-					Layout.row: 5
+					Layout.row: 6
 					Layout.column : 0
 					id: deciDeviation
 					text : qsTr("Maximal deviation from average displacement: ")
 				}
 				TextField
 				{
-					Layout.row: 5
+					Layout.row: 6
 					Layout.column : 1
 					id: param_Kriging_decimationDeviation
                     validator : DoubleValidator{ bottom: 0; }

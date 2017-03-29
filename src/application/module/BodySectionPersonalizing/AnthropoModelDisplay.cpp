@@ -488,7 +488,7 @@ namespace piper {
                 }
                 if (m_previewValid) {
                     preview_target = hbm::Nodes(preview_source);
-                    m_anthropomodel.applyDeformation(preview_source, &preview_target, Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEF_NUGGET));
+                    m_anthropomodel.applyDeformation(preview_source, &preview_target, Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
                     for (auto & cur : m_preview) {
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(cur.second->GetPointData()->GetArray("nid"));
                         bool isMeshDefIndex = Context::instance().project().model().fem().getMeshDefType() == hbm::MeshDefType::INDEX;
