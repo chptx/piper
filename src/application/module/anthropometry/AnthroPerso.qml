@@ -449,12 +449,8 @@ ModuleToolWindow
 			Layout.column: 1
 			ScrollView 
 			{
-				//id: scrollBar
 				height: rightRectangle.height
 				width: rightRectangle.width
-				//contentItem: rightRectangle
-				//style: Qt.ScrollBarAsNeeded
-				//activate: false
 
 				GridLayout
 				{
@@ -492,13 +488,13 @@ ModuleToolWindow
 								onClicked:
 								{
 									selectedDatasetName= "ANSUR"
-									//setPredictorValues_img.source= "qrc:///icon/redCircle.png"
 									fixedRepeat.model =""
 									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									predictorBox.visible= true;
 									measureOfInterestBox.visible = false;
-									predictorList.itemSelected = []
-									measureOfInterestList.itemSelected = []
+									predictorList.clearSelection()
+									measureOfInterestList.clearSelection()
+								
 									genderByDataset = "GENDER"
 									selectedDatasetName = "ANSUR"
 									ageNameByDataset = "AGE-ANSUR88"
@@ -516,13 +512,12 @@ ModuleToolWindow
 								{
 									selectedDatasetName= "SNYDER"
 									fixedRepeat.model =""
-										//setPredictorValues_img.source= "qrc:///icon/redCircle.png"
 									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									measureOfInterestList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									predictorBox.visible= true;
 									measureOfInterestBox.visible = true;
-									predictorList.itemSelected = []
-									measureOfInterestList.itemSelected = []
+									predictorList.clearSelection()
+									measureOfInterestList.clearSelection()
 									genderByDataset = "Gender"
 									selectedDatasetName = "SNYDER"
 									ageNameByDataset = "Age_in_Years"
@@ -556,27 +551,28 @@ ModuleToolWindow
 								id: predictorList
 								selectMode: SelectionMode.MultiSelection
 								treeView.alternatingRowColors: false
+								treeView.onPressAndHold: checkIfAllInfoDefined()
 							}
 							Connections
 							{
 								target: predictorList.treeView.selection
 								onSelectionChanged:  
 								{
-									checkIfAllInfoDefined()
 									selectedPredictorItemsList = []
-									selectedPredictorItemsList =  predictorList.treeView.getSelectedItems()
+									selectedPredictorItemsList = predictorList.itemSelected// 
+									checkIfAllInfoDefined()
 								}
-							}
+							}	
 							Connections
 							{
-								target: measureOfInterestList.treeView.selection
-								onSelectionChanged:  
+								target: predictorList.clearButton
+								onClicked:  
 								{
+									predictorList.clearSelection()
 									checkIfAllInfoDefined()
-									selectedPredictorItemsList = []
-									selectedMeasureOfInterestItemsList =  predictorList.treeView.getSelectedItems()
 								}
 							}
+												
 						}
 						Rectangle
 						{
@@ -598,9 +594,23 @@ ModuleToolWindow
 								treeView.alternatingRowColors: false
 								height: 580
 								width: 200
-							
-								treeView.onClicked:
-								{  
+							}
+							Connections
+							{
+								target: measureOfInterestList.treeView.selection
+								onSelectionChanged:  
+								{
+									selectedMeasureOfInterestItemsList = []
+									selectedMeasureOfInterestItemsList =  measureOfInterestList.itemSelected// 
+									checkIfAllInfoDefined()
+								}
+							}
+							Connections
+							{
+								target: measureOfInterestList.clearButton
+								onClicked:  
+								{
+									measureOfInterestList.clearSelection()
 									checkIfAllInfoDefined()
 								}
 							}
@@ -1526,8 +1536,12 @@ ModuleToolWindow
 		}
 	}
 
+
 	function checkIfVariablesSelected()
 	{
+		//console.log("Pred Length : "+predictorList.itemSelected.length)
+		//console.log("MOI Length : "+measureOfInterestList.itemSelected.length)
+									
 		if((selectAnsurDataset_radio.checked === true && predictorList.itemSelected.length !== 0))
 		{
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
