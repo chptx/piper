@@ -255,11 +255,7 @@ namespace piper {
             this->beginResetModel();
             this->endResetModel();
         }
-        
-        
-        
-        
-        
+                
         void ListModel::init(const std::vector<std::string>& values) {
 			m_data.clear();
             //m_data.append("Add");
@@ -438,7 +434,7 @@ namespace piper {
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
-            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::anthropoModelChanged);
+            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::InitModuleData);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
@@ -480,7 +476,6 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
 
             connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::resetKrigingInterface);
-            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::resetKrigingInterface);
 
             // connection signal to update GUI
                         
@@ -561,7 +556,6 @@ namespace piper {
                 m_modelBodySegment->clear();
                 m_modelBodydim->clear();
                 m_modelBodysection->clear();
-                setOperationSignals(true, true);
                 void(*initModuleDataWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
                     = &piper::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)() > ;
 
@@ -594,6 +588,7 @@ namespace piper {
             pInfo() << INFO << "Module Initialisation.";
             //pInfo() << INFO << "Initialisation of body section module.";
             // init list hbm landmarks
+            setOperationSignals(true, true);
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
             std::vector<std::string> listlandmarks;
 			listlandmarks.push_back("Add");
@@ -1422,7 +1417,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::saveKrigingControlPoints(const QString &name) {
-            setOperationSignals(true,false);
             void(*saveKrigingControlPointsWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(saveKrigingControlPointsWrapper, this,
@@ -1431,6 +1425,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
+            setOperationSignals(true, false);
             pInfo() << START << "Save Control points source and targets.";
             VCoord source, target;
             m_anthropoModel.getControlPoints(source, target);
@@ -1491,7 +1486,6 @@ namespace piper {
             emit m_hbmcontrolpoints->dataChanged();
             emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
-
         }
 
         QString BodySectionPersonalizing::currentBodyDim() const {
@@ -1499,7 +1493,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::krige() {
-            setOperationSignals(false,false);
             void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
             Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige),
@@ -1509,7 +1502,6 @@ namespace piper {
 
         void BodySectionPersonalizing::doKrige() {
             pInfo() << START << "Applying kriging to the model.";
-
             if (Context::instance().project().model().empty()){
                 pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
             }
@@ -1532,6 +1524,7 @@ namespace piper {
 
         void BodySectionPersonalizing::doSetResultinHistory(std::string const& historyName) {
             pInfo() << START << "Save model in history ";
+            setOperationSignals(false, true);
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
             Context::instance().display().RemoveNonpersistentActors();
@@ -1547,7 +1540,6 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
-            setOperationSignals(false,true);
             void(*setResultinHistoryWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, 
                 void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
