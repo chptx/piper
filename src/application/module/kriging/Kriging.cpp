@@ -864,8 +864,8 @@ namespace piper {
         }
 
         void Kriging::generatePreview() {
-            if (m_assoSourceTargetPoints.size()>0) // at least one asso is required to define kriging system and generate preview
-                m_krigingdisplay.updatePreview();
+            if (m_assoSourceTargetPoints.size() > 0) // at least one asso is required to define kriging system and generate preview
+                m_krigingdisplay.updateSkinPreview(false);
             else
                 pCritical() << "Kriging deformation is not defined: No control points source are associated with target points.";
         }

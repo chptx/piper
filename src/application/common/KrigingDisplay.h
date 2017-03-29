@@ -44,19 +44,12 @@ namespace piper {
             Q_INVOKABLE void displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay, std::string const& sourceasso = "");
             /// udpate the preview (only skin entitites are deformed), according to current state of the kriging system
-            Q_INVOKABLE void updatePreview();
+            Q_INVOKABLE void updateSkinPreview(bool forcereset);
 
-            Q_INVOKABLE void setPreviewValid(bool valid);
-            Q_INVOKABLE void visiblePreview(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void setSkinPreviewValid(bool valid);
+            Q_INVOKABLE void visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
 
-
-        signals:
-
-            public slots :
-                //void display();
-
-
-        private:
+        protected:
             KrigingPiperInterface* m_kriging;
             VtkDisplay* m_display;
             vtkSmartPointer<vtkPolyData> m_skinPreview;
@@ -68,9 +61,9 @@ namespace piper {
             boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
 
             void deleteModuleActors();
-            void initPreview();
-            bool m_previewValid = false;
-            const std::string previewMeshName = "preview_skin";
+            void initSkinPreview();
+            bool m_skinPreviewValid = false;
+            const std::string previewSkinName = "preview_skin";
         };
     }
 }

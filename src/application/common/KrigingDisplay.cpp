@@ -32,12 +32,12 @@ namespace piper {
         }
         
         void KrigingDisplay::deleteModuleActors() {
-            Context::instance().display().RemoveNonpersistentActors();
+            m_display->RemoveNonpersistentActors();
             drawnControlPointsSource.clear();
             drawnControlPointsTarget.clear();
-            m_display->RemoveActor(previewMeshName);
+            m_display->RemoveActor(previewSkinName);
             m_TargetAssoMesh.clear();
-            m_previewValid = false;
+            m_skinPreviewValid = false;
         }
 
         void KrigingDisplay::displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay) {
@@ -163,7 +163,7 @@ namespace piper {
                 m_display->Refresh();
         }
 
-        void KrigingDisplay::initPreview() {
+        void KrigingDisplay::initSkinPreview() {
             //look for entity skin(s)
             vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false,
                 Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
@@ -184,26 +184,26 @@ namespace piper {
             }
             preview_target = hbm::Nodes(preview_source);
             // add preview models as non persistent actors
-            m_display->AddVtkPointSet(m_skinPreview, previewMeshName, false, DISPLAY_MODE::ALL, false, true);
-            m_display->SetActorVisible(previewMeshName, false);
+            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::ALL, false, true);
+            m_display->SetActorVisible(previewSkinName, false);
             // change color and opacity
-            m_display->SetObjectColor(previewMeshName, 1, 0, 0, 0.5);
-            m_previewValid = true;
+            m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
+            m_skinPreviewValid = true;
             m_display->Refresh();
         }
 
-        void KrigingDisplay::setPreviewValid(bool valid)
+        void KrigingDisplay::setSkinPreviewValid(bool valid)
         {
-            m_previewValid = valid;
+            m_skinPreviewValid = valid;
         }
 
-        void KrigingDisplay::updatePreview() {
-            if (!m_previewValid)
+        void KrigingDisplay::updateSkinPreview(bool forcereset) {
+            if (!m_skinPreviewValid || forcereset)
             {
                 if (Context::instance().hasModel() && m_kriging != nullptr) 
                 {
-                    if (!m_display->HasActor(previewMeshName))
-                        initPreview();
+                    if (!m_display->HasActor(previewSkinName))
+                        initSkinPreview();
 
                     m_kriging->applyDeformation(preview_source, &preview_target);
                     vtkIdType i = 0;
@@ -213,19 +213,19 @@ namespace piper {
                     m_skinPreview->Modified();
 
 
-                    m_display->SetActorVisible(previewMeshName, true);
-                    m_previewValid = true;
+                    m_display->SetActorVisible(previewSkinName, true);
+                    m_skinPreviewValid = true;
                     m_display->Render();
                 }
             }
         }
 
-        void KrigingDisplay::visiblePreview(bool const& visible, bool refreshDisplay) {
-            if (visible && !m_previewValid)
-                updatePreview();
+        void KrigingDisplay::visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset) {
+            if (visible && !m_skinPreviewValid)
+                updateSkinPreview(forcereset);
             else
             {
-                m_display->SetActorVisible(previewMeshName, visible);
+                m_display->SetActorVisible(previewSkinName, visible);
             }
             if (refreshDisplay)
                 m_display->Refresh();

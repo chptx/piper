@@ -29,11 +29,11 @@ GroupBox {
         _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true)
+        _myAnthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true)
     }
     function refreshPreview() {
         console.log("refreshPreview")
-        _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true, true)
+        _myAnthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true, true)
     }
 
     function clearAnthropoModelDisplay() {

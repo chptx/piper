@@ -603,7 +603,7 @@ namespace piper {
         id_source_inner.clear();
         m_setname = "";
         previewDone = false;
-        m_krigingdisplay.setPreviewValid(false);
+        m_krigingdisplay.setSkinPreviewValid(false);
         emit this->initialized();
         if (!previewDone)
             emit this->previewModelChanged();
@@ -753,7 +753,7 @@ namespace piper {
 
             //apply kriging
             previewDone = true;
-            m_krigingdisplay.setPreviewValid(false);
+            m_krigingdisplay.setSkinPreviewValid(false);
             emit this->previewModelChanged();
             pInfo() << DONE;
         }
@@ -988,6 +988,6 @@ namespace piper {
         if (visible)
             generatePreview();
         if (previewDone)
-            m_krigingdisplay.visiblePreview(visible, refreshDisplay);
+            m_krigingdisplay.visibleSkinPreview(visible, refreshDisplay, false);
     }
 }
