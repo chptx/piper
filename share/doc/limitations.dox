@@ -7,13 +7,9 @@
 
 \section secLimitationsModules Modules
 
-\subsection secLimitationsPhysPosiInter Physics based Interactive Positioning
+\subsection secLimitationsPhysPosiInter Pre Position
 - The gui of the joint controller only offers to control rotational degrees of freedom, no translation.
 - There is no way to save spine spline positioning target
-- If a bone is close to the skin of an other limb (for example rib close to the arm), flesh of that part can be wrongly attached to this bone, a workaroud is to reduce the voxel size. This is going to be fixed.
-
-\subsection secLimitationsPhysPosiDeform Physics based Positioning Deformation
-- This is a temporary module, it may produce bad quality elements
 
 \subsection secLimitationsAnthropo Anthropometry personalization
 - For the population definition, make sure that if you defined a criteria for a bin, to define the same criteria for the rest of the bins. 
