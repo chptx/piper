@@ -1,4 +1,5 @@
 #include "BodySectionPersonalizer/AnthropoModel.h"
+#include "anatomyDB/query.h"
 
 #include <boost/filesystem.hpp>
 
@@ -20,6 +21,7 @@ protected:
 
 
 TEST(anthropomodel_test, widthScaling) {
+    anatomydb::init("./");
     HumanBodyModel hbm;
     AnthropoModel anthropomodel;
     hbm.setSource("model_Cylinder_description_LSDyna.pmr");
