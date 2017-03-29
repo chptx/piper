@@ -576,7 +576,7 @@ namespace piper {
         , m_targetage(0.0),
         m_setname("")
     {   
-        m_krigingdisplay.init(&m_kriging, &Context::instance().display());
+        m_krigingdisplay.init(&m_kriging, &m_kriging, &Context::instance().display());
         connect(&Context::instance(), &Context::modelChanged, this, &AnthroChildScaling::doInit);
     }
 

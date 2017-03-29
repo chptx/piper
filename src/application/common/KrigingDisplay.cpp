@@ -1,9 +1,10 @@
 #include "KrigingDisplay.h"
 
 #include "common/Context.h"
+#include "anatomyDB/query.h"
 
 #include <vtkAppendFilter.h>
-
+#include <vtkPointData.h>
 
 using namespace piper::hbm;
 
@@ -11,14 +12,15 @@ namespace piper {
     namespace kriging {
 
         KrigingDisplay::KrigingDisplay()
-            :m_kriging(nullptr)
+            :m_krigingSkin(nullptr), m_krigingBones(nullptr)
             , m_display(nullptr)
         {}
 
 
-        void KrigingDisplay::init(KrigingPiperInterface* kriging, piper::VtkDisplay* display)
+        void KrigingDisplay::init(KrigingPiperInterface* krigingSkin, KrigingPiperInterface* krigingBone, piper::VtkDisplay* display)
         {
-            m_kriging = kriging;
+            m_krigingSkin = krigingSkin;
+            m_krigingBones = krigingBone;
             m_display = display;
         }
 
@@ -38,6 +40,8 @@ namespace piper {
             m_display->RemoveActor(previewSkinName);
             m_TargetAssoMesh.clear();
             m_skinPreviewValid = false;
+            m_bonePreviewValid = false;
+            m_bonePreview.clear();
         }
 
         void KrigingDisplay::displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay) {
@@ -163,7 +167,8 @@ namespace piper {
                 m_display->Refresh();
         }
 
-        void KrigingDisplay::initSkinPreview() {
+        void KrigingDisplay::initSkinPreview() 
+        {
             //look for entity skin(s)
             vtkSmartPointer<vtkPolyData> skin = Context::instance().project().model().fem().getFEModelVTK()->getSkin(false,
                 Context::instance().project().model().metadata().entities(), Context::instance().project().model().fem());
@@ -173,16 +178,16 @@ namespace piper {
                 pCritical() << "No skins entities are defined in the current model: it is not possible to generate the preview of the deformation.";
                 return;
             }
-            preview_source.clear();
+            previewSkin_source.clear();
             // get copy of nodes that define entities skin(s)
             for (vtkIdType i = 0; i < skin->GetNumberOfPoints(); i++) // for each node in the vtk representation
             {
                 NodePtr n = std::make_shared<Node>();
                 double *c = skin->GetPoint(i);
                 n->setCoord(c[0], c[1], c[2]);
-                preview_source.setEntity(n);
+                previewSkin_source.setEntity(n);
             }
-            preview_target = hbm::Nodes(preview_source);
+            previewSkin_target = hbm::Nodes(previewSkin_source);
             // add preview models as non persistent actors
             m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::ALL, false, true);
             m_display->SetActorVisible(previewSkinName, false);
@@ -192,40 +197,124 @@ namespace piper {
             m_display->Refresh();
         }
 
+        void KrigingDisplay::initBonePreview()
+        {
+            m_bonePreviewValid = false;
+            if (Context::instance().hasModel()) {
+                m_bonePreview.clear();
+                VId boneNodeIds = Context::instance().project().model().findBoneNodes(true, false, true);
+                // get copy of nodes that define entities skin(s)
+                for (Id & cur : boneNodeIds)
+                {
+                    Node nO = Context::instance().project().model().fem().getNode(cur);
+                    NodePtr n = std::make_shared<Node>(nO);
+                    previewBone_source.setEntity(n);
+                }
+                previewBone_target = hbm::Nodes(previewBone_source);
+                // extract VTK mesh entities to display them
+                auto entities = Context::instance().project().model().fem().getFEModelVTK()->getVTKEntityMesh();
+                // all entities share the same points array - make a deep copy of that, but otherwise use shallow copies for the rest
+                vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                points->DeepCopy(Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+                for (auto const& cur : *entities) 
+                {
+                    if (anatomydb::isBone(cur.first))
+                    {
+                        vtkSmartPointer<vtkUnstructuredGrid> curentity = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                        curentity->ShallowCopy(cur.second);
+                        curentity->SetPoints(points);
+                        std::string name("preview_" + cur.first);
+                        m_bonePreview[name] = curentity;
+                        // add preview models as non persistent actors
+                        m_display->AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
+                        m_display->SetActorVisible(name, false);
+                        // change color and opacity
+                        m_display->SetObjectColor(name, 1, 1, 0, 0.5);
+                    }
+                }
+                m_bonePreviewValid = true;
+            }
+        }
+
         void KrigingDisplay::setSkinPreviewValid(bool valid)
         {
             m_skinPreviewValid = valid;
         }
 
-        void KrigingDisplay::updateSkinPreview(bool forcereset) {
-            if (!m_skinPreviewValid || forcereset)
+        void KrigingDisplay::setBonePreviewValid(bool valid)
+        {
+            m_bonePreviewValid = valid;
+        }
+
+        void KrigingDisplay::updateSkinPreview(bool forcereset)
+        {
+            if ((!m_skinPreviewValid || forcereset) && Context::instance().hasModel() && m_krigingSkin != nullptr)
             {
-                if (Context::instance().hasModel() && m_kriging != nullptr) 
+                if (!m_display->HasActor(previewSkinName))
+                    initSkinPreview();
+
+                m_krigingSkin->applyDeformation(previewSkin_source, &previewSkin_target);
+                vtkIdType i = 0;
+
+                for (NodePtr node : previewSkin_target) // for each node in the vtk representation of skin
+                    m_skinPreview->GetPoints()->SetPoint(i++, node->getCoordX(), node->getCoordY(), node->getCoordZ());
+
+                m_skinPreview->Modified();
+
+                m_display->SetActorVisible(previewSkinName, true);
+                m_skinPreviewValid = true;
+                m_display->Render();
+            }
+        }
+
+        void KrigingDisplay::updateBonePreview(bool forcereset) 
+        {
+            if ((!m_bonePreviewValid || forcereset) && (Context::instance().hasModel() && m_krigingBones != nullptr))
+            {
+                if (m_bonePreview.empty())
+                    initBonePreview();
+                if (!m_bonePreview.empty())
                 {
-                    if (!m_display->HasActor(previewSkinName))
-                        initSkinPreview();
+                    m_krigingBones->applyDeformation(previewBone_source, &previewBone_target);
 
-                    m_kriging->applyDeformation(preview_source, &preview_target);
-                    vtkIdType i = 0;
-                    for (NodePtr node : preview_target) // for each node in the vtk representation of skin
-                        m_skinPreview->GetPoints()->SetPoint(i++, node->getCoordX(), node->getCoordY(), node->getCoordZ());
+                    vtkSmartPointer<vtkPoints> points = m_bonePreview.begin()->second->GetPoints();
+                    vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(
+                        Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
+                    std::map<Id, vtkIdType> inverseNid;
+                    for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                        inverseNid[nid->GetValue(i)] = i;
 
-                    m_skinPreview->Modified();
+                    for (NodePtr node : previewBone_target)
+                        points->SetPoint(inverseNid[node->getId()], node->getCoordX(), node->getCoordY(), node->getCoordZ());
+                    for (auto &cur : m_bonePreview)
+                        m_display->SetActorVisible(previewSkinName, true);
 
-
-                    m_display->SetActorVisible(previewSkinName, true);
-                    m_skinPreviewValid = true;
+                    m_bonePreviewValid = true;
                     m_display->Render();
                 }
             }
         }
 
-        void KrigingDisplay::visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset) {
+        void KrigingDisplay::visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset)
+        {
             if (visible && !m_skinPreviewValid)
                 updateSkinPreview(forcereset);
             else
             {
                 m_display->SetActorVisible(previewSkinName, visible);
+            }
+            if (refreshDisplay)
+                m_display->Refresh();
+        }
+
+        void KrigingDisplay::visibleBonePreview(bool const& visible, bool refreshDisplay, bool forcereset)
+        {
+            if (visible && !m_bonePreviewValid)
+                updateBonePreview(forcereset);
+            else
+            {
+                for (auto &cur : m_bonePreview)
+                    m_display->SetActorVisible(cur.first, true);
             }
             if (refreshDisplay)
                 m_display->Refresh();

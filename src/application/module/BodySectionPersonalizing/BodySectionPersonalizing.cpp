@@ -1550,8 +1550,10 @@ namespace piper {
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
             setOperationSignals(false,true);
-            void(*setResultinHistoryWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
-                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const& >;
+            void(*setResultinHistoryWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, 
+                void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
+                void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const& >;
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),

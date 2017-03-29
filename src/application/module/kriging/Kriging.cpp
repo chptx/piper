@@ -209,7 +209,7 @@ namespace piper {
 
             Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 
-            m_krigingdisplay.init(&m_kriging, &Context::instance().display());
+            m_krigingdisplay.init(&m_kriging, &m_kriging, &Context::instance().display());
 
         }
 
