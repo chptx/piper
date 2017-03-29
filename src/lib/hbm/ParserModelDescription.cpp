@@ -50,8 +50,8 @@ namespace piper {
                 }
             }
 
-            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
-                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
+            void ParserModelDescription::setFile(const std::string& file, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter) {
+                initFactory(anthropometry, entity, landmark, genericmetadata, contact, joint, anatomicalJoint, controlpoint, HbmParameter);
                 tinyxml2::XMLDocument model;
                 model.LoadFile(file.c_str());
                 if (model.Error()) {
@@ -75,7 +75,7 @@ namespace piper {
                 setFile(file);
 			}
 
-            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+            void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter) {
                 if (anthropometry)
                     Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
                 if (genericmetadata)
@@ -86,6 +86,8 @@ namespace piper {
                     Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
                 if (joint)
                     Factory<TermDescription>::Register("joint", new AssociationJoint);
+                if (anatomicalJoint)
+                    Factory<TermDescription>::Register("anatomicalJoint", new AssociationAnatomicalJoint);
                 if (controlpoint)
                     Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
                 if (HbmParameter)
@@ -736,7 +738,7 @@ namespace piper {
 				newJoint.setEntity1( entityA);
 				newJoint.setEntity2( entityB);
 				if (typeFrameA=="local") {
-                    FramePtr cur = femodel->get<Frame>(keyFrameA, idFrameA);
+                    FramePtr cur = femodel->get<FEFrame>(keyFrameA, idFrameA);
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -754,7 +756,7 @@ namespace piper {
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
-                    FramePtr frglobal = std::make_shared<Frame>();
+                    FramePtr frglobal = std::make_shared<FEFrame>();
 					//Frame* frglobal = new Frame( "CreatedFrame", name);
                     frglobal->setOrigin(cur->getId());
 					femodel->set(frglobal, "CreatedFrame", IdKey(name));
@@ -762,7 +764,7 @@ namespace piper {
 				}
 				//
 				if (typeFrameB=="local") {
-                    FramePtr cur = femodel->get<Frame>(keyFrameB, IdKey(idFrameB));
+                    FramePtr cur = femodel->get<FEFrame>(keyFrameB, IdKey(idFrameB));
                     if (cur == nullptr) {
 						stringstream str;
                         str << "For joint: " << name << endl;
@@ -781,14 +783,14 @@ namespace piper {
 					}
 					if (idFrameB!=idFrameA) {
 						// add global frame in the femodel
-                        FramePtr frglobal = std::make_shared<Frame>();
+                        FramePtr frglobal = std::make_shared<FEFrame>();
 						//Frame* frglobal = new Frame( "CreatedFrame", name+"_slave");
                         frglobal->setOrigin(cur->getId());
 						femodel->set(frglobal, "CreatedFrame", IdKey(name + "_slave"));
 						newJoint.setEntity2FrameId( frglobal->getId());
 					}
 					else {
-						newJoint.setEntity2FrameId(  femodel->get<Frame>( "CreatedFrame",IdKey(name))->getId());
+						newJoint.setEntity2FrameId(femodel->get<FEFrame>( "CreatedFrame",IdKey(name))->getId());
 					}
 				}
 
@@ -804,6 +806,39 @@ namespace piper {
 				//
 				metadata.addJoint( newJoint);
 			}
+
+
+
+
+            bool AssociationAnatomicalJoint::parseXml( tinyxml2::XMLElement* element) {
+                name = element->Attribute("name");
+                parseValueCont(dof, element->FirstChildElement("setDof"));
+                if (dof.size()!=6) {
+                    stringstream str;
+                    str << "For joint: " << name << endl;
+                    str << " dof size is is not equal to 6 "<<endl;
+                    throw std::runtime_error(str.str().c_str());
+                }
+                if (element->FirstChildElement("setConstrainedDofType"))
+                    constrainedDofType = element->FirstChildElement("setConstrainedDofType")->Attribute("value");
+                return true;
+            }
+
+            void AssociationAnatomicalJoint::fillmetadata( FEModel* femodel, Metadata& metadata) const {
+                AnatomicalJoint newJoint( name);
+
+                std::array<bool,6> arraydof;
+                int n=0;
+                for (std::vector<bool>::const_iterator it=dof.begin(); it!=dof.end(); ++it) {
+                    arraydof[n] = *it;
+                    n++;
+                }
+                newJoint.setDof( arraydof);
+                if (!constrainedDofType.empty())
+                    newJoint.setConstrainedDofType( EntityJoint::strToConstrainedDofType.at(constrainedDofType));
+                //
+                metadata.addAnatomicalJoint( newJoint);
+            }
 
 			bool Associationparameter::parseXml( tinyxml2::XMLElement* element) {
 				// fill context to keep this information 

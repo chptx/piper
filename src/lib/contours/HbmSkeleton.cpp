@@ -171,10 +171,7 @@ namespace piper {
 						az = iter->getCoordZ();
 						piku << "  " << x <<  "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						newnode2->setCoord(ax, ay, az);
-
 					}
-
-					
 
 					if (gnode.size() != 0){
 						std::vector<hbm::Id> abc;
@@ -185,9 +182,9 @@ namespace piper {
 						hbm::Id tu = conthbm.register_new_frame(abc, c_fem);
 
 						piku << "/*************************************************/" << std::endl;
-                        hbm::FramePtr as = std::make_shared<Frame>();
-						as = c_fem.get<Frame>(tu);
-						temp1->fm = *c_fem.get<Frame>(tu);
+                        hbm::FramePtr as = std::make_shared<FEFrame>();
+						as = c_fem.get<FEFrame>(tu);
+						temp1->fm = *c_fem.get<FEFrame>(tu);
 
 						piku << "    getId : " << as->getId();
 						piku << " 1:  " << as->getFirstDirectionId();

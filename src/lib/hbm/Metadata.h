@@ -48,7 +48,7 @@ class HBM_EXPORT Metadata {
 public:
 
     typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
-    typedef std::map<std::string, Landmark    > LandmarkCont; ///< Container type for landmarks
+    typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
     typedef std::map<std::string, InteractionControlPointSet> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
@@ -95,7 +95,7 @@ public:
         bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
 
     void importMetadata(std::string const& file, FEModel& fem, 
-        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+        bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
 
 
     std::string const& modelPath() const;

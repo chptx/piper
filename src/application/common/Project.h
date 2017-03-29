@@ -83,7 +83,7 @@ public:
     /// save the model metadata to \a metadataFile (piper metadata in .pmr)
     void saveMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
     /// load the model metadata from \a metadataFile (piper model in .pmr), the current model metadata are deleted and replaced by new ones
-    void loadMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
+    void loadMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
 
 private:
 

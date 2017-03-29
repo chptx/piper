@@ -232,14 +232,14 @@ protected:
 	void checkFrame()  {
 		EXPECT_EQ(nbfr, femodel.getNbFrames());
 		EXPECT_EQ(0, femodel.getFrames().listId()[0]);
-		FramePtr fr=femodel.get<Frame>( kwframe[0], frameid[0]);
+		FramePtr fr=femodel.get<FEFrame>( kwframe[0], frameid[0]);
         EXPECT_TRUE(fr!=nullptr);
         EXPECT_EQ(femodel.get<Node>(kwnode, 6000011)->getId(), fr->getOriginId());
 		EXPECT_EQ(AxisName::X, fr->getFirstDirection());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000013)->getId(), fr->getFirstDirectionId());
 		EXPECT_EQ( femodel.get<Node>( kwnode, 6000014)->getId(), fr->getPlaneId());
 		EXPECT_EQ(AxisName::Y, fr->getSecondDirection());
-        fr = femodel.get<Frame>(kwframe[1], frameid[1]);
+        fr = femodel.get<FEFrame>(kwframe[1], frameid[1]);
         EXPECT_TRUE(fr != nullptr);
         EXPECT_EQ(femodel.get<Node>(kwnode, 7048467)->getId(), fr->getOriginId());
         EXPECT_EQ(AxisName::Z, fr->getFirstDirection());

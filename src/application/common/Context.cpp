@@ -481,12 +481,12 @@ namespace piper {
 			false, false, false, false, false);
 	}
 
-	void Context::loadMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter)
+    void Context::loadMetadata(const QUrl& metadataFile, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter)
 	{
-		void(*loadMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool)
-			= &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool>;
+        void(*loadMetadataWrapper)(piper::Project*, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool)
+            = &piper::wrapClassMethodCall<Project, void (Project::*)(std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool), std::string const&, bool, bool, bool, bool, bool, bool, bool, bool, bool>;
 
-		performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter),
+        performAsynchronousOperation(std::bind(loadMetadataWrapper, &m_project, &Project::loadMetadata, metadataFile.toLocalFile().toStdString(), anthropometry, entity, landmark, genericmetadata, contact, joint, anatomicalJoint, controlpoint, HbmParameter),
 			true, false, true, false, false);
 	}
 

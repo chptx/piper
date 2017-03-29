@@ -116,6 +116,7 @@ ModuleToolWindow
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
                         tabsegment.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                        tabsegment.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSegmentComp
@@ -132,6 +133,7 @@ ModuleToolWindow
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
                         tabsection.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                        tabsection.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSectionComp
@@ -170,6 +172,10 @@ ModuleToolWindow
     Component.onCompleted: {
         persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
         persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
+        dimensionSegmentTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        dimensionSegmentTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
+//        dimensionSectionTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
+//        dimensionSectionTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
         adjustWindowSizeToContent();
         height += 240;
         width += 350;

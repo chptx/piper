@@ -53,7 +53,15 @@ def init(moduleName) :
     frameControllers.clear()
     controllableFrames.clear()
     SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
+    # fill frame factory with landmarks
+    # used for anatomical frames and anatomical joints
     piper.anatomyDB.FrameFactory.instance().landmark().clear()
+    ff = piper.anatomyDB.FrameFactory.instance()
+    for landmark in piper.sofa.project().model().metadata().landmarks().values():
+        try:
+            ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
+        except BaseException, e:
+            piper.app.logDebug(str(e)+" - ignored")
     global model
     model = SofaPiper.sml.Model(moduleName)
     if piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"):
@@ -61,6 +69,7 @@ def init(moduleName) :
         model.addSoftTissueContact({"ligament"}, doCollision="insert")
     if piper.sofa.project().moduleParameter().getBool(currentModule, "boneCollisionEnabled"):
         model.addBoneCollision()
+    model.addAnatomicalJoint()
     global scene
     scene = None
     global allNodesList
@@ -94,7 +103,12 @@ def addLandmarks():
     for (name,landmark) in piper.sofa.project().model().metadata().landmarks().iteritems():
         entity = None
         if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
-            entity = findLandmarkRigid(name)
+            landmarkBoneList = piper.anatomyDB.getLandmarkBoneList(name)
+            if 0 == len(landmarkBoneList):
+                continue
+            entity = findBoneRigid(landmarkBoneList)
+        else:
+            continue
         mappedPoint=None
         if entity is None:
             # default is to attach the landmark to the flesh
@@ -110,6 +124,8 @@ def addLandmarks():
         mappedPoint.dofs.showColor = SofaPython.Tools.listToStr(scene.param.showLandmarkColor)
         mappedPoint.dofs.showObjectScale = SofaPython.units.length_from_SI(scene.param.showLandmarkScale)
         controllableLandmarks[name] = mappedPoint
+    piper.app.logInfo("{0} anatomical landmarks added".format(len(controllableLandmarks)))
+    if len(controllableLandmarks): piper.app.logDebug(", ".join(controllableLandmarks.keys()))
 
 def setBoneVisualTag():
     scene.param.color["selected"] = [.8,.0,.0,1]
@@ -133,16 +149,9 @@ def addControllableFrameWorld():
 def addAnatomicalFrames():
     """add anatomical frames to the scene"""
 
-    # fill landmarks
-    ff = piper.anatomyDB.FrameFactory.instance()
-    for landmark in piper.sofa.project().model().metadata().landmarks().values():
-        try:
-            ff.landmark().add(landmark.name(), landmark.position(piper.sofa.project().model().fem()))
-        except BaseException, e:
-            piper.app.logWarning(str(e)+" - ignored")
-
     # create anatomical bone frames
     # get ISB Bone Coordinate System (BCS) and Joint  Coordinate System (JCS) frames
+    ff = piper.anatomyDB.FrameFactory.instance()
     frameList = piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_BCS")
     frameList += piper.anatomyDB.getSubClassOfFromBibliographyList("Frame", "ISB_JCS")
     addedFrames = list()

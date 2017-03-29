@@ -554,7 +554,7 @@ namespace piper {
 							Context::instance().display().SetFrameVisible(name.str(), true);
 							Context::instance().display().Render();
 						}
-                        else if(m_fem.get<Frame>(id)->isCompletelyDefined())
+                        else if(m_fem.get<FEFrame>(id)->isCompletelyDefined())
 						// Create Frame if it does not exist                           				 
 						{
 							Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);

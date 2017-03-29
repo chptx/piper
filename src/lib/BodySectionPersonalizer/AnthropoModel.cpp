@@ -390,8 +390,11 @@ void AnthropoModel::deleteAnthropoComponent(AnthropoComponentType const& comptyp
     if (comptype != AnthropoComponentType::DIMENSION) {
         if (m_bodysegment.find(compname) != m_bodysegment.end() ||
             m_bodysection.find(compname) != m_bodysection.end()) {
-            for (auto & cur : m_bodydimension)
+            for (auto & cur : m_bodydimension) {
                 cur.second->removeAnthropoComponent(compname);
+                if (cur.second->getReferenceAnthropoComponent() == compname)
+                    cur.second->removeReferenceAnthropoComponent();
+            }
             // delete children if required
             if (children) {
                 for (auto & child : m_components[compname]->getChildren()) {

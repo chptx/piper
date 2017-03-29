@@ -1,4 +1,5 @@
 #include "BodySectionPersonalizer/AnthropoModel.h"
+#include "anatomyDB/query.h"
 
 #include <boost/filesystem.hpp>
 
@@ -20,6 +21,7 @@ protected:
 
 
 TEST(anthropomodel_test, widthScaling) {
+    anatomydb::init("./");
     HumanBodyModel hbm;
     AnthropoModel anthropomodel;
     hbm.setSource("model_Cylinder_description_LSDyna.pmr");
@@ -99,5 +101,46 @@ TEST(anthropomodel_test, circwidthScaling) {
     EXPECT_NEAR(targetwidthlowervalue, 50, 1e-5);
     EXPECT_NEAR(targetwidthmiddlevalue, 53, 1e-5);
     EXPECT_NEAR(targetwidthuppervalue, 60, 1e-5);
+}
 
+TEST(anthropomodel_test, segmentintersect) {
+    HumanBodyModel hbm;
+    AnthropoModel anthropomodel;
+    hbm.setSource("model_Cylinder_description_LSDyna.pmr");
+    hbm.fem().updateVTKRepresentation();
+    hbm.fem().getFEModelVTK()->setMeshAsEntities(hbm.metadata().entities(), hbm.fem(), true);
+    anthropomodel.read("anthropoModelCylinder_segmentintersect.xml");
+    anthropomodel.setModel(&hbm);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_segment")->getValue(&hbm), 100, 1e-5);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_segment2")->getValue(&hbm), 74.2041031, 1e-5);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(80);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment2")->setTargetValue(150);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[0], -19.02113, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[1], -19.8438899, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[2], 72.5907399, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[0], -44.4542313, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -30.8778960, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 127.0679066, 1e-4);
+}
+
+TEST(anthropomodel_test, segmentintersect2) {
+    HumanBodyModel hbm;
+    AnthropoModel anthropomodel;
+    hbm.setSource("model_Cylinder_description_LSDyna.pmr");
+    hbm.fem().updateVTKRepresentation();
+    hbm.fem().getFEModelVTK()->setMeshAsEntities(hbm.metadata().entities(), hbm.fem(), true);
+    anthropomodel.read("anthropoModelCylinder_segmentintersect2.xml");
+    anthropomodel.setModel(&hbm);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_segment")->getValue(&hbm), 100, 1e-5);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_segment")->getValue(&hbm), 100, 1e-5);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_middle_Width")->getValue(&hbm), 40, 1e-5);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(80);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment2")->setTargetValue(150);
+    anthropomodel.getAnthropoBodyDimension("Dim_middle_Width")->setTargetValue(60);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[0], -19.02113, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[1], -19.8438899, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[2], 72.5907399, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[0], -28.3471239, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.462967, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 96.092008, 1e-4);
 }

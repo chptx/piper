@@ -202,12 +202,12 @@ ModuleLayout
         BodyDimension {
             id: bodyDimension
         }
-        BodySegment {
-            id: bodySegment
-        }
-        BodySection {
-            id: bodySection
-        }
+//        BodySegment {
+//            id: bodySegment
+//        }
+//        BodySection {
+//            id: bodySection
+//        }
         TargetDimension {
             id: targetDimension
         }
@@ -285,8 +285,8 @@ ModuleLayout
 //                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
 //                bodySegment._warningDialog = warningDialog
 //                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
-                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodySection._warningDialog = warningDialog
+//                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
+//                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog

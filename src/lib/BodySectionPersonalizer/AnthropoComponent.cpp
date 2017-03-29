@@ -8,6 +8,8 @@
 #include <vtkAppendFilter.h>
 #include <vtkPlane.h>
 #include <vtkCutter.h>
+#include <vtkUnstructuredGrid.h>
+#include <vtkPointData.h>
 
 #include <boost/math/tools/minima.hpp>
 
@@ -255,7 +257,7 @@ AnthropoFrame AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm:
 
 void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *const model) {
     if (compute(model) && !m_isTargetComputed) {
-        setTargetComputed(false);
+        //setTargetComputed(false);
         // re init target
         m_TargetTransf.setIdentity();
         m_componentTarget = m_component;
@@ -302,6 +304,10 @@ double const* AbstractAnthropoComponentNode::getLocalFrameMatrix(piper::hbm::Hum
 }
 
 
+AnthropoFrame const& AbstractAnthropoComponentNode::getLocalFrame(piper::hbm::HumanBodyModel *const model) {
+    compute(model);
+    return m_sectionentity;
+}
 
 
 #pragma region AnthropoBodySection
@@ -368,10 +374,21 @@ void AnthropoBodySection::parseXml(const tinyxml2::XMLElement* element, Anthropo
 }
 
 void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const model) {
-    // skin entity
+    // section entity
+    std::set<std::string> m_skinregionmodel;
     if (m_skinregion.size() > 0) {
         for (auto const& cur : m_skinregion) {
-            if (!model->metadata().hasEntity(cur)) {
+            // deal with synonyms
+            std::vector<std::string> syn;
+            if (anatomydb::isAnatomicalEntity(cur))
+                syn = anatomydb::getSynonymList(cur);
+            else
+                syn.push_back(cur);
+            for (auto const& cur : syn) {
+                if (model->metadata().hasEntity(cur)) {
+                    m_skinregionmodel.insert(cur);
+                    break;
+                }
                 std::stringstream str;
                 str << "[FAILED] Definition of Body section section: " << std::endl;
                 str << "For Body section " << m_name << ": Entity " << cur << " is not defined." << endl;
@@ -379,12 +396,13 @@ void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const
                 return;
             }
         }
+        m_skinregion = m_skinregionmodel;
     }
 }
 
 bool AnthropoBodySection::checkComponentDimensions() const {
     // if only one dim, it is ok
-    if (m_dim.size() == 1)
+    if (m_dim.size() <= 1)
         return true;
 
     int nb_circ = 0;
@@ -690,12 +708,50 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
         m_sectionentity = transformation * m_sectionentity;
         m_sectionentity.translation() = origin;
     }
+    // identify if we delas with a bone entity or a skin one
+
     //define vtk object that gather all skin entities
     vtkSmartPointer<vtkUnstructuredGrid> skinregionVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
     // combine skin regions entioty meshes
     vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
     for (auto const& cur : m_skinregion)
-        appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
+        if (anatomydb::isSkin(cur)) {
+            appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
+        }
+        else { // need to extract "real env" in a VTK mesh
+            std::vector<hbm::ElemDef> elemdef;
+            hbm::VId envNodeId;
+            bool isMeshDefIndex = model->fem().getMeshDefType() == hbm::MeshDefType::INDEX;
+            elemdef = model->metadata().entity(cur).getEnvelopElements(model->fem());
+            envNodeId = model->metadata().entity(cur).getEnvelopNodes(model->fem());
+            vtkSmartPointer<vtkUnstructuredGrid> curentityVTKenv = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            curentityVTKenv->Allocate();
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            curentityVTKenv->SetPoints(points);
+            points = curentityVTKenv->GetPoints();
+            points->SetNumberOfPoints(envNodeId.size());
+            int i = 0;
+            std::map<hbm::Id, hbm::Id> inverseNid;
+            for (auto const& curid : envNodeId) {
+            //for (std::shared_ptr<Node> n : model->fem().getNodes()) {
+                double coord[3];
+                std::shared_ptr<hbm::Node> n = model->fem().get<hbm::Node>(curid);
+                int feNodeId = isMeshDefIndex ? i :n->getId();
+                coord[0] = n->getCoordX();
+                coord[1] = n->getCoordY();
+                coord[2] = n->getCoordZ();
+                points->SetPoint(i, coord);
+                inverseNid[curid] = i;
+                i++;
+            }
+            vtkIdType list[4];
+            for (auto & cur : elemdef) {
+                for (auto n = 0; n < cur.size(); ++n)
+                    list[n] = isMeshDefIndex ? cur[n] : inverseNid[cur[n]];
+                curentityVTKenv->InsertNextCell(VTK_TRIANGLE, cur.size(), list);
+            }
+            appendFilter->AddInputData(curentityVTKenv);
+        }
     appendFilter->Update();
     if (appendFilter->GetOutput()->GetNumberOfPoints() > 0) {
         skinregionVTK->ShallowCopy(appendFilter->GetOutput());

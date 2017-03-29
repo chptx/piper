@@ -193,6 +193,18 @@ namespace piper {
             QDir().mkdir(regressionFolderPath);
     }
 
+        QString AnthropometryModule::returnFolderPathFromFilePath(QString filePath)
+        {
+            QString result = "";
+            QStringList tempList = filePath.split("/");
+            for (int i = 0; i < tempList.size()-1; i++)
+            {
+                result.append(tempList.at(i));
+                result.append("/");
+            }
+            return result;
+        }
+
     void AnthropometryModule::extractPredictorsFromRegressionFile(QUrl pathToRegressionFile)
     {
         pInfo() << START << "Extracting Predictors from regression file";
@@ -306,7 +318,8 @@ namespace piper {
         if (error == false)
         {
             //Get the minimal value of the minResults list
-            pInfo() << "Initial number of subjects in each bin of the master regression: " << totalPop << "\n";
+                if (totalPop>0)
+                    pInfo() << "Initial number of subjects in each bin of the master regression: " << totalPop << "\n";
             if (minValueOfBins >0)
                 pInfo() << "The minimal subjects number of all bins from every slave regressions: " << minValueOfBins << "\n";
         }
@@ -316,14 +329,25 @@ namespace piper {
 
     QString AnthropometryModule::getAbsoluteScriptPath()
     {
-        QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/script");
-        return folderPathFI2.absoluteFilePath();
+            QFileInfo folderPathFI(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/script");
+            return folderPathFI.absoluteFilePath();
     }
 
     QString AnthropometryModule::getAbsoluteDatabasePath()
     {
-        QFileInfo folderPathFI2(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase");
-        return folderPathFI2.absoluteFilePath();
+        QFileInfo folderPathFI(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/dataBase");
+        return folderPathFI.absoluteFilePath();
+    }
+
+    //Function to remove the "file:///" from a qml file path string
+    QString AnthropometryModule::getAbsolutePathFromFile(QString filePath)
+    {   
+        return filePath.remove(0, 8);
+    }
+
+    QString AnthropometryModule::returnBaseNameWithoutExtension(QString basenameWithExtension)
+    {
+        return basenameWithExtension.split(".", QString::SkipEmptyParts).at(0);
     }
 
     void AnthropometryModule::loadAnthropoModel(QUrl const& filename) {

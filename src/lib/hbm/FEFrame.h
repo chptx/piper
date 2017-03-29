@@ -35,9 +35,9 @@ namespace piper {
 		*
 		* @author Erwan Jolivet @date 2015
 		*/
-		class HBM_EXPORT Frame : public MeshComponentIdName< VId, Frame> {
+		class HBM_EXPORT FEFrame : public MeshComponentIdName< VId, FEFrame> 
+        {
 		public :
-
 
 			//enum AxisName {
 			//	X, /*!<  defines local x axis */
@@ -51,10 +51,10 @@ namespace piper {
 			*  Constructor of Frame
 			*
 			*/
-			explicit Frame(tinyxml2::XMLElement* element);
-			Frame();
+            explicit FEFrame(tinyxml2::XMLElement* element);
+            FEFrame();
 
-			~Frame() {};
+            ~FEFrame() {};
 
 			/*!
 			*  \brief set origin of the frame
@@ -186,17 +186,17 @@ namespace piper {
 
 			void parseXml(tinyxml2::XMLElement* element);
 
-			explicit Frame(const Id& nid);
+			explicit FEFrame(const Id& nid);
 
 
 
 		};
 
 
-		class Frames : public MeshComponentContainer< Frame> {
+        class Frames : public MeshComponentContainer< FEFrame> {
 
 		public:
-            Frames(): MeshComponentContainer< Frame>( "FRAMES")  {}
+            Frames() : MeshComponentContainer< FEFrame>("FRAMES")  {}
 		};
 
 	}
