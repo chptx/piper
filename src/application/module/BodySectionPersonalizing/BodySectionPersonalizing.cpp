@@ -1305,33 +1305,43 @@ namespace piper {
         		
         void BodySectionPersonalizing::loadTargets() {
             pInfo() << START << "Load anthropometricDimension targets";
-			std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
-            // anthropometricDimension target
-            std::vector<std::string> missing_dim;
-            for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
-                if (listdim.find(bodysectiondimtarget.name()) == listdim.end())
-                    missing_dim.push_back(bodysectiondimtarget.name());
-                else
-                    m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget.value());
-			}
-            if (missing_dim.size() > 0) {
-                std::string warnmsg;
-                warnmsg += "No body dimension defined on HBM for the target ";
-                for (auto const& curdim : missing_dim) {
-                    warnmsg += curdim;
-                    warnmsg += " ";
+            try {
+                std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+                // anthropometricDimension target
+                std::vector<std::string> missing_dim;
+                for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
+                    if (listdim.find(bodysectiondimtarget.name()) == listdim.end())
+                        missing_dim.push_back(bodysectiondimtarget.name());
+                    else
+                        m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget.value());
                 }
-                pInfo() << WARNING << warnmsg;
+                if (missing_dim.size() > 0) {
+                    std::string warnmsg;
+                    warnmsg += "No body dimension defined on HBM for the target ";
+                    for (auto const& curdim : missing_dim) {
+                        warnmsg += curdim;
+                        warnmsg += " ";
+                    }
+                    pInfo() << WARNING << warnmsg;
+                }
+                // ladnmark target
+                if (Context::instance().project().target().landmark.size() > 0) {// add a option in GUI to say yes orno i want to use such lmandmark targets for anthropomodel target definition
+                    m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    m_anthropoModel.checkTargetLandmark();
+                }
+                // load target height
+                if (Context::instance().project().target().height.size() != 0) {
+                    m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
+                    emit this->targetHeightChanged();
+                }
+                pInfo() << DONE;
+                emit this->bodySectionSourceTargetChanged();
+                emit this->bodySegmentSourceTargetChanged();
+                emit this->anthropoModelChanged();
             }
-            // load target height
-            if (Context::instance().project().target().height.size() != 0) {
-                m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
-                emit this->targetHeightChanged();
+            catch (std::exception const& e) {
+                pCritical() << "Loadings Targets: " << e.what();
             }
-            pInfo() << DONE;
-            emit this->bodySectionSourceTargetChanged();
-            emit this->bodySegmentSourceTargetChanged();
-            emit this->anthropoModelChanged();
 
         }
 
