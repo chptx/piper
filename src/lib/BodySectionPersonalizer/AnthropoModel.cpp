@@ -527,3 +527,29 @@ void AnthropoModel::initDeformation(double nugget) {
         m_kriging.compute(true, 0.01);
 }
 
+void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+    m_landtarget.clear();
+    for (auto const& cur : landtargets) {
+        hbm::LandmarkTarget::ValueType coordval = cur.value();
+        if (coordval.size() != 3) {
+            std::stringstream str;
+            str << "[FAILED] Set target landmarks for segment: " << std::endl;
+            str << "Target coordinates for landmark " << cur.landmark << " is incomplete." << endl;
+            throw std::runtime_error(str.str().c_str());
+            return;
+        }
+        Coord coord(coordval[0], coordval[1], coordval[2]);
+
+        std::vector<std::string> syn;
+        if (anatomydb::isLandmark(cur.landmark))
+            syn = anatomydb::getSynonymList(cur.landmark);
+        else
+            syn.push_back(cur.landmark);
+        for (auto const& cur : syn) {
+            if (m_hbm->metadata().hasLandmark(cur)) {
+                m_landtarget[cur] = coord;
+                break;
+            }
+        }
+    }
+}
