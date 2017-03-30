@@ -23,12 +23,41 @@ ModuleToolWindow
         anchors.margins : itemMargin
 
 
-        Button
+        CheckBox
         {
-            id: previewButton
-            action: previewAction
+            checked: false
+            text: qsTr("Display skin preview")
             Layout.fillWidth: true
-            tooltip: qsTr("Preview transformation (skin only)")
+            onCheckedChanged :
+            {
+                _myBodySectionPersonalizing.toggleSkinPreview(checked)
+            }
+        }
+        CheckBox
+        {
+            checked: false
+            text: qsTr("Display bones preview")
+            Layout.fillWidth: true
+            onCheckedChanged :
+            {
+                _myBodySectionPersonalizing.toggleBonePreview(checked)
+            }
+        }
+        GroupBox
+        {
+            id: smartKrigingOptions
+            title : qsTr("Smart Kriging")
+            CheckBox
+            {
+                checked: _myBodySectionPersonalizing.useGeodesicSkin
+                text: qsTr("Use topology-aware distance")
+             //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
+                Layout.fillWidth: true
+                onCheckedChanged :
+                {
+                    _myBodySectionPersonalizing.useGeodesicSkin = checked
+                }
+            }
         }
         Button
         {
@@ -89,13 +118,7 @@ ModuleToolWindow
             _myBodySectionPersonalizing.krige()
         }
     }
-
-    Action {
-        id: previewAction
-        text: "Preview"
-        onTriggered: _myBodySectionPersonalizing.generatePreview()
-    }
-
+    
     Component.onCompleted: {
         adjustWindowSizeToContent();
         setCurrentWindowSizeFixed();

@@ -128,6 +128,13 @@ namespace piper {
                 m_display->Refresh();
         }
 
+        void KrigingDisplay::SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh)
+        {
+            this->m_skinPreview = skinMesh;
+            this->m_skinPreviewValid = true;
+
+        }
+
         void KrigingDisplay::displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay) 
         {
             std::string name = "cptarget_" + setname;
@@ -313,7 +320,7 @@ namespace piper {
             else
             {
                 for (auto &cur : m_bonePreview)
-                    m_display->SetActorVisible(cur.first, true);
+                    m_display->SetActorVisible(cur.first, visible);
             }
             if (refreshDisplay)
                 m_display->Refresh();

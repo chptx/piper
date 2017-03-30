@@ -549,7 +549,10 @@ namespace piper
             {
                 vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
                 // first deform the skin
-                initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, skinMesh);
+                if (useGeodesicSkin)
+                    initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, skinMesh);
+                else
+                    initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, NULL);
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
                 m_skinSource.clear();
                 m_skinTransformed.clear();
@@ -561,6 +564,20 @@ namespace piper
                 m_kriging.applyDeformation(m_skinSource, &m_skinTransformed);
                 m_skinTransValid = true;
             }
+        }
+
+        vtkSmartPointer<vtkPolyData> AnthropoModel::getScaledSkin()
+        {
+            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+            vtkSmartPointer<vtkPolyData> skinMeshScaled = vtkSmartPointer<vtkPolyData>::New();
+            skinMeshScaled->DeepCopy(skinMesh);
+            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+            {
+                NodePtr n = m_skinTransformed.getEntity(nid->GetValue(i));
+                skinMeshScaled->GetPoints()->SetPoint(i, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+            }
+            return skinMeshScaled;
         }
 
         void AnthropoModel::scaleBones()

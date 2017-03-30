@@ -1,6 +1,6 @@
 #include "hbm/HumanBodyModel.h"
 #include "BodySectionPersonalizer/AnthropoModel.h"
-#include "common/VtkDisplay.h"
+#include "AnthropoModelDisplay.h"
 #include "AnthropoTree.h"
 
 #include <vtkAxesActor.h>
@@ -226,6 +226,8 @@ namespace piper {
                 // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
+                Q_PROPERTY(piper::anthropometricmodel::AnthropoModelDisplay* display READ anthroDisplay)
+
                 Q_PROPERTY(AnthropoTreeProxy* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
                 Q_PROPERTY(QString currentComponent READ currentComponent WRITE setCurrentComponent NOTIFY currentComponentChanged)
                 Q_PROPERTY(QString currentComponentType READ currentComponentType WRITE setCurrentComponentType NOTIFY currentComponentChanged)
@@ -278,6 +280,9 @@ namespace piper {
                 *
                 */
                 Q_PROPERTY(QString targetHeight READ targetHeight WRITE setTargetHeight NOTIFY targetHeightChanged)
+
+                Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
+
 
         public:
             BodySectionPersonalizing();
@@ -374,7 +379,10 @@ namespace piper {
             // KRIGING
             Q_INVOKABLE void krige();
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
-            Q_INVOKABLE void generatePreview();
+            Q_INVOKABLE void visualizeNuggets();
+            Q_INVOKABLE void toggleSkinPreview(bool visible);
+            Q_INVOKABLE void toggleBonePreview(bool visible);
+            Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
 
             void setOperationSignals(bool moduleData, bool anthropomodel);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
@@ -393,6 +401,8 @@ namespace piper {
             bool optionScaleSkeleton() const;
             QString heightcontrolPoints() const;
             QString targetHeight() const;
+            bool useGeodesicSkin();
+            piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
             // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
             void resetKrigingInterface() const;
 
@@ -402,6 +412,7 @@ namespace piper {
             void anthropoModelCleared();
             void currentComponentChanged();
             void currentComponentDeleted();
+            void useGeodesicSkinChanged();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
@@ -445,6 +456,7 @@ namespace piper {
 
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
+            std::shared_ptr<anthropometricmodel::AnthropoModelDisplay> m_anthroDisplay;
             piper::hbm::Nodes m_nodes;
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT

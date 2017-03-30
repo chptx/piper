@@ -426,6 +426,7 @@ namespace piper {
             , m_currentBodysection("")
             , m_currentBodydim("")
         {
+            m_anthroDisplay = std::make_shared<AnthropoModelDisplay>();
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
             m_antrhopoTreeProxy->setSortRole(AnthropoTree::DisplayRoles::NameRole);
@@ -1564,10 +1565,46 @@ namespace piper {
                 return false;
             return true;
         }
-        
-        void BodySectionPersonalizing::generatePreview()
-        {
 
+        anthropometricmodel::AnthropoModelDisplay * BodySectionPersonalizing::anthroDisplay()
+        {
+            return m_anthroDisplay.get();
+        }
+
+        void BodySectionPersonalizing::toggleSkinPreview(bool visible)
+        {
+            if (m_anthropoModel.getIsSkinValid())
+                m_anthroDisplay->visibleSkinPreview(visible, false, false);
+            else
+            {
+                m_anthropoModel.scaleSkin();
+                m_anthroDisplay->SetSkinPreview(m_anthropoModel.getScaledSkin());
+                m_anthroDisplay->visibleSkinPreview(visible, true, false);
+            }
+        }
+
+        void BodySectionPersonalizing::toggleBonePreview(bool visible)
+        {
+            if (m_anthropoModel.getIsBonesValid())
+                m_anthroDisplay->visibleBonePreview(visible, false, false);
+            else
+            {
+                m_anthropoModel.scaleBones();
+                m_anthroDisplay->visibleBonePreview(visible, true, false);
+            }
+        }
+        bool BodySectionPersonalizing::useGeodesicSkin()
+        {
+            return m_anthropoModel.getUseGeodesicSkin();
+        }
+
+        void BodySectionPersonalizing::setUseGeodesicSkin(bool usegeodesic)
+        {
+            m_anthropoModel.setUseGeodesicSkin(usegeodesic);
+        }
+
+        void BodySectionPersonalizing::visualizeNuggets()
+        {
             vtkSmartPointer<vtkDoubleArray> map = vtkDoubleArray::SafeDownCast(
                 Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nuggetmap"));
             auto entites = Context::instance().project().model().fem().getFEModelVTK()->getVTKEntityMesh();

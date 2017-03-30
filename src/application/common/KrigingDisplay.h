@@ -58,6 +58,14 @@ namespace piper {
             Q_INVOKABLE void visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
             Q_INVOKABLE void visibleBonePreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
 
+            
+            /// <summary>
+            /// Assigns the provided mesh as the skin preview for this display - this bypasses creation of the preview
+            /// by using the KrigingPiperInterface provided on initialization.
+            /// </summary>
+            /// <param name="skinMesh">The skin mesh.</param>
+            void SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh);
+
         protected:
             KrigingPiperInterface* m_krigingSkin;
             KrigingPiperInterface* m_krigingBones;

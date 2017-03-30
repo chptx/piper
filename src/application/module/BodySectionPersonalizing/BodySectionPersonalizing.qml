@@ -126,6 +126,10 @@ ModuleLayout
         }
         AnthropoModelDisplayGUI {
             id: myAnthropoModelDisplayGUI
+            Component.onCompleted:
+            {
+                myAnthropoModelDisplayGUI.anthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay()
+            }
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
@@ -288,10 +292,10 @@ ModuleLayout
 //                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
 //                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+                bodyDimension._myAnthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay()
                 bodyDimension._warningDialog = warningDialog
                 persoSourceTargetDialog._myBodySectionPersonalizing = myBodySectionPersonalizing
-                persoSourceTargetDialog._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+                persoSourceTargetDialog._myAnthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay()
             }
         }
     }

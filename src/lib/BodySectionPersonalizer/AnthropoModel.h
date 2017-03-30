@@ -162,6 +162,10 @@ namespace piper {
             /// <param name="nugget">This nugget will be used for kriging if no other nugget is specified.</param>
             void setGlobalNugget(double nugget) { this->globalNugget = nugget; }
 
+            void setUseGeodesicSkin(bool usegeo) { this->useGeodesicSkin = usegeo; }
+
+            bool getUseGeodesicSkin() { return this->useGeodesicSkin; }
+
             /// <summary>
             /// Gets the control points.
             /// </summary>
@@ -174,9 +178,15 @@ namespace piper {
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
                         
             /// <summary>
-            /// Scales only skin of the HBM using geodesic distance-based kriging and all SECTION components as control points.
+            /// Scales only skin of the HBM using geodesic distance-based kriging or standard kriging based on the useGeodesicSkin flag and all SECTION components as control points.
             /// </summary>
             void scaleSkin();
+
+            /// <summary>
+            /// Gets the mesh of the skin after it was scaled.
+            /// </summary>
+            /// <returns>Scaled skin.</returns>
+            vtkSmartPointer<vtkPolyData> getScaledSkin();
             
             /// <summary>
             /// Scales only the bones of this HBM using standard kriging and all SEGMENT and DIMENSION components as control points.
@@ -240,6 +250,10 @@ namespace piper {
             /// <seealso cref="scaleHBMDenseSmartKriging"/>
             void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget = 0.0);
 
+            bool getIsSkinValid() { return m_skinTransValid; }
+
+            bool getIsBonesValid() { return m_bonesTransValid; }
+
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
@@ -258,6 +272,7 @@ namespace piper {
             boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
             double globalNugget = 0; // nugget to use for all points if no other nugget is specified
             boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
+            bool useGeodesicSkin = true;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);

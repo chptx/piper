@@ -11,34 +11,29 @@ import Piper 1.0
 import piper.AnthropoModelDisplay 1.0
 
 GroupBox {
-    property alias anthropoModelDisplay: _myAnthropoModelDisplay
-
-    AnthropoModelDisplay
-    {
-        id:_myAnthropoModelDisplay
-    }
+    property AnthropoModelDisplay anthropoModelDisplay
 
     title: "Display"
 
     function refresh() {
-        _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true)
+        anthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
+        anthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
+        anthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
+        anthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
+        anthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
+        anthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
+        anthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
+        anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
+        anthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true)
     }
     function refreshPreview() {
         console.log("refreshPreview")
-        _myAnthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true, true)
+        anthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true, true)
     }
 
     function clearAnthropoModelDisplay() {
         console.log("clearAnthropoModelDisplay")
-        _myAnthropoModelDisplay.clearAnthropoModelDisplay(false)
+        anthropoModelDisplay.clearAnthropoModelDisplay(false)
         refresh()
     }
 
