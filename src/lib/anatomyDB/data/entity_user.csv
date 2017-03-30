@@ -5,8 +5,8 @@ Articular_capsule_of_right_acromioclavicular_joint,,FMA,,,Articular_capsule,Anat
 Articular_capsule_of_left_acromioclavicular_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
 Articular_capsule_of_right_sternoclavicular_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
 Articular_capsule_of_left_sternoclavicular_joint,,FMA,,,Articular_capsule,Anatomical_entity,,,,
-Articular_capsule_of_right_elbow_joint,,FMA,,,Articular_capsule,Anatomical_entity,Right_elbow_joint,Right_humerus,Skeleton_of_right_forearm,
-Articular_capsule_of_left_elbow_joint,,FMA,,,Articular_capsule,Anatomical_entity,Left_elbow_joint,Left_humerus,Skeleton_of_left_forearm,
+Articular_capsule_of_right_elbow_joint,,FMA,,,Articular_capsule,Anatomical_entity,Right_elbow_joint,Right_humerus,Right_ulna,Right_radius
+Articular_capsule_of_left_elbow_joint,,FMA,,,Articular_capsule,Anatomical_entity,Left_elbow_joint,Left_humerus,Left_ulna,Left_radius
 Articular_capsule_of_left_knee_joint,,FMA,,,Articular_capsule,Anatomical_entity,Left_knee_joint,Left_femur,Left_tibia,
 Articular_capsule_of_left_hip_joint,,FMA,,,Articular_capsule,Anatomical_entity,Left_hip_joint,Pelvic_skeleton,Left_femur,
 Articular_capsule_of_right_hip_joint,,FMA,,,Articular_capsule,Anatomical_entity,Right_hip_joint,Pelvic_skeleton,Right_femur,
