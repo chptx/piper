@@ -63,7 +63,7 @@ namespace piper {
             KrigingPiperInterface* m_krigingBones;
             VtkDisplay* m_display;
             vtkSmartPointer<vtkPolyData> m_skinPreview;
-            std::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_bonePreview;
+            std::map<std::string, vtkSmartPointer<vtkPolyData>> m_bonePreview;
             std::vector<std::string> drawnControlPointsSource, drawnControlPointsTarget;
             hbm::Nodes previewSkin_source, previewSkin_target, previewBone_source, previewBone_target;
 

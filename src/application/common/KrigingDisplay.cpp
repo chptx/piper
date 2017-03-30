@@ -219,9 +219,8 @@ namespace piper {
                 for (auto const& cur : *entities) 
                 {
                     if (anatomydb::isBone(cur.first))
-                    {
-                        vtkSmartPointer<vtkUnstructuredGrid> curentity = vtkSmartPointer<vtkUnstructuredGrid>::New();
-                        curentity->ShallowCopy(cur.second);
+                    {                        
+                        vtkSmartPointer<vtkPolyData> curentity = Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur.first);
                         curentity->SetPoints(points);
                         std::string name("preview_" + cur.first);
                         m_bonePreview[name] = curentity;

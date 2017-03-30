@@ -14,6 +14,7 @@
 #include "AnthropoComponent.h"
 #include "ComponentSegment.h"
 #include "kriging/KrigingPiperInterface.h"
+#include "boost/container/vector.hpp"
 
 #include <map>
 
@@ -149,10 +150,18 @@ namespace piper {
 
             std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
                 return m_controlpointsHeight_source;
-            };
+            }
+
             std::vector<piper::hbm::Coord> const& controlpointsHeight_target() const {
                 return m_controlpointsHeight_target;
-            };            
+            }
+            
+            /// <summary>
+            /// Sets the global nugget.
+            /// </summary>
+            /// <param name="nugget">This nugget will be used for kriging if no other nugget is specified.</param>
+            void setGlobalNugget(double nugget) { this->globalNugget = nugget; }
+
             /// <summary>
             /// Gets the control points.
             /// </summary>
@@ -163,10 +172,34 @@ namespace piper {
             /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget,
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
+                        
+            /// <summary>
+            /// Scales only skin of the HBM using geodesic distance-based kriging and all SECTION components as control points.
+            /// </summary>
+            void scaleSkin();
             
-            void scaleSkin(double globalNugget);
-
-            void scaleBones(double globalNugget);
+            /// <summary>
+            /// Scales only the bones of this HBM using standard kriging and all SEGMENT and DIMENSION components as control points.
+            /// </summary>
+            void scaleBones();
+            
+            /// <summary>
+            /// Decimates the control points on skin and bones. If skin and bones were not scaled yet, this will scale them.
+            /// Each point is evaluated based on the deviation from average displacement of other points in it's vicinity.
+            /// </summary>
+            /// <param name="vicinityRadius">The vicinity to consider when evaluting each point.</param>
+            /// <param name="decimateAvgDev">The average deviation tolerance threshold - point with lower deviation than this threshold will be considered insignificant and decimated.</param>
+            void decimateCtrlPoints(double vicinityRadius, double decimateAvgDev);
+            
+            /// <summary>
+            /// Computes the nuggets for kriging automatically.
+            /// Based on the displacements of skin and bones nodes around each node it detects areas of potential problems (large shear, penetration...) and assigns high nugget to them.
+            /// </summary>
+            /// <param name="vicinityRadius">The vicinity to consider when evaluting each point.</param>
+            /// <param name="nuggetBoneToSkinWeight">The bone to skin importance weight - takes value 0-1:
+            /// if it is 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while
+            /// skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around..</param>
+            void computeNuggetsSmartKriging(double nuggetBoneToSkinWeight, double vicinityRadius);
 
             /// <summary>
             /// Scales the hbm set as the referenced model of this AnthropoModel using the "Smart dense-control-points kriging",
@@ -182,8 +215,8 @@ namespace piper {
             /// The nodes coordinates of the hbm instance set as reference model will not be directly changed - do it yourself using this container.</param>
             /// <param name="splitBoxThresholdCP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
             /// <param name="splitBoxThresholdTP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
-            /// <param name="decimateRadius">Decimation parameter, what radius is considered around each control node candidate to compare
-            /// the average displacement of the points within that radius with the displacement of the candidate point (if they are similar, point is not used as control point).</param>
+            /// <param name="vicinityRadius">What radius is considered around each control node candidate to compare
+            /// the average displacement of the points within that radius with the displacement of the candidate point when evaluating decimation and nugget.</param>
             /// <param name="decimateAvgDev">Decimation parameter, the maximum deviation between the average displacement of points in surroundings
             /// of a given point and the displacement of that point for which the point is considered inconsequential for kriging (and therefore is not used).</param>
             /// <param name="nuggetBoneToSkinWeight">When computing nugget automatically, this defines the importance of bone/skin, i.e. which should be
@@ -192,7 +225,7 @@ namespace piper {
             /// <param name="globalNugget">The nugget to be assigned to each control point.</param>
             /// <seealso cref="applyDeformation"/>
             void scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes,
-                unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double decimateRadius, double decimateAvgDev,
+                unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double vicinityRadius, double decimateAvgDev,
                 double nuggetBoneToSkinWeight, double globalNugget = 0.0);
             
             /// <summary>
@@ -221,6 +254,10 @@ namespace piper {
             KrigingPiperInterface m_kriging;
             piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
             bool m_skinTransValid = false, m_bonesTransValid = false;
+            vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
+            boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
+            double globalNugget = 0; // nugget to use for all points if no other nugget is specified
+            boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);
@@ -236,6 +273,11 @@ namespace piper {
 
             void defineHeightcontrolPoints();
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);
+            
+            /// <summary>
+            /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the smart kriging.
+            /// </summary>
+            void preprocessSmartKriging();
                         
             /// <summary>
             /// Initializes the kriging deformer.

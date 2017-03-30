@@ -32,6 +32,8 @@ namespace piper
         {
             m_skinTransValid = false;
             m_bonesTransValid = false;
+            m_skinAndBonesTargetPoints = NULL;
+            m_skinAndBonesPointsSrc = NULL;
         }
 
         void AnthropoModel::resetModel() {
@@ -541,7 +543,7 @@ namespace piper
             }
         }
 
-        void AnthropoModel::scaleSkin(double globalNugget)
+        void AnthropoModel::scaleSkin()
         {
             if (!m_skinTransValid)
             {
@@ -551,14 +553,9 @@ namespace piper
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
                 m_skinSource.clear();
                 m_skinTransformed.clear();
-                VId skinNodeIds;
                 for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-                {
-                    vtkIdType nVal = nid->GetValue(i);
-                    skinNodeIds.push_back(nVal); // will be useful later when setting the final kriging system
                     // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
-                    m_skinSource.setEntity(m_hbm->fem().getNodes().getEntity(nVal));
-                }
+                    m_skinSource.setEntity(m_hbm->fem().getNodes().getEntity(nid->GetValue(i)));
                 m_skinTransformed.makeCopy(m_skinSource);
                 m_kriging.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
                 m_kriging.applyDeformation(m_skinSource, &m_skinTransformed);
@@ -566,13 +563,11 @@ namespace piper
             }
         }
 
-        void AnthropoModel::scaleBones(double globalNugget)
+        void AnthropoModel::scaleBones()
         {
             if (!m_bonesTransValid)
             {
-                // now deform the bones
                 initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, globalNugget);
-                // get list of bone entities
                 VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
                 m_bonesSource.clear();
                 m_bonesTransformed.clear();
@@ -584,83 +579,53 @@ namespace piper
             }
         }
 
-        void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
-            unsigned int boxSplitCP, unsigned int boxSplitAll,
-            double decimateRadius, double decimateAvgDev,
-            double nuggetBoneToSkinWeight, double globalNugget)
+        void AnthropoModel::preprocessSmartKriging()
         {
-            std::cout << boxSplitCP << " " << boxSplitAll << " " << " " << decimateRadius << " " << decimateAvgDev << " " << nuggetBoneToSkinWeight << std::endl;
-            scaleSkin(globalNugget);
-            scaleBones(globalNugget);
-            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
-            // now use the obtained out-points as control points and deform everything
-            vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
-            vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
-            targetModel->DeepCopy(sourceModel);
-            std::map<Id, vtkIdType> inverseNid;
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
-            for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
-                inverseNid[nid->GetValue(i)] = i;
-
-            vtkSmartPointer<vtkPoints> skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
-            skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
-            int counter = 0;
-            // write down target positions to the target mesh
-            for (std::shared_ptr<Node> n : m_bonesTransformed)
+            if (m_skinAndBonesPointsSrc == NULL)
             {
-                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                skinAndBonesTargetPoints->SetPoint(counter++, targetModel->GetPoint(inverseNid[n->getId()]));
+                scaleSkin();
+                scaleBones();
+                // we have to create a vtk representation for the bone nodes
+                m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
+                m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
+                vtkIdType id = 0;
+                for (NodePtr &n : m_bonesSource)
+                    m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                for (NodePtr &n : m_skinSource)
+                    m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                // create also the target points
+                m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
+                m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
+                id = 0;
+                // write down target positions to the target mesh
+                for (std::shared_ptr<Node> n : m_bonesTransformed)
+                    m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                for (std::shared_ptr<Node> n : m_skinTransformed)
+                    m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+
+
+                mapRejected.clear();
+                mapRejected.resize(m_skinAndBonesTargetPoints->GetNumberOfPoints());
+                std::fill(mapRejected.begin(), mapRejected.end(), false);
+
+                smartNuggets.clear();
+                smartNuggets.resize(m_skinAndBonesTargetPoints->GetNumberOfPoints());
+                std::fill(smartNuggets.begin(), smartNuggets.end(), globalNugget); // set the global nugget to all points as default
             }
-            for (std::shared_ptr<Node> n : m_skinTransformed)
-            {
-                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                skinAndBonesTargetPoints->SetPoint(counter++, targetModel->GetPoint(inverseNid[n->getId()]));
-            }
+        }
 
-            boost::container::vector<double> ctrlPtWeight;
-            ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
-            std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), globalNugget); // set the global nugget to all points as default
-            if (nuggetBoneToSkinWeight < 0 || nuggetBoneToSkinWeight > 1)
-                nuggetBoneToSkinWeight = 0.5; // if there is nonsense in the input, use default value
+        void AnthropoModel::decimateCtrlPoints(double vicinityRadius, double decimateAvgDev)
+        {
+            preprocessSmartKriging();
 
-            // we have to create a vtk representation for the bone nodes
-            vtkSmartPointer<vtkPoints> bonesSourcePoints = vtkSmartPointer<vtkPoints>::New();
-            bonesSourcePoints->SetNumberOfPoints(m_bonesSource.size());
-            vtkIdType id = 0;
-            for (NodePtr &n : m_bonesSource)
-                bonesSourcePoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            vtkSmartPointer<vtkPoints> boneAndSkinTargetPoints = vtkSmartPointer<vtkPoints>::New();
-            boneAndSkinTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
-            id = 0;
-            for (NodePtr &n : m_bonesTransformed)
-                boneAndSkinTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            for (NodePtr &n : m_skinTransformed)
-                boneAndSkinTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            // first find closest bone node for each skin node before deformation and write down the distance
-           vtkSmartPointer<vtkKdTreePointLocator> pointSrcLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
-           vtkSmartPointer<vtkKdTreePointLocator> pointTargetLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
-
-            // DECIMATION 2 - based on average displacement around points
-            VId controlNodeCandidates;
-            vtkSmartPointer<vtkPoints> skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
-            skinAndBonesPointsSrc->DeepCopy(bonesSourcePoints);
-            skinAndBonesPointsSrc->InsertPoints(skinAndBonesPointsSrc->GetNumberOfPoints(), skinMesh->GetNumberOfPoints(), 0, skinMesh->GetPoints());
-            std::cout << "skin&bone points: " << skinAndBonesPointsSrc->GetNumberOfPoints()
-                << " bonesTransformed size: " << m_bonesTransformed.size() << ", skinTransformed size: " << m_skinTransformed.size() << std::endl;
             vtkSmartPointer<vtkPolyData> skinAndBonesSrc = vtkSmartPointer<vtkPolyData>::New();
-            skinAndBonesSrc->SetPoints(skinAndBonesPointsSrc);
+            skinAndBonesSrc->SetPoints(m_skinAndBonesPointsSrc);
+            vtkSmartPointer<vtkKdTreePointLocator> pointSrcLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
             pointSrcLoc->SetDataSet(skinAndBonesSrc);
             pointSrcLoc->BuildLocator();
 
-            vtkSmartPointer<vtkPolyData> skinAndBonesTarget = vtkSmartPointer<vtkPolyData>::New();
-            skinAndBonesTarget->SetPoints(skinAndBonesTargetPoints);
-            pointTargetLoc->SetDataSet(skinAndBonesTarget);
-            pointTargetLoc->BuildLocator();
-
-            double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacementSkin[3], avgDisplacementBone[3], tempTarget[3], tempSource[3], tempDisplacement[3];
+            double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
-            bool *mapRejected = new bool[skinAndBonesSrc->GetNumberOfPoints()];
-            std::fill(mapRejected, mapRejected + skinAndBonesSrc->GetNumberOfPoints(), false);
             vtkIdType *randomOrder = new vtkIdType[skinAndBonesSrc->GetNumberOfPoints()];
             for (vtkIdType i = 0; i < skinAndBonesSrc->GetNumberOfPoints(); i++)
                 randomOrder[i] = i;
@@ -668,12 +633,54 @@ namespace piper
             for (vtkIdType k = 0; k < skinAndBonesSrc->GetNumberOfPoints(); k++)
             {
                 vtkIdType i = randomOrder[k];
-                skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
-                skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
+                m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
+                m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
                 vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                pointSrcLoc->FindPointsWithinRadius(decimateRadius, curPointSrc, neighbors);
-                double curNugget = globalNugget;
-                for (int l = 0; l < 2; l++) // do it for target and source positions
+                pointSrcLoc->FindPointsWithinRadius(vicinityRadius, curPointSrc, neighbors);
+                for (int axis = 0; axis < 3; axis++)
+                    avgDisplacement[axis] = 0;
+                double distSum = 0;
+                for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                {
+                    if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
+                        continue;
+                    m_skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
+                    m_skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
+                    double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
+                    if (distWeight < DBL_EPSILON)
+                        continue;
+                    distWeight = 1 / distWeight;
+                    vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
+                    distSum += distWeight;
+                    vtkMath::MultiplyScalar(tempDisplacement, distWeight);
+                    vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
+                }
+                if (distSum != 0)
+                {
+                    vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
+                    double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointDisplacement));
+                    if (deviationFromAvg <= decimateAvgDev)
+                        mapRejected[i] = true;
+                }
+            }
+            delete[]randomOrder;
+        }
+
+        void AnthropoModel::computeNuggetsSmartKriging(double nuggetBoneToSkinWeight, double vicinityRadius)
+        {
+            preprocessSmartKriging();
+
+            vtkSmartPointer<vtkKdTreePointLocator> pointTargetLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
+            vtkSmartPointer<vtkPolyData> skinAndBonesTarget = vtkSmartPointer<vtkPolyData>::New();
+            skinAndBonesTarget->SetPoints(m_skinAndBonesTargetPoints);
+            pointTargetLoc->SetDataSet(skinAndBonesTarget);
+            pointTargetLoc->BuildLocator();
+
+            vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
+            double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacementSkin[3], avgDisplacementBone[3], tempTarget[3], tempSource[3], tempDisplacement[3];
+            for (vtkIdType i = 0; i < skinAndBonesTarget->GetNumberOfPoints(); i++)
+            {
+                if (!mapRejected[i])
                 {
                     for (int axis = 0; axis < 3; axis++)
                     {
@@ -682,23 +689,16 @@ namespace piper
                     }
                     double avgDistanceSkin = 0, avgDistanceBone = 0;
                     double distSumSkin = 0, distSumBone = 0;
-                    int noOfSkin = 0, noOfBone = 0;
-                    for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
-                    {
-
-                        if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
-                            continue;
-                        if (neighbors->GetId(j) < (vtkIdType)m_bonesTransformed.size())
-                            noOfBone++;
-                        else
-                            noOfSkin++;
-                    }
+                    m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
+                    m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
+                    pointTargetLoc->FindPointsWithinRadius(vicinityRadius, curPointSrc, neighbors);
+                    vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
                     for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                     {
                         if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
                             continue;
-                        skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
-                        skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
+                        m_skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
+                        m_skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
                         double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
                         if (distWeight < DBL_EPSILON)
                             continue;
@@ -718,48 +718,62 @@ namespace piper
                         vtkMath::MultiplyScalar(tempDisplacement, distWeight);
                         vtkMath::Add((isABone ? avgDisplacementBone : avgDisplacementSkin), tempDisplacement, (isABone ? avgDisplacementBone : avgDisplacementSkin));
                     }
-                    // compute the weighted average from the sum
-                    double distSum = distSumBone + distSumSkin;
-                    if (distSum != 0)
+                    if (distSumSkin != 0)
                     {
-                        if (l == 0) // src processing = decimation
-                        {
-                            double avgDisplacement[3];
-                            vtkMath::Add(avgDisplacementBone, avgDisplacementSkin, avgDisplacement);
-                            vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
-                            double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointDisplacement));
-                            if (deviationFromAvg <= decimateAvgDev)
-                                mapRejected[i] = true;
-                        }
-                        else
-                        {
-                            double deviationFromAvgSkin = 0;
-                            if (distSumSkin != 0)
-                            {
-                                //vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
-                               // vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
-                                //deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
-                                avgDistanceSkin /= distSumSkin;
-                            }
-                            double deviationFromAvgBone = 0;
-                            if (distSumBone != 0)
-                            {
-                               // vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
-                               // vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
-                               // deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
-                                avgDistanceBone /= distSumBone;
-                            }
-                            //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
-                            curNugget = -((nuggetBoneToSkinWeight * avgDistanceBone) + ((1 - nuggetBoneToSkinWeight) * avgDistanceSkin));
-                        }
+                        //vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
+                        // vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
+                        //deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
+                        avgDistanceSkin /= distSumSkin;
                     }
-                    if (l == 0)
-                        pointTargetLoc->FindPointsWithinRadius(decimateRadius, curPointTarget, neighbors);
+                    if (distSumBone != 0)
+                    {
+                        // vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
+                        // vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
+                        // deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
+                        avgDistanceBone /= distSumBone;
+                    }
+                    //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
+                    smartNuggets[i] = -((nuggetBoneToSkinWeight * avgDistanceBone) + ((1 - nuggetBoneToSkinWeight) * avgDistanceSkin));
                 }
+            }
+        }
+
+        void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
+            unsigned int boxSplitCP, unsigned int boxSplitAll,
+            double vicinityRadius, double decimateAvgDev,
+            double nuggetBoneToSkinWeight, double globalNugget)
+        {
+            std::cout << boxSplitCP << " " << boxSplitAll << " " << " " << vicinityRadius << " " << decimateAvgDev << " " << nuggetBoneToSkinWeight << std::endl;
+            if (nuggetBoneToSkinWeight < 0 || nuggetBoneToSkinWeight > 1)
+                nuggetBoneToSkinWeight = 0.5; // if there is nonsense in the input, use default value
+            this->globalNugget = globalNugget;
+            decimateCtrlPoints(vicinityRadius, decimateAvgDev);
+            computeNuggetsSmartKriging(nuggetBoneToSkinWeight, vicinityRadius);
+            // now use the obtained out-points as control points and deform everything
+            vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+            vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            targetModel->DeepCopy(sourceModel);
+            std::map<Id, vtkIdType> inverseNid;
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
+            for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                inverseNid[nid->GetValue(i)] = i;
+
+            // write down target positions to the target mesh
+            for (std::shared_ptr<Node> n : m_bonesTransformed)
+                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+            for (std::shared_ptr<Node> n : m_skinTransformed)
+                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+
+            VId controlNodeCandidates;
+            boost::container::vector<double> ctrlPtWeight;
+            ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
+            std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), globalNugget); // set the global nugget to all points as default
+            for (size_t i = 0; i < mapRejected.size(); i++)
+            {
                 if (!mapRejected[i])
                 {
                     vtkIdType indexInOrigMesh = 0;
-                    if (i < (vtkIdType)m_bonesTransformed.size()) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
+                    if (i < m_bonesTransformed.size()) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
                     {
                         auto iter = m_bonesTransformed.begin();
                         std::advance(iter, i);
@@ -772,18 +786,49 @@ namespace piper
                         indexInOrigMesh = inverseNid[iter->get()->getId()];
                     }
                     controlNodeCandidates.push_back(indexInOrigMesh);
-                    ctrlPtWeight[indexInOrigMesh] = curNugget;
-                }                    
+                    ctrlPtWeight[indexInOrigMesh] = smartNuggets[i];
+                }
             }
-            delete []mapRejected;
-            delete []randomOrder;
-
+           
+            // detect penetration to set higher nugget in areas where they occur
+       /*     double penetrationNuggetFactor = 5;
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *entities = m_hbm->fem().getFEModelVTK()->getVTKEntityMesh();
+            for (auto entity : *entities)
+            {
+                if (anatomydb::isBone(entity.first))
+                {
+                    // obtain surface of the bone
+                    vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+                    extractor->SetPassThroughPointIds(true);
+                    extractor->UseStripsOff();
+                    extractor->SetInputDataObject(entity.second);
+                    if (vtkSelectionTools::SelectIntersectingPoints(extractor->GetOutput(), skinMesh))
+                    {
+                        // process the bone intersection - the skin intersection will be dealt with later once all bones are processed
+                        vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(extractor->GetOutput(), false);
+                        vtkSmartPointer<vtkIdTypeArray> bonePointsMap = vtkIdTypeArray::SafeDownCast(extractor->GetOutput()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                        for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                        {
+                            if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                                ctrlPtWeight[bonePointsMap->GetValue(i)] *= penetrationNuggetFactor;
+                        }
+                    }
+                }
+            }
+            // process skin intersections
+            vtkSelectionTools::ObtainSelectionArrayPoints(skinMesh, false);
+            vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(skinMesh, false);
+            vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+            for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+            {
+                if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    ctrlPtWeight[inverseNid[skinNid->GetValue(i)]] *= penetrationNuggetFactor;
+            }*/
             
             vtkSmartPointer<vtkBitArray> sel = vtkSelectionTools::ObtainSelectionArrayPoints(sourceModel, true);
             for (Id id : controlNodeCandidates)
-            {
                 sel->SetValue(id, IS_PRIMITIVE_SELECTED);
-            }
+
             std::cout << "skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
                 << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
             
