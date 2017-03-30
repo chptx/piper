@@ -235,8 +235,10 @@ namespace piper {
             std::set<AbstractAnthropoComponentNode*>&  getChildren();
             std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
 
-            virtual bool checkComponentDimensions() const = 0;
+            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
+            virtual bool checkComponentDimensions() const = 0;
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
@@ -247,6 +249,7 @@ namespace piper {
             double m_position;
             bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
+            std::map<std::string, piper::hbm::Coord> m_landtargets;
 
             virtual bool const& isComputed() const;
             virtual bool compute(piper::hbm::HumanBodyModel *const model);
@@ -255,6 +258,7 @@ namespace piper {
             virtual void doCompute(piper::hbm::HumanBodyModel *const model) = 0;
 
             virtual void computeTarget(piper::hbm::HumanBodyModel *const model);
+            virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model)=0;
 
             bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
             virtual bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values) = 0;
@@ -262,7 +266,6 @@ namespace piper {
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
 
-            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
 
         };
@@ -423,6 +426,8 @@ namespace piper {
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) { return true; };
+
         private:
             std::set<std::string> m_skinregion;
             //control point
@@ -433,6 +438,7 @@ namespace piper {
 
             void doCompute(piper::hbm::HumanBodyModel *const model);
             bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
+            void doComputeTarget(piper::hbm::HumanBodyModel *const model);
 
             struct sort_pred {
                 bool operator()(const std::pair<size_t, double> &left, const std::pair<size_t, double> &right) {

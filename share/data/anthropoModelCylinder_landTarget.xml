@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-anthropometricModel version="0.9.0">
+    <anthropometricModel>
+        <anthropoComponent type="SEGMENT">
+            <name>compSegment1</name>
+            <viapoint cp_viapoint="1" cp_landmark="0">seg_1_prox </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">seg_1_dist </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>compSegment2</name>
+            <parentPosition cp_defined="1">0.3</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="0">seg_2_dist </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Section_segment1</name>
+            <parentPosition cp_defined="1">0.7</parentPosition>
+            <skinRegion>Skin_of_body_proper </skinRegion>
+            <centerPosition onParent="0"/>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Section_segment2</name>
+            <parentPosition cp_defined="1">0.8</parentPosition>
+            <skinRegion>Skin_of_body_proper </skinRegion>
+            <centerPosition onParent="0"/>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_segment</name>
+            <type>SEGMENT_LENGTH</type>
+            <scaling relative="0"/>
+            <componentReference name="compSegment1"/>
+            <component>
+                <name>compSegment1</name>
+                <weight>1.0</weight>
+            </component>
+            <component>
+                <name>compSegment2</name>
+                <weight>1.0</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_section1</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Section_segment1"/>
+            <component>
+                <name>Section_segment1</name>
+                <weight>1.0</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_section2</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Section_segment2"/>
+            <component>
+                <name>Section_segment2</name>
+                <weight>1.0</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoTree>
+            <node>
+                <name>compSegment1</name>
+                <node>
+                    <name>Section_segment1</name>
+                </node>
+                <node>
+                    <name>compSegment2</name>
+                    <node>
+                        <name>Section_segment2</name>
+                    </node>
+                </node>
+            </node>
+        </anthropoTree>
+    </anthropometricModel>
+</piper-anthropometricModel>

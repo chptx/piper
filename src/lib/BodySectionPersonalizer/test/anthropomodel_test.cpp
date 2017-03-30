@@ -1,5 +1,6 @@
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "anatomyDB/query.h"
+#include "hbm/target.h"
 
 #include <boost/filesystem.hpp>
 
@@ -140,3 +141,25 @@ TEST(anthropomodel_test, segmentintersect2) {
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.462967, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 96.092008, 1e-4);
 }
+
+
+TEST(anthropomodel_test, test_landmarktargets) {
+    HumanBodyModel hbm;
+    AnthropoModel anthropomodel;
+    hbm.setSource("model_Cylinder_description_LSDyna.pmr");
+    hbm.fem().updateVTKRepresentation();
+    hbm.fem().getFEModelVTK()->setMeshAsEntities(hbm.metadata().entities(), hbm.fem(), true);
+    anthropomodel.read("anthropoModelCylinder_landTarget.xml");
+    anthropomodel.setModel(&hbm);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_lower_Circ")->getValue(&hbm), 125.14756676, 1e-5);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_upper_Circ")->getValue(&hbm), 125.14756676, 1e-5);
+    EXPECT_NEAR(anthropomodel.getAnthropoBodyDimension("Dim_segment")->getValue(&hbm), 100, 1e-5);
+    anthropomodel.getAnthropoBodyDimension("Dim_lower_Circ")->setTargetValue(140);
+    anthropomodel.getAnthropoBodyDimension("Dim_upper_Circ")->setTargetValue(180);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(112);
+    // load target file
+    TargetList taretlist;
+    taretlist.read("target_anthropoModelCylinder.ptt");
+    //set landmark target for segment
+    anthropomodel.setLandmarksTarget(taretlist.landmark);
+ }

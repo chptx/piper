@@ -1327,7 +1327,6 @@ namespace piper {
                 // ladnmark target
                 if (Context::instance().project().target().landmark.size() > 0) {// add a option in GUI to say yes orno i want to use such lmandmark targets for anthropomodel target definition
                     m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
-                    m_anthropoModel.checkTargetLandmark();
                 }
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {

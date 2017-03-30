@@ -21,7 +21,22 @@
 			<id>19</id>
 		</keyword>
 	</landmarks>
-    	<!-- LANDMARK -->
+	<landmarks name="seg_1_prox" type="point">
+		<keyword kw="*NODE">
+			<id>14</id>
+		</keyword>
+	</landmarks>
+	<landmarks name="seg_1_dist" type="point">
+		<keyword kw="*NODE">
+			<id>89</id>
+		</keyword>
+	</landmarks>
+	<landmarks name="seg_2_dist" type="point">
+		<keyword kw="*NODE">
+			<id>174</id>
+		</keyword>
+	</landmarks>
+    <!-- LANDMARK -->
 	<landmarks name="start_seg2" type="point">
 		<keyword kw="*NODE">
 			<id>35</id>

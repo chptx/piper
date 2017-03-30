@@ -128,13 +128,14 @@ namespace piper {
             void setControlPointtLandmark(bool const& truefalse);
 
             virtual bool checkComponentDimensions() const;
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets);
 
         private:
             typedef std::set<std::string> listlandmark;
             std::vector<listlandmark> m_viapoint;
             std::vector<bool> m_cp_viapoint, m_cp_landmark;
-
             virtual void doCompute(piper::hbm::HumanBodyModel *const model);
+            void doComputeTarget(piper::hbm::HumanBodyModel *const model);
             bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
 
             static void getPointatPosition(Eigen::Matrix3Xd& segmentcoord, double const& position, AnthropoFrame& frame);

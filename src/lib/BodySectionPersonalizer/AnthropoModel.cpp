@@ -2,7 +2,9 @@
 
 #include "version.h"
 #include "hbm/HumanBodyModel.h"
+#include "anatomyDB/query.h"
 
+using namespace piper;
 using namespace piper::anthropometricmodel;
 
 AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
@@ -528,7 +530,8 @@ void AnthropoModel::initDeformation(double nugget) {
 }
 
 void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
-    m_landtarget.clear();
+    // replace landname by metadata landname
+    std::map<std::string, piper::hbm::Coord> landtarget;
     for (auto const& cur : landtargets) {
         hbm::LandmarkTarget::ValueType coordval = cur.value();
         if (coordval.size() != 3) {
@@ -545,11 +548,23 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
             syn = anatomydb::getSynonymList(cur.landmark);
         else
             syn.push_back(cur.landmark);
-        for (auto const& cur : syn) {
-            if (m_hbm->metadata().hasLandmark(cur)) {
-                m_landtarget[cur] = coord;
+        for (auto const& cursyn : syn) {
+            if (m_hbm->metadata().hasLandmark(cursyn)) {
+                landtarget[cursyn] = coord;
                 break;
             }
         }
     }
+
+    for (auto & comp : m_components) {
+        if (!comp.second->setLandmarksTarget(landtarget)) {
+            std::stringstream str;
+            str << "[FAILED] Set target landmarks for segment: " << std::endl;
+            str << "Missing landmarks target to fully describe the segment " << comp.first << "." << endl;
+            throw std::runtime_error(str.str().c_str());
+            return;
+        }
+    }
+
+
 }

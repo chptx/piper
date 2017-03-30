@@ -186,10 +186,15 @@ void AbstractAnthropoComponentNode::setComputed(bool const& truefalse) {
 }
 
 void AbstractAnthropoComponentNode::setTargetComputed(bool const& truefalse) {
-    m_isTargetComputed = truefalse;
-    if (!truefalse) {
-        for (auto & cur : children)
-            cur->setTargetComputed(truefalse);
+    // if components have landtargets, the target is fully described by them, if first via point is not defined on parent components
+    if (!truefalse && m_position == -1 && m_landtargets.size() != 0)
+        m_isTargetComputed = true;
+    else {
+        m_isTargetComputed = truefalse;
+        if (!truefalse) {
+            for (auto & cur : children)
+                cur->setTargetComputed(truefalse);
+        }
     }
 }
 
@@ -256,26 +261,37 @@ AnthropoFrame AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm:
 }
 
 void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *const model) {
-    if (compute(model) && !m_isTargetComputed) {
-        //setTargetComputed(false);
-        // re init target
+    compute(model);
+    if (isComputed() && !m_isTargetComputed) {
         m_TargetTransf.setIdentity();
-        m_componentTarget = m_component;
-        m_controlpointsTarget = m_controlpoints;
+        AnthropoFrame parenttransf;
+        parenttransf.setIdentity();
         //apply parent transformation
         if (parent != nullptr) {
-            AnthropoFrame parenttransf = parent->getTransformationTarget(model);
-            m_TargetTransf.translation() = parenttransf * m_sectionentity.translation() - m_sectionentity.translation();
+             parenttransf = parent->getTransformationTarget(model);
         }
-        //coppute component target using scaling
-        AnthropoFrame scaling;
-        scaling.setIdentity();
-        doComputeScaleTransformation(model, scaling);
-        //determine transformation
-        m_TargetTransf = m_TargetTransf * m_sectionentity * scaling * m_sectionentity.inverse();
-        //apply transformaion
-        m_componentTarget = m_TargetTransf * m_componentTarget;
-        m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
+        if (m_landtargets.size() == 0) {
+            m_componentTarget = m_component;
+            m_controlpointsTarget = m_controlpoints;
+
+            //determine transformation
+            AnthropoFrame scaling, rotate, translate, translate2;
+            scaling.setIdentity();
+            rotate.setIdentity();
+            translate.setIdentity();
+            translate2.setIdentity();
+            doComputeScaleTransformation(model, scaling);
+            rotate.linear() = parenttransf.rotation();
+            translate.translation() = parenttransf * m_sectionentity.translation();
+            translate2.translation() = m_sectionentity.translation();
+            m_TargetTransf = translate * rotate * translate2.inverse();
+            m_TargetTransf = m_TargetTransf * m_sectionentity * scaling * m_sectionentity.inverse();
+            //apply transformation
+            m_componentTarget = m_TargetTransf * m_componentTarget;
+            m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
+        }
+        else
+            doComputeTarget(model);
         setTargetComputed(true);
     }
 }
@@ -679,6 +695,10 @@ bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
     return true;
 }
 
+void AnthropoBodySection::doComputeTarget(piper::hbm::HumanBodyModel *const model) {
+    /// nothing, should never go there as we don't have section target define by landmark..but wu could have one
+}
+
 void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     //std::cout << "doCompute  0" << m_name << " " << hasParent() <<  "." << std::endl;
     setComputed(false);
@@ -714,7 +734,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     vtkSmartPointer<vtkUnstructuredGrid> skinregionVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
     // combine skin regions entioty meshes
     vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
-    for (auto const& cur : m_skinregion)
+    for (auto const& cur : m_skinregion) {
         if (anatomydb::isSkin(cur)) {
             appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
         }
@@ -733,10 +753,10 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             int i = 0;
             std::map<Id, Id> inverseNid;
             for (auto const& curid : envNodeId) {
-            //for (std::shared_ptr<Node> n : model->fem().getNodes()) {
+                //for (std::shared_ptr<Node> n : model->fem().getNodes()) {
                 double coord[3];
                 std::shared_ptr<Node> n = model->fem().get<Node>(curid);
-                int feNodeId = isMeshDefIndex ? i :n->getId();
+                int feNodeId = isMeshDefIndex ? i : n->getId();
                 coord[0] = n->getCoordX();
                 coord[1] = n->getCoordY();
                 coord[2] = n->getCoordZ();
@@ -752,6 +772,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             }
             appendFilter->AddInputData(curentityVTKenv);
         }
+    }
     appendFilter->Update();
     if (appendFilter->GetOutput()->GetNumberOfPoints() > 0) {
         skinregionVTK->ShallowCopy(appendFilter->GetOutput());
