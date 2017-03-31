@@ -65,13 +65,20 @@ namespace piper {
             /// </summary>
             /// <param name="skinMesh">The skin mesh.</param>
             void SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh);
+            
+            /// <summary>
+            /// Assigns the provided meshes as the preview for bones for this display - this bypasses creation of the preview
+            /// by using the KrigingPiperInterface provided on initialization.
+            /// </summary>
+            /// <param name="bonesPreview">The bones preview, mapped by the name of the bone for each one.</param>
+            void SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> &bonesPreview);
 
         protected:
             KrigingPiperInterface* m_krigingSkin;
             KrigingPiperInterface* m_krigingBones;
             VtkDisplay* m_display;
             vtkSmartPointer<vtkPolyData> m_skinPreview;
-            std::map<std::string, vtkSmartPointer<vtkPolyData>> m_bonePreview;
+            std::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_bonePreview;
             std::vector<std::string> drawnControlPointsSource, drawnControlPointsTarget;
             hbm::Nodes previewSkin_source, previewSkin_target, previewBone_source, previewBone_target;
 

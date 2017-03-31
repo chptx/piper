@@ -192,6 +192,12 @@ namespace piper {
             /// Scales only the bones of this HBM using standard kriging and all SEGMENT and DIMENSION components as control points.
             /// </summary>
             void scaleBones();
+
+            /// <summary>
+            /// Gets the meshes of bones after they were scaled.
+            /// </summary>
+            /// <returns>Scaled bone meshes, mapped by the name of the entity they belong to.</returns>
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> getScaledBones();
             
             /// <summary>
             /// Decimates the control points on skin and bones. If skin and bones were not scaled yet, this will scale them.

@@ -586,6 +586,32 @@ namespace piper
             return skinMeshScaled;
         }
 
+        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> AnthropoModel::getScaledBones()
+        {
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> ret;
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *entities = m_hbm->fem().getFEModelVTK()->getVTKEntityMesh();
+            // use the same points array for all bones
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            points->DeepCopy(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+            std::map<Id, vtkIdType> inverseNid;
+            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                inverseNid[nid->GetValue(i)] = i;
+            for (NodePtr n : m_bonesTransformed)
+                points->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+            for (auto &ent : *entities)
+            {
+                if (anatomydb::isBone(ent.first))
+                {
+                    vtkSmartPointer<vtkUnstructuredGrid> e = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                    e->ShallowCopy(ent.second);
+                    e->SetPoints(points);
+                    ret[ent.first] = e;
+                }
+            }
+            return ret;
+        }
+
         void AnthropoModel::scaleBones()
         {
             if (!m_bonesTransValid)

@@ -136,7 +136,23 @@ namespace piper {
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
             m_skinPreviewValid = true;
+        }
 
+        void KrigingDisplay::SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> &bonesPreview)
+        {
+            m_bonePreview.clear();
+            for (auto &bone : bonesPreview)
+            {
+                std::string name("preview_" + bone.first);
+                m_bonePreview[name] = bone.second;
+                // add preview models as non persistent actors
+                m_display->AddVtkPointSet(bone.second, name, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
+                m_display->SetActorVisible(name, false);
+                m_display->ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
+                // change color and opacity
+                m_display->SetObjectColor(name, 1, 1, 0, 0.5);
+            }
+            m_bonePreviewValid = true;
         }
 
         void KrigingDisplay::displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay) 
@@ -233,7 +249,7 @@ namespace piper {
                 {
                     if (anatomydb::isBone(cur.first))
                     {                        
-                        vtkSmartPointer<vtkPolyData> curentity = Context::instance().project().model().fem().getFEModelVTK()->getEntity2DElements(cur.first);
+                        vtkSmartPointer<vtkUnstructuredGrid> curentity = cur.second;
                         curentity->SetPoints(points);
                         std::string name("preview_" + cur.first);
                         m_bonePreview[name] = curentity;

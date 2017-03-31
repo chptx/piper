@@ -1624,6 +1624,7 @@ namespace piper {
         void BodySectionPersonalizing::transformBones()
         {
             m_anthropoModel.scaleBones();
+            m_anthroDisplay->SetBonePreview(m_anthropoModel.getScaledBones());
             m_anthroDisplay->visibleBonePreview(true, true, false);
         }
 
