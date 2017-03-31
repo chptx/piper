@@ -111,7 +111,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
                     v2d.push_back(femodel.getElement2D(*it2).get());
             }
         }
-        isEnvelopValid = Element2D::checkClosedSurface(v2d, femodel, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements); // true if 2D generate a closed surface
+        isEnvelopValid = Element2D::checkClosedSurface(v2d, femodel, hasInvertedElements); // true if 2D generate a closed surface
         //std::cout << "checkClosedSurface " << m_name << " " << spy << std::endl;
 
     }
@@ -119,7 +119,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
     //std::cout << "v2d.size() : " << v2d.size() << std::endl;
 
-    if (!isEnvelopValid && !hasInvertedElements && numberCloseNegativeSurface == 0 && groupElement3D.size() > 0){ //no 2D ou 2D not generate a valid closed surface(s)
+    if (!isEnvelopValid && !hasInvertedElements && groupElement3D.size() > 0){ //no 2D ou 2D not generate a valid closed surface(s)
         //std::cout << "use 3D " << m_name << std::endl;
         std::vector<ElemDef> v3d, v2dadd;
         for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
@@ -128,23 +128,18 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
                 v3d.push_back( femodel.getElement3D(*it).get());
             }
         }
-
         v2dadd = Element3D::extractElement2DfromElement3Ddefinition( v3d);
-		//std::cout << "v2dadd.size() : " << v2dadd.size() << std::endl;
-
         // sort
         if (v2d.size() > 0) {
 			sort(v2d.begin(), v2d.end(), OrderElemDef());
 			sort(v2dadd.begin(), v2dadd.end(), OrderElemDef());
 			std::set_difference(v2dadd.begin(), v2dadd.end(), v2d.begin(), v2d.end(), back_inserter(m_envelopElements), OrderElemDef());
             m_envelopElements.insert(m_envelopElements.end(), v2d.begin(), v2d.end());
-            //std::cout << "env.size() : " << env.size() << std::endl;
         }
         else {
             m_envelopElements = v2dadd;
-            // check that at this end the surface is closed
         }
-        isEnvelopValid = Element2D::checkClosedSurface(m_envelopElements, femodel, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+        isEnvelopValid = Element2D::checkClosedSurface(m_envelopElements, femodel, hasInvertedElements);
     }
     else { // only 2D
         m_envelopElements = v2d;
