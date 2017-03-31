@@ -18,6 +18,8 @@
 
 #include <map>
 
+#define _PIPER_NUGGET_MAP "nuggetMap" // name of the scalar array containing nuggets
+
 namespace piper {
 
     namespace hbm {
@@ -269,6 +271,21 @@ namespace piper {
             // sets whether skin should be used as a target for doing smart kriging or not.
             // Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
             void setUseSmartKrigingSkin(bool flag) { this->m_smartUseSkin = flag; }
+            
+            /// <summary>
+            /// Creates a scalar pointData vtkDoubleArray _PIPER_NUGGET_MAP for the provided skin mesh containing the computed nuggets.
+            /// Nodes of the mesh that are not control nodes (and therefore have no nugget) will have the value 1 (otherwise nugget will be nonpositive).
+            /// </summary>
+            /// <param name="skinMesh">The skin mesh.</param>
+            void createNuggetMapSkin(vtkSmartPointer<vtkPolyData> skinMesh);
+
+            /// <summary>
+            /// Creates a scalar pointData vtkDoubleArray _PIPER_NUGGET_MAP for all the bone points.
+            /// Since all bones use all points of the HBM as their points array, the returned array matches that.
+            /// </summary>
+            /// <returns>Nugget map for all the points. Nodes that are not used as control point have a value of 1, other points are nonpositive.
+            /// Returns NULL if nuggets are not computed.</returns>
+            vtkSmartPointer<vtkDoubleArray> createNuggetMapBones();
 
         private:
             piper::hbm::HumanBodyModel* m_hbm;
@@ -286,7 +303,7 @@ namespace piper {
             // smart kriging
             bool m_smartUseBones = true, m_smartUseSkin = true;
             piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
-            bool m_skinTransValid = false, m_bonesTransValid = false;
+            bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false;
             vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
             boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
             double globalNugget = 0; // nugget to use for all points if no other nugget is specified

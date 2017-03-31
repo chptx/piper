@@ -538,6 +538,8 @@ namespace piper {
 
         void BodySectionPersonalizing::resetKrigingInterface()
         {
+            toggleBonePreview(false);
+            toggleSkinPreview(false);
             m_anthropoModel.resetKrigingInterface();
             emit krigingReset();
         }
@@ -1498,21 +1500,23 @@ namespace piper {
             return QString::fromStdString(m_currentBodydim);
         }
 
-        void BodySectionPersonalizing::krige(bool useSmartKriging, bool smartUseSkin, bool smartUseBones)
+        void BodySectionPersonalizing::setSmartKrigingTarget(bool smartUseSkin, bool smartUseBones)
         {
-            if (useSmartKriging)
+            if (smartUseBones == smartUseSkin)
             {
-                if (smartUseBones == smartUseSkin)
-                {
-                    m_anthropoModel.setUseSmartKrigingBones(true);
-                    m_anthropoModel.setUseSmartKrigingSkin(true);
-                }
-                else
-                {
-                    m_anthropoModel.setUseSmartKrigingBones(smartUseBones);
-                    m_anthropoModel.setUseSmartKrigingSkin(smartUseSkin);
-                }
+                m_anthropoModel.setUseSmartKrigingBones(true);
+                m_anthropoModel.setUseSmartKrigingSkin(true);
             }
+            else
+            {
+                m_anthropoModel.setUseSmartKrigingBones(smartUseBones);
+                m_anthropoModel.setUseSmartKrigingSkin(smartUseSkin);
+            }
+            resetKrigingInterface();
+        }
+
+        void BodySectionPersonalizing::krige(bool useSmartKriging)
+        {
             setOperationSignals(false, false, true);
             void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(bool), bool)
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(bool), bool >;
@@ -1662,30 +1666,94 @@ namespace piper {
             m_anthropoModel.setUseGeodesicSkin(usegeodesic);
         }
 
-        void BodySectionPersonalizing::visualizeNuggets()
+        void BodySectionPersonalizing::decimateCtrlPoints()
         {
-            vtkSmartPointer<vtkDoubleArray> map = vtkDoubleArray::SafeDownCast(
-                Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nuggetmap"));
-            auto entites = Context::instance().project().model().fem().getFEModelVTK()->getVTKEntityMesh();
-            for (auto ent : *entites)
+            setOperationSignals(false, false, false);
+            void(*deciWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*,
+                void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
+                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
+                void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
+
+            Context::instance().performAsynchronousOperation(std::bind(deciWrapper,
+                this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doDecimateCtrlPoints),
+                false, false, false, false, false);
+        }
+
+        void BodySectionPersonalizing::doDecimateCtrlPoints()
+        {
+            m_anthropoModel.decimateCtrlPoints(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION));
+        }
+
+        void BodySectionPersonalizing::computeSmartNuggets()
+        {
+            setOperationSignals(false, false, false);
+            void(*nuggetWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*,
+                void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
+                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
+                void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
+
+            Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
+                this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doComputeSmartNuggets),
+                false, false, false, false, false);
+        }
+
+        void BodySectionPersonalizing::doComputeSmartNuggets()
+        {
+            m_anthropoModel.computeNuggetsSmartKriging(0.5,
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS));
+        }
+
+        void BodySectionPersonalizing::visualizeNuggets(bool skin, bool bones)
+        {
+            if (skin)
             {
-                ent.second->GetPointData()->AddArray(map);
-                Context::instance().display().UpdateActor(ent.first);
+                vtkSmartPointer<vtkPolyData> skinmesh = m_anthroDisplay->GetSkinPreview();
+                if (skinmesh)
+                {
+                    m_anthropoModel.createNuggetMapSkin(skinmesh);
+                    vtkSmartPointer<vtkDoubleArray> map = vtkDoubleArray::SafeDownCast(skinmesh->GetPointData()->GetArray(_PIPER_NUGGET_MAP));
+                    if (map)
+                    {
+                        double minVal = DBL_MAX;
+                        for (vtkIdType i = 0; i < map->GetNumberOfTuples(); i++)
+                        {
+                            if (map->GetValue(i) < minVal)
+                                minVal = map->GetValue(i);
+                        }
+                        vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+                        ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
+                        ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
+                        ctf->AddRGBPoint(1, 1, 1, 1); // points with no nugget white
+                        Context::instance().display().UpdateActor(m_anthroDisplay->previewSkinName);
+                        Context::instance().display().HighlightElementsByScalars(_PIPER_NUGGET_MAP, true, m_anthroDisplay->previewSkinName, ctf);
+                    }
+                }
             }
-            double minVal = DBL_MAX;
-            double maxVal = DBL_MIN;
-            for (vtkIdType i = 0; i < map->GetNumberOfTuples(); i++)
+            if (bones)
             {
-                if (map->GetValue(i) > maxVal)
-                    maxVal = map->GetValue(i);
-                if (map->GetValue(i) < minVal)
-                    minVal = map->GetValue(i);
+                vtkSmartPointer<vtkDoubleArray> map = m_anthropoModel.createNuggetMapBones();
+                if (map)
+                {
+                    double minVal = DBL_MAX;
+                    for (vtkIdType i = 0; i < map->GetNumberOfTuples(); i++)
+                    {
+                        if (map->GetValue(i) < minVal)
+                            minVal = map->GetValue(i);
+                    }
+                    vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+                    ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
+                    ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
+                    ctf->AddRGBPoint(1, 1, 1, 1); // points with no nugget white
+                    auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
+                    for (auto &cur : *bonePrevMeshes)
+                    {
+                        cur.second->GetPointData()->AddArray(map);
+                        Context::instance().display().UpdateActor(cur.first);
+                        Context::instance().display().HighlightElementsByScalars(_PIPER_NUGGET_MAP, true, cur.first, ctf);                        
+                    }
+                }
             }
-            vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
-            ctf->AddRGBPoint(minVal, 1, 0.3, 0.3);
-            ctf->AddRGBPoint(maxVal, 0.3, 0.3, 1);
-            Context::instance().display().UpdateActor("full_model");
-            Context::instance().display().HighlightElementsByScalars("nuggetmap", true, "", ctf);
             Context::instance().display().Render();
         }
     }

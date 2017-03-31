@@ -139,6 +139,11 @@ namespace piper {
             m_skinPreviewValid = true;
         }
 
+        vtkSmartPointer<vtkPolyData> KrigingDisplay::GetSkinPreview()
+        {
+            return m_skinPreview;
+        }
+
         void KrigingDisplay::SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> &bonesPreview)
         {
             m_bonePreview.clear();
@@ -154,6 +159,11 @@ namespace piper {
                 m_display->SetObjectColor(name, 1, 1, 0, 0.5);
             }
             m_bonePreviewValid = true;
+        }
+
+        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *KrigingDisplay::GetBonePreview()
+        {
+            return &m_bonePreview;
         }
 
         void KrigingDisplay::displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay) 

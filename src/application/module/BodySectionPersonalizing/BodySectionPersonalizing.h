@@ -383,18 +383,26 @@ namespace piper {
             /// </summary>
             /// <param name="useSmartKriging">If set to <c>true</c>, the "smart kriging" will be performed, i.e. first skin and bones will be 
             /// transformed separately based on the section and segment control points and then used as a target to do transform the entire mesh.</param>
+            Q_INVOKABLE void krige(bool useSmartKriging);
+
+            /// <summary>
+            /// Sets whether bones or skin or both should be used as itermediate targets for smart kriging.
+            /// </summary>
             /// <param name="smartUseSkin">If set to <c>true</c>, skin will be used as a target for smart kriging. If set to <c>false</c> and
             /// smartUseBones is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
             /// since at least something has to be used as a target. If useSmartKriging is <c>false</c>, this option is ignored.</param>
             /// <param name="smartUseBones">If set to <c>true</c>, bones will be used as a target for smart kriging. If set to <c>false</c> and
             /// smartUseSkin is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
             /// since at least something has to be used as a target. If useSmartKriging is <c>false</c>, this option is ignored.</param>
-            Q_INVOKABLE void krige(bool useSmartKriging, bool smartUseSkin, bool smartUseBones);
+            Q_INVOKABLE void setSmartKrigingTarget(bool smartUseSkin, bool smartUseBones);
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
-            Q_INVOKABLE void visualizeNuggets();
+            // visualizes nuggets on the preview meshes. the meshes must be created before calling this, otherwise it will have no effect
+            Q_INVOKABLE void visualizeNuggets(bool skin, bool bones);
             Q_INVOKABLE void toggleSkinPreview(bool visible);
             Q_INVOKABLE void toggleBonePreview(bool visible);
             Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
+            Q_INVOKABLE void computeSmartNuggets();
+            Q_INVOKABLE void decimateCtrlPoints();
 
             void setOperationSignals(bool moduleData, bool anthropomodel, bool deformed);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
@@ -537,6 +545,9 @@ private:
             /// Calls the scaleBones of anthropomodel and adds the result as a preview to the associated anthropo display.
             /// </summary>
             void transformBones();
+
+            void doComputeSmartNuggets();
+            void doDecimateCtrlPoints();
         };
 
 

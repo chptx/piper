@@ -16,12 +16,10 @@ ModuleToolWindow
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
 
-
     ColumnLayout
     {
         anchors.fill: parent
         anchors.margins : itemMargin
-
 
         CheckBox
         {
@@ -76,17 +74,45 @@ ModuleToolWindow
                 }
                 Button
                 {
-                    id: applyKrigingSkinTOnlyButton
-                    action: applyKrigingSkinTOnlyAction
-                    tooltip: qsTr("Apply Kriging - skin is first transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
+                    action: decimateCtrlPointsAction
+                    tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
                     Layout.fillWidth: true
                 }
                 Button
                 {
-                    id: applyKrigingBonesTOnlyButton
-                    action: applyKrigingBonesTOnlyAction
-                    tooltip: qsTr("Apply Kriging - bones are first transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
+                    action: computeNuggetsAction
+                    tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
                     Layout.fillWidth: true
+                }
+                Button
+                {
+                    action: visNuggetsAction
+                    enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
+                    tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
+                    Layout.fillWidth: true
+                    Connections
+                    {
+                        target: _myBodySectionPersonalizing
+                        onKrigingReset: visNuggetsAction.enabled = false
+                    }
+                }
+                CheckBox
+                {
+                    id: applyKrigingSkinTarget
+                    checked: true
+                    text: qsTr("Use skin as intermediate target")
+               //     tooltip: qsTr("If set, skin will first be transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
+                    Layout.fillWidth: true
+                    onCheckedChanged: _myBodySectionPersonalizing.setSmartKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                }
+                CheckBox
+                {
+                    id: applyKrigingBonesTarget
+                    checked: true
+                    text : qsTr("Use bones as intermediate target")
+               //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
+                    Layout.fillWidth: true
+                    onCheckedChanged: _myBodySectionPersonalizing.setSmartKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 Button
                 {
@@ -158,31 +184,40 @@ ModuleToolWindow
     
     Action {
         id: applySmartKrigingAction
-        text: "Apply - based on bones and skin"
-        shortcut: StandardKey.Refresh
+        text: "Apply - with intermediate targets"
         onTriggered: {
             _myBodySectionPersonalizing.krige(true, true, true)
+            visNuggetsAction.enabled = true
         }
     }
 
     Action {
-        id: applyKrigingBonesTOnlyAction
-        text: "Apply - based only on bones"
-        shortcut: StandardKey.Refresh
+        id: computeNuggetsAction 
+        text: "Compute nuggets on skin and bones"
         onTriggered: {
-            _myBodySectionPersonalizing.krige(true, false, true)
-        }
-    }
-
-    Action {
-        id: applyKrigingSkinTOnlyAction 
-        text: "Apply - based only on skin"
-        shortcut: StandardKey.Refresh
-        onTriggered: {
-            _myBodySectionPersonalizing.krige(true, true, false)
+            _myBodySectionPersonalizing.computeSmartNuggets()
+            visNuggetsAction.enabled = true
         }
     }
     
+    Action {
+        id: decimateCtrlPointsAction 
+        text: "Decimate control points"
+        onTriggered: {
+            _myBodySectionPersonalizing.decimateCtrlPoints()
+        }
+    }
+    
+    Action {
+        id: visNuggetsAction
+        enabled: false
+        text: "Visualize nuggets (on previews)"
+        onTriggered: {
+            _myBodySectionPersonalizing.computeSmartNuggets()
+            _myBodySectionPersonalizing.visualizeNuggets(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+        }
+    }
+
     Component.onCompleted: {
         adjustWindowSizeToContent();
         setCurrentWindowSizeFixed();
