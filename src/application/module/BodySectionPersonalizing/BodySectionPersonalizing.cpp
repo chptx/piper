@@ -536,9 +536,10 @@ namespace piper {
             }
 		}
 
-        void BodySectionPersonalizing::resetKrigingInterface() const
+        void BodySectionPersonalizing::resetKrigingInterface()
         {
             m_anthropoModel.resetKrigingInterface();
+            emit krigingReset();
         }
 
 		QStringList BodySectionPersonalizing::hbmlandmarks() const {
@@ -590,7 +591,7 @@ namespace piper {
             pInfo() << INFO << "Module Initialisation.";
             //pInfo() << INFO << "Initialisation of body section module.";
             // init list hbm landmarks
-            setOperationSignals(true, true);
+            setOperationSignals(true, true, false);
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
             std::vector<std::string> listlandmarks;
 			listlandmarks.push_back("Add");
@@ -624,7 +625,7 @@ namespace piper {
 
         void BodySectionPersonalizing::importAnthropoModel(QUrl filename){
             if (Context::instance().hasModel()) {
-                setOperationSignals(true, true);
+                setOperationSignals(true, true, false);
                 void(*importAnthropoModelWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&), std::string const&)
                     = &piper::wrapClassMethodCall < BodySectionPersonalizing, void (BodySectionPersonalizing::*)(std::string const&), std::string const& > ;
                 Context::instance().performAsynchronousOperation(std::bind(importAnthropoModelWrapper, this,
@@ -637,7 +638,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::exportAnthropoModel(QUrl filename) {
-            setOperationSignals(false, false);
+            setOperationSignals(false, false, false);
             void(*exportAnthropoModelWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)(std::string const&)const, std::string const&)
                 = &piper::wrapClassMethodCall<BodySectionPersonalizing, void (BodySectionPersonalizing::* )(std::string const&) const, std::string const&>;
             Context::instance().performAsynchronousOperation(std::bind(exportAnthropoModelWrapper, this,
@@ -1427,7 +1428,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
-            setOperationSignals(true, false);
+            setOperationSignals(true, false, false);
             pInfo() << START << "Save Control points source and targets.";
             VCoord source, target;
             m_anthropoModel.getControlPoints(source, target);
@@ -1463,13 +1464,16 @@ namespace piper {
             pInfo() << DONE << "Saved " << source.size() << " Control points and " << target.size() << " target points.";
         }
 
-        void BodySectionPersonalizing::setOperationSignals( bool moduleData, bool anthropomodel) {
+        void BodySectionPersonalizing::setOperationSignals( bool moduleData, bool anthropomodel, bool deformed) {
             disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
             disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::deformed);
             if (moduleData)
                 connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
             if (anthropomodel)
                 connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
+            if (deformed)
+                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::deformed);
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {
@@ -1494,39 +1498,58 @@ namespace piper {
             return QString::fromStdString(m_currentBodydim);
         }
 
-        void BodySectionPersonalizing::krige() {
-            void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
-                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
-            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige),
+        void BodySectionPersonalizing::krige(bool useSmartKriging, bool smartUseSkin, bool smartUseBones)
+        {
+            if (useSmartKriging)
+            {
+                if (smartUseBones == smartUseSkin)
+                {
+                    m_anthropoModel.setUseSmartKrigingBones(true);
+                    m_anthropoModel.setUseSmartKrigingSkin(true);
+                }
+                else
+                {
+                    m_anthropoModel.setUseSmartKrigingBones(smartUseBones);
+                    m_anthropoModel.setUseSmartKrigingSkin(smartUseSkin);
+                }
+            }
+            setOperationSignals(false, false, true);
+            void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(bool), bool)
+                = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(bool), bool >;
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige, useSmartKriging),
                 false, false, false, false, false);
         }
 
 
-        void BodySectionPersonalizing::doKrige() {
+        void BodySectionPersonalizing::doKrige(bool useSmartKriging) {
             pInfo() << START << "Applying kriging to the model.";
             if (Context::instance().project().model().empty()){
                 pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
             }
             HumanBodyModel& hbmref = Context::instance().project().model();
 
-            // copy fem nodes
-            //m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            //m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, 
-            //    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
-            m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
-                Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
-                Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION),
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_BONETOSKINWEIGHT),
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
-            emit this->deformed();
+            if (useSmartKriging)
+            {
+                m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
+                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
+                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION),
+                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_BONETOSKINWEIGHT),
+                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+            }
+            else
+            {
+                // copy fem nodes
+                m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+                m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, 
+                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+            }
             pInfo() << DONE;
         }
 
         void BodySectionPersonalizing::doSetResultinHistory(std::string const& historyName) {
             pInfo() << START << "Save model in history ";
-            setOperationSignals(false, true);
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
             Context::instance().display().RemoveNonpersistentActors();
@@ -1542,6 +1565,7 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setResultinHistory(QString const& historyName) {
+            setOperationSignals(false, true, false);
             void(*setResultinHistoryWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, 
                 void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
@@ -1581,7 +1605,7 @@ namespace piper {
             }
             else if (visible)
             {
-                setOperationSignals(false, false);
+                setOperationSignals(false, false, false);
                 void(*transformSkinWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*,
                     void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
                     = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
@@ -1609,7 +1633,7 @@ namespace piper {
             }
             else if (visible)
             {
-                setOperationSignals(false, false);
+                setOperationSignals(false, false, false);
                 void(*transformBonesWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*,
                     void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
                     = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,

@@ -33,9 +33,15 @@ ModuleToolWindow
             {
                 _myBodySectionPersonalizing.toggleSkinPreview(checked)
             }
+            Connections
+            {
+                target: _myBodySectionPersonalizing
+                onKrigingReset: skinPreviewCheckbox.checked = false
+            }
         }
         CheckBox
         {
+            id: bonePreviewCheckbox
             checked: false
             text: qsTr("Display bones preview")
             Layout.fillWidth: true
@@ -43,22 +49,50 @@ ModuleToolWindow
             {
                 _myBodySectionPersonalizing.toggleBonePreview(checked)
             }
+            Connections
+            {
+                target: _myBodySectionPersonalizing
+                onKrigingReset: bonePreviewCheckbox.checked = false
+            }
         }
         GroupBox
         {
             id: smartKrigingOptions
             title : qsTr("Smart Kriging")
-            CheckBox
+            ColumnLayout
             {
-                checked: _myBodySectionPersonalizing.useGeodesicSkin
-                text: qsTr("Use topology-aware distance")
-             //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
-                Layout.fillWidth: true
-                onCheckedChanged :
+                CheckBox
                 {
-                    _myBodySectionPersonalizing.useGeodesicSkin = checked
-                    if (skinPreviewCheckbox.checked)
-                        _myBodySectionPersonalizing.toggleSkinPreview(skinPreviewCheckbox.checked)
+                    checked: _myBodySectionPersonalizing.useGeodesicSkin
+                    text: qsTr("Use topology-aware distance")
+                 //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
+                    Layout.fillWidth: true
+                    onCheckedChanged :
+                    {
+                        _myBodySectionPersonalizing.useGeodesicSkin = checked
+                        if (skinPreviewCheckbox.checked)
+                            _myBodySectionPersonalizing.toggleSkinPreview(skinPreviewCheckbox.checked)
+                    }
+                }
+                Button
+                {
+                    id: applyKrigingSkinTOnlyButton
+                    action: applyKrigingSkinTOnlyAction
+                    tooltip: qsTr("Apply Kriging - skin is first transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
+                    Layout.fillWidth: true
+                }
+                Button
+                {
+                    id: applyKrigingBonesTOnlyButton
+                    action: applyKrigingBonesTOnlyAction
+                    tooltip: qsTr("Apply Kriging - bones are first transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
+                    Layout.fillWidth: true
+                }
+                Button
+                {
+                    action: applySmartKrigingAction
+                    tooltip: qsTr("Apply Kriging - bones and skin are first transformed separately based on the segments/sections and then used as a target for the final kriging step")
+                    Layout.fillWidth: true
                 }
             }
         }
@@ -66,7 +100,7 @@ ModuleToolWindow
         {
             id: applyKrigingButton
             action: applyKrigingAction
-            tooltip: qsTr("Apply Kriging transformation")
+            tooltip: qsTr("Apply Kriging transformation without using any intermediate targets - the transformation field is dervied directly from the control points of the body section and segments")
             Layout.fillWidth: true
         }
 
@@ -115,10 +149,37 @@ ModuleToolWindow
 
     Action {
         id: applyKrigingAction
-        text: "Apply"
+        text: "Apply - no intermediate targets"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            _myBodySectionPersonalizing.krige()
+            _myBodySectionPersonalizing.krige(false, false, false)
+        }
+    }
+    
+    Action {
+        id: applySmartKrigingAction
+        text: "Apply - based on bones and skin"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            _myBodySectionPersonalizing.krige(true, true, true)
+        }
+    }
+
+    Action {
+        id: applyKrigingBonesTOnlyAction
+        text: "Apply - based only on bones"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            _myBodySectionPersonalizing.krige(true, false, true)
+        }
+    }
+
+    Action {
+        id: applyKrigingSkinTOnlyAction 
+        text: "Apply - based only on skin"
+        shortcut: StandardKey.Refresh
+        onTriggered: {
+            _myBodySectionPersonalizing.krige(true, true, false)
         }
     }
     

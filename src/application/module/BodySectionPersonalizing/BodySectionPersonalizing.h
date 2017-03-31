@@ -377,14 +377,26 @@ namespace piper {
             Q_INVOKABLE QString getValidControlPointName() const;
 
             // KRIGING
-            Q_INVOKABLE void krige();
+            
+            /// <summary>
+            /// Performs kriging transformation of the HBM.
+            /// </summary>
+            /// <param name="useSmartKriging">If set to <c>true</c>, the "smart kriging" will be performed, i.e. first skin and bones will be 
+            /// transformed separately based on the section and segment control points and then used as a target to do transform the entire mesh.</param>
+            /// <param name="smartUseSkin">If set to <c>true</c>, skin will be used as a target for smart kriging. If set to <c>false</c> and
+            /// smartUseBones is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
+            /// since at least something has to be used as a target. If useSmartKriging is <c>false</c>, this option is ignored.</param>
+            /// <param name="smartUseBones">If set to <c>true</c>, bones will be used as a target for smart kriging. If set to <c>false</c> and
+            /// smartUseSkin is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
+            /// since at least something has to be used as a target. If useSmartKriging is <c>false</c>, this option is ignored.</param>
+            Q_INVOKABLE void krige(bool useSmartKriging, bool smartUseSkin, bool smartUseBones);
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
             Q_INVOKABLE void visualizeNuggets();
             Q_INVOKABLE void toggleSkinPreview(bool visible);
             Q_INVOKABLE void toggleBonePreview(bool visible);
             Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
 
-            void setOperationSignals(bool moduleData, bool anthropomodel);
+            void setOperationSignals(bool moduleData, bool anthropomodel, bool deformed);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
 
@@ -404,7 +416,7 @@ namespace piper {
             bool useGeodesicSkin();
             piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
             // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
-            void resetKrigingInterface() const;
+            void resetKrigingInterface();
 
         signals:
             void deformed();
@@ -413,6 +425,7 @@ namespace piper {
             void currentComponentChanged();
             void currentComponentDeleted();
             void useGeodesicSkinChanged();
+            void krigingReset();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmskinentitiesChanged();
@@ -488,7 +501,6 @@ private:
             // current body dim
             std::string m_currentBodydim;
 
-
             BodyDimensionSourceTargetTable* m_BodySectionSourceTarget;
             BodyDimensionSourceTargetTable* m_BodyLengthSourceTarget;
             bool m_showtarget;
@@ -501,7 +513,7 @@ private:
             void doInitModuleData();
             void updateModuleGUI();
             void doSaveKrigingControlPoints(std::string const &name);
-            void doKrige();
+            void doKrige(bool useSmartKriging);
 
 
 

@@ -632,8 +632,20 @@ namespace piper
         {
             if (m_skinAndBonesPointsSrc == NULL)
             {
-                scaleSkin();
-                scaleBones();
+                if (m_smartUseSkin)
+                    scaleSkin();
+                else
+                {
+                    m_skinSource.clear();
+                    m_skinTransformed.clear();
+                }
+                if (m_smartUseBones)
+                    scaleBones();
+                else
+                {
+                    m_bonesSource.clear();
+                    m_bonesTransformed.clear();
+                }
                 // we have to create a vtk representation for the bone nodes
                 m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
                 m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());

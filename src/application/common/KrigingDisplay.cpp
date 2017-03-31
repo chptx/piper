@@ -133,6 +133,7 @@ namespace piper {
         {
             m_skinPreview = skinMesh;
             m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
+            m_display->ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
             m_skinPreviewValid = true;

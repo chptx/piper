@@ -262,6 +262,14 @@ namespace piper {
 
             KrigingPiperInterface *getKrigingInterface() { return &m_kriging; }
 
+            // sets whether bones should be used as a target for doing smart kriging or not.
+            // Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
+            void setUseSmartKrigingBones(bool flag) { this->m_smartUseBones = flag; }
+
+            // sets whether skin should be used as a target for doing smart kriging or not.
+            // Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
+            void setUseSmartKrigingSkin(bool flag) { this->m_smartUseSkin = flag; }
+
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
@@ -274,6 +282,9 @@ namespace piper {
             std::string m_controlpointset;
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
             KrigingPiperInterface m_kriging;
+
+            // smart kriging
+            bool m_smartUseBones = true, m_smartUseSkin = true;
             piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
             bool m_skinTransValid = false, m_bonesTransValid = false;
             vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
