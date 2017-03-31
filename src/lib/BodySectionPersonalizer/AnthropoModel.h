@@ -254,6 +254,8 @@ namespace piper {
 
             bool getIsBonesValid() { return m_bonesTransValid; }
 
+            KrigingPiperInterface *getKrigingInterface() { return &m_kriging; }
+
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;

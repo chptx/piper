@@ -26,6 +26,7 @@ namespace piper {
 
         KrigingDisplay::~KrigingDisplay() {
             deleteModuleActors();
+            m_display->DeactivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
         }
 
         void KrigingDisplay::reset()
@@ -131,7 +132,7 @@ namespace piper {
         void KrigingDisplay::SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh)
         {
             m_skinPreview = skinMesh;
-            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::ALL, false, true);
+            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
             m_skinPreviewValid = true;
@@ -199,10 +200,11 @@ namespace piper {
             }
             previewSkin_target = hbm::Nodes(previewSkin_source);
             // add preview models as non persistent actors
-            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::ALL, false, true);
+            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
             m_display->SetActorVisible(previewSkinName, false);
+            m_display->ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
             m_skinPreviewValid = true;
             m_display->Refresh();
         }
@@ -210,7 +212,8 @@ namespace piper {
         void KrigingDisplay::initBonePreview()
         {
             m_bonePreviewValid = false;
-            if (Context::instance().hasModel()) {
+            if (Context::instance().hasModel()) 
+            {
                 m_bonePreview.clear();
                 VId boneNodeIds = Context::instance().project().model().findBoneNodes(true, false, true);
                 // get copy of nodes that define entities skin(s)
@@ -235,8 +238,9 @@ namespace piper {
                         std::string name("preview_" + cur.first);
                         m_bonePreview[name] = curentity;
                         // add preview models as non persistent actors
-                        m_display->AddVtkPointSet(curentity, name, false, DISPLAY_MODE::ALL, false, true);
+                        m_display->AddVtkPointSet(curentity, name, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
                         m_display->SetActorVisible(name, false);
+                        m_display->ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
                         // change color and opacity
                         m_display->SetObjectColor(name, 1, 1, 0, 0.5);
                     }
@@ -278,7 +282,7 @@ namespace piper {
 
         void KrigingDisplay::updateBonePreview(bool forcereset) 
         {
-            if ((!m_bonePreviewValid || forcereset) && (Context::instance().hasModel() && m_krigingBones != nullptr))
+            if ((!m_bonePreviewValid || forcereset) && Context::instance().hasModel() && m_krigingBones != nullptr)
             {
                 if (m_bonePreview.empty())
                     initBonePreview();
@@ -296,7 +300,7 @@ namespace piper {
                     for (NodePtr node : previewBone_target)
                         points->SetPoint(inverseNid[node->getId()], node->getCoordX(), node->getCoordY(), node->getCoordZ());
                     for (auto &cur : m_bonePreview)
-                        m_display->SetActorVisible(previewSkinName, true);
+                        m_display->SetActorVisible(cur.first, true);
 
                     m_bonePreviewValid = true;
                     m_display->Render();
