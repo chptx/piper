@@ -1574,25 +1574,58 @@ namespace piper {
         void BodySectionPersonalizing::toggleSkinPreview(bool visible)
         {
             if (m_anthropoModel.getIsSkinValid())
-                m_anthroDisplay->visibleSkinPreview(visible, false, false);
-            else
             {
-                m_anthropoModel.scaleSkin();
-                m_anthroDisplay->SetSkinPreview(m_anthropoModel.getScaledSkin());
-                m_anthroDisplay->visibleSkinPreview(visible, true, false);
+                m_anthroDisplay->visibleSkinPreview(visible, false, false);
+                Context::instance().display().Render();
             }
+            else if (visible)
+            {
+                setOperationSignals(false, false);
+                void(*transformSkinWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*,
+                    void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
+                    = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
+                    void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
+
+                Context::instance().performAsynchronousOperation(std::bind(transformSkinWrapper,
+                    this, &piper::anthropoPersonalizing::BodySectionPersonalizing::transformSkin),
+                    false, false, false, false, false);
+            }
+        }
+
+        void BodySectionPersonalizing::transformSkin()
+        {
+            m_anthropoModel.scaleSkin();
+            m_anthroDisplay->SetSkinPreview(m_anthropoModel.getScaledSkin());
+            m_anthroDisplay->visibleSkinPreview(true, true, false);
         }
 
         void BodySectionPersonalizing::toggleBonePreview(bool visible)
         {
             if (m_anthropoModel.getIsBonesValid())
-                m_anthroDisplay->visibleBonePreview(visible, false, false);
-            else
             {
-                m_anthropoModel.scaleBones();
-                m_anthroDisplay->visibleBonePreview(visible, true, false);
+                m_anthroDisplay->visibleBonePreview(visible, false, false);
+                Context::instance().display().Render();
+            }
+            else if (visible)
+            {
+                setOperationSignals(false, false);
+                void(*transformBonesWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*,
+                    void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)())
+                    = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing,
+                    void(piper::anthropoPersonalizing::BodySectionPersonalizing::*)() >;
+
+                Context::instance().performAsynchronousOperation(std::bind(transformBonesWrapper,
+                    this, &piper::anthropoPersonalizing::BodySectionPersonalizing::transformBones),
+                    false, false, false, false, false);
             }
         }
+
+        void BodySectionPersonalizing::transformBones()
+        {
+            m_anthropoModel.scaleBones();
+            m_anthroDisplay->visibleBonePreview(true, true, false);
+        }
+
         bool BodySectionPersonalizing::useGeodesicSkin()
         {
             return m_anthropoModel.getUseGeodesicSkin();

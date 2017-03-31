@@ -162,7 +162,7 @@ namespace piper {
             /// <param name="nugget">This nugget will be used for kriging if no other nugget is specified.</param>
             void setGlobalNugget(double nugget) { this->globalNugget = nugget; }
 
-            void setUseGeodesicSkin(bool usegeo) { this->useGeodesicSkin = usegeo; }
+            void setUseGeodesicSkin(bool usegeo);
 
             bool getUseGeodesicSkin() { return this->useGeodesicSkin; }
 

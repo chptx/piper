@@ -543,6 +543,12 @@ namespace piper
             }
         }
 
+        void AnthropoModel::setUseGeodesicSkin(bool usegeo)
+        {
+            useGeodesicSkin = usegeo; 
+            m_skinTransValid = false;
+        }
+
         void AnthropoModel::scaleSkin()
         {
             if (!m_skinTransValid)

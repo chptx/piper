@@ -25,6 +25,7 @@ ModuleToolWindow
 
         CheckBox
         {
+            id: skinPreviewCheckbox
             checked: false
             text: qsTr("Display skin preview")
             Layout.fillWidth: true
@@ -56,6 +57,8 @@ ModuleToolWindow
                 onCheckedChanged :
                 {
                     _myBodySectionPersonalizing.useGeodesicSkin = checked
+                    if (skinPreviewCheckbox.checked)
+                        _myBodySectionPersonalizing.toggleSkinPreview(skinPreviewCheckbox.checked)
                 }
             }
         }

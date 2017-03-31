@@ -515,8 +515,16 @@ private:
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
  
             static bool isSegmentDimensionType(std::string const& type);
+            
+            /// <summary>
+            /// Calls the scaleSkin of anthropomodel and adds the result as a preview to the associated anthropo display.
+            /// </summary>
+            void transformSkin();
 
-
+            /// <summary>
+            /// Calls the scaleBones of anthropomodel and adds the result as a preview to the associated anthropo display.
+            /// </summary>
+            void transformBones();
         };
 
 

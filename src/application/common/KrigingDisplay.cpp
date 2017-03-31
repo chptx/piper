@@ -130,8 +130,11 @@ namespace piper {
 
         void KrigingDisplay::SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh)
         {
-            this->m_skinPreview = skinMesh;
-            this->m_skinPreviewValid = true;
+            m_skinPreview = skinMesh;
+            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::ALL, false, true);
+            // change color and opacity
+            m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
+            m_skinPreviewValid = true;
 
         }
 
@@ -197,9 +200,9 @@ namespace piper {
             previewSkin_target = hbm::Nodes(previewSkin_source);
             // add preview models as non persistent actors
             m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::ALL, false, true);
-            m_display->SetActorVisible(previewSkinName, false);
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
+            m_display->SetActorVisible(previewSkinName, false);
             m_skinPreviewValid = true;
             m_display->Refresh();
         }
