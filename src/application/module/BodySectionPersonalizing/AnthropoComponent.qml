@@ -12,7 +12,7 @@ import piper.BodySectionPersonalizing 1.0
 ModuleToolWindow
 {
     title: "Anthropometric Component"
-    //width : childrenRect.width + 20
+    width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
 
@@ -76,6 +76,7 @@ ModuleToolWindow
             Layout.columnSpan: 1
             Layout.fillWidth : true
             model: [ "SECTION", "SEGMENT" ]
+            enabled: false
             currentIndex: {
                 if (_myBodySectionPersonalizing!==null)
                     find(_myBodySectionPersonalizing.currentComponentType)
@@ -94,8 +95,8 @@ ModuleToolWindow
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         //        height += 240;
-        //        width += 200;
-        //setCurrentWindowSizeFixed()
+        width += 200;
+        setCurrentWindowSizeFixed()
     }
 
 }

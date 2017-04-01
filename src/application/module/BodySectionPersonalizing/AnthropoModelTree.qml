@@ -56,11 +56,17 @@ ModuleToolWindow
         }
     }
 
-    onVisibleChanged: window.currentComponent = ""
+    onVisibleChanged: {
+        window.currentComponent = ""
+        if (!visible) {
+            anthropoComponent.close()
+        }
+    }
 
     AnthropoComponent {
         id: anthropoComponent
     }
+
     Menu { id: contextMenuTreeView
 //        MenuItem {
 //            action: newComponent
