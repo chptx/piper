@@ -367,6 +367,22 @@ namespace piper {
 		return dataList;
 	}
 
+	/// <summary>
+	/// Fill Control Points Number QML List
+	/// </summary>
+	/// <returns>QList of double containing Control Point Numbers</returns>
+	QList<double> MetaViewManager::getControlPointNumberList(){
+		QList<double> dataList;
+		if (!Context::instance().project().model().empty()) {
+			auto const& objs = Context::instance().project().model().metadata().interactionControlPoints();
+			for (auto it = objs.begin(); it != objs.end(); ++it)
+			{
+				dataList.append(it->second.getNbControlPt());
+			}
+		}
+		return dataList;
+	}
+
 	/*<summary>
 	Fill All Landmarks from anatomy DB to QML List
 	</summary>
@@ -629,7 +645,7 @@ namespace piper {
 				for (auto obj : objs){
 					if (obj.second.name() == itNames->toString().toStdString()){
 						for (Id id : obj.second.getGroupNodeId()){
-							std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
+							std::string actorName = "CP#" + itNames->toString().toStdString() + "#" + to_string(id);
 							if (!itVisible->toBool()){
 								Context::instance().display().SetActorVisible(actorName, false);
 							}

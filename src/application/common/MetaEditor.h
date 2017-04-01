@@ -51,7 +51,7 @@ namespace piper {
 		void getSelectedNodeIDsBusyIndicator(QString name, QString type, int create = 0, int update = 0);
 		void getSelectedNodeIDs(QString name, QString type, int create = 0, int update = 0);
 		void addLandmark(std::string name, std::string type, piper::hbm::VId vId, int update = 0);
-		//void updateLandmarkPoints();
+		void addControlPoint(std::string name, std::string type, piper::hbm::VId vId, int update = 0);
 		void addJoint(QString name, QString contrainedType, QString entity1, int entity1Frame, QString entity2, int entity2Frame, int update = 0);
 		void addGenericMetadata(std::string name, piper::hbm::VId vid1D, piper::hbm::VId vid2D, piper::hbm::VId vid3D, int update = 0);
 
@@ -59,6 +59,7 @@ namespace piper {
 		void removeLandmark(QString name);
 		void removeGenericMetadata(QString name);
 		void removeJoint(QString name);
+		void removeControlPoint(QString name);
 
 		//void openMetadata(const QUrl& modelFile) { openMetadata(modelFile.toLocalFile().toStdString()); }
 		//void saveMetadataBusyIndicator(const QUrl& modelFile);
@@ -71,11 +72,14 @@ namespace piper {
 		void selectActor(bool visible, QString name);
 		//void selectLandmarkActors(bool visible, QString name);
 
+		std::vector<std::string> getControlPointActorNames(std::string name);
+
 	private:
 		std::vector<std::string> new_entities;
 		std::vector<std::string> new_landmarks;
 		std::vector<std::string> new_genericmetadatas;
 		std::vector<std::string> new_joints;
+		std::vector<std::string> new_controlpoints;
 
 		//void openMetadata(std::string const& modelFile);
 		//void saveMetadata(std::string const& modelFile);
@@ -91,7 +95,7 @@ namespace piper {
 
 		MetaViewManager metaViewManager;
 
-		//void removeLandmarkActors(std::string name);
+		void removeControlPointActors(std::string name);
 
 		//std::vector<std::string> entityExportList;
 		//std::vector<std::string> landmarkExportList;

@@ -84,6 +84,7 @@ GroupBox
             iconSource: "qrc:///icon/display-contour.png"
             tooltip: "Contour"
             toolWindow: displayContourWindow
+            visible : false
         }
         ModuleToolWindowButton
         {

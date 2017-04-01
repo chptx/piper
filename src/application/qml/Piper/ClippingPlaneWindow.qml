@@ -27,7 +27,7 @@ ModuleToolWindow {
                             if (checked === true) {
                                 clippilngTools.enabled = true
                                 contextVtkDisplay.UseGlobalClipping(true);
-                                contextVtkDisplay.Refresh(false);
+                                contextVtkDisplay.Render();
                             }
                         }
                     }
@@ -40,7 +40,7 @@ ModuleToolWindow {
                             if (checked === true) {
                                 clippilngTools.enabled = false
                                 contextVtkDisplay.UseGlobalClipping(false);
-                                contextVtkDisplay.Refresh(false);
+                                contextVtkDisplay.Render();
                             }
                         }
                     }
@@ -67,7 +67,7 @@ ModuleToolWindow {
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(1, 0, 0);
-                                        contextVtkDisplay.Refresh(false);
+                                        contextVtkDisplay.Render();
                                     }
                                 }
                             }
@@ -77,7 +77,7 @@ ModuleToolWindow {
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(-1, 0, 0);
-                                        contextVtkDisplay.Refresh(false);
+                                        contextVtkDisplay.Render();
                                     }
                                 }
                             }
@@ -87,7 +87,7 @@ ModuleToolWindow {
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(0, 1, 0);
-                                        contextVtkDisplay.Refresh(false);
+                                        contextVtkDisplay.Render();
                                     }
                                 }
                             }
@@ -97,7 +97,7 @@ ModuleToolWindow {
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(0, -1, 0);
-                                        contextVtkDisplay.Refresh(false);
+                                        contextVtkDisplay.Render();
                                     }
                                 }
                             }
@@ -107,7 +107,7 @@ ModuleToolWindow {
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(0, 0, 1);
-                                        contextVtkDisplay.Refresh(false);
+                                        contextVtkDisplay.Render();
                                     }
                                 }
                             }
@@ -117,7 +117,7 @@ ModuleToolWindow {
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(0, 0, -1);
-                                        contextVtkDisplay.Refresh(false);
+                                        contextVtkDisplay.Render();
                                     }
                                 }
                             }
@@ -126,13 +126,14 @@ ModuleToolWindow {
                             Label { text: "Distance:" }
                             SpinBox {
                                 id: distance
-                                minimumValue: -2.000
-                                maximumValue: 2.000
                                 decimals: 3
-                                stepSize: 0.001
+                                stepSize: 0.1
+                                minimumValue: -99999999
+                                maximumValue: 99999999
+                                value: 0
                                 onValueChanged: {
                                     contextVtkDisplay.SetGlobalClipPlanePosition(distance.value);
-                                    contextVtkDisplay.Refresh(false);
+                                    contextVtkDisplay.Render();
                                 }
                             }
                         }

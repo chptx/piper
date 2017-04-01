@@ -119,6 +119,7 @@
         <file>module/BodySectionPersonalizing/AnthropoModelTree.qml</file>
         <file>module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml</file>
         <file>qml/Piper/ContourCLWindow.qml</file>
+		 <file>qml/Piper/EditorControlPointWindow.qml</file>
         <file>qml/Piper/CompleteContourCLWindow.qml</file>
         <file>qml/Piper/ExportMetadataWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
