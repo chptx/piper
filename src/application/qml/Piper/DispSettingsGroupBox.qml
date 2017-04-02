@@ -8,10 +8,9 @@ GroupBox
     GridLayout
     {
         anchors.centerIn: parent
+        columns: 7
         Button
         {
-            Layout.row: 0
-            Layout.column : 0
             iconSource: "qrc:///icon/reset-camera.png"
             tooltip: "Reset Camera"
             onClicked:
@@ -22,8 +21,6 @@ GroupBox
         Button
         {
             id: buttonUseParallel
-            Layout.row: 0
-            Layout.column : 1
             iconSource: "qrc:///icon/parallel-projection.png"
             tooltip: "Toggle use parallel projection"
             checkable: true
@@ -38,8 +35,6 @@ GroupBox
         Button
         {
             id: buttonPickCenter
-            Layout.row: 0
-            Layout.column : 2
             tooltip: "Click on a surface of a mesh to set the clicked point as camera rotation center"
             checkable: true
             iconSource: "qrc:///icon/rotation-center.png"
@@ -62,8 +57,6 @@ GroupBox
         Button
         {
             id: buttonRenderEdges
-            Layout.row: 1
-            Layout.column : 0
             iconSource: "qrc:///icon/element-edges.png"
             tooltip: "Toggle see element edges"
             checkable: true
@@ -78,8 +71,6 @@ GroupBox
         Button
         {
             id: buttonRenderNormals
-            Layout.row: 1
-            Layout.column : 1
             iconSource: "qrc:///icon/element-normal.png"
             tooltip: "Toggle see element normals"
             checkable: true
@@ -95,8 +86,6 @@ GroupBox
         Button
         {
             id: buttonDisplayOriginAxis
-            Layout.row: 1
-            Layout.column : 2
             iconSource: "qrc:///icon/origin-axis.png"
             tooltip: "Toggle see origin axis"
             checkable: true
@@ -112,8 +101,6 @@ GroupBox
         }
         Button
         {
-            Layout.row: 2
-            Layout.column : 0
             iconSource: "qrc:///icon/reset-camera-x.png"
             tooltip: "Set Camera in X Direction"
             onClicked:
@@ -123,8 +110,6 @@ GroupBox
         }
         Button
         {
-            Layout.row: 2
-            Layout.column : 1
             iconSource: "qrc:///icon/reset-camera-y.png"
             tooltip: "Set Camera in Y Direction"
             onClicked:
@@ -134,8 +119,6 @@ GroupBox
         }
         Button
         {
-            Layout.row: 2
-            Layout.column : 2
             iconSource: "qrc:///icon/reset-camera-z.png"
             tooltip: "Set Camera in Z Direction"
             onClicked:
@@ -145,8 +128,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 3
-            Layout.column : 0
             iconSource: "qrc:///icon/clip.png"
             tooltip: "Clipping Plane"
             toolWindow: clippingPlaneWindow

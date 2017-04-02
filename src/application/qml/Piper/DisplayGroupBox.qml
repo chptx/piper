@@ -8,7 +8,7 @@ GroupBox
     GridLayout
     {
         anchors.centerIn: parent
-        columns: 3
+        columns: 7
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-entity.png"
@@ -88,8 +88,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 2
-            Layout.column : 0
             iconSource: "qrc:///icon/display-control-point.png"
             tooltip: "Control Points"
             toolWindow: displayControlPointWindow
@@ -106,8 +104,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 2
-            Layout.column : 1
             iconSource: "qrc:///icon/display-target.png"
             tooltip: "Target"
             toolWindow: displayTargetWindow

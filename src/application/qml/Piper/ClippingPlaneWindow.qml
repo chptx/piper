@@ -126,8 +126,8 @@ ModuleToolWindow {
                             Label { text: "Distance:" }
                             SpinBox {
                                 id: distance
-                                minimumValue: -2.000
-                                maximumValue: 2.000
+                                minimumValue: -1000.000
+                                maximumValue: 1000.000
                                 decimals: 3
                                 stepSize: 0.001
                                 onValueChanged: {
