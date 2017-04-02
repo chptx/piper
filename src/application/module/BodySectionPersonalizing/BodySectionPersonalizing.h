@@ -227,8 +227,15 @@ namespace piper {
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
                 Q_PROPERTY(AnthropoTreeProxy* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
+
+                //COMPONENT
+                Q_PROPERTY(QStringList listComponents READ listComponents NOTIFY anthropoModelChanged)
                 Q_PROPERTY(QString currentComponent READ currentComponent WRITE setCurrentComponent NOTIFY currentComponentChanged)
                 Q_PROPERTY(QString currentComponentType READ currentComponentType WRITE setCurrentComponentType NOTIFY currentComponentChanged)
+                Q_PROPERTY(QString currentComponentParent READ currentComponentParent WRITE setCurrentComponentParent NOTIFY currentComponentChanged)
+                Q_PROPERTY(double currentComponentPosition READ position WRITE setPosition NOTIFY currentComponentChanged)
+                Q_PROPERTY(bool controlPointOnParent READ controlPointOnParent WRITE setControlPointOnParent NOTIFY currentComponentChanged)
+                Q_PROPERTY(bool centerScaleOnParent READ centerScaleOnParent WRITE setCenterScaleOnParent NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
@@ -250,7 +257,6 @@ namespace piper {
                 Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
                 Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY optionMinMaxDepthChanged)
 				Q_PROPERTY(QString optionAngularPosition READ optionAngularPosition WRITE setOptionAngularPosition NOTIFY optionAngularPositionChanged)
-				Q_PROPERTY(double position READ position WRITE setPosition NOTIFY positionChanged)
 
                 // BODY DIMENSION
                 //Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
@@ -295,10 +301,16 @@ namespace piper {
             Q_INVOKABLE QStringList hbmcontrolpoints() const;
 
             Q_INVOKABLE AnthropoTreeProxy* anthropoTree() const;
+            Q_INVOKABLE QStringList listComponents() const;
             Q_INVOKABLE QString currentComponent() const;
             Q_INVOKABLE QString currentComponentType() const;
+            Q_INVOKABLE QString currentComponentParent() const;
             Q_INVOKABLE void setCurrentComponent(QString const& componentname);
             Q_INVOKABLE void setCurrentComponentType(QString const& componenttype);
+            Q_INVOKABLE void setCurrentComponentParent(QString const& componentparent);
+            Q_INVOKABLE void setPosition(const double &value);
+            Q_INVOKABLE void setControlPointOnParent(const bool &value); 
+            Q_INVOKABLE void setCenterScaleOnParent(const bool &value);
             Q_INVOKABLE void deleteComponent(QString const& sectionname);
             Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
             Q_INVOKABLE bool renameComponent(QString const& oldname, QString const& newname);
@@ -328,8 +340,7 @@ namespace piper {
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
-			Q_INVOKABLE void setPosition(const double &value);
-			Q_INVOKABLE void setOptionAngularPosition(const QString &value);
+            Q_INVOKABLE void setOptionAngularPosition(const QString &value);
             Q_INVOKABLE ModelTable* skinRegion() const;
             Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
@@ -388,6 +399,8 @@ namespace piper {
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
+            bool controlPointOnParent() const;
+            bool centerScaleOnParent() const;
             double anglerotationaxe() const;
             double angletilt() const;
             bool optionScaleSkeleton() const;

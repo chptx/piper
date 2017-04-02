@@ -566,5 +566,21 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
         }
     }
 
+}
 
+
+std::list<std::string> AnthropoModel::listComponents() const {
+    std::list<std::string> list;
+    for (auto const& cur : m_components)
+        list.push_back(cur.first);
+    return list;
+}
+
+std::set<std::string> AnthropoModel::getRootComponentName() const {
+    m_roots.clear();
+    for (auto const & cur : m_components) {
+        if (!cur.second->hasParent())
+            m_roots.insert(cur.second->name());
+    }
+    return m_roots;
 }

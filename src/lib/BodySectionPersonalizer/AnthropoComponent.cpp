@@ -132,6 +132,15 @@ void AbstractAnthropoComponentNode::setPosition(double const& value) {
     setComputed(false);
 }
 
+bool AbstractAnthropoComponentNode::controlPointOnParent() const {
+    return m_cp_onparent ;
+}
+
+void AbstractAnthropoComponentNode::setControlPointOnParent(bool const& value) {
+    m_cp_onparent = value;
+    setComputed(false);
+}
+
 void AbstractAnthropoComponentNode::setParent(AbstractAnthropoComponentNode * component) {
     parent = component;
     if (component!= nullptr)

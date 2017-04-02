@@ -196,6 +196,19 @@ namespace piper {
             */
             void setPosition(double const& value);
             /*!
+            *  \brief is a control point defined n parent
+            *
+            * \return: true or false
+            */
+            bool controlPointOnParent() const;
+            /*!
+            *  \brief defines if a control point is defined on parent
+            *
+            * \param value: the normalized position
+            */
+            void setControlPointOnParent(bool const& value);
+
+            /*!
             *  \brief define a frame on the component at normalized position (the definition of the position depends of the componentNode Type
             *
             * \param model: a human body model

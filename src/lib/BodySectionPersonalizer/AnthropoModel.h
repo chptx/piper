@@ -50,6 +50,7 @@ namespace piper {
             void check();
             void clearAnthropoModel();
 
+            std::list<std::string> listComponents() const;
             bool hasAnthropoComponent(std::string const& name) const;
             AbstractAnthropoComponentNode* getAnthropoComponent(std::string const& compname);
             AbstractAnthropoComponentNode const*const getAnthropoComponent(std::string const& compname) const;
@@ -143,9 +144,7 @@ namespace piper {
             void setScalingRelative(bool const& truefalse);
 
             void setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
-            std::set<std::string> const& getRootComponentName() const {
-                return m_roots;
-            }
+            std::set<std::string> getRootComponentName() const;
 
             std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
                 return m_controlpointsHeight_source;
@@ -161,7 +160,7 @@ namespace piper {
             ComponentList m_bodysegment, m_bodysection;
             AnthropoComponentCont m_components;
             AnthropoBodyDimensionCont m_bodydimension;
-            std::set<std::string> m_roots;
+            mutable std::set<std::string> m_roots;
             //height scaling
             OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;

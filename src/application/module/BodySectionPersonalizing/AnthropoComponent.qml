@@ -48,10 +48,7 @@ ModuleToolWindow
             placeholderText: qsTr("component name")
             property bool spy
             onAccepted: {
-                //                console.log("onAccepted " + name.text)
                 name.spy = _myBodySectionPersonalizing.renameComponent(_myBodySectionPersonalizing.currentComponent, name.text)
-                //                if (!(spy))
-                //                    _warningDialog.open()
                 if (spy) {
                     _myBodySectionPersonalizing.currentComponent = name.text
                 }
@@ -83,11 +80,65 @@ ModuleToolWindow
                 else
                     -1
             }
-            Connections {
-                target: _myBodySectionPersonalizing
-                onCurrentComponentChanged: comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
+            onModelChanged:  {
+                if (_myBodySectionPersonalizing != null)
+                    comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
             }
         }
+        Label {
+            Layout.columnSpan: 1
+            Layout.fillWidth : true
+            text: "Parent"
+        }
+        ComboBox {
+            id: compparent
+            Layout.columnSpan: 1
+            Layout.fillWidth : true
+            model: _myBodySectionPersonalizing.listComponents
+            enabled: true
+            currentIndex: {
+                if (_myBodySectionPersonalizing!==null)
+                    find(_myBodySectionPersonalizing.currentComponentParent)
+                else
+                    -1
+            }
+            onModelChanged: {
+                if (_myBodySectionPersonalizing !== null)
+                    compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
+            }
+            onCurrentIndexChanged:  {
+                if (_myBodySectionPersonalizing !== null && _myBodySectionPersonalizing.currentComponentParent != currentText)
+                    _myBodySectionPersonalizing.setCurrentComponentParent(currentText)
+            }
+
+        }
+
+        Label {
+            Layout.columnSpan: 1
+            Layout.fillWidth : true
+            text: "center scaling"
+        }
+        CheckBox {
+            id: compCenterCheck
+            Layout.fillWidth : true
+            enabled: comptype.currentText != "none"
+            text: qsTr("on parent")
+            onClicked: _myBodySectionPersonalizing.centerScaleOnParent=checked
+            Component.onCompleted:  {
+                if (_myBodySectionPersonalizing !== null)
+                    checked = _myBodySectionPersonalizing.centerScaleOnParent
+            }
+        }
+
+        Connections {
+            target: _myBodySectionPersonalizing
+            onCurrentComponentChanged: {
+                comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
+                compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
+                compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
+            }
+        }
+
 
     }
 

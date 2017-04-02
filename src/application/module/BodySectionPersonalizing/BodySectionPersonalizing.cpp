@@ -837,6 +837,15 @@ namespace piper {
             return m_listBodySegment->data();
         }
 
+        QStringList BodySectionPersonalizing::listComponents() const {
+            m_anthropoModel.listComponents();
+            QStringList list;
+            list.append("none");
+            for (auto const& cur : m_anthropoModel.listComponents())
+                list.append(QString::fromStdString(cur));
+            return list;
+        }
+
         QString BodySectionPersonalizing::currentComponent() const {
             return QString::fromStdString(m_currentComponent);
         }
@@ -846,6 +855,16 @@ namespace piper {
                 return QString::fromStdString(AnthropoComponentType_str[(unsigned int)m_anthropoModel.getAnthropoComponent(m_currentComponent)->type()]);
             else
                 return "";
+        }
+
+        QString BodySectionPersonalizing::currentComponentParent() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) &&
+                m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
+                return QString::fromStdString(m_anthropoModel.getAnthropoComponent(m_currentComponent)->getParent()->name());
+            }
+            else {
+                return "none";
+            }
         }
 
         QString BodySectionPersonalizing::currentBodySection() const {
@@ -875,6 +894,26 @@ namespace piper {
             //    m_currentComponent = componentname.toStdString();
             //    emit currentComponentChanged();
             //}
+        }
+
+        void BodySectionPersonalizing::setCurrentComponentParent(QString const& componentparent) {
+            std::string newparent = componentparent.toStdString();
+            if (newparent != m_currentComponent && m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                bool spy = false;
+                if (node->hasParent() && node->getParent()->name() != newparent) {
+                    node->removeParent();
+                    spy = true;
+                }
+                if (newparent != "none" && m_anthropoModel.hasAnthropoComponent(newparent)) {
+                    node->setParent(m_anthropoModel.getAnthropoComponent(newparent));
+                    spy = true;
+                }
+                if (spy) {
+                    emit currentComponentChanged();
+                    emit anthropoModelChanged();
+                }
+            }
         }
 
         void BodySectionPersonalizing::setCurrentBodySegment(QString const& segmentname) {
@@ -1135,17 +1174,54 @@ namespace piper {
         }
 
 		double BodySectionPersonalizing::position() const  {
-            if (m_currentBodysection.size() > 0) {
-                return m_anthropoModel.getAnthropoBodySection(m_currentBodysection)->getPosition();
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->getPosition();
 			}
-			else return 0;
+			else return 0.0;
 		}
-		
+
+        bool BodySectionPersonalizing::controlPointOnParent() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->controlPointOnParent();
+            }
+            else return false;
+            return false;
+        }
+
+        void BodySectionPersonalizing::setControlPointOnParent(const bool &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                if (node->controlPointOnParent() != value  && node->hasParent()) {
+                    node->setControlPointOnParent(value);
+                    emit this->currentComponentChanged();
+                    emit this->anthropoModelChanged();
+                }
+            }
+        }
+
+        bool BodySectionPersonalizing::centerScaleOnParent() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->centerOnParent();
+            else return false;
+        }
+
+        void BodySectionPersonalizing::setCenterScaleOnParent(const bool &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                if (node->centerOnParent() != value && node->hasParent()) {
+                    node->setCenterOnParent(value);
+                    emit this->currentComponentChanged();
+                    emit this->anthropoModelChanged();
+                }
+            }
+        }
+
 		void BodySectionPersonalizing::setPosition(const double &value) {
 			if (value == position())
 				return;
-			if (m_currentBodysection.size() > 0) {
-                m_anthropoModel.getAnthropoBodySection(m_currentBodysection)->setPosition(value);
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
+                m_anthropoModel.getAnthropoComponent(m_currentComponent)->setPosition(value);
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
             }
 		}
