@@ -121,7 +121,7 @@ ModuleToolWindow
         CheckBox {
             id: compCenterCheck
             Layout.fillWidth : true
-            enabled: comptype.currentText != "none"
+            enabled: _myBodySectionPersonalizing.currentComponentParent !== "none"
             text: qsTr("on parent")
             onClicked: _myBodySectionPersonalizing.centerScaleOnParent=checked
             Component.onCompleted:  {
@@ -136,6 +136,7 @@ ModuleToolWindow
                 comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
                 compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
                 compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
+                compCenterCheck.enabled = _myBodySectionPersonalizing.currentComponentParent !== "none"
             }
         }
 
