@@ -13191,47 +13191,51 @@ namespace piper {
 			tibia.close();
 		}
 
-		void MainRepositioning::Delaunay_Right_Foot_Repositioning(set<hbm::Id>* sidnodes, FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
+		void MainRepositioning::Delaunay_Right_Foot_Repositioning( FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 
 			/*******************************************Flesh Nodes*************************************************************************/
 
+			VId fleshfoot;
+			meta_ent.genericmetadata("Flesh_right_foot").getGMNodesIds(fem, fleshfoot);
 
 
-			std::vector<NodePtr> Left_dev_lower_leg_ini;
-			std::set<Id> Left_dev_lower_leg_ids;
-			std::map<Id, ModCoord> modcordin;
-			std::map<Id, ModCoord> modify_cord;
 
-			std::set<Id> sidnodes_Left_dev_lower_leg; //stores node ids in a set
-			Left_dev_lower_leg_ids = *sidnodes;
-
-			for (auto it = Left_dev_lower_leg_ids.begin(); it != Left_dev_lower_leg_ids.end(); it++)
-			{
-				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+			/*			VId::iterator it;
+			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+			for (int i = 0; i < c1ID.size(); i++){
+			if (*it == c1ID.at(i)){
+			fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+			i--;
 			}
+			}
+			}
+			*/
 
-			//				meta_ent.modifiedcord = modify_cord;
 
-			/*******************************************Flesh Nodes*************************************************************************/
+			std::vector<NodePtr> fleshnodesvec;
+			for (auto it = fleshfoot.begin(); it != fleshfoot.end(); it++)
+			{
+				fleshnodesvec.push_back(fem.get<Node>(*it));
+			}
 
 
 			std::vector<point> vec_point;
-			vec_point.clear();
 
-			std::string tetgen_in_path = tmpPath + "/Right_foot_contour.node";
-			std::string tetgen_out_path = tmpPath + "/Right_foot_contour_final_run.node";
-
+			std::string tetgen_in_path = "Right_foot_contour.node";
+			std::string tetgen_out_path = "Right_foot_contour_final_run.node";
 
 			if (del_map == true){
-				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
 			}
 			else{
-				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, fleshnodesvec);    	/*!< Do not do the preprocessing */
+
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -13239,11 +13243,6 @@ namespace piper {
 			}
 
 
-			*sidnodes = Left_dev_lower_leg_ids;
-			Left_dev_lower_leg_ini.clear();
-			Left_dev_lower_leg_ids.clear();
-			sidnodes_Left_dev_lower_leg.clear();
-			vec_point.clear();
 		}
 
 		void MainRepositioning::Delaunay_Left_Foot_Repositioning( FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
@@ -13253,7 +13252,7 @@ namespace piper {
 			/*******************************************Flesh Nodes*************************************************************************/
 
 			VId fleshfoot;
-			meta_ent.genericmetadata("Left_FootFlesh").getGMNodesIds(fem, fleshfoot);
+			meta_ent.genericmetadata("Flesh_left_foot").getGMNodesIds(fem, fleshfoot);
 
 
 
@@ -22374,20 +22373,15 @@ namespace piper {
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
 			std::string name;
-			std::vector<hbm::Contour*> ankle_to_calf, ankle, foot;
 
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			ankle_to_calf = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-//			std::cout << name << " contour count: " << ankle_to_calf.size() << std::endl;
 
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->name;
-			ankle = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointcont;
-//			std::cout << name << " contour count: " << ankle.size() << std::endl;
+			std::cout << "12" << std::endl;
+			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Right_leg")->brcont;
+			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Right_foot")->brcont;
+			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("ankler")->jointcont;
 
-			name = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			foot = meta_ent.ctrl_line.root->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-//			std::cout << name << " contour count: " << foot.size() << std::endl;
 
+			
 
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfr_distal");
@@ -22666,8 +22660,8 @@ namespace piper {
 			
 
 
-			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_foot_contour.k", true, false, ankle, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL(tmpPath + "/Right_foot_contour_final_run.k", true, true, ankle, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Right_foot_contour.k", true, false, ankle, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Right_foot_contour_final_run.k", true, true, ankle, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

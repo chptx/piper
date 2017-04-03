@@ -1197,9 +1197,9 @@ namespace piper {
 								  {
 									  pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
 								  }
-								  else if (!m_meta.hasGenericmetadata("Flesh_left_leg"))
+								  else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
 								  {
-									  pCritical() << "Missing Flesh_left_leg genericmetadata";
+									  pCritical() << "Missing Flesh_left_foot genericmetadata";
 								  }
 								  else if (!m_meta.hasEntity("Skin_of_left_free_lower_limb")){
 									  pCritical() << "Missing entity so contours can't be craeted on left free lower limb";
@@ -1405,9 +1405,9 @@ namespace piper {
 											 else if (!m_meta.hasLandmark("footl_distal")){
 												 pCritical() << "Missing footl_distal landmark";
 											 }
-											 else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
+											 else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
 											 {
-												 pCritical() << "Missing Left_FootFlesh genericmetadata";
+												 pCritical() << "Missing Flesh_left_foot genericmetadata";
 											 }
 											 else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
 												 pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
@@ -1456,40 +1456,12 @@ namespace piper {
 											 else if (!m_meta.hasLandmark("footr_distal")){
 												 pCritical() << "Missing footr_distal landmark";
 											 }
-											 else if (!m_meta.hasGenericmetadata("Right_Foot"))
+											 else if (!m_meta.hasGenericmetadata("Flesh_right_foot"))
 											 {
-												 pCritical() << "Missing Right_Foot genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+												 pCritical() << "Missing Flesh_right_foot genericmetadata";
 											 }
 											 else{
-												 std::vector<std::string> landmarkvec;
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-												 double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->joint_splinet2);
-												 m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->jointangle;
-
-												 pInfo() << "current angle between tibia and second metatarsal of footskeleton is :" << angle << " The max and min angle between tibia and second metatarsal of foot skeleton can be 126 and 81 degree respectively.";
-												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-
-												 pInfo() << "Absolute angle" << angle;
-												 //							flexion_angle = 58.328 - flexion_angle;
-												 double angle_limit = angle + flexion_angle;
-
-												 if (angle_limit > 126){
-													 flexion_angle = 126 - angle;
-													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at ankle joint. The max angle limit is 126 degree angle between tibia and second metatarsal of foot skeleton. So the maximum flexion which can occur from the current position is " << flexion_angle;
-												 }
-												 else if (angle_limit < 81){
-													 flexion_angle = 81 - angle;
-													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at ankle joint. The min angle limit is 81 degree angle between tibia and second metatarsal of foot skeleton. So the minimum flexion which can occur from the current position is " << flexion_angle;
-												 }
-												 else{
-													 pInfo() << "flexion angle is in the permissible limits: " << flexion_angle;
-												 }
 												 reposAngle = flexion_angle;
 												 pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
 												 main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
@@ -2743,20 +2715,7 @@ namespace piper {
 								  case 1:{
 
 
-											 if (m_meta.hasGenericmetadata("Right_Foot")){
-												 pInfo() << "Flexion of right Ankle ";
-												 SId nid_content_right_foot;
-												 if (m_meta.hasGenericmetadata("Right_Foot"))
-												 {
-													 VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-												 }
-												 main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-											 }
-											 else{
-												 pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
-											 }
+									  main_repo.Delaunay_Right_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
 											 break;
 								  }
@@ -2817,7 +2776,7 @@ namespace piper {
 													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
 														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
 												 }
-												 main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+//												 main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 											 }
 											 else{
 												 pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";

@@ -321,7 +321,7 @@ namespace piper {
 
 			void Delaunay_Left_Foot_Repositioning( hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
-			void Delaunay_Right_Foot_Repositioning(std::set<hbm::Id>* sidnodes, hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+			void Delaunay_Right_Foot_Repositioning(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 			void DelaunayPersonalizationHip(hbm::VId* sidnodes, hbm::FEModel& fem1, std::map<hbm::Id, hbm::ModCoord>* modcords, bool del_map, std::string tmpPath);
 
