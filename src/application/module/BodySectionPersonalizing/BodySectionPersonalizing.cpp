@@ -541,6 +541,8 @@ namespace piper {
             toggleBonePreview(false);
             toggleSkinPreview(false);
             m_anthropoModel.resetKrigingInterface();
+            m_anthroDisplay->setBonePreviewValid(false);
+            m_anthroDisplay->setSkinPreviewValid(false);
             emit krigingReset();
         }
 
@@ -1602,7 +1604,7 @@ namespace piper {
 
         void BodySectionPersonalizing::toggleSkinPreview(bool visible)
         {
-            if (m_anthropoModel.getIsSkinValid())
+            if (m_anthropoModel.getIsSkinValid() && m_anthroDisplay->getSkinPreviewValid())
             {
                 m_anthroDisplay->visibleSkinPreview(visible, false, false);
                 Context::instance().display().Render();
@@ -1630,7 +1632,7 @@ namespace piper {
 
         void BodySectionPersonalizing::toggleBonePreview(bool visible)
         {
-            if (m_anthropoModel.getIsBonesValid())
+            if (m_anthropoModel.getIsBonesValid() && m_anthroDisplay->getBonePreviewValid())
             {
                 m_anthroDisplay->visibleBonePreview(visible, false, false);
                 Context::instance().display().Render();

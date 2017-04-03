@@ -35,10 +35,9 @@ namespace piper {
         }
         
         void KrigingDisplay::deleteModuleActors() {
-            m_display->RemoveNonpersistentActors();
+            m_display->RemoveNonpersistentActors(); // all the preview actors are added as nonpersistent
             drawnControlPointsSource.clear();
             drawnControlPointsTarget.clear();
-            m_display->RemoveActor(previewSkinName);
             m_TargetAssoMesh.clear();
             m_skinPreviewValid = false;
             m_bonePreviewValid = false;
@@ -279,11 +278,28 @@ namespace piper {
         void KrigingDisplay::setSkinPreviewValid(bool valid)
         {
             m_skinPreviewValid = valid;
+            if (!valid)
+                m_display->RemoveActor(previewSkinName);
+        }
+
+        bool KrigingDisplay::getSkinPreviewValid()
+        {
+            return m_skinPreviewValid;
         }
 
         void KrigingDisplay::setBonePreviewValid(bool valid)
         {
             m_bonePreviewValid = valid;
+            if (!valid)
+            {
+                for (auto cur : m_bonePreview)
+                    m_display->RemoveActor(cur.first);
+            }
+        }
+
+        bool KrigingDisplay::getBonePreviewValid()
+        {
+            return m_bonePreviewValid;
         }
 
         void KrigingDisplay::updateSkinPreview(bool forcereset)

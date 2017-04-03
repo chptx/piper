@@ -54,7 +54,9 @@ namespace piper {
             Q_INVOKABLE void updateBonePreview(bool forcereset);
 
             Q_INVOKABLE void setSkinPreviewValid(bool valid);
+            bool getSkinPreviewValid();
             Q_INVOKABLE void setBonePreviewValid(bool valid);
+            bool getBonePreviewValid();
             Q_INVOKABLE void visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
             Q_INVOKABLE void visibleBonePreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
 
