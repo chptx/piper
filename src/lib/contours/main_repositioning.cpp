@@ -8897,6 +8897,8 @@ namespace piper {
 				, -3, 3, 0, 0
 				, 1, 0, 0, 0;
 
+
+			std::ofstream kneecomparison("kneecomparison.txt");
 			/**
 			* Step 7
 			* All contours in initial state are saved in initial_contour_points member variable of contour class ( Left Knee Lower Contours  )
@@ -8908,7 +8910,10 @@ namespace piper {
 			keyword_file << size_t << std::endl;
 			int knum = 0;
 			keyword_file << "*NODE";
-			for (int j = 0; j<size_t; j++){
+
+
+
+/*			for (int j = 0; j<size_t; j++){
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = knee.at(j)->contour_points;
 				knee.at(j)->modified_contour_points = rotated_contour;
@@ -8931,6 +8936,7 @@ namespace piper {
 
 				keyword_file << endl << setw(8) << knum++ << setw(16) << knee.at(j)->centroid.getCoordX() << setw(16) << knee.at(j)->centroid.getCoordY() << setw(16) << knee.at(j)->centroid.getCoordZ();
 
+				kneecomparison << "cont gen t val: " << knee.at(j)->uvalue << "      calculated u val: " << tvalue << std::endl;
 
 				if (tvalue >= 0 && tvalue < 1){
 					
@@ -8964,6 +8970,69 @@ namespace piper {
 						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 
 					test_abcd << "knee_lower:" << j << "   " << flexion_angle << endl;
+
+				}
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes_final.push_back(**it);
+					knee.at(j)->final_contour_points.push_back(**it);
+				}
+				knee.at(j)->modified_contour_points = rotated_contour;
+			}
+*/
+
+
+			for (int j = 0; j<size_t; j++){
+				vector<NodePtr> cur_contour, rotated_contour;
+				cur_contour = knee.at(j)->contour_points;
+				knee.at(j)->modified_contour_points = rotated_contour;
+				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
+					flexion_lknee_nodes.push_back(**it);
+					knee.at(j)->initial_contour_points.push_back(**it);
+				}
+
+
+				Node centi = knee.at(j)->centroid_calculation();
+				double centx = knee.at(j)->centroid.getCoordX();
+				double centy = knee.at(j)->centroid.getCoordY();
+				double centz = knee.at(j)->centroid.getCoordZ();
+				vectors contours_parallel_axis_a1(centx, centy, centz);
+				vectors contours_parallel_axis_b1 = contours_parallel_axis_a1 + femur_flexion_axis_b - femur_flexion_axis_a;
+
+				keyword_file << endl << setw(8) << knum++ << setw(16) << knee.at(j)->centroid.getCoordX() << setw(16) << knee.at(j)->centroid.getCoordY() << setw(16) << knee.at(j)->centroid.getCoordZ();
+
+				kneecomparison << "cont gen t val: " << knee.at(j)->uvalue;
+				tvalue = knee.at(j)->uvalue;
+
+				if (tvalue >= 0 && tvalue < 1){
+
+
+					if (j < 4){
+						Eigen::MatrixXd tvaluemat(1, 4);
+						tvaluemat << tvalue*tvalue*tvalue, tvalue*tvalue, tvalue, 1;
+						pointx = tvaluemat*bezier_mat*Bezier_pts_mat;
+						double ax = pointx(0, 0);
+						double ay = pointx(0, 1);
+						double az = pointx(0, 2);
+						vectors CC(ax, ay, az);
+						contours_parallel_axis_b = CC + femur_flexion_axis_b - femur_flexion_axis_a;
+						cur_contour = knee.at(j)->contour_points;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						//						rotated_contour = repo.rotate_this_contour(&cur_contour, tvalue*flexion_angle, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						test_abcd << "knee_upper:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+					else{
+
+						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+						double angle_corr = flexion_angle - tvalue*flexion_angle;
+						rotated_contour = repo.rotate_this_contour(&cur_contour, -angle_corr, contours_parallel_axis_a1, contours_parallel_axis_b1);
+						test_abcd << "knee_lower:" << j << "   " << tvalue*flexion_angle << endl;
+
+					}
+				}
+				else{
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+
 
 				}
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
