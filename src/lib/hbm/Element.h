@@ -96,7 +96,7 @@ namespace piper {
             *  \param elem2d: vector of \a ElemDef
             *  \return true if \a vecElemDef forms a closed surface
             */
-            static bool checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, int& numberClosePositiveSurface, int& numberCloseNegativeSurface, bool& hasInvertedElements);
+            static bool checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, bool& hasInvertedElements);
             static double computeVolume(std::vector<ElemDef>const& elem2d, const FEModel& femodel);
 			void setElemDef( const ElemDef& elemdef);
             void set( const ElemDef& elemdef) {setElemDef( elemdef);}
