@@ -41,8 +41,6 @@ Dialog {
         "Maximum amount of control points per box (box will be splitted if it has more)",
         "Maximum amount of all points per box (box will be splitted if it has more)",
         "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
-        "Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated",
-        "Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter"
     ]
 
     property int helpLabelWidth : 200
@@ -92,8 +90,6 @@ Dialog {
         param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
         param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
         param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
-        param_Kriging_decimationRadius.text = moduleParameter.Kriging_decimationRadius;
-        param_Kriging_decimationDeviation.text = moduleParameter.Kriging_decimationDeviation;
 
     }
 
@@ -456,48 +452,6 @@ Dialog {
                         moduleParameter.Kriging_splitBoxOverlap = sliderValue
                     }
                 }
-                Label
-				{
-					Layout.row: 5
-					Layout.column : 0
-					id: deciRadius
-					text : qsTr("Influence radius of points when considering decimation: ")
-				}
-				TextField
-				{
-					Layout.row: 5
-					Layout.column : 1
-					id: param_Kriging_decimationRadius
-                    validator : DoubleValidator{ bottom: 0; }
-					font.pointSize : 9
-                    horizontalAlignment : Text.AlignRight				
-                    onTextChanged :
-                    {
-                        if (acceptableInput)
-                            moduleParameter.Kriging_decimationRadius = parseFloat(text);
-                    }
-				}
-                Label
-				{
-					Layout.row: 6
-					Layout.column : 0
-					id: deciDeviation
-					text : qsTr("Maximal deviation from average displacement: ")
-				}
-				TextField
-				{
-					Layout.row: 6
-					Layout.column : 1
-					id: param_Kriging_decimationDeviation
-                    validator : DoubleValidator{ bottom: 0; }
-					font.pointSize : 9
-                    horizontalAlignment : Text.AlignRight		
-                    onTextChanged :
-                    {
-                        if (acceptableInput)
-                            moduleParameter.Kriging_decimationDeviation = parseFloat(text);
-                    }
-				}
             }
         }
     }

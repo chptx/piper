@@ -556,6 +556,36 @@ namespace piper
             return m_nuggetBoneWeight;
         }
 
+        double AnthropoModel::getDecimationRadius()
+        {
+            return m_deciRadius;
+        }
+
+        double AnthropoModel::getDecimationDeviation()
+        {
+            return m_deciDeviation;
+        }
+
+        void AnthropoModel::setDecimationRadius(double radius)
+        {
+            if (radius != m_deciRadius)
+            {
+                m_deciRadius = radius;
+                m_decimationValid = false;
+                m_nuggetsValid = false;
+            }
+        }
+
+        void AnthropoModel::setDecimationDeviation(double deviation)
+        {
+            if (deviation != m_deciRadius)
+            {
+                m_deciDeviation = deviation;
+                m_decimationValid = false;
+                m_nuggetsValid = false;
+            }
+        }
+
         void AnthropoModel::setNuggetBoneWeight(double weight)
         {
             if (weight >= 0 && weight <= 1)
@@ -742,7 +772,7 @@ namespace piper
             }
         }
 
-        void AnthropoModel::decimateCtrlPoints(double vicinityRadius, double decimateAvgDev)
+        void AnthropoModel::decimateCtrlPoints()
         {
             if (!m_decimationValid)
             {
@@ -766,7 +796,7 @@ namespace piper
                     m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
                     m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
                     vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                    pointSrcLoc->FindPointsWithinRadius(vicinityRadius, curPointSrc, neighbors);
+                    pointSrcLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
                     for (int axis = 0; axis < 3; axis++)
                         avgDisplacement[axis] = 0;
                     double distSum = 0;
@@ -789,7 +819,7 @@ namespace piper
                     {
                         vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
                         double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointDisplacement));
-                        if (deviationFromAvg <= decimateAvgDev)
+                        if (deviationFromAvg <= m_deciDeviation)
                             mapRejected[i] = true;
                     }
                 }
@@ -799,7 +829,7 @@ namespace piper
             }
         }
 
-        void AnthropoModel::computeNuggetsSmartKriging(double vicinityRadius)
+        void AnthropoModel::computeNuggetsSmartKriging()
         {
             if (!m_nuggetsValid)
             {
@@ -826,7 +856,7 @@ namespace piper
                         double distSumSkin = 0, distSumBone = 0;
                         m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
                         m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
-                        pointTargetLoc->FindPointsWithinRadius(vicinityRadius, curPointSrc, neighbors);
+                        pointTargetLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
                         vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
                         for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                         {
@@ -876,13 +906,11 @@ namespace piper
         }
 
         void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
-            unsigned int boxSplitCP, unsigned int boxSplitAll,
-            double vicinityRadius, double decimateAvgDev, double globalNugget)
+            unsigned int boxSplitCP, unsigned int boxSplitAll, double globalNugget)
         {
-            std::cout << boxSplitCP << " " << boxSplitAll << " " << " " << vicinityRadius << " " << decimateAvgDev << " " <<  std::endl;
             this->globalNugget = globalNugget;
-            decimateCtrlPoints(vicinityRadius, decimateAvgDev);
-            computeNuggetsSmartKriging(vicinityRadius);
+            decimateCtrlPoints();
+            computeNuggetsSmartKriging();
             // now use the obtained out-points as control points and deform everything
             vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
             vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();

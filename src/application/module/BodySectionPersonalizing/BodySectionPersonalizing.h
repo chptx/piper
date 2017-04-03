@@ -283,6 +283,10 @@ namespace piper {
 
                 Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
                 Q_PROPERTY(double nuggetBoneWeight READ nuggetBoneWeight WRITE setNuggetBoneWeight NOTIFY nuggetBoneWeightChanged)
+                Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
+                Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
+                
+                
 
 
         public:
@@ -399,9 +403,12 @@ namespace piper {
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
             // visualizes nuggets on the preview meshes. the meshes must be created before calling this, otherwise it will have no effect
             Q_INVOKABLE void visualizeNuggets(bool skin, bool bones);
+            void visualizeNuggetsOff(bool skin, bool bones);
             Q_INVOKABLE void toggleSkinPreview(bool visible);
             Q_INVOKABLE void toggleBonePreview(bool visible);
             Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
+            Q_INVOKABLE void setDecimationRadius(double radius);
+            Q_INVOKABLE void setDecimationDeviation(double deviation);
             Q_INVOKABLE void computeSmartNuggets();
             Q_INVOKABLE void decimateCtrlPoints();
             Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
@@ -424,6 +431,8 @@ namespace piper {
             QString targetHeight() const;
             bool useGeodesicSkin();
             double nuggetBoneWeight();
+            double decimationRadius();
+            double decimationDeviation();
             piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
             // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
             void resetKrigingInterface();
@@ -436,6 +445,8 @@ namespace piper {
             void currentComponentDeleted();
             void useGeodesicSkinChanged();
             void nuggetBoneWeightChanged();
+            void decimationRadiusChanged();
+            void decimationDeviationChanged();
             void krigingReset();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();

@@ -58,17 +58,66 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     onCheckedChanged: _myBodySectionPersonalizing.setSmartKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
-                Button
-                {
-                    action: decimateCtrlPointsAction
-                    tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
-                    Layout.fillWidth: true
-                }    
                 GroupBox
                 {
+                    Layout.fillWidth: true
+                    title: qsTr("Control points decimation")
+                    ColumnLayout
+                    {      
+                        Layout.fillWidth: true
+                        Label
+				        {
+					        id: deciRadius
+					        text : qsTr("Influence radius of points when considering decimation: ")
+				        }
+				        TextField
+				        {
+                            //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated")
+					        id: param_Kriging_decimationRadius
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("30")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _myBodySectionPersonalizing)
+                                    _myBodySectionPersonalizing.decimationRadius = parseFloat(text);
+                            }
+				        }
+                        Label
+				        {
+					        id: deciDeviation
+					        text : qsTr("Maximal deviation from average displacement: ")
+				        }
+				        TextField
+				        {
+					        id: param_Kriging_decimationDeviation
+                            //tooltip : qsTr("Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter")
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("0.15")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _myBodySectionPersonalizing)
+                                    _myBodySectionPersonalizing.decimationDeviation = parseFloat(text);
+                            }
+				        }
+                        Button
+                        {
+                            action: decimateCtrlPointsAction
+                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+                GroupBox
+                {
+                    Layout.fillWidth: true
                     title: qsTr("Nugget")                    
                     ColumnLayout
                     {
+                        Layout.fillWidth: true
                         LabeledSlider
                         {
                             //tooltip: qsTr("The importance of bone/skin, i.e. which should be respected more. At 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.")
@@ -228,6 +277,7 @@ ModuleToolWindow
         text: "Decimate control points"
         onTriggered: {
             _myBodySectionPersonalizing.decimateCtrlPoints()
+            visNuggetsAction.enabled = false
         }
     }
     

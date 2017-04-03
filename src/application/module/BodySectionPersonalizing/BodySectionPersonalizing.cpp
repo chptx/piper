@@ -1539,8 +1539,6 @@ namespace piper {
                 m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
-                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
-                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION),
                     Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
             }
             else
@@ -1667,15 +1665,32 @@ namespace piper {
             return m_anthropoModel.getNuggetBoneWeight();
         }
 
+        double BodySectionPersonalizing::decimationRadius()
+        {
+            return m_anthropoModel.getDecimationRadius();
+        }
+
+        double BodySectionPersonalizing::decimationDeviation()
+        {
+            return m_anthropoModel.getDecimationDeviation();
+        }
+
+        void BodySectionPersonalizing::setDecimationRadius(double radius)
+        {
+            m_anthropoModel.setDecimationRadius(radius);
+            visualizeNuggetsOff(true, true); // nuggets are no longer valid
+        }
+
+        void BodySectionPersonalizing::setDecimationDeviation(double deviation)
+        {
+            m_anthropoModel.setDecimationDeviation(deviation);
+            visualizeNuggetsOff(true, true); // nuggets are no longer valid
+        }
+
         void BodySectionPersonalizing::setNuggetBoneWeight(const double &weight)
         {
             m_anthropoModel.setNuggetBoneWeight(weight);
-            // turn off scalar visualization
-            Context::instance().display().HighlightElementsByScalarsOff( m_anthroDisplay->previewSkinName);
-            auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
-            for (auto &cur : *bonePrevMeshes)
-                Context::instance().display().HighlightElementsByScalarsOff(cur.first);
-            Context::instance().display().Render();
+            visualizeNuggetsOff(true, true);
         }
 
         void BodySectionPersonalizing::setUseGeodesicSkin(bool usegeodesic)
@@ -1698,8 +1713,8 @@ namespace piper {
 
         void BodySectionPersonalizing::doDecimateCtrlPoints()
         {
-            m_anthropoModel.decimateCtrlPoints(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION));
+            m_anthropoModel.decimateCtrlPoints();
+            visualizeNuggetsOff(true, true);
         }
 
         void BodySectionPersonalizing::computeSmartNuggets()
@@ -1717,7 +1732,20 @@ namespace piper {
 
         void BodySectionPersonalizing::doComputeSmartNuggets()
         {
-            m_anthropoModel.computeNuggetsSmartKriging(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS));
+            m_anthropoModel.computeNuggetsSmartKriging();
+        }
+
+        void BodySectionPersonalizing::visualizeNuggetsOff(bool skin, bool bones)
+        {
+            if (skin)
+                Context::instance().display().HighlightElementsByScalarsOff(m_anthroDisplay->previewSkinName);
+            if (bones)
+            {
+                auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
+                for (auto &cur : *bonePrevMeshes)
+                    Context::instance().display().HighlightElementsByScalarsOff(cur.first);
+            }
+            Context::instance().display().Render();
         }
 
         void BodySectionPersonalizing::visualizeNuggets(bool skin, bool bones)
