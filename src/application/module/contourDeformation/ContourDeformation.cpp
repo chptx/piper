@@ -1513,12 +1513,9 @@ namespace piper {
 											 else if (!m_meta.hasLandmark("footl_distal")){
 												 pCritical() << "Missing footl_distal landmark";
 											 }
-											 else if (!m_meta.hasGenericmetadata("Left_FootFlesh"))
+											 else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
 											 {
-												 pCritical() << "Missing Left_FootFlesh genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+												 pCritical() << "Missing Flesh_left_foot genericmetadata";
 											 }
 											 else{
 
@@ -1561,12 +1558,9 @@ namespace piper {
 											 else if (!m_meta.hasLandmark("footr_distal")){
 												 pCritical() << "Missing footr_distal landmark";
 											 }
-											 else if (!m_meta.hasGenericmetadata("Right_Foot"))
+											 else if (!m_meta.hasGenericmetadata("Flesh_right_foot"))
 											 {
-												 pCritical() << "Missing Right_Foot genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+												 pCritical() << "Missing Flesh_right_foot genericmetadata";
 											 }
 											 else{
 
@@ -2729,58 +2723,19 @@ namespace piper {
 								  switch (reposSide){
 
 								  case 0:{
-											 if (m_meta.hasGenericmetadata("Left_FootFlesh")){
-												 pInfo() << "Twisting of left Ankle";
-												 SId nid_content_right_foot;
-												 if (m_meta.hasGenericmetadata("Left_FootFlesh"))
-												 {
-													 VId idgroupe = m_meta.genericmetadata("Left_FootFlesh").get_groupNode();
-													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-												 }
-												 SId nid_content_right_foot2;
-												 if (m_meta.hasGenericmetadata("Left_FootBone"))
-												 {
-													 VId idgroupe = m_meta.genericmetadata("Left_FootBone").get_groupNode();
-													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-												 }
-												 std::set<unsigned int>::iterator it1;
-												 std::set<unsigned int>::iterator it2;
-												 for (it1 = nid_content_right_foot.begin(); it1 != nid_content_right_foot.end(); it1++) {
-													 for (it2 = nid_content_right_foot2.begin(); it2 != nid_content_right_foot2.end(); it2++){
-														 if (*it1 == *it2){
-															 nid_content_right_foot2.erase(it2);
-														 }
-													 }
-												 }
-												 nid_content_right_foot.insert(nid_content_right_foot2.begin(), nid_content_right_foot2.end());
+									  pInfo() << "delaunnay of left Ankle";
 
-												// main_repo.Delaunay_Left_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-											 }
-											 else{
-												 pCritical() << "Missing Left_FootFlesh generic Meatadata";
-											 }
+									  main_repo.Delaunay_Left_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								 
 											 break;
 								  }
 
 								  case 1:{
 
 
-											 if (m_meta.hasGenericmetadata("Right_Foot")){
-												 pInfo() << "Twisting of right Ankle";
-												 SId nid_content_right_foot;
-												 if (m_meta.hasGenericmetadata("Right_Foot"))
-												 {
-													 VId idgroupe = m_meta.genericmetadata("Right_Foot").get_groupNode();
-													 for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-														 nid_content_right_foot.insert(fem.getGroupNode(*it).get().begin(), fem.getGroupNode(*it).get().end());
-												 }
-//												 main_repo.Delaunay_Right_Foot_Repositioning(&nid_content_right_foot, fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-											 }
-											 else{
-												 pCritical() << "Missing Right_Foot genericmetadata for delaunnay ";
-											 }
+									  main_repo.Delaunay_Right_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
+
 
 											 break;
 								  }
