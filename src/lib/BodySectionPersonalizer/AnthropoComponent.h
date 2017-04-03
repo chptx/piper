@@ -17,6 +17,7 @@
 #include <Eigen/Geometry>
 
 #include <vtkSmartPointer.h>
+#include <vtkUnstructuredGrid.h>
 
 #include <vector>
 #include <array>
@@ -450,6 +451,7 @@ namespace piper {
             std::vector<double> m_pos_controlpoints;
             //section center and normale
             double m_rotY, m_rotaxis;
+            vtkSmartPointer<vtkUnstructuredGrid> m_envVTK;
 
             void doCompute(piper::hbm::HumanBodyModel *const model);
             bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
