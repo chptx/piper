@@ -435,7 +435,6 @@ namespace piper {
             m_antrhopoTreeProxy->sort(0);
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
-            connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::InitModuleData);
 
             //coonect model signals to properties changed signals
