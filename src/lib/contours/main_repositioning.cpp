@@ -9367,6 +9367,7 @@ namespace piper {
 			* All contours in final state are saved in final_contour_points member variable of contour class ( Left Knee Lower Contours  )
 			*/
 			size_t = knee.size();		/*!< Size of Left Foot Contours */
+			
 			for (int j = 0; j<size_t; j++){
 				vector<NodePtr> cur_contour, rotated_contour;
 				cur_contour = knee.at(j)->contour_points;
@@ -9375,9 +9376,9 @@ namespace piper {
 					flexion_lknee_nodes.push_back(**it);
 					knee.at(j)->initial_contour_points.push_back(**it);
 				}
-				abcd_contplane = repo.getAbcdOfContourPlane(*knee.at(j));
+
 //				test_abcd << "abcd_contplane0" << abcd_contplane.at(0) << "    1:" << abcd_contplane.at(1) << "    2:" << abcd_contplane.at(2) << "      3:" << abcd_contplane.at(3) << endl;
-				tvalue = repo.tparam_forrepos(Bezier_pts_mat, abcd_contplane);
+				tvalue = knee.at(j)->uvalue;
 //				uparam << "Knee : " << endl;
 //				uparam << j << "  " << tvalue << endl;
 
@@ -9414,8 +9415,7 @@ namespace piper {
 					}
 				}
 				else{
-					if (j > 3)
-						rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
+					rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, femur_flexion_axis_a, femur_flexion_axis_b);
 //					angles_knee << "knee_lower:" << j << "   " << flexion_angle << endl;
 
 				}
@@ -9425,7 +9425,7 @@ namespace piper {
 				}
 				knee.at(j)->modified_contour_points = rotated_contour;
 			}
-
+			
 			thigh.insert(thigh.end(), knee.begin(), knee.end());
 
 
