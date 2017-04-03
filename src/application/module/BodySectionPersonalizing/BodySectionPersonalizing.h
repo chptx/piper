@@ -282,6 +282,7 @@ namespace piper {
                 Q_PROPERTY(QString targetHeight READ targetHeight WRITE setTargetHeight NOTIFY targetHeightChanged)
 
                 Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
+                Q_PROPERTY(double nuggetBoneWeight READ nuggetBoneWeight WRITE setNuggetBoneWeight NOTIFY nuggetBoneWeightChanged)
 
 
         public:
@@ -403,7 +404,7 @@ namespace piper {
             Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
             Q_INVOKABLE void computeSmartNuggets();
             Q_INVOKABLE void decimateCtrlPoints();
-
+            Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
             void setOperationSignals(bool moduleData, bool anthropomodel, bool deformed);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
@@ -422,6 +423,7 @@ namespace piper {
             QString heightcontrolPoints() const;
             QString targetHeight() const;
             bool useGeodesicSkin();
+            double nuggetBoneWeight();
             piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
             // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
             void resetKrigingInterface();
@@ -433,6 +435,7 @@ namespace piper {
             void currentComponentChanged();
             void currentComponentDeleted();
             void useGeodesicSkinChanged();
+            void nuggetBoneWeightChanged();
             void krigingReset();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();

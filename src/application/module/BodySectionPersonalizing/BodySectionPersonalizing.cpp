@@ -1541,7 +1541,6 @@ namespace piper {
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
                     Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS),
                     Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_DEVIATION),
-                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_BONETOSKINWEIGHT),
                     Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
             }
             else
@@ -1663,6 +1662,22 @@ namespace piper {
             return m_anthropoModel.getUseGeodesicSkin();
         }
 
+        double BodySectionPersonalizing::nuggetBoneWeight()
+        {
+            return m_anthropoModel.getNuggetBoneWeight();
+        }
+
+        void BodySectionPersonalizing::setNuggetBoneWeight(const double &weight)
+        {
+            m_anthropoModel.setNuggetBoneWeight(weight);
+            // turn off scalar visualization
+            Context::instance().display().HighlightElementsByScalarsOff( m_anthroDisplay->previewSkinName);
+            auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
+            for (auto &cur : *bonePrevMeshes)
+                Context::instance().display().HighlightElementsByScalarsOff(cur.first);
+            Context::instance().display().Render();
+        }
+
         void BodySectionPersonalizing::setUseGeodesicSkin(bool usegeodesic)
         {
             m_anthropoModel.setUseGeodesicSkin(usegeodesic);
@@ -1702,8 +1717,7 @@ namespace piper {
 
         void BodySectionPersonalizing::doComputeSmartNuggets()
         {
-            m_anthropoModel.computeNuggetsSmartKriging(0.5,
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS));
+            m_anthropoModel.computeNuggetsSmartKriging(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_DEC_RADIUS));
         }
 
         void BodySectionPersonalizing::visualizeNuggets(bool skin, bool bones)

@@ -24,7 +24,6 @@ namespace piper {
 
     const std::string PARAM_MODULE_KRIG = "Kriging";
     const std::string PARAM_KRIG_NUGGET_DEFAULT = "defaultNugget"; // nugget to apply when no nugget is chosen
-    const std::string PARAM_KRIG_NUGGET_BONETOSKINWEIGHT = "nuggetBoneWeight"; // defines how nugget is distributed among skin and nodes - 0 - 1, 0.5 = equal treatment
 
     // kriging in a box parameters - see KrigingPiperInterface::applyDeformationInABox
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP = "splitThresholdCP";

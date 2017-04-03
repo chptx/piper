@@ -551,6 +551,20 @@ namespace piper
             m_skinTransValid = false;
         }
 
+        double AnthropoModel::getNuggetBoneWeight()
+        {
+            return m_nuggetBoneWeight;
+        }
+
+        void AnthropoModel::setNuggetBoneWeight(double weight)
+        {
+            if (weight >= 0 && weight <= 1)
+            {
+                m_nuggetBoneWeight = weight;
+                m_nuggetsValid = false;
+            }
+        }
+
         void AnthropoModel::scaleSkin()
         {
             if (!m_skinTransValid)
@@ -785,7 +799,7 @@ namespace piper
             }
         }
 
-        void AnthropoModel::computeNuggetsSmartKriging(double nuggetBoneToSkinWeight, double vicinityRadius)
+        void AnthropoModel::computeNuggetsSmartKriging(double vicinityRadius)
         {
             if (!m_nuggetsValid)
             {
@@ -854,7 +868,7 @@ namespace piper
                             avgDistanceBone /= distSumBone;
                         }
                         //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
-                        smartNuggets[i] = -((nuggetBoneToSkinWeight * avgDistanceBone) + ((1 - nuggetBoneToSkinWeight) * avgDistanceSkin));
+                        smartNuggets[i] = -((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
                     }
                 }
                 m_nuggetsValid = true;
@@ -863,15 +877,12 @@ namespace piper
 
         void AnthropoModel::scaleHBMDenseSmartKriging(piper::hbm::Nodes* outputNodes, 
             unsigned int boxSplitCP, unsigned int boxSplitAll,
-            double vicinityRadius, double decimateAvgDev,
-            double nuggetBoneToSkinWeight, double globalNugget)
+            double vicinityRadius, double decimateAvgDev, double globalNugget)
         {
-            std::cout << boxSplitCP << " " << boxSplitAll << " " << " " << vicinityRadius << " " << decimateAvgDev << " " << nuggetBoneToSkinWeight << std::endl;
-            if (nuggetBoneToSkinWeight < 0 || nuggetBoneToSkinWeight > 1)
-                nuggetBoneToSkinWeight = 0.5; // if there is nonsense in the input, use default value
+            std::cout << boxSplitCP << " " << boxSplitAll << " " << " " << vicinityRadius << " " << decimateAvgDev << " " <<  std::endl;
             this->globalNugget = globalNugget;
             decimateCtrlPoints(vicinityRadius, decimateAvgDev);
-            computeNuggetsSmartKriging(nuggetBoneToSkinWeight, vicinityRadius);
+            computeNuggetsSmartKriging(vicinityRadius);
             // now use the obtained out-points as control points and deform everything
             vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
             vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();

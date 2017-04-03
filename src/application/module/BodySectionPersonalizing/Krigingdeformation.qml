@@ -21,38 +21,6 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : itemMargin
 
-        CheckBox
-        {
-            id: skinPreviewCheckbox
-            checked: false
-            text: qsTr("Display skin preview")
-            Layout.fillWidth: true
-            onCheckedChanged :
-            {
-                _myBodySectionPersonalizing.toggleSkinPreview(checked)
-            }
-            Connections
-            {
-                target: _myBodySectionPersonalizing
-                onKrigingReset: skinPreviewCheckbox.checked = false
-            }
-        }
-        CheckBox
-        {
-            id: bonePreviewCheckbox
-            checked: false
-            text: qsTr("Display bones preview")
-            Layout.fillWidth: true
-            onCheckedChanged :
-            {
-                _myBodySectionPersonalizing.toggleBonePreview(checked)
-            }
-            Connections
-            {
-                target: _myBodySectionPersonalizing
-                onKrigingReset: bonePreviewCheckbox.checked = false
-            }
-        }
         GroupBox
         {
             id: smartKrigingOptions
@@ -71,31 +39,7 @@ ModuleToolWindow
                         if (skinPreviewCheckbox.checked)
                             _myBodySectionPersonalizing.toggleSkinPreview(skinPreviewCheckbox.checked)
                     }
-                }
-                Button
-                {
-                    action: decimateCtrlPointsAction
-                    tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
-                    Layout.fillWidth: true
-                }
-                Button
-                {
-                    action: computeNuggetsAction
-                    tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
-                    Layout.fillWidth: true
-                }
-                Button
-                {
-                    action: visNuggetsAction
-                    enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
-                    tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
-                    Layout.fillWidth: true
-                    Connections
-                    {
-                        target: _myBodySectionPersonalizing
-                        onKrigingReset: visNuggetsAction.enabled = false
-                    }
-                }
+                }           
                 CheckBox
                 {
                     id: applyKrigingSkinTarget
@@ -113,6 +57,85 @@ ModuleToolWindow
                //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
                     onCheckedChanged: _myBodySectionPersonalizing.setSmartKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                }
+                Button
+                {
+                    action: decimateCtrlPointsAction
+                    tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
+                    Layout.fillWidth: true
+                }    
+                GroupBox
+                {
+                    title: qsTr("Nugget")                    
+                    ColumnLayout
+                    {
+                        LabeledSlider
+                        {
+                            //tooltip: qsTr("The importance of bone/skin, i.e. which should be respected more. At 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.")
+                            id : param_Kriging_nuggetBoneWeight
+                            Layout.alignment: Qt.AlignRight
+					        sliderMaxValue: 1
+					        sliderMinValue: 0.0
+					        sliderStep: 0.05
+                            sliderText: "Bone-skin nugget distribution ratio:"
+                            sliderValue:  _myBodySectionPersonalizing.nuggetBoneWeight
+                            onSliderValueModified:
+                            {
+                                if (_myBodySectionPersonalizing)
+                                    _myBodySectionPersonalizing.nuggetBoneWeight = sliderValue
+                            }
+                        }
+                        Button
+                        {
+                            action: computeNuggetsAction
+                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
+                            Layout.fillWidth: true
+                        }
+                        Button
+                        {
+                            action: visNuggetsAction
+                            enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
+                            tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
+                            Layout.fillWidth: true
+                            Connections
+                            {
+                                target: _myBodySectionPersonalizing
+                                onKrigingReset: visNuggetsAction.enabled = false
+                            }
+                        }
+                    }
+                }
+                CheckBox
+                {
+                    id: skinPreviewCheckbox
+                    checked: false
+                    text: qsTr("Display intermediate skin target")
+                    Layout.fillWidth: true
+                    onCheckedChanged :
+                    {
+                        _myBodySectionPersonalizing.toggleSkinPreview(checked)
+                    }
+                    Connections
+                    {
+                        target: _myBodySectionPersonalizing
+                        onKrigingReset: skinPreviewCheckbox.checked = false
+                    }
+                }
+                CheckBox
+                {
+                    id: bonePreviewCheckbox
+                    checked: false
+                    text: qsTr("Display intermediate bones target")
+                    Layout.fillWidth: true
+                    onCheckedChanged :
+                    {
+                        _myBodySectionPersonalizing.toggleBonePreview(checked)
+                    }
+                    Connections
+                    {
+                        target: _myBodySectionPersonalizing
+                        onKrigingReset: bonePreviewCheckbox.checked = false
+                    }
                 }
                 Button
                 {
@@ -211,7 +234,7 @@ ModuleToolWindow
     Action {
         id: visNuggetsAction
         enabled: false
-        text: "Visualize nuggets (on previews)"
+        text: "Visualize nuggets of intermediate targets)"
         onTriggered: {
             _myBodySectionPersonalizing.computeSmartNuggets()
             _myBodySectionPersonalizing.visualizeNuggets(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)

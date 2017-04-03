@@ -38,7 +38,6 @@ Dialog {
 
     property var help_param_Kriging : [
         "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
-        "When computing nugget automatically, this defines the importance of bone/skin, i.e. which should be respected more. Takes value 0-1: if it is 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.",
         "Maximum amount of control points per box (box will be splitted if it has more)",
         "Maximum amount of all points per box (box will be splitted if it has more)",
         "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
@@ -95,7 +94,6 @@ Dialog {
         param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
         param_Kriging_decimationRadius.text = moduleParameter.Kriging_decimationRadius;
         param_Kriging_decimationDeviation.text = moduleParameter.Kriging_decimationDeviation;
-        param_Kriging_nuggetBoneWeight.sliderValue = moduleParameter.Kriging_nuggetBoneWeight;
 
     }
 
@@ -408,22 +406,6 @@ Dialog {
                             moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
                     }
     	        }
-                LabeledSlider
-				{
-                    id : param_Kriging_nuggetBoneWeight
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 1
-					Layout.columnSpan : 2
-					sliderMaxValue: 1
-					sliderMinValue: 0.0
-					sliderStep: 0.05
-                    sliderText: "Bone-skin nugget distribution ratio:"
-                    sliderValue:  moduleParameter.Kriging_nuggetBoneWeight
-                    onSliderValueModified:
-                    {
-                        moduleParameter.Kriging_nuggetBoneWeight = sliderValue
-                    }
-                }
                 Label
 				{
                     Layout.alignment: Qt.AlignRight
