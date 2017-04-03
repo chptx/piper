@@ -1675,6 +1675,28 @@ namespace piper {
             return m_anthropoModel.getDecimationDeviation();
         }
 
+        double BodySectionPersonalizing::nuggetScale()
+        {
+            return m_anthropoModel.getNuggetScale();
+        }
+
+        void BodySectionPersonalizing::setNuggetScale(double scale)
+        {
+            m_anthropoModel.setNuggetScale(scale);
+            visualizeNuggetsOff(true, true); // nuggets are no longer valid
+        }
+
+        bool BodySectionPersonalizing::useDefaultNugget()
+        {
+            return m_anthropoModel.getUseDefaultNugget();
+        }
+
+        void BodySectionPersonalizing::setUseDefaultNugget(bool useDefault)
+        {
+            m_anthropoModel.setUseDefaultNugget(useDefault);
+            visualizeNuggetsOff(true, true); // nuggets are no longer valid
+        }
+
         void BodySectionPersonalizing::setDecimationRadius(double radius)
         {
             m_anthropoModel.setDecimationRadius(radius);

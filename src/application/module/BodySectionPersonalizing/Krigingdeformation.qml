@@ -111,8 +111,19 @@ ModuleToolWindow
                         }
                     }
                 }
+                CheckBox
+                {
+                    text: qsTr("Use default nugget on all control points")
+                    checked: false
+                    onCheckedChanged:
+                    {
+                        nuggetGroupBox.enabled = !checked
+
+                    }
+                }
                 GroupBox
                 {
+                    id: nuggetGroupBox
                     Layout.fillWidth: true
                     title: qsTr("Nugget")                    
                     ColumnLayout
@@ -134,6 +145,24 @@ ModuleToolWindow
                                     _myBodySectionPersonalizing.nuggetBoneWeight = sliderValue
                             }
                         }
+                        Label
+				        {
+					        id: deciScale
+					        text : qsTr("Scale factor by which to multiply the nugget: ")
+				        }
+				        TextField
+				        {
+					        id: param_Kriging_nuggetScale
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("1")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _myBodySectionPersonalizing)
+                                    _myBodySectionPersonalizing.nuggetScale = parseFloat(text);
+                            }
+				        }
                         Button
                         {
                             action: computeNuggetsAction

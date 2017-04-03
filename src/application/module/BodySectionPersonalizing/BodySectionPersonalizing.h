@@ -283,8 +283,11 @@ namespace piper {
 
                 Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
                 Q_PROPERTY(double nuggetBoneWeight READ nuggetBoneWeight WRITE setNuggetBoneWeight NOTIFY nuggetBoneWeightChanged)
+                Q_PROPERTY(double nuggetScale READ nuggetScale WRITE setNuggetScale NOTIFY nuggetScaleChanged)
+                Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
                 Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
                 Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
+
                 
                 
 
@@ -409,6 +412,8 @@ namespace piper {
             Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
             Q_INVOKABLE void setDecimationRadius(double radius);
             Q_INVOKABLE void setDecimationDeviation(double deviation);
+            Q_INVOKABLE void setNuggetScale(double scale);
+            Q_INVOKABLE void setUseDefaultNugget(bool useDefault);
             Q_INVOKABLE void computeSmartNuggets();
             Q_INVOKABLE void decimateCtrlPoints();
             Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
@@ -433,6 +438,8 @@ namespace piper {
             double nuggetBoneWeight();
             double decimationRadius();
             double decimationDeviation();
+            double nuggetScale();
+            bool useDefaultNugget();
             piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
             // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
             void resetKrigingInterface();
@@ -447,6 +454,8 @@ namespace piper {
             void nuggetBoneWeightChanged();
             void decimationRadiusChanged();
             void decimationDeviationChanged();
+            void useDefaultNuggetChanged();
+            void nuggetScaleChanged();
             void krigingReset();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();

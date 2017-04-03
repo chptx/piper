@@ -547,7 +547,7 @@ namespace piper
 
         void AnthropoModel::setUseGeodesicSkin(bool usegeo)
         {
-            useGeodesicSkin = usegeo; 
+            m_useGeodesicSkin = usegeo; 
             m_skinTransValid = false;
         }
 
@@ -595,13 +595,37 @@ namespace piper
             }
         }
 
+        void AnthropoModel::setNuggetScale(double scale)
+        {
+            if (m_nuggetScale != scale)
+            {
+                m_nuggetScale = scale;
+                m_nuggetsValid = false;
+            }
+        }
+
+        double AnthropoModel::getNuggetScale()
+        {
+            return m_nuggetScale;
+        }
+
+        void AnthropoModel::setUseDefaultNugget(bool useDefault)
+        {
+            m_useDefaultNugget = useDefault;
+        }
+
+        bool AnthropoModel::getUseDefaultNugget()
+        {
+            return m_useDefaultNugget;
+        }
+
         void AnthropoModel::scaleSkin()
         {
             if (!m_skinTransValid)
             {
                 vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
                 // first deform the skin
-                if (useGeodesicSkin)
+                if (m_useGeodesicSkin)
                     initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, skinMesh);
                 else
                     initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, NULL);
@@ -659,7 +683,7 @@ namespace piper
 
         vtkSmartPointer<vtkDoubleArray> AnthropoModel::createNuggetMapBones()
         {
-            if (m_smartUseBones && !smartNuggets.empty())
+            if (m_smartUseBones && !smartNuggets.empty() && !m_useDefaultNugget)
             {
                 vtkSmartPointer<vtkDoubleArray> nuggetMap = vtkSmartPointer<vtkDoubleArray>::New();
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
@@ -831,7 +855,7 @@ namespace piper
 
         void AnthropoModel::computeNuggetsSmartKriging()
         {
-            if (!m_nuggetsValid)
+            if (!m_nuggetsValid && !m_useDefaultNugget)
             {
                 preprocessSmartKriging();
 
@@ -898,7 +922,7 @@ namespace piper
                             avgDistanceBone /= distSumBone;
                         }
                         //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
-                        smartNuggets[i] = -((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
+                        smartNuggets[i] = -m_nuggetScale * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
                     }
                 }
                 m_nuggetsValid = true;
@@ -948,7 +972,8 @@ namespace piper
                         indexInOrigMesh = inverseNid[iter->get()->getId()];
                     }
                     controlNodeCandidates.push_back(indexInOrigMesh);
-                    ctrlPtWeight[indexInOrigMesh] = smartNuggets[i];
+                    if (!m_useDefaultNugget)
+                        ctrlPtWeight[indexInOrigMesh] = smartNuggets[i];
                 }
             }
            

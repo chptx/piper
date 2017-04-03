@@ -166,7 +166,7 @@ namespace piper {
 
             void setUseGeodesicSkin(bool usegeo);
 
-            bool getUseGeodesicSkin() { return this->useGeodesicSkin; }
+            bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
 
             double getNuggetBoneWeight();
                  
@@ -185,6 +185,21 @@ namespace piper {
             /// of a given point and the displacement of that point for which the point is considered inconsequential for kriging (and therefore is not used).</param>
             void setDecimationDeviation(double deviation);
             double getDecimationDeviation();
+            
+            /// <summary>
+            /// Sets the nugget scale.
+            /// </summary>
+            /// <param name="scale">The multiplier that will be applied to the nugget after it has been automatically computed.</param>
+            void setNuggetScale(double scale);
+            double getNuggetScale();
+            
+            /// <summary>
+            /// Sets the use default nugget.
+            /// </summary>
+            /// <param name="useDefault">If set to <c>true</c>, no smart nugget will be computed, instead the default nugget will be used for all points.</param>
+            void setUseDefaultNugget(bool useDefault);
+            bool getUseDefaultNugget();
+
             
             /// <summary>
             /// Sets the nugget bone weight.
@@ -320,8 +335,8 @@ namespace piper {
             boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
             double globalNugget = 0; // nugget to use for all points if no other nugget is specified
             boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
-            bool useGeodesicSkin = true;
-            double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.1, m_deciRadius = 30;
+            bool m_useGeodesicSkin = true, m_useDefaultNugget = false;
+            double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScale = 1;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);
