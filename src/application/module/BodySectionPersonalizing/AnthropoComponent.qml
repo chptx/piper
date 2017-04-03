@@ -137,7 +137,6 @@ ModuleToolWindow
             Layout.fillWidth : true
             Layout.columnSpan: 2
             title: "Position on parent"
-
             onCheckedChanged: {
                 _myBodySectionPersonalizing.isDefinedFromParent = checked
             }
@@ -160,6 +159,7 @@ ModuleToolWindow
                     decimals: 2
                     valueComponent: compGroupParent.value_position
                     onValueFinalized: {
+                        console.log("onValueFinalized " + positionComp.valueComponent)
                         if (_myBodySectionPersonalizing !== null) {
                             compGroupParent.value_position = positionComp.valueComponent
                             _myBodySectionPersonalizing.currentComponentPosition = positionComp.valueComponent
@@ -186,12 +186,13 @@ ModuleToolWindow
         Connections {
             target: _myBodySectionPersonalizing
             onCurrentComponentChanged: {
+                console.log("onCurrentComponentChanged ")
                 comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
                 compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
                 compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
                 compCenterCheck.enabled = _myBodySectionPersonalizing.currentComponentParent !== "none"
                 compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
-                compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
+                positionComp.valueComponent = _myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
             }
         }
