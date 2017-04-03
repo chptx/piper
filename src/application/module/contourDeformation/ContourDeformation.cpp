@@ -1654,6 +1654,7 @@ namespace piper {
 								  switch (reposSide){
 									  //Left
 								  case 0:{
+									         enableReposButton = true;
 											 pInfo() << "Left " << endl;
 
 											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
@@ -3606,7 +3607,7 @@ namespace piper {
 			else{
 				pCritical() << "file does not exist";
 			}
-
+			createSkinHeadNeck();
 
 
 		}
@@ -3963,6 +3964,44 @@ namespace piper {
 				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 				return list;
 			}
+		}
+
+		void ContourDeformation::createSkinHeadNeck(){
+			std::cout << "\n Creating the Skin_head_neck entity";
+			Entity& head = m_meta.entity("Skin_of_head");
+			std::cout << 1;
+			Entity& neck = m_meta.entity("Skin_of_neck");
+			std::cout << 2;
+
+			VId vid1D, vid2D, vid3D;
+
+			std::vector <std::string> selectedActorNames = { "Skin_of_head", "Skin_of_neck" };
+			SId sId1D, sId2D, sId3D;
+			if (selectedActorNames.size() > 0){
+				for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it){
+					VId ge1D = m_meta.entity(*it).get_groupElement1D();
+					VId ge2D = m_meta.entity(*it).get_groupElement2D();
+					VId ge3D = m_meta.entity(*it).get_groupElement3D();
+
+					for (auto it = ge1D.begin(); it != ge1D.end(); ++it)
+						sId1D.insert(fem.getGroupElements1D(*it).get().begin(), fem.getGroupElements1D(*it).get().end());
+					for (auto it = ge2D.begin(); it != ge2D.end(); ++it)
+						sId2D.insert(fem.getGroupElements2D(*it).get().begin(), fem.getGroupElements2D(*it).get().end());
+					for (auto it = ge3D.begin(); it != ge3D.end(); ++it)
+						sId3D.insert(fem.getGroupElements3D(*it).get().begin(), fem.getGroupElements3D(*it).get().end());
+				}
+
+				for (auto it = sId1D.begin(); it != sId1D.end(); ++it)
+					vid1D.push_back(*it);
+				for (auto it = sId2D.begin(); it != sId2D.end(); ++it)
+					vid2D.push_back(*it);
+				for (auto it = sId3D.begin(); it != sId3D.end(); ++it)
+					vid3D.push_back(*it);
+			}
+			std::cout << 3;
+			MetaEditor metaEditor;
+			metaEditor.addEntity("Skin_head_neck", vid1D, vid2D, vid3D, 0);
+			std::cout << 4;
 		}
 	}
 }
