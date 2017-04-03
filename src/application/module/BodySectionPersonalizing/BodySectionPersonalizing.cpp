@@ -1173,7 +1173,24 @@ namespace piper {
             emit this->anthropoModelChanged();
         }
 
-		double BodySectionPersonalizing::position() const  {
+        bool BodySectionPersonalizing::isDefinedFromParent() const  {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent();
+            }
+            else return false;
+        }
+        
+        void BodySectionPersonalizing::setIsDefinedFromParent(const bool &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
+                if (m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent() != value) {
+                    m_anthropoModel.getAnthropoComponent(m_currentComponent)->setIsDefinedFromParent(value);
+                    emit this->currentComponentChanged();
+                    emit this->anthropoModelChanged();
+                }
+            }
+        }
+
+        double BodySectionPersonalizing::position() const  {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
                 return m_anthropoModel.getAnthropoComponent(m_currentComponent)->getPosition();
 			}
@@ -1185,7 +1202,6 @@ namespace piper {
                 return m_anthropoModel.getAnthropoComponent(m_currentComponent)->controlPointOnParent();
             }
             else return false;
-            return false;
         }
 
         void BodySectionPersonalizing::setControlPointOnParent(const bool &value) {
@@ -1216,15 +1232,15 @@ namespace piper {
             }
         }
 
-		void BodySectionPersonalizing::setPosition(const double &value) {
-			if (value == position())
-				return;
+        void BodySectionPersonalizing::setPosition(const double &value) {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
-                m_anthropoModel.getAnthropoComponent(m_currentComponent)->setPosition(value);
-                emit this->currentComponentChanged();
-                emit this->anthropoModelChanged();
+                if (value != m_anthropoModel.getAnthropoComponent(m_currentComponent)->getPosition() || !m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent()) {
+                    m_anthropoModel.getAnthropoComponent(m_currentComponent)->setPosition(value);
+                    emit this->currentComponentChanged();
+                    emit this->anthropoModelChanged();
+                }
             }
-		}
+        }
 
 		QString BodySectionPersonalizing::bodySegment() const  {
             QString name = "";

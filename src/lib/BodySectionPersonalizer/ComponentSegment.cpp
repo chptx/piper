@@ -161,7 +161,7 @@ void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    if (m_position != -1.0 || m_centerParent) {
+    if (m_fromParent || m_centerParent) {
         return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
@@ -213,7 +213,7 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     m_controlpoints.resize(3, 0);
     m_sectionentity.setIdentity();
     int number = 0;
-    if (m_position != -1.0 && m_cp_onparent)
+    if (m_fromParent && m_cp_onparent)
         number++;
 
     std::vector<bool>::const_iterator it_viapoint = m_cp_viapoint.begin();
@@ -228,13 +228,13 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
     }
     m_controlpoints.resize(3, number);
 
-    if (m_position != -1.0)
+    if (m_fromParent)
         m_component.resize(3, m_viapoint.size() + 1);
     else
         m_component.resize(3, m_viapoint.size());
 
     int count = 0;
-    if (m_position != -1.0) {
+    if (m_fromParent) {
         //std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
@@ -458,7 +458,7 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
 
 bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) {
     // we can set landmark target for mono segment
-    if ((m_position == -1 && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_position != -1))
+    if ((!m_fromParent && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_fromParent))
         return true;
 
     // check if all required landmarks are defined
@@ -483,7 +483,7 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
     m_controlpointsTarget.resize(3, m_controlpoints.cols());
 
     int count = 0;
-    if (m_position != -1.0) {
+    if (m_fromParent) {
         //std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_componentTarget.col(count) = local.translation();

@@ -183,6 +183,8 @@ namespace piper {
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
             virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
+            bool isDefinedFromParent() const { return m_fromParent; }
+            void setIsDefinedFromParent(bool const& truefalse);
             /*!
             *  \brief get the normalized position of the reference frame on parent component
             *
@@ -255,7 +257,7 @@ namespace piper {
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
-
+            bool m_fromParent;
             Eigen::Matrix3Xd m_controlpoints, m_component;
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
             AnthropoFrame m_sectionentity, m_TargetTransf;

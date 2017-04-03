@@ -57,9 +57,10 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
     , m_isComputed(false)
     , m_isTargetComputed(false)
     , parent(nullptr)
-    , m_position(-1.0)
+    , m_position(0.0)
     , m_cp_onparent(true)
-    , m_centerParent(false) {
+    , m_centerParent(false)
+    , m_fromParent(false) {
     m_sectionentity.setIdentity();
 }
 
@@ -71,6 +72,7 @@ void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element
         std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
         element->FirstChildElement("parentPosition")->QueryBoolAttribute("cp_defined", &m_cp_onparent);
         elemValue >> m_position;
+        m_fromParent = true;
     }
     if (element->FirstChildElement("centerPosition") != nullptr)
         element->FirstChildElement("centerPosition")->QueryBoolAttribute("onParent", &m_centerParent);
@@ -81,7 +83,7 @@ void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) 
 {
     AbstractAnthropoComponent::serializeXml(element);
     //position on parent
-    if (m_position != -1.0) {
+    if (m_fromParent) {
         tinyxml2::XMLElement* xmlseg = element->GetDocument()->NewElement("parentPosition");
         xmlseg->SetText(m_position);
         xmlseg->SetAttribute("cp_defined", m_cp_onparent);
@@ -124,7 +126,7 @@ void AbstractAnthropoComponentNode::serializeXmlNode(tinyxml2::XMLElement* eleme
 
 
 double AbstractAnthropoComponentNode::getPosition() const { 
-    return ((m_position == -1.0) ? 0.0 : m_position);
+    return m_position;
 }
 
 void AbstractAnthropoComponentNode::setPosition(double const& value) {
@@ -138,6 +140,7 @@ bool AbstractAnthropoComponentNode::controlPointOnParent() const {
 
 void AbstractAnthropoComponentNode::setControlPointOnParent(bool const& value) {
     m_cp_onparent = value;
+    m_fromParent = true;
     setComputed(false);
 }
 
@@ -196,7 +199,7 @@ void AbstractAnthropoComponentNode::setComputed(bool const& truefalse) {
 
 void AbstractAnthropoComponentNode::setTargetComputed(bool const& truefalse) {
     // if components have landtargets, the target is fully described by them, if first via point is not defined on parent components
-    if (!truefalse && m_position == -1 && m_landtargets.size() != 0)
+    if (!truefalse && !m_fromParent && m_landtargets.size() != 0)
         m_isTargetComputed = true;
     else {
         m_isTargetComputed = truefalse;
@@ -334,6 +337,17 @@ AnthropoFrame const& AbstractAnthropoComponentNode::getLocalFrame(piper::hbm::Hu
     return m_sectionentity;
 }
 
+void AbstractAnthropoComponentNode::setIsDefinedFromParent(bool const& truefalse) {
+    if (this->type() == AnthropoComponentType::SEGMENT && truefalse != m_fromParent) {
+        m_fromParent = truefalse;
+        if (!truefalse) {
+            m_position = 0.0;
+            m_cp_onparent = false;
+        }
+        setComputed(false);
+    }
+
+}
 
 #pragma region AnthropoBodySection
 
@@ -515,7 +529,8 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
     //std::cout << "getPointatPosition 0 " << m_name << " at " << position << std::endl;
     AnthropoFrame local;
     local.setIdentity();
-    if (position >= 0 && position<=360 && compute(model)) {
+    double positiondegree = position * 360;
+    if (positiondegree >= 0 && positiondegree <= 360 && compute(model)) {
         m_component = m_sectionentity.inverse() * m_component;
         Eigen::VectorXd angle, radius;
         radius.resize(m_component.cols());
@@ -528,7 +543,7 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
         }
         double weight, weight2;
         int index, index2, index_first, index_second;
-        (angle.array() - position).abs().matrix().minCoeff(&index);
+        (angle.array() - positiondegree).abs().matrix().minCoeff(&index);
         //std::cout << "getPointatPosition 1a  " << m_name << " - " << index << std::endl;
         if (index == 0) {
             index_first = angle.size() - 1;
@@ -542,9 +557,9 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
             index_first = index - 1;
             index_second = index + 1;
         }
-        index2 = (angulardistance(angle(index_first), position) >= 0 && angulardistance(angle(index), position) <= 0) ? index_first : index_second;
-        weight = fabs(angulardistance(angle(index2), position) / angulardistance(angle(index), angle(index2)));
-        weight2 = fabs(angulardistance(angle(index), position) / angulardistance(angle(index), angle(index2)));
+        index2 = (angulardistance(angle(index_first), positiondegree) >= 0 && angulardistance(angle(index), positiondegree) <= 0) ? index_first : index_second;
+        weight = fabs(angulardistance(angle(index2), positiondegree) / angulardistance(angle(index), angle(index2)));
+        weight2 = fabs(angulardistance(angle(index), positiondegree) / angulardistance(angle(index), angle(index2)));
         m_component = m_sectionentity * m_component;
         local = m_sectionentity;
         local.translation() = m_component.col(index) * weight + m_component.col(index2) * weight2;

@@ -130,6 +130,59 @@ ModuleToolWindow
             }
         }
 
+        GroupBox {
+            id: compGroupParent
+            checkable: true
+            property double value_position: 0.0;
+            Layout.fillWidth : true
+            Layout.columnSpan: 2
+            title: "Position on parent"
+
+            onCheckedChanged: {
+                _myBodySectionPersonalizing.isDefinedFromParent = checked
+            }
+            Component.onCompleted:  {
+                if (_myBodySectionPersonalizing !== null)
+                    checked = _myBodySectionPersonalizing.isDefinedFromParent
+            }
+            GridLayout {
+                anchors.fill: parent
+                anchors.margins : itemMargin
+                columns: 2
+                enabled: compGroupParent.checked
+                SpinSliderComponent {
+                    id: positionComp
+                    title: "position"
+                    Layout.columnSpan: 2
+                    incValue: 0.01
+                    maxValue: 1
+                    minValue: 0
+                    decimals: 2
+                    valueComponent: compGroupParent.value_position
+                    onValueFinalized: {
+                        if (_myBodySectionPersonalizing !== null) {
+                            compGroupParent.value_position = positionComp.valueComponent
+                            _myBodySectionPersonalizing.currentComponentPosition = positionComp.valueComponent
+                        }
+                    }
+                }
+                Label {
+                    Layout.columnSpan: 1
+                    text: "Define Contol Point"
+                }
+                CheckBox {
+                    id: compCpParent
+                    //                    text: qsTr("on parent")
+                    onClicked: _myBodySectionPersonalizing.controlPointOnParent=checked
+                    Component.onCompleted:  {
+                        if (_myBodySectionPersonalizing !== null && checked !== _myBodySectionPersonalizing.controlPointOnParent)
+                            checked = _myBodySectionPersonalizing.controlPointOnParent
+                    }
+                }
+
+            }
+        }
+
         Connections {
             target: _myBodySectionPersonalizing
             onCurrentComponentChanged: {
@@ -137,6 +190,9 @@ ModuleToolWindow
                 compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
                 compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
                 compCenterCheck.enabled = _myBodySectionPersonalizing.currentComponentParent !== "none"
+                compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
+                compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
+                compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
             }
         }
 

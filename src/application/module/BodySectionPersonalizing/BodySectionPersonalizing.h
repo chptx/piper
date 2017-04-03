@@ -236,6 +236,7 @@ namespace piper {
                 Q_PROPERTY(double currentComponentPosition READ position WRITE setPosition NOTIFY currentComponentChanged)
                 Q_PROPERTY(bool controlPointOnParent READ controlPointOnParent WRITE setControlPointOnParent NOTIFY currentComponentChanged)
                 Q_PROPERTY(bool centerScaleOnParent READ centerScaleOnParent WRITE setCenterScaleOnParent NOTIFY currentComponentChanged)
+                Q_PROPERTY(bool isDefinedFromParent READ isDefinedFromParent WRITE setIsDefinedFromParent NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
@@ -314,6 +315,8 @@ namespace piper {
             Q_INVOKABLE void deleteComponent(QString const& sectionname);
             Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
             Q_INVOKABLE bool renameComponent(QString const& oldname, QString const& newname);
+            Q_INVOKABLE bool isDefinedFromParent() const;
+            Q_INVOKABLE void setIsDefinedFromParent(const bool &value);
 
             //BODY SEGMENT
             Q_INVOKABLE ModelTable* modelBodySegment() const;
