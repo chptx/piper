@@ -406,7 +406,9 @@ namespace piper {
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
             // visualizes nuggets on the preview meshes. the meshes must be created before calling this, otherwise it will have no effect
             Q_INVOKABLE void visualizeNuggets(bool skin, bool bones);
-            void visualizeNuggetsOff(bool skin, bool bones);
+            Q_INVOKABLE void visualizeNuggetsOff(bool skin, bool bones);
+            Q_INVOKABLE void visualizeCtrlPoints(bool skin, bool bones);
+            Q_INVOKABLE void visualizeCtrlPointsOff(bool skin, bool bones);
             Q_INVOKABLE void toggleSkinPreview(bool visible);
             Q_INVOKABLE void toggleBonePreview(bool visible);
             Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);

@@ -681,6 +681,31 @@ namespace piper
             }
         }
 
+        void AnthropoModel::createDecimationMapSkin(vtkSmartPointer<vtkPolyData> skinMesh)
+        {
+            if (m_smartUseSkin && m_decimationValid)
+            {
+                vtkSmartPointer<vtkBitArray> deciMap = vtkSmartPointer<vtkBitArray>::New();
+                deciMap->SetNumberOfTuples(skinMesh->GetNumberOfPoints());
+                deciMap->SetNumberOfComponents(1);
+                deciMap->SetName(_PIPER_DECIMATION_MAP);
+                deciMap->FillComponent(0, IS_PRIMITIVE_SELECTED);
+                skinMesh->GetPointData()->AddArray(deciMap);
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+                std::map<Id, vtkIdType> inverseNid;
+                for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
+                size_t i = 0;
+                for (NodePtr n : m_skinTransformed)
+                {
+                    vtkIdType id = inverseNid[n->getId()];
+                    if (mapRejected[i + m_bonesTransformed.size()])// skin nodes are after bone -> offset by number of bone control points
+                        deciMap->SetValue(id, IS_NOT_PRIMITIVE_SELECTED); 
+                    i++;
+                }
+            }
+        }
+
         vtkSmartPointer<vtkDoubleArray> AnthropoModel::createNuggetMapBones()
         {
             if (m_smartUseBones && !smartNuggets.empty() && !m_useDefaultNugget)
@@ -699,10 +724,36 @@ namespace piper
                 {
                     vtkIdType id = inverseNid[n->getId()];
                     if (!mapRejected[i])
-                        nuggetMap->SetValue(id, smartNuggets[i]); // skin nuggets are after bone nuggets -> offset by number of bone control points
+                        nuggetMap->SetValue(id, smartNuggets[i]); 
                     i++;
                 }
                 return nuggetMap;
+            }
+            return NULL;
+        }
+
+        vtkSmartPointer<vtkBitArray> AnthropoModel::createDecimationMapBones()
+        {
+            if (m_smartUseBones && m_decimationValid)
+            {
+                vtkSmartPointer<vtkBitArray> deciMap = vtkSmartPointer<vtkBitArray>::New();
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
+                deciMap->SetNumberOfTuples(nid->GetNumberOfTuples());
+                deciMap->SetNumberOfComponents(1);
+                deciMap->SetName(_PIPER_DECIMATION_MAP);
+                deciMap->FillComponent(0, IS_PRIMITIVE_SELECTED);
+                std::map<Id, vtkIdType> inverseNid;
+                for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
+                size_t i = 0;
+                for (NodePtr n : m_bonesTransformed)
+                {
+                    vtkIdType id = inverseNid[n->getId()];
+                    if (mapRejected[i])
+                        deciMap->SetValue(id, IS_NOT_PRIMITIVE_SELECTED);
+                    i++;
+                }
+                return deciMap;
             }
             return NULL;
         }
@@ -1011,10 +1062,6 @@ namespace piper
                 if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     ctrlPtWeight[inverseNid[skinNid->GetValue(i)]] *= penetrationNuggetFactor;
             }*/
-            
-            vtkSmartPointer<vtkBitArray> sel = vtkSelectionTools::ObtainSelectionArrayPoints(sourceModel, true);
-            for (Id id : controlNodeCandidates)
-                sel->SetValue(id, IS_PRIMITIVE_SELECTED);
 
             std::cout << "skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
                 << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;

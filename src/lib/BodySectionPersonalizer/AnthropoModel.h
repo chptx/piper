@@ -19,6 +19,7 @@
 #include <map>
 
 #define _PIPER_NUGGET_MAP "nuggetMap" // name of the scalar array containing nuggets
+#define _PIPER_DECIMATION_MAP "decimationMap" // name of the scalar array marking decimated points by IS_NOT_PRIMITIVE_SELECTED, not-decimated by IS_PRIMITIVE_SELECTED
 
 namespace piper {
 
@@ -313,6 +314,14 @@ namespace piper {
             /// <returns>Nugget map for all the points. Nodes that are not used as control point have a value of 1, other points are nonpositive.
             /// Returns NULL if nuggets are not computed.</returns>
             vtkSmartPointer<vtkDoubleArray> createNuggetMapBones();
+            
+            /// <summary>
+            /// Creates a scalar vtkBitArray marking which points have been decimated and which have not.
+            /// </summary>
+            /// <returns>Array marking decimated points by IS_NOT_PRIMITIVES_SELECTED, kept points by IS_PRIMITIVE_SELECTED.
+            /// If decimation has not been done yet returns NULL.</returns>
+            vtkSmartPointer<vtkBitArray> createDecimationMapBones();
+            void createDecimationMapSkin(vtkSmartPointer<vtkPolyData> skinMesh);
 
         private:
             piper::hbm::HumanBodyModel* m_hbm;

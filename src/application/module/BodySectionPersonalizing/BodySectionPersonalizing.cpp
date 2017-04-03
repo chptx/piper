@@ -1821,6 +1821,47 @@ namespace piper {
             }
             Context::instance().display().Render();
         }
+
+        void BodySectionPersonalizing::visualizeCtrlPointsOff(bool skin, bool bones)
+        {
+            if (skin)
+                Context::instance().display().HighlightPointsOff(m_anthroDisplay->previewSkinName);
+            if (bones)
+            {
+                auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
+                for (auto &cur : *bonePrevMeshes)
+                    Context::instance().display().HighlightPointsOff(cur.first);
+            }
+            Context::instance().display().Render();
+        }
+
+        void BodySectionPersonalizing::visualizeCtrlPoints(bool skin, bool bones)
+        {
+            if (skin)
+            {
+                vtkSmartPointer<vtkPolyData> skinmesh = m_anthroDisplay->GetSkinPreview();
+                if (skinmesh)
+                {
+                    m_anthropoModel.createDecimationMapSkin(skinmesh);
+                    Context::instance().display().UpdateActor(m_anthroDisplay->previewSkinName);
+                    Context::instance().display().HighlightPoints(m_anthroDisplay->previewSkinName, false, 
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS / Context::instance().display().POINTHIGHLIGH_SMALL_FACTOR, false, _PIPER_DECIMATION_MAP);
+                }
+            }
+            if (bones)
+            {
+                vtkSmartPointer<vtkBitArray> map = m_anthropoModel.createDecimationMapBones();
+                auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
+                for (auto &cur : *bonePrevMeshes)
+                {
+                    cur.second->GetPointData()->AddArray(map);
+                    Context::instance().display().UpdateActor(cur.first);
+                    Context::instance().display().HighlightPoints(cur.first, false,
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS / Context::instance().display().POINTHIGHLIGH_SMALL_FACTOR, false, _PIPER_DECIMATION_MAP);
+                }
+            }
+            Context::instance().display().Refresh();
+        }
     }
 }
 

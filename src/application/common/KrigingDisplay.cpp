@@ -35,7 +35,9 @@ namespace piper {
         }
         
         void KrigingDisplay::deleteModuleActors() {
-            m_display->RemoveNonpersistentActors(); // all the preview actors are added as nonpersistent
+            m_display->RemoveActor(previewSkinName);
+            for (auto &cur : m_bonePreview)
+                m_display->RemoveActor(cur.first);
             drawnControlPointsSource.clear();
             drawnControlPointsTarget.clear();
             m_TargetAssoMesh.clear();

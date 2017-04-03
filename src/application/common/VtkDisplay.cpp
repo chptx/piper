@@ -2148,6 +2148,7 @@ namespace piper {
                 }
                 else
                     vtkGlyph3DMapper::SafeDownCast(actor->GetPointHighlights()->GetMapper())->MaskingOff();
+                actor->GetPointHighlights()->SetVisibility(true);
                 actor->GetPointHighlights()->GetMapper()->Modified();
                 actor->GetPointHighlights()->GetMapper()->Update();
             }            
@@ -2175,10 +2176,7 @@ namespace piper {
     {
         auto actorIter = actors.find(name);
         if (actorIter != actors.end() && actorIter->second->GetPointHighlights()) // if there is such object
-        {
             actorIter->second->GetPointHighlights()->SetVisibility(false);
-            rw->Render(); 
-        }
     }
 
 	void VtkDisplay::HighlightSelectedPoints(std::string name, double radius, bool blockRefresh)

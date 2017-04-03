@@ -103,6 +103,23 @@ ModuleToolWindow
                                     _myBodySectionPersonalizing.decimationDeviation = parseFloat(text);
                             }
 				        }
+                        CheckBox
+                        {
+                            id: visControlPointsCheckbox
+                            //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
+                            text : qsTr("Visualize control points on intermediate targets")
+                            Layout.fillWidth: true
+                            onCheckedChanged:
+                            {                
+                                if (_myBodySectionPersonalizing)
+                                {
+                                    if (checked)
+                                        _myBodySectionPersonalizing.visualizeCtrlPoints(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    else
+                                        _myBodySectionPersonalizing.visualizeCtrlPointsOff(true, true)
+                                }
+                            }
+                        }
                         Button
                         {
                             action: decimateCtrlPointsAction
@@ -169,16 +186,30 @@ ModuleToolWindow
                             tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
                             Layout.fillWidth: true
                         }
-                        Button
+                        CheckBox
                         {
-                            action: visNuggetsAction
+                            id: visNuggetCheckbox
                             enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
-                            tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
+                            //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
+                            text : qsTr("Visualize nuggets on intermediate targets")
                             Layout.fillWidth: true
+                            onCheckedChanged:
+                            {                
+                                if (_myBodySectionPersonalizing)
+                                {
+                                    if (checked)
+                                    {
+                                        _myBodySectionPersonalizing.computeSmartNuggets()
+                                        _myBodySectionPersonalizing.visualizeNuggets(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    }
+                                    else
+                                        _myBodySectionPersonalizing.visualizeNuggetsOff(true, true)
+                                }
+                            }
                             Connections
                             {
                                 target: _myBodySectionPersonalizing
-                                onKrigingReset: visNuggetsAction.enabled = false
+                                onKrigingReset: visNuggetCheckbox.enabled = false
                             }
                         }
                     }
@@ -288,7 +319,7 @@ ModuleToolWindow
         text: "Apply - with intermediate targets"
         onTriggered: {
             _myBodySectionPersonalizing.krige(true, true, true)
-            visNuggetsAction.enabled = true
+            visNuggetCheckbox.enabled = true
         }
     }
 
@@ -297,7 +328,7 @@ ModuleToolWindow
         text: "Compute nuggets on skin and bones"
         onTriggered: {
             _myBodySectionPersonalizing.computeSmartNuggets()
-            visNuggetsAction.enabled = true
+            visNuggetCheckbox.enabled = true
         }
     }
     
@@ -306,17 +337,7 @@ ModuleToolWindow
         text: "Decimate control points"
         onTriggered: {
             _myBodySectionPersonalizing.decimateCtrlPoints()
-            visNuggetsAction.enabled = false
-        }
-    }
-    
-    Action {
-        id: visNuggetsAction
-        enabled: false
-        text: "Visualize nuggets of intermediate targets)"
-        onTriggered: {
-            _myBodySectionPersonalizing.computeSmartNuggets()
-            _myBodySectionPersonalizing.visualizeNuggets(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+            visNuggetCheckbox.enabled = false
         }
     }
 
