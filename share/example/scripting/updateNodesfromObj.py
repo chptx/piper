@@ -4,25 +4,25 @@
 # as written by the exportSelectedGeometryToObj.py script
 #
 # TODO: make it more robust to invalid data
-# 
-# author: Thomas Lemaire date: 2017
 #
+# arguments:
+#  /path/to/mesh.obj [history name]
+
+# author: Thomas Lemaire date: 2017
+
 
 import json
 
 import piper.hbm
 import piper.app
-
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj [history name]")
     
 model = piper.app.Context.instance().project().model()
 
 # if the model is empty, we can do nothing
 if model.empty():
     piper.app.logWarning("Model is empty")
-elif 3 != len(sys.argv) :
-    printUsage()
+elif not len(sys.argv) in {2,3} :
+    raise RuntimeError("Invalid arguments")
 else :
     objFilePath = sys.argv[1]
     objIdFilePath = objFilePath+".json"

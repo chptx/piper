@@ -1,23 +1,20 @@
-﻿#
-# This script exports the current selected geometry (nodes + triangles)
+﻿# This script exports the current selected geometry (nodes + triangles)
 # It also writes a json file which stores correspondances between obj vertices and piper nodes id
 # for further update with updateNodesFromObj.py script
-# 
-# 
+# arguments:
+#  /path/to/mesh.k
+
+ 
 # author: Matthieu MEAR date: 2017
 
+import sys
 import os
 import os.path
 import shutil
-#
-import sys
 
 import piper.hbm
 import piper.app
-#import piper.anatomyDB
 
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.k")
 
 def writeLsDyna(fem, nodeIds, elem2DIds, elem3DIds, LsDynaPath):
     # gather node ids from nodes and elements
@@ -116,7 +113,7 @@ model = piper.app.Context.instance().project().model()
 if model.empty():
     piper.app.logWarning("Model is empty")
 elif 2 != len(sys.argv) :
-    printUsage()
+    raise RuntimeError("Invalid arguments")
 else :
     metadata = model.metadata()
     modelVTK = model.fem().getFEModelVTK()
