@@ -13180,61 +13180,49 @@ namespace piper {
 		void MainRepositioning::Delaunay_Left_Foot_Repositioning( FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 
+
 			/*******************************************Flesh Nodes*************************************************************************/
 
+			VId fleshfoot;
+			meta_ent.genericmetadata("Left_FootFlesh").getGMNodesIds(fem, fleshfoot);
 
 
 
-			std::set<hbm::Id> fleshID;
-			fleshID = contHbm.getGenericMetadataNodeids(fem, meta_ent, "Left_FootFlesh");
-
-			VId foot_skele, ulna, hand, humerus;
-			meta_ent.entity("Skeleton_of_left_foot").getEntityNodesIds(fem, foot_skele);
-
-
-			set<Id>::iterator it;
-			for (it = fleshID.begin(); it != fleshID.end(); it++) {
-				Id x = *it;
-				for (int i = 0; i < foot_skele.size(); i++){
-					if (x == foot_skele.at(i)){
-						fleshID.erase(it);
-					}
-				}
+			/*			VId::iterator it;
+			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+			for (int i = 0; i < c1ID.size(); i++){
+			if (*it == c1ID.at(i)){
+			fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+			i--;
 			}
+			}
+			}
+			*/
 
 
-
-			std::vector<NodePtr> Left_dev_lower_leg_ini;
-			std::set<Id> Left_dev_lower_leg_ids;
-			std::map<Id, ModCoord> modcordin;
-			std::map<Id, ModCoord> modify_cord;
-
-
-			/*!< Backup Coordinates */
-			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
+			std::vector<NodePtr> fleshnodesvec;
+			for (auto it = fleshfoot.begin(); it != fleshfoot.end(); it++)
 			{
-				Left_dev_lower_leg_ini.push_back(fem.get<Node>(*it));
+				fleshnodesvec.push_back(fem.get<Node>(*it));
 			}
 
-
-			/*******************************************Flesh Nodes*************************************************************************/
 
 			std::vector<point> vec_point;
-			vec_point.clear();
 
-
-			std::string tetgen_in_path = tmpPath + "/Left_foot_contour.node";
-			std::string tetgen_out_path = tmpPath + "/Left_foot_contour_final_run.node";
+			std::string tetgen_in_path =  "Left_foot_contour.node";
+			std::string tetgen_out_path = "Left_foot_contour_final_run.node";
 
 			if (del_map == true){
-				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
+
 			}
 			else{
-				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, Left_dev_lower_leg_ini);
+				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, fleshnodesvec);    	/*!< Do not do the preprocessing */
+
 			}
 
 			for (int i = 0; i < vec_point.size(); i++){
-                NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
 				double x = vec_point.at(i).p_x;
 				double y = vec_point.at(i).p_y;
 				double z = vec_point.at(i).p_z;
@@ -13242,9 +13230,8 @@ namespace piper {
 			}
 
 
-			Left_dev_lower_leg_ini.clear();
-			Left_dev_lower_leg_ids.clear();
-			vec_point.clear();
+
+			
 		}
 
 
@@ -21405,7 +21392,7 @@ namespace piper {
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
 			std::string name;
-
+			std::cout << "12" << std::endl;
 			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Left_leg")->brcont;
 			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Left_foot")->brcont;
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("anklel")->jointcont;
@@ -21439,6 +21426,7 @@ namespace piper {
 //			std::cout << "femur_anatom" << tangent1_node->getCoordX() << std::endl;
 
 
+			std::cout << "14" << std::endl;
 
 			///
 			/// tibia_anatomical_axis : b-knee , a-foot
@@ -21477,6 +21465,7 @@ namespace piper {
 			std::vector<Node> flexion_lknee_nodes_final;
 			std::vector<Node> all_bones_initial;
 			std::vector<Node> all_bones_final;
+			std::cout << "15" << std::endl;
 
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
@@ -21547,6 +21536,7 @@ namespace piper {
 
 
 
+			std::cout << "16" << std::endl;
 
 
 
@@ -21589,6 +21579,7 @@ namespace piper {
 //			std::cout << "hey5" << endl;
 
 
+			std::cout << "17" << std::endl;
 
 			/**
 			* Step 7
@@ -21658,6 +21649,7 @@ namespace piper {
 				ankle.at(j)->modified_contour_points = rotated_contour;
 			}
 
+			std::cout << "18" << std::endl;
 
 			ankle.insert(ankle.end(), ankle_to_calf.begin(), ankle_to_calf.end());
 
@@ -21690,8 +21682,8 @@ namespace piper {
 
 
 
-			repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_foot_contour.k", true, false, ankle, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL(tmpPath + "/Left_foot_contour_final_run.k", true, true, ankle, all_bones_final);
+			repo.write_delaunay_input_file_contourCL( "Left_foot_contour.k", true, false, ankle, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Left_foot_contour_final_run.k", true, true, ankle, all_bones_final);
 			/// clearing of all vectors
 			flexion_lknee_nodes.clear();
 			flexion_lknee_nodes_final.clear();

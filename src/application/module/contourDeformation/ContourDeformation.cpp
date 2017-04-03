@@ -1417,7 +1417,7 @@ namespace piper {
 												 std::vector<std::string> landmarkvec;
 
 												
-
+												 std::cout << "asasasasasassasa" << std::endl;
 												 reposAngle = flexion_angle;
 												 main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
 												 enableReposButton = true;
