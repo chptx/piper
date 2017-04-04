@@ -196,6 +196,11 @@ namespace piper {
 
 			QList<QString> runDFSonCLTree();
 
+			// TARGETS
+			Q_INVOKABLE void loadTargets();
+			/// import a target from file, stores it in project's target list and loads it into the bodysection's target list
+			Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile) { doLoadTargetsFromFile(targetFile.toLocalFile().toStdString()); };
+
 		signals:
 			void displayChanged();
 
@@ -205,6 +210,10 @@ namespace piper {
 			TargetSynth m_tsynth;
 			void doSetResultinHistory(std::string const& historyName);
 			piper::hbm::Nodes m_nodes;
+
+			//TARGETS
+			void doLoadTargetsFromFile(std::string const& targetFile);
+
 		protected:
 			void openContour(std::string const& modelFile);
 			void saveContour(std::string const& modelFile);

@@ -649,6 +649,15 @@ ApplicationWindow {
             moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
             onTriggered: defaultLoadModule(contourDeformationAction)
         }
+        ModuleAction {
+            id: contourPersonalizationAction
+            checkable: true
+            text: qsTr("Contour")
+            tooltip: qsTr("Contour")
+            iconSource: "qrc:///icon/module_contour_deformation.png"
+            moduleSource: "qrc:///module/contourPersonalization/ContourPersonalization.qml"
+            onTriggered: defaultLoadModule(contourPersonalizationAction)
+        }
     }
 
             
@@ -753,6 +762,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: anthroPersoAction }
             MenuItem { action: bodysectionModuleAction }
+            MenuItem { action: contourPersonalizationAction }
             MenuSeparator { }
             MenuItem { action: physPositioningInteractiveAction }
             MenuItem { action: physPositioningDeformationAction }
@@ -879,6 +889,12 @@ ApplicationWindow {
                     activeFocusOnPress: true
                     style: moduleButtonStyle
                     text: "Section"
+                }
+                Button {
+                    Layout.fillWidth: true
+                    action: contourPersonalizationAction
+                    activeFocusOnPress: true
+                    style: moduleButtonStyle
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2

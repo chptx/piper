@@ -3964,6 +3964,33 @@ namespace piper {
 				return list;
 			}
 		}
+
+
+		/*
+		888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
+		ANSUR TARGET BASED PERSONALIZATION
+		888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888
+		*/
+
+
+		void ContourDeformation::loadTargets() {
+			for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
+				cout << bodysectiondimtarget.name() << std::endl;
+			}
+			cout << "###########################################" << std::endl;
+			auto actors = Context::instance().display().GetDisplayActors();
+			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+			{
+				cout << it->first << std::endl;
+			}
+			cout << "###########################################" << std::endl;
+		}
+
+		void ContourDeformation::doLoadTargetsFromFile(std::string const& targetFile)
+		{
+			Context::instance().project().loadTarget(targetFile);
+			loadTargets();
+		}
 	}
 }
 
