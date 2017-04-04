@@ -36,6 +36,10 @@ namespace piper {
 			void contourDisplay(int visible);
 			QList<QString> getContourActorList();
 			void scaleContour(float scale_value, QString name);
+			std::string getContourBR(std::string name);
+			std::vector<std::string> getBRContours(std::string name);
+			void scaleBRContours(float scale_value, QString name);
+			void resetContours();
 		signals:
 
 		private:

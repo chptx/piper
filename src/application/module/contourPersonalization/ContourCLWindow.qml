@@ -176,17 +176,25 @@ ModuleToolWindow {
                                 value: 1.00
                             }
                             Button {
-                                id: scaleContourButton
-                                text: "Scale"
+                                text: "Scale Contours"
                                 Layout.fillWidth: true
                                 onClicked: {
                                     for (var i = 0; i < listModel.count; i++) {
                                         if (tableView.selection.contains(i)) {
-                                            myContourPersonalization.scaleContour(
+                                            myContourPersonalization.scaleBRContours(
                                                         scaleContour.value,
                                                         listModel.get(i).name)
                                         }
                                     }
+                                }
+                            }
+                        }
+                        RowLayout{
+                            Button {
+                                text: "Reset Contours"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    myContourPersonalization.resetContours()
                                 }
                             }
                         }

@@ -108,6 +108,55 @@ namespace piper {
 			pskeleton->scaleContour(scale_value, name.toStdString());
 		}
 
+		std::string ContourPersonalization::getContourBR(std::string name){
+			std::string delimiter = "_contourelem";
+			std::string br_name = name.substr(0, name.find(delimiter));
+			return br_name;
+		}
+
+		std::vector<std::string> ContourPersonalization::getBRContours(std::string name){
+			std::vector<std::string> controlPoints;
+			pskeleton = ContourGen::getInstance();
+			std::vector< std::string > contourActors = pskeleton->getContourActors();
+
+			for (auto const& value : contourActors) {
+				if (value.find(name) != std::string::npos){
+					controlPoints.push_back(value);
+				}
+			}
+			return controlPoints;
+		}
+
+		void ContourPersonalization::scaleBRContours(float scale_value, QString name){
+			std::string contour_name = name.toStdString();
+			std::string br = getContourBR(contour_name);
+			std::vector<std::string> contours = getBRContours(br);
+			ptrdiff_t pos = std::find(contours.begin(), contours.end(), contour_name) - contours.begin();
+
+			float factor = (scale_value - 1) / pos;
+			float max_factor = (scale_value - 1) / (contours.size() - pos - 1);
+
+			int i = 0;
+			for (auto const& value : contours) {
+				if (i <= pos){
+					float scl = 1 + (factor * i);
+					scaleContour(scl, QString::fromStdString(value));
+				}
+				else{
+					float scl = 1 + (max_factor * (contours.size() - i - 1));
+					scaleContour(scl, QString::fromStdString(value));
+				}
+				i++;
+			}
+		}
+
+		void ContourPersonalization::resetContours(){
+			pskeleton = ContourGen::getInstance();
+			pskeleton->UpdateContoursListForBR();
+		}
+
+
+
 #pragma endregion
 
 	}
