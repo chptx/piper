@@ -38,6 +38,24 @@ namespace piper {
 				return spy;
 			}
 
+            //template<typename T>
+            //void ParserContext::apply_setId(const std::set<std::string>& kwsource) {
+            //    std::vector<Id> vidpiper;
+            //    std::shared_ptr<T> curobj = nullptr;
+            //    vectorVar const* loc = localvar.getVar(methodcontext.method_input[0]);
+            //    bool spy = false;
+            //    for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
+            //        std::vector<IdKey> idv;
+            //        (*itv)->convertIdKey(idv);
+            //        std::shared_ptr<T> cur = searchId<T>(femodel, vsourceId, idv[0]);
+            //        if (cur != nullptr) {
+            //            vid.push_back(cur->getId());
+            //            spy = true;
+            //        }
+            //    }
+            //    return spy;
+            //}
+
 			template<typename T>
 			void ParserContext::apply_setId() {
 				curobjidpiper.clear();
@@ -71,13 +89,20 @@ namespace piper {
 				int nid = 0;
 				for (size_t n = 0; n < nb; n++) {
 					std::vector<var*> locs;
-					for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
-						if (methodcontext.getInput(localvar, nn)->size()>1)
-							locs.push_back(methodcontext.getInput(localvar, nn)->get(n));
-						else
-							locs.push_back(methodcontext.getInput(localvar, nn)->get(0));
+                    locs.reserve(nb);
+                    std::vector<parser::Type> vartype;
+                    vartype.reserve(nb);
+                    for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
+                        if (methodcontext.getInput(localvar, nn)->size() > 1){
+                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
+                            locs.push_back(methodcontext.getInput(localvar, nn)->get(n));
+                        }
+                        else {
+                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
+                            locs.push_back(methodcontext.getInput(localvar, nn)->get(0));
+                        }
 					}
-					PoliticMethod::Apply(curobjidpiper[nid], locs, femodel);
+                    PoliticMethod::Apply(curobjidpiper[nid], locs, vartype, femodel);
 					if (spy)
 						nid++;
 				}
@@ -98,14 +123,21 @@ namespace piper {
                 }
                 int nid = 0;
 				for (size_t n = 0; n < nb; n++) {
-					std::vector<var*> locs;
-					for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
-						if (methodcontext.getInput(localvar, nn)->size()>1)
-							locs.push_back(methodcontext.getInput(localvar, nn)->get(n));
-						else
-							locs.push_back(methodcontext.getInput(localvar, nn)->get(0));
+                    std::vector<var*> locs;
+                    locs.reserve(nb);
+                    std::vector<parser::Type> vartype;
+                    vartype.reserve(nb);
+                    for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
+                        if (methodcontext.getInput(localvar, nn)->size() > 1){
+                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
+                            locs.push_back(methodcontext.getInput(localvar, nn)->get(n));
+                        }
+                        else {
+                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
+                            locs.push_back(methodcontext.getInput(localvar, nn)->get(0));
+                        }
 					}
-					PoliticMethod::Apply(curobjidpiper[nid], locs, kwsource, femodel);
+                    PoliticMethod::Apply(curobjidpiper[nid], locs, vartype, kwsource, femodel);
 					if (spy)
 						nid++;
 				}
@@ -113,21 +145,21 @@ namespace piper {
 
 
 			template<typename T>
-			void ParserContext::apply_setName<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setName<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				std::string name;
 				vb[0]->get(name, 0);
 				femodel->get<T>(id)->setName(name);
 			}
 
 			template<typename T>
-			void ParserContext::apply_setType<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setType<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				std::string type;
 				vb[0]->get(type, 0);
 				femodel->get<T>(id)->setType(type);
 			}
 
 			template<typename T>
-			void ParserContext::apply_setPartFlag<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setPartFlag<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				std::string partflag;
 				vb[0]->get(partflag, 0);
 				if (partflag == "true")
@@ -135,7 +167,7 @@ namespace piper {
 			}
 
 			template<typename T>
-			void ParserContext::apply_setCoord<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setCoord<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				// get id of current object to manipulate
 				std::vector<double> coord;
 				vb[0]->get(coord);
@@ -145,7 +177,7 @@ namespace piper {
 
 
 			template<typename T>
-			void ParserContext::apply_setElemDef<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void ParserContext::apply_setElemDef<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<Id> elemVendor;
 				vb[0]->get(elemVendor);
 				//determine type of element for number of unique nid
@@ -168,7 +200,7 @@ namespace piper {
 
 
 			template<typename T>
-			void ParserContext::apply_setOrigin<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void ParserContext::apply_setOrigin<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type;
 				vb[1]->get(type, 0);
 				// get idf for origin
@@ -206,7 +238,7 @@ namespace piper {
 			}
 
 			template<typename T>
-			void ParserContext::apply_setFirstAxis<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void ParserContext::apply_setFirstAxis<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type;
 				vb[1]->get(type, 0);
 				// get idf for FirstAxis
@@ -255,7 +287,7 @@ namespace piper {
 			}
 
 			template<typename T>
-			void ParserContext::apply_setPlane<T>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void ParserContext::apply_setPlane<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::string type;
 				vb[1]->get(type, 0);
 				if (type == "nodeid") {
@@ -303,7 +335,7 @@ namespace piper {
 			}
 
 			template<typename T>
-			void ParserContext::apply_setFirstDirection<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setFirstDirection<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				std::string strdirection;
 				vb[0]->get(strdirection, 0);
                 strdirection.erase(std::remove_if(strdirection.begin(), strdirection.end(), ::isspace), strdirection.end());
@@ -316,7 +348,7 @@ namespace piper {
 
 
 			template<typename T>
-			void ParserContext::apply_setSecondDirection<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setSecondDirection<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				std::string strdirection;
 				vb[0]->get(strdirection, 0);
                 strdirection.erase(std::remove_if(strdirection.begin(), strdirection.end(), ::isspace), strdirection.end());
@@ -329,7 +361,7 @@ namespace piper {
 
 
 			template<typename T, typename Tadd>
-			void ParserContext::apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel) {
+            void ParserContext::apply_addInGroup<T, Tadd>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel) {
 				std::vector<IdKey> addvendorid;
 				vb[0]->convertIdKey(addvendorid);
 				VId vidpiper;
@@ -364,12 +396,19 @@ namespace piper {
 			//}
 
 			template<typename T>
-			void ParserContext::apply_setValue<T>::Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel) {
+            void ParserContext::apply_setValue<T>::Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel) {
 				std::string paramname;
 				vb[1]->get(paramname, 0);
-				std::vector<double> value;
-				vb[0]->get(value);
-                femodel->appendParametersValue(id, paramname, value);
+                if (vartype[0] == parser::Type::F) {
+                    std::vector<double> value;
+                    vb[0]->get(value);
+                    femodel->appendParametersValue(id, paramname, value);
+                }
+                else if (vartype[0] == parser::Type::UI || vartype[0] == parser::Type::UIpos) {
+                    std::vector<unsigned int> value;
+                    vb[0]->get(value);
+                    femodel->appendParametersValue(id, paramname, value);
+                }                
 			}
 
 

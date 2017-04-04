@@ -21,9 +21,10 @@ protected:
 
 TEST(ScalingParameter_test, applyScalingValue) {
     HumanBodyModel hbm, hbmexport;
-    double scale1, scale2;
-    Id idparam1, idparam2;
-    std::string source1, source2;
+    double scale1, scale2, scale3;
+    Id idparam1, idparam2, idparam3;
+    std::string source1, source2, source3;
+    std::vector<double> valuesIntbefore3, valuesIntafter3, valuesupdated3, valuesafter3;
     std::vector<double> valuesbefore1, valuesbefore2, valuesafter1, valuesafter2, valuesupdated1, valuesupdated2;
     hbm.setSource("model_01_description_LSDyna.pmr");
     //get parameter before scaling
@@ -33,23 +34,41 @@ TEST(ScalingParameter_test, applyScalingValue) {
     idparam2 = hbm.metadata().hbmParameter("Thickness_1").FEparameters[0];
     source2 = hbm.metadata().hbmParameter("Thickness_1").source();
     valuesbefore2 = hbm.fem().get<FEModelParameter>(idparam2)->get(source2);
+    idparam3 = hbm.metadata().hbmParameter("test_MATID").FEparameters[0];
+    source3 = hbm.metadata().hbmParameter("test_MATID").source();
+    valuesIntbefore3 = hbm.fem().get<FEModelParameter>(idparam3)->get(source3);  
     //appply scaling
     scale1 = 2;
     TargetList target;
-    piper::hbmscalingparameter::defineScalingParameterTarget(target, "Density_1", scale1);
+    ScalingParameterTarget newtarget1;
+    newtarget1.setName("Density_1");
+    newtarget1.setValue(scale1);
+    target.add(newtarget1);
     std::vector<double> valuescheck1(valuesbefore1);
     for (double &v : valuescheck1) { v *= scale1; }
     scale2 = 10;
-    piper::hbmscalingparameter::defineScalingParameterTarget(target, "Thickness_1", scale2);
-    piper::hbmscalingparameter::applyScalingParameterTarget(hbm, target);
+    ScalingParameterTarget newtarget2;
+    newtarget2.setName("Thickness_1");
+    newtarget2.setValue(scale2);
+    target.add(newtarget2);
     std::vector<double> valuescheck2(valuesbefore2);
     for (double &v : valuescheck2) { v *= scale2; }
+    scale3 = 3;
+    ScalingParameterTarget newtarget3;
+    newtarget3.setName("test_MATID");
+    newtarget3.setValue(scale3);
+    target.add(newtarget3);
+    piper::hbmscalingparameter::applyScalingParameterTarget(hbm, target);
+    std::vector<double> valuescheck3(valuesIntbefore3);
+    for (double &v : valuescheck3) { v *= scale3; }
     // check new values
     valuesafter1 = hbm.fem().get<FEModelParameter>(idparam1)->get(source1);
     valuesafter2 = hbm.fem().get<FEModelParameter>(idparam2)->get(source2);
+    valuesafter3 = hbm.fem().get<FEModelParameter>(idparam3)->get(source3);
     // 
     EXPECT_EQ(valuesafter1, valuescheck1);
     EXPECT_EQ(valuesafter2, valuescheck2);
+    EXPECT_EQ(valuesafter3, valuescheck3);
     //export
     boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
     hbm.exportModel(tmp.string());
@@ -62,5 +81,7 @@ TEST(ScalingParameter_test, applyScalingValue) {
     EXPECT_TRUE(VectorMatch(valuesupdated1, valuescheck1));
     valuesupdated2 = hbmexport.fem().get<FEModelParameter>(idparam2)->get(source2);
     EXPECT_TRUE(VectorMatchNear(valuesupdated2, valuescheck2,1e-5));
+    valuesupdated3 = hbmexport.fem().get<FEModelParameter>(idparam3)->get(source3);
+    EXPECT_TRUE(VectorMatchNear(valuesupdated3, valuescheck3, 1e-5));
 
 }

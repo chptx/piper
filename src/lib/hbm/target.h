@@ -235,6 +235,7 @@ public:
 	static std::string type() { return "ScalingParameter"; }
 
     std::vector<double> const& value() const { return m_value; }
+    void setValue(double const& value) { m_value.push_back (value); }
     void setValue(std::vector<double> const& value) { m_value = value; }
 
     void parseXml(const tinyxml2::XMLElement* element);
