@@ -2067,7 +2067,7 @@ namespace piper {
 			VId fleshheadneck;
 			meta_ent.genericmetadata("upperbody").getGMNodesIds(fem, fleshheadneck);
 
-			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID,pelvicID;
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID,pelvicID, left_humerusID, right_humerusID;
 			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem, L1ID);
 			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem, L2ID);
 			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem, L3ID);
@@ -2086,6 +2086,8 @@ namespace piper {
 			meta_ent.entity("Eleventh_thoracic_vertebra").getEntityNodesIds(fem, T11ID);
 			meta_ent.entity("Twelfth_thoracic_vertebra").getEntityNodesIds(fem, T12ID);
 			meta_ent.entity("Pelvic_skeleton").getEntityNodesIds(fem, pelvicID);
+			meta_ent.entity("Left_humerus").getEntityNodesIds(fem, right_humerusID);
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem, left_humerusID);
 
 			L1ID.insert(L1ID.end(), L2ID.begin(), L2ID.end());
 			L1ID.insert(L1ID.end(), L3ID.begin(), L3ID.end());
@@ -2104,6 +2106,8 @@ namespace piper {
 			L1ID.insert(L1ID.end(), T11ID.begin(), T11ID.end());
 			L1ID.insert(L1ID.end(), T12ID.begin(), T12ID.end());
 			L1ID.insert(L1ID.end(), pelvicID.begin(), pelvicID.end());
+			L1ID.insert(L1ID.end(), right_humerusID.begin(), right_humerusID.end());
+			L1ID.insert(L1ID.end(), left_humerusID.begin(), left_humerusID.end());
 
 			
 			VId::iterator it;
@@ -4914,7 +4918,7 @@ namespace piper {
 
 			std::cout << "Lumbar motion starts" << std::endl;
 			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
-			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID, pelvicID;
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID, pelvicID, left_humerus, right_humerus;
 			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem1, L1ID);
 			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem1, L2ID);
 			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem1, L3ID);
@@ -5548,7 +5552,24 @@ namespace piper {
 
 			SkinT.insert(SkinT.end(), neck.begin(), neck.end());
 
+			meta_ent.entity("Left_humerus").getEntityNodesIds(fem1, left_humerus);
 
+			for (auto it = left_humerus.begin(); it != left_humerus.end(); it++)
+			{
+				int minj = 0;
+
+
+				minj = for_hands;
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+				tin = repo.perform_rotation(tin, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+
+			}
 
 			std::vector<hbm::Contour*> upperhand1;
 			//std::string name;
@@ -5711,10 +5732,35 @@ namespace piper {
 			SkinT.insert(SkinT.end(), forehand1.begin(), forehand1.end());
 
 
+
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem1, right_humerus);
+
+			for (auto it = right_humerus.begin(); it != right_humerus.end(); it++)
+			{
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+				tin = repo.perform_rotation(tin, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+			}
+
+
+
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
 			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
 			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
+
+
+
+
 
 			for (int i = 0; i<upperhand.size(); i++)
 			{
@@ -6557,12 +6603,14 @@ namespace piper {
 
 			std::cout << "Lumbar motion starts" << std::endl;
 			// algo: rotate L1-L5 by cubic spline reppositioning and put back T1-T12 as rigid motion, same as L1
-			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID;
+			VId L1ID, L2ID, L3ID, L4ID, L5ID, T1ID, T2ID, T3ID, T4ID, T5ID, T6ID, T7ID, T8ID, T9ID, T10ID, T11ID, T12ID, left_humerus, right_humerus;
 			meta_ent.entity("First_lumbar_vertebra").getEntityNodesIds(fem1, L1ID);
 			meta_ent.entity("Second_lumbar_vertebra").getEntityNodesIds(fem1, L2ID);
 			meta_ent.entity("Third_lumbar_vertebra").getEntityNodesIds(fem1, L3ID);
 			meta_ent.entity("Fourth_lumbar_vertebra").getEntityNodesIds(fem1, L4ID);
 			meta_ent.entity("Fifth_lumbar_vertebra").getEntityNodesIds(fem1, L5ID);
+
+
 
 			std::cout << "Lumbar Done" << std::endl;
 
@@ -7189,11 +7237,35 @@ namespace piper {
 			SkinT.insert(SkinT.end(), neck.begin(), neck.end());
 
 
+			meta_ent.entity("Left_humerus").getEntityNodesIds(fem1, left_humerus);
+
+			for (auto it = left_humerus.begin(); it != left_humerus.end(); it++)
+			{
+				int minj = 0;
+
+
+				minj = for_hands;
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
+				std::cout << minj << " minj\n";
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+				tin = repo.perform_rotation(tin, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+
+			}
+
 
 			std::vector<hbm::Contour*> upperhand1;
+
+
 			//std::string name;
 			//name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
 			upperhand1 = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+
+
+
 			for (int i = 0; i<upperhand1.size(); i++)
 			{
 				vector<NodePtr> cur_contour = upperhand1.at(i)->contour_points;
@@ -7350,6 +7422,24 @@ namespace piper {
 			}
 			SkinT.insert(SkinT.end(), forehand1.begin(), forehand1.end());
 
+			meta_ent.entity("Right_humerus").getEntityNodesIds(fem1, right_humerus);
+
+			for (auto it = right_humerus.begin(); it != right_humerus.end(); it++)
+			{
+
+				int minj = 0;
+
+
+				minj = for_hands;
+				NodePtr tin(new Node);
+				tin = fem1.get<Node>(*it);
+				vectors a1 = vectors(cstore->at(minj)).operator-(cstore->at(16));
+				std::cout << "where?\n";
+				vectors a2 = vectors(cent(all_set->at(minj))).operator-(cstore->at(16));
+				std::cout << "Haha " << (180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())) << std::endl;
+				tin = repo.perform_rotation(tin, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+
+			}
 
 			std::vector<hbm::Contour*> upperhand;
 			std::string name;
