@@ -5319,7 +5319,7 @@ namespace piper {
 					{
 						vectors a1 = vectors(cent(all_set->at(12))).operator-(cstore->at(cstore->size() - 1));
 						vectors a2 = vectors(cstore->at(12)).operator-(cstore->at(cstore->size() - 1));
-						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], ((rot_angle>0)?(-1):1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 						continue;
 					}
 					t_val = maxi;
@@ -5440,7 +5440,7 @@ namespace piper {
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//if (minj!=0)
 					if (i!=0)
-						(*it) = repo.perform_rotation(*it, sign*(-180.00 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
+						(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180.00 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//head.at(i)->final_contour_points.push_back(**it);
 					SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5487,7 +5487,7 @@ namespace piper {
 				{
 						//head_arr.push_back(**it);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 						head.at(i)->final_contour_points.push_back(**it); 
 						//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5538,7 +5538,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					neck.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5581,7 +5581,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5620,7 +5620,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5658,7 +5658,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5701,7 +5701,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5743,7 +5743,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5783,7 +5783,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5820,7 +5820,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -5860,7 +5860,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, sign*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -6959,7 +6959,7 @@ namespace piper {
 					{
 						vectors a1 = vectors(cent(all_set->at(12))).operator-(cstore->at(cstore->size() - 1));
 						vectors a2 = vectors(cstore->at(12)).operator-(cstore->at(cstore->size() - 1));
-						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+						all_set->at(i)[j] = repo.perform_rotation(all_set->at(i)[j], ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 						continue;
 					}
 					t_val = maxi;
@@ -7078,8 +7078,8 @@ namespace piper {
 					//if (minj!=0)
 					if (i != 0)
 					{
-						(*it) = repo.perform_rotation(*it, (-180.00 / 3.14159)*std::acos(a1.dot(a2) / ((a1.mod()*a2.mod()))), flexion_axis_a, flexion_axis_b);
-						(*it) = repo.perform_rotation(*it, 0.2*(180.00 / 3.14159)*std::acos(a1.dot(a2) / ((a1.mod()*a2.mod()))), vectors(0, 0, 0), vectors(0, 0, 0).operator+(flexion_axis_b.operator-(flexion_axis_a)));
+						(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180.00 / 3.14159)*std::acos(a1.dot(a2) / ((a1.mod()*a2.mod()))), flexion_axis_a, flexion_axis_b);
+						(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*0.2*(180.00 / 3.14159)*std::acos(a1.dot(a2) / ((a1.mod()*a2.mod()))), vectors(0, 0, 0), vectors(0, 0, 0).operator+(flexion_axis_b.operator-(flexion_axis_a)));
 					};
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//head.at(i)->final_contour_points.push_back(**it);
@@ -7127,7 +7127,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					head.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7178,7 +7178,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					neck.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7221,7 +7221,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7260,7 +7260,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7298,7 +7298,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7341,7 +7341,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7383,7 +7383,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7423,7 +7423,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7460,7 +7460,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7500,7 +7500,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -7716,7 +7716,7 @@ namespace piper {
 
 
 
-			double rot_angle = -15;
+		//	double rot_angle = -15;
 			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
 			std::cout << "CPS " << controlPts(0, 0) << "  " << controlPts(0, 1) << "  " << controlPts(0, 2) << endl;
 			std::cout << "CPS " << controlPts(1, 0) << "  " << controlPts(1, 1) << "  " << controlPts(1, 2) << endl;
@@ -7758,7 +7758,7 @@ namespace piper {
 			inicoord << std::endl << "*END";
 			double maxiC = 1e6;
 			std::cout << "Start t val step\n";
-			
+			double rot_angle = angle;
 			NodePtr nn0(new Node);
 			double nx, ny, nz;
 			nx = n0->getCoordX();
@@ -7916,6 +7916,7 @@ namespace piper {
 			out << std::endl << "*END";
 
 			angle = rot_angle;
+			rot_angle = -angle;
 			std::vector<hbm::Contour*> SkinT;
 			SkinT = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->brcont;
 			std::cout << "Skin Size " << SkinT.size() << endl;
@@ -7970,7 +7971,7 @@ namespace piper {
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//if (minj!=0)
 					if (i != 0)
-						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
+						(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//head.at(i)->final_contour_points.push_back(**it);
 					SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8017,7 +8018,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					head.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8068,7 +8069,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					neck.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8111,7 +8112,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8150,7 +8151,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8188,7 +8189,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8231,7 +8232,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8273,7 +8274,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8313,7 +8314,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8350,7 +8351,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -8390,7 +8391,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle<0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12135,7 +12136,7 @@ namespace piper {
 
 
 
-			double rot_angle = -15;
+			//double rot_angle = -15;
 			Eigen::MatrixXd controlPts = repo.getBezierControlPointsnoTangent(T1T4T9T12);
 			std::cout << "CPS " << controlPts(0, 0) << "  " << controlPts(0, 1) << "  " << controlPts(0, 2) << endl;
 			std::cout << "CPS " << controlPts(1, 0) << "  " << controlPts(1, 1) << "  " << controlPts(1, 2) << endl;
@@ -12194,6 +12195,7 @@ namespace piper {
 			ny = n2->getCoordY();
 			nz = n2->getCoordZ();
 			nn2->setCoord(nx, ny, nz);
+			double rot_angle = angle;
 			nn0 = repo.perform_rotation(nn0, rot_angle, flexion_axis_a, flexion_axis_b);
 			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, ; , 0)))->getCoordY(),
 			//	repo.perform_rotation(nn0, (1.0 - maxiC)*rot_angle, vectors(cent(L5)), vectors(cent(L5)).operator+(vectors(0, 2, 0)))->getCoordZ());
@@ -12335,6 +12337,7 @@ namespace piper {
 			out << std::endl << "*END";
 
 			angle = rot_angle;
+			rot_angle = -angle;
 			std::vector<hbm::Contour*> SkinT;
 			SkinT = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->brcont;
 			std::cout << "Skin Size " << SkinT.size() << endl;
@@ -12390,7 +12393,7 @@ namespace piper {
 					//if (minj!=0)
 					if (i != 0)
 					{
-						(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
+						(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
 					}
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					//head.at(i)->final_contour_points.push_back(**it);
@@ -12438,7 +12441,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					//	std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					head.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12489,7 +12492,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					neck.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12532,7 +12535,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12571,7 +12574,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12609,7 +12612,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12652,7 +12655,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand1.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12694,7 +12697,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					upperhand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12734,7 +12737,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					elbow.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12771,7 +12774,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forearm.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
@@ -12811,7 +12814,7 @@ namespace piper {
 				{
 					//head_arr.push_back(**it);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
-					(*it) = repo.perform_rotation(*it, (-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
+					(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180 / 3.14159)*std::acos(a1.dot(a2) / (a1.mod()*a2.mod())), flexion_axis_a, flexion_axis_b);
 					std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
 					forehand.at(i)->final_contour_points.push_back(**it);
 					//SkinT.at(i)->final_contour_points.push_back(**it);
