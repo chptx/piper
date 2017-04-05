@@ -1135,7 +1135,8 @@ ModuleToolWindow
 														{
 															placeholderText: qsTr("Predictor input value")
 															readOnly: false
-															validator: IntValidator {bottom: 10; top: 2500;}
+															validator: DoubleValidator {decimals: 1;bottom: 0.0; top: 2500.0; notation:DoubleValidator.StandardNotation;}
+															
 															anchors.left: labRepeat.right
 															anchors.leftMargin: 20
 															anchors.right: rectRepeatFixed.right

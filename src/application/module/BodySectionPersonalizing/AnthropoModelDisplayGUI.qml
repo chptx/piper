@@ -11,6 +11,7 @@ import Piper 1.0
 import piper.AnthropoModelDisplay 1.0
 
 GroupBox {
+	//flat: true
     property alias anthropoModelDisplay: _myAnthropoModelDisplay
 
     AnthropoModelDisplay
@@ -44,6 +45,7 @@ GroupBox {
 
     ColumnLayout {
         anchors.margins : itemMargin
+		/*
         RowLayout {
             anchors.margins : itemMargin
             GroupBox {
@@ -113,7 +115,108 @@ GroupBox {
                 }
             }
         }
-        CheckBox {
+		*/
+		RowLayout
+		{
+			ColumnLayout
+			{
+				Label
+				{
+					text: "Body Sections"
+					Layout.row: 0
+				}
+				Label
+				{
+					text: "Body Segments"
+					Layout.row: 1
+				}
+				Label
+				{
+					text: "Control Points"
+					Layout.row: 2
+				}
+			}
+			ColumnLayout
+			{
+				GroupBox
+				{
+					title: "Source"
+					flat: true
+					ColumnLayout 
+					{
+						anchors.margins : itemMargin
+						CheckBox 
+						{
+							id: displaySourceSection
+							Layout.row: 0
+							checked: true
+							onClicked: {
+								refresh()
+							}
+						}
+						CheckBox 
+						{
+							id: displaySourceSegment
+							Layout.row: 0
+							checked: true
+							onClicked: {
+								refresh()
+							}
+						}
+						CheckBox 
+						{
+							id: displaySourceControlPoints
+							Layout.row: 0
+							checked: true
+							onClicked: {
+								refresh()
+							}
+						}
+					}
+				}
+			}
+			ColumnLayout
+			{
+				GroupBox
+				{
+					title: "Target"
+					flat: true
+					ColumnLayout 
+					{
+						anchors.margins : itemMargin
+						CheckBox 
+						{
+							id: displayTargetSection
+							Layout.row: 0
+							checked: true
+							onClicked: {
+								refresh()
+							}
+						}
+						CheckBox 
+						{
+							id: displayTargetSegment
+							Layout.row: 0
+							checked: true
+							onClicked: {
+								refresh()
+							}
+						}
+						CheckBox 
+						{
+							id: displayTargetControlPoints
+							Layout.row: 0
+							checked: true
+							onClicked: {
+								refresh()
+							}
+						}
+					}
+				}
+			}
+		}
+        
+		CheckBox {
             anchors.horizontalCenter: parent.horizontalCenter
             //Layout.fillWidth: true
             id: displayPreview
@@ -124,7 +227,6 @@ GroupBox {
                 refresh()
             }
         }
-
     }
 
 }

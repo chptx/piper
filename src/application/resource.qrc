@@ -144,7 +144,6 @@
         <file>module/contourDeformation/ReposHelp.qml</file>
         <file>module/contourDeformation/PersonalizationHelp.qml</file>
         <file>icon/module_metadata_editor.png</file>
-        <file>module/check/SetOctaveFilesWindow.qml</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
         <file>qml/Piper/ModuleToolWindow.qml</file>
@@ -183,6 +182,8 @@
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
         <file>qml/Piper/ColorPicker.qml</file>
         <file>qml/Piper/VtkViewerCommonTools.qml</file>
+        <file>qml/Piper/VtkViewerCommonToolsWindow.qml</file>
+        <file>qml/Piper/DetachableVtkViewerCommonTools.qml</file>
         <file>qml/Piper/SpinSliderComponent.qml</file>
         <file>icon/window.png</file>
         <file>icon/cursor.png</file>
@@ -209,5 +210,7 @@
         <file>icon/orangeCircle.png</file>
         <file>qml/Piper/MouseToolSelection.qml</file>
         <file>icon/text-x-python.png</file>
+        <file>icon/pinIcon_detached.png</file>
+        <file>icon/pinIcon_atached.png</file>
     </qresource>
 </RCC>
