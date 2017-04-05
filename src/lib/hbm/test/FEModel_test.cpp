@@ -257,7 +257,7 @@ protected:
 		EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
             (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12) == 0)) {
-            EXPECT_EQ(19, femodel.getNbParameters());
+            EXPECT_EQ(24, femodel.getNbParameters());
             EXPECT_EQ(0.6, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YoungModulus")[0]);
             EXPECT_EQ(0.007, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YeldStress")[0]);
             EXPECT_EQ(1.1e-006, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("Density")[0]);
@@ -272,9 +272,9 @@ protected:
             EXPECT_EQ(0.15, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkModulus")[0]);
             EXPECT_EQ(1.22000E-6, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("Density")[0]);
             EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus").size());
-            EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant").size());
+            EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkRelaxationModulus").size());
             EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus")[0]);
-            EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant")[0]);
+            EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkRelaxationModulus")[0]);
             EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusA")[0]);
             EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusB")[0]);
             EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusC")[0]);
@@ -563,7 +563,7 @@ TEST(FEModel_test, parse_meshonly) {
     EXPECT_EQ(2, femodel.getNbGroupElements3D());
     EXPECT_EQ(0, femodel.getNbGroupGroups());
     EXPECT_EQ(0, femodel.getNbFrames());
-    EXPECT_EQ(19, femodel.getNbParameters());
+    EXPECT_EQ(4, femodel.getNbParameters());
     femodel.clear();
 }
 
