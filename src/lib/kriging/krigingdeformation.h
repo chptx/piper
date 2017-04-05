@@ -116,7 +116,8 @@ protected:
     bool autoRemoveCtrlPtDuplicates = false;
     double minDuplicationDist = 0.0;
     vtkSmartPointer<vtkSurfaceDistance> _geoDistCorrelation; // filter used to compute the correlation matrix if geodesic distance is being used
-    unsigned long _lastGeoCorrelationTime = 0; // the MTime of the _srcSurface when it was last used to compute the correlation matrix
+    vtkSmartPointer<vtkSurfaceDistance> _geoDistDeformation; // filter used to compute the deformation matrix if geodesic distance is being used
+    unsigned long _lastGeoCorrelationTime = 0, _lastGeoDeformationTime = 0; // the MTime of the _srcSurface when it was last used to compute the correlation matrix
     vtkSmartPointer<vtkPolyData> _srcSurface; // surface to compute the geodesic distance
 
     enum class SolverSystemState {

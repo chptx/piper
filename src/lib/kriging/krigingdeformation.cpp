@@ -42,6 +42,10 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _geoDistCorrelation = vtkSmartPointer<vtkSurfaceDistance>::New();
     _geoDistCorrelation->SetMode(DistanceComputeSubset::EachChosenToEachChosen);
     _geoDistCorrelation->SetInputData(_srcSurface);
+
+    _geoDistDeformation = vtkSmartPointer<vtkSurfaceDistance>::New();
+    _geoDistDeformation->SetMode(DistanceComputeSubset::EachChosenToAll);
+    _geoDistDeformation->SetInputData(_srcSurface);
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
@@ -53,6 +57,10 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _geoDistCorrelation = vtkSmartPointer<vtkSurfaceDistance>::New();
     _geoDistCorrelation->SetMode(DistanceComputeSubset::EachChosenToEachChosen);
     _geoDistCorrelation->SetInputData(_srcSurface);
+
+    _geoDistDeformation = vtkSmartPointer<vtkSurfaceDistance>::New();
+    _geoDistDeformation->SetMode(DistanceComputeSubset::EachChosenToAll);
+    _geoDistDeformation->SetInputData(_srcSurface);
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
@@ -73,8 +81,10 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
     if (_srcSurface != geodesicSurface)
     {
         _lastGeoCorrelationTime = 0;
+        _lastGeoDeformationTime = 0;
         _srcSurface = geodesicSurface;
         _geoDistCorrelation->SetInputData(_srcSurface);
+        _geoDistDeformation->SetInputData(_srcSurface);
     }
 
     initCtrlPt();
@@ -101,8 +111,10 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
     if (_srcSurface != geodesicSurface)
     {
         _lastGeoCorrelationTime = 0;
+        _lastGeoDeformationTime = 0;
         _srcSurface = geodesicSurface;
         _geoDistCorrelation->SetInputData(_srcSurface);
+        _geoDistDeformation->SetInputData(_srcSurface);
     }
 
     initCtrlPt();
@@ -605,11 +617,12 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
         wr->SetFileName("d:\\child.vtu");
         wr->Write();*/
 
-        vtkSmartPointer<vtkSurfaceDistance> geo = vtkSmartPointer<vtkSurfaceDistance>::New();
-        geo->SetInputData(_srcSurface);
-        geo->SetMode(DistanceComputeSubset::EachChosenToAll);
-        geo->Update();
-        std::shared_ptr<MatrixXd> matDistanceGeodesicSkinOnly = geo->GetDistanceMatrix();
+        if (_lastGeoDeformationTime < _srcSurface->GetMTime())
+        {
+            _geoDistDeformation->Update();
+            _lastGeoDeformationTime = _srcSurface->GetMTime();
+        }
+        std::shared_ptr<MatrixXd> matDistanceGeodesicSkinOnly = _geoDistDeformation->GetDistanceMatrix();
 
   /*      toRemove.clear();
         for (vtkIdType i = 0; i < _srcSurface->GetPointData()->GetNumberOfArrays(); i++)
