@@ -1,5 +1,4 @@
 #include "krigingdeformation.h"
-#include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 #include <vtkPointData.h>
 
 #include <vtkDoubleArray.h> // to delete, just debugging
@@ -40,6 +39,9 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
     initCtrlPt();
+    _geoDistCorrelation = vtkSmartPointer<vtkSurfaceDistance>::New();
+    _geoDistCorrelation->SetComputeForSource(false);
+    _geoDistCorrelation->SetInputData(_srcSurface);
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
@@ -48,6 +50,9 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
 {
     _ctrlPtWeightArray = std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     initCtrlPt();
+    _geoDistCorrelation = vtkSmartPointer<vtkSurfaceDistance>::New();
+    _geoDistCorrelation->SetComputeForSource(false);
+    _geoDistCorrelation->SetInputData(_srcSurface);
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
@@ -60,14 +65,58 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
     return FillSystemMatrixDense();
 }
 
-bool KrigingDeformation::FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates, double minDuplicationDist)
+bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
+{
+    _srcCtrlPt = srcCtrlPt;
+    _destCtrlPt = destCtrlPt;
+
+    if (_srcSurface != geodesicSurface)
+    {
+        _lastGeoCorrelationTime = 0;
+        _srcSurface = geodesicSurface;
+        _geoDistCorrelation->SetInputData(_srcSurface);
+    }
+
+    initCtrlPt();
+    return FillSystemMatrixDense();
+}
+
+bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight)
+{
+    _srcCtrlPt = srcCtrlPt;
+    _destCtrlPt = destCtrlPt;
+    _ctrlPtWeightArray = ctrlPtWeight;
+
+    initCtrlPt();
+
+    return FillSystemMatrixDense();
+}
+
+bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
+    std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface)
+{
+    _srcCtrlPt = srcCtrlPt;
+    _destCtrlPt = destCtrlPt;
+    _ctrlPtWeightArray = ctrlPtWeight;
+    if (_srcSurface != geodesicSurface)
+    {
+        _lastGeoCorrelationTime = 0;
+        _srcSurface = geodesicSurface;
+        _geoDistCorrelation->SetInputData(_srcSurface);
+    }
+
+    initCtrlPt();
+    return FillSystemMatrixDense();
+}
+
+bool KrigingDeformation::FillSystemMatrixDense()
 {
     initSystem();
     if (!computeCorrelationMatrix())
         return false;
-    if(!verifyCtrlPtAreDistinct(minDuplicationDist))
+    if(!verifyCtrlPtAreDistinct())
         return false;
-    if(!autoRemoveIdenticalCtrlPt(autoRemoveCtrlPtDuplicates))
+    if(!autoRemoveIdenticalCtrlPt())
         return false;
     fillSystemWithCtrlPt();
     return true;
@@ -158,7 +207,7 @@ bool KrigingDeformation::initCtrlPt()
     else return false;
 }
 
-bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
+bool KrigingDeformation::verifyCtrlPtAreDistinct()
 {    
     if (_kernelType != KernelType::euclidian && _kernelType != KernelType::geodesic) // if it's not euclidean kernel, euclidean matrix was not yet computed -> compute it
         computeEuclidianDistCorrelationMatrix();
@@ -173,7 +222,7 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
         #pragma omp for nowait schedule(dynamic)
         for(int i=0;i<_nbCtrlPt;i++){
             for(int j=i+1;j<_nbCtrlPt;j++){
-                if((*_systemMatEuclid)(i,j)<=minDist)
+                if((*_systemMatEuclid)(i,j)<= minDuplicationDist)
                     identicalCtrlPtIdChunks.at(omp_get_thread_num()).push_back(i);
             }
 	    }
@@ -193,11 +242,11 @@ bool KrigingDeformation::verifyCtrlPtAreDistinct(double minDist)
      return true;//_identicalCtrlPtId.empty();
 }
 
-bool KrigingDeformation::autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication)
+bool KrigingDeformation::autoRemoveIdenticalCtrlPt()
 {
     if (!_identicalCtrlPtId.empty())
     {
-        if (!autoRemoveCtrlPtDuplication){
+        if (!autoRemoveCtrlPtDuplicates){
             std::string msg("Error, the Source Control-Point set provided contains one or more duplication. Remove duplication or use autoRemoveCtrlPtDuplication option. "
                 + std::string(__func__) + " in " + std::string(__FILE__));
             throw std::runtime_error(msg.c_str());
@@ -396,17 +445,18 @@ bool KrigingDeformation::computeGeodesicDistCorrelationMatrix()
     if (_srcSurface == NULL)
         return false;
     // compute geodesic distance based on the provided surface mesh
-    vtkSmartPointer<vtkSurfaceDistance> gdist = vtkSmartPointer<vtkSurfaceDistance>::New();
-    gdist->SetComputeForSource(false); // it should be default, but just to be sure
-    gdist->SetInputData(_srcSurface);
 
     if (_srcSurface->GetPointData()->HasArray(_GEODESIC_CHOSENPOINTS)) // if some control points are specified, use only those
-        gdist->SetComputeOnlySubset(true);
+        _geoDistCorrelation->SetComputeOnlySubset(true);
     else if (_srcSurface->GetNumberOfPoints() != _nbCtrlPt) // else use all mesh points as control points
         return false;
-    // compute the distance
-    gdist->Update();
-    std::shared_ptr<Eigen::MatrixXd> geoDis = gdist->GetDistanceMatrix();
+    // compute the distance, but only if it hasn't been computed for the same mesh before
+    if (_lastGeoCorrelationTime < _srcSurface->GetMTime())
+    {
+        _geoDistCorrelation->Update();
+        _lastGeoCorrelationTime = _srcSurface->GetMTime();
+    }
+    std::shared_ptr<Eigen::MatrixXd> geoDis = _geoDistCorrelation->GetDistanceMatrix();
     // copy the result (the _systemMat also has additional rows and columns - keep them)
     for (int i = 0; i < _nbCtrlPt; i++)
     {

@@ -48,6 +48,8 @@ namespace piper {
             void setModel(piper::hbm::HumanBodyModel* hbmref);
             void resetModel();
             void resetKrigingInterface();
+            // should be called when source points of the model changed (components added/removed/modified)
+            void sourcesReset();
             void read(std::string const& file);
             void write(std::string const& file);
             void serialize(tinyxml2::XMLElement* element) const;
@@ -290,7 +292,8 @@ namespace piper {
 
             bool getIsBonesValid() { return m_bonesTransValid; }
 
-            KrigingPiperInterface *getKrigingInterface() { return &m_kriging; }
+            KrigingPiperInterface *getKrigingInterfaceEuclid() { return &m_krigingEuclid; }
+            KrigingPiperInterface *getKrigingInterfaceGeodesic() { return &m_krigingGeodesic; }
 
             // sets whether bones should be used as a target for doing smart kriging or not.
             // Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
@@ -334,7 +337,8 @@ namespace piper {
             double m_targetHeight;
             std::string m_controlpointset;
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
-            KrigingPiperInterface m_kriging;
+            KrigingPiperInterface m_krigingGeodesic, m_krigingEuclid;
+            bool m_sourceValidGeodesic = false, m_sourceValidEuclid = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
             // smart kriging
             bool m_smartUseBones = true, m_smartUseSkin = true;

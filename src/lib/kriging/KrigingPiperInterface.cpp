@@ -61,7 +61,7 @@ namespace piper
         compute();
     }
 
-    void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, double nuggetForAllPoints)
+    void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt, double nuggetForAllPoints)
     {
         if (nuggetForAllPoints != 0)
         {
@@ -72,7 +72,7 @@ namespace piper
         setControlPoints(piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>());
     }
 
-    void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt,
+    void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt,
         double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
     {
         if (nuggetForAllPoints != 0)
@@ -84,7 +84,7 @@ namespace piper
         setControlPoints(piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic);
     }
 
-    void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt,
+    void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt,
         std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
     {
         try{
@@ -120,6 +120,10 @@ namespace piper
                         (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
                     }
                 }
+                if (_surfaceGeodesicMesh)
+                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                else
+                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
         }
         catch (std::bad_alloc e)
@@ -131,7 +135,7 @@ namespace piper
     }
 
 
-    void KrigingPiperInterface::setControlPoints(std::vector<Coord> const& piperSrcCtrlPt, std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
+    void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
     {
         try{
             if (piperSrcCtrlPt.size() != 0 && piperTargetCtrlPt.size() != 0){
@@ -160,7 +164,8 @@ namespace piper
                     }
                 }
             }
-            this->_surfaceGeodesicMesh = NULL;
+            _surfaceGeodesicMesh = NULL;
+            krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
         }
         catch (std::bad_alloc e)
         {
@@ -249,6 +254,10 @@ namespace piper
                         (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
                     }
                 }
+                if (_surfaceGeodesicMesh)
+                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                else
+                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
         }
         catch (std::bad_alloc e)
@@ -351,7 +360,10 @@ namespace piper
                         (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
                     }
                 }
-
+                if (_surfaceGeodesicMesh)
+                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                else
+                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
 
         }
@@ -375,7 +387,7 @@ namespace piper
             vtkSmartPointer<vtkBitArray> chosenNodes = vtkSmartPointer<vtkBitArray>::New();
             chosenNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
             chosenNodes->SetName(_GEODESIC_CHOSENPOINTS);
-            chosenNodes->FillComponent(0, 0); // first unmark all
+            chosenNodes->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED); // first unmark all
             surfaceMeshGeodesic->GetPointData()->AddArray(chosenNodes);
 
             // for each control point, find the closest point on the mesh
@@ -383,7 +395,7 @@ namespace piper
             ctrlPointsLocator->SetDataSet(surfaceMeshGeodesic);
             ctrlPointsLocator->BuildLocator();
 
-            std::map<vtkIdType, size_t> srcCtrlMap; // for i-th chosen point in the mesh returns its index in the piperCtrlPtSrc array
+            srcCtrlMap.clear();
             double nodeCoord[3];
             vtkSmartPointer<vtkIdList> closest10Points = vtkSmartPointer<vtkIdList>::New();
             for (size_t i = 0; i < piperSrcCtrlPt.size(); i++) // mark control points
@@ -393,7 +405,7 @@ namespace piper
                 nodeCoord[1] = curNode(1);
                 nodeCoord[2] = curNode(2);
                 vtkIdType vtkID = ctrlPointsLocator->FindClosestPoint(nodeCoord);
-                if (chosenNodes->GetValue(vtkID)) // if this node was already chosen by other node, we have to do something to avoid having duplicated control points
+                if (chosenNodes->GetValue(vtkID) == IS_PRIMITIVE_SELECTED) // if this node was already chosen by other node, we have to do something to avoid having duplicated control points
                 {
                     // try to find some other close-ish point, if none is found, discard this CP
                     closest10Points->Reset();
@@ -401,9 +413,9 @@ namespace piper
                     for (vtkIdType j = 1; j < closest10Points->GetNumberOfIds(); j++)
                     {
                         vtkID = closest10Points->GetId(j);
-                        if (chosenNodes->GetValue(vtkID) == 0) // was not chosen yet, use it
+                        if (chosenNodes->GetValue(vtkID) == IS_NOT_PRIMITIVE_SELECTED) // was not chosen yet, use it
                         {
-                            chosenNodes->SetValue(vtkID, 1);
+                            chosenNodes->SetValue(vtkID, IS_PRIMITIVE_SELECTED);
                             srcCtrlMap[vtkID] = i;
                             break;
                         }
@@ -411,17 +423,18 @@ namespace piper
                 }
                 else
                 {
-                    chosenNodes->SetValue(vtkID, 1);
+                    chosenNodes->SetValue(vtkID, IS_PRIMITIVE_SELECTED);
                     srcCtrlMap[vtkID] = i;
                 }
             }
             double temp[3], candidate[3], point[3];
             // store the mesh to later pass it in the compute function
-            this->_surfaceGeodesicMesh = surfaceMeshGeodesic;
+            _surfaceGeodesicMesh = surfaceMeshGeodesic;
+            _surfaceGeodesicMesh->Modified();
 
             for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
             {
-                if (chosenNodes->GetValue(i))
+                if (chosenNodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
                 {
                     size_t id = srcCtrlMap[i];
                     point[0] = piperSrcCtrlPt[id](0);
@@ -431,7 +444,7 @@ namespace piper
                     // check it is not duplicated
                     for (vtkIdType j = i + 1; j < chosenNodes->GetNumberOfTuples(); j++)
                     {
-                        if (chosenNodes->GetValue(j))
+                        if (chosenNodes->GetValue(j) == IS_PRIMITIVE_SELECTED)
                         {
                             size_t idCan = srcCtrlMap[j];
                             candidate[0] = piperSrcCtrlPt[idCan](0);
@@ -440,7 +453,7 @@ namespace piper
                             vtkMath::Subtract(point, candidate, temp);
                             if (vtkMath::Norm(temp) < krigingDuplPointLimit)
                             {
-                                chosenNodes->SetValue(i, 0);
+                                chosenNodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                                 break;
                             }
                         }
@@ -489,7 +502,7 @@ namespace piper
             vtkSmartPointer<vtkBitArray> chosenNodes = vtkSmartPointer<vtkBitArray>::New();
             chosenNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
             chosenNodes->SetName(_GEODESIC_CHOSENPOINTS);
-            chosenNodes->FillComponent(0, 0); // first unmark all
+            chosenNodes->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED); // first unmark all
             surfaceMeshGeodesic->GetPointData()->AddArray(chosenNodes);
 
             // the chosen nodes do not have to be nodes of the mesh - for each chosen node, find the closest one on the mesh
@@ -501,9 +514,8 @@ namespace piper
             origNodes->SetNumberOfValues(surfaceMeshGeodesic->GetNumberOfPoints());
             origNodes->SetName(_PIPER_NID_MAP_CLOSESTNODES);
             surfaceMeshGeodesic->GetPointData()->AddArray(origNodes);
-
-
-            std::map<Id, size_t> srcCtrlMap; // for a given ID, gives its index in piperSrcCtrlPt
+            
+            srcCtrlMap.clear();
             double nodeCoord[3];
             vtkSmartPointer<vtkIdList> closest10Points = vtkSmartPointer<vtkIdList>::New();
             size_t counter = 0;
@@ -515,7 +527,7 @@ namespace piper
                 nodeCoord[2] = curNode(2);
                 vtkIdType vtkID = ctrlPointsLocator->FindClosestPoint(nodeCoord);
                 bool reg = true;
-                if (chosenNodes->GetValue(vtkID)) // if this node was already chosen by other node, we have to do something to avoid having duplicated control points
+                if (chosenNodes->GetValue(vtkID) == IS_PRIMITIVE_SELECTED) // if this node was already chosen by other node, we have to do something to avoid having duplicated control points
                 {
                     // try to find some other close-ish point, if none is found, discard this CP
                     closest10Points->Reset();
@@ -524,9 +536,9 @@ namespace piper
                     for (vtkIdType j = 1; j < closest10Points->GetNumberOfIds(); j++)
                     {
                         vtkID = closest10Points->GetId(j);
-                        if (chosenNodes->GetValue(vtkID) == 0) // was not chosen yet, use it
+                        if (chosenNodes->GetValue(vtkID) == IS_NOT_PRIMITIVE_SELECTED) // was not chosen yet, use it
                         {
-                            chosenNodes->SetValue(vtkID, 1);
+                            chosenNodes->SetValue(vtkID, IS_PRIMITIVE_SELECTED);
                             origNodes->SetValue(vtkID, id);
                             reg = true;
                             break;
@@ -535,7 +547,7 @@ namespace piper
                 }
                 else
                 {
-                    chosenNodes->SetValue(vtkID, 1);
+                    chosenNodes->SetValue(vtkID, IS_PRIMITIVE_SELECTED);
                     origNodes->SetValue(vtkID, id);
                 }
                 if (reg)
@@ -543,8 +555,8 @@ namespace piper
                 counter++; // move the counter even if the node was not registered - the srcCtrlMap must contain the index in the original vector, so unused indices must be skipped
             }
             // store the mesh to later pass it in the compute function
-            this->_surfaceGeodesicMesh = surfaceMeshGeodesic;
-
+            _surfaceGeodesicMesh = surfaceMeshGeodesic;
+            _surfaceGeodesicMesh->Modified();
 
             size_t npts = srcCtrlMap.size();
             reorderedSrcCtrlPt->resize(npts);
@@ -555,7 +567,7 @@ namespace piper
 
             for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
             {
-                if (chosenNodes->GetValue(i))
+                if (chosenNodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
                 {
                     vtkIdType id = origNodes->GetValue(i);
                     (*reorderedSrcCtrlPt)[CPcount] = id; // piperSrcCtrlPt[srcCtrlMap[id]], which should equal to "id"
@@ -574,10 +586,48 @@ namespace piper
         }
         else
         {
-            this->_surfaceGeodesicMesh = NULL; // make sure to turn off geodesic if the mesh was not specified
+            _surfaceGeodesicMesh = NULL; // make sure to turn off geodesic if the mesh was not specified
             (*reorderedSrcCtrlPt) = piperSrcCtrlPt;
             (*reorderedTargetCtrlPt) = piperTargetCtrlPt;
             (*reorderedCtrlPtWeight) = piperCtrlPtWeight;
+        }
+    }
+
+    void KrigingPiperInterface::setTargetControlPoints(hbm::VCoord& piperTargetCtrlPt)
+    {
+        hbm::VCoord reordered;
+        if (_surfaceGeodesicMesh != NULL && !srcCtrlMap.empty())
+        {
+            reordered.resize(srcCtrlPt->rows());
+            vtkSmartPointer<vtkBitArray> chosenNodes = vtkBitArray::SafeDownCast(_surfaceGeodesicMesh->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
+            int CPcount = 0;
+            for (vtkIdType i = 0; i < chosenNodes->GetNumberOfTuples(); i++)
+            {
+                if (chosenNodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                {
+                    reordered[CPcount++] = piperTargetCtrlPt[srcCtrlMap[i]];
+                }
+            }
+        }
+
+        destCtrlPt->resize(reordered.empty() ? piperTargetCtrlPt.size() : reordered.size(), 3);
+        if (reordered.empty())
+        {
+            for (int i = 0; i < piperTargetCtrlPt.size(); ++i)
+            {
+                (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i][0];
+                (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i][1];
+                (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i][2];
+            }
+        }
+        else
+        {
+            for (int i = 0; i < reordered.size(); ++i)
+            {
+                (*destCtrlPt)(i, 0) = reordered[i][0];
+                (*destCtrlPt)(i, 1) = reordered[i][1];
+                (*destCtrlPt)(i, 2) = reordered[i][2];
+            }
         }
     }
 
@@ -619,22 +669,22 @@ namespace piper
         }
         try
         {
+            krigingDeformer->SetAutoRemoveDupl(autoRemoveCtrlPtDuplication);
+            krigingDeformer->SetMinDuplDistance(minDuplicationDist);
             if (ctrlPtWeight->size() == 0)
             {
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer.reset(new KrigingDeformation(srcCtrlPt, destCtrlPt, _surfaceGeodesicMesh));
+                    krigingDeformer->FillSystemMatrixDense(srcCtrlPt, destCtrlPt, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer.reset(new KrigingDeformation(srcCtrlPt, destCtrlPt));
+                    krigingDeformer->FillSystemMatrixDense(srcCtrlPt, destCtrlPt);
             }
             else
             {
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer.reset(new KrigingDeformation(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh));
+                    krigingDeformer->FillSystemMatrixDense(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer.reset(new KrigingDeformation(srcCtrlPt, destCtrlPt, ctrlPtWeight));
+                    krigingDeformer->FillSystemMatrixDense(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
-            //krigingDeformer->SetSolverType(KrigingDeformation::partialPivLU);
-            krigingDeformer->FillSystemMatrixDense(autoRemoveCtrlPtDuplication, minDuplicationDist);
             krigingDeformer->SolveSystemMatrixDense();
         }
         catch (std::exception e){

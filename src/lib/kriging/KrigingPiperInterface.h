@@ -28,9 +28,9 @@ namespace piper
 
         void testWithRandomValues(int nbCtrlPt, int nbDim);
 
-        void setControlPoints(std::vector<hbm::Coord> const& piperSrcCtrlPt, std::vector<hbm::Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight);
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight);
 
-        void setControlPoints(std::vector<hbm::Coord> const& piperSrcCtrlPt, std::vector<hbm::Coord> const& piperTargetCtrlPt, double nuggetForAllPoints);
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, double nuggetForAllPoints);
 
         /// <summary>
         /// Sets the control points for kriging.
@@ -52,12 +52,11 @@ namespace piper
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
             std::vector<hbm::Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
 
-        void setControlPoints(std::vector<hbm::Coord> const& piperSrcCtrlPt, std::vector<hbm::Coord> const& piperTargetCtrlPt,
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt,
             double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic);
 
-        void setControlPoints(std::vector<hbm::Coord> const& piperSrcCtrlPt, std::vector<hbm::Coord> const& piperTargetCtrlPt,
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt,
             std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic);
-
 
         /// <summary>
         /// Sets the control points for kriging.
@@ -72,6 +71,16 @@ namespace piper
         /// If this array is not present, euclidean distance will be used - i.e. this surface mesh will be ignored.</param>
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
             hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+
+
+        /// <summary>
+        /// Sets the target control points for kriging. This assumes that setControlPoints was called before and source control points
+        /// and all other parameters are still valid from that call - only the target points are updated.
+        /// This assumes that for setControlPoints, methods with hbm::VCoord-type signature were used.
+        /// </summary>
+        /// <param name="piperTargetCtrlPt">Coordinates of target control points.</param>
+        void setTargetControlPoints(hbm::VCoord& piperTargetCtrlPt);
+
 
         void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 
@@ -198,7 +207,9 @@ namespace piper
         std::shared_ptr<ArrayXd> ctrlPtWeight;
         std::shared_ptr<MatrixXd> srcMesh;
         std::shared_ptr<MatrixXd> destMesh;
+        // geodesic kriging
         vtkSmartPointer<vtkPolyData> _surfaceGeodesicMesh; // used when geodesic distance is supposed to be used for the kriging
+        std::map<vtkIdType, size_t> srcCtrlMap; // for i-th chosen point in the mesh returns its index in the piperCtrlPtSrc array
     };
 }
 

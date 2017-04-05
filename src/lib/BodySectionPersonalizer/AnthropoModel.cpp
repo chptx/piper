@@ -35,7 +35,13 @@ namespace piper
             m_decimationValid = false;
             m_nuggetsValid = false;
             m_skinAndBonesTargetPoints = NULL;
+        }
+
+        void AnthropoModel::sourcesReset()
+        {
             m_skinAndBonesPointsSrc = NULL;
+            m_sourceValidEuclid = false;
+            m_sourceValidGeodesic = false;
         }
 
         void AnthropoModel::resetModel() {
@@ -257,6 +263,7 @@ namespace piper
             m_bonesSource.clear();
             m_bonesTransformed.clear();
             resetKrigingInterface();
+            sourcesReset();
         }
 
         std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
@@ -547,8 +554,12 @@ namespace piper
 
         void AnthropoModel::setUseGeodesicSkin(bool usegeo)
         {
-            m_useGeodesicSkin = usegeo; 
-            m_skinTransValid = false;
+            if (usegeo != m_useGeodesicSkin)
+            {
+                m_useGeodesicSkin = usegeo;
+                m_skinTransValid = false;
+                m_sourceValidEuclid = false; // cant be sure if m_krigingEuclid was last use for skin or bones -> invalidate it
+            }
         }
 
         double AnthropoModel::getNuggetBoneWeight()
@@ -630,14 +641,20 @@ namespace piper
                 else
                     initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, NULL);
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-                m_skinSource.clear();
+                if (m_skinAndBonesPointsSrc == NULL) // if its not null, m_skinSource must have already been created -> don't do it again
+                {
+                    m_skinSource.clear();
+                    for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                        // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
+                        m_skinSource.setEntity(m_hbm->fem().getNodes().getEntity(nid->GetValue(i)));
+                }
                 m_skinTransformed.clear();
-                for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-                    // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
-                    m_skinSource.setEntity(m_hbm->fem().getNodes().getEntity(nid->GetValue(i)));
                 m_skinTransformed.makeCopy(m_skinSource);
-                m_kriging.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
-                m_kriging.applyDeformation(m_skinSource, &m_skinTransformed);
+                m_krigingGeodesic.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+                if (m_useGeodesicSkin)
+                    m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
+                else
+                    m_krigingEuclid.applyDeformation(m_skinSource, &m_skinTransformed);
                 m_skinTransValid = true;
             }
         }
@@ -790,19 +807,22 @@ namespace piper
             {
                 initDeformation((unsigned int)AnthropoComponentType::DIMENSION | (unsigned int)AnthropoComponentType::SEGMENT, globalNugget);
                 VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
-                m_bonesSource.clear();
+                if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
+                {
+                    m_bonesSource.clear();
+                    for (Id id : boneNodeIds)
+                        m_bonesSource.setEntity(m_hbm->fem().getNodes().getEntity(id));
+                }
                 m_bonesTransformed.clear();
-                for (Id id : boneNodeIds)
-                    m_bonesSource.setEntity(m_hbm->fem().getNodes().getEntity(id));
                 m_bonesTransformed.makeCopy(m_bonesSource);
-                m_kriging.applyDeformation(m_bonesSource, &m_bonesTransformed);
+                m_krigingEuclid.applyDeformation(m_bonesSource, &m_bonesTransformed);
                 m_bonesTransValid = true;
             }
         }
 
         void AnthropoModel::preprocessSmartKriging()
         {
-            if (m_skinAndBonesPointsSrc == NULL)
+            if (m_skinAndBonesPointsSrc == NULL || m_skinAndBonesTargetPoints == NULL)
             {
                 if (m_smartUseSkin)
                     scaleSkin();
@@ -818,14 +838,17 @@ namespace piper
                     m_bonesSource.clear();
                     m_bonesTransformed.clear();
                 }
-                // we have to create a vtk representation for the bone nodes
-                m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
-                m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
                 vtkIdType id = 0;
-                for (NodePtr &n : m_bonesSource)
-                    m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                for (NodePtr &n : m_skinSource)
-                    m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                if (m_skinAndBonesPointsSrc == NULL)
+                {
+                    // we have to create a vtk representation for the bone nodes
+                    m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
+                    m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
+                    for (NodePtr &n : m_bonesSource)
+                        m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                    for (NodePtr &n : m_skinSource)
+                        m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                }
                 // create also the target points
                 m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
                 m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
@@ -1083,7 +1106,7 @@ namespace piper
             }
             OBBNodes.push_back(OBB);
             std::cout << "computing final kriging system" << std::endl;
-            m_kriging.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
+            m_krigingEuclid.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
                 ctrlPtWeight, OBBNodes, true, false, boxSplitCP, boxSplitAll, 0);
             std::cout << "computed" << std::endl;
             Nodes src = m_hbm->fem().getNodes();
@@ -1098,7 +1121,7 @@ namespace piper
 
         void AnthropoModel::applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget) {
             initDeformation((unsigned int)AnthropoComponentType::ALL, nugget);
-            m_kriging.applyDeformation(srcNodes, outputNodes);
+            m_krigingEuclid.applyDeformation(srcNodes, outputNodes);
         }
 
         void AnthropoModel::initDeformation(unsigned int allowedCompTypes, double nugget, vtkSmartPointer<vtkPolyData> surface)
@@ -1108,15 +1131,27 @@ namespace piper
             getControlPoints(coord_source, coord_target, allowedCompTypes); // get only section control points - those should be on the skin, correct?
             if (surface == NULL)
             {
-                m_kriging.setControlPoints(coord_source, coord_target, nugget);
+                if (m_sourceValidEuclid)
+                    m_krigingEuclid.setTargetControlPoints(coord_target);
+                else
+                {
+                    m_krigingEuclid.setControlPoints(coord_source, coord_target, nugget);
+                    m_sourceValidEuclid = true;
+                }
                 std::cout << "setted up bone deformation, # control points: " << coord_source.size() << std::endl;
-                m_kriging.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
+                m_krigingEuclid.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
             else
             {
-                m_kriging.setControlPoints(coord_source, coord_target, nugget, surface);
+                if (m_sourceValidGeodesic)
+                    m_krigingGeodesic.setTargetControlPoints(coord_target);
+                else
+                {
+                    m_krigingGeodesic.setControlPoints(coord_source, coord_target, nugget, surface);
+                    m_sourceValidGeodesic = true;
+                }
                 std::cout << "setted up skin deformation, # control points: " << coord_source.size() << std::endl;
-                m_kriging.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
+                m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
             }
         }
     }

@@ -2,12 +2,9 @@
 #define KRIGING_DEFORMATION
 
 #include <Eigen/Dense>
-#include <Eigen/Sparse>
-#include <memory>
 #include <set>
 
-#include <vtkPolyData.h>
-#include <vtkSmartPointer.h>
+#include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 
 #include <vtkUnstructuredGrid.h> // for debug only
 
@@ -51,8 +48,14 @@ public :
     KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
     //~KrigingDeformation()
 
-    bool FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates=0, double minDuplicationDist=0.0 );
-    bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt,  std::shared_ptr<MatrixXd > destCtrlPt);
+    // resets the systems without having to call a new constructor
+    bool FillSystemMatrixDense();
+    bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr<MatrixXd > destCtrlPt);
+    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
+    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
+        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
+
     bool SolveSystemMatrixDense();
     void ClearSystemMatrix();
     //FillSystemMatrixSparse()
@@ -73,6 +76,9 @@ public :
     void setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight);
     std::shared_ptr<const ArrayXd> getCtrlPtWeight();
 
+    void SetAutoRemoveDupl(bool autoremove) { this->autoRemoveCtrlPtDuplicates = autoremove; }
+    void SetMinDuplDistance(double mindistance) { this->minDuplicationDist = mindistance; }
+
 //    void SetMatrixType(MatrixType matrixType);
  //   MatrixType GetMatrixType();
 
@@ -82,8 +88,8 @@ public :
     vtkSmartPointer<vtkUnstructuredGrid> modelDebug;
 protected:
     bool initCtrlPt();
-    bool verifyCtrlPtAreDistinct(double minDist=0.0);
-    bool autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication);
+    bool verifyCtrlPtAreDistinct();
+    bool autoRemoveIdenticalCtrlPt();
     void initSystem();
     bool computeCorrelationMatrix();    
     /// <summary>
@@ -107,6 +113,11 @@ protected:
     std::set<unsigned int> _identicalCtrlPtId;
     //enum class kernel
     std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
+    bool autoRemoveCtrlPtDuplicates = false;
+    double minDuplicationDist = 0.0;
+    vtkSmartPointer<vtkSurfaceDistance> _geoDistCorrelation; // filter used to compute the correlation matrix if geodesic distance is being used
+    unsigned long _lastGeoCorrelationTime = 0; // the MTime of the _srcSurface when it was last used to compute the correlation matrix
+    vtkSmartPointer<vtkPolyData> _srcSurface; // surface to compute the geodesic distance
 
     enum class SolverSystemState {
         initializedNotSolved,
@@ -116,8 +127,6 @@ protected:
 
     KernelType _kernelType;
     SolverType _solverType;
-
-    vtkSmartPointer<vtkPolyData> _srcSurface; // surface to compute the geodesic distance
 };
 
 #endif

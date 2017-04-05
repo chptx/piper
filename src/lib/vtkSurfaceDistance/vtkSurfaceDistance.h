@@ -125,9 +125,9 @@ public:
     /// but only among the points marked in the _GEODESIC_CHOSENPOINTS pointData array (vtkBitArray, 0 for not marked, 1 for marked).
     /// IF THIS ARRAY IS NOT PRESENT IN THE INPUT POLYDATA, THIS OPTION WILL BE IGNORED.
     /// The result is then a nptsXnpts symmetric matrix that in i-th row and j-th column 
-    /// contains the surface distance of the point i to the point j, obtainable through GetDistanceMatrix(). *
-    /// In this case, npts is only the number of marked points. All the mesh points are used to compute the heat distribution,
-    /// but the distance is computed only for the marked points.
+    /// contains the surface distance of the point i to the point j, obtainable through GetDistanceMatrix().
+    /// In this is set to <c>true</c>, npts is only the number of marked points. 
+    /// All the mesh points are used when evaluating the distances, but the distance is computed only for the marked points.
     /// </summary>
     /// <param name="_arg">If set to true, only the marked points will be taken into account when computing distances.
     /// ComputeForSource must be false, otherwise this option will be ignored.</param>
