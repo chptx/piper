@@ -264,7 +264,7 @@ namespace piper {
                     {
                         vtkSmartPointer<vtkSurfaceDistance> geoH = vtkSmartPointer<vtkSurfaceDistance>::New();
                         geoH->SetInputData(entity);
-                        geoH->SetComputeForSource(false);
+                        geoH->SetMode(DistanceComputeSubset::AllToAll);
                         time_t start = clock();
                         geoH->Update();
                         time_t end = clock();
@@ -327,7 +327,7 @@ namespace piper {
                     }
                     vtkSmartPointer<vtkSurfaceDistance> geoH = vtkSmartPointer<vtkSurfaceDistance>::New();
                     geoH->SetInputData(entity);
-                    geoH->SetComputeForSource(true);
+                    geoH->SetMode(DistanceComputeSubset::SourceToAll);
                     geoH->SetSourcePoints(source);
                     geoH->SetComputeDistance(SurfaceDistance::Biharmonic);
                     geoH->Update();

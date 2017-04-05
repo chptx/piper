@@ -45,6 +45,14 @@
 
 enum SurfaceDistance { GeodesicByHeat, Biharmonic };
 
+enum DistanceComputeSubset { 
+    AllToAll, // computes for all points to all points of the input; results in a npts x npts distance matrix
+    SourceToAll, // computes only for points in the source list to all other point; use SetSourcePoints to set the list; results in a pointDataArray written to the output
+    EachChosenToEachChosen, // computes distances only among points selected in the _GEODESIC_CHOSENPOINTS vtkBitArray; 
+                            // results in nChosen x nChosen distance matrix, where nChosen is the number of nodes for which the array has 1
+    EachChosenToAll  // !!! not working efficiently right now !!! computes from each chosen point (_GEODESIC_CHOSENPOINTS pointData array) to each other node of the mesh; results in nChosen x npts distance matrix 
+};
+
 /// <summary>
 /// A vtkPolyData filter that computes a surface distance (i.e. topology-aware distance, such as geodesic distance)
 /// for the input mesh's vertices. The implemented distances are:
@@ -102,39 +110,30 @@ public:
     vtkGetMacro(SourcePoints, vtkIdList *);
     
     /// <summary>
-    /// Specifies the mode of the filter. Default is false - computes distance fields for all points.
-    /// Result in the ComputeForSource mode is a single distance field,
+    /// Specifies the mode of the filter. Default is AllToAll - computes distance fields for all points.
+    /// </summary>
+    /// <param name="_arg">  
+    /// ----
+    /// For the AlltoAll mode, result is a npts x npts symmetric matrix, where npts is the total number of points in the mesh,
+    /// that in i-th row and j-th column contains the surface distance of the point i to the point j, obtainable through GetDistanceMatrix().
+    /// ----
+    /// Result in the SourceToAll mode is a single distance field,
     /// stored as pointData named using the vtkSurfaceDistance::surfaceDistanceMapName of the output mesh, 
     /// that is equal to zero for the source points and grows with surface distance from them.
-    /// For the global mode, result is a nptsXnpts symmetric matrix that in i-th row and j-th column 
-    /// contains the surface distance of the point i to the point j, obtainable through GetDistanceMatrix().
     /// Note that for the biharmonic distance, there is no simplified way to compute the distance from one point to each other,
     /// so all distances are computed and only the distance for the chosen point written in the output array - 
     /// this means the computation is significantly longer, but at least the complete DistanceMatrix can be obtained.
-    /// </summary>
-    /// <param name="_arg">If set to true, only one distance field will be computed,
-    /// using the points set through SetSourcePoints as sources.
-    /// If set to false, distance fields for all points as singular sources will be computed.</param>
+    /// ---
+    /// For the EachChosenToEachChosen and EachChosenToAll, the _GEODESIC_CHOSENPOINTS vtkBitArray pointData array
+    /// must be defined on the input, otherwise the filter will switch to AllToAll mode. In the first case,
+    /// distance is computed only for the subset of the selected points in this array (marked by 1), to each other such point,
+    /// resulting in a nChosen x nChosen distance matrix. For the second mode, the distance from each such point to each other point of the mesh
+    /// is computed, resulting in npts x nChosen distance matrix.
+    /// </param>
     /// <seealso cref="SetSourcePoints" />
-    vtkSetMacro(ComputeForSource, bool);
-    vtkGetMacro(ComputeForSource, bool);
-
-    /// <summary>
-    /// Specifies the mode of the filter. Default is false - computes distance fields for all points.
-    /// In the ComputeOnlySubset mode, distance is computed for each point to each other point,
-    /// but only among the points marked in the _GEODESIC_CHOSENPOINTS pointData array (vtkBitArray, 0 for not marked, 1 for marked).
-    /// IF THIS ARRAY IS NOT PRESENT IN THE INPUT POLYDATA, THIS OPTION WILL BE IGNORED.
-    /// The result is then a nptsXnpts symmetric matrix that in i-th row and j-th column 
-    /// contains the surface distance of the point i to the point j, obtainable through GetDistanceMatrix().
-    /// In this is set to <c>true</c>, npts is only the number of marked points. 
-    /// All the mesh points are used when evaluating the distances, but the distance is computed only for the marked points.
-    /// </summary>
-    /// <param name="_arg">If set to true, only the marked points will be taken into account when computing distances.
-    /// ComputeForSource must be false, otherwise this option will be ignored.</param>
-    /// <seealso cref="SetComputeForSource" />
-    vtkSetMacro(ComputeOnlySubset, bool);
-    vtkGetMacro(ComputeOnlySubset, bool);
-    
+    vtkSetMacro(Mode, DistanceComputeSubset);
+    vtkGetMacro(Mode, DistanceComputeSubset);
+        
     /// <summary>
     /// Specifies the distance that will be computed. Default is BiharmonicDistance.
     /// </summary>
@@ -196,8 +195,7 @@ protected:
 
     virtual int RequestData(vtkInformation *, vtkInformationVector **, vtkInformationVector *);
     
-    bool ComputeForSource; // defines the mode of the filter - either compute the distance only for points set through SetSourcePoints, or if false for all pairs of points
-    bool ComputeOnlySubset; // defines the mode of the filter - computes the distances only for points marked in the _GEODESIC_CHOSENPOINTS array
+    DistanceComputeSubset Mode;
     SurfaceDistance ComputeDistance;
 
     unsigned long inputLastMTime; // the modification time of the input when it was used to compute the time step - to know whether it needs to be recomputed or not

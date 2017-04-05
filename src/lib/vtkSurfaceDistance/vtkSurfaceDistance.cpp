@@ -21,8 +21,7 @@ vtkSurfaceDistance::vtkSurfaceDistance()
     BoundaryConditions = 0;
     lastRunTime = 0;
     matricesBuilt = false;
-    ComputeForSource = false;
-    ComputeOnlySubset = false;
+    Mode = DistanceComputeSubset::AllToAll;
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
     ComputeDistance = Biharmonic;
 }
@@ -48,7 +47,7 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
     vtkIdType npts = input->GetNumberOfPoints();
     if (input->GetNumberOfCells() < 1 || npts < 3)
         return 0; // false means failure
-    if (ComputeForSource)
+    if (Mode == DistanceComputeSubset::SourceToAll)
     {
         if (SourcePoints == NULL || SourcePoints->GetNumberOfIds() < 1)
         {
@@ -85,7 +84,7 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
 
     // 3. solve 
     // set up structures for writing the results
-    if (ComputeForSource) // setup the one vector
+    if (Mode == DistanceComputeSubset::SourceToAll) // setup the one vector
     {
         vtkSmartPointer<vtkDoubleArray> result = vtkSmartPointer<vtkDoubleArray>::New();
         result->SetNumberOfComponents(1);
@@ -144,7 +143,8 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
     {
         vtkSmartPointer<vtkBitArray> isCtrlPoint = vtkBitArray::SafeDownCast(input->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
         std::vector<vtkIdType> chosenIDs;
-        if (ComputeOnlySubset && isCtrlPoint != NULL) // use only the specified points if that was requested
+        if ((Mode == DistanceComputeSubset::EachChosenToEachChosen || Mode == DistanceComputeSubset::EachChosenToAll)
+            && isCtrlPoint != NULL) // use only the specified points if that was requested
         {
             for (vtkIdType i = 0; i < isCtrlPoint->GetNumberOfTuples(); i++)
             {
@@ -152,7 +152,8 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
                     chosenIDs.push_back(i);
             }
             size_t nptsChosen = chosenIDs.size();
-            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(nptsChosen, nptsChosen);
+            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(Mode == DistanceComputeSubset::EachChosenToEachChosen ? nptsChosen : npts,
+                nptsChosen);
             if (ComputeDistance == GeodesicByHeat)
                 processSingleSourcesGeodesicByHeat(chosenIDs);
             else
@@ -174,10 +175,10 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
 void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &sources)
 {
     vtkIdType npts = inputData->GetNumberOfPoints();
-    vtkIdType nptsChosen = sources.size();
+    vtkIdType nptsChosen = DistanceMatrix->rows(); // should equal sources.size in ChosenToChosen mode
     // prepare the right hand side based on the input
     Eigen::MatrixXd RHS;
-    if (nptsChosen == 0)
+    if (nptsChosen == npts)
     {
         RHS.resize(npts, npts);
         RHS.fill(-1.0 / npts);
@@ -195,10 +196,9 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
             RHS(sources[i], i) = diagonalEntry;
         RHS.row(0).fill(0);
     }
-    vtkIdType nChosen = nptsChosen == 0 ? npts : nptsChosen; // number of relevant rows - we are interested only in the chosen vertices (or all if none were chosen)
     // solve
     Eigen::MatrixXd solution;
-    solution.resize(npts, nChosen);
+    solution.resize(npts, nptsChosen);
     solution = choleskyLaplacian.solve(RHS);
     // By Lipman: "shift the solution so that add up to zero, but weighted" (g = g - repmat(sum(g) / nopts, nopts, 1); )
     Eigen::VectorXd columnSums;
@@ -212,23 +212,33 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
     // fill the distance matrix
     double solII;
     int j;
-    if (nptsChosen == 0)
+    if (sources.size() == 0)
     {
         #pragma omp parallel for shared(solution) private(j, solII)
-        for (vtkIdType i = 0; i < nChosen; i++)
+        for (vtkIdType i = 0; i < npts; i++)
         {
             solII = solution(i, i);
-            for (j = 0; j < nChosen; j++)
+            for (j = 0; j < npts; j++)
                 (*DistanceMatrix)(i, j) = sqrt(solII + solution(j, j) - 2 * solution(i, j));
         }
     }
-    else
+    else if (DistanceMatrix->rows() == npts) // computing EachChosenToAll
     {
         #pragma omp parallel for shared(solution) private(j, solII)
-        for (vtkIdType i = 0; i < nChosen; i++)
+        for (vtkIdType i = 0; i < npts; i++)
+        {
+            solII = solution(i, i);
+            for (j = 0; j < DistanceMatrix->cols(); j++)
+                (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], sources[j]) - 2 * solution(i, sources[j]));
+        }
+    }
+    else // EachChosenToEachChosen
+    {
+        #pragma omp parallel for shared(solution) private(j, solII)
+        for (vtkIdType i = 0; i < nptsChosen; i++)
         {
             solII = solution(sources[i], i);
-            for (j = 0; j < nChosen; j++)
+            for (j = 0; j < nptsChosen; j++)
                 (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], j) - 2 * solution(sources[i], j));
         }
     }
@@ -312,10 +322,18 @@ void vtkSurfaceDistance::processSingleSourcesGeodesicByHeat(std::vector<vtkIdTyp
             Eigen::VectorXd distance = solveGeodesicByHeat(isSource);
             double sourceEnergy = distance[sources[i]];
             // 4. write output - fill the solution into the matrix
-            for (vtkIdType j = i; j < nptsChosen; j++)
+            if (DistanceMatrix->cols() == DistanceMatrix->rows()) // ChosenToChosen mode
             {
-                (*DistanceMatrix)(i, j) = abs(distance[sources[j]] - sourceEnergy);// we want 0 in the source and increasing with distance to source
-                (*DistanceMatrix)(j, i) = abs(distance[sources[j]] - sourceEnergy);
+                for (vtkIdType j = i; j < nptsChosen; j++)
+                {
+                    (*DistanceMatrix)(i, j) = abs(distance[sources[j]] - sourceEnergy);// we want 0 in the source and increasing with distance to source
+                    (*DistanceMatrix)(j, i) = abs(distance[sources[j]] - sourceEnergy);
+                }
+            }
+            else // ChosenToAll mode
+            {
+                for (vtkIdType j = 0; j < DistanceMatrix->rows(); j++)
+                    (*DistanceMatrix)(j, i) = abs(distance[j] - sourceEnergy);
             }
         }
     }
