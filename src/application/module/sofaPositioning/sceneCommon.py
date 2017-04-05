@@ -104,11 +104,8 @@ def addLandmarks():
         entity = None
         if piper.anatomyDB.exists(name) and piper.anatomyDB.isLandmark(name):
             landmarkBoneList = piper.anatomyDB.getLandmarkBoneList(name)
-            if 0 == len(landmarkBoneList):
-                continue
-            entity = findBoneRigid(landmarkBoneList)
-        else:
-            continue
+            if len(landmarkBoneList) > 0:
+                entity = findBoneRigid(landmarkBoneList)
         mappedPoint=None
         if entity is None:
             # default is to attach the landmark to the flesh

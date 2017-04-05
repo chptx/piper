@@ -15,6 +15,7 @@
 #include "TargetSynth.h"
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
+#include "common/MetaEditor.h"
 
 namespace piper {
 	namespace contourdeformation {
@@ -195,6 +196,7 @@ namespace piper {
 			QList<double> ui_getReposParameters();
 
 			QList<QString> runDFSonCLTree();
+			void createSkinHeadNeck();
 
 			// TARGETS
 			Q_INVOKABLE void loadTargets();
