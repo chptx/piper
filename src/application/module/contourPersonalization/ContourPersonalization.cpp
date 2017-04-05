@@ -79,6 +79,7 @@ namespace piper {
 			if (visible == 1){
 				pskeleton = ContourGen::getInstance();
 				pskeleton->ComputeContours();
+				emit Context::instance().metadataChanged();
 			}
 			else{
 				pskeleton = ContourGen::getInstance();

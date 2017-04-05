@@ -94,16 +94,6 @@ ModuleToolWindow {
         }
 
         ColumnLayout {
-            RowLayout {
-                width: childrenRect.width
-                Button {
-                    text: "Refresh List"
-                    tooltip: "Refresh List"
-                    onClicked: {
-                        tableView.getList()
-                    }
-                }
-            }
             ListModel {
                 id: listModel
             }
@@ -217,6 +207,26 @@ ModuleToolWindow {
                 }
             }
             RowLayout {
+                GroupBox {
+                    ColumnLayout {
+                        RowLayout {
+                            CheckBox {
+                                id: checkVisFullModel
+                                text: qsTr("Display Contours")
+                                checked: true
+                                onClicked: {
+                                    if (checked == true) {
+                                        myContourPersonalization.generateContBusyIndicator(
+                                                    1)
+                                    } else {
+                                        myContourPersonalization.generateContBusyIndicator(
+                                                    0)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 GroupBox {
                     ColumnLayout {
                         RowLayout {
