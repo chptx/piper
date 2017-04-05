@@ -14,6 +14,10 @@
 
 namespace piper {
 	namespace contourpersonalization {
+		/** @brief 	A class for Contour based Personalization.
+		*
+		* @author Sachiv Paruchuri @date 2016
+		*/
 		class ContourPersonalization : public QObject
 		{
 			Q_OBJECT
@@ -35,14 +39,17 @@ namespace piper {
 			void generateContBusyIndicator(int visible);
 			void contourDisplay(int visible);
 			QList<QString> getContourActorList();
-			void scaleContour(float scale_value, QString name);
-			std::string getContourBR(std::string name);
-			std::vector<std::string> getBRContours(std::string name);
 			void scaleBRContours(float scale_value, QString name);
 			void resetContours();
+			void saveBRContours(QString contour_name, bool initial = false);
+			void personalize();
 		signals:
 
 		private:
+			void scaleContour(float scale_value, QString name);
+			std::string getContourBR(std::string name);
+			std::vector<std::string> getBRContours(std::string name);
+			std::vector<piper::hbm::Node> getContourActorNodes(std::string name);
 		protected:
 			vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
@@ -56,6 +63,12 @@ namespace piper {
 			ContourGen* pskeleton = NULL;
 
 			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
+
+			piper::contours::ProcessingFunc repo;
+			piper::contours::DelaunnayFunc dmp;
+			std::vector<Node> contour_nodes_initial, contour_nodes_final;
+
+			bool initial_contours_unsaved = true;
 		};
 	}
 }

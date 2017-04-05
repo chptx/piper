@@ -103,31 +103,9 @@ namespace piper {
 			return dataList;
 		}
 
-		void ContourPersonalization::scaleContour(float scale_value, QString name){
-			pskeleton = ContourGen::getInstance();
-			pskeleton->scaleContour(scale_value, name.toStdString());
-		}
-
-		std::string ContourPersonalization::getContourBR(std::string name){
-			std::string delimiter = "_contourelem";
-			std::string br_name = name.substr(0, name.find(delimiter));
-			return br_name;
-		}
-
-		std::vector<std::string> ContourPersonalization::getBRContours(std::string name){
-			std::vector<std::string> controlPoints;
-			pskeleton = ContourGen::getInstance();
-			std::vector< std::string > contourActors = pskeleton->getContourActors();
-
-			for (auto const& value : contourActors) {
-				if (value.find(name) != std::string::npos){
-					controlPoints.push_back(value);
-				}
-			}
-			return controlPoints;
-		}
-
 		void ContourPersonalization::scaleBRContours(float scale_value, QString name){
+			resetContours(); // Reset contours before scaling	
+			saveBRContours(name, true); // Save intial state
 			std::string contour_name = name.toStdString();
 			std::string br = getContourBR(contour_name);
 			std::vector<std::string> contours = getBRContours(br);
@@ -153,10 +131,94 @@ namespace piper {
 		void ContourPersonalization::resetContours(){
 			pskeleton = ContourGen::getInstance();
 			pskeleton->UpdateContoursListForBR();
+			contour_nodes_initial.clear();
+			contour_nodes_final.clear();
 		}
 
+		void ContourPersonalization::saveBRContours(QString contour_name, bool initial){
+			if (initial_contours_unsaved && initial || !initial){
+				std::string br_name = getContourBR(contour_name.toStdString());
+				std::vector<std::string> contour_names = getBRContours(br_name);
+				for (auto const& contour_name : contour_names) {
+					for (auto const& node : getContourActorNodes(contour_name)) {
+						if (initial){
+							contour_nodes_initial.push_back(node);
+						}
+						else{
+							contour_nodes_final.push_back(node);
+						}
+					}
+				}
+				if (initial){
+					initial_contours_unsaved = false;
+				}
+				else{
+					initial_contours_unsaved = true;
+				}
+			}
+		}
 
+		void ContourPersonalization::personalize(){
+			std::string file_name = "perso_file";
+			repo.write_delaunay_input_file_3(file_name + "_initial.k", true, contour_nodes_initial);
+			repo.write_delaunay_input_file_3(file_name + "_final.k", true, contour_nodes_final);
 
+			VId fleshheadneck;
+			m_meta.genericmetadata("Left_FootFlesh").getGMNodesIds(fem, fleshheadneck);
+			std::vector<NodePtr> fleshnodesvec;
+			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
+			{
+				fleshnodesvec.push_back(fem.get<Node>(*it));
+			}
+
+			dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", fleshnodesvec);
+			Context::instance().reloadDisplay();
+		}
+
+#pragma endregion
+#pragma region Functions
+		void ContourPersonalization::scaleContour(float scale_value, QString name){
+			pskeleton = ContourGen::getInstance();
+			pskeleton->scaleContour(scale_value, name.toStdString());
+		}
+
+		std::string ContourPersonalization::getContourBR(std::string name){
+			std::string delimiter = "_contourelem";
+			std::string br_name = name.substr(0, name.find(delimiter));
+			return br_name;
+		}
+
+		std::vector<std::string> ContourPersonalization::getBRContours(std::string name){
+			std::vector<std::string> contours;
+			pskeleton = ContourGen::getInstance();
+			std::vector< std::string > contourActors = pskeleton->getContourActors();
+
+			for (auto const& value : contourActors) {
+				if (value.find(name) != std::string::npos){
+					contours.push_back(value);
+				}
+			}
+			return contours;
+		}
+
+		std::vector<piper::hbm::Node> ContourPersonalization::getContourActorNodes(std::string name){
+			std::vector<piper::hbm::Node> nodes;
+			actors = Context::instance().display().GetDisplayActors();
+			auto it = (*actors).find(name);
+			if (it != (*actors).end())
+			{
+				vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+				polyDataOut->DeepCopy(it->second->GetMapper()->GetInput());
+				for (vtkIdType i = 0; i < polyDataOut->GetNumberOfPoints(); i++){
+					double p[3];
+					polyDataOut->GetPoint(i, p);
+					Node node;
+					node.setCoord(p[0], p[1], p[2]);
+					nodes.push_back(node);
+				}
+			}
+			return nodes;
+		}
 #pragma endregion
 
 	}

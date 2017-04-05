@@ -174,11 +174,7 @@ ModuleToolWindow {
                                 maximumValue: 10.00
                                 stepSize: 0.10
                                 value: 1.00
-                            }
-                            Button {
-                                text: "Scale Contours"
-                                Layout.fillWidth: true
-                                onClicked: {
+                                onValueChanged: {
                                     for (var i = 0; i < listModel.count; i++) {
                                         if (tableView.selection.contains(i)) {
                                             myContourPersonalization.scaleBRContours(
@@ -188,8 +184,27 @@ ModuleToolWindow {
                                     }
                                 }
                             }
+                            Button {
+                                text: "Save Contours"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    for (var i = 0; i < listModel.count; i++) {
+                                        if (tableView.selection.contains(i)) {
+                                            myContourPersonalization.saveBRContours(
+                                                        listModel.get(i).name)
+                                        }
+                                    }
+                                }
+                            }
+                            Button {
+                                text: "Personalize"
+                                Layout.fillWidth: true
+                                onClicked: {
+                                    myContourPersonalization.personalize()
+                                }
+                            }
                         }
-                        RowLayout{
+                        RowLayout {
                             Button {
                                 text: "Reset Contours"
                                 Layout.fillWidth: true
