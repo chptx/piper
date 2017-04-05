@@ -79,25 +79,35 @@ namespace piper {
 			std::vector<double> spline_tangent;
 
 			std::string display_name;
-			int degreesOfFreedom;
+			int degreesOfFreedom=0;
+			std::vector<std::pair<std::string, std::string>> required_metadata;
 
 			std::vector<std::string> dof1_target;
 			std::vector<std::string> dof1_ref;
 			std::vector<std::string> dof1_normal;
-			double dof1_limit_max;
-			double dof1_limit_min;
+			std::vector<std::string> dof1_target_info;
+			std::vector<std::string> dof1_ref_info;
+			std::vector<std::string> dof1_normal_info;
+			double dof1_limit_max = 0;
+			double dof1_limit_min = 0;
 
 			std::vector<std::string> dof2_target;
 			std::vector<std::string> dof2_ref;
 			std::vector<std::string> dof2_normal;
-			double dof2_limit_max;
-			double dof2_limit_min;
+			std::vector<std::string> dof2_target_info;
+			std::vector<std::string> dof2_ref_info;
+			std::vector<std::string> dof2_normal_info;
+			double dof2_limit_max = 0;
+			double dof2_limit_min = 0;
 
 			std::vector<std::string> dof3_target;
 			std::vector<std::string> dof3_ref;
 			std::vector<std::string> dof3_normal;
-			double dof3_limit_max;
-			double dof3_limit_min;
+			std::vector<std::string> dof3_target_info;
+			std::vector<std::string> dof3_ref_info;
+			std::vector<std::string> dof3_normal_info;
+			double dof3_limit_max = 0;
+			double dof3_limit_min = 0;
 
 
         public:
