@@ -178,7 +178,6 @@ namespace piper {
         }
 
         void ModelTableCombo::construct(anthropometricmodel::AnthropoModel const& anthropoModel, std::vector<std::string> const& list_dim) {
-            std::cout << "construct 0 " << std::endl;
             items.clear();
             for (auto const& cur : list_dim) {
                 AnthropoDimensionType curtype = anthropoModel.getAnthropoBodyDimension(cur)->getType();
@@ -189,11 +188,8 @@ namespace piper {
                 else
                     items.append(new ModelcomboItem(QString::fromStdString(cur), curtype, relative));
             }
-            std::cout << "construct 1 " << std::endl;
             this->beginResetModel();
             this->endResetModel();
-            std::cout << "construct 2 " << std::endl;
-
         }
 
         Qt::ItemFlags ModelTableCombo::flags(const QModelIndex &index) const {
@@ -796,7 +792,6 @@ namespace piper {
         }
         
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSection() {
-            std::cout << "modelDimensionSection 0 " << std::endl;
             m_modelDimensionSection->clear();
             std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
             std::vector< std::string> selected_dim;
@@ -805,9 +800,7 @@ namespace piper {
                     selected_dim.push_back(cur);
                 }
             }
-            std::cout << "modelDimensionSection 1 " << std::endl;
             m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
-            std::cout << "modelDimensionSection 2 " << std::endl;
             return m_modelDimensionSection;
         }
         ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp(QString const& dimname) const {
@@ -1074,7 +1067,6 @@ namespace piper {
 
         void BodySectionPersonalizing::setBodydimRelative(QString const& dimname, bool const& truefalse) {
             if (m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->isScalingRelative() != truefalse) {
-                std::cout << "relative " << truefalse << std::endl;
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setScalingRelative(truefalse);
                 if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getType()))
                     emit this->modelDimensionSegmentChanged();
