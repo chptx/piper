@@ -723,11 +723,24 @@ namespace piper {
                                         //if (listparam.find( paramname) != listparam.end()) {
                                         stringstream ss;
                                         vector<double> paramvalue = femodel->get<FEModelParameter>(*itvid)->get(paramname);
+
+                                        if (pp.m_type == parser::Type::UI) {
+                                            std::vector<unsigned int> paramvalueInt(paramvalue.begin(), paramvalue.end());    
+                                            if (paramvalueInt.size() != pp.m_repeat)
+                                                updateValueInt(*itstr, ss, paramvalueInt[countVal], pp);
+                                            else
+                                                updateValueInt(*itstr, ss, paramvalueInt, pp);
+                                        }
+                                        else {
+                                            if (paramvalue.size() != pp.m_repeat)
+                                                updateValueCoord(*itstr, ss, paramvalue[countVal], pp);
+                                            else
+                                                updateValueCoord(*itstr, ss, paramvalue, pp);
+                                        }
+
+
                                         //
-                                        if (paramvalue.size() != pp.m_repeat)
-                                            updateValueCoord(*itstr, ss, paramvalue[countVal], pp);
-                                        else
-                                            updateValueCoord(*itstr, ss, paramvalue, pp);
+
                                         *itstr = std::string(ss.str());
                                         //}
                                         //

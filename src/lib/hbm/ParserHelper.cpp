@@ -350,6 +350,81 @@ namespace piper {
 
 
        
+            void updateValueInt(string& str, stringstream& ss, unsigned int& coord, const ParseParam& pp) {
+                std::vector<unsigned int> vcoord;
+                vcoord.push_back(coord);
+                if (pp.m_length>0) // fixed format
+                    updateValueinLineFixeFormat(str, ss, vcoord, pp);
+                else
+                    updateValueinLineSeparatorFormat(str, ss, vcoord, pp);
+            }
+
+            void updateValueInt(string& str, stringstream& ss, vector<unsigned int>& coord, const ParseParam& pp) {
+                if (pp.m_length>0) // fixed format
+                    updateValueinLineFixeFormat(str, ss, coord, pp);
+                else
+                    updateValueinLineSeparatorFormat(str, ss, coord, pp);
+            }
+
+            void updateValueinLineFixeFormat(string& str, stringstream& ss, vector<unsigned int>& coord, const ParseParam& pp) {
+                if (pp.m_offset>0) {
+                    ss << str.substr(0, pp.m_offset);
+                    str.erase(0, pp.m_offset);
+                }
+                unsigned int n = 0;
+                // e.g. if we have 6-char format, reserve 1 for minus, 1 for decimal point-> max 4 characters-> 10^4 = 10000 
+                // -> -10000. is seven characters -> cannot write 10000, only lower numbers (9999 is fine). For bigger numbers, always use scientific notation
+                unsigned int writableFixNumberLimit = pow(10, (pp.m_length - 2));
+                while (n<pp.m_repeat) {
+                    ss << setw(pp.m_length) << std::fixed << coord[n];
+                    str.erase(0, pp.m_length);
+                    //ss << str.substr(0, pp.m_length);
+                    if (pp.m_offrepeat > 0) {
+                        ss << str.substr(0, pp.m_length);
+                        str.erase(0, pp.m_offrepeat);
+                    }
+                    n++;
+                }
+                if (str.size() > 0)
+                    ss << str;
+            }
+
+            void updateValueinLineSeparatorFormat(string& str, stringstream& ss, vector<unsigned int>& coord, const ParseParam& pp) {
+                //find separator in line
+                std::vector<std::string> tokens;
+                if (pp.m_sep == " ")
+                    boost::split(tokens, str, boost::is_any_of(pp.m_sep), boost::token_compress_on);
+                else
+                    boost::split(tokens, str, boost::is_any_of(pp.m_sep));
+                // offset
+                for (unsigned int n = 0; n<pp.m_offset; n++) {
+                    ss << tokens[0] << pp.m_sep;
+                    tokens.erase(tokens.begin());
+                }
+                unsigned int n = 0;
+                ss << std::setprecision(numeric_limits<double>::digits); // set virtually perfect precision
+                while (n<pp.m_repeat) {
+                    ss << coord[n] << pp.m_sep;
+                    tokens.erase(tokens.begin());
+                    if (pp.m_offrepeat > 1) {
+                        for (unsigned int n = 0; n<pp.m_offrepeat; n++) {
+                            ss << tokens[0] << pp.m_sep;
+                            tokens.erase(tokens.begin());
+                        }
+                    }
+                    n++;
+                }
+                // end of line
+                while (tokens.size()>0) {
+                    if (tokens.size() == 1)
+                        ss << tokens[0];
+                    else
+                        ss << tokens[0] << pp.m_sep;
+                    tokens.erase(tokens.begin());
+                }
+            }
+
+
             void updateValueCoord(string& str, stringstream& ss, double& coord, const ParseParam& pp) {
                 std::vector<double> vcoord;
                 vcoord.push_back(coord);
