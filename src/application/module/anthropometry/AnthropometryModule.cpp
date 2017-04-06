@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QTextStream>
 #include <QList>
+#include <QMap>
 
 #include <common/helper.h>
 #include <common/logging.h>
@@ -55,6 +56,20 @@ using namespace std;
             QFile file;
             //the output list
             QList<QVariant> list;
+            QList<QVariant> SnyderlistG1;
+            SnyderlistG1.append("Group 1");
+            QList<QVariant> SnyderlistG2;
+            SnyderlistG2.append("Group 2");
+            QList<QVariant> SnyderlistG3;
+            SnyderlistG3.append("Group 3");
+            QList<QVariant> SnyderlistG4;
+            SnyderlistG4.append("Group 4");
+            QList<QVariant> SnyderlistG5;
+            SnyderlistG5.append("Group 5");
+            QList<QVariant> SnyderlistG6;
+            SnyderlistG6.append("Group 6");
+            bool snyderDb = false;
+            QMap<int, QString> row;
             //The user selected ANSUR Database
             if (dbName == "ANSUR")
             {
@@ -63,7 +78,8 @@ using namespace std;
             }
             else if (dbName == "SNYDER")
             {
-                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI.csv");
+                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
+                snyderDb = true;
             }
             if (!file.open(QIODevice::ReadOnly)) {
                 pInfo() << file.errorString();
@@ -78,9 +94,30 @@ using namespace std;
                 QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
 
                 if (lastOfLine.contains("Numeric"))
-                {
-                    list.append(firstOfLine);
+                {  
+                    if (snyderDb == false)
+                        list.append(firstOfLine);
+                    else
+                    {
+                        QString groupNumber = QString::fromStdString(line.split(',').at(5).toStdString());
+                        if (groupNumber == "1")
+                            SnyderlistG1.append(firstOfLine);
+                        if (groupNumber == "2")
+                            SnyderlistG2.append(firstOfLine);
+                        if (groupNumber == "3")
+                            SnyderlistG3.append(firstOfLine);
+                        if (groupNumber == "4")
+                            SnyderlistG4.append(firstOfLine);
+                        if (groupNumber == "5")
+                            SnyderlistG5.append(firstOfLine);
+                        if (groupNumber == "6")
+                            SnyderlistG6.append(firstOfLine);
+                    }
                 }
+            }
+            if (snyderDb == true)
+            {
+                list = SnyderlistG1 +SnyderlistG2 + SnyderlistG3 + SnyderlistG4 + SnyderlistG5 + SnyderlistG6;
             }
             return list;
         }
@@ -151,7 +188,6 @@ using namespace std;
             pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
             if (inputFromUserCsv.exists())
             {
-                
                 OctaveProcess & op = Context::instance().octaveProcess();
                 //connect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
                 op.setMatlabCompatibleMode(false);
