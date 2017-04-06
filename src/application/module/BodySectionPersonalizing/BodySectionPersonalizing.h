@@ -54,11 +54,12 @@ namespace piper {
 		};
 
         struct ModelcomboItem {
-            ModelcomboItem(QString const& name, anthropometricmodel::AnthropoDimensionType const& type, QString const& ref);
-            ModelcomboItem(QString const& name, anthropometricmodel::AnthropoDimensionType const& type);
+            ModelcomboItem(QString const& name, anthropometricmodel::AnthropoDimensionType const& type, bool const& isrelative, QString const& ref);
+            ModelcomboItem(QString const& name, anthropometricmodel::AnthropoDimensionType const& type, bool const& isrelative);
             QString m_name;
             QString m_type;
             QString m_ref;
+            bool m_isrelative;
         };
 
 
@@ -73,6 +74,7 @@ namespace piper {
             Q_INVOKABLE QString const getName(int index) const { return items.at(index)->m_name; }
             Q_INVOKABLE QString const getType(int index) const { return items.at(index)->m_type; }
             Q_INVOKABLE QString const getRef(int index) const { return items.at(index)->m_ref; }
+            Q_INVOKABLE bool const getIsRelative(int index) const { return items.at(index)->m_isrelative; }
             Q_INVOKABLE QVariant const get(QString const& value) const;
             Q_INVOKABLE int rowCount(const QModelIndex &parent) const;
             int columnCount(const QModelIndex &parent) const;
@@ -81,6 +83,7 @@ namespace piper {
                 NameRole = Qt::UserRole + 1,
                 TypeRole,
                 RefRole,
+                RelativeRole,
             };
             bool setData(const QModelIndex &index, const QVariant &value, int role);
             Q_INVOKABLE bool setData(int row, int column, const QVariant value)
@@ -91,8 +94,8 @@ namespace piper {
             Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-            void construct(const std::vector<std::string>& bodydimname, const std::vector<anthropometricmodel::AnthropoDimensionType>& bodydimtype,
-                const std::vector<std::string>& bodydimref);
+            void construct(anthropometricmodel::AnthropoModel const& anthropoModel, std::vector<std::string> const& list_dim);
+
             void clear();
             //private:
             QList<ModelcomboItem*> items;
@@ -349,7 +352,7 @@ namespace piper {
             Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
 
 
-            Q_INVOKABLE ModelTableCombo* modelBodydim();
+            //Q_INVOKABLE ModelTableCombo* modelBodydim();
             Q_INVOKABLE ModelTableCombo* modelDimensionSegment();
             Q_INVOKABLE ModelTableCombo* modelDimensionSection();
             Q_INVOKABLE ModelAssBodySection* modelAnthropoComp(QString const& dimname) const;
@@ -360,7 +363,8 @@ namespace piper {
             Q_INVOKABLE bool renameBodydim(QString const& oldname, QString const& newname);
             Q_INVOKABLE void deleteBodydim(QString const& sectionname);
             Q_INVOKABLE bool newBodydim(QString const& sectionname, QString const& type);
-            
+            Q_INVOKABLE void setBodydimRelative(QString const& dimname, bool const& truefalse);
+
 
             Q_INVOKABLE void setAnthropoCompWeight(QString const& dimname, QString const& compname, const QVariant &weight = 1.0);
             Q_INVOKABLE bool addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
@@ -443,7 +447,7 @@ namespace piper {
             void optionAngularPositionChanged();
 
             // BODY DIM
-			void modelBodydimChanged();
+			//void modelBodydimChanged();
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
@@ -483,7 +487,7 @@ private:
             // current body sections
 			std::string m_currentBodysection;
 
-            ModelTableCombo* m_modelBodydim;
+            //ModelTableCombo* m_modelBodydim;
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
             //ModelAssBodySection* m_modelAnthropoComp;

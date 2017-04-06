@@ -98,7 +98,7 @@ Rectangle {
                 id: col_ref
                 role:"RefRole"
                 title: "Ref Anthropo Comp"
-                resizable: false
+                resizable: true
                 movable: false
                 width: 140
                 delegate: Item {
@@ -109,11 +109,14 @@ Rectangle {
                         property bool spy
                         model: tab.componentList
                         Component.onCompleted: {
+                            enabled= bodydimTableView.currentRow === styleData.row && !bodydimTableView.model.getIsRelative(styleData.row)
                             currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                         }
                         onModelChanged: {
-                            if (styleData.row > -1)
+                            if (styleData.row > -1) {
                                 currentIndex= find(bodydimTableView.model.getRef(styleData.row))
+//                                enabled= bodydimTableView.currentRow === styleData.row && !bodydimTableView.model.get(styleData.row).RelativeRole
+                            }
                         }
                         onActivated: {
                             if (bodydimTableView.currentRow > -1 && index > 0) {
@@ -131,9 +134,53 @@ Rectangle {
                                 _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
                             }
                         }
+                        Connections {
+                            target: bodydimTableView
+                            onCurrentRowChanged: {
+                                console.log("bodydimTableView onCurrentRowChanged " + bodydimTableView.currentRow)
+                                if (bodydimTableView.currentRow === styleData.row)
+                                    enabled= !bodydimTableView.model.getIsRelative(styleData.row)
+                                else
+                                    enabled = false
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
+                            onModelChanged: {
+                                console.log("onModelChanged " + bodydimTableView.currentRow)
+                                if (bodydimTableView.currentRow === styleData.row)
+                                    enabled= !bodydimTableView.model.getIsRelative(styleData.row)
+                                else
+                                    enabled = false
+                            }
+                        }
                     }
                 }
             }
+
+            TableViewColumn {
+                id: col_relative
+                role:"RelativeRole"
+                title: "Relative Dim"
+                resizable: true
+                movable: false
+                width: 140
+                delegate: Item {
+                    CheckBox {
+                        id: checkRelative
+                        enabled: bodydimTableView.currentRow === styleData.row
+                        anchors.fill:parent
+                        Component.onCompleted: {
+                            checked= bodydimTableView.model.getIsRelative(styleData.row)
+                        }
+                        onClicked: _myBodySectionPersonalizing.setBodydimRelative(bodydimTableView.model.getName(bodydimTableView.currentRow), checked)
+
+                    }
+                }
+            }
+
+
+
 
             onCurrentRowChanged: {
                 if (currentRow > -1) {

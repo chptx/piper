@@ -1189,6 +1189,7 @@ bool const& AnthropoBodyDimension::isScalingRelative() const {
 
 void AnthropoBodyDimension::setScalingRelative(bool const& truefalse) {
     m_relativescaling = truefalse;
+    setTargetValue(-1.0);
 }
 
 

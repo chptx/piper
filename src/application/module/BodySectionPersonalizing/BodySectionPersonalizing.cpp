@@ -115,16 +115,18 @@ namespace piper {
 		}
 
  
-        ModelcomboItem::ModelcomboItem(QString const& name, AnthropoDimensionType const& type, QString const& ref)
+        ModelcomboItem::ModelcomboItem(QString const& name, AnthropoDimensionType const& type, bool const& isrelative, QString const& ref)
             : m_name(name)
             , m_type(QString::fromStdString(AnthropoDimensionType_str[(unsigned int)type]))
             , m_ref(ref)
+            , m_isrelative(isrelative)
         {}
  
-        ModelcomboItem::ModelcomboItem(QString const& name, AnthropoDimensionType const& type)
+        ModelcomboItem::ModelcomboItem(QString const& name, AnthropoDimensionType const& type, bool const& isrelative)
             : m_name(name)
             , m_type(QString::fromStdString(AnthropoDimensionType_str[(unsigned int)type]))
             , m_ref("Select")
+            , m_isrelative(isrelative)
         {}
 
         int ModelTableCombo::columnCount(const QModelIndex &parent) const {
@@ -159,6 +161,8 @@ namespace piper {
             QHash<int, QByteArray> roles;
             roles[NameRole] = "NameRole";
             roles[TypeRole] = "TypeRole";
+            roles[RefRole] = "RefRole";
+            roles[RelativeRole] = "RelativeRole";
             return roles;
         }
 
@@ -166,29 +170,30 @@ namespace piper {
             switch (role) {
             case NameRole: items[index.row()]->m_name = value.toString(); break;
             case TypeRole: items[index.row()]->m_type = value.toString(); break;
+            case RefRole: items[index.row()]->m_ref = value.toString(); break;
+            case RelativeRole: items[index.row()]->m_isrelative = value.toBool(); break;
             }
             emit dataChanged(index, index);
             return true;
         }
 
-        void ModelTableCombo::construct(const std::vector<std::string>& bodydimname, const std::vector<AnthropoDimensionType>& bodydimtype,
-            const std::vector<std::string>& bodydimref) {
+        void ModelTableCombo::construct(anthropometricmodel::AnthropoModel const& anthropoModel, std::vector<std::string> const& list_dim) {
+            std::cout << "construct 0 " << std::endl;
             items.clear();
-            //this->beginResetModel();
-            std::vector<std::string>::const_iterator itdimname;
-            std::vector<std::string>::const_iterator itref = bodydimref.begin();
-            std::vector<AnthropoDimensionType>::const_iterator ittype = bodydimtype.begin();
-
-            for (itdimname = bodydimname.begin(); itdimname != bodydimname.end(); ++itdimname) {
-                if (itref->size() > 0)
-                    items.append(new ModelcomboItem(QString::fromStdString(*itdimname), *ittype, QString::fromStdString(*itref)));
+            for (auto const& cur : list_dim) {
+                AnthropoDimensionType curtype = anthropoModel.getAnthropoBodyDimension(cur)->getType();
+                std::string ref = anthropoModel.getAnthropoBodyDimension(cur)->getReferenceAnthropoComponent();
+                bool relative = anthropoModel.getAnthropoBodyDimension(cur)->isScalingRelative();
+                if (anthropoModel.getAnthropoBodyDimension(cur)->getReferenceAnthropoComponent().size() > 0)
+                    items.append(new ModelcomboItem(QString::fromStdString(cur), curtype, relative, QString::fromStdString(ref)));
                 else
-                    items.append(new ModelcomboItem(QString::fromStdString(*itdimname), *ittype));
-                ++itref;
-                ++ittype;
+                    items.append(new ModelcomboItem(QString::fromStdString(cur), curtype, relative));
             }
+            std::cout << "construct 1 " << std::endl;
             this->beginResetModel();
             this->endResetModel();
+            std::cout << "construct 2 " << std::endl;
+
         }
 
         Qt::ItemFlags ModelTableCombo::flags(const QModelIndex &index) const {
@@ -443,7 +448,7 @@ namespace piper {
             //, m_listAnthropoSection(new ListModel())
             //, m_listAnthropoSegment(new ListModel())
             , m_skinregion(new ModelTable())
-            , m_modelBodydim(new ModelTableCombo())
+            //, m_modelBodydim(new ModelTableCombo())
             , m_modelDimensionSegment(new ModelTableCombo())
             , m_modelDimensionSection(new ModelTableCombo())
             , m_BodySectionSourceTarget(new BodyDimensionSourceTargetTable())
@@ -539,10 +544,10 @@ namespace piper {
                 delete m_modelBodysection;
             }
             //clear body dim
-            if (m_modelBodydim != nullptr) {
-                m_modelBodydim->clear();
-                delete m_modelBodydim;
-            } 
+            //if (m_modelBodydim != nullptr) {
+            //    m_modelBodydim->clear();
+            //    delete m_modelBodydim;
+            //} 
             if (m_modelDimensionSegment != nullptr) {
                 m_modelDimensionSegment->clear();
                 delete m_modelDimensionSegment;
@@ -577,7 +582,7 @@ namespace piper {
         void BodySectionPersonalizing::InitModuleData() {
             if (Context::instance().hasModel()) {
                 m_modelBodySegment->clear();
-                m_modelBodydim->clear();
+                //m_modelBodydim->clear();
                 m_modelBodysection->clear();
                 setOperationSignals(true, true);
                 void(*initModuleDataWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (BodySectionPersonalizing::*)())
@@ -597,7 +602,7 @@ namespace piper {
                 m_currentBodysection = "";
                 // clean model
                 m_modelBodySegment->clear();
-                m_modelBodydim->clear();
+                //m_modelBodydim->clear();
                 m_modelDimensionSegment->clear();
                 m_modelDimensionSection->clear();
                 m_modelBodysection->clear();
@@ -763,49 +768,46 @@ namespace piper {
             return m_skinregion;
         }
 
-        ModelTableCombo* BodySectionPersonalizing::modelBodydim() {
-            m_modelBodydim->clear();
-            std::set< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
-            std::vector<std::string> dimname, dimref;
-            std::vector<AnthropoDimensionType> dim;
-            for (auto const& cur : list) {
-                dimname.push_back(cur);
-                dimref.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getReferenceAnthropoComponent());
-                dim.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getType());
-            }
-            m_modelBodydim->construct(dimname, dim, dimref);
-            return m_modelBodydim;
-        }
+        //ModelTableCombo* BodySectionPersonalizing::modelBodydim() {
+        //    m_modelBodydim->clear();
+        //    std::set< std::string> list = m_anthropoModel.listAnthropoBodyDimension();
+        //    std::vector<std::string> dimname, dimref;
+        //    std::vector<AnthropoDimensionType> dim;
+        //    for (auto const& cur : list) {
+        //        dimname.push_back(cur);
+        //        dimref.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getReferenceAnthropoComponent());
+        //        dim.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getType());
+        //    }
+        //    m_modelBodydim->construct(dimname, dim, dimref);
+        //    return m_modelBodydim;
+        //}
 
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSegment() {
             m_modelDimensionSegment->clear();
             std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
-            std::vector<std::string> dimname, dimref;
-            std::vector<AnthropoDimensionType> dim;
+            std::vector< std::string> selected_dim;
             for (auto const& cur : list) {
                 if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur)->getType())) {
-                    dimname.push_back(cur);
-                    dimref.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getReferenceAnthropoComponent());
-                    dim.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getType());
+                    selected_dim.push_back(cur);
                 }
             }
-            m_modelDimensionSegment->construct(dimname, dim, dimref);
+            m_modelDimensionSegment->construct(m_anthropoModel, selected_dim);
             return m_modelDimensionSegment;
         }
         
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSection() {
+            std::cout << "modelDimensionSection 0 " << std::endl;
             m_modelDimensionSection->clear();
             std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
-            std::vector<std::string> dimname, dimref;
-            std::vector<AnthropoDimensionType> dim;
+            std::vector< std::string> selected_dim;
             for (auto const& cur : list) {
                 if (!isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur)->getType())) {
-                    dimname.push_back(cur);
-                    dimref.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getReferenceAnthropoComponent());
-                    dim.push_back(m_anthropoModel.getAnthropoBodyDimension(cur)->getType());
+                    selected_dim.push_back(cur);
                 }
             }
-            m_modelDimensionSection->construct(dimname, dim, dimref);
+            std::cout << "modelDimensionSection 1 " << std::endl;
+            m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
+            std::cout << "modelDimensionSection 2 " << std::endl;
             return m_modelDimensionSection;
         }
         ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp(QString const& dimname) const {
@@ -1068,6 +1070,18 @@ namespace piper {
                 return true;
             }
             return false;
+        }
+
+        void BodySectionPersonalizing::setBodydimRelative(QString const& dimname, bool const& truefalse) {
+            if (m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->isScalingRelative() != truefalse) {
+                m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setScalingRelative(truefalse);
+                emit this->anthropoModelChanged();
+                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getType()))
+                    emit this->modelDimensionSegmentChanged();
+                else
+                    emit this->modelDimensionSectionChanged();
+
+            }
         }
 
         void BodySectionPersonalizing::removeBodydimRef(QString const& dimname) {
