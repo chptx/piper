@@ -174,7 +174,6 @@ Rectangle {
                             checked= bodydimTableView.model.getIsRelative(styleData.row)
                         }
                         onClicked: _myBodySectionPersonalizing.setBodydimRelative(bodydimTableView.model.getName(bodydimTableView.currentRow), checked)
-
                     }
                 }
             }

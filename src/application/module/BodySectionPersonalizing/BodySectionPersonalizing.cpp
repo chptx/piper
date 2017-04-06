@@ -1074,13 +1074,13 @@ namespace piper {
 
         void BodySectionPersonalizing::setBodydimRelative(QString const& dimname, bool const& truefalse) {
             if (m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->isScalingRelative() != truefalse) {
+                std::cout << "relative " << truefalse << std::endl;
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setScalingRelative(truefalse);
-                emit this->anthropoModelChanged();
                 if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getType()))
                     emit this->modelDimensionSegmentChanged();
                 else
                     emit this->modelDimensionSectionChanged();
-
+                emit this->anthropoModelChanged();
             }
         }
 
