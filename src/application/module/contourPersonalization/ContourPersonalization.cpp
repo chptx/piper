@@ -171,13 +171,29 @@ namespace piper {
 			{
 				fleshnodesvec.push_back(fem.get<Node>(*it));
 			}
+			std::vector<point> vec_point;
+			vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", fleshnodesvec);
 
-			dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", fleshnodesvec);
-			Context::instance().reloadDisplay();
+			for (int i = 0; i < vec_point.size(); i++){
+				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+				double x = vec_point.at(i).p_x;
+				double y = vec_point.at(i).p_y;
+				double z = vec_point.at(i).p_z;
+				p->setCoord(x, y, z);
+			}
+			vec_point.clear();
+
+			refreshDisplay();
+			Context::instance().display().Refresh();
 		}
 
 #pragma endregion
 #pragma region Functions
+		void ContourPersonalization::refreshDisplay(){
+			fem1.updateVTKRepresentation();
+			Context::instance().display().Refresh();
+		}
+
 		void ContourPersonalization::scaleContour(float scale_value, QString name){
 			pskeleton = ContourGen::getInstance();
 			pskeleton->scaleContour(scale_value, name.toStdString());

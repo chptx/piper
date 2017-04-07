@@ -46,6 +46,7 @@ namespace piper {
 		signals:
 
 		private:
+			void refreshDisplay();
 			void scaleContour(float scale_value, QString name);
 			std::string getContourBR(std::string name);
 			std::vector<std::string> getBRContours(std::string name);
