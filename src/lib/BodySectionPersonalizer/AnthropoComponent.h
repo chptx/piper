@@ -366,29 +366,29 @@ namespace piper {
             */
             void setcontrolPointsPosition(std::vector<double> const& values);
             /*!
-            *  \brief get name  of the skin entities used to define the skin region
+            *  \brief get name  of the entities used to define the skin region
             *
-            * \return: vector of skin entity names
+            * \return: vector of entity names
             */
-            std::set<std::string> const& getSkinEntity() const;
+            std::set<std::string> const& getEntity() const;
             /*!
             *  \brief set name of the skin entities used to define the skin region
             *
-            * \param entitiesname: vector of skin entity names
+            * \param entitiesname: vector of entity names
             */
-            void setSkinEntity(std::vector<std::string> const& entitiesname);
+            void setEntity(std::vector<std::string> const& entitiesname);
             /*!
             *  \brief add skin entity used to define the skin region
             *
             * \param entityname: name of skin entity to add
             */ 
-            void setSkinEntity(std::string const& entityname);
+            void setEntity(std::string const& entityname);
             /*!
             *  \brief remove skin entity used to define the skin region
             *
             * \param entityname: name of skin entity to remove
             */
-            void removeSkinEntity(std::string const& entityname);
+            void removeEntity(std::string const& entityname);
             /*!
             *  \brief get angle that defines axial rotation of the body section
             *
@@ -445,7 +445,7 @@ namespace piper {
             virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) { return true; };
 
         private:
-            std::set<std::string> m_skinregion;
+            std::set<std::string> m_entities;
             //control point
             bool m_minmaxWidth, m_minmaxDepth, m_center;
             std::vector<double> m_pos_controlpoints;

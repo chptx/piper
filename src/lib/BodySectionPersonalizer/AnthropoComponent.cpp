@@ -369,8 +369,8 @@ void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {
     AbstractAnthropoComponentNode::serializeXml(element);
 
     // skin region
-    tinyxml2::XMLElement* xmlSkin = element->GetDocument()->NewElement("skinRegion");
-    hbm::serializeValueCont(xmlSkin, m_skinregion);
+    tinyxml2::XMLElement* xmlSkin = element->GetDocument()->NewElement("entity");
+    hbm::serializeValueCont(xmlSkin, m_entities);
     element->InsertEndChild(xmlSkin);
 
     // control points
@@ -392,7 +392,7 @@ void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {
 void AnthropoBodySection::parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel)
 {
     AbstractAnthropoComponentNode::parseXml(element, anthropomodel);
-    hbm::parseValueCont(m_skinregion, element->FirstChildElement("skinRegion"));
+    hbm::parseValueCont(m_entities, element->FirstChildElement("entity"));
     //
 
     if (element->FirstChildElement("orient") != nullptr) {
@@ -417,9 +417,9 @@ void AnthropoBodySection::parseXml(const tinyxml2::XMLElement* element, Anthropo
 
 void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const model) {
     // section entity
-    std::set<std::string> m_skinregionmodel;
-    if (m_skinregion.size() > 0) {
-        for (auto const& cur : m_skinregion) {
+    std::set<std::string> m_entitiesmodel;
+    if (m_entities.size() > 0) {
+        for (auto const& cur : m_entities) {
             // deal with synonyms
             std::vector<std::string> syn;
             if (anatomydb::isAnatomicalEntity(cur))
@@ -428,7 +428,7 @@ void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const
                 syn.push_back(cur);
             for (auto const& cur : syn) {
                 if (model->metadata().hasEntity(cur)) {
-                    m_skinregionmodel.insert(cur);
+                    m_entitiesmodel.insert(cur);
                     break;
                 }
                 std::stringstream str;
@@ -438,7 +438,7 @@ void AnthropoBodySection::checkmetadata(piper::hbm::HumanBodyModel const * const
                 return;
             }
         }
-        m_skinregion = m_skinregionmodel;
+        m_entities = m_entitiesmodel;
     }
 }
 
@@ -493,25 +493,25 @@ void AnthropoBodySection::setcontrolPointsPosition(std::vector<double> const& va
     setComputed(false);
 }
 
-std::set<std::string> const& AnthropoBodySection::getSkinEntity() const {
-    return m_skinregion;
+std::set<std::string> const& AnthropoBodySection::getEntity() const {
+    return m_entities;
 }
 
-void AnthropoBodySection::setSkinEntity(std::vector<std::string> const& entitiesname) {
+void AnthropoBodySection::setEntity(std::vector<std::string> const& entitiesname) {
     for (auto const& cur : entitiesname)
-        m_skinregion.insert(cur);
+        m_entities.insert(cur);
     m_envVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
     setComputed(false);
 }
 
-void AnthropoBodySection::setSkinEntity(std::string const& entityname) {
+void AnthropoBodySection::setEntity(std::string const& entityname) {
     std::vector<std::string> ventityname;
     ventityname.push_back(entityname);
-    setSkinEntity(ventityname);
+    setEntity(ventityname);
 }
 
-void AnthropoBodySection::removeSkinEntity(std::string const& entityname) {
-    m_skinregion.erase(entityname);
+void AnthropoBodySection::removeEntity(std::string const& entityname) {
+    m_entities.erase(entityname);
     setComputed(false);
 }
 
@@ -763,7 +763,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
     if (m_envVTK->GetNumberOfPoints() == 0) {
         // combine skin regions entioty meshes
-        for (auto const& cur : m_skinregion) {
+        for (auto const& cur : m_entities) {
             if (anatomydb::isSkin(cur)) {
                 appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
             }
@@ -947,7 +947,7 @@ double AnthropoBodySection::angulardistance(double const& v1, double const& v2) 
 }
 
 bool AnthropoBodySection::isDefined() const {
-    return (parent != nullptr && m_skinregion.size() > 0 && parent->isDefined());
+    return (parent != nullptr && m_entities.size() > 0 && parent->isDefined());
 
 }
 

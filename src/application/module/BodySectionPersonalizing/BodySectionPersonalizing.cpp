@@ -760,7 +760,7 @@ namespace piper {
         ModelTable* BodySectionPersonalizing::skinRegion() const {
             m_skinregion->clear();
             if (m_currentBodysection.size() > 0)
-                m_skinregion->construct(m_anthropoModel.getAnthropoBodySection(m_currentBodysection)->getSkinEntity());
+                m_skinregion->construct(m_anthropoModel.getAnthropoBodySection(m_currentBodysection)->getEntity());
             return m_skinregion;
         }
 
@@ -1379,13 +1379,13 @@ namespace piper {
 
 
         void BodySectionPersonalizing::setSkinRegion(QString const& nameBodysection, QString const& nameskinregion) {
-            m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->setSkinEntity(nameskinregion.toStdString());
+            m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->setEntity(nameskinregion.toStdString());
             emit this->skinRegionChanged();
             emit this->anthropoModelChanged();
         }
 
         void BodySectionPersonalizing::removeskinregion(QString const& nameBodysection, QString const& nameskinregion) {
-            m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->removeSkinEntity(nameskinregion.toStdString());
+            m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->removeEntity(nameskinregion.toStdString());
             emit this->anthropoModelChanged();
         }
 
