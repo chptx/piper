@@ -449,12 +449,8 @@ ModuleToolWindow
 			Layout.column: 1
 			ScrollView 
 			{
-				//id: scrollBar
 				height: rightRectangle.height
 				width: rightRectangle.width
-				//contentItem: rightRectangle
-				//style: Qt.ScrollBarAsNeeded
-				//activate: false
 
 				GridLayout
 				{
@@ -492,13 +488,13 @@ ModuleToolWindow
 								onClicked:
 								{
 									selectedDatasetName= "ANSUR"
-									//setPredictorValues_img.source= "qrc:///icon/redCircle.png"
 									fixedRepeat.model =""
 									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									predictorBox.visible= true;
 									measureOfInterestBox.visible = false;
-									predictorList.itemSelected = []
-									measureOfInterestList.itemSelected = []
+									predictorList.clearSelection()
+									measureOfInterestList.clearSelection()
+								
 									genderByDataset = "GENDER"
 									selectedDatasetName = "ANSUR"
 									ageNameByDataset = "AGE-ANSUR88"
@@ -516,13 +512,12 @@ ModuleToolWindow
 								{
 									selectedDatasetName= "SNYDER"
 									fixedRepeat.model =""
-										//setPredictorValues_img.source= "qrc:///icon/redCircle.png"
 									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									measureOfInterestList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									predictorBox.visible= true;
 									measureOfInterestBox.visible = true;
-									predictorList.itemSelected = []
-									measureOfInterestList.itemSelected = []
+									predictorList.clearSelection()
+									measureOfInterestList.clearSelection()
 									genderByDataset = "Gender"
 									selectedDatasetName = "SNYDER"
 									ageNameByDataset = "Age_in_Years"
@@ -556,27 +551,38 @@ ModuleToolWindow
 								id: predictorList
 								selectMode: SelectionMode.MultiSelection
 								treeView.alternatingRowColors: false
+								treeView.onPressAndHold: checkIfAllInfoDefined()
 							}
 							Connections
 							{
 								target: predictorList.treeView.selection
 								onSelectionChanged:  
 								{
-									checkIfAllInfoDefined()
 									selectedPredictorItemsList = []
-									selectedPredictorItemsList =  predictorList.treeView.getSelectedItems()
+									//selectedPredictorItemsList = predictorList.itemSelected// 
+									
+									if(selectedDatasetName==="SNYDER")
+									{
+										var lastItem = predictorList.itemSelected.length-1
+										if(predictorList.itemSelected[lastItem]==="Group 1" || predictorList.itemSelected[lastItem]==="Group 2" || predictorList.itemSelected[lastItem]==="Group 3" || predictorList.itemSelected[lastItem]==="Group 4" || predictorList.itemSelected[lastItem]==="Group 5" || predictorList.itemSelected[lastItem]==="Group 6")
+											{
+												predictorList.itemSelected[lastItem]= ""
+											}
+									}
+									selectedPredictorItemsList=_myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.itemSelected)
+									checkIfAllInfoDefined()
 								}
-							}
+							}	
 							Connections
 							{
-								target: measureOfInterestList.treeView.selection
-								onSelectionChanged:  
+								target: predictorList.clearButton
+								onClicked:  
 								{
+									predictorList.clearSelection()
 									checkIfAllInfoDefined()
-									selectedPredictorItemsList = []
-									selectedMeasureOfInterestItemsList =  predictorList.treeView.getSelectedItems()
 								}
 							}
+												
 						}
 						Rectangle
 						{
@@ -598,9 +604,31 @@ ModuleToolWindow
 								treeView.alternatingRowColors: false
 								height: 580
 								width: 200
-							
-								treeView.onClicked:
-								{  
+							}
+							Connections
+							{
+								target: measureOfInterestList.treeView.selection
+								onSelectionChanged:  
+								{
+									selectedMeasureOfInterestItemsList = []
+									if(selectedDatasetName==="SNYDER")
+									{
+										var lastItem = measureOfInterestList.itemSelected.length-1
+										if(measureOfInterestList.itemSelected[lastItem]==="Group 1" || measureOfInterestList.itemSelected[lastItem]==="Group 2" || measureOfInterestList.itemSelected[lastItem]==="Group 3" || measureOfInterestList.itemSelected[lastItem]==="Group 4" || measureOfInterestList.itemSelected[lastItem]==="Group 5" || measureOfInterestList.itemSelected[lastItem]==="Group 6")
+											{
+												measureOfInterestList.itemSelected[lastItem]= ""
+											}
+									}
+									selectedMeasureOfInterestItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.itemSelected)
+									checkIfAllInfoDefined()
+								}
+							}
+							Connections
+							{
+								target: measureOfInterestList.clearButton
+								onClicked:  
+								{
+									measureOfInterestList.clearSelection()
 									checkIfAllInfoDefined()
 								}
 							}
@@ -1093,6 +1121,15 @@ ModuleToolWindow
 								}
 								RowLayout
 								{
+									Label
+									{
+										id: definePredictorInfoLabel2
+										text: "Make sure you use '.' and not ',' for decimal values !"
+										font.bold: true
+									}
+								}
+								RowLayout
+								{
 									GridLayout
 									{                    
 										RowLayout
@@ -1125,7 +1162,8 @@ ModuleToolWindow
 														{
 															placeholderText: qsTr("Predictor input value")
 															readOnly: false
-															validator: IntValidator {bottom: 10; top: 2500;}
+															validator: DoubleValidator {decimals: 1;bottom: 0.0; top: 2500.0; notation:DoubleValidator.StandardNotation;}
+															
 															anchors.left: labRepeat.right
 															anchors.leftMargin: 20
 															anchors.right: rectRepeatFixed.right
@@ -1367,7 +1405,7 @@ ModuleToolWindow
 			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false){
 				warningSelectDataset_label.visible = true
 			}
-			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (predictorList.itemSelected.length ===0 || measureOfInterestList.itemSelected.length  ===0 )))
+			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (selectedPredictorItemsList.length ===0 || selectedMeasureOfInterestItemsList.length  ===0 )))
 			{
 				warningSelectPred_label.visible= true
 			}
@@ -1474,7 +1512,6 @@ ModuleToolWindow
 
 	function showHidePredictorsLabels()
     {
-
 		// When oppening an existing regression file
         if(openExistingRegFile_radio.checked===true)
         {
@@ -1489,12 +1526,7 @@ ModuleToolWindow
                 return null
             }
         }
-		// When creating a new regression file
-        else
-        {
-            selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.itemSelected)
-        }
-        if(selectedPredictorItemsList.length  !==0 )
+        if(selectedPredictorItemsList.length  !==0)
         {
 			repeaterGrid.columns = nbPredictorColumns
             fixedRepeat.model = selectedPredictorItemsList.length 
@@ -1505,7 +1537,6 @@ ModuleToolWindow
         }
         else
         {
-			//context.logWarning("No selected predictors found !")
             fixedRepeat.model = 0
             repeaterRectRow.visible = false
 			showHideComponents() 
@@ -1526,14 +1557,18 @@ ModuleToolWindow
 		}
 	}
 
+
 	function checkIfVariablesSelected()
 	{
+		//console.log("Pred Length : "+predictorList.itemSelected.length)
+		//console.log("MOI Length : "+measureOfInterestList.itemSelected.length)
+									
 		if((selectAnsurDataset_radio.checked === true && predictorList.itemSelected.length !== 0))
 		{
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
 			return true
 		}
-		else if(selectSnyderDataset_radio.checked === true && predictorList.itemSelected.length !== 0 && measureOfInterestList.itemSelected.length !== 0)
+		else if(selectSnyderDataset_radio.checked === true && selectedPredictorItemsList.length !== 0 && selectedMeasureOfInterestItemsList.length !== 0)
 		{
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
 			return true

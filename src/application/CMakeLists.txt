@@ -98,6 +98,8 @@ set(QML_FILES
     qml/Piper/OctaveScriptChooser.qml
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
+	qml/Piper/VtkViewerCommonToolsWindow.qml
+	qml/Piper/DetachableVtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
     qml/Piper/StiffnessInput.qml
     qml/Piper/ToolTip.qml

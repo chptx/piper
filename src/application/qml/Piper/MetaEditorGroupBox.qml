@@ -9,6 +9,7 @@ import VtkQuick 1.0
 
 GroupBox {
     title: "Metadata Editor"
+	flat: true
     GridLayout {
         anchors.centerIn: parent
         ModuleToolWindowButton {
@@ -42,8 +43,8 @@ GroupBox {
             toolWindow: editorGenericMetadataWindow
         }
         ModuleToolWindowButton {
-            Layout.row: 1
-            Layout.column: 0
+            Layout.row: 0
+            Layout.column: 3
             iconSource: "qrc:///icon/editor-joint.png"
             tooltip: "Joint Editor"
             toolWindow: editorJointWindow
@@ -76,8 +77,8 @@ GroupBox {
         }
         ModuleToolWindowButton {
             visible: false
-            Layout.row: 1
-            Layout.column: 1
+            Layout.row: 0
+            Layout.column: 4
             iconSource: "qrc:///icon/editor-frame.png"
             tooltip: "Frame Editor"
             toolWindow: editorFrameWindow

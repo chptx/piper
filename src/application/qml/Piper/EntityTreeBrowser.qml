@@ -23,6 +23,7 @@ ColumnLayout
     property string treeViewTitle : "Name"
     property alias treeView : treeView
     property alias treeModel : entityTreeModel
+	property alias clearButton: clearSelectionBtn
 
     property bool anatomyDB : false
 
@@ -37,7 +38,10 @@ ColumnLayout
             id: clearSelectionBtn
             text: "None"
             tooltip: "Clear Selection"
-            onClicked: treeView.selection.clear()
+            onClicked:{
+				treeView.selection.clear()
+				clearSelection()
+			}
         }
         Button
         {
@@ -54,6 +58,12 @@ ColumnLayout
             onClicked: treeView.selection.invertSelection()
         }
     }
+
+	function clearSelection()
+	{
+		itemSelected= []; // remove all objects from itemSelected
+		nbSelected=0; // set counter of selected elements to 0
+	}
 
     AnatomicTreeModel {
         id: entityTreeModel
@@ -122,6 +132,12 @@ ColumnLayout
                     }
                 }
             }
+
+			function clearSelection()
+			{
+				itemSelected= []; // remove 1 object at location 'u' from itemSelected
+				nbSelected=0; // decrease counter of selected elements
+			}
 
             onSelectionChanged: {
                 for (var i = 0; i < selected.length; ++i) {

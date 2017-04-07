@@ -87,18 +87,17 @@ namespace piper {
                     nb = curobjidpiper.size();
                 }
 				int nid = 0;
+                std::vector<parser::Type> vartype;
+                for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
+                    vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
+                }
 				for (size_t n = 0; n < nb; n++) {
 					std::vector<var*> locs;
-                    locs.reserve(nb);
-                    std::vector<parser::Type> vartype;
-                    vartype.reserve(nb);
                     for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
                         if (methodcontext.getInput(localvar, nn)->size() > 1){
-                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
                             locs.push_back(methodcontext.getInput(localvar, nn)->get(n));
                         }
                         else {
-                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
                             locs.push_back(methodcontext.getInput(localvar, nn)->get(0));
                         }
 					}
@@ -122,18 +121,18 @@ namespace piper {
                     nb = curobjidpiper.size();
                 }
                 int nid = 0;
+                std::vector<parser::Type> vartype;
+                for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
+                    vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
+                }
 				for (size_t n = 0; n < nb; n++) {
                     std::vector<var*> locs;
-                    locs.reserve(nb);
                     std::vector<parser::Type> vartype;
-                    vartype.reserve(nb);
                     for (size_t nn = 0; nn < methodcontext.getNumberInputs(); nn++) {
                         if (methodcontext.getInput(localvar, nn)->size() > 1){
-                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
                             locs.push_back(methodcontext.getInput(localvar, nn)->get(n));
                         }
                         else {
-                            vartype.push_back(methodcontext.getInput(localvar, nn)->getParseParam().m_type);
                             locs.push_back(methodcontext.getInput(localvar, nn)->get(0));
                         }
 					}
