@@ -672,12 +672,12 @@ double AnthropoBodySection::computeSectionWidth(Eigen::Matrix3Xd const& componen
 
 
 bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & scales) {
-    // first apply non circ dim
+    // first apply non circ dimgetTargetValue
     for (auto const& cur : m_dim) {
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             if (cur->getType() != AnthropoDimensionType::SECTION_CIRC) {
                 double current = cur->getValue(model);
-                double target = cur->getTargetValue();
+                double target = cur->getTargetValue(model);
                 double weight = cur->getScalingWeight(this);
                 double scale = weight * target / current;
                 if (cur->getType() == AnthropoDimensionType::SECTION_DEPTH) {
@@ -698,7 +698,7 @@ bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             if (cur->getType() == AnthropoDimensionType::SECTION_CIRC) {
                 double current = cur->getValue(model);
-                double curTarget = cur->getTargetValue();
+                double curTarget = cur->getTargetValue(model);
                 double weight = cur->getScalingWeight(this);
                 target += weight * curTarget;
                 scale += weight * curTarget / current;
@@ -1040,8 +1040,11 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
     }
 }
 
-double const& AnthropoBodyDimension::getTargetValue() const {
-    return m_targetvalue;
+double AnthropoBodyDimension::getTargetValue(piper::hbm::HumanBodyModel *const model) const {
+    if (!m_relativescaling)
+        return m_targetvalue;
+    else
+        return m_targetvalue * this->getValue(model);
 }
 
 std::map<AbstractAnthropoComponentNode*, double> const& AnthropoBodyDimension::getAnthropoComponent() const {
@@ -1119,10 +1122,27 @@ void AnthropoBodyDimension::removeReferenceAnthropoComponent() {
     //m_component.clear();
 }
 
-void AnthropoBodyDimension::setTargetValue(double const& value) {
+bool AnthropoBodyDimension::setTargetValue(double const& value) {
     m_targetvalue = value;
     for (auto & cur : m_component)
         cur.first->setTargetComputed(false);
+    return true;
+}
+
+bool AnthropoBodyDimension::setTargetValue(piper::hbm::AnthropometricDimensionTarget const& target) {
+    bool spy = false;
+    // if relative scaling dimension
+    if (m_relativescaling && target.hasScaleValue()) {
+        m_targetvalue = target.scale();
+        spy = true;
+    }
+    else if (!m_relativescaling && target.hasAbsoluteValue()) {
+        m_targetvalue = target.value();
+        spy = true;
+    }
+    for (auto & cur : m_component)
+        cur.first->setTargetComputed(false);
+    return spy;
 }
 
 bool AnthropoBodyDimension::isTargetValueDefined() const {
@@ -1173,7 +1193,7 @@ bool AnthropoBodyDimension::isSegmentDimensionType(AnthropoDimensionType const& 
     return true;
 }
 
-double AnthropoBodyDimension::getValue(piper::hbm::HumanBodyModel *const model) {
+double AnthropoBodyDimension::getValue(piper::hbm::HumanBodyModel *const model) const {
     double value = -1.0;
     if (isDefined()) {
         value = m_componentReference->getValue(model, m_type);

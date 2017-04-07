@@ -1407,16 +1407,41 @@ namespace piper {
                 std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
                 // anthropometricDimension target
                 std::vector<std::string> missing_dim;
+                std::vector<std::string> inconsistent_rel, inconsistent_absolute;
                 for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
                     if (listdim.find(bodysectiondimtarget.name()) == listdim.end())
                         missing_dim.push_back(bodysectiondimtarget.name());
-                    else
-                        m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget.value());
+                    else {
+                        if (!m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->setTargetValue(bodysectiondimtarget)) {
+                            if (m_anthropoModel.getAnthropoBodyDimension(bodysectiondimtarget.name())->isScalingRelative())
+                                inconsistent_rel.push_back(bodysectiondimtarget.name());
+                            else
+                                inconsistent_absolute.push_back(bodysectiondimtarget.name());
+                        }
+                    }
                 }
                 if (missing_dim.size() > 0) {
                     std::string warnmsg;
                     warnmsg += "No body dimension defined on HBM for the target ";
                     for (auto const& curdim : missing_dim) {
+                        warnmsg += curdim;
+                        warnmsg += " ";
+                    }
+                    pInfo() << WARNING << warnmsg;
+                }
+                if (inconsistent_rel.size() > 0) {
+                    std::string warnmsg;
+                    warnmsg += "Dimensions refined as relative with inconsistent target: ";
+                    for (auto const& curdim : inconsistent_rel) {
+                        warnmsg += curdim;
+                        warnmsg += " ";
+                    }
+                    pInfo() << WARNING << warnmsg;
+                }
+                if (inconsistent_absolute.size() > 0) {
+                    std::string warnmsg;
+                    warnmsg += "Dimensions refined as absolute with inconsistent target: ";
+                    for (auto const& curdim : inconsistent_absolute) {
                         warnmsg += curdim;
                         warnmsg += " ";
                     }

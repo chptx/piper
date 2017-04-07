@@ -12,6 +12,7 @@
 #endif
 
 #include "hbm/types.h"
+#include "hbm/target.h"
 
 #include <tinyxml/tinyxml2.h>
 #include <Eigen/Geometry>
@@ -499,9 +500,10 @@ namespace piper {
             /*!
             *  \brief get the target value for body dimension
             *
+            * \param model: a human body model
             * \return: the target value
             */
-            double const& getTargetValue() const;
+            double getTargetValue(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief get anthropometric component associated wth the body dimension with weight
             *
@@ -559,9 +561,15 @@ namespace piper {
             /*!
             *  \brief set target value of the body section
             *
-            * \param value: target value of the body section
+            * \param value: the target value
             */
-            void setTargetValue(double const& value);
+            bool setTargetValue(double const& value);
+            /*!
+            *  \brief set target value of the body section
+            *
+            * \param value: AnthropometricDimensionTarget
+            */
+            bool setTargetValue(hbm::AnthropometricDimensionTarget const& target);
             /*!
             *  \brief return true if a target value is defined
             *
@@ -579,7 +587,7 @@ namespace piper {
             * \param type: type of dimension
             * \return value: value of the dimension
             */
-            double getValue(piper::hbm::HumanBodyModel *const model);
+            double getValue(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief check if the component is defined (with minimal description available)
             *

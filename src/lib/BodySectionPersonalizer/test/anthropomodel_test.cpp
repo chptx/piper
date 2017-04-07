@@ -157,3 +157,22 @@ TEST(anthropomodel_test, test_landmarktargets) {
     //set landmark target for segment
     anthropomodel.setLandmarksTarget(taretlist.landmark);
  }
+
+TEST(anthropomodel_test, test_relativedimension) {
+    HumanBodyModel hbm;
+    AnthropoModel anthropomodel;
+    hbm.setSource("model_Cylinder_description_LSDyna.pmr");
+    hbm.fem().updateVTKRepresentation();
+    hbm.fem().getFEModelVTK()->setMeshAsEntities(hbm.metadata().entities(), hbm.fem(), true);
+    anthropomodel.read("anthropoModelCylinder_widthScaling.xml");
+    anthropomodel.setModel(&hbm);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setScalingRelative(true);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(1.5);
+    double targetlengthvalue = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
+    EXPECT_NEAR(targetlengthvalue, 150, 1e-5);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setScalingRelative(false);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(140);
+    double targetlengthvalue2 = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
+    EXPECT_NEAR(targetlengthvalue2, 140, 1e-5);
+
+}

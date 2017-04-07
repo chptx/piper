@@ -320,7 +320,7 @@ bool AnthropoBodySegment::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
     for (auto const& cur : m_dim) {
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             double current = cur->getValue(model);
-            double target = cur->getTargetValue();
+            double target = cur->getTargetValue(model);
             double weight = cur->getScalingWeight(this);
             double scale = weight * target / current;
             switch (cur->getType()) {
@@ -462,7 +462,7 @@ bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::C
         return true;
 
     // check if all required landmarks are defined
-    int nland=0;
+    size_t nland=0;
     for (auto const& landlist : m_viapoint) {
         nland += landlist.size();
         for (auto const& land : landlist) {
