@@ -768,7 +768,6 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
                 appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
             }
             else { // need to extract "real env" in a VTK mesh
-                std::cout << "extrct vtk env for " << m_name << std::endl;
                 std::vector<ElemDef> elemdef;
                 VId envNodeId;
                 bool isMeshDefIndex = model->fem().getMeshDefType() == MeshDefType::INDEX;
