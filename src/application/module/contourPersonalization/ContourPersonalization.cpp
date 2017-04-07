@@ -191,6 +191,7 @@ namespace piper {
 #pragma region Functions
 		void ContourPersonalization::refreshDisplay(){
 			fem1.updateVTKRepresentation();
+			pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
 		}
 
