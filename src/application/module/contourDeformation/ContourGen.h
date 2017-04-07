@@ -156,7 +156,7 @@ private:
                                                             double Normal[],int ContourCount ,double range[]);
             void ComputeContourForJoint(ContourCLbr *current_br, int index);
 
-            void PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name);
+            void PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name, double uval);
             void PushGeneratedContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr *temp1, double contcount, std::string name);
 
              vtkSmartPointer<vtkAxesActor> CreateLocalFrame(double axes_first[], double axes_second[], double axes_center[]);

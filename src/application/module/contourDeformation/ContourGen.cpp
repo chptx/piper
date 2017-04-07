@@ -586,7 +586,7 @@ namespace piper {
                         //Normal[2] = curr_p[2] - old_p[2];
 
                         GetSplineTangent(bezier_ctrl_pts,contour_count/no_of_contours,Normal);
-
+						double uval = contour_count / no_of_contours;
 
                         // Create a plane to cut
                         vtkSmartPointer<vtkPlane> plane = vtkSmartPointer<vtkPlane>::New();
@@ -635,7 +635,7 @@ namespace piper {
                         Context::instance().display().AddVtkPointSet(polyDataOut, jname.str(), false, DISPLAY_MODE::GEBOD);
                         Context::instance().display().SetObjectColor(jname.str(), 1.0 , 0.5 ,0 ,0.8);
                         Context::instance().display().SetObjectWidth(jname.str(),3);
-                        PushGeneratedJointContours(cutter_points,current_br,index,jname.str());
+                        PushGeneratedJointContours(cutter_points,current_br,index,jname.str(), uval);
                         ContourActors.push_back(jname.str());
                         jname.str( std::string() );
                         jname.clear();
@@ -1015,7 +1015,7 @@ namespace piper {
 	}
 
     /// Push the points got from thr VTK cutter to the joint contour data structures.
-    void ContourGen::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name)
+    void ContourGen::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points,ContourCLbr* current_br,int index,std::string name, double uval)
     {
 
         double p[3];
@@ -1030,6 +1030,7 @@ namespace piper {
             node->setCoord(p[0],p[1],p[2]);
             contour->mcontour[name].push_back(node);
             contour->contour_points.push_back(node);
+			contour->uvalue = uval;
         }
         current_br->childrenjts.at(index)->jointcont.push_back(contour);
 

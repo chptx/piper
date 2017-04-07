@@ -1,21 +1,17 @@
-﻿#
 # This script exports the current selected geometry (nodes + triangles)
 # It also writes a json file which stores correspondances between obj vertices and piper nodes id
 # for further update with updateNodesFromObj.py script
 # 
-# TODO: add support for more 2D elements supported by obj
-# 
+# arguments:
+#  /path/to/mesh.obj
+
 # author: Thomas Lemaire date: 2017
-#
 
 import sys
 import json
 
 import piper.hbm
 import piper.app
-
-def printUsage():
-    piper.app.logWarning("wrong script parameters, expected: /path/to/mesh.obj")
 
 def writeObj(fem, nodeIds, elem2DIds, objFilePath):
     # gather node ids from nodes and elements
@@ -66,7 +62,7 @@ model = piper.app.Context.instance().project().model()
 if model.empty():
     piper.app.logWarning("Model is empty")
 elif 2 != len(sys.argv) :
-    printUsage()
+    raise RuntimeError("Invalid arguments")
 else :
     modelVTK = model.fem().getFEModelVTK()
     nodeIds = modelVTK.getSelectedNodes()
