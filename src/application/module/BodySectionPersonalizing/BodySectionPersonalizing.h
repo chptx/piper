@@ -244,7 +244,6 @@ namespace piper {
                 // BODY SEGMENT
                 Q_PROPERTY(QStringList listBodySegment READ listBodySegment NOTIFY listBodySegmentChanged)
 
-
                 // BODY SECTION
 				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)				
                 Q_PROPERTY(ModelTable* entity READ entity NOTIFY currentComponentChanged)
@@ -403,7 +402,6 @@ namespace piper {
             void hbmcontrolpointsChanged();
             // BODY SEGMENT
             void listBodySegmentChanged();
-            void currentBodySegmentChanged();
             void lislandmarkproxChanged();
             void lislandmarkdistChanged();
 

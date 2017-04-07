@@ -955,6 +955,7 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setControlPointatCenter(value.toBool());
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
             }
 		}
@@ -971,6 +972,7 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setControlPointatMinMaxWidth(value.toBool());
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
             }
         }
@@ -987,6 +989,7 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setControlPointatMinMaxDepth(value.toBool());
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
 
             }
@@ -1008,6 +1011,7 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 std::vector<double> newpos = angularPositiontoQstring(value);
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setcontrolPointsPosition(newpos);
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
             }
         }
@@ -1112,6 +1116,7 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setRotationAngleAxial(value);
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
             }
         }
@@ -1128,6 +1133,7 @@ namespace piper {
 				return;    
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setTiltangle(value);
+                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
             }
         }
@@ -1179,11 +1185,13 @@ namespace piper {
 
         void BodySectionPersonalizing::setEntity(QString const& nameBodysection, QString const& nameentity) {
             m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->setEntity(nameentity.toStdString());
+            emit this->currentComponentChanged();
             emit this->anthropoModelChanged();
         }
 
         void BodySectionPersonalizing::removeEntity(QString const& nameBodysection, QString const& nameentity) {
             m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->removeEntity(nameentity.toStdString());
+            emit this->currentComponentChanged();
             emit this->anthropoModelChanged();
         }
 
