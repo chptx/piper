@@ -132,8 +132,6 @@
         <file>module/BodySectionPersonalizing/Krigingdeformation.qml</file>
         <file>module/BodySectionPersonalizing/BodyDimension.qml</file>
         <file>module/BodySectionPersonalizing/BodyDimensionTab.qml</file>
-        <file>module/BodySectionPersonalizing/BodySection.qml</file>
-        <file>module/BodySectionPersonalizing/BodySegment.qml</file>
         <file>icon/module_contour_deformation.png</file>
         <file>module/contourDeformation/contourDeformation.qml</file>
         <file>module/contourDeformation/ContourCLWindow.qml</file>

@@ -224,8 +224,8 @@ namespace piper {
 				//PROPERTY RELATED TO HBM in CONTEXT
                 // list of landmarks defined on hbm
 				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
-                // list of skin entities defined on hbm
-				Q_PROPERTY(QStringList hbmskinentities READ hbmskinentities NOTIFY hbmskinentitiesChanged)
+                // list of entities defined on hbm
+				Q_PROPERTY(QStringList hbmentities READ hbmentities NOTIFY hbmentitiesChanged)
                 // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
@@ -242,32 +242,23 @@ namespace piper {
                 Q_PROPERTY(bool isDefinedFromParent READ isDefinedFromParent WRITE setIsDefinedFromParent NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
-                Q_PROPERTY(ModelTable* modelBodySegment READ modelBodySegment NOTIFY modelBodySegmentChanged)
                 Q_PROPERTY(QStringList listBodySegment READ listBodySegment NOTIFY listBodySegmentChanged)
-                Q_PROPERTY(QString currentBodySegment READ currentBodySegment WRITE setCurrentBodySegment NOTIFY currentBodySegmentChanged)
-                Q_PROPERTY(ModelTable* lislandmarkprox READ lislandmarkprox NOTIFY lislandmarkproxChanged)
-                Q_PROPERTY(ModelTable* lislandmarkdist READ lislandmarkdist NOTIFY lislandmarkdistChanged)
 
 
                 // BODY SECTION
-				Q_PROPERTY(ModelTable* modelBodysection READ modelBodysection NOTIFY modelBodysectionChanged)
 				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)				
-                Q_PROPERTY(QString currentBodySection READ currentBodySection WRITE setCurrentBodySection NOTIFY currentBodySectionChanged)
-                Q_PROPERTY(ModelTable* skinRegion READ skinRegion NOTIFY skinRegionChanged)
-                Q_PROPERTY(QString bodySegment READ bodySegment WRITE setBodySegment NOTIFY bodySegmentChanged)
-                Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY anglerotationaxeChanged)
-                Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY angletiltChanged)
-				Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY optionCenterChanged)
-                Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY optionMinMaxWidthChanged)
-                Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY optionMinMaxDepthChanged)
-				Q_PROPERTY(QString optionAngularPosition READ optionAngularPosition WRITE setOptionAngularPosition NOTIFY optionAngularPositionChanged)
+                Q_PROPERTY(ModelTable* entity READ entity NOTIFY currentComponentChanged)
+                Q_PROPERTY(double anglerotationaxe READ anglerotationaxe WRITE setAnglerotationaxe NOTIFY currentComponentChanged)
+                Q_PROPERTY(double angletilt READ angletilt WRITE setAngletilt NOTIFY currentComponentChanged)
+                Q_PROPERTY(bool optionCenter READ optionCenter WRITE setOptionCenter NOTIFY currentComponentChanged)
+                Q_PROPERTY(bool optionMinMaxWidth READ optionMinMaxWidth WRITE setOptionMinMaxWidth NOTIFY currentComponentChanged)
+                Q_PROPERTY(bool optionMinMaxDepth READ optionMinMaxDepth WRITE setOptionMinMaxDepth NOTIFY currentComponentChanged)
+                Q_PROPERTY(QString optionAngularPosition READ optionAngularPosition WRITE setOptionAngularPosition NOTIFY currentComponentChanged)
 
                 // BODY DIMENSION
-                //Q_PROPERTY(ModelTableCombo* modelBodydim READ modelBodydim NOTIFY modelBodydimChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSegment READ modelDimensionSegment NOTIFY modelDimensionSegmentChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
                 Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentBodyDimChanged)
-                //Q_PROPERTY(ModelAssBodySection* modelAnthropoComp READ modelAnthropoComp NOTIFY modelAnthropoCompChanged)
 
 				//source target
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
@@ -301,7 +292,7 @@ namespace piper {
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
 			Q_INVOKABLE QStringList hbmlandmarks() const;
-			Q_INVOKABLE QStringList hbmskinentities() const;
+			Q_INVOKABLE QStringList hbmentities() const;
             Q_INVOKABLE QStringList hbmcontrolpoints() const;
 
             Q_INVOKABLE AnthropoTreeProxy* anthropoTree() const;
@@ -322,34 +313,20 @@ namespace piper {
             Q_INVOKABLE void setIsDefinedFromParent(const bool &value);
 
             //BODY SEGMENT
-            Q_INVOKABLE ModelTable* modelBodySegment() const;
             Q_INVOKABLE QStringList listBodySegment();
-            Q_INVOKABLE QString currentBodySegment() const;
-            Q_INVOKABLE ModelTable* lislandmarkprox() const;
-            Q_INVOKABLE ModelTable* lislandmarkdist() const;
-            Q_INVOKABLE void setCurrentBodySegment(QString const& segmentname);
-            Q_INVOKABLE bool newBodySegment(QString const& segmentname);
-            Q_INVOKABLE void setProxLandmark(QString const& nameBodysegment, QString const& nameLand);
-            Q_INVOKABLE void removeProxLandBodySegment(QString const& nameBodysegment, QString const& nameLand);
-            Q_INVOKABLE void setDistLandmark(QString const& nameBodysegment, QString const& nameLand);
-            Q_INVOKABLE void removeDistLandBodySegment(QString const& nameBodysegment, QString const& nameLand);
+
 
             //BODY SECTION
-            Q_INVOKABLE ModelTable* modelBodysection() const;
 			Q_INVOKABLE QStringList listBodysection();
-			Q_INVOKABLE void setCurrentBodySection(QString const& sectionname);
-            Q_INVOKABLE QString currentBodySection() const;
-			Q_INVOKABLE bool newBodysection(QString const& sectionname);
-            Q_INVOKABLE void setBodySegment(QString const& segmentname);
             Q_INVOKABLE void setOptionCenter(const QVariant &value);
             Q_INVOKABLE void setOptionMinMaxWidth(const QVariant &value);
 			Q_INVOKABLE void setOptionMinMaxDepth(const QVariant &value);
 			Q_INVOKABLE void setAnglerotationaxe(const double &value);
 			Q_INVOKABLE void setAngletilt(const double &value);
             Q_INVOKABLE void setOptionAngularPosition(const QString &value);
-            Q_INVOKABLE ModelTable* skinRegion() const;
-            Q_INVOKABLE void setSkinRegion(QString const& nameBodysection, QString const& nameLand);
-            Q_INVOKABLE void removeskinregion(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE ModelTable* entity() const;
+            Q_INVOKABLE void setEntity(QString const& nameBodysection, QString const& nameLand);
+            Q_INVOKABLE void removeEntity(QString const& nameBodysection, QString const& nameLand);
 
 
             //Q_INVOKABLE ModelTableCombo* modelBodydim();
@@ -400,7 +377,6 @@ namespace piper {
 
         public slots:        
 
-            QString bodySegment() const;
             bool optionCenter() const;
             bool optionMinMaxWidth() const;
             bool optionMinMaxDepth() const;
@@ -422,11 +398,10 @@ namespace piper {
             void currentComponentDeleted();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
-			void hbmskinentitiesChanged();
+			void hbmentitiesChanged();
 			void hbmframeentitiesChanged();
             void hbmcontrolpointsChanged();
             // BODY SEGMENT
-            void modelBodySegmentChanged();
             void listBodySegmentChanged();
             void currentBodySegmentChanged();
             void lislandmarkproxChanged();
@@ -434,24 +409,11 @@ namespace piper {
 
 			// BODY SECTION
 			void listBodysectionChanged();
-			void modelBodysectionChanged();
-			void currentBodySectionChanged();
-            void bodySegmentChanged();
-            void optionCenterChanged();
-            void optionMinMaxWidthChanged();
-            void optionMinMaxDepthChanged();
-            void positionChanged();
-            void skinRegionChanged();
-            void anglerotationaxeChanged();
-            void angletiltChanged();
-            void optionAngularPositionChanged();
 
             // BODY DIM
-			//void modelBodydimChanged();
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
-			//void modelAnthropoCompChanged();
 
 
             // TARGETS
@@ -467,30 +429,22 @@ private:
 
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
-			ListModel* m_hbmskinentities;
-			ListModel* m_hbmframeentities;
+			ListModel* m_hbmentities;
             ListModel* m_hbmcontrolpoints;
 
             AnthropoTree* m_antrhopoTree;
             AnthropoTreeProxy* m_antrhopoTreeProxy;
             std::string m_currentComponent;
 
-            ModelTable* m_modelBodySegment;
             ListModel* m_listBodySegment;
-            ModelTable* m_lislandmarkprox;
-            ModelTable* m_lislandmarkdist;
-            std::string m_currentBodySegment;
 
-            ModelTable* m_modelBodysection;
+
 			ListModel* m_listBodysection;			
-            ModelTable* m_skinregion;
+            ModelTable* m_entity;
             // current body sections
-			std::string m_currentBodysection;
 
-            //ModelTableCombo* m_modelBodydim;
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
-            //ModelAssBodySection* m_modelAnthropoComp;
             // current body dim
             std::string m_currentBodydim;
 

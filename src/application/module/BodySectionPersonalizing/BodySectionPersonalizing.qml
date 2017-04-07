@@ -157,13 +157,6 @@ ModuleLayout
             }
             Connections {
                 target: myBodySectionPersonalizing
-                onCurrentBodySegmentChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
                 onCurrentComponentChanged: {
 //                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
                     if (visible)
@@ -175,13 +168,6 @@ ModuleLayout
                 onCurrentComponentDeleted: {
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.deleteComponent(myBodySectionPersonalizing.currentComponent,true)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentBodySectionChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)
                 }
             }
             Connections {
@@ -202,12 +188,6 @@ ModuleLayout
         BodyDimension {
             id: bodyDimension
         }
-//        BodySegment {
-//            id: bodySegment
-//        }
-//        BodySection {
-//            id: bodySection
-//        }
         TargetDimension {
             id: targetDimension
         }
@@ -282,11 +262,6 @@ ModuleLayout
                 anthropoModelTree._myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySegment._warningDialog = warningDialog
-//                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
-//                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._warningDialog = warningDialog
