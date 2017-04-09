@@ -114,13 +114,10 @@ ModuleToolWindow
             }
             onModelChanged: {
                 compparent.currentIndex=-1
-                //compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
-                console.log("onModelChanged new index " + compparent.currentIndex)
             }
 
             onCurrentIndexChanged:  {
                 if (_myBodySectionPersonalizing !== null && currentIndex > -1 && _myBodySectionPersonalizing.currentComponentParent !== textAt(currentIndex)) {
-                    console.log("set currentComponentParent " + textAt(currentIndex))
                     _myBodySectionPersonalizing.currentComponentParent = textAt(currentIndex)
                 }
             }
@@ -225,7 +222,6 @@ ModuleToolWindow
         Connections {
             target: _myBodySectionPersonalizing
             onCurrentComponentChanged: {
-                console.log("new current " + _myBodySectionPersonalizing.currentComponent)
                 comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
                 compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
                 compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
