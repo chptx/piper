@@ -65,7 +65,7 @@ ModuleToolWindow
                     _myBodySectionPersonalizing.currentComponent = name.text
                 }
                 else {
-                    _warningDialog.open()
+                    warningDialog.open()
                     name.text = _myBodySectionPersonalizing.currentComponent
                 }
                 name.focus=false
