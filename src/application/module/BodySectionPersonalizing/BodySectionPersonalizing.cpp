@@ -860,7 +860,7 @@ namespace piper {
                 m_anthropoModel.deleteAnthropoComponent(typecomp, compname.toStdString());
                 emit currentComponentDeleted();
                 setCurrentComponent(QString(""));
-                emit currentComponentChanged();
+                emit anthropoModelChanged();
             }
         }
 
@@ -878,7 +878,7 @@ namespace piper {
                 m_anthropoModel.deleteAnthropoComponent(typecomp, compname.toStdString()); 
                 emit currentComponentDeleted();
                 setCurrentComponent(QString(""));
-                emit currentComponentChanged();
+                emit anthropoModelChanged();
             }
         }
 
