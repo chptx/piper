@@ -109,18 +109,20 @@ ModuleToolWindow
             model: _myBodySectionPersonalizing.listComponents
             enabled: true
             currentIndex: {
-                if (_myBodySectionPersonalizing!==null)
+                if (_myBodySectionPersonalizing !== null)
                     find(_myBodySectionPersonalizing.currentComponentParent)
-                else
-                    -1
             }
             onModelChanged: {
-                if (_myBodySectionPersonalizing !== null)
-                    compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
+                compparent.currentIndex=-1
+                //compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
+                console.log("onModelChanged new index " + compparent.currentIndex)
             }
+
             onCurrentIndexChanged:  {
-                if (_myBodySectionPersonalizing !== null && _myBodySectionPersonalizing.currentComponentParent != currentText)
-                    _myBodySectionPersonalizing.setCurrentComponentParent(currentText)
+                if (_myBodySectionPersonalizing !== null && currentIndex > -1 && _myBodySectionPersonalizing.currentComponentParent !== textAt(currentIndex)) {
+                    console.log("set currentComponentParent " + textAt(currentIndex))
+                    _myBodySectionPersonalizing.currentComponentParent = textAt(currentIndex)
+                }
             }
 
         }
@@ -223,6 +225,7 @@ ModuleToolWindow
         Connections {
             target: _myBodySectionPersonalizing
             onCurrentComponentChanged: {
+                console.log("new current " + _myBodySectionPersonalizing.currentComponent)
                 comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
                 compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
                 compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
@@ -232,16 +235,15 @@ ModuleToolWindow
                 compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
                 if (_myBodySectionPersonalizing.isCurrentSegment()) {
                     compGroupProp.sourceComponent = bodysegmentProperties
-                    minimumWidth=width;minimumHeight=_windowheight - 0;
-                    maximumWidth=width;maximumHeight=_windowheight - 0
-                    height = _windowheight - 0
-
+//                    minimumWidth=width;minimumHeight=_windowheight - 0;
+//                    maximumWidth=width;maximumHeight=_windowheight - 0
+//                    height = _windowheight - 0
                 }
                 else {
                     compGroupProp.sourceComponent = bodysectionProperties
-                    minimumWidth=width;minimumHeight=_windowheight + 0;
-                    maximumWidth=width;maximumHeight=_windowheight + 0
-                    height = _windowheight + 0
+//                    minimumWidth=width;minimumHeight=_windowheight + 0;
+//                    maximumWidth=width;maximumHeight=_windowheight + 0
+//                    height = _windowheight + 0
                 }
             }
         }
@@ -256,7 +258,8 @@ ModuleToolWindow
         adjustWindowSizeToContent(20, 20)
         _windowheight = height + 260
         height = _windowheight
-        width += 200;
+        width += 180;
+        setCurrentWindowSizeFixed()
     }
 
 

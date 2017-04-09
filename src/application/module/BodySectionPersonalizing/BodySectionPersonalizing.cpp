@@ -749,9 +749,19 @@ namespace piper {
         QStringList BodySectionPersonalizing::listComponents() const {
             m_anthropoModel.listComponents();
             QStringList list;
-            list.append("none");
             for (auto const& cur : m_anthropoModel.listComponents())
-                list.append(QString::fromStdString(cur));
+                list.append(QString::fromStdString(cur));      
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {// remove all children of current components
+                std::list<std::string> listchild = m_anthropoModel.getAnthropoComponent(m_currentComponent)->getRecursiveChildrenList();
+                QStringList list_child;
+                list_child.append(QString::fromStdString(m_currentComponent));
+                for (auto const& cur : listchild)
+                    list_child.append(QString::fromStdString(cur));
+                QSet<QString> setdiff = list.toSet().subtract(list_child.toSet());
+                list = setdiff.toList();
+            }
+            list.prepend("none");
+            list.removeDuplicates();
             return list;
         }
 
@@ -787,6 +797,7 @@ namespace piper {
         void BodySectionPersonalizing::setCurrentComponent(QString const& componentname) {
             if (m_currentComponent != componentname.toStdString()) {
                 m_currentComponent = componentname.toStdString();
+                emit listComponentsChanged();
                 emit currentComponentChanged();
             }
         }

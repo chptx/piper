@@ -272,7 +272,7 @@ namespace piper {
                 Q_PROPERTY(AnthropoTreeProxy* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
 
                 //COMPONENT
-                Q_PROPERTY(QStringList listComponents READ listComponents NOTIFY anthropoModelChanged)
+                Q_PROPERTY(QStringList listComponents READ listComponents NOTIFY listComponentsChanged)
                 Q_PROPERTY(QString currentComponent READ currentComponent WRITE setCurrentComponent NOTIFY currentComponentChanged)
                 Q_PROPERTY(QString currentComponentType READ currentComponentType WRITE setCurrentComponentType NOTIFY currentComponentChanged)
                 Q_PROPERTY(QString currentComponentParent READ currentComponentParent WRITE setCurrentComponentParent NOTIFY currentComponentChanged)
@@ -445,6 +445,7 @@ namespace piper {
             void anthropoModelChanged();
             void anthropoModelCleared();
             void currentComponentChanged();
+            void listComponentsChanged();
             void currentComponentDeleted();
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();

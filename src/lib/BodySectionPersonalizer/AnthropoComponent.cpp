@@ -181,6 +181,18 @@ std::set<AbstractAnthropoComponentNode*>const&  AbstractAnthropoComponentNode::g
     return children;
 }
 
+std::list<std::string> AbstractAnthropoComponentNode::getRecursiveChildrenList() const {
+    std::list<std::string> list_child;
+    for (auto const cur : children) {
+        list_child.push_back(cur->name());
+        if (cur->getChildren().size() > 0) {
+            std::list<std::string> list_curchild = cur->getRecursiveChildrenList();
+            list_child.insert(list_child.end(), list_curchild.begin(), list_curchild.end());
+        }
+    }
+    return list_child;
+}
+
 bool const& AbstractAnthropoComponentNode::isComputed() const {
     return m_isComputed;
 }

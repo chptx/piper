@@ -251,6 +251,7 @@ namespace piper {
             void removeChild(AbstractAnthropoComponentNode * component);
             std::set<AbstractAnthropoComponentNode*>&  getChildren();
             std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
+            std::list<std::string> getRecursiveChildrenList() const;
 
             virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
