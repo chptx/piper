@@ -1137,7 +1137,7 @@ namespace piper {
 
         void BodySectionPersonalizing::setPosition(const double &value) {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
-                if (value != m_anthropoModel.getAnthropoComponent(m_currentComponent)->getPosition() || !m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent()) {
+                if (value != m_anthropoModel.getAnthropoComponent(m_currentComponent)->getPosition() && m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent()) {
                     m_anthropoModel.getAnthropoComponent(m_currentComponent)->setPosition(value);
                     emit this->anthropoModelChanged();
                     //emit this->currentComponentChanged();

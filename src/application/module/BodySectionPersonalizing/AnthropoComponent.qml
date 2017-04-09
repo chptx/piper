@@ -80,12 +80,12 @@ ModuleToolWindow
             Layout.fillWidth : true
             model: [ "SECTION", "SEGMENT" ]
             enabled: false
-            currentIndex: {
-                if (_myBodySectionPersonalizing!==null)
-                    find(_myBodySectionPersonalizing.currentComponentType)
-                else
-                    -1
-            }
+//            currentIndex: {
+//                if (_myBodySectionPersonalizing!==null)
+//                    find(_myBodySectionPersonalizing.currentComponentType)
+//                else
+//                    -1
+//            }
             onModelChanged:  {
                 if (_myBodySectionPersonalizing != null)
                     comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
@@ -216,7 +216,7 @@ ModuleToolWindow
                 compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
                 compCenterCheck.enabled = _myBodySectionPersonalizing.currentComponentParent !== "none"
                 compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
-                positionComp.valueComponent = _myBodySectionPersonalizing.currentComponentPosition
+                compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
                 if (_myBodySectionPersonalizing.isCurrentSegment()) {
                     compGroupProp.sourceComponent = bodysegmentProperties
