@@ -46,6 +46,7 @@ namespace piper {
 			void personalize(QString contour_name, bool is_br_name = false);
 			double contourBRLength(QString br_name);
 			void changeContourBRLength(QString br_name, double length, bool forward_direction = true);
+			void scaleContourBRLength(float scale, QString br_name);
 
 			//Tables
 			QList<QString> getContourActorList();

@@ -223,6 +223,45 @@ namespace piper {
 				}
 			}
 		}
+
+		void ContourPersonalization::scaleContourBRLength(float scale, QString br_name){
+			resetContours(); // Reset contours before scaling
+
+			std::vector<std::string> contours;
+			contours = getBRContours(br_name.toStdString());
+
+			if (contours.size() >= 2){
+				string contour1, contour2;
+				contour1 = contours.at(0);
+				contour2 = contours.at(contours.size() - 1);
+
+				double initial_length = distance2BetweenContourActors(contour1, contour2);
+
+				double source_point[3];
+				centerOfMass(contours.at(0), source_point);
+
+				double final_length = initial_length * scale;
+
+				double distance = final_length - initial_length;
+
+				double unit_distance_initial = initial_length / contours.size();
+				double unit_distance_final = final_length / contours.size();
+
+
+				int i = 0;
+				for (auto const& value : contours) {
+					double contour_distance_initial = unit_distance_initial * i;
+					double contour_distance_final = unit_distance_final * i;
+					double displacement = contour_distance_final - contour_distance_initial;
+					double translate[3];
+					double point[3];
+					centerOfMass(value, point);
+					translatePointOnLine(source_point, point, displacement, translate);
+					translateContourActor(value, translate);
+					i++;
+				}
+			}
+		}
 #pragma endregion
 #pragma region Tables
 		/// <summary>
@@ -384,9 +423,21 @@ namespace piper {
 			auto it = (*actors).find(name);
 			if (it != (*actors).end())
 			{
-				vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-				transform->Translate(translate[0], translate[1], translate[2]);
-				it->second->SetUserTransform(transform);
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*actors)[name])->GetOriginalDataSet());
+				Context::instance().display().SelectActor(((*actors)[name]), APPEND_ALL, false);
+
+				vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
+				translation->Translate(translate[0], translate[1], translate[2]);
+
+				vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+				transformFilter->SetInputData(inputPolyData);
+				transformFilter->SetTransform(translation);
+				transformFilter->Update();
+
+				vtkSmartPointer<vtkPoints> new_points = vtkSmartPointer<vtkPoints>::New();
+				new_points = transformFilter->GetOutput()->GetPoints();
+
+				inputPolyData->SetPoints(new_points);
 			}
 			Context::instance().display().Refresh();
 		}

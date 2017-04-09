@@ -305,24 +305,20 @@ ModuleToolWindow {
                                         RowLayout {
                                             Layout.fillWidth: true
                                             Label {
-                                                text: "Body Region Length : "
+                                                text: "Scale Body Region Length : "
                                             }
                                             SpinBox {
-                                                id: contoursDistance
-                                                decimals: 5
+                                                id: scaleBRLength
+                                                decimals: 2
                                                 minimumValue: 0.00
-                                                maximumValue: 1000.00
-                                                stepSize: 1.00
+                                                maximumValue: 100.00
+                                                stepSize: 0.10
                                                 value: 1.00
                                                 onValueChanged: {
-                                                    for (var i = 0; i
-                                                         < lengthListModel.count; i++) {
+                                                    for (var i = 0; i < lengthListModel.count; i++) {
                                                         if (lengthTableView.selection.contains(
                                                                     i)) {
-                                                            myContourPersonalization.changeContourBRLength(
-                                                                        lengthListModel.get(
-                                                                            i).name,
-                                                                        contoursDistance.value)
+                                                            myContourPersonalization.scaleContourBRLength(scaleBRLength.value, lengthListModel.get(i).name)
                                                         }
                                                     }
                                                 }
