@@ -351,6 +351,8 @@ namespace piper {
             Q_INVOKABLE bool renameComponent(QString const& oldname, QString const& newname);
             Q_INVOKABLE bool isDefinedFromParent() const;
             Q_INVOKABLE void setIsDefinedFromParent(const bool &value);
+            Q_INVOKABLE bool newComponent(QString const& dimname, QString const& type);
+
 
             Q_INVOKABLE bool isCurrentSegment() const;
             Q_INVOKABLE bool isCurrentSection() const;

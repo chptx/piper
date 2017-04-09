@@ -895,6 +895,16 @@ namespace piper {
             }
         }
 
+        bool BodySectionPersonalizing::newComponent(QString const& name, QString const& type) {
+            if (m_anthropoModel.hasAnthropoComponent(name.toStdString()))
+                return false;
+            m_anthropoModel.newAnthropoComponent(AbstractAnthropoComponent::AnthropoComponentTypefromString(type.toStdString()), name.toStdString());
+            m_currentComponent = name.toStdString();
+            emit this->listComponentsChanged();
+            emit this->anthropoModelChanged();
+            return true;
+        }
+        
         bool BodySectionPersonalizing::newBodydim(QString const& dimname, QString const& type) {
             if (!m_anthropoModel.hasAnthropoBodyDimension(dimname.toStdString())) {
                 m_anthropoModel.newAnthropoComponent(AnthropoComponentType::DIMENSION, dimname.toStdString());

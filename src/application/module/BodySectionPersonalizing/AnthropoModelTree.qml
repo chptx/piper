@@ -20,6 +20,8 @@ ModuleToolWindow
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property AnthropoModelDisplay _myAnthropoModelDisplay
+    property MessageDialog _warningDialog
+
 
 
     function getIndexFromName(name) {
@@ -68,9 +70,9 @@ ModuleToolWindow
     }
 
     Menu { id: contextMenuTreeView
-//        MenuItem {
-//            action: newComponent
-//        }
+        MenuItem {
+            action: newComponent
+        }
         MenuItem {
             action: editComponent
         }
@@ -161,13 +163,14 @@ ModuleToolWindow
         width += 200;
         anthropoComponent._myBodySectionPersonalizing = _myBodySectionPersonalizing
         anthropoComponent._myAnthropoModelDisplay = _myAnthropoModelDisplay
+        anthropoComponent._warningDialog = _warningDialog
     }
 
     Action {
         id: newComponent
         text: qsTr("New Component")
         onTriggered:
-            nameBodySegmentDialog.open()
+            nameComponentDialog.open()
     }
     Action {
         id: editComponent
@@ -188,6 +191,47 @@ ModuleToolWindow
         onTriggered:
             _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
+
+    Dialog {
+        id: nameComponentDialog
+        title: qsTr("Name of the new Component")
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool spy
+        onAccepted: {
+            if (newname.text.length > 0) {
+                spy = _myBodySectionPersonalizing.newComponent(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                if (!spy)
+                    _warningDialog.open()
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                newname.text=""
+            }
+        }
+        RowLayout {
+            width: parent.width
+            TextField {
+                id: newname
+                Layout.fillWidth: true
+                focus: true
+                text: ""
+            }
+            ComboBox {
+                id: newtypeCombo
+                Layout.fillWidth: true
+                model: [ "SEGMENT", "SECTION" ]
+                Component.onCompleted: width=120
+            }
+
+        }
+        Component.onCompleted: {
+            width=500;
+            newname.text=""
+            newtypeCombo.currentIndex=0
+        }
+    }
+
 }
 
 

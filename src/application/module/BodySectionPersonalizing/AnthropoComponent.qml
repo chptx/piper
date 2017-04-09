@@ -19,6 +19,8 @@ ModuleToolWindow
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
     property AnthropoModelDisplay _myAnthropoModelDisplay
+    property MessageDialog _warningDialog
+
     property double _windowheight
 
 
@@ -34,14 +36,6 @@ ModuleToolWindow
             }
         }
     }
-    MessageDialog {
-        id: warningDialog
-        title: "WARNING:"
-        icon: StandardIcon.Warning
-        text: "This name already exist."
-        standardButtons: StandardButton.Ok
-    }
-
     GridLayout {
         anchors.fill: parent
         anchors.margins : itemMargin
@@ -65,7 +59,7 @@ ModuleToolWindow
                     _myBodySectionPersonalizing.currentComponent = name.text
                 }
                 else {
-                    warningDialog.open()
+                    _warningDialog.open()
                     name.text = _myBodySectionPersonalizing.currentComponent
                 }
                 name.focus=false
@@ -226,15 +220,9 @@ ModuleToolWindow
                 compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
                 if (_myBodySectionPersonalizing.isCurrentSegment()) {
                     compGroupProp.sourceComponent = bodysegmentProperties
-//                    minimumWidth=width;minimumHeight=_windowheight - 0;
-//                    maximumWidth=width;maximumHeight=_windowheight - 0
-//                    height = _windowheight - 0
                 }
                 else {
                     compGroupProp.sourceComponent = bodysectionProperties
-//                    minimumWidth=width;minimumHeight=_windowheight + 0;
-//                    maximumWidth=width;maximumHeight=_windowheight + 0
-//                    height = _windowheight + 0
                 }
             }
         }

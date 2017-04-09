@@ -257,6 +257,7 @@ ModuleLayout
                 persoSourceTargetDialog._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
 
                 bodyDimension._warningDialog = warningDialog
+                anthropoModelTree._warningDialog = warningDialog
 
             }
         }
