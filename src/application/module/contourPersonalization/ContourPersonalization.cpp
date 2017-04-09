@@ -79,6 +79,7 @@ namespace piper {
 			if (visible == 1){
 				pskeleton = ContourGen::getInstance();
 				pskeleton->ComputeContours();
+				saveInitialContourData();
 				emit Context::instance().metadataChanged();
 			}
 			else{
@@ -87,26 +88,9 @@ namespace piper {
 			}
 		}
 
-		/// <summary>
-		/// Fill Cobntour Actors QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Contour Actor Names</returns>
-		QList<QString> ContourPersonalization::getContourActorList(){
-			QList<QString> dataList;
-			if (!Context::instance().project().model().empty()) {
-				pskeleton = ContourGen::getInstance();
-				std::vector< std::string > contourActors = pskeleton->getContourActors();
-
-				for (auto const& value : contourActors) {
-					dataList.append(QString::fromStdString(value));
-				}
-			}
-			return dataList;
-		}
-
 		void ContourPersonalization::scaleBRContours(float scale_value, QString name){
-			resetContours(); // Reset contours before scaling	
-			saveBRContours(name, true); // Save intial state
+			resetContours(); // Reset contours before scaling
+
 			std::string contour_name = name.toStdString();
 			std::string br = getContourBR(contour_name);
 			std::vector<std::string> contours = getBRContours(br);
@@ -132,37 +116,36 @@ namespace piper {
 		void ContourPersonalization::resetContours(){
 			pskeleton = ContourGen::getInstance();
 			pskeleton->UpdateContoursListForBR();
-			contour_nodes_initial.clear();
-			contour_nodes_final.clear();
+			final_contour_data.clear();
 		}
 
-		void ContourPersonalization::saveBRContours(QString contour_name, bool initial){
-			if (initial_contours_unsaved && initial || !initial){
-				std::string br_name = getContourBR(contour_name.toStdString());
-				std::vector<std::string> contour_names = getBRContours(br_name);
-				for (auto const& contour_name : contour_names) {
-					for (auto const& node : getContourActorNodes(contour_name)) {
-						if (initial){
-							contour_nodes_initial.push_back(node);
-						}
-						else{
-							contour_nodes_final.push_back(node);
-						}
-					}
-				}
-				if (initial){
-					initial_contours_unsaved = false;
-				}
-				else{
-					initial_contours_unsaved = true;
+		void ContourPersonalization::saveBRContours(QString name, bool is_br_name){
+			std::vector<Node> contour_nodes;
+			std::string br_name;
+
+			if (!is_br_name){
+				br_name = getContourBR(name.toStdString());
+			}
+			else{
+				br_name = name.toStdString();
+			}
+
+			std::vector<std::string> contour_names = getBRContours(br_name);
+			for (auto const& contour_name : contour_names) {
+				for (auto const& node : getContourActorNodes(contour_name)) {
+					contour_nodes.push_back(node);
 				}
 			}
+
+			final_contour_data[br_name] = contour_nodes;
 		}
 
-		void ContourPersonalization::personalize(){
+		void ContourPersonalization::personalize(QString contour_name, bool is_br_name){
+			saveBRContours(contour_name, is_br_name);
+
 			std::string file_name = "perso_file";
-			repo.write_delaunay_input_file_3(file_name + "_initial.k", true, contour_nodes_initial);
-			repo.write_delaunay_input_file_3(file_name + "_final.k", true, contour_nodes_final);
+			repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(contour_name.toStdString())]);
+			repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(contour_name.toStdString())]);
 
 			VId fleshheadneck;
 			m_meta.genericmetadata("Left_FootFlesh").getGMNodesIds(fem, fleshheadneck);
@@ -184,15 +167,120 @@ namespace piper {
 			vec_point.clear();
 
 			refreshDisplay();
-			Context::instance().display().Refresh();
 		}
 
+		double ContourPersonalization::contourBRLength(QString br_name){
+			std::vector<std::string> contours;
+			contours = getBRContours(br_name.toStdString());
+			if (contours.size() >= 2){
+				string start_contour = contours.at(0);
+				string end_contour = contours.at(contours.size() - 1);
+				double distance = distance2BetweenContourActors(start_contour, end_contour);
+				return distance;
+			}
+			else{
+				return 0.0;
+			}
+		}
+
+		void ContourPersonalization::changeContourBRLength(QString br_name, double final_length, bool forward_direction){
+			std::vector<std::string> contours;
+			contours = getBRContours(br_name.toStdString());
+
+			if (contours.size() >= 2){
+				string contour1, contour2;
+				contour1 = contours.at(0);
+				contour2 = contours.at(contours.size() - 1);
+
+				double initial_length = distance2BetweenContourActors(contour1, contour2);
+
+				double source_point[3], target_point[3];
+
+				if (forward_direction){
+					centerOfMass(contour1, source_point);
+				}
+				else{
+					centerOfMass(contour2, source_point);
+				}
+
+				double distance = final_length - initial_length;
+
+				double unit_distance_initial = initial_length / contours.size();
+				double unit_distance_final = final_length / contours.size();
+
+
+				int i = 0;
+				for (auto const& value : contours) {
+					double contour_distance_initial = unit_distance_initial * i;
+					double contour_distance_final = unit_distance_final * i;
+					double displacement = contour_distance_final - contour_distance_initial;
+					double translate[3];
+					double point[3];
+					centerOfMass(value, point);
+					translatePointOnLine(source_point, point, displacement, translate);
+					translateContourActor(value, translate);
+					i++;
+				}
+			}
+		}
+#pragma endregion
+#pragma region Tables
+		/// <summary>
+		/// Fill Contour Actors QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Contour Actor Names</returns>
+		QList<QString> ContourPersonalization::getContourActorList(){
+			contourActorList.clear();
+			std::string br_name;
+			if (!Context::instance().project().model().empty()) {
+				if (!Context::instance().project().model().empty()) {
+					pskeleton = ContourGen::getInstance();
+					std::vector< std::string > contourActors = pskeleton->getContourActors();
+
+					for (auto const& value : contourActors) {
+						contourActorList.append(QString::fromStdString(value));
+						std::string new_br = getContourBR(value);
+						if (new_br != br_name){
+							contourBRList.append(QString::fromStdString(new_br));
+							br_name = new_br;
+						}
+					}
+				}
+			}
+			return contourActorList;
+		}
+
+		/// <summary>
+		/// Fill ContouBR QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContouBR Names</returns>
+		QList<QString> ContourPersonalization::getContourBRList()
+		{
+			if (!Context::instance().project().model().empty()) {
+				return contourBRList;
+			}
+		}
 #pragma endregion
 #pragma region Functions
+		void ContourPersonalization::saveInitialContourData(){
+			for (auto const& value : contourBRList) {
+				std::vector<Node> contour_nodes;
+				std::vector<std::string> contour_names = getBRContours(value.toStdString());
+				for (auto const& contour_name : contour_names) {
+					for (auto const& node : getContourActorNodes(contour_name)) {
+						contour_nodes.push_back(node);
+					}
+				}
+
+				initial_contour_data[value.toStdString()] = contour_nodes;
+			}
+		}
+
 		void ContourPersonalization::refreshDisplay(){
 			fem1.updateVTKRepresentation();
 			pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
+			saveInitialContourData();
 		}
 
 		void ContourPersonalization::scaleContour(float scale_value, QString name){
@@ -236,6 +324,71 @@ namespace piper {
 				}
 			}
 			return nodes;
+		}
+
+		void ContourPersonalization::centerOfMass(std::string actor_name, double center[3]){
+			actors = Context::instance().display().GetDisplayActors();
+			vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*actors)[actor_name])->GetOriginalDataSet());
+			//Compute the center of mass
+			vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
+				vtkSmartPointer<vtkCenterOfMass>::New();
+			centerOfMassFilter->SetInputData(inputPolyData);
+			centerOfMassFilter->SetUseScalarsAsWeights(false);
+			centerOfMassFilter->Update();
+			centerOfMassFilter->GetCenter(center);
+		}
+
+		double ContourPersonalization::distance2BetweenContourActors(std::string contour1, std::string contour2){
+			double contour1_center[3], contour2_center[3];
+			centerOfMass(contour1, contour1_center);
+			centerOfMass(contour2, contour2_center);
+
+			// Find the squared distance between the points.
+			double squaredDistance = vtkMath::Distance2BetweenPoints(contour1_center, contour2_center);
+
+			// Take the square root to get the Euclidean distance between the points.
+			double distance = sqrt(squaredDistance);
+
+			return distance;
+		}
+
+		void ContourPersonalization::translatePointOnLine(double source_point[3], double target_point[3], double distance, double translate[3]){
+			double v[3];
+
+			//Calculate the vector fron source_point to target_point
+			v[0] = target_point[0] - source_point[0];
+			v[1] = target_point[1] - source_point[1];
+			v[2] = target_point[2] - source_point[2];
+
+			//Calculate the length
+			double mag = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+
+			// normalize the vector to unit length
+			v[0] /= mag;
+			v[1] /= mag;
+			v[2] /= mag;
+
+			//Calculate the new vector
+			double new_point[3];
+			new_point[0] = source_point[0] + v[0] * (mag + distance);
+			new_point[1] = source_point[1] + v[1] * (mag + distance);
+			new_point[2] = source_point[2] + v[2] * (mag + distance);
+
+			translate[0] = new_point[0] - target_point[0];
+			translate[1] = new_point[1] - target_point[1];
+			translate[2] = new_point[2] - target_point[2];
+		}
+
+		void ContourPersonalization::translateContourActor(std::string name, double translate[3]){
+			actors = Context::instance().display().GetDisplayActors();
+			auto it = (*actors).find(name);
+			if (it != (*actors).end())
+			{
+				vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
+				transform->Translate(translate[0], translate[1], translate[2]);
+				it->second->SetUserTransform(transform);
+			}
+			Context::instance().display().Refresh();
 		}
 #pragma endregion
 

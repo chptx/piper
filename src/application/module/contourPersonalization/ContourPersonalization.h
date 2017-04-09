@@ -3,6 +3,7 @@
 
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
+#include <vtkMath.h>
 
 #include "hbm/HumanBodyModel.h"
 
@@ -38,19 +39,32 @@ namespace piper {
 			void setCLOpacity(float value);
 			void generateContBusyIndicator(int visible);
 			void contourDisplay(int visible);
-			QList<QString> getContourActorList();
+
 			void scaleBRContours(float scale_value, QString name);
 			void resetContours();
-			void saveBRContours(QString contour_name, bool initial = false);
-			void personalize();
+			void saveBRContours(QString contour_name, bool is_br_name = false);
+			void personalize(QString contour_name, bool is_br_name = false);
+			double contourBRLength(QString br_name);
+			void changeContourBRLength(QString br_name, double length, bool forward_direction = true);
+
+			//Tables
+			QList<QString> getContourActorList();
+			QList<QString> getContourBRList();
+
 		signals:
 
 		private:
+			void saveInitialContourData();
 			void refreshDisplay();
 			void scaleContour(float scale_value, QString name);
 			std::string getContourBR(std::string name);
 			std::vector<std::string> getBRContours(std::string name);
 			std::vector<piper::hbm::Node> getContourActorNodes(std::string name);
+			double distance2BetweenContourActors(std::string contour1, std::string contour2);
+			void centerOfMass(std::string actor_name, double center[3]);
+			void translatePointOnLine(double p1[3], double p2[3], double distance, double point[3]);
+			void translateContourActor(std::string name, double translate[3]);
+
 		protected:
 			vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
 			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
@@ -58,6 +72,8 @@ namespace piper {
 			FEModel const& fem = Context::instance().project().model().fem();
 			FEModel& fem1 = Context::instance().project().model().fem();
 			Metadata& m_meta = Context::instance().project().model().metadata();
+
+			std::map<std::string, std::vector<Node>> initial_contour_data, final_contour_data;
 
 			piper::contours::MainRepositioning main_repo;
 
@@ -67,9 +83,9 @@ namespace piper {
 
 			piper::contours::ProcessingFunc repo;
 			piper::contours::DelaunnayFunc dmp;
-			std::vector<Node> contour_nodes_initial, contour_nodes_final;
 
-			bool initial_contours_unsaved = true;
+			QList<QString> contourActorList;
+			QList<QString> contourBRList;
 		};
 	}
 }
