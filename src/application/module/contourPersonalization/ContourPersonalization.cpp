@@ -140,33 +140,57 @@ namespace piper {
 			final_contour_data[br_name] = contour_nodes;
 		}
 
-		void ContourPersonalization::personalize(QString contour_name, bool is_br_name){
-			saveBRContours(contour_name, is_br_name);
-
-			std::string file_name = "perso_file";
-			repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(contour_name.toStdString())]);
-			repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(contour_name.toStdString())]);
-
-			VId fleshheadneck;
-			m_meta.genericmetadata("Left_FootFlesh").getGMNodesIds(fem, fleshheadneck);
-			std::vector<NodePtr> fleshnodesvec;
-			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
-			{
-				fleshnodesvec.push_back(fem.get<Node>(*it));
+		void ContourPersonalization::personalizeBusyIndicator(QString name, bool is_br_name)
+		{
+			if (!Context::instance().project().model().empty()) {
+				Context::instance().performAsynchronousOperation(std::bind(&ContourPersonalization::personalize, this, name, is_br_name), false, false, false, false, false);
 			}
-			std::vector<point> vec_point;
-			vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", fleshnodesvec);
+		}
 
-			for (int i = 0; i < vec_point.size(); i++){
-				NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
-				double x = vec_point.at(i).p_x;
-				double y = vec_point.at(i).p_y;
-				double z = vec_point.at(i).p_z;
-				p->setCoord(x, y, z);
+		void ContourPersonalization::personalize(QString name, bool is_br_name){
+			if (!Context::instance().project().model().empty()) {
+				saveBRContours(name, is_br_name);
+
+				std::string br_name;
+				if (!is_br_name){
+					br_name = getContourBR(name.toStdString());
+				}
+				else{
+					br_name = name.toStdString();
+				}
+				std::vector<std::string> contour_names = getBRContours(br_name);
+
+				std::string file_name = "perso_file";
+				repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
+				repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
+
+				int i = 0;
+				std::vector<NodePtr> nodes_vector;
+				for (auto const& contour : contour_names) {
+					if (i > 0 && i < contour_names.size()){
+						getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
+					}
+					i++;
+				}
+
+				//Remove duplicate nodes
+				set<NodePtr> s(nodes_vector.begin(), nodes_vector.end());
+				nodes_vector.assign(s.begin(), s.end());
+
+				std::vector<point> vec_point;
+				vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", nodes_vector);
+
+				for (int i = 0; i < vec_point.size(); i++){
+					NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+					double x = vec_point.at(i).p_x;
+					double y = vec_point.at(i).p_y;
+					double z = vec_point.at(i).p_z;
+					p->setCoord(x, y, z);
+				}
+				vec_point.clear();
+
+				refreshDisplay();
 			}
-			vec_point.clear();
-
-			refreshDisplay();
 		}
 
 		double ContourPersonalization::contourBRLength(QString br_name){
@@ -320,6 +344,58 @@ namespace piper {
 			pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
 			saveInitialContourData();
+		}
+
+		void ContourPersonalization::getNodesWithinBounds(std::string contour1, std::string contour2, std::vector<piper::hbm::NodePtr>* nodes_vector){
+
+			std::vector<piper::hbm::Node> nodes;
+			actors = Context::instance().display().GetDisplayActors();
+
+			vtkSmartPointer<vtkPolyData> contour1Polydata = vtkSmartPointer<vtkPolyData>::New();
+			vtkSmartPointer<vtkPolyData> contour2Polydata = vtkSmartPointer<vtkPolyData>::New();
+
+			auto it = (*actors).find(contour1);
+			if (it != (*actors).end())
+			{
+				contour1Polydata->DeepCopy(it->second->GetMapper()->GetInput());
+			}
+
+			it = (*actors).find(contour2);
+			if (it != (*actors).end())
+			{
+				contour2Polydata->DeepCopy(it->second->GetMapper()->GetInput());
+			}
+
+			//Append the two meshes 
+			vtkSmartPointer<vtkAppendPolyData> appendFilter = vtkSmartPointer<vtkAppendPolyData>::New();
+			appendFilter->AddInputData(contour1Polydata);
+			appendFilter->AddInputData(contour2Polydata);
+			appendFilter->Update();
+
+			// Remove any duplicate points.
+			vtkSmartPointer<vtkCleanPolyData> cleanFilter = vtkSmartPointer<vtkCleanPolyData>::New();
+			cleanFilter->SetInputConnection(appendFilter->GetOutputPort());
+			cleanFilter->Update();
+
+			//Create a mapper and actor
+			vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+			mapper->SetInputConnection(cleanFilter->GetOutputPort());
+
+			vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+			actor->SetMapper(mapper);
+
+			vtkSmartPointer<vtkPolyData> combinedPolydata = vtkSmartPointer<vtkPolyData>::New();
+			combinedPolydata->DeepCopy(actor->GetMapper()->GetInput());
+
+			double delta[3] = { 0, 0, 0 };
+
+			piper::hbm::Nodes m_nodes = fem1.getNodes();
+			for (auto const& node : m_nodes) {
+				double p[3] = { node->getCoordX(), node->getCoordY(), node->getCoordZ() };
+				if (vtkMath::PointIsWithinBounds(p, combinedPolydata->GetBounds(), delta)){
+					nodes_vector->push_back(node);
+				}
+			}
 		}
 
 		void ContourPersonalization::scaleContour(float scale_value, QString name){

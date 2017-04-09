@@ -4,6 +4,8 @@
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include <vtkMath.h>
+#include <vtkAppendPolyData.h>
+#include <vtkCleanPolyData.h>
 
 #include "hbm/HumanBodyModel.h"
 
@@ -43,6 +45,7 @@ namespace piper {
 			void scaleBRContours(float scale_value, QString name);
 			void resetContours();
 			void saveBRContours(QString contour_name, bool is_br_name = false);
+			void personalizeBusyIndicator(QString name, bool is_br_name = false);
 			void personalize(QString contour_name, bool is_br_name = false);
 			double contourBRLength(QString br_name);
 			void changeContourBRLength(QString br_name, double length, bool forward_direction = true);
@@ -57,6 +60,7 @@ namespace piper {
 		private:
 			void saveInitialContourData();
 			void refreshDisplay();
+			void getNodesWithinBounds(std::string contour1, std::string contour2, std::vector<piper::hbm::NodePtr>* nodes_vector);
 			void scaleContour(float scale_value, QString name);
 			std::string getContourBR(std::string name);
 			std::vector<std::string> getBRContours(std::string name);

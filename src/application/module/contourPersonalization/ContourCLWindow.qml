@@ -215,9 +215,9 @@ ModuleToolWindow {
                                         for (var i = 0; i < listModel.count; i++) {
                                             if (tableView.selection.contains(
                                                         i)) {
-                                                myContourPersonalization.personalize(
+                                                myContourPersonalization.personalizeBusyIndicator(
                                                             listModel.get(
-                                                                i).name)
+                                                                i).name, false)
                                             }
                                         }
                                     }
@@ -333,7 +333,7 @@ ModuleToolWindow {
                                         for (var i = 0; i < lengthListModel.count; i++) {
                                             if (lengthTableView.selection.contains(
                                                         i)) {
-                                                myContourPersonalization.personalize(
+                                                myContourPersonalization.personalizeBusyIndicator(
                                                             lengthListModel.get(
                                                                 i).name, true)
                                             }
