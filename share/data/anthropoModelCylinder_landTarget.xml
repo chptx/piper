@@ -14,8 +14,8 @@
         <anthropoComponent type="SECTION">
             <name>Section_segment1</name>
             <parentPosition cp_defined="1">0.7</parentPosition>
-            <entity>Skin_of_body_proper </entity>
             <centerPosition onParent="0"/>
+            <entity>Skin_of_body_proper </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
@@ -23,8 +23,8 @@
         <anthropoComponent type="SECTION">
             <name>Section_segment2</name>
             <parentPosition cp_defined="1">0.8</parentPosition>
-            <entity>Skin_of_body_proper </entity>
             <centerPosition onParent="0"/>
+            <entity>Skin_of_body_proper </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
             <orient>0</orient>
             <rotaxis>0</rotaxis>
