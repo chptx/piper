@@ -108,20 +108,15 @@ ModuleToolWindow
             Layout.fillWidth : true
             model: _myBodySectionPersonalizing.listComponents
             enabled: true
-            currentIndex: {
-                if (_myBodySectionPersonalizing !== null)
-                    find(_myBodySectionPersonalizing.currentComponentParent)
-            }
             onModelChanged: {
                 compparent.currentIndex=-1
             }
 
-            onCurrentIndexChanged:  {
-                if (_myBodySectionPersonalizing !== null && currentIndex > -1 && _myBodySectionPersonalizing.currentComponentParent !== textAt(currentIndex)) {
-                    _myBodySectionPersonalizing.currentComponentParent = textAt(currentIndex)
+            onActivated:  {
+                if (_myBodySectionPersonalizing !== null && index > -1 && _myBodySectionPersonalizing.currentComponentParent !== textAt(index)) {
+                    _myBodySectionPersonalizing.currentComponentParent = textAt(index)
                 }
             }
-
         }
 
         Label {
