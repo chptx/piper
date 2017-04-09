@@ -27,7 +27,7 @@ namespace piper {
 			Q_OBJECT
 		public:
 			ModelTable(QObject *parent = 0) : QAbstractListModel(parent) {}
-			ModelTable(std::set<std::string>& listnames, QObject *parent = 0);
+			ModelTable(std::set<std::string> const& listnames, QObject *parent = 0);
 			//implement abstract method of QAbstractTableModel
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
@@ -213,7 +213,47 @@ namespace piper {
 		private:
 			QStringList m_data;
 		};
+
         
+        struct ModelviaPointItem {
+            ModelviaPointItem(QString const& name, QVariant const& cpViaPointRole, QVariant const& cpLandmarkRole, std::set<std::string> const& landmarks);
+            QString m_name;
+            bool m_cpViaPointRole;
+            bool m_cpLandmarkRole;
+            ModelTable* m_landmarks;
+        };
+
+        class ModelviaPoint : public QAbstractListModel {
+            Q_OBJECT
+        public:
+            ModelviaPoint(QObject *parent = 0) : QAbstractListModel(parent), noOfColumns(2){}
+            //implement abstract method of QAbstractTableModel
+            QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
+            Q_INVOKABLE QVariantMap get(int idx) const;
+            Q_INVOKABLE int rowCount(const QModelIndex &parent) const;
+            int columnCount(const QModelIndex &parent) const;
+            QHash<int, QByteArray> roleNames() const;
+            enum Roles {
+                NameRole = Qt::UserRole + 1,
+                cpViaPointRole,
+                cpLandmarkRole,
+            };
+            bool setData(const QModelIndex &index, const QVariant &value, int role);
+            Q_INVOKABLE bool setData(int row, int column, const QVariant value)
+            {
+                int role = Qt::UserRole + 1 + column;
+                return setData(index(row, 0), value, role);
+            }
+            void construct(anthropometricmodel::AnthropoBodySegment * segment);
+            Q_INVOKABLE ModelTable* getLandmarksModel(int idx) const;
+            void clear();
+            //private:
+            QList<ModelviaPointItem*> items;
+        protected:
+            int noOfColumns; // the number of columns in the table
+        };
+
+
         /** @brief BodySectionPersonalizing module.
 		 *
 		 * @author Erwan Jolivet @date 2016
@@ -243,6 +283,7 @@ namespace piper {
 
                 // BODY SEGMENT
                 Q_PROPERTY(QStringList listBodySegment READ listBodySegment NOTIFY listBodySegmentChanged)
+                Q_PROPERTY(ModelviaPoint* viapoint READ viapoint NOTIFY currentComponentChanged)
 
                 // BODY SECTION
 				Q_PROPERTY(QStringList listBodysection READ listBodysection NOTIFY listBodysectionChanged)				
@@ -311,9 +352,19 @@ namespace piper {
             Q_INVOKABLE bool isDefinedFromParent() const;
             Q_INVOKABLE void setIsDefinedFromParent(const bool &value);
 
+            Q_INVOKABLE bool isCurrentSegment() const;
+            Q_INVOKABLE bool isCurrentSection() const;
+
+
             //BODY SEGMENT
             Q_INVOKABLE QStringList listBodySegment();
-
+            Q_INVOKABLE ModelviaPoint* viapoint() const;
+            Q_INVOKABLE void setViapointCP(const QVariant &n, const bool &truefalse);
+            Q_INVOKABLE void setLandmarkCP(const QVariant &n, const bool &truefalse);
+            Q_INVOKABLE void addLandmarks(const QVariant &n, QString const& landname);
+            Q_INVOKABLE void removeLandmarks(const QVariant &n, QString const& landname);
+            Q_INVOKABLE void insertViapoint(const QVariant &n);
+            Q_INVOKABLE void removeViapoint(const QVariant &n);
 
             //BODY SECTION
 			Q_INVOKABLE QStringList listBodysection();
@@ -398,22 +449,15 @@ namespace piper {
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmentitiesChanged();
-			void hbmframeentitiesChanged();
             void hbmcontrolpointsChanged();
             // BODY SEGMENT
             void listBodySegmentChanged();
-            void lislandmarkproxChanged();
-            void lislandmarkdistChanged();
-
 			// BODY SECTION
 			void listBodysectionChanged();
-
             // BODY DIM
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
-
-
             // TARGETS
             void bodySectionSourceTargetChanged();
             void bodySegmentSourceTargetChanged();
@@ -424,7 +468,6 @@ namespace piper {
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             piper::hbm::Nodes m_nodes;
-
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
 			ListModel* m_hbmentities;
@@ -433,26 +476,17 @@ private:
             AnthropoTree* m_antrhopoTree;
             AnthropoTreeProxy* m_antrhopoTreeProxy;
             std::string m_currentComponent;
-
             ListModel* m_listBodySegment;
-
-
 			ListModel* m_listBodysection;			
             ModelTable* m_entity;
-            // current body sections
-
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
-            // current body dim
+            ModelviaPoint* m_viapoint;
             std::string m_currentBodydim;
-
-
             BodyDimensionSourceTargetTable* m_BodySectionSourceTarget;
             BodyDimensionSourceTargetTable* m_BodyLengthSourceTarget;
             bool m_showtarget;
             bool m_showtargetcontrolpoint;
-
-
 
             piper::hbm::Nodes hbm_nodes;
 
@@ -478,7 +512,6 @@ private:
         };
 
 
-
     }
 
 } // namespace piper
@@ -489,3 +522,4 @@ Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodyDimensionSourceTargetTable*
 //Q_DECLARE_METATYPE(piper::anthropoPersonalizing::BodyLengthSourceTargetTable*)
 Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelAssBodySection*)
 Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ListModel*)
+Q_DECLARE_METATYPE(piper::anthropoPersonalizing::ModelviaPoint*)

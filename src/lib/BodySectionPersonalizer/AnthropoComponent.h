@@ -636,7 +636,6 @@ namespace piper {
                 ScalingMatrix scalingmatrix = _scalingmatrix.asDiagonal();
                 scaling = scalingmatrix * scaling;
                 double crit = _target - AnthropoBodySection::computeSectionCircumference(scaling * _component);
-                //std::cout << "for x = " << x << " target : " << _target << " current : " << AnthropoBodySection::computeSectionCircumference(scaling * _component) << std::endl;
                 return abs(crit);
             }
             double _target;

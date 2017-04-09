@@ -46,7 +46,7 @@ namespace piper {
 
     namespace anthropoPersonalizing {
 
-		ModelTable::ModelTable(std::set<std::string>& listnames, QObject *parent) : QAbstractListModel(parent) {
+		ModelTable::ModelTable(std::set<std::string> const& listnames, QObject *parent) : QAbstractListModel(parent) {
 			construct(listnames);
 		}
 
@@ -442,6 +442,7 @@ namespace piper {
             , m_modelDimensionSection(new ModelTableCombo())
             , m_BodySectionSourceTarget(new BodyDimensionSourceTargetTable())
             , m_BodyLengthSourceTarget(new BodyDimensionSourceTargetTable())
+            , m_viapoint(new ModelviaPoint())
             , m_currentComponent("")
             , m_currentBodydim("")
         {
@@ -460,7 +461,7 @@ namespace piper {
 			connect(this->m_hbmentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmentitiesChanged);
             connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
 			
-            //connect(this, &BodySectionPersonalizing::currentComponentChanged, this, &BodySectionPersonalizing::anthropoModelChanged);
+            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::currentComponentChanged);
 
             connect(this, &BodySectionPersonalizing::modelDimensionSectionChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
             connect(this, &BodySectionPersonalizing::modelDimensionSegmentChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
@@ -505,8 +506,10 @@ namespace piper {
                 m_modelDimensionSection->clear();
                 delete m_modelDimensionSection;
             }
-
-
+            if (m_viapoint != nullptr) {
+                m_viapoint->clear();
+                delete m_viapoint;
+            }
             //kriging
             if (m_hbmcontrolpoints != nullptr) {
                 m_hbmcontrolpoints->clear();
@@ -547,6 +550,7 @@ namespace piper {
                 // clean model
                 m_modelDimensionSegment->clear();
                 m_modelDimensionSection->clear();
+                m_viapoint->clear();
                 //
                 //
                 updateModuleGUI();
@@ -705,6 +709,7 @@ namespace piper {
             m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
             return m_modelDimensionSection;
         }
+
         ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp(QString const& dimname) const {
             ModelAssBodySection* m_modelAnthropoComp = new ModelAssBodySection();
             m_modelAnthropoComp->clear();
@@ -714,7 +719,14 @@ namespace piper {
             return m_modelAnthropoComp;
         }
 
-		QStringList BodySectionPersonalizing::listBodysection() {
+        ModelviaPoint* BodySectionPersonalizing::viapoint() const{
+            m_viapoint->clear();
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent))
+                m_viapoint->construct(m_anthropoModel.getAnthropoBodySegment(m_currentComponent));
+            return m_viapoint;
+        }
+        
+        QStringList BodySectionPersonalizing::listBodysection() {
             m_listBodysection->clear();
             std::vector<std::string> vlist;
             vlist.push_back("Select");
@@ -745,6 +757,14 @@ namespace piper {
 
         QString BodySectionPersonalizing::currentComponent() const {
             return QString::fromStdString(m_currentComponent);
+        }
+
+        bool BodySectionPersonalizing::isCurrentSegment() const {
+            return m_anthropoModel.hasAnthropoBodySegment(m_currentComponent);
+        }
+
+        bool BodySectionPersonalizing::isCurrentSection() const {
+            return m_anthropoModel.hasAnthropoBodySection(m_currentComponent);
         }
 
         QString BodySectionPersonalizing::currentComponentType() const {
@@ -792,7 +812,7 @@ namespace piper {
                     spy = true;
                 }
                 if (spy) {
-                    emit currentComponentChanged();
+                    //emit currentComponentChanged();
                     emit anthropoModelChanged();
                 }
             }
@@ -955,8 +975,8 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setControlPointatCenter(value.toBool());
-                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
             }
 		}
 
@@ -972,8 +992,8 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setControlPointatMinMaxWidth(value.toBool());
-                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
             }
         }
         
@@ -989,8 +1009,8 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setControlPointatMinMaxDepth(value.toBool());
-                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
 
             }
         }
@@ -1011,8 +1031,8 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 std::vector<double> newpos = angularPositiontoQstring(value);
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setcontrolPointsPosition(newpos);
-                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
             }
         }
 
@@ -1046,8 +1066,8 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
                 if (m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent() != value) {
                     m_anthropoModel.getAnthropoComponent(m_currentComponent)->setIsDefinedFromParent(value);
-                    emit this->currentComponentChanged();
                     emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
                 }
             }
         }
@@ -1071,8 +1091,8 @@ namespace piper {
                 AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
                 if (node->controlPointOnParent() != value  && node->hasParent()) {
                     node->setControlPointOnParent(value);
-                    emit this->currentComponentChanged();
                     emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
                 }
             }
         }
@@ -1088,8 +1108,8 @@ namespace piper {
                 AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
                 if (node->centerOnParent() != value && node->hasParent()) {
                     node->setCenterOnParent(value);
-                    emit this->currentComponentChanged();
                     emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
                 }
             }
         }
@@ -1098,8 +1118,8 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
                 if (value != m_anthropoModel.getAnthropoComponent(m_currentComponent)->getPosition() || !m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent()) {
                     m_anthropoModel.getAnthropoComponent(m_currentComponent)->setPosition(value);
-                    emit this->currentComponentChanged();
                     emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
                 }
             }
         }
@@ -1116,8 +1136,8 @@ namespace piper {
 				return;
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setRotationAngleAxial(value);
-                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
             }
         }
 
@@ -1133,8 +1153,8 @@ namespace piper {
 				return;    
             if (m_anthropoModel.hasAnthropoBodySection(m_currentComponent)) {
                 m_anthropoModel.getAnthropoBodySection(m_currentComponent)->setTiltangle(value);
-                emit this->currentComponentChanged();
                 emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
             }
         }
 
@@ -1185,14 +1205,14 @@ namespace piper {
 
         void BodySectionPersonalizing::setEntity(QString const& nameBodysection, QString const& nameentity) {
             m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->setEntity(nameentity.toStdString());
-            emit this->currentComponentChanged();
             emit this->anthropoModelChanged();
+            //emit this->currentComponentChanged();
         }
 
         void BodySectionPersonalizing::removeEntity(QString const& nameBodysection, QString const& nameentity) {
             m_anthropoModel.getAnthropoBodySection(nameBodysection.toStdString())->removeEntity(nameentity.toStdString());
-            emit this->currentComponentChanged();
             emit this->anthropoModelChanged();
+            //emit this->currentComponentChanged();
         }
 
 		BodyDimensionSourceTargetTable* BodySectionPersonalizing::bodySectionSourceTarget() {
@@ -1521,6 +1541,136 @@ namespace piper {
                 return false;
             return true;
         }
+
+        void BodySectionPersonalizing::setViapointCP(const QVariant &n, const bool &truefalse) {
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent)) {
+                if (m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->getControlPointViaPoint((size_t)n.toInt()) != truefalse) {
+                    m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->setControlPointViaPoint((size_t)n.toInt(), truefalse);
+                    emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
+                }
+            }
+        }
+
+        void BodySectionPersonalizing::setLandmarkCP(const QVariant &n, const bool &truefalse) {
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent)) {
+                if (m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->getControlPointtLandmark((size_t)n.toInt()) != truefalse) {
+                    m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->setControlPointtLandmark((size_t)n.toInt(), truefalse);
+                    emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
+                }
+            }
+        }
+
+        void BodySectionPersonalizing::addLandmarks(const QVariant &n, QString const& landname) {
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent)) {
+                m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->addLandmark((size_t)n.toInt(), landname.toStdString());
+                emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
+            }
+        }
+
+        void BodySectionPersonalizing::removeLandmarks(const QVariant &n, QString const& landname) {
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent)) {
+                m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->removeLandmark((size_t)n.toInt(), landname.toStdString());
+                emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
+            }
+        }
+
+        void BodySectionPersonalizing::insertViapoint(const QVariant &n) {
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent)) {
+                m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->insertViapoint((size_t)n.toInt());
+                emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
+            }
+        }
+
+        void BodySectionPersonalizing::removeViapoint(const QVariant &n) {
+            if (m_anthropoModel.hasAnthropoBodySegment(m_currentComponent)) {
+                m_anthropoModel.getAnthropoBodySegment(m_currentComponent)->removeViapoint((size_t)n.toInt());
+                emit this->anthropoModelChanged();
+                //emit this->currentComponentChanged();
+            }
+        }
+
+        ModelviaPointItem::ModelviaPointItem(QString const& name, QVariant const& cpViaPointRole, QVariant const& cpLandmarkRole, std::set<std::string> const& landmarks)
+            : m_name(name)
+            , m_cpViaPointRole(cpViaPointRole.toDouble())
+            , m_cpLandmarkRole(cpLandmarkRole.toDouble())
+            , m_landmarks(new ModelTable(landmarks))
+        {}
+
+        int ModelviaPoint::columnCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return 3;
+        }
+
+        int ModelviaPoint::rowCount(const QModelIndex &parent) const {
+            Q_UNUSED(parent);
+            return items.count();
+        }
+
+        QVariantMap ModelviaPoint::get(int idx) const {
+            QVariantMap map;
+            foreach(int k, roleNames().keys()) {
+                map[roleNames().value(k)] = data(index(idx, 0), k);
+            }
+            return map;
+        }
+
+        QVariant ModelviaPoint::data(const QModelIndex &index, int role) const {
+            switch (role) {
+            case NameRole: return items[index.row()]->m_name;
+            case cpViaPointRole: return items[index.row()]->m_cpViaPointRole;
+            case cpLandmarkRole:
+            default:
+                return items[index.row()]->m_cpLandmarkRole;
+            }
+        }
+
+        QHash<int, QByteArray> ModelviaPoint::roleNames() const {
+            QHash<int, QByteArray> roles;
+            roles[NameRole] = "NameRole";
+            roles[cpViaPointRole] = "cpViaPointRole";
+            roles[cpLandmarkRole] = "cpLandmarkRole";
+            return roles;
+        }
+
+        bool ModelviaPoint::setData(const QModelIndex &index, const QVariant &value, int role) {
+            switch (role) {
+            case NameRole: items[index.row()]->m_name = value.toString(); break;
+            case cpViaPointRole: items[index.row()]->m_cpViaPointRole = value.toBool(); break;
+            case cpLandmarkRole: items[index.row()]->m_cpLandmarkRole = value.toBool(); break;
+            }
+            emit dataChanged(index, index);
+            return true;
+        }
+
+        void ModelviaPoint::construct(anthropometricmodel::AnthropoBodySegment * segment) {
+            items.clear();
+            this->beginResetModel();
+            std::vector<std::set<std::string>> const& landmark_viapoint = segment->getLandmarks();
+            for (size_t n = 0; n < landmark_viapoint.size(); ++n) {
+                QString name = QString::fromStdString("viapoint_" + std::to_string(n));
+                items.append(new ModelviaPointItem(name, segment->getControlPointViaPoint(n), segment->getControlPointtLandmark(n), landmark_viapoint[n]));
+            }
+            this->endResetModel();
+        }
+
+        void ModelviaPoint::clear() {
+            items.clear();
+            this->beginResetModel();
+            this->endResetModel();
+        }
+
+        ModelTable* ModelviaPoint::getLandmarksModel(int idx) const {
+            if (idx > -1)
+                return items[idx]->m_landmarks;
+            else
+                return nullptr;
+        }
+
     }
 }
 

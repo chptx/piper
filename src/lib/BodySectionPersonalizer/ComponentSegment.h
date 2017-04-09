@@ -56,41 +56,31 @@ namespace piper {
             */
             std::vector<std::set<std::string>> const& getLandmarks() const;
             /*!
-            *  \brief get list of proximal landmark names
+            *  \brief add a landmark in a via point definition
             *
-            * \return: vector of landmark names
+            * \param n: number of the via point
+            * \param landname: name of the landmark
             */
-            std::set<std::string> getProxLandmarks() const;
+            void addLandmark(size_t n, std::string const& landname);
             /*!
-            *  \brief get list of distal landmark names
+            *  \brief remove a landmark in a via point definition
             *
-            * \return: vector of landmark names
+            * \param n: number of the via point
+            * \param landname: name of the landmark
             */
-            std::set<std::string> getDistLandmarks() const;
+            void removeLandmark(size_t n, std::string const& landname);
             /*!
-            *  \brief add a proximal landmark
+            *  \brief insert new empty viapoint 
             *
-            * \param newname: name of the landmark
+            * \param n: place of the new via point
             */
-            void addProxLandmarks(std::string const& name);
+            void insertViapoint(size_t n);
             /*!
-            *  \brief remove a proximal landmark
+            *  \brief remove viapoint
             *
-            * \param newname: name of the landmark to be removed
+            * \param n: place of the new via point to remove
             */
-            void removeProxLandmarks(std::string const& name);
-            /*!
-            *  \brief add a distal landmark
-            *
-            * \param newname: name of the landmark
-            */
-            void addDistLandmarks(std::string const& name);
-            /*!
-            *  \brief remove a distal landmark
-            *
-            * \param newname: name of the landmark to be removed
-            */
-            void removeDistLandmarks(std::string const& name);
+            void removeViapoint(size_t n);
             /*!
             *  \brief get the value of the body section for a AnthropoDimensionType
             *
@@ -119,13 +109,28 @@ namespace piper {
             *
             * \param truefalse: true to define control points at viapoint location
             */
-            void setControlPointViaPoint(bool const& truefalse);
+            void setControlPointViaPoint(size_t n, bool const& truefalse);
+            /*!
+            *  \brief is control points  defined at viapoint location 
+            *
+            * \param n: index of viapoint
+            * \return: true if control points is defined at viapoint location
+            */
+            bool getControlPointViaPoint(size_t n) const;
             /*!
             *  \brief set control points are defined at landmark location
             *
+            * \param n: index of viapoint
             * \param truefalse: true to define control points at landmark location
             */
-            void setControlPointtLandmark(bool const& truefalse);
+            void setControlPointtLandmark(size_t n, bool const& truefalse);
+            /*!
+            *  \brief is control points  defined at landmark location
+            *
+            * \param n: index of viapoint
+            * \return: true if control points is defined at landmark location
+            */
+            bool getControlPointtLandmark(size_t n) const;
 
             virtual bool checkComponentDimensions() const;
             virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets);

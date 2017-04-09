@@ -5,268 +5,173 @@ import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
-import piper.BodySectionPersonalizing 1.0
-import piper.AnthropoModelDisplay 1.0
 
-ModuleToolWindow
-{
-    title: "Body Segments"
-    width : childrenRect.width + 20
-    height : childrenRect.height + 20
-    id: window
-    property BodySectionPersonalizing _myBodySectionPersonalizing
-    property AnthropoModelDisplay _myAnthropoModelDisplay
-    property MessageDialog _warningDialog
-    property string currentSegment:""
-    onVisibleChanged: {
-        _myBodySectionPersonalizing.currentBodySegment=""
-    }
-    onCurrentSegmentChanged: {
-        _myBodySectionPersonalizing.currentBodySegment=window.currentSegment
-        bodySegmentTableView.selection.clear()
-        bodysegment1.clear()
-        bodysegment2.clear()
-        if (window.currentSegment!=="") {
-            bodySegmentTableView.currentRow = bodySegmentTableView.model.get(window.currentSegment)
-            bodySegmentTableView.selection.select(bodySegmentTableView.currentRow, bodySegmentTableView.currentRow)
-            currentSegmentGroup.enabled = true
-        }
-        else {
-            bodySegmentTableView.currentRow = -1
-            currentSegmentGroup.enabled = false
-        }
-    }
-    Connections {
-        target: _myBodySectionPersonalizing
-        onCurrentBodySegmentChanged: {
-            window.currentSegment = _myBodySectionPersonalizing.currentBodySegment
-        }
-    }
-    GridLayout
-    {
-        anchors.fill: parent
+Item {
+    id: viapointProp
+    property int currentviapoint: -1
+    property string currentsegment: ""
+    Layout.fillWidth : true
+    ColumnLayout {
+        Layout.fillWidth : true
+        width: 360
         anchors.margins : itemMargin
-        columns: 2
-        GroupBox {
-            id: bodySegmentGroup
-            title: "Body Segment"
-            Layout.fillWidth : true
-            Layout.fillHeight: true
-            ColumnLayout {
-                anchors.fill: parent
-                spacing: 0
-                Button {
-                    id: newBodySegmentButton
-                    Layout.fillWidth : true
-                    action: newSegment
-                }
-                TableView {
-                    id: bodySegmentTableView
-                    Layout.fillWidth : true
-                    Layout.fillHeight : true
-                    Layout.minimumWidth: bodySegmentGroup.Layout.preferredWidth
-                    Layout.preferredWidth: bodySegmentGroup.Layout.preferredWidth
-                    model: _myBodySectionPersonalizing.modelBodySegment
-                    headerVisible: false
-                    selectionMode: SelectionMode.SingleSelection
-                    TableViewColumn {
-                        role: "NameRole"
-                        title: "Name"
-                        resizable: false
-                    }
-                    onModelChanged: {
-                        currentRow=-1
-                    }
-                    onCurrentRowChanged: {
-                        if (currentRow > -1) {
-                            window.currentSegment = model.get(currentRow)
-                        }
-                        else {
-                            window.currentSegment=""
-                        }
-                    }
-                    Menu { id: contextMenuBodySegment
 
+        TableView {
+            id: viapointTable
+            Layout.fillWidth : true
+            model: _myBodySectionPersonalizing.viapoint
+            headerVisible: true
+            selectionMode: SelectionMode.SingleSelection
+            currentRow: -1
+
+            TableViewColumn {
+                id: col_name
+                role: "NameRole"
+                title: "Name"
+                movable: false
+                resizable: true
+                width: 160
+            }
+            TableViewColumn {
+                id: col_cpviapoint
+                role:"cpViaPointRole"
+                title: "C.P. on viapoint"
+                resizable: true
+                movable: false
+                width: 100
+                delegate: Item {
+                    CheckBox {
+                        id: checkCpViaPoint
+                        enabled: viapointTable.currentRow === styleData.row
+                        anchors.fill:parent
+                        Component.onCompleted: {
+                            checked= viapointTable.model.get(styleData.row).cpViaPointRole
+                        }
+                        onClicked: {
+                            _myBodySectionPersonalizing.setViapointCP(viapointTable.currentRow, checked)
+                        }
                     }
-                    itemDelegate: Item {
-//                        Rectangle {
-//                            anchors {
-//                                left: parent.left
-//                                right: parent.right
-//                                verticalCenter: parent.verticalCenter
-//                            }//anchors
-//                            height: parent.height
-//                            color: styleData.selected ? 'lightblue' : 'white'
-                            MouseArea {
-                                anchors.fill: parent
-                                acceptedButtons: Qt.RightButton
-                                propagateComposedEvents: true
-                                onReleased: {
-                                    if (typeof styleData.row === 'number') {
-                                        bodySegmentTableView.currentRow = styleData.row
-                                        if (mouse.button === Qt.RightButton) {
-                                            contextMenuBodySegment.popup()
-                                        }//if
-                                    }//if
-                                    mouse.accepted = false
-                                }//onReleased
-                            }//MouseArea
-//                        }//Rectangle
-                    }//rowDelegate
                 }
             }
+
+            TableViewColumn {
+                id: col_cplandmark
+                role:"cpLandmarkRole"
+                title: "C.P. on landmarks"
+                resizable: false
+                movable: true
+                width: 100
+                delegate: Item {
+                    CheckBox {
+                        id: checkCpLandmark
+                        enabled: viapointTable.currentRow === styleData.row
+                        anchors.fill:parent
+                        Component.onCompleted: {
+                            checked= viapointTable.model.get(styleData.row).cpLandmarkRole
+                        }
+                        onClicked: {
+                            _myBodySectionPersonalizing.setLandmarkCP(viapointTable.currentRow, checked)
+                        }
+                    }
+                }
+            }
+            onCurrentRowChanged: {
+                viapointProp.currentviapoint = currentRow
+            }
+            onModelChanged: {
+                if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
+                    viapointProp.currentviapoint = -1
+                    currentsegment = _myBodySectionPersonalizing.currentComponent
+                    viapointTable.selection.clear()
+                    viapointTable.currentRow = -1
+                }
+                if (viapointProp.currentviapoint > -1) {
+                    viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
+                     _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
+                }
+                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
+            }
+
+            Menu { id: contextMenuViaPoint
+                MenuItem {
+                    action: newViaPointAction
+                }
+                MenuItem {
+                    action: deleteViaPointAction
+                }
+            }
+            rowDelegate: Item {
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                    }
+                    height: parent.height
+                    color: styleData.selected ? 'lightblue' : 'white'
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        propagateComposedEvents: true
+                        onReleased: {
+                            if (typeof styleData.row === 'number') {
+                                viapointTable.currentRow = styleData.row
+                                if (mouse.button === Qt.RightButton) {
+                                   contextMenuViaPoint.popup()
+                                }//if
+                            }//if
+                            mouse.accepted = false
+                        }//onReleased
+                    }//MouseArea
+                }//Rectangle
+            }//rowDelegate
         }
-        GroupBox {
-            id: currentSegmentGroup
-            enabled: false
-            property double value_axialrot: 0;
-            property double value_tilt: 0;
-            property double value_position: 0;
-            title: "Current Body Section"
+
+        ComboTableComponent {
+            id: landamrksComboTable
             Layout.fillWidth : true
-            anchors.margins: itemMargin
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: itemMargin
-                Label {
-                    id: bodysegmentText
-                    Layout.fillWidth : true
-                    text: "Body Segment Axis"
-                    horizontalAlignment: TextInput.AlignHCenter
-                }
-                ComboTableComponent {
-                    id: bodysegment1
-                    Layout.fillWidth : true
-                    implicitTableHeight: 60
+            implicitTableHeight: 60
 
-                    internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-                    internalTableModel: _myBodySectionPersonalizing.lislandmarkprox
-                    onAddInTable: {
-                        if (bodySegmentTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setProxLandmark(bodySegmentTableView.model.get(bodySegmentTableView.currentRow), comboItem)
-                    }
-                    onSetCurrentItem: {
-                        if (bodySegmentTableView.currentRow > -1) {
-                            _myAnthropoModelDisplay.highlightSourceSegmentLandmark( tableItem, true)
-                            bodysegment2.clear()
-                        }
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodySegmentTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeProxLandBodySegment(bodySegmentTableView.model.get(bodySegmentTableView.currentRow), tableItem)
-                    }
-                }
-                ComboTableComponent {
-                    id: bodysegment2
-                    Layout.fillWidth : true
-                    implicitTableHeight: 60
-
-                    internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-                    internalTableModel: _myBodySectionPersonalizing.lislandmarkdist
-                    onAddInTable: {
-                        if (bodySegmentTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.setDistLandmark(bodySegmentTableView.model.get(bodySegmentTableView.currentRow), comboItem)
-                    }
-                    onSetCurrentItem: {
-                        if (bodySegmentTableView.currentRow > -1) {
-                            bodysegment1.clear()
-                            _myAnthropoModelDisplay.highlightSourceSegmentLandmark( tableItem, true)
-                        }
-                    }
-                    onRemoveCurrentItem: {
-                        if (bodySegmentTableView.currentRow > -1)
-                            _myBodySectionPersonalizing.removeDistLandBodySegment(bodySegmentTableView.model.get(bodySegmentTableView.currentRow), tableItem)
-                    }
-                }
+            internalComboList: _myBodySectionPersonalizing.hbmlandmarks
+            internalTableModel: _myBodySectionPersonalizing.viapoint.getLandmarksModel(viapointProp.currentviapoint)
+            onAddInTable: {
+                _myBodySectionPersonalizing.addLandmarks(viapointTable.currentRow, comboItem)
+                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
             }
+            onRemoveCurrentItem: {
+                _myBodySectionPersonalizing.removeLandmarks(viapointTable.currentRow, tableItem)
+                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
+            }
+
         }
     }
 
-
+    onCurrentviapointChanged: {
+        if (viapointProp.currentviapoint >-1) {
+            _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
+            landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
+            viapointTable.selection.clear()
+            viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
+            viapointTable.currentRow = viapointProp.currentviapoint
+        }
+    }
 
     Action {
-        id: newSegment
-        text: qsTr("Add New Body Segment")
-        onTriggered:
-            nameBodySegmentDialog.open()
+        id: newViaPointAction
+        text: qsTr("Add New Via-point")
+        onTriggered: {
+            _myBodySectionPersonalizing.insertViapoint(viapointProp.currentviapoint+1)
+            viapointProp.currentviapoint = viapointProp.currentviapoint + 1
+        }
+    }
+    Action {
+        id: deleteViaPointAction
+        text: qsTr("delete current Via-point")
+        onTriggered: {
+            _myBodySectionPersonalizing.removeViapoint(viapointProp.currentviapoint)
+            viapointProp.currentviapoint=-1
+        }
     }
 
-    Dialog {
-        id: nameBodySegmentDialog
-        title: qsTr("Name of the new Body Segment")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        width: 500
-        onAccepted: {
-            if (modelname.length > 0) {
-                spy = _myBodySectionPersonalizing.newBodySegment(modelname.text)
-                if (!(spy))
-                    _warningDialog.open()
-                else {
-                    window.currentSegment = modelname.text
-                    modelname.text=""
-                }
-            }
-        }
-        onVisibleChanged: {
-            if (visible == true) {
-                modelname.text=""
-            }
-        }
-        TextField {
-            id: modelname
-            Layout.fillWidth: true
-            anchors.left: parent.left
-            anchors.right: parent.right
-            focus: true
-            text: ""
-        }
-        Component.onCompleted: {
-            modelname.text=""
-        }
 
-    }
-//    Dialog {
-//        id: renameBodySegmentDialog
-//        title: qsTr("New name of the Body Segment")
-//        standardButtons: StandardButton.Ok | StandardButton.Cancel
-//        property bool spy
-//        width: 500
-//        onAccepted: {
-//            renameBodySegmentDialog.spy = _myBodySectionPersonalizing.renameBodySegment(_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow), modelrename.text)
-//            if (!(spy))
-//                _warningDialog.open()
-//            else {
-//                _myBodySectionPersonalizing.currentBodySegment = modelrename.text
-//            }
-//        }
-//        onVisibleChanged: {
-//            if (visible == true) {
-//                if (bodySegmentTableView.currentRow > -1)
-//                    modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
-//                else
-//                    modelrename.text=""
-//            }
-//        }
-//        TextField {
-//            id: modelrename
-//            Layout.fillWidth: true
-//            anchors.left: parent.left
-//            anchors.right: parent.right
-//            focus: true
-//        }
-//        Component.onCompleted: {
-//            if (bodySegmentTableView.currentRow > -1)
-//                modelrename.text=_myBodySectionPersonalizing.modelBodySegment.get( bodySegmentTableView.currentRow)
-//            else
-//                modelrename.text=""
-//        }
-//    }
-
-    Component.onCompleted: {
-        adjustWindowSizeToContent(20, 20)
-        setCurrentWindowSizeFixed()
-    }
 }
-
-

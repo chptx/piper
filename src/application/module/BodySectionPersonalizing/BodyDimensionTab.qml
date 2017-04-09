@@ -137,7 +137,6 @@ Rectangle {
                         Connections {
                             target: bodydimTableView
                             onCurrentRowChanged: {
-                                console.log("bodydimTableView onCurrentRowChanged " + bodydimTableView.currentRow)
                                 if (bodydimTableView.currentRow === styleData.row)
                                     enabled= !bodydimTableView.model.getIsRelative(styleData.row)
                                 else
@@ -147,7 +146,6 @@ Rectangle {
                         Connections {
                             target: bodydimTableView
                             onModelChanged: {
-                                console.log("onModelChanged " + bodydimTableView.currentRow)
                                 if (bodydimTableView.currentRow === styleData.row)
                                     enabled= !bodydimTableView.model.getIsRelative(styleData.row)
                                 else

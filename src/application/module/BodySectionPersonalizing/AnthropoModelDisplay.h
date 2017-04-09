@@ -57,6 +57,7 @@ namespace piper {
 
             Q_INVOKABLE void highlightComponent(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSegment(QString const& name, bool refreshDisplay);
+            Q_INVOKABLE void highlightSourceSegmentViaPoint(QString const& name, int const& n, bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSegmentLandmark(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSection(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay, bool forcereset=false);
@@ -95,6 +96,7 @@ namespace piper {
             void AddGroupOfPoints(Eigen::Matrix3Xd const& vcoord, std::string const& nameactor);
             void clearHighlight();
             void highlightSourceSegmentLandmark(std::string const& name, bool const& refreshDisplay);
+            void highlightSourceSegmentViaPoint(std::string const& name, int const& n, bool const& visible, bool refreshDisplay);
             void highlightDimensionComponent(std::string const& name, bool const& refreshDisplay);
 
             VtkDisplayHighlighters drawer;

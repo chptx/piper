@@ -86,20 +86,6 @@ ModuleLayout
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
                 }
-//                ModuleToolWindowButton {
-//                    id: segmentButton
-//                    text:"Body \&Segment"
-//                    shortcutChar: 'G'
-//                    toolWindow: bodySegment
-//                    exclusiveGroup: moduletoolsGroup
-//                }
-//                ModuleToolWindowButton {
-//                    id: sectionButton
-//                    text:"Adjust/Define Body Sections"
-//                    shortcutChar: 'A'
-//                    toolWindow: bodySection
-//                    exclusiveGroup: moduletoolsGroup
-//                }
                 ModuleToolWindowButton {
                     id: dimensionButton
                     text:"Link Dimensions to Sections"
@@ -129,14 +115,15 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
-                    if (visible)
+                    if (visible) {
                         myAnthropoModelDisplayGUI.refresh()
+//                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
+                    }
                 }
             }
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelCleared: {
-                    console.log("onAnthropoModelCleared")
                     if (visible)
                         myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
                 }
@@ -158,7 +145,6 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onCurrentComponentChanged: {
-//                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                 }
@@ -178,6 +164,7 @@ ModuleLayout
                 }
             }
         }
+
         VtkViewerCommonTools
         {
 
@@ -263,10 +250,14 @@ ModuleLayout
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
-                bodyDimension._warningDialog = warningDialog
                 persoSourceTargetDialog._myBodySectionPersonalizing = myBodySectionPersonalizing
+
+                anthropoModelTree._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+                bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 persoSourceTargetDialog._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+
+                bodyDimension._warningDialog = warningDialog
+
             }
         }
     }

@@ -176,6 +176,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::anthropoPersonalizing::ModelAssBodySection*>("ModelAssBodySection*");
         qRegisterMetaType<piper::anthropoPersonalizing::BodyDimensionSourceTargetTable*>("BodyDimensionSourceTargetTable*");
         qmlRegisterType<piper::anthropoPersonalizing::ListModel>("piper.ListModel", 1, 0, "ListModel");
+        qRegisterMetaType<piper::anthropoPersonalizing::ModelviaPoint*>("ModelviaPoint*");
 
 		qmlRegisterType<QVTKFrameBufferObjectItem>("VtkQuick", 1, 0, "VtkRenderWindow");
 		qmlRegisterType<piper::MetaViewManager>("piper.MetaViewManager", 1, 0, "MetaViewManager");

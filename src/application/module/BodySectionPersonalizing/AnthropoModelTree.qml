@@ -8,6 +8,7 @@ import QtQml.Models 2.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
@@ -18,6 +19,7 @@ ModuleToolWindow
     property string currentComponent :""
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
+    property AnthropoModelDisplay _myAnthropoModelDisplay
 
 
     function getIndexFromName(name) {
@@ -41,12 +43,10 @@ ModuleToolWindow
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            //            console.log("_myBodySectionPersonalizing.currentComponent " + _myBodySectionPersonalizing.currentComponent)
             window.currentComponent = _myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
-        //        console.log("onCurrentComponentChanged " + window.currentComponent + " - " + getIndexFromName(window.currentComponent))
         _myBodySectionPersonalizing.setCurrentComponent(window.currentComponent)
         if (window.currentComponent!=="") {
             mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
@@ -99,9 +99,13 @@ ModuleToolWindow
         model: _myBodySectionPersonalizing.anthropoTree
         onModelChanged: {
             window.currentComponent = _myBodySectionPersonalizing.currentComponent
-            //            console.log("onModelChanged " + currentIndex +/ " - " + window.currentComponent)
             expandAll()
-        }
+            if (window.currentComponent!=="") {
+                mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+            }
+            else {
+                mytree.selection.clearCurrentIndex()
+            }        }
         selectionMode: SelectionMode.SingleSelection
         selection: ItemSelectionModel {
             model: mytree.model
@@ -112,7 +116,6 @@ ModuleToolWindow
                 else {
                     window.currentComponent = ""
                 }
-                //                console.log("onCurrentChanged " + currentIndex + " - " + window.currentComponent + " - " + model.get(currentIndex).name)
             }
         }
         onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
@@ -120,7 +123,6 @@ ModuleToolWindow
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 color: {
-                    //console.log(styleData.value + " - " + mytree.model.get(styleData.index).defined)
                     mytree.model.get(styleData.index).defined ? "black" : "red"
                 }
                 text: styleData.value
@@ -158,6 +160,7 @@ ModuleToolWindow
         height += 240;
         width += 200;
         anthropoComponent._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        anthropoComponent._myAnthropoModelDisplay = _myAnthropoModelDisplay
     }
 
     Action {

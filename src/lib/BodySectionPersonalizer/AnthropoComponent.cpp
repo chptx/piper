@@ -138,9 +138,12 @@ bool AbstractAnthropoComponentNode::controlPointOnParent() const {
 }
 
 void AbstractAnthropoComponentNode::setControlPointOnParent(bool const& value) {
-    m_cp_onparent = value;
-    m_fromParent = true;
-    setComputed(false);
+    if (m_cp_onparent != value) {
+        m_cp_onparent = value;
+        if (m_cp_onparent)
+            m_fromParent = true;
+        setComputed(false);
+    }
 }
 
 void AbstractAnthropoComponentNode::setParent(AbstractAnthropoComponentNode * component) {
@@ -250,16 +253,15 @@ Eigen::Matrix3Xd const& AbstractAnthropoComponentNode::getComponentCoordTarget(p
 }
 
 bool AbstractAnthropoComponentNode::compute(piper::hbm::HumanBodyModel *const model) {
-    //std::cout << "comppute call " << m_name << std::endl;
     if (isDefined() && !isComputed()) {
-        //std::cout << "comppute 0 " << m_name << std::endl;
+        m_component.resize(3, 0);
+        m_controlpoints.resize(3, 0);
+        m_sectionentity.setIdentity();
         doCompute(model);
-        //std::cout << "comppute 1 " << m_name << std::endl;
     }
-    //std::cout << "comppute call " << m_name << " end" << std::endl;
     if (!isDefined() || !isComputed()) {
-        m_component.resize(0, 0);
-        m_controlpoints.resize(0, 0);
+        m_component.resize(3, 0);
+        m_controlpoints.resize(3, 0);
         m_sectionentity.setIdentity();
         return false;
     }
@@ -531,7 +533,6 @@ void AnthropoBodySection::setTiltangle(double const& value) {
 
 
 AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) {
-    //std::cout << "getPointatPosition 0 " << m_name << " at " << position << std::endl;
     AnthropoFrame local;
     local.setIdentity();
     double positiondegree = position * 360;
@@ -549,7 +550,6 @@ AnthropoFrame AnthropoBodySection::getPointatPosition(piper::hbm::HumanBodyModel
         double weight, weight2;
         int index, index2, index_first, index_second;
         (angle.array() - positiondegree).abs().matrix().minCoeff(&index);
-        //std::cout << "getPointatPosition 1a  " << m_name << " - " << index << std::endl;
         if (index == 0) {
             index_first = angle.size() - 1;
             index_second = 1;
@@ -646,8 +646,6 @@ void AnthropoBodySection::optimScalingSection(double const& scaleX, double const
     int bits = std::numeric_limits<double>::digits;
     std::pair<double, double> r = boost::math::tools::brent_find_minima(myOptim, 0.2, 4.0, bits);
     scaleCirc = r.first;
-    //std::cout.precision(std::numeric_limits<double>::digits10);
-    //std::cout << "x at minimum = " << r.first << ", f(" << r.first << ") = " << r.second << std::endl;
     }
 
 double AnthropoBodySection::computeSectionCircumference(Eigen::Matrix3Xd const& component) {
@@ -694,7 +692,6 @@ bool AnthropoBodySection::doComputeScaleValue(piper::hbm::HumanBodyModel *const 
     double scale = 0.0;
     double target = 0.0;
     for (auto const& cur : m_dim) {
-        //std::cout << "doComputeScaleValue " << AnthropoDimensionType_str[(unsigned int)cur->getType()] << std::endl;
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             if (cur->getType() == AnthropoDimensionType::SECTION_CIRC) {
                 double current = cur->getValue(model);
@@ -729,11 +726,8 @@ void AnthropoBodySection::doComputeTarget(piper::hbm::HumanBodyModel *const mode
 }
 
 void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
-    //std::cout << "doCompute  0" << m_name << " " << hasParent() <<  "." << std::endl;
     setComputed(false);
-    //std::cout << "doCompute  00" << m_name << std::endl;
     m_sectionentity = parent->getPointatPosition(model, m_position);
-    //std::cout << "doCompute  1" << m_name << std::endl;
     // position of center and axis of the section
     if (m_rotaxis != 0.0) {
         double m_rotaxis_rad = m_rotaxis * M_PI / 180;
@@ -818,7 +812,6 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     // define contour
     //AnthropoFrame sectionentityInv = m_sectionentity.inverse();
     // get points from cutter
-    //std::cout << "doCompute  2" << m_name << std::endl;
     if (bodycutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
         vtkSmartPointer<vtkPoints> points = bodycutter->GetOutput()->GetPoints();
         int nb = points->GetNumberOfPoints();
@@ -860,10 +853,18 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             n++;
             n++;
         }
+        if (m_cp_onparent)
+            n++;
         n += (int)m_pos_controlpoints.size();
         if (n > 0) {
             m_controlpoints.resize(3, n);
             int count = 0;
+            if (m_cp_onparent) {
+                AnthropoFrame tmp = parent->getPointatPosition(model, m_position);
+                m_controlpoints.col(count) = tmp.translation();
+                count++;
+            }
+
             if (m_center) {
                 m_controlpoints.col(count) = m_sectionentity * hbm::Coord(0.0, 0.0, 0.0);
                 count++;
@@ -937,7 +938,6 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     }
     m_component = m_sectionentity * m_component;
     setComputed(true);
-    //std::cout << "doCompute  1end" << m_name << std::endl;
 }
 
 double AnthropoBodySection::angulardistance(double const& v1, double const& v2) {

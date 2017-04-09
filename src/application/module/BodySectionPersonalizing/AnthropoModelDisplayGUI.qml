@@ -33,12 +33,10 @@ GroupBox {
         _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true)
     }
     function refreshPreview() {
-        console.log("refreshPreview")
         _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true, true)
     }
 
     function clearAnthropoModelDisplay() {
-        console.log("clearAnthropoModelDisplay")
         _myAnthropoModelDisplay.clearAnthropoModelDisplay(false)
         refresh()
     }
