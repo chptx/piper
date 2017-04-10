@@ -395,7 +395,7 @@ namespace piper {
                     // de-select fixed nodes
                     for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                     {
-                        if (fixedNodes[sel_nodes->GetValue(i)])
+                        if (fixedNodes[i])
                             sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                     }
 
@@ -529,19 +529,22 @@ namespace piper {
 				VId controlNodesCandidatesSkin;
                 VId controlNodesCandidatesBones;
                 std::vector<bool> fixedNodes = std::vector<bool>(wholeMesh->GetNumberOfPoints(), false);
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(wholeMesh->GetPointData()->GetArray("nid"));
+                std::map<vtkIdType, vtkIdType> inverseNid;
+                for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
                 for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
                 {
                     VId temp;
                     if (anatomydb::isBone(*it))
                     {
-                        temp = hbm->metadata().entity(*it).getEntityNodesIds(*m_fem);
+                        // use only surface nodes as control points
+                        temp = hbm->metadata().entity(*it).getEnvelopNodes(*m_fem);
                         if (paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES] == 0) // if nugget is zero, use only surface nodes as control points
                         {
                             // fix all bone nodes
                             for (Id nodeId : temp)
-                                fixedNodes[nodeId] = true;
-                            // use only surface nodes as control points
-                            temp = hbm->metadata().entity(*it).getEnvelopNodes(*m_fem);
+                                fixedNodes[inverseNid[nodeId]] = true;
                         }
                         controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), temp.begin(), temp.end());
                     }
