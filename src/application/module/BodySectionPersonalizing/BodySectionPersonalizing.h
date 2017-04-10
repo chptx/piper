@@ -498,8 +498,6 @@ private:
             bool m_showtarget;
             bool m_showtargetcontrolpoint;
 
-            piper::hbm::Nodes hbm_nodes;
-
             void doInitModuleData();
             void updateModuleGUI();
             void doSaveKrigingControlPoints(std::string const &name);
@@ -517,7 +515,6 @@ private:
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
  
             static bool isSegmentDimensionType(std::string const& type);
-
 
         };
 

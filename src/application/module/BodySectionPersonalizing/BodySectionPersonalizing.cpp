@@ -1552,7 +1552,7 @@ namespace piper {
 
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doSetResultinHistory, historyName.toStdString()),
-                true, false, true, false, false);
+                false, true, true, false, false);
         }
 
         bool BodySectionPersonalizing::isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type) {
@@ -1625,6 +1625,7 @@ namespace piper {
         bool BodySectionPersonalizing::isAnthropoModelDefined() const {
             return Context::instance().project().anthropoModel().isDefined();
         }
+
 
         ModelviaPointItem::ModelviaPointItem(QString const& name, QVariant const& cpViaPointRole, QVariant const& cpLandmarkRole, std::set<std::string> const& landmarks)
             : m_name(name)
