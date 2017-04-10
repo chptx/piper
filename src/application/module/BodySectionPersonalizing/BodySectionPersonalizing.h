@@ -261,6 +261,10 @@ namespace piper {
         class BodySectionPersonalizing : public QObject
         {
             Q_OBJECT
+
+                Q_PROPERTY(bool isAnthropoModelLoaded READ isAnthropoModelDefined NOTIFY anthropoModelChanged)
+
+
 				//PROPERTY RELATED TO HBM in CONTEXT
                 // list of landmarks defined on hbm
 				Q_PROPERTY(QStringList hbmlandmarks READ hbmlandmarks NOTIFY hbmlandmarksChanged)
@@ -328,6 +332,7 @@ namespace piper {
             Q_INVOKABLE void importAnthropoModel(QUrl filename);
             Q_INVOKABLE void exportAnthropoModel(QUrl filename);
             Q_INVOKABLE void setResultinHistory(QString const& historyName);
+            Q_INVOKABLE bool isAnthropoModelDefined() const;
 
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
@@ -408,7 +413,9 @@ namespace piper {
 
 
             // TARGETS
-			Q_INVOKABLE void loadTargets();
+            Q_INVOKABLE void clearTargets();
+            Q_INVOKABLE void loadTargets();
+            
             /// import a target from file, stores it in project's target list and loads it into the bodysection's target list
             Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile);
             Q_INVOKABLE void saveTargets() const;

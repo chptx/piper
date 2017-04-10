@@ -155,6 +155,7 @@ namespace piper {
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
             void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
             void initDeformation(double nugget = 0.0);
+            void clearTargetsValue();
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;

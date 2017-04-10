@@ -483,6 +483,7 @@ bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::C
         m_landtargets.clear();
         return false;
     }
+    setTargetComputed(false);
 }
 
 void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const model) {

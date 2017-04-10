@@ -257,6 +257,7 @@ namespace piper {
 
             virtual bool checkComponentDimensions() const = 0;
             virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
+            virtual void clearLandmarksTarget();
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;

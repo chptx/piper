@@ -24,7 +24,7 @@ MouseToolSelection      1.0 MouseToolSelection.qml
 ClippingPlaneWindow     1.0 ClippingPlaneWindow.qml
 VtkViewerCommonToolsWindow 1.0 VtkViewerCommonToolsWindow.qml
 DetachableVtkViewerCommonTools 1.0 DetachableVtkViewerCommonTools.qml
-
+AnthropoModelDisplayGUI 1.0 AnthropoModelDisplayGUI.qml
 
 
 

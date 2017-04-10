@@ -594,6 +594,7 @@ namespace piper {
             m_currentBodydim = "";
             // clean model
             //
+            m_anthropoModel.clearTargetsValue();
             m_anthropoModel.resetModel();
        }
 
@@ -663,8 +664,6 @@ namespace piper {
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
                 m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
                 pInfo() << DONE;
-
-                updateModuleGUI();
             }
             catch (std::exception const& e) {
                 m_anthropoModel.clearAnthropoModel();
@@ -1248,10 +1247,17 @@ namespace piper {
             return m_BodyLengthSourceTarget;
         }
         		
+        void BodySectionPersonalizing::clearTargets() {
+            m_anthropoModel.clearTargetsValue();
+        }
+
+
         void BodySectionPersonalizing::loadTargets() {
             pInfo() << START << "Load anthropometricDimension targets";
             try {
+                clearTargets();
                 std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+                Context::instance().project().target().anthropometricDimension;
                 // anthropometricDimension target
                 std::vector<std::string> missing_dim;
                 std::vector<std::string> inconsistent_rel, inconsistent_absolute;
@@ -1278,7 +1284,7 @@ namespace piper {
                 }
                 if (inconsistent_rel.size() > 0) {
                     std::string warnmsg;
-                    warnmsg += "Dimensions refined as relative with inconsistent target: ";
+                    warnmsg += "Dimensions defined as relative with inconsistent target: ";
                     for (auto const& curdim : inconsistent_rel) {
                         warnmsg += curdim;
                         warnmsg += " ";
@@ -1287,7 +1293,7 @@ namespace piper {
                 }
                 if (inconsistent_absolute.size() > 0) {
                     std::string warnmsg;
-                    warnmsg += "Dimensions refined as absolute with inconsistent target: ";
+                    warnmsg += "Dimensions defined as absolute with inconsistent target: ";
                     for (auto const& curdim : inconsistent_absolute) {
                         warnmsg += curdim;
                         warnmsg += " ";
@@ -1326,6 +1332,7 @@ namespace piper {
         void BodySectionPersonalizing::doLoadTargetsFromFile(std::string const& targetFile)
         {
             Context::instance().project().loadTarget(targetFile);
+            clearTargets();
             loadTargets();
         }
 
@@ -1613,6 +1620,10 @@ namespace piper {
                 emit this->anthropoModelChanged();
                 //emit this->currentComponentChanged();
             }
+        }
+
+        bool BodySectionPersonalizing::isAnthropoModelDefined() const {
+            return Context::instance().project().anthropoModel().isDefined();
         }
 
         ModelviaPointItem::ModelviaPointItem(QString const& name, QVariant const& cpViaPointRole, QVariant const& cpLandmarkRole, std::set<std::string> const& landmarks)

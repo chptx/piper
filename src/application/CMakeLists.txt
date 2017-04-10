@@ -106,6 +106,7 @@ set(QML_FILES
     qml/Piper/TargetInfo.qml
     qml/Piper/MouseToolSelection.qml
 	qml/Piper/ClippingPlaneWindow.qml
+    qml/Piper/AnthropoModelDisplayGUI.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
@@ -143,7 +144,6 @@ set(QML_FILES
     module/BodySectionPersonalizing/AnthropoComponent.qml
     module/BodySectionPersonalizing/AnthropoModelTree.qml
     module/BodySectionPersonalizing/BodySectionPersonalizing.qml
-    module/BodySectionPersonalizing/AnthropoModelDisplayGUI.qml
     module/BodySectionPersonalizing/PersoSourceTargetDialog.qml
     module/BodySectionPersonalizing/ComboTableComponent.qml
     module/BodySectionPersonalizing/DimensionTypeSection.qml

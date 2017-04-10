@@ -362,6 +362,12 @@ void AbstractAnthropoComponentNode::setIsDefinedFromParent(bool const& truefalse
 
 }
 
+void AbstractAnthropoComponentNode::clearLandmarksTarget() {
+    m_landtargets.clear();
+    setTargetComputed(false);
+}
+
+
 #pragma region AnthropoBodySection
 
 AnthropoBodySection::AnthropoBodySection()

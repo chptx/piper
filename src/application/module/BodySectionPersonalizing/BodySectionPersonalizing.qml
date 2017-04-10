@@ -6,7 +6,6 @@ import QtQuick.Dialogs 1.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
-import piper.AnthropoModelDisplay 1.0
 import VtkQuick 1.0
 import "../anthropometry"
 

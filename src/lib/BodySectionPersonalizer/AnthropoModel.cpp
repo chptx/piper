@@ -584,3 +584,10 @@ std::set<std::string> AnthropoModel::getRootComponentName() const {
     }
     return m_roots;
 }
+
+void AnthropoModel::clearTargetsValue() {
+    std::set<std::string> const listdim = listAnthropoBodyDimension();
+    for (auto const& dim : m_bodydimension) {
+        dim.second->setTargetValue(-1);
+    }
+}
