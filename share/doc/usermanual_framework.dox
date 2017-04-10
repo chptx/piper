@@ -88,9 +88,7 @@ A module provides a functionality in the PIPER application. And has a well defin
 - the \b input \b targets it can load
 - the \b output \b targets it can produce
 - whether it can modify the model, only the nodes coordinates or the full geometry
-- the other \b input/output it can deal with (
-
-The specific \ref moduleMetaEditor metadata editor module can also update the model metadata.
+- the other \b input/output it can deal with
 
 \subsection secFrameworkModuleWorkflow Workflow
 
