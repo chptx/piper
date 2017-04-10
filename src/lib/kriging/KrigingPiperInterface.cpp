@@ -1143,7 +1143,7 @@ namespace piper
                 // de-select fixed nodes
                 for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
-                    if (fixedNodes[sel_nodes->GetValue(i)])
+                    if (fixedNodes[i])
                         sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                 }
 
