@@ -69,6 +69,8 @@ namespace piper {
 			void centerOfMass(std::string actor_name, double center[3]);
 			void translatePointOnLine(double p1[3], double p2[3], double distance, double point[3]);
 			void translateContourActor(std::string name, double translate[3]);
+			std::vector<std::string> getContourBRChildren(std::string br_name);
+			void translateContourBRChildren(std::string br_name);
 
 		protected:
 			vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
@@ -91,6 +93,8 @@ namespace piper {
 
 			QList<QString> contourActorList;
 			QList<QString> contourBRList;
+
+			double total_translation[3];
 		};
 	}
 }

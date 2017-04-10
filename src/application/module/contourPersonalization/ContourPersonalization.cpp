@@ -158,6 +158,7 @@ namespace piper {
 				else{
 					br_name = name.toStdString();
 				}
+
 				std::vector<std::string> contour_names = getBRContours(br_name);
 
 				std::string file_name = "perso_file";
@@ -167,7 +168,7 @@ namespace piper {
 				int i = 0;
 				std::vector<NodePtr> nodes_vector;
 				for (auto const& contour : contour_names) {
-					if (i > 0 && i < contour_names.size()){
+					if (i > 0 && i <= contour_names.size()){
 						getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
 					}
 					i++;
@@ -176,6 +177,11 @@ namespace piper {
 				//Remove duplicate nodes
 				set<NodePtr> s(nodes_vector.begin(), nodes_vector.end());
 				nodes_vector.assign(s.begin(), s.end());
+
+				// Translation of all child body regions
+				if (is_br_name){
+					translateContourBRChildren(br_name);
+				}
 
 				std::vector<point> vec_point;
 				vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", nodes_vector);
@@ -254,6 +260,8 @@ namespace piper {
 			std::vector<std::string> contours;
 			contours = getBRContours(br_name.toStdString());
 
+
+
 			if (contours.size() >= 2){
 				string contour1, contour2;
 				contour1 = contours.at(0);
@@ -261,12 +269,15 @@ namespace piper {
 
 				double initial_length = distance2BetweenContourActors(contour1, contour2);
 
-				double source_point[3];
-				centerOfMass(contours.at(0), source_point);
+				double source_point[3], target_point[3];
+				centerOfMass(contour1, source_point);
+				centerOfMass(contour2, target_point);
 
 				double final_length = initial_length * scale;
 
 				double distance = final_length - initial_length;
+
+				translatePointOnLine(source_point, target_point, distance, total_translation);
 
 				double unit_distance_initial = initial_length / contours.size();
 				double unit_distance_final = final_length / contours.size();
@@ -516,6 +527,98 @@ namespace piper {
 				inputPolyData->SetPoints(new_points);
 			}
 			Context::instance().display().Refresh();
+		}
+
+		std::vector<std::string> ContourPersonalization::getContourBRChildren(std::string br_name){
+			Metadata& m_meta = Context::instance().project().model().metadata();
+			bool flag = false;
+			std::vector<std::string> body_regions;
+
+			ContourCLbr* br = m_meta.ctrl_line.root;
+			stack<ContourCLbr*> bodyRegions;
+			bodyRegions.push(br);
+			while (!bodyRegions.empty()){
+				br = bodyRegions.top();
+				bodyRegions.pop();
+				if (flag){
+					body_regions.push_back(br->name);
+				}
+				if (br->name == br_name)
+				{
+					flag = true;
+				}
+
+				if (br->childrenjts.size() == 0){
+					break;
+				}
+				for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+					body_regions.push_back(br->childrenjts.at(i)->name);
+					if (br->childrenjts.at(i)->childbodyregion){
+						bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
+					}
+				}
+			}
+			return body_regions;
+		}
+
+		void ContourPersonalization::translateContourBRChildren(std::string br_name){
+			std::vector<std::string> contour_names = getBRContours(br_name);
+			std::vector<std::string> child_brs;
+			child_brs.push_back("anklel");
+			child_brs.push_back("Left_foot");
+
+			//pushing contours of all contourBR into one vector
+			std::vector<std::string> all_contours;
+
+			//pushing the last contour of selected contourBR
+			std::vector<std::string> contours = getBRContours(br_name);
+			all_contours.push_back(contours.at(contours.size() - 1));
+
+			//Pushing contours of contourBR children
+			for (auto const& br : child_brs) {
+				contours = getBRContours(br);
+				for (auto const& contour : contours) {
+					all_contours.push_back(contour);
+				}
+			}
+
+			// get nodes of all contourBR			
+			std::vector<NodePtr> br_nodes;
+			int i = 0;
+			for (auto const& contour : all_contours) {
+				if (i > 0 && i <= all_contours.size()){
+					getNodesWithinBounds(all_contours.at(i - 1), all_contours.at(i), &br_nodes);
+				}
+				i++;
+			}
+
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			for (auto const& node : br_nodes) {
+				double p[3] = { node->getCoordX(), node->getCoordY(), node->getCoordZ() };
+				points->InsertNextPoint(p);
+			}
+			vtkSmartPointer<vtkPolyData> inputPolyData = vtkSmartPointer<vtkPolyData>::New();
+			inputPolyData->SetPoints(points);
+
+			vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
+			translation->Translate(total_translation[0], total_translation[1], total_translation[2]);
+			vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+			transformFilter->SetInputData(inputPolyData);
+			transformFilter->SetTransform(translation);
+			transformFilter->Update();
+
+			vtkSmartPointer<vtkPoints> new_points = vtkSmartPointer<vtkPoints>::New();
+			new_points = transformFilter->GetOutput()->GetPoints();
+			i = 0;
+			for (auto const& node : br_nodes) {
+				NodePtr p = fem.get<Node>(node->getId());
+				double pt[3];
+				new_points->GetPoint(i, pt);
+				p->setCoord(pt[0], pt[1], pt[2]);
+				i++;
+			}
+
+			br_nodes.clear();
 		}
 #pragma endregion
 

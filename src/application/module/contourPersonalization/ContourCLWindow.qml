@@ -273,13 +273,6 @@ ModuleToolWindow {
                         target: lengthTableView.selection
                         onSelectionChanged: {
                             lengthToolsGroupBox.enabled = true
-                            for (var i = 0; i < lengthListModel.count; i++) {
-                                if (lengthTableView.selection.contains(i)) {
-                                    contoursDistance.value
-                                            = myContourPersonalization.contourBRLength(
-                                                lengthListModel.get(i).name)
-                                }
-                            }
                         }
                     }
                     Component.onCompleted: {
@@ -315,10 +308,14 @@ ModuleToolWindow {
                                                 stepSize: 0.10
                                                 value: 1.00
                                                 onValueChanged: {
-                                                    for (var i = 0; i < lengthListModel.count; i++) {
+                                                    for (var i = 0; i
+                                                         < lengthListModel.count; i++) {
                                                         if (lengthTableView.selection.contains(
                                                                     i)) {
-                                                            myContourPersonalization.scaleContourBRLength(scaleBRLength.value, lengthListModel.get(i).name)
+                                                            myContourPersonalization.scaleContourBRLength(
+                                                                        scaleBRLength.value,
+                                                                        lengthListModel.get(
+                                                                            i).name)
                                                         }
                                                     }
                                                 }
