@@ -16,6 +16,12 @@ Item {
         width: 360
         anchors.margins : itemMargin
 
+        Button {
+            id: newViaPointButton
+            Layout.fillWidth : true
+            anchors.margins : itemMargin
+            action: newViaPointAction
+        }
         TableView {
             id: viapointTable
             Layout.fillWidth : true
@@ -93,9 +99,9 @@ Item {
             }
 
             Menu { id: contextMenuViaPoint
-                MenuItem {
-                    action: newViaPointAction
-                }
+//                MenuItem {
+//                    action: newViaPointAction
+//                }
                 MenuItem {
                     action: deleteViaPointAction
                 }
