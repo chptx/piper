@@ -1554,25 +1554,25 @@ namespace piper {
         double landmark[3];
 		Coord prox;
         //Get Proximal Landmark
-		std::cout << std::endl << "{{{{{{{{{{{1";
+		//std::cout << std::endl << "{{{{{{{{{{{1";
         if ( !current_br->cplandmarks.at(0).empty())
         {
 			if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
 				prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
 			else
 				std::cout << std::endl << current_br->cplandmarks.at(0) << " landmark not present!\n";
-			std::cout << std::endl << "{{{{{{{{{{{2";
+			//std::cout << std::endl << "{{{{{{{{{{{2";
             landmark[0] = prox(0);
             landmark[1] = prox(1);
             landmark[2] = prox(2);
 
             std::stringstream endname;
             endname << current_br->name;
-			std::cout << std::endl << "{{{{{{{{{{{3";
+			//std::cout << std::endl << "{{{{{{{{{{{3";
             AddEndPointSphere(landmark,endname.str());
-			std::cout << std::endl << "{{{{{{{{{{{4";
+			//std::cout << std::endl << "{{{{{{{{{{{4";
 			CLActors.push_back(endname.str());
-			std::cout << std::endl << "{{{{{{{{{{{5";
+			//std::cout << std::endl << "{{{{{{{{{{{5";
             endname.str( std::string() );
             endname.clear();
         }
@@ -1684,31 +1684,31 @@ namespace piper {
                 ContourCLbr* current_br = local.front();
                 local.pop();
                 std::cout <<std::endl << "\n---------Body Region: " << current_br->name ;
-				std::cout <<std::endl << "--------------1";
+				//std::cout <<std::endl << "--------------1";
                 if(current_br->cplandmarks.size() == 1)
                     CreateSphereForBR(m_fem, m_meta, current_br);
-				std::cout << std::endl << "<<<<<<<<1.1";
+				//std::cout << std::endl << "<<<<<<<<1.1";
 				if(current_br->cplandmarks.size() == 2)
                     ComputeLinearElement(m_fem, m_meta, current_br);
-				std::cout << std::endl << "<<<<<<<<1.2";
+				//std::cout << std::endl << "<<<<<<<<1.2";
 				if(current_br->cplandmarks.size() == 3)
 					cout <<std::endl << "Unsupported Landmark size ! ";
                 if(current_br->cplandmarks.size() >= 4)
                     CreateSplineForBR(m_fem, m_meta, current_br);
-				std::cout << std::endl << "<<<<<<<<1.3";
-				std::cout << std::endl << "--------------2";
+				//std::cout << std::endl << "<<<<<<<<1.3";
+				//std::cout << std::endl << "--------------2";
 				for (int i = 0; i < current_br->childrenjts.size(); i++){
                     
 					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
-					std::cout << std::endl << "--------------3";
+					//std::cout << std::endl << "--------------3";
                     //Init the Bezier Curve
                     ComputeBezierCurve(spline_matrix);
-					std::cout << std::endl << "--------------4";
+					//std::cout << std::endl << "--------------4";
                     //Get the spline type joint skeleton
                     std::string name(current_br->childrenjts.at(i)->name);
 					if (!current_br->childrenjts.at(i)->joint_splinep0.empty())
 						ComputeJointSkeleton(name);
-					std::cout << std::endl << "--------------5";
+					//std::cout << std::endl << "--------------5";
 //                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
 
 
