@@ -85,6 +85,11 @@ public:
     /// load the model metadata from \a metadataFile (piper model in .pmr), the current model metadata are deleted and replaced by new ones
     void loadMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
 
+    /** xml validation of \a file against \a dtd
+    * \throw std::runtime_error on failure
+    */
+    static void validateXml(std::string const& file, std::string const& dtd);
+
 private:
 
     hbm::HumanBodyModel m_model;
@@ -95,12 +100,7 @@ private:
 
     anthropometricmodel::AnthropoModel m_anthropomodel;
 
-
-    /** xml validation of \a file against \a dtd
-     * \throw std::runtime_error on failure
-     */
-    void validateXml(std::string const& file, std::string const& dtd);
-
+    
     /// no logging verion for internal usage
     void _loadModel(std::string const& modelFile);
 
