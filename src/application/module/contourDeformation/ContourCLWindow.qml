@@ -951,7 +951,7 @@ ModuleToolWindow
                     id:splLandmark
                     visible:false
                     //title: "Special Landmarks"
-                    title: "Flexion axes landmarks "
+                    title: "Axes landmarks "
                     ColumnLayout{
 
                         RowLayout{
@@ -1159,13 +1159,9 @@ ModuleToolWindow
                                 function getList()
                                 {
                                     splLandmarkList.clear();
-                                    //vals = myContourDeformation.ui_getSplLandmarks(main.selectedNode);
-                                    vals = myContourDeformation.ui_getFlexionAxesLandmarks(main.selectedNode);
+                                    vals = myContourDeformation.ui_getSplLandmarks(main.selectedNode);
+                                    //vals = myContourDeformation.ui_getFlexionAxesLandmarks(main.selectedNode);
                                     console.log("Flex axes landmarks : "+vals)
-                                    if(vals.length<2)
-                                        addSplLandmarkButton.enabled = true
-                                    else
-                                        addSplLandmarkButton.enabled = false
                                     //descList = myContourDeformation.ui_getSplLandmarksDesc(main.selectedNode)
                                     descList = myContourDeformation.ui_getFlexionAxesLandmarksDesc(main.selectedNode)
                                     for(var i =0; i<vals.length; i++)

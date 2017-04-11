@@ -869,7 +869,41 @@ ModuleToolWindow {
 
             }
         }
-
+        GroupBox{
+            height:parent.height;
+            ColumnLayout{
+                    RowLayout{
+                        Label{text:"CL element : "}
+                        SpinBox {
+                            id: currentCLelement;
+                            decimals: 0
+                            minimumValue: 0
+                            maximumValue: 15
+                            stepSize: 1
+                            value: 0
+                        }
+                    }
+                    RowLayout{
+                        Label{text:"DOF : "}
+                        SpinBox {
+                            id: currentDOF
+                            decimals: 0
+                            minimumValue: 0
+                            maximumValue: 15
+                            stepSize: 1
+                            value: 0
+                        }
+                    }
+                    Button{
+                        text : "Calculate Target Angle"
+                        Layout.fillWidth: true
+                        onClicked: {
+                            console.log("Calling ui_TestTargetAngleComputation for CL Element NO -"+currentCLelement.value+" DOF - "+currentDOF.value  )
+                            myContourDeformation.ui_TestTargetAngleComputation(currentCLelement.value, currentDOF.value)
+                        }
+                    }
+            }
+        }
     }
 
     MessageDialog {
