@@ -2,7 +2,7 @@
 
 #include "hbm/Metadata.h"
 #include "kriging/CtrlPtLoader.h"
-#include "../BodysectionPersonalizing/BodysectionPersonalizing.h"
+#include "../BodySectionPersonalizing/BodySectionPersonalizing.h"
 
 
 
