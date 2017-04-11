@@ -211,6 +211,7 @@ namespace piper {
 			
 
 			bname = element->Attribute("name");
+			std::cout << "\n Parsing = " << bname;
 			tempbr->name = bname;
 #define DEBUGGING
 
@@ -229,6 +230,17 @@ namespace piper {
 				tempbr->brtype = bname_type;
 #ifdef DEBUGGING
 				std::cout << tempbr->brtype << std::endl;
+#endif
+			}
+#pragma endregion
+
+#pragma region BR_DOF
+			///br type
+			if (element->Attribute("dof")){
+				int dof = int(stof(element->Attribute("dof")));
+				tempbr->degreesOfFreedom = dof;
+#ifdef DEBUGGING
+				std::cout << tempbr->name << " : " << tempbr->degreesOfFreedom << std::endl;
 #endif
 			}
 #pragma endregion
@@ -275,7 +287,7 @@ namespace piper {
 				tempbr->skingenericmetadata = element1->GetText();
 				if (element1->Attribute("info")){
 					skingm_info = element1->Attribute("info");
-					//circumferences_info.push_back(circumfi_info);
+					
 				}
 				if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
 					std::vector<std::string> values;
@@ -412,11 +424,10 @@ namespace piper {
 
 #pragma endregion
 
-#pragma endregion
 
 #pragma region DOF1_REF
 			///degree of freedom 1
-			element1 = element->FirstChildElement("dof1_ref");
+			element1 = element->FirstChildElement("dof1_reference");
 
 			while (element1 != nullptr){
 				string axis1 = element1->GetText();
@@ -426,7 +437,7 @@ namespace piper {
 				}
 				dofa.push_back(axis1);
 				//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempbr->name << std::endl;
-				element1 = element1->NextSiblingElement("dof1_ref");
+				element1 = element1->NextSiblingElement("dof1_reference");
 			}
 			
 			tempbr->dof1_ref = dofa;
@@ -540,7 +551,7 @@ namespace piper {
 
 #pragma region DOF2_REF
 			///degree of freedom 1
-			element1 = element->FirstChildElement("dof2_ref");
+			element1 = element->FirstChildElement("dof2_reference");
 
 			while (element1 != nullptr){
 				string axis1 = element1->GetText();
@@ -550,7 +561,7 @@ namespace piper {
 				}
 				dofa.push_back(axis1);
 				//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempbr->name << std::endl;
-				element1 = element1->NextSiblingElement("dof2_ref");
+				element1 = element1->NextSiblingElement("dof2_reference");
 			}
 
 			tempbr->dof2_ref = dofa;
@@ -664,7 +675,7 @@ namespace piper {
 
 #pragma region DOF3_REF
 			///degree of freedom 1
-			element1 = element->FirstChildElement("dof3_ref");
+			element1 = element->FirstChildElement("dof3_reference");
 
 			while (element1 != nullptr){
 				string axis1 = element1->GetText();
@@ -674,7 +685,7 @@ namespace piper {
 				}
 				dofa.push_back(axis1);
 				//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempbr->name << std::endl;
-				element1 = element1->NextSiblingElement("dof3_ref");
+				element1 = element1->NextSiblingElement("dof3_reference");
 			}
 
 			tempbr->dof3_ref = dofa;
@@ -786,7 +797,6 @@ namespace piper {
 
 #pragma endregion
 
-
 #pragma region DOF2
 			///degree of freedom 1
 			element1 = element->FirstChildElement("dof2");
@@ -849,6 +859,7 @@ namespace piper {
 			/// name attribute
 			while (element1 != nullptr){
 				jtname = element1->Attribute("name");
+				std::cout << " Parsing " << jtname;
 				ContourCLj* tempj = new  ContourCLj;
 				tempj->name = jtname;
 
@@ -859,6 +870,18 @@ namespace piper {
 					tempj->j_type = joint_type;
 #ifdef DEBUGGING
 					std::cout << tempj->j_type << std::endl;
+#endif
+				}
+#pragma endregion
+
+#pragma region J_DOF
+				///br type
+				std::cout << "\n For dof\t";
+				if (element1->Attribute("dof")){
+					int dof = int(stof(element->Attribute("dof")));
+					tempj->degreesOfFreedom = dof;
+#ifdef DEBUGGING
+					std::cout << tempj->name << " : " << tempj->degreesOfFreedom << std::endl;
 #endif
 				}
 #pragma endregion
@@ -943,20 +966,20 @@ namespace piper {
 				tempj->twistaxeslandmarks_info= taxis_info;
 
 #pragma endregion
-				
+
 #pragma region DOF1_REF
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof1_ref");
-
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				element2 = element1->FirstChildElement("dof1_reference");
+				//std::cout << "\n 1 ";
+				while (element2 != nullptr){
+					std::string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						std::string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof1_ref");
+					element2 = element2->NextSiblingElement("dof1_reference");
 				}
 
 				tempj->dof1_ref = dofa;
@@ -974,17 +997,17 @@ namespace piper {
 
 #pragma region DOF1_TARGET
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof1_target");
-
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				element2 =element1->FirstChildElement("dof1_target");
+				//std::cout << "\n 2 ";
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof1_target - " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof1_target");
+					element2 = element2->NextSiblingElement("dof1_target");
 				}
 
 				tempj->dof1_target = dofa;
@@ -1002,17 +1025,17 @@ namespace piper {
 
 #pragma region DOF1_NORMAL
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof1_normal");
-
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				element2 =element1->FirstChildElement("dof1_normal");
+				//std::cout << "\n 3 ";
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof1_normal- " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof1_normal");
+					element2 = element2->NextSiblingElement("dof1_normal");
 				}
 
 				tempj->dof1_normal = dofa;
@@ -1030,13 +1053,13 @@ namespace piper {
 
 #pragma region DOF1_LIMIT_MIN
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof1_limit_min");
-
-				while (element1 != nullptr){
-					string dof_limit = element1->GetText();
+				element2 =element1->FirstChildElement("dof1_limit_min");
+				//std::cout << "\n 4 ";
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
 					float limit = stof(dof_limit);
 					tempj->dof1_limit_min = limit;
-					element1 = element1->NextSiblingElement("dof1_limit_min");
+					element2 = element2->NextSiblingElement("dof1_limit_min");
 					//std::cout << "Yo Found dof1_limit_min - " << limit << " for " << tempj->name << std::endl;
 				}
 
@@ -1051,13 +1074,13 @@ namespace piper {
 
 #pragma region DOF1_LIMIT_MAX
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof1_limit_max");
-
-				while (element1 != nullptr){
-					string dof_limit = element1->GetText();
+				element2 =element1->FirstChildElement("dof1_limit_max");
+				//std::cout << "\n 5 ";
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
 					float limit = stof(dof_limit);
 					tempj->dof1_limit_min = limit;
-					element1 = element1->NextSiblingElement("dof1_limit_max");
+					element2 = element2->NextSiblingElement("dof1_limit_max");
 					//std::cout << "Yo Found dof1_limit_max - " << limit << " for " << tempj->name;
 				}
 
@@ -1070,17 +1093,17 @@ namespace piper {
 
 #pragma region DOF2_REF
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof2_ref");
+				element2 =element1->FirstChildElement("dof2_reference");
 
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof2_ref");
+					element2 = element2->NextSiblingElement("dof2_reference");
 				}
 
 				tempj->dof2_ref = dofa;
@@ -1098,17 +1121,17 @@ namespace piper {
 
 #pragma region DOF2_TARGET
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof2_target");
+				element2 =element1->FirstChildElement("dof2_target");
 
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof2_target - " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof2_target");
+					element2 = element2->NextSiblingElement("dof2_target");
 				}
 
 				tempj->dof2_target = dofa;
@@ -1126,17 +1149,17 @@ namespace piper {
 
 #pragma region DOF2_NORMAL
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof2_normal");
+				element2 =element1->FirstChildElement("dof2_normal");
 
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof2_normal- " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof2_normal");
+					element2 = element2->NextSiblingElement("dof2_normal");
 				}
 
 				tempj->dof2_normal = dofa;
@@ -1154,13 +1177,13 @@ namespace piper {
 
 #pragma region DOF2_LIMIT_MIN
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof2_limit_min");
+				element2 =element1->FirstChildElement("dof2_limit_min");
 
-				while (element1 != nullptr){
-					string dof_limit = element1->GetText();
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
 					float limit = stof(dof_limit);
 					tempj->dof2_limit_min = limit;
-					element1 = element1->NextSiblingElement("dof2_limit_min");
+					element2 = element2->NextSiblingElement("dof2_limit_min");
 					//std::cout << "Yo Found dof2_limit_min - " << limit << " for " << tempj->name << std::endl;
 				}
 
@@ -1175,13 +1198,13 @@ namespace piper {
 
 #pragma region DOF2_LIMIT_MAX
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof2_limit_max");
+				element2 =element1->FirstChildElement("dof2_limit_max");
 
-				while (element1 != nullptr){
-					string dof_limit = element1->GetText();
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
 					float limit = stof(dof_limit);
 					tempj->dof2_limit_min = limit;
-					element1 = element1->NextSiblingElement("dof2_limit_max");
+					element2 = element2->NextSiblingElement("dof2_limit_max");
 					//std::cout << "Yo Found dof2_limit_max - " << limit << " for " << tempj->name;
 				}
 
@@ -1194,17 +1217,17 @@ namespace piper {
 
 #pragma region DOF3_REF
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof3_ref");
+				element2 =element1->FirstChildElement("dof3_reference");
 
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof3_ref");
+					element2 = element2->NextSiblingElement("dof3_reference");
 				}
 
 				tempj->dof3_ref = dofa;
@@ -1222,17 +1245,17 @@ namespace piper {
 
 #pragma region DOF3_TARGET
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof3_target");
+				element2 =element1->FirstChildElement("dof3_target");
 
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof3_target - " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof3_target");
+					element2 = element2->NextSiblingElement("dof3_target");
 				}
 
 				tempj->dof3_target = dofa;
@@ -1250,17 +1273,17 @@ namespace piper {
 
 #pragma region DOF3_NORMAL
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof3_normal");
+				element2 =element1->FirstChildElement("dof3_normal");
 
-				while (element1 != nullptr){
-					string axis1 = element1->GetText();
-					if (element1->Attribute("info")){
-						string axis1_info = element1->Attribute("info");
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
 						dofa_info.push_back(axis1_info);
 					}
 					dofa.push_back(axis1);
 					//std::cout << "Yo Found dof3_normal- " << axis1 << " for " << tempj->name << std::endl;
-					element1 = element1->NextSiblingElement("dof3_normal");
+					element2 = element2->NextSiblingElement("dof3_normal");
 				}
 
 				tempj->dof3_normal = dofa;
@@ -1278,13 +1301,13 @@ namespace piper {
 
 #pragma region DOF3_LIMIT_MIN
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof3_limit_min");
+				element2 =element1->FirstChildElement("dof3_limit_min");
 
-				while (element1 != nullptr){
-					string dof_limit = element1->GetText();
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
 					float limit = stof(dof_limit);
 					tempj->dof3_limit_min = limit;
-					element1 = element1->NextSiblingElement("dof3_limit_min");
+					element2 = element2->NextSiblingElement("dof3_limit_min");
 					//std::cout << "Yo Found dof3_limit_min - " << limit << " for " << tempj->name << std::endl;
 				}
 
@@ -1299,13 +1322,13 @@ namespace piper {
 
 #pragma region DOF3_LIMIT_MAX
 				///degree of freedom 1
-				element1 = element->FirstChildElement("dof3_limit_max");
-
-				while (element1 != nullptr){
-					string dof_limit = element1->GetText();
+				element2 =element1->FirstChildElement("dof3_limit_max");
+				//std::cout << "\n Last";
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
 					float limit = stof(dof_limit);
 					tempj->dof3_limit_min = limit;
-					element1 = element1->NextSiblingElement("dof3_limit_max");
+					element2 = element2->NextSiblingElement("dof3_limit_max");
 					//std::cout << "Yo Found dof3_limit_max - " << limit << " for " << tempj->name;
 				}
 
@@ -1327,6 +1350,8 @@ namespace piper {
 #pragma endregion
 
 
+
+				//std::cout << "\n a";
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
 
@@ -1350,7 +1375,7 @@ namespace piper {
 						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark1] = values;
 					}
 				}
-
+				//std::cout << "\n b";
 				int hjkl1 = 0;
 				element2 = element1->FirstChildElement("special_landmark2");
 				if (element2 != NULL){
@@ -1371,7 +1396,7 @@ namespace piper {
 						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark2] = values;
 					}
 				}
-
+				//std::cout << "\n d";
 				element2 = element1->FirstChildElement("spline");
 				if (element2 != NULL){
 					tempj->sp = true;
@@ -1447,24 +1472,26 @@ namespace piper {
 					double angle = comptargets.computeJointAngle(c_meta, c_fem, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
 					tempj->jointangle = angle;
 				}
-*/
-				element2 = element1->FirstChildElement("bodyregion");
+				*/				
+				//std::cout << "\n 6";
+;				element2 = element1->FirstChildElement("bodyregion");
 				if (element2 == nullptr){
 					return XML_ERROR_PARSING_ELEMENT;
 				}
-
+				//std::cout << "\n 7";
 				tempbr->addChildJoint(tempj);
 				
 				if (c_meta.ctrl_line.root == NULL){
 					c_meta.ctrl_line.root = tempbr;
 				}
-
+				//std::cout << "\n 8";
 
 
 				bool k = populateInfo(element2, c_meta, c_fem, tempj);
 				if (k != true){
 					return false;
 				}
+				//std::cout << "\n 9";
 				element1 = element1->NextSiblingElement("joint");
 			}
 

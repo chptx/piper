@@ -944,7 +944,7 @@ namespace piper {
 
 	  void TargetSynth::initializeCLElementVector(){
 		  // Pre order Traveral of the contourCL tree
-
+		  
 	  }
 
 	  void TargetSynth::hardcodingStuff(){
@@ -980,11 +980,12 @@ namespace piper {
 		  reposSideMap["kneer"] = 1;
 		  reposSideMap["ankler"] = 1;
 
-		  CLElementVector = { "lumbar", "thorax", "Neck", "shoulderl", "elbowl", "wristl", "shoulderr", "elbowr", "wristr", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" };
-		  CLElementVector = { "cervical" };
+		  CLElementVector = { "lumbar", "thorax", "Neck", "shoulderl", "elbowl", "Left_hand", "shoulderr", "elbowr", "Right_hand", "hipl", "kneel", "anklel", "hipr", "kneer", "ankler" };
+		  
 	  }
 
 	  void TargetSynth::updateElementStatus(int newCurrentElement, int currentDof){
+		  std::cout << "\n updateElementStatus called ";
 		  this->currentElementStatus = std::make_pair(newCurrentElement, currentDof);
 	  }
 
@@ -994,7 +995,7 @@ namespace piper {
 		  Metadata& m_meta = Context::instance().project().model().metadata();
 		  piper::contours::ComputeTarget comptargets;
 		  		  
-		  double reposFunc, reposType, reposSide, angle, angleTarget, currentAngle, angleLimitMin, angleLimitMax;
+		  double reposFunc, reposType, reposSide, angle=0, angleTarget=0, currentAngle=0, angleLimitMin=0, angleLimitMax=0;
 		  
 		  int elementIndex = this->currentElementStatus.first;
 		  int currentDofIndex = this->currentElementStatus.second;
@@ -1002,11 +1003,15 @@ namespace piper {
 		  std::string currentElement = this->CLElementVector.at(elementIndex);
 		  string reference1, reference2, normal1, normal2, target1, target2;
 		  
-		  if (m_meta.ctrl_line.getBodyRegion(currentElement) != NULL){
+		  std::cout << "\ncalculateReposParameters() called for " << currentElement << " & dof = ";
+
+		  if (m_meta.ctrl_line.getBodyRegion(currentElement)){
 			  ContourCLbr* br = m_meta.ctrl_line.getBodyRegion(currentElement);
 			  switch (currentDofIndex){
 				  //Flexion
 				  case 0:{
+					  std::cout << "Flexion-Extension";
+					  std::cout << "\nVector sizes : reference = " << br->dof1_ref.size() << ", target = " << br->dof1_target.size() << ", normal = " << br->dof1_normal.size();
 					  reposType = 0;
 					  angleLimitMin = br->dof1_limit_min;
 					  angleLimitMax = br->dof1_limit_max;
@@ -1017,6 +1022,8 @@ namespace piper {
 				  }
 				  //Lateral Flexion OR Abduction 
 				  case 2:{
+					  std::cout << "Lateral Flexion OR Abduction ";
+					  std::cout << "\nVector sizes : reference = " << br->dof3_ref.size() << ", target = " << br->dof3_target.size() << ", normal = " << br->dof3_normal.size();
 					  reposType = 1;
 					  angleLimitMin = br->dof3_limit_min;
 					  angleLimitMax = br->dof3_limit_max;
@@ -1027,6 +1034,8 @@ namespace piper {
 				  }
 				  //Twisting
 				  case 1:{
+					  std::cout << "Twisting";
+					  std::cout << "\nVector sizes : reference = " << br->dof2_ref.size() << ", target = " << br->dof2_target.size() << ", normal = " << br->dof2_normal.size();
 					  reposType = 2;
 					  angleLimitMin = br->dof2_limit_min;
 					  angleLimitMax = br->dof2_limit_max;
@@ -1037,11 +1046,13 @@ namespace piper {
 				  }
 			  }
 		  }
-		  else if(m_meta.ctrl_line.getJoint(currentElement) != NULL){
+		  else if(m_meta.ctrl_line.getJoint(currentElement)){
 			  ContourCLj* joint = m_meta.ctrl_line.getJoint(currentElement);
 			  switch (currentDofIndex){
 				  //Flexion
 				  case 0:{
+					  std::cout << "Flexion-Extension";
+					  std::cout << "\nVector sizes : reference = " << joint->dof1_ref.size() << ", target = " << joint->dof1_target.size() << ", normal = " << joint->dof1_normal.size();
 					  reposType = 0;
 					  angleLimitMin = joint->dof1_limit_min;
 					  angleLimitMax = joint->dof1_limit_max;
@@ -1052,9 +1063,11 @@ namespace piper {
 				  }
 				  //Lateral Flexion OR Abduction 
 				  case 2:{
+					  std::cout << "Lateral Flexion OR Abduction ";
+					  std::cout << "\nVector sizes : reference = " << joint->dof3_ref.size() << ", target = " << joint->dof3_target.size() << ", normal = " << joint->dof3_normal.size();
 					  reposType = 1;
-					  angleLimitMin = joint->dof1_limit_min;
-					  angleLimitMax = joint->dof1_limit_max;
+					  angleLimitMin = joint->dof3_limit_min;
+					  angleLimitMax = joint->dof3_limit_max;
 					  reference1 = joint->dof3_ref.at(0); 	  reference2 = joint->dof3_ref.at(1);
 					  normal1 = joint->dof3_normal.at(0); 	  normal2 = joint->dof3_normal.at(1);
 					  target1 = joint->dof3_target.at(0);    target2 = joint->dof3_target.at(1);
@@ -1062,9 +1075,11 @@ namespace piper {
 				  }
 				  //Twisting
 				  case 1:{
+					  std::cout << "Twisting";
+					  std::cout << "\nVector sizes : reference = " << joint->dof2_ref.size() << ", target = " << joint->dof2_target.size() << ", normal = " << joint->dof2_normal.size();
 					  reposType = 2;
-					  angleLimitMin = joint->dof1_limit_min;
-					  angleLimitMax = joint->dof1_limit_max;
+					  angleLimitMin = joint->dof2_limit_min;
+					  angleLimitMax = joint->dof2_limit_max;
 					  reference1 = joint->dof2_ref.at(0); 	  reference2 = joint->dof2_ref.at(1);
 					  normal1 = joint->dof2_normal.at(0); 	  normal2 = joint->dof2_normal.at(1);
 					  target1 = joint->dof2_target.at(0);    target2 = joint->dof2_target.at(1);
@@ -1073,7 +1088,14 @@ namespace piper {
 			  }
 		  }
 		  
-		  
+		  std::cout << "\n Target landmarks " << target1 << "\t" << target2;
+		  std::cout << "\n Reference landmarks " << reference1 << "\t" <<  reference2;
+		  std::cout << "\n Normal landmarks " << normal1 << "\t" << normal2;
+		  std::vector<std::string> landmarks = { normal1, normal2, target1, target2, reference1, reference2 };
+		  for (int i = 0; i < landmarks.size(); i++)
+			  if (!m_meta.hasLandmark(landmarks.at(i)))
+				  std::cout << "landmark " << landmarks.at(i) << " not present!";
+
 		  std::vector<std::string> reference_landmarks = { reference1, reference2 };
 		  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
 		  std::vector<std::string> target_landmarks = { target1, target2 };
@@ -1089,11 +1111,12 @@ namespace piper {
 			  angle = currentAngle - angleLimitMin;
 		  else
 			  angle = angleTarget - currentAngle;
-
+		  // If the angle limits for the max and min angle are equal then they are not defined in the contour Cl, hence just calculating the angle without cosidering the limits
+		  if (angleLimitMax == angleLimitMin)
+			  angle = angleTarget - currentAngle;
 		  reposFunc = reposFuncMap[currentElement];
 		  reposSide = reposSideMap[currentElement];
-		  
-
+		  std::cout << "Target angle calculation complete \t ReposFunc = " << reposFunc << ", ReposType = " << reposType << " , ReposSide = " << reposSide << ", angle" << angle;
 	  }
 
     }

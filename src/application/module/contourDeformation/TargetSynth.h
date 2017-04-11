@@ -69,7 +69,7 @@ namespace piper {
 
 			// this function initializes values of currentElementStatus, CLElementVector, degreeOfFreedomForElement
 			void init();
-
+			void hardcodingStuff();
 			void initializeCLElementVector();
 
 			// this functions return the reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
@@ -130,7 +130,7 @@ namespace piper {
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
                                       Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
 
-		   void hardcodingStuff();
+		   
 
 
         private:
