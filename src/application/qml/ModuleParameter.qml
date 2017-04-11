@@ -105,11 +105,13 @@ Dialog {
     }
 
     onHelp: {
-        var margin = root.width - rootLayout.width;
+        var marginWidth = root.width - rootLayout.width;
+        var marginHeight = root.height - rootLayout.height;
         for (var i=0; i<allHelpLabels.length;  ++i) {
             allHelpLabels[i].visible = !allHelpLabels[i].visible;
         }
-        root.width = rootLayout.width + margin;
+        root.width = rootLayout.width + marginWidth;
+        root.height = rootLayout.height + marginHeight;
     }
 
     Component.onCompleted: {
