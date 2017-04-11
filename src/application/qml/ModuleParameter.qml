@@ -12,28 +12,30 @@ Dialog {
     visible: false
 
     property var help_param_PhysPosi : [
-        "",
-        "",
-        "",
-        "",
+        "Maximum number of simulation iterations (auto stop mode)",
+        "Stop simulation when velocity is less than (auto stop mode)",
+        "Voxel size for geometry rasterization in the 3D grid",
+        "Number of vertices considered for each collision",
         "Add an offset to collision computation (bone, capsule, ligament)",
-        "Number of affine frames sampled per capsule",
+        "Number of affine frames sampled per articular capsule",
         "Enable the distance constraints between the patella and the tibial tuberosity",
         "default stiffness value" ]
 
     property var help_param_PhysPosiInter : [
-        "",
+        "Enable bones collisions",
         "Enable frames and collisions for articular capsules and ligaments",
-        "",
-        "",
-        "Must be on to be able to update HBM nodes position"
+        "Reduce the number of voxels by merging them in <i>k</i> by <i>k</i> coarse voxel",
+        "Density of affine spread uniformely in the flesh",
+        "Must be on to be able to update HBM nodes position",
+        "Default target stiffness",
+        "Default spine target stiffness"
     ]
 
     property var help_param_PhysPosiDefo : [
-        "",
+        "Enable bones collisions",
         "Enable frames and collisions for articular capsules and ligaments",
-        "",
-        ""
+        "Density of affine spread uniformely in the flesh",
+        "Default target stiffness"
     ]
 
     property var help_param_Kriging : [
@@ -43,7 +45,7 @@ Dialog {
         "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)"
     ]
 
-    property int helpLabelWidth : 200
+    property int helpLabelWidth : 300
     property var allHelpLabels: []
 
     Component {
@@ -119,7 +121,6 @@ Dialog {
 
 
     // TODO: present data to the user in a more convenient unit
-    // TODO: document each parameter in the GUI
     ColumnLayout {
         id: rootLayout
         Layout.fillWidth: true
@@ -132,7 +133,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 0
-                    text: "max iterations:"
+                    text: "Max iterations:"
                 }
                 SpinBox {
                     id: param_PhysPosi_autoStopNbIterationMax
@@ -145,7 +146,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 1
-                    text: "velocity (m/s):"
+                    text: "Stop Velocity (m/s):"
                 }
                 TextField {
                     id: param_PhysPosi_autoStopVelocity
@@ -160,7 +161,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "voxel size:"
+                    text: "Voxel size:"
                 }
                 SpinBox {
                     id: param_PhysPosi_voxelSize
@@ -174,7 +175,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 3
-                    text: "Number of collision vertices:"
+                    text: "Collision vertices:"
                 }
                 SpinBox {
                     id: param_PhysPosi_boneCollisionNbVertex
@@ -203,7 +204,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 5
-                    text: "Number frames per capsule:"
+                    text: "Frames per capsule:"
                 }
                 SpinBox {
                     id: param_PhysPosi_nbAffinePerCapsule
@@ -226,7 +227,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 7
-                    text: "soft joint stiffness:"
+                    text: "Soft joint stiffness:"
                 }
                 StiffnessInput {
                     id: param_PhysPosi_softJointStiffness
@@ -246,7 +247,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 0
-                    text: "bone collision:"
+                    text: "Bone collision:"
                 }
                 Switch {
                     id: param_PhysPosiInter_boneCollisionEnabled
@@ -255,7 +256,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 1
-                    text: "articular capsule:"
+                    text: "Articular capsule:"
                 }
                 Switch {
                     id: param_PhysPosiInter_capsuleEnabled
@@ -264,7 +265,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "voxel coarsening:"
+                    text: "Voxel coarsening:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_voxelCoarsening
@@ -279,7 +280,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 3
-                    text: "affine density:"
+                    text: "Affine density:"
                 }
                 SpinBox {
                     id: param_PhysPosiInter_affineDensity
@@ -293,7 +294,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 4
-                    text: "HBM nodes update:"
+                    text: "Nodes update:"
                 }
                 Switch {
                     id: param_PhysPosiInter_modelUpdateEnabled
@@ -313,7 +314,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 6
-                    text: "Spine target stiffness:"
+                    text: "Spine stiffness:"
                 }
                 StiffnessInput {
                     id: param_PhysPosiInter_spineTargetDefaultStiffness
@@ -333,7 +334,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 0
-                    text: "bone collision:"
+                    text: "Bone collision:"
                 }
                 Switch {
                     id: param_PhysPosiDefo_boneCollisionEnabled
@@ -342,7 +343,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 1
-                    text: "articular capsule:"
+                    text: "Articular capsule:"
                 }
                 Switch {
                     id: param_PhysPosiDefo_capsuleEnabled
@@ -351,7 +352,7 @@ Dialog {
                 Label {
                     Layout.alignment: Qt.AlignRight
                     Layout.row: 2
-                    text: "affine density:"
+                    text: "Affine density:"
                 }
                 SpinBox {
                     id: param_PhysPosiDefo_affineDensity
