@@ -61,6 +61,8 @@ namespace piper {
             bool Isprocessed;
 			double brangle;
 
+			std::map<std::string, std::string> metadata_names;
+
 			std::string display_name;
 			int degreesOfFreedom;
 			std::vector<std::pair<std::string, std::string>> required_metadata;

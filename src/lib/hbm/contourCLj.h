@@ -79,6 +79,7 @@ namespace piper {
 			std::vector<double> spline_tangent;
 
 			std::string display_name;
+
 			int degreesOfFreedom=0;
 			std::vector<std::pair<std::string, std::string>> required_metadata;
 
