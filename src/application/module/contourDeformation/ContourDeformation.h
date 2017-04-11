@@ -195,7 +195,11 @@ namespace piper {
 			void processNextTarget();
 			QList<double> ui_getReposParameters();
 
-			QList<QString> runDFSonCLTree();
+			void runDFSonCLTree();
+
+			void ui_TestTargetAngleComputation(int currentElement, int currentDof);
+			void TestTargetAngleComputation(int currentElement, int currentDof);
+
 
 			void createSkinHeadNeck();
 

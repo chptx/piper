@@ -674,10 +674,51 @@ namespace piper {
 			//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(name.toStdString());
-			if (joint->special_landmark1.size() != 0)
-				list.append(QString::fromStdString(joint->special_landmark1));
-			if (joint->special_landmark2.size() != 0)
-				list.append(QString::fromStdString(joint->special_landmark2));
+			if (joint){
+				for (unsigned int i = 0; i < joint->dof1_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof1_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof1_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_normal.at(i)));
+
+				for (unsigned int i = 0; i < joint->dof2_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof2_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof2_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_normal.at(i)));
+				
+				for (unsigned int i = 0; i < joint->dof3_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof3_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof3_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_normal.at(i)));
+			}
+			ContourCLbr* br = getBodyRegion(name.toStdString());
+			if (br){
+				for (unsigned int i = 0; i < br->dof1_target.size(); i++)
+					list.append(QString::fromStdString(br->dof1_target.at(i)));
+				for (unsigned int i = 0; i < br->dof1_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof1_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof1_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof1_normal.at(i)));
+
+				for (unsigned int i = 0; i < br->dof2_target.size(); i++)
+					list.append(QString::fromStdString(br->dof2_target.at(i)));
+				for (unsigned int i = 0; i < br->dof2_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof2_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof2_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof2_normal.at(i)));
+
+				for (unsigned int i = 0; i < br->dof3_target.size(); i++)
+					list.append(QString::fromStdString(br->dof3_target.at(i)));
+				for (unsigned int i = 0; i < br->dof3_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof3_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof3_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof3_normal.at(i)));
+			}
 			return list;
 		}
 
@@ -1163,7 +1204,8 @@ namespace piper {
 					   switch (reposSide){
 						   // Left
 					   case 0:{
-								  pInfo() << "Left knee " << endl;
+								  pInfo() << "Left knee" << endl;
+								  ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
 
 								  if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
 								  {
@@ -1217,8 +1259,7 @@ namespace piper {
 									  main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 
-                                      ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
-									  
+                                     									  
 									  std::vector<std::string> landmarkvec;
 									  if (knee->flexionaxeslandmarks.size() == 2){
 										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
@@ -3781,19 +3822,20 @@ namespace piper {
 			return list;
 		}
 
-		QList<QString> ContourDeformation::runDFSonCLTree(){
-			Metadata& m_meta = Context::instance().project().model().metadata();
+		void ContourDeformation::runDFSonCLTree(){
+			/*Metadata& m_meta = Context::instance().project().model().metadata();
 			QList<QString> list, childBr;
-			ContourCLbr* br;
-			if (m_meta.ctrl_line.root)
-				br = m_meta.ctrl_line.root;
+			if (!m_meta.ctrl_line.root)
+				std::cout << "No contourCL loaded / Invalid contour CL file";
+				return;
+			}
+			ContourCLbr* br = m_meta.ctrl_line.root;
 			stack<ContourCLbr*> bodyRegions;
-			std::map<std::string, std::vector<std::string>> tree;
 			bodyRegions.push(br);
-			bodyRegions.pop();
+			bodyRegions.pop();*/
 
-			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+			/*for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				list.append(QString::fromStdString(br->childrenjts.at(i)->name));*/
 				//	childBr.clear();
 				//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
 				//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
@@ -3821,8 +3863,22 @@ namespace piper {
 				//}
 
 				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				return list;
-			}
+				
+			
+		}
+
+
+		void ContourDeformation::ui_TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
+			std::cout << "\n ui_TestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::TestTargetAngleComputation, this, currentElementIndex, currentDofIndex), false, false, false, false, false);
+
+		}
+		
+		void ContourDeformation::TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
+			std::cout << "\nTestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			m_tsynth.hardcodingStuff();
+			m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex );
+			m_tsynth.calculateReposParameters();
 		}
 
 		void ContourDeformation::createSkinHeadNeck(){
