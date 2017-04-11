@@ -529,8 +529,8 @@ namespace piper {
 				VId controlNodesCandidatesSkin;
                 VId controlNodesCandidatesBones;
                 std::vector<bool> fixedNodes = std::vector<bool>(wholeMesh->GetNumberOfPoints(), false);
-                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(wholeMesh->GetPointData()->GetArray("nid"));
-                std::map<vtkIdType, vtkIdType> inverseNid;
+                vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(wholeMesh->GetPointData()->GetArray("nid"));
+                std::map<int, vtkIdType> inverseNid;
                 for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
                     inverseNid[nid->GetValue(i)] = i;
                 for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
@@ -540,12 +540,6 @@ namespace piper {
                     {
                         // use only surface nodes as control points
                         temp = hbm->metadata().entity(*it).getEnvelopNodes(*m_fem);
-                        if (paramDouble[SMOOTH_OPT_KRIG_NUGGET_BONES] == 0) // if nugget is zero, use only surface nodes as control points
-                        {
-                            // fix all bone nodes
-                            for (Id nodeId : temp)
-                                fixedNodes[inverseNid[nodeId]] = true;
-                        }
                         controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), temp.begin(), temp.end());
                     }
                     else // treat everything that is not a bone as skin
