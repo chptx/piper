@@ -71,9 +71,6 @@ ModuleToolWindow
 
     Menu { id: contextMenuTreeView
         MenuItem {
-            action: newComponent
-        }
-        MenuItem {
             action: editComponent
         }
         MenuItem {
@@ -83,80 +80,92 @@ ModuleToolWindow
             action: deleteComponentAndChild
         }
     }
-
-    TreeView {
-        id: mytree
+    ColumnLayout {
         anchors.fill: parent
-        anchors.margins : itemMargin
-        TableViewColumn {
-            title: "Name"
-            role: "name"
-            width: 200
+        Button {
+            id: newCompButton
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins : itemMargin
+            action: newComponent
         }
-        TableViewColumn {
-            title: "Type"
-            role: "type"
-            width: 100
-        }
-        model: _myBodySectionPersonalizing.anthropoTree
-        onModelChanged: {
-            window.currentComponent = _myBodySectionPersonalizing.currentComponent
-            expandAll()
-            if (window.currentComponent!=="") {
-                mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+
+        TreeView {
+            id: mytree
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.top: newCompButton.bottom
+            anchors.margins : itemMargin
+            TableViewColumn {
+                title: "Name"
+                role: "name"
+                width: 200
             }
-            else {
-                mytree.selection.clearCurrentIndex()
-            }        }
-        selectionMode: SelectionMode.SingleSelection
-        selection: ItemSelectionModel {
-            model: mytree.model
-            onCurrentChanged: {
-                if (currentIndex.valid) {
-                    window.currentComponent = model.get(currentIndex).name
+            TableViewColumn {
+                title: "Type"
+                role: "type"
+                width: 100
+            }
+            model: _myBodySectionPersonalizing.anthropoTree
+            onModelChanged: {
+                window.currentComponent = _myBodySectionPersonalizing.currentComponent
+                expandAll()
+                if (window.currentComponent!=="") {
+                    mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
                 }
                 else {
-                    window.currentComponent = ""
+                    mytree.selection.clearCurrentIndex()
+                }        }
+            selectionMode: SelectionMode.SingleSelection
+            selection: ItemSelectionModel {
+                model: mytree.model
+                onCurrentChanged: {
+                    if (currentIndex.valid) {
+                        window.currentComponent = model.get(currentIndex).name
+                    }
+                    else {
+                        window.currentComponent = ""
+                    }
                 }
             }
-        }
-        onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
-        itemDelegate: Item {
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                color: {
-                    mytree.model.get(styleData.index).defined ? "black" : "red"
+            onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
+            itemDelegate: Item {
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: {
+                        mytree.model.get(styleData.index).defined ? "black" : "red"
+                    }
+                    text: styleData.value
                 }
-                text: styleData.value
             }
-        }
-        rowDelegate: Item {
-            Rectangle {
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    verticalCenter: parent.verticalCenter
-                }
-                height: parent.height
-                color: styleData.selected ? 'lightblue' : 'white'
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.RightButton
-                    propagateComposedEvents: true
-                    onReleased: {
-                        if (styleData.selected) {
-                            if (mouse.button === Qt.RightButton) {
-                                contextMenuTreeView.popup()
+            rowDelegate: Item {
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                    }
+                    height: parent.height
+                    color: styleData.selected ? 'lightblue' : 'white'
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        propagateComposedEvents: true
+                        onReleased: {
+                            if (styleData.selected) {
+                                if (mouse.button === Qt.RightButton) {
+                                    contextMenuTreeView.popup()
+                                }//if
                             }//if
-                        }//if
-                        mouse.accepted = false
-                    }//onReleased
-                }//MouseArea
-            }//Rectangle
-        }//rowDelegate
+                            mouse.accepted = false
+                        }//onReleased
+                    }//MouseArea
+                }//Rectangle
+            }//rowDelegate
+        }
+
     }
-
-
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         height += 240;
