@@ -479,7 +479,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = Anatomy.Constraint.RigidRigidTransformation(
                        name, sceneCommon.controllableFrames[frame1],
                        sceneCommon.controllableFrames[frame2], mask,
-                       compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=isRelative)
+                       compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=bool(isRelative))
         if controller.isRelative: # init dynamically created nodes
             for frame in [controller.frame1, controller.frame2]:
                 frame.showCount = 0
