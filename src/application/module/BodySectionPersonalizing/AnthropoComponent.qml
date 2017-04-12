@@ -265,8 +265,8 @@ ModuleToolWindow
                 else {
                     compGroupProp.sourceComponent = bodysectionProperties
                 }
-                usedBoneComp.valueComponent = _used_Bone
-                usedSkinComp.valueComponent = _used_Skin
+                _used_Bone = _myBodySectionPersonalizing.useBone
+                _used_Skin = _myBodySectionPersonalizing.useSkin
             }
         }
 
