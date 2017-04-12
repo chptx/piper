@@ -141,28 +141,50 @@ void AnthropoBodySegment::removeLandmark(size_t n, std::string const& landname) 
 }
 
 void AnthropoBodySegment::insertViapoint(size_t n) {
-    m_viapoint.insert(m_viapoint.begin() + n, std::set<std::string>());
-    m_cp_viapoint.insert(m_cp_viapoint.begin() + n, false);
-    m_cp_landmark.insert(m_cp_landmark.begin() + n, false);
+    if (m_viapoint.size() == n) {
+        m_viapoint.push_back(std::set<std::string>());
+        m_cp_viapoint.push_back(false);
+        m_cp_landmark.push_back(false);
+    }
+    else {
+        m_viapoint.insert(m_viapoint.begin() + n, std::set<std::string>());
+        m_cp_viapoint.insert(m_cp_viapoint.begin() + n, false);
+        m_cp_landmark.insert(m_cp_landmark.begin() + n, false);
+    }
     setComputed(false);
 }
 
 void AnthropoBodySegment::removeViapoint(size_t n) {
-    m_viapoint.erase(m_viapoint.begin() + n);
-    m_cp_viapoint.erase(m_cp_viapoint.begin() + n);
-    m_cp_landmark.erase(m_cp_landmark.begin() + n);
+    std::cout << "remove start" << n << std::endl;
+    if (m_viapoint.size() == 1 && n == 0) {
+        m_viapoint.clear();
+        m_cp_viapoint.clear();
+        m_cp_landmark.clear();
+    }
+    else {
+        m_viapoint.erase(m_viapoint.begin() + n);
+        m_cp_viapoint.erase(m_cp_viapoint.begin() + n);
+        m_cp_landmark.erase(m_cp_landmark.begin() + n);
+    }
     setComputed(false);
 }
 
 bool AnthropoBodySegment::isDefined() const {
+    // count how many via_point are valid
+    int validViapoint = 0;
+    for (auto const& cur : m_viapoint) {
+        if (cur.size() == 0)
+            return false;
+        validViapoint += 1;
+    }
     if (m_fromParent || m_centerParent) {
-        return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
+        return (validViapoint >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
         if (parent == nullptr)
-            return (m_viapoint.size() >= 2);
+            return (validViapoint >= 2);
         else
-            return (m_viapoint.size() >= 2 && parent->isDefined());
+            return (validViapoint >= 2 && parent->isDefined());
     }
 }
 
