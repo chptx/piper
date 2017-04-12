@@ -20,6 +20,7 @@ vtkSurfaceDistance::vtkSurfaceDistance()
     dtHeat = -1;
     BoundaryConditions = 0;
     lastRunTime = 0;
+    lastModeChangeTime = 0;
     matricesBuilt = false;
     Mode = DistanceComputeSubset::AllToAll;
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
@@ -37,6 +38,20 @@ void vtkSurfaceDistance::UseMeanEdgeLengthForTimeStep()
     TimeStepHeat = -1;
 }
 
+void vtkSurfaceDistance::SetMode(DistanceComputeSubset _arg)
+{
+    if (Mode != _arg)
+    {
+        Mode = _arg;
+        if (lastRunTime == GetMTime()) // if this is the only modification, prevent matrices being rebuild
+        {
+            Modified();
+            lastModeChangeTime = GetMTime();
+        }
+        else
+            Modified();
+    }
+}
 int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
     vtkInformationVector **inputVector,
     vtkInformationVector *outputVector)
@@ -60,17 +75,19 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
 
     // compute geodesics
     // 1. estimate time step if not set
-    if (TimeStepHeat > 0) // if the setting is overriden by the user, use the hard-set value
-        dtHeat = TimeStepHeat;
-    else if (dtHeat <= 0 || inputData->GetMTime() != inputLastMTime) // otherwise, if it has not been estimated yet, or the input changed, estimate it
+    if (ComputeDistance == SurfaceDistance::GeodesicByHeat)
     {
-        dtHeat = inputData->ComputeMeanEdgeLength();
-        dtHeat *= dtHeat; // set time step as square of mean edge length+
-        matricesBuilt = false; // make sure the matrices are rebuilt
+        if (TimeStepHeat > 0) // if the setting is overriden by the user, use the hard-set value
+            dtHeat = TimeStepHeat;
+        else if (dtHeat <= 0 || inputData->GetMTime() != inputLastMTime) // otherwise, if it has not been estimated yet, or the input changed, estimate it
+        {
+            dtHeat = inputData->ComputeMeanEdgeLength();
+            dtHeat *= dtHeat; // set time step as square of mean edge length+
+            matricesBuilt = false; // make sure the matrices are rebuilt
+        }
     }
-
     // 2. build matrices and mesh data
-    if ((lastRunTime != this->GetMTime()) || 
+    if ((lastRunTime != GetMTime() && lastModeChangeTime != GetMTime()) || // if there was some change to the filter, except for Mode (which does not affect matrices)
         (inputData->GetMTime() != inputLastMTime) || !matricesBuilt) // if the input changed since last time or the matrices have not been built yet
     {
         if (ComputeDistance == GeodesicByHeat)
@@ -78,8 +95,6 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
         else
             buildMatricesBiharmonic();
     }
-    inputLastMTime = inputData->GetMTime(); // note the MTime of the input to know if time step and matrices need to be updated in case of future querries
-    lastRunTime = this->GetMTime();
     output->ShallowCopy(inputData);
 
     // 3. solve 
@@ -168,6 +183,8 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
                 processSingleSourcesBiharmonic(chosenIDs);
         }
     }
+    inputLastMTime = inputData->GetMTime(); // note the MTime of the input to know if time step and matrices need to be updated in case of future querries
+    lastRunTime = GetMTime();
     return 1;
 }
 

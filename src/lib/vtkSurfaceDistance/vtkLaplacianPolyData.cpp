@@ -84,6 +84,7 @@ void vtkLaplacianPolyData::SetMesh(vtkPolyData *mesh)
 
         laplacianBuilt = false;
         parentlastMT = mesh->GetMTime();
+        parent = mesh;
         this->Modified();
     }
 }

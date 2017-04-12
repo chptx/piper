@@ -131,7 +131,7 @@ public:
     /// is computed, resulting in npts x nChosen distance matrix.
     /// </param>
     /// <seealso cref="SetSourcePoints" />
-    vtkSetMacro(Mode, DistanceComputeSubset);
+    void SetMode(DistanceComputeSubset _arg);
     vtkGetMacro(Mode, DistanceComputeSubset);
         
     /// <summary>
@@ -200,6 +200,7 @@ protected:
 
     unsigned long inputLastMTime; // the modification time of the input when it was used to compute the time step - to know whether it needs to be recomputed or not
     unsigned long lastRunTime; // to compare with current modification time to know if some parameters changed or not
+    unsigned long lastModeChangeTime; // used to ensure that the matrices will not be rebuild if only change since lastRunTime was changing the Mode of the filter (which does not affect the matrices)
     vtkIdList *SourcePoints;
     bool matricesBuilt;
 
