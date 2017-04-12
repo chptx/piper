@@ -10,8 +10,8 @@ ModuleToolWindow
     id: root
 	minimumWidth: 160
 	maximumWidth: 160
-    minimumHeight: 350
-	maximumHeight: 350
+    minimumHeight: 382
+	maximumHeight: 382
 
 	VtkViewerCommonTools
 	{

@@ -107,15 +107,17 @@ ModuleLayout
         id: viewerContent
         DefaultVtkViewer { }
     }
-             
+
     Component 
     {
         id: viewerToolbox
-        
-        VtkViewerCommonTools
-        {
-
-        }
+	
+		DetachableVtkViewerCommonTools
+		{
+			anchors.bottom: parent.bottom
+			anchors.bottomMargin: 10
+		}
+		
     }
      
 
@@ -164,7 +166,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D View")
+                    text: qsTr("	  3D View    ")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 

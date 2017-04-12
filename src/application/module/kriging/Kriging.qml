@@ -85,7 +85,6 @@ ModuleLayout
                     Layout.fillWidth: true
                 }
             }
-
         }
         Action {
             id: applyKrigingAction
@@ -98,7 +97,7 @@ ModuleLayout
 
         Action {
             id: previewAction
-            text: "Preview"
+            text: "	Preview     "
             onTriggered: kriging.generatePreview()
         }
 
@@ -170,9 +169,13 @@ ModuleLayout
                 }
             }
         }        
-        VtkViewerCommonTools
-        {
-            anchors.bottom: parent.bottom
+		ColumnLayout
+		{
+			anchors.bottom: parent.bottom
+			anchors.bottomMargin: 10
+			DetachableVtkViewerCommonTools
+			{
+			}
         }
     }
 }

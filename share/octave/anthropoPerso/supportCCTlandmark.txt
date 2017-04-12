@@ -1,0 +1,55 @@
+Consideration of CCT ("Ceesar CT scan dataset") anthropometric data:
+--------------------------------------------------------------------- 
+
+Data:
+======
+  1. storage of anthropometric data similarly as the ANSUR and SNYDER data:
+       directory [paramPerso('databaseDir'),filesep,'Dataset_CCTanthro_2017'])
+             for example "C:/PIPER/databaseDir/Dataset_CCTanthro_2017"
+
+      data in this directory:
+           - reference file: Reference_cctanthro_withBMI.csv (similar use as 
+                                                        for ANSUR and SNYDER)
+           - data file: cctanthro.csv
+           - modified data file, with BMI: cctanthro_withBMI.csv 
+           - info about original data: stored in sub-directory DataReference
+
+      NOTE: minimum of BMI is about 15.5 while maximum BMI is about 33... this
+           deserves a check...
+     
+
+      => ACTION: copy directory "Dataset_CCTanthro_2017" at its appropriate place
+      => ACTION: update launchPersoAnthropoFromWP3.m in ToolsWP3 (for support of this 3rd dataset)
+      => ACTION*: "regular" anthropometric regressions would work as for 
+                ANSUR and SNYDER but with a name of original database being
+                "CCTANTHRO"  (instead of "ANSUR" or "SNYDER") in the input 
+                file.  I.e., "RegressionInformation,AnthropometricDataset,ANSUR"
+                It shouldn't be necessary to include in the anthropo set 
+                - I recommend to not include it but it is the same format and
+                should be supported by the anthropo scripts if one ever wants 
+                to get it supported by the GUI, etc... 
+      => ACTION*: question to Matthieu: "do we change the format of the
+                scripts output logs, i.e. the lines starting with 'DEBUG/TEST...'?"
+      => ACTION*: check subjects with extreme values of BMI (min and max)?
+
+  2. information about equivalence of ANSUR and CCT anthropometric data.
+      
+     Directory: Also in the "Dataset_CCTanthro_2017" directory (See "Data: 1.").
+
+     Reference file: equivalenceAnthro_ANSUR_CCTc.csv
+
+Code:
+======
+   CCTANTHROdir defined and used if choice of "CCTANTHRO" as original database 
+           in input file.
+
+   => ACTION: update persoAnthropo_WP3.m in ToolsWP3 (support of CCTANTHRO)
+   => ACTION: update initParamPerso_Xtof.m in ToolsParam (support of CCTANTHRO directory)
+   => ACTION: add script loadCCTANTHROdata.m in ToolsDatabase (support of CCTANTHRO data)
+   => ACTION: add script loadCCTANTHROreference.m in ToolsDatabase (support of CCTANTHRO reference file)
+   => ACTION: update checkInput.m in ToolsWP3 (to allow the CCTANTHRO dataset 
+                                     in the input file)
+   => ACTION: update writeXML_targetsAnthro.m (to translate measurements into special
+                          codes for the PIPER WP3 app)
+
+ 

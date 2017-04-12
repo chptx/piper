@@ -11,7 +11,6 @@ ModuleLayout
 {
     objectName: "ContourDeformationModuleRoot"
     id: root
-    anchors.fill: parent
     ContourDeformation
     {
         id: myContourDeformation
@@ -21,51 +20,60 @@ ModuleLayout
         visible = true;
     }
     content: DefaultVtkViewer { }
-    toolbar:
-    ColumnLayout
+    toolbar:ColumnLayout
     {
-        ModuleToolWindowButton
-        {
-            text:"\&Positioning"
-            toolWindow: repositioningWindow
-            shortcutChar: "Q"
-        }
-        ModuleToolWindowButton
-        {
-            text:"\& Edit ContourCL "
-            //enabled : false
-            toolWindow: contourCLWindow
-            shortcutChar: "C"
-        }
-        ModuleToolWindowButton
-        {
-            text:"\&Personalize"
-            toolWindow: personalizationWindow
-            shortcutChar: "P"
-        }
-        ModuleToolWindowButton
-        {
-            text:"\&Help"
-            toolWindow: contourDeformationHelpWindow
-            shortcutChar: "H"
-        }        
-        VtkViewerCommonTools
-        {
-            anchors.bottom: parent.bottom
-        }
-        RepositioningWindow
-        {
-            id: repositioningWindow
-        }
-        PersonalizationWindow
-        {
-            id: personalizationWindow
-        }
-        ContourCLWindow{
-            id:contourCLWindow
-        }
-        ContourDeformationHelp{
-            id:contourDeformationHelpWindow
-        }
-    }
+		anchors.fill: parent
+		ColumnLayout
+		{
+			anchors.top: parent.top
+			ModuleToolWindowButton
+			{
+				text:"\&	Positioning"
+				toolWindow: repositioningWindow
+				shortcutChar: "Q"
+			}
+			ModuleToolWindowButton
+			{
+				text:"\&Edit ContourCL"
+				//enabled : false
+				toolWindow: contourCLWindow
+				shortcutChar: "C"
+			}
+			ModuleToolWindowButton
+			{
+				text:"\&Personalize"
+				toolWindow: personalizationWindow
+				shortcutChar: "P"
+			}
+			ModuleToolWindowButton
+			{
+				text:"\&Help"
+				toolWindow: contourDeformationHelpWindow
+				shortcutChar: "H"
+			}
+		}
+		ColumnLayout
+		{      
+			anchors.bottom: parent.bottom
+			anchors.bottomMargin: 10
+			DetachableVtkViewerCommonTools
+			{
+
+			}
+			RepositioningWindow
+			{
+				id: repositioningWindow
+			}
+			PersonalizationWindow
+			{
+				id: personalizationWindow
+			}
+			ContourCLWindow{
+				id:contourCLWindow
+			}
+			ContourDeformationHelp{
+				id:contourDeformationHelpWindow
+			}
+		}
+	}
 }

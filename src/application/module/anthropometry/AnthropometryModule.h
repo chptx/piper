@@ -19,7 +19,7 @@ public:
     ~AnthropometryModule();
     int testOctaveComputeResult() const { return m_testOctaveComputeResult; }
 
-    //Q_INVOKABLE void loadAnthropoModel(QUrl const& filename);
+    Q_INVOKABLE void loadAnthropoModel(QUrl const& filename);
     //Q_INVOKABLE void generatePreview( );
     //Q_INVOKABLE void init();
     //Q_INVOKABLE void krige();
@@ -32,9 +32,10 @@ public:
 
 public slots:
     /// \returns return a list containing reference codes of an anthropometric database
-    QList<QVariant> getDataBaseMemberList(QString dbName);
+    QVariantList getDataBaseMemberList(QString dbName);
     //void checkSelection(QList<QString> liste);
     QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
+    QVariantList getDataBaseMemberListOfList();
     void CreateTargets(QStringList userInputArray);
     void checkIfResultFolderExists();
     void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
