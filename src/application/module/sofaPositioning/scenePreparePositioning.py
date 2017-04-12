@@ -40,8 +40,8 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 
-#    if piper.sofa.project().moduleParameter().getDouble("PhysPosiInter","capsuleEnabled"):
-#        sceneCommon.addExtraFrames()
+    if piper.sofa.project().moduleParameter().getBool(sceneCommon.currentModule, "customAffine"):
+        sceneCommon.addCustomAffines()
 
     param.softTissueTags={"skin"}
     param.mappedObjectTags=set()

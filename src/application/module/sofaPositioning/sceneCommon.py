@@ -235,17 +235,17 @@ def setupCollisions():
         if "symmetric" in c.tags:
             scene.collisionContacts[c.id+"_inverted"].ignoreInitialPenetratedVertex()
 
-def addExtraFrames():
+def addCustomAffines():
     hbmModel = piper.sofa.project().model()
     for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
         nameList = name.split("__")
-        if len(nameList) == 2 and "extra_frames" == nameList[0]:
+        if len(nameList) == 2 and "custom_affine" == nameList[0]:
             if not piper.anatomyDB.exists(nameList[1]):
-                piper.app.logWarning("Unknown entity {0} - extra_frames metadata ignored".format(nameList[1]))
+                piper.app.logWarning("Unknown entity {0} - custom_affine metadata ignored".format(nameList[1]))
                 continue
             entityRefName = piper.anatomyDB.getReferenceName(nameList[1])
             if not entityRefName in model.solids:
-                piper.app.logWarning("Entity {0} not in model - extra_frames metadata ignored".format(nameList[1]))
+                piper.app.logWarning("Entity {0} not in model - custom_affine metadata ignored".format(nameList[1]))
                 continue
             coordList = []
             for nodeId in metadata.getNodeIdVec(hbmModel.fem()):

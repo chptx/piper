@@ -11,7 +11,7 @@ Dialog {
     standardButtons: StandardButton.Close | StandardButton.RestoreDefaults | StandardButton.Help
     visible: false
 
-    height: 650
+    height: 700
     width: 400
 
     property int helpLabelWidth : 300
@@ -72,7 +72,8 @@ Dialog {
                 "Enable bones collisions",
                 "Enable frames and collisions for articular capsules and ligaments",
                 "Reduce the number of voxels by merging them in <i>k</i> by <i>k</i> coarse voxel",
-                "Density of affine spread uniformely in the flesh",
+                "Density of affine frames spread uniformely in the flesh",
+                "Enable custom affine frames defined in metadata",
                 "Must be on to be able to update HBM nodes position",
                 "Default target stiffness",
                 "Default spine target stiffness"
@@ -81,7 +82,8 @@ Dialog {
             property var help_param_PhysPosiDefo : [
                 "Enable bones collisions",
                 "Enable frames and collisions for articular capsules and ligaments",
-                "Density of affine spread uniformely in the flesh",
+                "Density of affine frames spread uniformely in the flesh",
+                "Enable custom affine frames defined in metadata",
                 "Default target stiffness"
             ]
 
@@ -103,6 +105,7 @@ Dialog {
                     param_PhysPosiInter_capsuleEnabled.checked = moduleParameter.PhysPosiInter_capsuleEnabled
                     param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
                     param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+                    param_PhysPosiInter_customAffine.checked = moduleParameter.PhysPosiInter_customAffine;
                     param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
                     param_PhysPosiInter_targetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_targetDefaultStiffness);
                     param_PhysPosiInter_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
@@ -110,6 +113,7 @@ Dialog {
                     param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
                     param_PhysPosiDefo_capsuleEnabled.checked = moduleParameter.PhysPosiDefo_capsuleEnabled
                     param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+                    param_PhysPosiDefo_customAffine.checked = moduleParameter.PhysPosiDefo_customAffine;
                     param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
                 }
                 GridLayout {
@@ -127,14 +131,14 @@ Dialog {
                         Layout.row: 1
                         text: "Max iterations:"
                     }
-                     SpinBox {
-                         id: param_PhysPosi_autoStopNbIterationMax
-                         minimumValue: 0
-                         maximumValue: 10000
-                         decimals: 0
-                         stepSize: 10
-                         onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
-                     }
+                    SpinBox {
+                        id: param_PhysPosi_autoStopNbIterationMax
+                        minimumValue: 0
+                        maximumValue: 10000
+                        decimals: 0
+                        stepSize: 10
+                        onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
+                    }
                      Label {
                          Layout.alignment: Qt.AlignRight
                          Layout.row: 2
@@ -279,10 +283,18 @@ Dialog {
                          suffix: "/m3"
                          onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
                      }
-
                      Label {
                          Layout.alignment: Qt.AlignRight
                          Layout.row: 14
+                         text: "Custom affine:"
+                     }
+                     Switch {
+                         id: param_PhysPosiInter_customAffine
+                         onCheckedChanged: { moduleParameter.PhysPosiInter_customAffine = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 15
                          text: "Nodes update:"
                      }
                      Switch {
@@ -291,7 +303,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 15
+                         Layout.row: 16
                          text: "Target stiffness:"
                      }
                      StiffnessInput {
@@ -302,7 +314,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 16
+                         Layout.row: 17
                          text: "Spine stiffness:"
                      }
                      StiffnessInput {
@@ -313,14 +325,14 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignLeft
-                         Layout.row: 17
+                         Layout.row: 18
                          Layout.columnSpan: 3
                          font.bold: true
                          text: "Fine-Position"
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 18
+                         Layout.row: 19
                          text: "Bone collision:"
                      }
                      Switch {
@@ -329,7 +341,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 19
+                         Layout.row: 20
                          text: "Articular capsule:"
                      }
                      Switch {
@@ -338,7 +350,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 20
+                         Layout.row: 21
                          text: "Affine density:"
                      }
                      SpinBox {
@@ -351,7 +363,16 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 21
+                         Layout.row: 22
+                         text: "Custom affine:"
+                     }
+                     Switch {
+                         id: param_PhysPosiDefo_customAffine
+                         onCheckedChanged: { moduleParameter.PhysPosiDefo_customAffine = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 23
                          text: "Target stiffness:"
                      }
                      StiffnessInput {
@@ -361,7 +382,7 @@ Dialog {
                          }
                      }
                      Item {
-                         Layout.row: 22
+                         Layout.row: 24
                          Layout.fillHeight: true
                      }
                      Component.onCompleted: {
