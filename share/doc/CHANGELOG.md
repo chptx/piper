@@ -5,6 +5,7 @@ v0.9.0 - 0x/2017
 ----------------
 
 - [phys-posi-inter] spine predictor have two lateral flexion angles
+- [phys-posi] voxel size can be scaled with HBM height
 - [phys-posi] custom affine frames can be defined in the metadata
 - [phys-posi] add simulation of articular capsules, ligaments, cartilage, when appropriate entities are defined
 - [phys-posi] add a distance constraint between tibia and patella
