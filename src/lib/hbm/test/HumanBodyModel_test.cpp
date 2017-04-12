@@ -42,7 +42,7 @@ TEST(HumanBodyModel_test, setSource) {
     EXPECT_EQ(4, hbm.metadata().entities().size());
     EXPECT_EQ(6, hbm.metadata().landmarks().size());
     EXPECT_EQ(3, hbm.metadata().joints().size());
-    EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
+    EXPECT_EQ(5, hbm.metadata().hbmParameters().size());
     EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
 }
 
@@ -563,7 +563,7 @@ TEST(HumanBodyModel_test, ImportExportMetadataLSDyna) {
     // generic metadata
     EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
     //hbmparameters
-    EXPECT_EQ(4, hbm.metadata().hbmParameters().size());
+    EXPECT_EQ(5, hbm.metadata().hbmParameters().size());
     // anthropometry
     EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
     EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());

@@ -1,6 +1,7 @@
 #include "hbm/HumanBodyModel.h"
 #include "hbm/target.h"
 #include "BodySectionPersonalizer/AnthropoModel.h"
+#include "anatomyDB/query.h"
 
 #include <boost/filesystem.hpp>
 
@@ -10,11 +11,19 @@
 using namespace piper::hbm;
 using namespace piper::anthropometricmodel;
 
+static std::string sqliteDir = std::string(SQLITE_DIR);
+static bool isanatomyDBInit = false;
+
+
 class BodySectionPersonalizer_test : public ::testing::Test {
     
 protected:
 
     virtual void SetUp() {
+        if (!isanatomyDBInit) {
+            anatomydb::init(sqliteDir);
+            isanatomyDBInit = true;
+        }
         mypersonalizer.read("anthropoModelTest.xml");
     }
 
@@ -56,26 +65,18 @@ TEST_F(BodySectionPersonalizer_test, write) {
     checkAnthropoModel();
 }
 
-//TEST(BodySection_test, initBodySection) {
-//    BodySection bodysection("test");
-//    EXPECT_TRUE("test"==bodysection.name());
-//    EXPECT_TRUE(0==bodysection.getControlPoints().size());
-//    EXPECT_TRUE(0==bodysection.getContourCoord().cols());
-//    EXPECT_FALSE(bodysection.hasControlPointatCenter());
-//    EXPECT_FALSE(bodysection.hasControlPointatMinMaxDepth());
-//    EXPECT_FALSE(bodysection.hasControlPointatMinMaxWidth());
-//    EXPECT_TRUE(0==bodysection.getcontrolPointsPosition().size());
-//    EXPECT_TRUE(0==bodysection.getSkinRegion().size());
-//    EXPECT_TRUE(0==bodysection.getRotationAngleAxial());
-//    EXPECT_TRUE(0==bodysection.getTiltangle());
-//    EXPECT_TRUE(0.0==bodysection.getPosition());
-//}
+TEST_F(BodySectionPersonalizer_test, setRelactiveScaling) {
+    mypersonalizer.setScalingRelative(true);
+    EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+    EXPECT_TRUE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
+    mypersonalizer.setScalingRelative(false);
+    EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_1")->isScalingRelative());
+    EXPECT_FALSE(mypersonalizer.getAnthropoBodyDimension("dim_2")->isScalingRelative());
+}
 
-
-//int main(int argc, char **argv) {
-//    QCoreApplication app(argc, argv);
-//    LoggingParameter::instance().addMessageHandler(piper::consoleMessageHandler);
-//    ::testing::InitGoogleTest(&argc, argv);
-//    return RUN_ALL_TESTS();
-//}
-
+TEST_F(BodySectionPersonalizer_test, overconstrained) {
+    AnthropoModel mypersonalizer; 
+    //mypersonalizer.read("anthropoModelTest_overconstrainted1.xml");
+    EXPECT_NO_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted1.xml"));
+    EXPECT_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted2.xml"), std::runtime_error);
+}

@@ -156,7 +156,6 @@ namespace piper {
 				template<typename T>
 				void apply_setId();
 
-
 				template<typename PoliticMethod>
 				void applyMethod();
 
@@ -165,59 +164,59 @@ namespace piper {
 
 			template<typename T>
 			struct apply_setName {
-                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setType {
-                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setPartFlag {
-                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setCoord {
-                static void  Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void  Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct apply_setElemDef {
-                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T, typename Tadd>
 			struct  apply_addInGroup {
-                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setOrigin {
-                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 
 			template<typename T>
 			struct  apply_setFirstAxis {
-                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setPlane {
-                static void Apply(const Id id, const std::vector<var*>& vb, const std::set<std::string>& kwsource, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, const std::set<std::string>& kwsource, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setFirstDirection {
-                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
 			template<typename T>
 			struct  apply_setSecondDirection {
-                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
 			//template<typename T>
@@ -228,7 +227,7 @@ namespace piper {
 
 			template<typename T>
 			struct  apply_setValue {
-                static void Apply(const Id id, const std::vector<var*>& vb, FEModel* femodel);
+                static void Apply(const Id id, const std::vector<var*>& vb, std::vector<parser::Type> const& vartype, FEModel* femodel);
 			};
 
             public:

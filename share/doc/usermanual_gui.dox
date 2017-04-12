@@ -160,6 +160,29 @@ The following figure shows an exemplar workflow for model exploration using blan
 \image html 3dDisplayVtkExample.png "Simple exploration workflow - select elements by box -> blank selected elements -> compute and visualize quality to inspect the elements inside (the See element edges option is turned on)" width=0.25\textwidth
 \image latex 3dDisplayVtkExample.png "Selecting by box" width=0.25\textwidth
 
+\subsubsection secDisplay3DVtkMetadataEditor Metadata Editing Tools
+In this group of buttons, there is one button for each type of metadata for editing the respective type of metadata (left to right, top to bottom): Entity Editor, Landmark Editor, Named Metadata Editor, Joint Editor, Control Point Editor.
+.
+<b>Entity Editor</b>
+\anchor guiIV \image html 3dDisplayVtkEntityEditor.png "Entity Editor" 
+\image latex 3dDisplayVtkEntityEditor.png "Entity Editor" width=0.2\textwidth
+.
+<b>Landmark Editor</b>
+\anchor guiV \image html 3dDisplayVtkLandmarkEditor.png "Landmark Editor" 
+\image latex 3dDisplayVtkLandmarkEditor.png "Landmark Editor" width=0.2\textwidth
+.
+<b>Named Metadata Editor</b>
+\anchor guiVI \image html 3dDisplayVtkNamedMetadataEditor.png "Named Metadata Editor" 
+\image latex 3dDisplayVtkNamedMetadataEditor.png "Named Metadata Editor" width=0.2\textwidth
+.
+<b>Joint Editor</b>
+\anchor guiVII \image html 3dDisplayVtkJointEditor.png "Joint Editor" 
+\image latex 3dDisplayVtkJointEditor.png "Joint Editor" width=0.2\textwidth
+.
+<b>Control Point Editor</b>
+\anchor guiVIII \image html 3dDisplayVtkControlPointEditor.png "Control Point Editor" 
+\image latex 3dDisplayVtkControlPointEditor.png "Control Point Editor" width=0.2\textwidth
+
 \subsection secDisplay3DSofa Physics simulation viewer
 This viewer is utilized in the \ref modulePhysPosiInter and \ref modulePhysPosiDeform modules. The model displayed in this viewer is derived from the loaded FE model specifically for the purpose of physics based positioning. This means that the tools available in the \ref secDisplay3DVtk are not available here, because the displayed model is technically not the original one.\n
 Additional navigation tools in the \ref secDisplay3DSofa are:

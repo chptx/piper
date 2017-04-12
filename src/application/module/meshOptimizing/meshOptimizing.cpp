@@ -492,12 +492,17 @@ namespace piper {
         }
         
         void MeshOptimizing::loadBaselineMeshFromFile(const QUrl& modelFile) {
-            Context::instance().performAsynchronousOperation(std::bind(&MeshOptimizing::doLoadBaselineMeshFromFile, this, modelFile.toLocalFile().toStdString()),
+            void(*loadBaseline)(MeshOptimizing*, void (MeshOptimizing::*)(std::string const&), std::string const&)
+                = &piper::wrapClassMethodCall<MeshOptimizing, void (MeshOptimizing::*)(std::string const&), std::string const&>;
+
+            Context::instance().performAsynchronousOperation(std::bind(loadBaseline, this, &MeshOptimizing::doLoadBaselineMeshFromFile, modelFile.toLocalFile().toStdString()),
                 false, false, false, false, false);
 		}
 
         void MeshOptimizing::doLoadBaselineMeshFromFile(std::string const& modelFile) {
             pInfo() << START << "Loading mesh in the initial position...";
+
+            Project::validateXml(modelFile, "hbm.dtd");
 			hbm_orig.read(modelFile);
 			isOrigModelLoaded = true;
             baselineModelFromHistory = false;

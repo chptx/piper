@@ -10,7 +10,8 @@ import VtkQuick 1.0
 import Piper 1.0
 
 import piper.AnthropometryModule 1.0
-import "../BodySectionPersonalizing"
+import piper.BodySectionPersonalizing 1.0
+
 
 ModuleToolWindow
 {
@@ -19,7 +20,11 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property AnthropometryModule _myAnthropometryModule
+//    property AnthropometryModule _myAnthropometryModule
+
+    BodySectionPersonalizing {
+        id: myBodySectionPersonalizing
+    }
 
     onVisibleChanged: {
         if (visible)
@@ -45,16 +50,16 @@ ModuleToolWindow
             //                //anchors.margins : itemMargin
             Text {
                 id: loadmodel
-                text: {if (_myAnthropometryModule.isAnthropoModelDefined() === false)
+                text: {if (myBodySectionPersonalizing.isAnthropoModelDefined() === false)
                         qsTr("Anthropmetric Model is NOT loaded.")
                     else
                         qsTr("Anthropmetric Model is loaded.")
                 }
                 Connections
                 {
-                    target: _myAnthropometryModule
+                    target: myBodySectionPersonalizing
                     onAnthropoModelChanged: {
-                        if (_myAnthropometryModule.isAnthropoModelDefined() === false)
+                        if (myBodySectionPersonalizing.isAnthropoModelDefined() === false)
                             loadmodel.text=qsTr("Anthropmetric Model is NOT loaded..")
                         else
                             loadmodel.text=qsTr("Anthropometric Model is loaded.")
@@ -67,45 +72,6 @@ ModuleToolWindow
                 action: loadAnthropoModelAction
                 //                }
                 //            }
-            }
-//            RowLayout {
-//                Label {
-//                    Layout.fillWidth : true
-//                    text: "Set of Control Points"
-//                    horizontalAlignment: TextInput.AlignHCenter
-//                }
-//                ComboBox {
-//                    id: listControlPoints
-//                    model: _myAnthropometryModule.getListControlpointset()
-//                    currentIndex: find(controlpointset)
-//                    onCurrentIndexChanged: {
-//                        if (currentIndex > 0) {
-//                            _myAnthropometryModule.setListControlpointset(textAt(currentIndex))
-//                        }
-//                    }
-//                    Connections {
-//                        target: context
-//                        onModelChanged: {
-//                            listControlPoints.model = _myAnthropometryModule.getListControlpointset()
-//                            listControlPoints.currentIndex = listControlPoints.find(controlpointset)
-//                        }
-//                    }
-//                }
-//            }
-
-            CheckBox {
-                id:previewButton
-                text: qsTr("Display Preview")
-                enabled: _myAnthropometryModule.isAnthropoModelLoaded
-                anchors.margins : itemMargin
-                Layout.fillWidth : true
-                checked: false
-                onCheckedChanged: {
-                   if (_myAnthropometryModule.isPreviewDone())
-                       _myAnthropoModelDisplay.displayPreview(checked, true)
-                   else
-                        _myAnthropometryModule.generatePreview() // this will fire a signal that will call displayPreview in the end
-                }
             }
             Button
             {
@@ -125,30 +91,33 @@ ModuleToolWindow
         }
         AnthropoModelDisplayGUI {
             id: myAnthropoModelDisplayGUI
-            //anchors.right: parent.right
             Connections {
-                target: _myAnthropometryModule
+                target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
-                    _myAnthropoModelDisplay.setPreviewValid(false);
-                    if (visible)
-                        refresh()
+                    if (visible) {
+                        myAnthropoModelDisplayGUI.refresh()
+                    }
                 }
-                onDeformed: {
-                    _myAnthropoModelDisplay.setPreviewValid(false);
-                    myModelValidator.text = context.getValidHistoryName("Model_Scaling")
-                    myModelValidator.open()
+            }
+            Connections {
+                target: myBodySectionPersonalizing
+                onAnthropoModelCleared: {
                     if (visible)
-                        refresh()
+                        myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
                 }
-                onPreviewModelChanged: {
-                    _myAnthropoModelDisplay.setPreviewValid(false);
-                    if (visible && previewButton.checked)
-                        _myAnthropoModelDisplay.updatePreview()
-                }
-                onTargetsUpdated: {
-                    _myAnthropoModelDisplay.setPreviewValid(false);
+            }
+            Connections {
+                target: context
+                onModelUpdated: {
                     if (visible)
-                        refresh()
+                        myAnthropoModelDisplayGUI.refreshPreview()
+                }
+            }
+            Connections {
+                target: context
+                onVisDataLoaded: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.refreshPreview()
                 }
             }
         }
@@ -166,19 +135,19 @@ ModuleToolWindow
         id: loadAnthropoModelDialog
         title: qsTr("Load Anthropometric model")
         nameFilters: [ "xml files (*.xml)" ]
-        onAccepted: _myAnthropometryModule.loadAnthropoModel(loadAnthropoModelDialog.fileUrl)
+        onAccepted: myBodySectionPersonalizing.importAnthropoModel(loadAnthropoModelDialog.fileUrl)
     }
     Action {
         id: applyKrigingAction
-        enabled : _myAnthropometryModule.isAnthropoModelLoaded
+        enabled : myBodySectionPersonalizing.isAnthropoModelLoaded
         text: "Apply"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            _myAnthropometryModule.krige()
+            myBodySectionPersonalizing.krige()
         }
     }
     Connections {
-        target: _myAnthropometryModule
+        target: myBodySectionPersonalizing
         onDeformed:
         {
             myModelValidator.text = context.getValidHistoryName("Model_Scaling")
@@ -188,7 +157,7 @@ ModuleToolWindow
 
     ModelHistoryNameDialog {
         id: myModelValidator
-        onAccepted: _myAnthropometryModule.setResultinHistory(text)
+        onAccepted: myBodySectionPersonalizing.setResultinHistory(text)
     }
 
     Component.onCompleted: {

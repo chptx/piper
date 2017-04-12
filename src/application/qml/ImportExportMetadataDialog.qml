@@ -9,13 +9,19 @@ import Qt.labs.settings 1.0
 Dialog {
     id: root
     standardButtons: StandardButton.Ok | StandardButton.Cancel
-    visible: false
 
     property alias metadataType : settings
-    property alias metadataFilePath : metadataDialog.fileUrl
+    property url metadataFilePath
     property string operation : "import"
 
     Component.onCompleted: {
+        if (operation === "import")
+            root.title =  "Import metadata"
+        else
+            root.title =  "Export metadata"
+    }
+
+    onOperationChanged: {
         if (operation === "import")
             root.title =  "Import metadata"
         else
@@ -38,10 +44,10 @@ Dialog {
 
     }
     ColumnLayout {
+        anchors.left: parent.left
+        anchors.right: parent.right
         RowLayout {
-            anchors.left: parent.left
-            anchors.right: parent.right
-
+            Layout.fillWidth: true
             CheckBox {
                 id: check_all
                 text: "all metadata"
@@ -110,8 +116,7 @@ Dialog {
         }
 
         RowLayout {
-            anchors.left: parent.left
-            anchors.right: parent.right
+            Layout.fillWidth: true
             Label {
                 Layout.alignment: Qt.AlignRight
                 text: "Metadata file:"
@@ -124,14 +129,19 @@ Dialog {
             Button {
                 tooltip: qsTr("Metadata file (*.pmr)")
                 iconSource: "qrc:///icon/document-open.png"
-                onClicked: metadataDialog.open()
+                onClicked: {
+                    if (operation === "import")
+                        metadataImportDialog.open()
+                    else
+                        metadataExportDialog.open()
+                }
             }
         }
     }
 
     FileDialog {
-        id: metadataDialog
-        title: qsTr("save metadata ...")
+        id: metadataExportDialog
+        title: qsTr("export metadata ...")
         selectExisting: false
         nameFilters: ["Metadata files (*.pmr)"]
         onVisibleChanged:
@@ -141,7 +151,25 @@ Dialog {
         }
         onAccepted: {
             settings.recentMetadataFolder = folder;
-            metadataFileText.text = metadataDialog.fileUrl
+            metadataFileText.text = metadataExportDialog.fileUrl
+            metadataFilePath = metadataExportDialog.fileUrl
+        }
+    }
+
+    FileDialog {
+        id: metadataImportDialog
+        title: qsTr("import metadata ...")
+        selectExisting: true
+        nameFilters: ["Metadata files (*.pmr)"]
+        onVisibleChanged:
+        {
+            if(visible)
+                folder= settings.recentMetadataFolder;
+        }
+        onAccepted: {
+            settings.recentMetadataFolder = folder;
+            metadataFileText.text = metadataImportDialog.fileUrl
+            metadataFilePath = metadataImportDialog.fileUrl
         }
     }
 }

@@ -335,20 +335,68 @@ namespace piper {
                 drawnHightlight[name].push_back(COMPONENT_HIGHLIGHT + name);
                 m_display.SetObjectColor(COMPONENT_TARGET + name, ANTHROPO_COLOR_TARGET_SELECTED_1);
                 m_display.SetObjectColor(COMPONENT_CP_TARGET + name, ANTHROPO_COLOR_TARGET_SELECTED_1);
-                if (subcompo) {
-                    // highlight target
-                    //draw landmark
-                    std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
-                    QVariantList landvisibility;
-                    for (auto const& curset : landmarks) {
-                        for (auto const& curland : curset) {
-                            m_visibleLandmarks.append(QString::fromStdString(curland));
-                            landvisibility.append(true);
+                if (subcompo && m_anthropomodel.getAnthropoComponent(name)->isDefined()) {
+                    hbm::HumanBodyModel *const phbm = &Context::instance().project().model();
+                    // display section frame
+                    double const* tmp = m_anthropomodel.getAnthropoComponent(name)->getLocalFrameMatrix(phbm);
+                    double tmp_transpose[16];
+                    for (int i = 0; i < 4; ++i) {
+                        for (int j = 0; j < 4; ++j) {
+                            double value = tmp[i + j * 4];
+                            tmp_transpose[j + i * 4] = value;
                         }
                     }
-                    Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
+                    drawnHightlight[name].push_back(COMPONENT_FRAME);
+                    m_display.AddAxesActor(drawer.frame(tmp_transpose, 50.0), COMPONENT_FRAME, false);
+                    ////draw landmark
+                    //std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
+                    //QVariantList landvisibility;
+                    //for (auto const& curset : landmarks) {
+                    //    for (auto const& curland : curset) {
+                    //        m_visibleLandmarks.append(QString::fromStdString(curland));
+                    //        std::cout << "add visible landmark " << curland << std::endl;
+                    //        landvisibility.append(true);
+                    //    }
+                    //}
+                    //Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
+                    // display control points
+                    Eigen::Matrix3Xd const& points = m_anthropomodel.getAnthropoBodySegment(name)->getComponentControlPoints(phbm);
+                    if (points.cols() > 0) {
+                        std::string nameactor = COMPONENT_CP_HIGHLIGHT;
+                        drawnHightlight[name].push_back(nameactor);
+                        AddGroupOfPoints(points, nameactor);
+                        m_display.SetObjectColor(nameactor, ANTHROPO_COLOR_SOURCE_SELECTED_1);
+                    }
                 }
             }
+            if (refreshDisplay)
+                m_display.Refresh();
+        }
+
+        void AnthropoModelDisplay::highlightSourceSegmentViaPoint(QString const& name, int const& n, bool const& visible, bool refreshDisplay) {
+            highlightSourceSegmentViaPoint(name.toStdString(), n, visible, refreshDisplay);
+        }
+
+        void AnthropoModelDisplay::highlightSourceSegmentViaPoint(std::string const& name, int const& n, bool const& visible, bool refreshDisplay) {
+            // remove old ones
+            if (m_visibleLandmarks.size() > 0) {
+                QVariantList landvisibility;
+                for (auto const& curland : m_visibleLandmarks) {
+                    landvisibility.append(false);
+                }
+                Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
+                m_visibleLandmarks.clear();
+            }
+            //draw landmark
+            std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
+            QVariantList landvisibility;
+            //for (auto const& curset : landmarks) {
+            for (auto const& curland : landmarks[n]) {
+                m_visibleLandmarks.append(QString::fromStdString(curland));
+                landvisibility.append(true);
+            }
+            //}
+            Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
             if (refreshDisplay)
                 m_display.Refresh();
         }

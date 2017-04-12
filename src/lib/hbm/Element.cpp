@@ -173,7 +173,7 @@ namespace piper {
 			}
 		}
 
-        bool Element2D::checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, int& numberClosePositiveSurface, int& numberCloseNegativeSurface, bool& hasInvertedElements) {
+        bool Element2D::checkClosedSurface(std::vector<ElemDef>& elem2d, const FEModel& femodel, bool& hasInvertedElements) {
             // make only triangles
             vector<ElemDef> elem2d_tr;
             for (auto it = elem2d.begin(); it != elem2d.end(); ++it) {
@@ -207,7 +207,7 @@ namespace piper {
                 std::vector <ElemDef> edgedef;
             };
             std::map<ElemDef, edgeinfo, OrderElemDef> counts;
-            std::map<int, std::set<ElemDef, OrderElemDef>> element_edge_maps;
+            //std::map<int, std::set<ElemDef, OrderElemDef>> element_edge_maps;
             //vector<ElemDef> vedge;
             int counter = 0;
             for (auto it = elem2d.begin(); it != elem2d.end(); ++it) {
@@ -219,19 +219,19 @@ namespace piper {
                     edgecur.push_back(elemcur[0]);
                     edgecur.push_back(elemcur[1]);
                     counts[edgecur].push(counter, edgecur);
-                    element_edge_maps[counter].insert(edgecur);
+                    //element_edge_maps[counter].insert(edgecur);
                     //edge2
                     edgecur.clear();
                     edgecur.push_back(elemcur[1]);
                     edgecur.push_back(elemcur[2]);
                     counts[edgecur].push(counter, edgecur);
-                    element_edge_maps[counter].insert(edgecur);
+                    //element_edge_maps[counter].insert(edgecur);
                     //edge3
                     edgecur.clear();
                     edgecur.push_back(elemcur[2]);
                     edgecur.push_back(elemcur[0]);
                     counts[edgecur].push(counter, edgecur);
-                    element_edge_maps[counter].insert(edgecur);
+                    //element_edge_maps[counter].insert(edgecur);
                 }
                 counter++;
             }
@@ -243,9 +243,7 @@ namespace piper {
                     //std::cout << "not closed surface" << std::endl;
                     return false;
                 }
-            }
-            // check that each edge is not traversed in same direction for the two shared elements
-            for (auto const& cur : counts) {
+                // check that each edge is not traversed in same direction for the two shared elements
                 ElemDef const& edge1 = cur.second.edgedef[0];
                 ElemDef const& edge2 = cur.second.edgedef[1];
                 if (edge1[0] == edge2[0] || edge1[1] == edge2[1]) {
@@ -255,92 +253,91 @@ namespace piper {
                 }
             }
 
+            //// identify each close surface and compute their signed volume
+            //std::vector<std::vector<ElemDef>> surface_pos, surface_neg;
+            //std::vector<double> volume_pos, volume_neg;
+            //// init while loop
+            //std::set<int> list_e2D, add_e2D, new_add_e2d, list_e2D_open;
+            //add_e2D.insert(element_edge_maps.begin()->first);
+            ////element_edge_maps.erase(element_edge_maps.begin()->first);
+            //// find adjacent e2D
+            //while (element_edge_maps.size() > 0) {
+            //    for (auto const& cur_e2D : add_e2D) {
+            //        std::set<ElemDef, OrderElemDef> cur_list_edge = element_edge_maps[cur_e2D];
+            //        //std::cout << "cur_list_edge " << cur_list_edge.size() << std::endl;
+            //        for (auto const& cur_edge : cur_list_edge) {
+            //            if (counts.find(cur_edge) != counts.end()) {
+            //                //std::cout << "add e2d" << std::endl;
+            //                if (add_e2D.find(counts[cur_edge].elementnumber[0]) == add_e2D.end()) new_add_e2d.insert(counts[cur_edge].elementnumber[0]);
+            //                if (add_e2D.find(counts[cur_edge].elementnumber[1]) == add_e2D.end()) new_add_e2d.insert(counts[cur_edge].elementnumber[1]);
+            //                counts.erase(cur_edge);
+            //            }
+            //        }
+            //        element_edge_maps.erase(cur_e2D);
+            //    }
+            //    //std::cout << "added in surface : " << add_e2D.size() << std::endl;
+            //    list_e2D.insert(add_e2D.begin(), add_e2D.end());
+            //    add_e2D = new_add_e2d;
+            //    new_add_e2d.clear();
 
-            // identify each close surface and compute their signed volume
-            std::vector<std::vector<ElemDef>> surface_pos, surface_neg;
-            std::vector<double> volume_pos, volume_neg;
-            // init while loop
-            std::set<int> list_e2D, add_e2D, new_add_e2d, list_e2D_open;
-            add_e2D.insert(element_edge_maps.begin()->first);
-            //element_edge_maps.erase(element_edge_maps.begin()->first);
-            // find adjacent e2D
-            while (element_edge_maps.size() > 0) {
-                for (auto const& cur_e2D : add_e2D) {
-                    std::set<ElemDef, OrderElemDef> cur_list_edge = element_edge_maps[cur_e2D];
-                    //std::cout << "cur_list_edge " << cur_list_edge.size() << std::endl;
-                    for (auto const& cur_edge : cur_list_edge) {
-                        if (counts.find(cur_edge) != counts.end()) {
-                            //std::cout << "add e2d" << std::endl;
-                            if (add_e2D.find(counts[cur_edge].elementnumber[0]) == add_e2D.end()) new_add_e2d.insert(counts[cur_edge].elementnumber[0]);
-                            if (add_e2D.find(counts[cur_edge].elementnumber[1]) == add_e2D.end()) new_add_e2d.insert(counts[cur_edge].elementnumber[1]);
-                            counts.erase(cur_edge);
-                        }
-                    }
-                    element_edge_maps.erase(cur_e2D);
-                }
-                //std::cout << "added in surface : " << add_e2D.size() << std::endl;
-                list_e2D.insert(add_e2D.begin(), add_e2D.end());
-                add_e2D = new_add_e2d;
-                new_add_e2d.clear();
-
-                if (add_e2D.size() == 0) {//surface end (no more e2D to add)
-                    std::vector<ElemDef> newsurface;
-                    for (auto const& cur : list_e2D)
-                        newsurface.push_back(elem2d.at(cur));
-                    double surfacevolume = computeVolume(newsurface, femodel);
-                    if (surfacevolume > 0) {
-                        surface_pos.push_back(newsurface);
-                        volume_pos.push_back(surfacevolume);
-                    }
-                    else {
-                        surface_neg.push_back(newsurface);
-                        volume_neg.push_back(surfacevolume);
-                    }
-                    //std::cout << "find close surface with : " << newsurface.size() << " - " << elem2d.size() << " - " << surfacevolume << std::endl;
-                    list_e2D.clear();
-                    if (element_edge_maps.size() > 0) // need to re init
-                        add_e2D.insert(element_edge_maps.begin()->first);
-                }
-                else { //this is a open surface
-                    list_e2D_open.insert(add_e2D.begin(), add_e2D.end());
-                }
-            }
-            numberClosePositiveSurface = (int)surface_pos.size();
-            numberCloseNegativeSurface = (int)surface_neg.size();
-            //std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
-                //if only surface negative
-            if (surface_pos.size() == 0 && surface_neg.size() > 0) {
-                return false;
-                //std::cout << "inversion" << std::endl;
-                //std::vector<ElemDef> elem2D_pos;
-                //for (auto & cursurf : surface_neg) {
-                //    for (auto & cur : cursurf) {
-                //        std::reverse(cur.begin(), cur.end());
-                //        elem2D_pos.push_back(cur);
-                //    }
-                //}
-                //elem2d = elem2D_pos;
-                //numberClosePositiveSurface = numberCloseNegativeSurface;
-                //numberCloseNegativeSurface = 0;
-            }
-            else if (surface_pos.size() > 0 && surface_neg.size() == 0) {
-                return true;
-            }
-            else if (surface_pos.size() == 1 && surface_neg.size() != 0) { // one positive volume and others are negative and positive volume > max(abs(negative volume))
-                for (auto const& cur : volume_neg) {
-                    if (std::abs(cur) > volume_pos[0])
-                        return false;
-                }
-                // isolated the positive volume as it is the biggest
-                std::vector<ElemDef> elem2D_pos;
-                //std::cout << "isolation" << std::endl;
-                for (auto const& cur : surface_pos[0])
-                    elem2D_pos.push_back(cur);
-                elem2d = elem2D_pos;
-            }
-            else { //mix of negative and positive, undefined conclusion
-                return false;
-            }
+            //    if (add_e2D.size() == 0) {//surface end (no more e2D to add)
+            //        std::vector<ElemDef> newsurface;
+            //        for (auto const& cur : list_e2D)
+            //            newsurface.push_back(elem2d.at(cur));
+            //        double surfacevolume = computeVolume(newsurface, femodel);
+            //        if (surfacevolume > 0) {
+            //            surface_pos.push_back(newsurface);
+            //            volume_pos.push_back(surfacevolume);
+            //        }
+            //        else {
+            //            surface_neg.push_back(newsurface);
+            //            volume_neg.push_back(surfacevolume);
+            //        }
+            //        //std::cout << "find close surface with : " << newsurface.size() << " - " << elem2d.size() << " - " << surfacevolume << std::endl;
+            //        list_e2D.clear();
+            //        if (element_edge_maps.size() > 0) // need to re init
+            //            add_e2D.insert(element_edge_maps.begin()->first);
+            //    }
+            //    else { //this is a open surface
+            //        list_e2D_open.insert(add_e2D.begin(), add_e2D.end());
+            //    }
+            //}
+            //numberClosePositiveSurface = (int)surface_pos.size();
+            //numberCloseNegativeSurface = (int)surface_neg.size();
+            ////std::cout << numberClosePositiveSurface << " - " << numberCloseNegativeSurface << std::endl;
+            //    //if only surface negative
+            //if (surface_pos.size() == 0 && surface_neg.size() > 0) {
+            //    return false;
+            //    //std::cout << "inversion" << std::endl;
+            //    //std::vector<ElemDef> elem2D_pos;
+            //    //for (auto & cursurf : surface_neg) {
+            //    //    for (auto & cur : cursurf) {
+            //    //        std::reverse(cur.begin(), cur.end());
+            //    //        elem2D_pos.push_back(cur);
+            //    //    }
+            //    //}
+            //    //elem2d = elem2D_pos;
+            //    //numberClosePositiveSurface = numberCloseNegativeSurface;
+            //    //numberCloseNegativeSurface = 0;
+            //}
+            //else if (surface_pos.size() > 0 && surface_neg.size() == 0) {
+            //    return true;
+            //}
+            //else if (surface_pos.size() == 1 && surface_neg.size() != 0) { // one positive volume and others are negative and positive volume > max(abs(negative volume))
+            //    for (auto const& cur : volume_neg) {
+            //        if (std::abs(cur) > volume_pos[0])
+            //            return false;
+            //    }
+            //    // isolated the positive volume as it is the biggest
+            //    std::vector<ElemDef> elem2D_pos;
+            //    //std::cout << "isolation" << std::endl;
+            //    for (auto const& cur : surface_pos[0])
+            //        elem2D_pos.push_back(cur);
+            //    elem2d = elem2D_pos;
+            //}
+            //else { //mix of negative and positive, undefined conclusion
+            //    return false;
+            //}
             return true;
         }
 
