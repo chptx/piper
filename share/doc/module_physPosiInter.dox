@@ -14,22 +14,27 @@ This module implements a lightweight physics simulation which enables the user t
 
 \section secModulePhysPosiInterMetadata Metadata
 - \ref secFrameworkMetadataEntity
-  - <b>[REQUIRED]</b> Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
-  - Articular capsule, ligaments TODO
-  - For constraints such that bone, capsule, ligament collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
+  - <b>[REQUIRED]</b> \e Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
+  - <em>Articular capsules</em> can be defined to make the flesh slide on the bone around a joint. This prevents flesh 3d elements close to the joints to suffer large deformation and quality degradation when the joint moves. Normals at the capsule surface must point outwards the flesh, hence toward the joint center. In conjonction to capsules, the corresponding bony regions included in the capsule must be defined (see below)
+  - \e Ligaments must be defined when a capsule is defined, to prevent them from penetrating into the bones.
+  - For constraints such that bone, and ligament collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
 - \ref secFrameworkMetadataJoint, \ref secFrameworkMetadataAnatJoint and \ref secFrameworkMetadataContact are used to create the kinematics model for the positioning.
 - \ref secFrameworkMetadataLandmark
   - Some landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
   - Based on available landmarks, the ISB Bone Coordinate System (BCS) and Joint Coordinate System (JCS) will be available in the frame controller (\ref pageAppendixFrame)
   - The landmarks can also be controlled with the \ref secPhysPosiInterLandmark
+- \ref secFrameworkMetadataNamedMetadata
+  - \e custom_affine named metadata define positions where custom affine frames can be added to a deformable entity like skin, capsule or ligament, the naming scheme is \e custom_affine__Name_of_entity - example: \e custom_affine__Skin_of_left_arm
+  - \e bone_region named metadata define the bone region which is included in a given capsule, the naming scheme is \e bone_region__Name_of_bone__Name_of_capsule - example: \e bone_region__Left_femur__Articular_capsule_of_left_knee_joint
 
 \section secModulePhysPosiInterSimu Simulation model
 
 The simulation model is built using the geometry defined in the PIPER model, the metadata information is used as follow :
-- \e bones \ref secFrameworkMetadataEntity are simulated as rigid bodies
+- \e bones \ref secFrameworkMetadataEntity are simulated as rigid bodies, collision constraints are created with consecutive bones (can be disabled)
 - the material inside the \e skin \ref secFrameworkMetadataEntity is simulated as a uniform elastic material
 - the \ref secFrameworkMetadataJoint and \ref secFrameworkMetadataAnatJoint are added as cinematic constrained
 - the \ref secFrameworkMetadataContact defined between bones are also simulated, the distance between the two contact surfaces tries to be maintained
+- capsules and ligaments are simulated and collision constraints are created with related bones (can be disabled)
 
 This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Framework</a>.
 

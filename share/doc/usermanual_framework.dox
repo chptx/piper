@@ -77,7 +77,7 @@ A \e parameter is a scalar value that corresponds to a property in the Finite El
 
 \subsubsection secFrameworkMetadataNamedMetadata Named Metadata
 
-A <em>named metadata</em> defines a set of model geometrical elements (nodes, 2d and 3d elements) and associates a \e name to it. It is used in specific modules such as \ref modulePhysPosiInter or \ref moduleContourDeformation .
+A <em>named metadata</em> defines a set of model geometrical elements (nodes, 2d, 3d elements) and associates a \e name to it. It is used in specific modules such as \ref modulePhysPosiInter or \ref moduleContourDeformation .
 
 \section secFrameworkModule Module
 
