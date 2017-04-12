@@ -635,24 +635,28 @@ namespace piper
             if (!m_skinTransValid)
             {
                 vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
-                // first deform the skin
-                if (m_useGeodesicSkin)
-                    initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, skinMesh);
-                else
-                    initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, NULL);
+                initDeformation((unsigned int)AnthropoComponentType::SECTION, globalNugget, m_useGeodesicSkin ? skinMesh : NULL);
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
                 if (m_skinAndBonesPointsSrc == NULL) // if its not null, m_skinSource must have already been created -> don't do it again
                 {
                     m_skinSource.clear();
                     for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                    {
+                        NodePtr n = std::make_shared<Node>(); // make a copy of the node so that we can re-index it
+                        NodePtr nOrig = m_hbm->fem().getNodes().getEntity(nid->GetValue(i));
+                        n->setCoord(nOrig->getCoordX(), nOrig->getCoordY(), nOrig->getCoordZ());
+                        n->setId(i); // set the index == vtk index so that the it is ensured that the order of the nodes is the same in the mesh as in the m_source array
                         // we could get the nids directly from HBM, but we need to construct the VTK representation of skin anyway, so it doesn't matter which one we use
-                        m_skinSource.setEntity(m_hbm->fem().getNodes().getEntity(nid->GetValue(i)));
+                        m_skinSource.setEntity(n);
+                    }
                 }
                 m_skinTransformed.clear();
                 m_skinTransformed.makeCopy(m_skinSource);
-                m_krigingGeodesic.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
                 if (m_useGeodesicSkin)
+                {
+                    m_krigingGeodesic.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
                     m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
+                }
                 else
                     m_krigingEuclid.applyDeformation(m_skinSource, &m_skinTransformed);
                 m_skinTransValid = true;
@@ -662,14 +666,10 @@ namespace piper
         vtkSmartPointer<vtkPolyData> AnthropoModel::getScaledSkin()
         {
             vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
             vtkSmartPointer<vtkPolyData> skinMeshScaled = vtkSmartPointer<vtkPolyData>::New();
             skinMeshScaled->DeepCopy(skinMesh);
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-            {
-                NodePtr n = m_skinTransformed.getEntity(nid->GetValue(i));
-                skinMeshScaled->GetPoints()->SetPoint(i, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            }
+            for (NodePtr n : m_skinTransformed)
+                skinMeshScaled->GetPoints()->SetPoint(n->getId(), n->getCoordX(), n->getCoordY(), n->getCoordZ());
             return skinMeshScaled;
         }
 
@@ -1015,6 +1015,8 @@ namespace piper
             targetModel->DeepCopy(sourceModel);
             std::map<Id, vtkIdType> inverseNid;
             vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
+            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+            vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
             for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
                 inverseNid[nid->GetValue(i)] = i;
 
@@ -1022,7 +1024,7 @@ namespace piper
             for (std::shared_ptr<Node> n : m_bonesTransformed)
                 targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
             for (std::shared_ptr<Node> n : m_skinTransformed)
-                targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                targetModel->GetPoints()->SetPoint(inverseNid[skinNid->GetValue(n->getId())], n->getCoordX(), n->getCoordY(), n->getCoordZ());
 
             VId controlNodeCandidates;
             boost::container::vector<double> ctrlPtWeight;
@@ -1043,7 +1045,7 @@ namespace piper
                     {
                         auto iter = m_skinTransformed.begin();
                         std::advance(iter, i - m_bonesTransformed.size());
-                        indexInOrigMesh = inverseNid[iter->get()->getId()];
+                        indexInOrigMesh = inverseNid[skinNid->GetValue(iter->get()->getId())];
                     }
                     controlNodeCandidates.push_back(indexInOrigMesh);
                     if (!m_useDefaultNugget)

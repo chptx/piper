@@ -234,7 +234,7 @@ namespace piper {
                     Coord &nodeCoord = fem.get<hbm::Node>(nid->GetValue(id))->get();
                     points->SetPoint(i, nodeCoord[0], nodeCoord[1], nodeCoord[2]);
                     skinOrigPoints->SetValue(i, nid->GetValue(id));
-                    origIdMap[id] = i; // store the new index of the point based on its original index (which is used to defined the tempCells)
+                    origIdMap[id] = i; // store the new index of the point based on its original index (which is used to define the tempCells)
                     i++;
                 }
 
@@ -245,7 +245,7 @@ namespace piper {
                 vtkSmartPointer<vtkIdTypeArray> skinOrigCells = vtkSmartPointer<vtkIdTypeArray>::New();
                 skinOrigCells->SetName(ORIGINAL_CELL_IDS);
                 skinOrigCells->SetNumberOfComponents(1);
-                vtkIdType mappedPoints[10]; // allocated a big enough storage for element points
+                vtkIdType mappedPoints[10]; // allocated a big enough storage for element point IDs
                 for (auto const& cur : listskins)
                 {
                     vtkSmartPointer<vtkUnstructuredGrid> entity = m_entitymesh[cur];
