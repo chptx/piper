@@ -21,7 +21,8 @@ ModuleToolWindow
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
-    property double _windowheight
+    property double _used_Bone
+    property double _used_Skin
 
 
     Component {
@@ -80,12 +81,12 @@ ModuleToolWindow
             Layout.fillWidth : true
             model: [ "SECTION", "SEGMENT" ]
             enabled: false
-//            currentIndex: {
-//                if (_myBodySectionPersonalizing!==null)
-//                    find(_myBodySectionPersonalizing.currentComponentType)
-//                else
-//                    -1
-//            }
+            //            currentIndex: {
+            //                if (_myBodySectionPersonalizing!==null)
+            //                    find(_myBodySectionPersonalizing.currentComponentType)
+            //                else
+            //                    -1
+            //            }
             onModelChanged:  {
                 if (_myBodySectionPersonalizing != null)
                     comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
@@ -150,7 +151,7 @@ ModuleToolWindow
             }
             GridLayout {
                 anchors.fill: parent
-                anchors.margins : itemMargin
+//                anchors.margins : itemMargin
                 columns: 2
                 enabled: compGroupParent.checked
                 SpinSliderComponent {
@@ -189,6 +190,46 @@ ModuleToolWindow
             }
         }
 
+        GroupBox {
+            id: paramCPParent
+            Layout.columnSpan: 2
+            Layout.fillWidth : true
+            ColumnLayout {
+                anchors.fill: parent
+                SpinSliderComponent {
+                    id: usedBoneComp
+                    title: "Used for Bone"
+                    Layout.fillWidth : true
+//                    Layout.columnSpan: 2
+                    incValue: 0.1
+                    maxValue: 1.0
+                    minValue: 0.0
+                    decimals: 1
+                    updateValueWhileDragging: true
+                    valueComponent: _used_Bone
+                    onValueFinalized: {
+                        _used_Bone = valueComponent
+                        _myBodySectionPersonalizing.setUseBone( valueComponent)
+                    }
+                }
+                SpinSliderComponent {
+                    id: usedSkinComp
+                    title: "Used for skin"
+                    Layout.fillWidth : true
+//                    Layout.columsnSpan: 2
+                    incValue: 0.1
+                    maxValue: 1.0
+                    minValue: 0.0
+                    decimals: 1
+                    valueComponent: _used_Skin
+                    updateValueWhileDragging: true
+                    onValueFinalized: {
+                        _used_Skin = valueComponent
+                        _myBodySectionPersonalizing.setUseSkin( valueComponent)
+                    }
+                }
+            }
+        }
 
         GroupBox {
             title: "Component Properties"
@@ -197,7 +238,7 @@ ModuleToolWindow
             Layout.fillWidth : true
             Layout.fillHeight : true
             width: compGroupProp.width
-            anchors.margins: itemMargin
+//            anchors.margins: itemMargin
             Loader {
                 id: compGroupProp
                 sourceComponent: bodysegmentProperties
@@ -224,6 +265,8 @@ ModuleToolWindow
                 else {
                     compGroupProp.sourceComponent = bodysectionProperties
                 }
+                usedBoneComp.valueComponent = _used_Bone
+                usedSkinComp.valueComponent = _used_Skin
             }
         }
 
@@ -235,9 +278,8 @@ ModuleToolWindow
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
-        _windowheight = height + 260
-        height = _windowheight
-        width += 180;
+        height += 260
+        width += 100
         setCurrentWindowSizeFixed()
     }
 

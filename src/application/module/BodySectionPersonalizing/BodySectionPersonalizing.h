@@ -284,6 +284,8 @@ namespace piper {
                 Q_PROPERTY(bool controlPointOnParent READ controlPointOnParent WRITE setControlPointOnParent NOTIFY currentComponentChanged)
                 Q_PROPERTY(bool centerScaleOnParent READ centerScaleOnParent WRITE setCenterScaleOnParent NOTIFY currentComponentChanged)
                 Q_PROPERTY(bool isDefinedFromParent READ isDefinedFromParent WRITE setIsDefinedFromParent NOTIFY currentComponentChanged)
+                Q_PROPERTY(double useBone READ useBone WRITE setUseBone NOTIFY currentComponentChanged)
+                Q_PROPERTY(double useSkin READ useSkin WRITE setUseSkin NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(QStringList listBodySegment READ listBodySegment NOTIFY listBodySegmentChanged)
@@ -349,7 +351,9 @@ namespace piper {
             Q_INVOKABLE void setCurrentComponentType(QString const& componenttype);
             Q_INVOKABLE void setCurrentComponentParent(QString const& componentparent);
             Q_INVOKABLE void setPosition(const double &value);
-            Q_INVOKABLE void setControlPointOnParent(const bool &value); 
+            Q_INVOKABLE void setControlPointOnParent(const bool &value);
+            Q_INVOKABLE void setUseBone(const double &value);
+            Q_INVOKABLE void setUseSkin(const double &value);
             Q_INVOKABLE void setCenterScaleOnParent(const bool &value);
             Q_INVOKABLE void deleteComponent(QString const& sectionname);
             Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
@@ -442,6 +446,8 @@ namespace piper {
             QString optionAngularPosition() const;
 			double position() const;
             bool controlPointOnParent() const;
+            double useBone() const;
+            double useSkin() const;
             bool centerScaleOnParent() const;
             double anglerotationaxe() const;
             double angletilt() const;

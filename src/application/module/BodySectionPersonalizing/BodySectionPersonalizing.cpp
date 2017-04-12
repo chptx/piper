@@ -1117,6 +1117,40 @@ namespace piper {
             }
         }
 
+        double BodySectionPersonalizing::useBone() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->getControlPointParameter(anthropometricmodel::AnthropoComponentParam::USE_BONE);
+            }
+            else return 0.0;
+        }
+
+        void BodySectionPersonalizing::setUseBone(const double &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                if (node->getControlPointParameter(AnthropoComponentParam::USE_BONE) != value) {
+                    node->setControlPointParameter(AnthropoComponentParam::USE_BONE, value);
+                    emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
+                }
+            }
+        }
+        double BodySectionPersonalizing::useSkin() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->getControlPointParameter(anthropometricmodel::AnthropoComponentParam::USE_SKIN);
+            }
+            else return 0.0;
+        }
+
+        void BodySectionPersonalizing::setUseSkin(const double &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                if (node->getControlPointParameter(AnthropoComponentParam::USE_SKIN) != value) {
+                    node->setControlPointParameter(AnthropoComponentParam::USE_SKIN, value);
+                    emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
+                }
+            }
+        }
         bool BodySectionPersonalizing::centerScaleOnParent() const {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
                 return m_anthropoModel.getAnthropoComponent(m_currentComponent)->centerOnParent();

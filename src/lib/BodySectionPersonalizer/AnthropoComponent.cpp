@@ -51,7 +51,7 @@ AnthropoComponentType AbstractAnthropoComponent::AnthropoComponentTypefromString
 
 }
 
-AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
+AbstractAnthropoComponentNode::AbstractAnthropoComponentNode(double used_skin, double used_bone)
     : AbstractAnthropoComponent()
     , m_isComputed(false)
     , m_isTargetComputed(false)
@@ -59,13 +59,21 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
     , m_position(0.0)
     , m_cp_onparent(true)
     , m_centerParent(false)
-    , m_fromParent(false) {
+    , m_fromParent(false)
+    , m_used_bones(used_bone)
+    , m_used_skin(used_skin )
+{
     m_sectionentity.setIdentity();
 }
 
 void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel)
 {
     AbstractAnthropoComponent::parseXml(element, anthropomodel);
+    if (element->FirstChildElement("controlParameters") != nullptr) {
+        element->FirstChildElement("controlParameters")->QueryDoubleAttribute("used_bone", &m_used_bones);
+        element->FirstChildElement("controlParameters")->QueryDoubleAttribute("used_skin", &m_used_skin);
+    }
+
     //position on parent
     if (element->FirstChildElement("parentPosition") != nullptr) {
         std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
@@ -81,6 +89,11 @@ void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element
 void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractAnthropoComponent::serializeXml(element);
+    // control points paremeters
+    tinyxml2::XMLElement* xmlParam = element->GetDocument()->NewElement("controlParameters");
+    element->InsertEndChild(xmlParam);
+    xmlParam->SetAttribute("used_bone", m_used_bones);
+    xmlParam->SetAttribute("used_skin", m_used_skin);
     //position on parent
     if (m_fromParent) {
         tinyxml2::XMLElement* xmlseg = element->GetDocument()->NewElement("parentPosition");
@@ -367,11 +380,25 @@ void AbstractAnthropoComponentNode::clearLandmarksTarget() {
     setTargetComputed(false);
 }
 
+double const& AbstractAnthropoComponentNode::getControlPointParameter(AnthropoComponentParam const& paramtype) const {
+    if (paramtype == AnthropoComponentParam::USE_BONE)
+        return m_used_bones;
+    else return m_used_skin;
+}
+
+void AbstractAnthropoComponentNode::setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value) {
+    if (value < 0.0 || value > 1.0)
+        throw std::runtime_error("Control point parameters must between 0.0 and 1.0");
+    if (paramtype == AnthropoComponentParam::USE_BONE)
+        m_used_bones = value;
+    else m_used_skin = value;
+}
+
 
 #pragma region AnthropoBodySection
 
 AnthropoBodySection::AnthropoBodySection()
-    : AbstractAnthropoComponentNode()
+    : AbstractAnthropoComponentNode(1.0, 0.0)
     , m_minmaxWidth(false)
     , m_minmaxDepth(false)
     , m_center(false)

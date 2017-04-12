@@ -13,7 +13,7 @@ Item {
     Layout.fillWidth : true
     ColumnLayout {
         Layout.fillWidth : true
-        width: 360
+        width: 340
         anchors.margins : itemMargin
 
         Button {
@@ -25,6 +25,8 @@ Item {
         TableView {
             id: viapointTable
             Layout.fillWidth : true
+            Layout.fillHeight : true
+            Layout.preferredHeight: 110
             model: _myBodySectionPersonalizing.viapoint
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
@@ -35,8 +37,8 @@ Item {
                 role: "NameRole"
                 title: "Name"
                 movable: false
-                resizable: true
-                width: 160
+                resizable: false
+                width: 115
             }
             TableViewColumn {
                 id: col_cpviapoint
@@ -44,12 +46,12 @@ Item {
                 title: "C.P. on viapoint"
                 resizable: true
                 movable: false
-                width: 100
+                width: 110
                 delegate: Item {
                     CheckBox {
                         id: checkCpViaPoint
                         enabled: viapointTable.currentRow === styleData.row
-                        anchors.fill:parent
+                        anchors.centerIn:parent
                         Component.onCompleted: {
                             checked= viapointTable.model.get(styleData.row).cpViaPointRole
                         }
@@ -65,13 +67,13 @@ Item {
                 role:"cpLandmarkRole"
                 title: "C.P. on landmarks"
                 resizable: false
-                movable: true
-                width: 100
+                movable: false
+                width: 110
                 delegate: Item {
                     CheckBox {
                         id: checkCpLandmark
                         enabled: viapointTable.currentRow === styleData.row
-                        anchors.fill:parent
+                        anchors.centerIn:parent
                         Component.onCompleted: {
                             checked= viapointTable.model.get(styleData.row).cpLandmarkRole
                         }
@@ -136,7 +138,8 @@ Item {
         ComboTableComponent {
             id: landamrksComboTable
             Layout.fillWidth : true
-            implicitTableHeight: 60
+            implicitTableHeight: 90
+            enabled: viapointProp.currentviapoint!= -1
 
             internalComboList: _myBodySectionPersonalizing.hbmlandmarks
             internalTableModel: _myBodySectionPersonalizing.viapoint.getLandmarksModel(viapointProp.currentviapoint)

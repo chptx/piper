@@ -63,6 +63,11 @@ namespace piper {
         */
         static const std::array<std::string, 3> AnthropoComponentType_str = { { "SEGMENT", "SECTION", "DIMENSION" } };
         
+        enum class AnthropoComponentParam {
+            USE_BONE = 0,     ///< 
+            USE_SKIN,     ///< 
+        };
+
         /** Base class for classes which anthropometric component (body section & body segment &  body dimension).
         *
         * A anthropometric component classe should define
@@ -124,7 +129,7 @@ namespace piper {
         */
         class ANTHROPOMODEL_EXPORT AbstractAnthropoComponentNode: public AbstractAnthropoComponent {
         public:
-            AbstractAnthropoComponentNode();
+            AbstractAnthropoComponentNode(double used_skin, double used_bone);
             /// parse this target from \a element
             virtual void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
 
@@ -259,6 +264,9 @@ namespace piper {
             virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
             virtual void clearLandmarksTarget();
 
+            double const& getControlPointParameter(AnthropoComponentParam const& paramtype) const;
+            void setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value);
+
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
             bool m_fromParent;
@@ -269,6 +277,7 @@ namespace piper {
             bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
             std::map<std::string, piper::hbm::Coord> m_landtargets;
+            double m_used_bones, m_used_skin;
 
             virtual bool const& isComputed() const;
             virtual bool compute(piper::hbm::HumanBodyModel *const model);
@@ -284,7 +293,6 @@ namespace piper {
 
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
-
 
 
         };

@@ -174,5 +174,4 @@ TEST(anthropomodel_test, test_relativedimension) {
     anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(140);
     double targetlengthvalue2 = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
     EXPECT_NEAR(targetlengthvalue2, 140, 1e-5);
-
 }

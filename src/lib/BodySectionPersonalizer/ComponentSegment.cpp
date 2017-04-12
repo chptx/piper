@@ -11,7 +11,7 @@ using namespace piper::hbm;
 #pragma region AnthropoBodySegment
 
 AnthropoBodySegment::AnthropoBodySegment()
-    : AbstractAnthropoComponentNode()
+    : AbstractAnthropoComponentNode(0.0, 1.0)
 {}
 
 void AnthropoBodySegment::serializeXml(tinyxml2::XMLElement* element) const {
