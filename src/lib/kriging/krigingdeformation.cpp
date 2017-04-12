@@ -39,13 +39,9 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
     initCtrlPt();
-    _geoDistCorrelation = vtkSmartPointer<vtkSurfaceDistance>::New();
-    _geoDistCorrelation->SetMode(DistanceComputeSubset::EachChosenToEachChosen);
-    _geoDistCorrelation->SetInputData(_srcSurface);
-
-    _geoDistDeformation = vtkSmartPointer<vtkSurfaceDistance>::New();
-    _geoDistDeformation->SetMode(DistanceComputeSubset::EachChosenToAll);
-    _geoDistDeformation->SetInputData(_srcSurface);
+    _geoDist = vtkSmartPointer<vtkSurfaceDistance>::New();
+    _geoDist->SetComputeDistance(SurfaceDistance::Green);
+    _geoDist->SetInputData(_srcSurface);
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
@@ -54,13 +50,9 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
 {
     _ctrlPtWeightArray = std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     initCtrlPt();
-    _geoDistCorrelation = vtkSmartPointer<vtkSurfaceDistance>::New();
-    _geoDistCorrelation->SetMode(DistanceComputeSubset::EachChosenToEachChosen);
-    _geoDistCorrelation->SetInputData(_srcSurface);
-
-    _geoDistDeformation = vtkSmartPointer<vtkSurfaceDistance>::New();
-    _geoDistDeformation->SetMode(DistanceComputeSubset::EachChosenToAll);
-    _geoDistDeformation->SetInputData(_srcSurface);
+    _geoDist = vtkSmartPointer<vtkSurfaceDistance>::New();
+    _geoDist->SetComputeDistance(SurfaceDistance::Green);
+    _geoDist->SetInputData(_srcSurface);
 }
 
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
@@ -83,8 +75,7 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
         _lastGeoCorrelationTime = 0;
         _lastGeoDeformationTime = 0;
         _srcSurface = geodesicSurface;
-        _geoDistCorrelation->SetInputData(_srcSurface);
-        _geoDistDeformation->SetInputData(_srcSurface);
+        _geoDist->SetInputData(_srcSurface);
     }
 
     initCtrlPt();
@@ -113,8 +104,7 @@ bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCt
         _lastGeoCorrelationTime = 0;
         _lastGeoDeformationTime = 0;
         _srcSurface = geodesicSurface;
-        _geoDistCorrelation->SetInputData(_srcSurface);
-        _geoDistDeformation->SetInputData(_srcSurface);
+        _geoDist->SetInputData(_srcSurface);
     }
 
     initCtrlPt();
@@ -430,10 +420,11 @@ bool KrigingDeformation::computeGeodesicDistCorrelationMatrix()
     // compute the distance, but only if it hasn't been computed for the same mesh before
     if (_lastGeoCorrelationTime < _srcSurface->GetMTime())
     {
-        _geoDistCorrelation->Update();
+        _geoDist->SetMode(DistanceComputeSubset::EachChosenToEachChosen);
+        _geoDist->Update();
         _lastGeoCorrelationTime = _srcSurface->GetMTime();
+        _systemMatGeodesic = _geoDist->GetDistanceMatrix();
     }
-    _systemMatGeodesic = _geoDistCorrelation->GetDistanceMatrix();
     _systemMatGeodesic->diagonal() = *_ctrlPtWeightArray; // put nuggets
     return true;
 }
@@ -507,26 +498,9 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     int srcOffsetI;
     if (_kernelType == KernelType::geodesic)
     {
-        MatrixXd matTransform = _systemMatEuclid->topLeftCorner(_nbCtrlPt, _nbCtrlPt).partialPivLu().solve(*_systemMatGeodesic);
-        MatrixXd matDistanceEuclid;
-        matDistanceEuclid.resize(subsetSize, _nbCtrlPt);
-        // build the euclidean deformation matrix
-        #pragma omp parallel shared(subsetSize,srcMesh, matDistanceEuclid) private(srcOffsetI)
-        #pragma omp for nowait schedule(dynamic) 
-        for (int i = 0; i < subsetSize; i++){
-            srcOffsetI = i + srcOffset;
-            for (int j = 0; j < _nbCtrlPt; j++){
-                matDistanceEuclid(i, j) = (_srcCtrlPt->row(j) - srcMesh->row(srcOffsetI)).norm();
-            }
-        }
-        // multiply by transformation matrix to get the geodesic deformation matrix
-  /*      MatrixXd matDistanceGeodesic;
-        matDistanceGeodesic.resize(subsetSize, _nbCtrlPt);
-        matDistanceGeodesic = matDistanceEuclid * matTransform;*/
-
-
-  /*      std::vector<std::string> toRemove;
-        for (vtkIdType i = 0; i < modelDebug->GetPointData()->GetNumberOfArrays(); i++)
+        vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
+        std::vector<std::string> toRemove;
+   /*     for (vtkIdType i = 0; i < modelDebug->GetPointData()->GetNumberOfArrays(); i++)
         {
             if (vtkBitArray::SafeDownCast(modelDebug->GetPointData()->GetArray(i)))
                 toRemove.push_back(modelDebug->GetPointData()->GetArray(i)->GetName());
@@ -571,12 +545,13 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
 
         if (_lastGeoDeformationTime < _srcSurface->GetMTime())
         {
-            _geoDistDeformation->Update();
+            _geoDist->SetMode(DistanceComputeSubset::EachChosenToAll);
+            _geoDist->Update();
             _lastGeoDeformationTime = _srcSurface->GetMTime();
+            _deformationGeodesicMat = _geoDist->GetDistanceMatrix();
         }
-        std::shared_ptr<MatrixXd> matDistanceGeodesicSkinOnly = _geoDistDeformation->GetDistanceMatrix();
 
-  /*      toRemove.clear();
+ /*       toRemove.clear();
         for (vtkIdType i = 0; i < _srcSurface->GetPointData()->GetNumberOfArrays(); i++)
         {
             if (vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(i)))
@@ -593,7 +568,32 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
         for (std::string tor : toRemove)
             _srcSurface->GetCellData()->RemoveArray(tor.c_str());
 
-        for (int k = 0; k < _nbCtrlPt; k++)
+        vtkIdType CPcounter = 0;
+        for (int k = 0; k < _srcSurface->GetNumberOfPoints(); k++)
+        {
+            if (sel_prim->GetValue(k))
+            {
+                vtkSmartPointer<vtkDoubleArray> bih = vtkSmartPointer<vtkDoubleArray>::New();
+                bih->SetNumberOfValues(_srcSurface->GetNumberOfPoints());
+                std::stringstream s;
+                s << "biharmonic" << k;
+                bih->SetName(s.str().c_str());
+                vtkIdType counter = 0;
+                for (vtkIdType i = 0; i < bih->GetNumberOfTuples(); i++)
+                {
+                    if (sel_prim->GetValue(i))
+                    {
+                        bih->SetValue(i, (*_geoDistCorrelation->GetDistanceMatrix())(CPcounter, counter++));
+                    }
+                    else
+                        bih->SetValue(i, -1);
+                }
+                _srcSurface->GetPointData()->AddArray(bih);
+                CPcounter++;
+            }
+        }*/
+
+       /* for (int k = 0; k < _nbCtrlPt; k++)
         {
             vtkSmartPointer<vtkDoubleArray> bih = vtkSmartPointer<vtkDoubleArray>::New();
             bih->SetNumberOfValues(_srcSurface->GetNumberOfPoints());
@@ -602,20 +602,50 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
             bih->SetName(s.str().c_str());
             for (vtkIdType i = 0; i < bih->GetNumberOfTuples(); i++)
             {
-                bih->SetValue(i, matDistanceGeodesicSkinOnly(i, k));
+                bih->SetValue(i, (*matDistanceGeodesicSkinOnly)(i, k));
             }
             _srcSurface->GetPointData()->AddArray(bih);
-        }
+        }*/
+     /*   for (vtkIdType k = 0; k < _srcSurface->GetNumberOfPoints(); k++)
+        {
+            vtkSmartPointer<vtkDoubleArray> bih = vtkSmartPointer<vtkDoubleArray>::New();
+            bih->SetNumberOfValues(_srcSurface->GetNumberOfPoints());
+            std::stringstream s;
+            s << "biharmonic" << k;
+            bih->SetName(s.str().c_str());
+            vtkIdType counter = 0;
+            for (vtkIdType i = 0; i < bih->GetNumberOfTuples(); i++)
+            {
+                if (sel_prim->GetValue(i))
+                    bih->SetValue(i, (*matDistanceGeodesicSkinOnly)(k, counter++));
+                else if (i == k)
+                    bih->SetValue(i, 0);
+                else
+                    bih->SetValue(i, -1);
+            }
+            _srcSurface->GetPointData()->AddArray(bih);
+        }*/
 
-        vtkSmartPointer<vtkXMLPolyDataWriter> wrp = vtkSmartPointer<vtkXMLPolyDataWriter>::New();
+      /*  vtkSmartPointer<vtkDoubleArray> bih = vtkSmartPointer<vtkDoubleArray>::New();
+        bih->SetNumberOfComponents(3);
+        bih->SetNumberOfTuples(_srcSurface->GetNumberOfPoints());
+        std::stringstream s;
+        s << "disp";
+        bih->SetName(s.str().c_str());
+        for (vtkIdType i = 0; i < bih->GetNumberOfTuples(); i++)
+        {
+        bih->SetTuple3(i, (*destMesh)(i, 0), (*destMesh)(i, 1), (*destMesh)(i, 2));
+        }
+        _srcSurface->GetPointData()->AddArray(bih);*/
+
+      /*  vtkSmartPointer<vtkXMLPolyDataWriter> wrp = vtkSmartPointer<vtkXMLPolyDataWriter>::New();
         wrp->SetInputData(_srcSurface);
         wrp->SetFileName("d:\\child.vtp");
         wrp->Write();*/
-
         
         // apply geodesic deformation matrix - the solution is only displacement -> add it to the source
         (*destMesh).bottomLeftCorner((destMesh->rows() - destOffset), destMesh->cols()) =  
-            (*srcMesh).bottomLeftCorner((srcMesh->rows() - srcOffset), srcMesh->cols()) + *matDistanceGeodesicSkinOnly * *_solutionMat;
+            (*srcMesh).bottomLeftCorner((srcMesh->rows() - srcOffset), srcMesh->cols()) + *_deformationGeodesicMat * *_solutionMat;
     }
     else
     {

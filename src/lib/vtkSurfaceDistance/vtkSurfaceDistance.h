@@ -157,7 +157,7 @@ public:
     /// Specifies precision of biharmonic/green distance, which are approximated by using only some eigen values
     /// rather than all of them in the computation. This parameter controls how many is that.
     /// </summary>
-    /// <param name="_arg">Only <c>(npts / EigenPrecision)</c> eigenvalues will be used.
+    /// <param name="_arg">Only <c>(npts / EigenPrecision)</c> eigenvalues will be used, therefore the lower the number, the more precise (but longer) computation.
     /// If it is lower or equal to 1, the default number will be used (50) (TODO - this case should instead activate the exact mode).</param>
     void SetEigenPrecision(double _arg);
     vtkGetMacro(EigenPrecision, double);

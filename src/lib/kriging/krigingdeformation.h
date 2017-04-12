@@ -104,7 +104,7 @@ protected:
     //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
     //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
     std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
-    std::shared_ptr<MatrixXd>  _systemMatEuclid, _systemMatGeodesic, _solutionMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
+    std::shared_ptr<MatrixXd>  _systemMatEuclid, _systemMatGeodesic, _solutionMat, _deformationGeodesicMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
     std::shared_ptr<ArrayXd> _ctrlPtWeightArray;
     MatrixXd _systDestCtrlPt;
     // SparseMatrix<double> systemMatSparse;
@@ -115,8 +115,7 @@ protected:
     std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
     bool autoRemoveCtrlPtDuplicates = false;
     double minDuplicationDist = 0.0;
-    vtkSmartPointer<vtkSurfaceDistance> _geoDistCorrelation; // filter used to compute the correlation matrix if geodesic distance is being used
-    vtkSmartPointer<vtkSurfaceDistance> _geoDistDeformation; // filter used to compute the deformation matrix if geodesic distance is being used
+    vtkSmartPointer<vtkSurfaceDistance> _geoDist; // filter used to compute the correlation and deformation matrices if geodesic distance is being used
     unsigned long _lastGeoCorrelationTime = 0, _lastGeoDeformationTime = 0; // the MTime of the _srcSurface when it was last used to compute the correlation matrix
     vtkSmartPointer<vtkPolyData> _srcSurface; // surface to compute the geodesic distance
 

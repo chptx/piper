@@ -61,11 +61,14 @@ void vtkSurfaceDistance::SetMode(DistanceComputeSubset _arg)
 
 void vtkSurfaceDistance::SetEigenPrecision(double _arg)
 {
-    if (_arg <= 1) // TODO - implement the "precise" mode and activate it if this condition is satisfied
-        EigenPrecision = 50;
-    else
-        EigenPrecision = _arg;
-    Modified();
+    if (_arg != EigenPrecision)
+    {
+        if (_arg <= 1) // TODO - implement the "precise" mode and activate it if this condition is satisfied
+            EigenPrecision = 50;
+        else
+            EigenPrecision = _arg;
+        Modified();
+    }
 }
 
 int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
