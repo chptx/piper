@@ -43,7 +43,11 @@
 
 #define _GEODESIC_CHOSENPOINTS "_geodesic_chosenpoints" // name of the pointdata vtkBitArray that marks for which point to compute the distance
 
-enum SurfaceDistance { GeodesicByHeat, Biharmonic };
+enum SurfaceDistance { GeodesicByHeat,
+    Biharmonic, // !!! CURRENTLY NOT WORKING CORRECTLY
+    Green,
+    BiharmGreenCombined // !!! CURRENTLY NOT WORKING CORRECTLY. distance is an interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic
+};
 
 enum DistanceComputeSubset { 
     AllToAll, // computes for all points to all points of the input; results in a npts x npts distance matrix
@@ -141,12 +145,22 @@ public:
     /// Geodesics in Heat : A New Approach to Computing Distance Based on Heat Flow
     /// by Keenan Crane and Clarisse Weischedel and Max Wardetzky
     /// published in ACM Transactions on Graphics 32, issue 5, 2013.
-    /// Biharmonic computes the distance according to 
+    /// Biharmonic/Green computes the distance according to 
     /// Biharmonic Distance by Yaron Lipman, Raif Rustamov, Thomas Funkhouser, 
     /// published in ACM Transactions on Graphics 29, issue 3, 2010.
+    /// !!! Biharmonic and Biharmonic/Green combination are currently not working correctly, use Green (it is algorithmically equal to biharmonic).
     /// </param>
     vtkSetMacro(ComputeDistance, SurfaceDistance);
     vtkGetMacro(ComputeDistance, SurfaceDistance);
+
+    /// <summary>
+    /// Specifies precision of biharmonic/green distance, which are approximated by using only some eigen values
+    /// rather than all of them in the computation. This parameter controls how many is that.
+    /// </summary>
+    /// <param name="_arg">Only <c>(npts / EigenPrecision)</c> eigenvalues will be used.
+    /// If it is lower or equal to 1, the default number will be used (50) (TODO - this case should instead activate the exact mode).</param>
+    void SetEigenPrecision(double _arg);
+    vtkGetMacro(EigenPrecision, double);
     
     /// <summary>
     /// Gets the distance matrix. Use SetComputeForSource(false) (the default) to turn on computation of this matrix.
@@ -187,6 +201,7 @@ protected:
 
     /// <summary>
     /// Performs computation of biharmonic distance for the provided nodes.
+    /// Also processes Green or GreenBiharmonic combined distances, since they are based on the same algorithm.
     /// Each node is treated as a single source, i.e. this is not useful for when you want to compute distance to a group of nodes.
     /// </summary>
     /// <param name="sources">The IDs of nodes for which to compute the distance to each other. If it is empty, 
@@ -211,11 +226,16 @@ protected:
     double TimeStepHeat; // time step to set to override estimation
     double dtHeat; // time step actually used in the last update call
     double BoundaryConditions;
+    double EigenPrecision;
     Eigen::SparseMatrix<double> heatFlowDirichlet;
     Eigen::SparseMatrix<double> heatFlowNeumann;
     Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyLaplacian; // factors of the matrices
     Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyNeumann;
     Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> choleskyDirichlet;
+    Eigen::VectorXd laplaceEigenValues;
+    Eigen::MatrixXd laplaceEigenVectors;
+
+
 
 };
 

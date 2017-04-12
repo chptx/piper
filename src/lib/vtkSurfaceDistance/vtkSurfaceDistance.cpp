@@ -8,6 +8,11 @@
 #include <vtkPointData.h>
 #include <vtkSortDataArray.h>
 
+#include <spectra/SymEigsSolver.h>
+#include <spectra/MatOp/SparseSymMatProd.h>
+
+using namespace Spectra;
+
 vtkStandardNewMacro(vtkSurfaceDistance);
 
 const std::string vtkSurfaceDistance::surfaceDistanceMapName = "heatDistanceMap";
@@ -21,6 +26,7 @@ vtkSurfaceDistance::vtkSurfaceDistance()
     BoundaryConditions = 0;
     lastRunTime = 0;
     lastModeChangeTime = 0;
+    EigenPrecision = 50;
     matricesBuilt = false;
     Mode = DistanceComputeSubset::AllToAll;
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
@@ -52,6 +58,16 @@ void vtkSurfaceDistance::SetMode(DistanceComputeSubset _arg)
             Modified();
     }
 }
+
+void vtkSurfaceDistance::SetEigenPrecision(double _arg)
+{
+    if (_arg <= 1) // TODO - implement the "precise" mode and activate it if this condition is satisfied
+        EigenPrecision = 50;
+    else
+        EigenPrecision = _arg;
+    Modified();
+}
+
 int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
     vtkInformationVector **inputVector,
     vtkInformationVector *outputVector)
@@ -134,23 +150,22 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
         else // if biharmonic distance, take only the first source - biharmonic distance cannot compute distance to a group of nodes
         {
             std::vector<vtkIdType> chosenIDs;
-            vtkIdType id = -1;
             // setup the source array - 1 for source nodes, 0 for the rest
             for (vtkIdType i = 0; i < SourcePoints->GetNumberOfIds(); i++)
             {
                 if (SourcePoints->GetId(i) <= npts) // to make sure it doesn't crash on wrong input, ignore wrong IDs
                 {
-                    id = SourcePoints->GetId(i);
+                    chosenIDs.push_back(SourcePoints->GetId(i));
                     break;
                 }
             }
-            if (id == -1)
+            if (chosenIDs.empty())
                 return 0;
-            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, npts);
-            processSingleSourcesBiharmonic(chosenIDs); // we have to process all, there is no simplified way to compute biharmonic for only one point to each other
+            DistanceMatrix = std::make_shared<Eigen::MatrixXd>(npts, 1);
+            processSingleSourcesBiharmonic(chosenIDs); 
 
             for (vtkIdType i = 0; i < npts; i++)
-                result->SetValue(i, (*DistanceMatrix)(i, id));
+                result->SetValue(i, (*DistanceMatrix)(i, 0));
         }
         output->GetPointData()->AddArray(result);
     }
@@ -192,28 +207,124 @@ int vtkSurfaceDistance::RequestData(vtkInformation *vtkNotUsed(request),
 void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &sources)
 {
     vtkIdType npts = inputData->GetNumberOfPoints();
-    vtkIdType nptsChosen = DistanceMatrix->rows(); // should equal sources.size in ChosenToChosen mode
-    // prepare the right hand side based on the input
-    Eigen::MatrixXd RHS;
-    if (nptsChosen == npts)
-    {
-        RHS.resize(npts, npts);
-        RHS.fill(-1.0 / npts);
-        RHS.diagonal().fill(1.0 - (1.0 / npts));
-        RHS.row(0).fill(0);
-    }
-    else
-    {
-        RHS.resize(npts, nptsChosen);
-        RHS.fill(-1.0 / npts);
-        double diagonalEntry = 1.0 - (1.0 / npts);
-        // RHS contains only columns of the chosen points. Each column has diagonalEntry on the diagonal and the -1/npts elsewhere
-        // -> to construct the RHS, left out the columns that are not chosen points -> the diagonal entries will shift to non-diagonal positions
-        for (int i = 0; i < nptsChosen; i++)
-            RHS(sources[i], i) = diagonalEntry;
-        RHS.row(0).fill(0);
-    }
+
     // solve
+    laplaceEigenValues(0) = 0;
+    Eigen::MatrixXd lEig(laplaceEigenVectors.rows(), laplaceEigenVectors.cols()); // make a copy so that the computed eigen vectors can be kept for future runs
+    lEig.col(0).fill(0);
+
+    #pragma omp parallel for shared(lEig)
+    for (int i = 1; i < lEig.cols(); i++) // 0-th is 0 anyway -> start the loop from 1
+    {
+        if (laplaceEigenValues(i) != 0)
+            lEig.col(i) = laplaceEigenVectors.col(i) * (1.0 / 
+                (ComputeDistance == SurfaceDistance::Biharmonic ? laplaceEigenValues(i) : sqrt(laplaceEigenValues(i))));
+        else
+            lEig.col(i).fill(0);
+    }
+    Eigen::VectorXd rowSums;
+    rowSums.resize(lEig.rows());
+    #pragma omp parallel for shared(lEig, rowSums)
+    for (int i = 0; i < lEig.rows(); i++)
+        rowSums(i) = lEig.row(i).dot(lEig.row(i));
+
+    vtkIdType j;
+    if (sources.size() == 0) // AllToAll
+    {
+        Eigen::MatrixXd lEig2 = lEig * lEig.transpose();
+        #pragma omp parallel for shared(rowSums, lEig2) private(j)
+        for (vtkIdType i = 0; i < DistanceMatrix->rows(); i++)
+        {
+            for (j = 0; j < DistanceMatrix->cols(); j++)
+                // fabs gets around occasional artifacts in close proximity of the point coming from the eigenvalues being only approximated
+                (*DistanceMatrix)(i, j) = rowSums(i) + rowSums(j) - 2 * lEig2(i, j);
+        }
+    }
+    else  // ChosenToAll or ChosenToChosen
+    {
+        Eigen::MatrixXd lEigChosenRowsOnly(lEig.cols(), sources.size()); // it will be transposed in the end -> set the chosen rows as columns
+        for (j = 0; j < lEigChosenRowsOnly.cols(); j++)
+            lEigChosenRowsOnly.col(j) = lEig.row(sources[j]);
+        if (DistanceMatrix->rows() == npts) // computing EachChosenToAll
+        {
+            Eigen::MatrixXd lEig2 = lEig * lEigChosenRowsOnly;
+            #pragma omp parallel for shared(rowSums) private(j)
+            for (vtkIdType i = 0; i < DistanceMatrix->rows(); i++)
+            {
+                for (j = 0; j < DistanceMatrix->cols(); j++)
+                    // fabs gets around occasional artifacts in close proximity of the point coming from the eigenvalues being only approximated
+                    (*DistanceMatrix)(i, j) = rowSums(i) + rowSums(sources[j]) - 2 * lEig2(i, j);
+            }
+        }
+        else // ChosenToChosen
+        {
+            Eigen::MatrixXd lEig2 = lEigChosenRowsOnly.transpose() * lEigChosenRowsOnly;
+            #pragma omp parallel for shared(rowSums) private(j)
+            for (vtkIdType i = 0; i < DistanceMatrix->rows(); i++)
+            {
+                for (j = 0; j < DistanceMatrix->cols(); j++)
+                    // fabs gets around occasional artifacts in close proximity of the point coming from the eigenvalues being only approximated
+                    (*DistanceMatrix)(i, j) = rowSums(sources[i]) + rowSums(sources[j]) - 2 * lEig2(i, j);
+            }
+        }
+    }
+
+    double minC = DistanceMatrix->minCoeff();
+    #pragma omp parallel for private(j)
+    for (vtkIdType i = 0; i < DistanceMatrix->rows(); i++)
+    {
+        for (j = 0; j < DistanceMatrix->cols(); j++)
+            (*DistanceMatrix)(i, j) = sqrt((*DistanceMatrix)(i, j) - minC);
+    }
+
+    if (ComputeDistance == SurfaceDistance::BiharmGreenCombined)
+    {
+        // in this case, green was computed, so now compute biharmonic and then combine
+        ComputeDistance = SurfaceDistance::Biharmonic;
+        std::shared_ptr<Eigen::MatrixXd> green = DistanceMatrix;
+        DistanceMatrix = std::make_shared<Eigen::MatrixXd>();
+        DistanceMatrix->resize(green->rows(), green->cols());
+        processSingleSourcesBiharmonic(sources);
+        ComputeDistance = SurfaceDistance::BiharmGreenCombined; // revert back
+        double maxBi = DistanceMatrix->maxCoeff();
+
+        #pragma omp parallel for private(j)
+        for (vtkIdType i = 0; i < DistanceMatrix->rows(); i++)
+        {
+            for (j = 0; j < DistanceMatrix->cols(); j++)
+            {
+                double w = (*DistanceMatrix)(i, j) / maxBi;
+                (*DistanceMatrix)(i, j) = (*DistanceMatrix)(i, j) * (1 - w) + (*green)(i, j) * w;
+            }
+        }
+    }
+
+ /*  
+     THIS IS THE "EXACT" COMPUTATION BASED ON LIPMAN'S MATLAB CODE
+     However, it is in it's current form inefficient for any other mode than AllToAll. 
+     TODO - In theory, it should be possible to adapt it for other modes
+
+     // prepare the right hand side based on the input
+     Eigen::MatrixXd RHS;
+     if (nptsChosen == npts)
+     {
+     RHS.resize(npts, npts);
+     RHS.fill(-1.0 / npts);
+     RHS.diagonal().fill(1.0 - (1.0 / npts));
+     RHS.row(0).fill(0);
+     }
+     else
+     {
+     RHS.resize(npts, nptsChosen);
+     RHS.fill(-1.0 / npts);
+     double diagonalEntry = 1.0 - (1.0 / npts);
+     // RHS contains only columns of the chosen points. Each column has diagonalEntry on the diagonal and the -1/npts elsewhere
+     // -> to construct the RHS, left out the columns that are not chosen points -> the diagonal entries will shift to non-diagonal positions
+     for (int i = 0; i < nptsChosen; i++)
+     RHS(sources[i], i) = diagonalEntry;
+     RHS.row(0).fill(0);
+     }
+
     Eigen::MatrixXd solution;
     solution.resize(npts, nptsChosen);
     solution = choleskyLaplacian.solve(RHS);
@@ -226,6 +337,7 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
     #pragma omp parallel for shared(solution, columnSums)
     for (int i = 0; i < npts; i++) // do the shift: g = g - columnSums for each row (repmat replicates columnSum for each row)
         solution.row(i) -= columnSums;
+
     // fill the distance matrix
     double solII;
     int j;
@@ -258,7 +370,7 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
             for (j = 0; j < nptsChosen; j++)
                 (*DistanceMatrix)(i, j) = sqrt(solII + solution(sources[j], j) - 2 * solution(sources[i], j));
         }
-    }
+    }*/
 }
 
 
@@ -267,6 +379,11 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
     vtkIdType npts = inputData->GetNumberOfPoints();
     // build mesh data
     Eigen::SparseMatrix<double> &laplacian = inputData->GetLaplacian(true);
+  /*  
+    THESE ARE STRUCTURES NEEDED FOR THE "EXACT" COMPUTATION BASED ON LIPMAN'S MATLAB CODE
+    However, it is in it's current form inefficient for any other mode than AllToAll. 
+    TODO - In theory, it should be possible to adapt it for other modes.
+
     vtkSmartPointer<vtkDoubleArray> vertexAreas = vtkDoubleArray::SafeDownCast(inputData->GetPointData()->GetArray(vtkLaplacianPolyData::ArrNamePointAreas.c_str()));
     std::vector<Eigen::Triplet<double>> nonzerosLap2;
     // weight the laplacian by inverse areas
@@ -288,7 +405,7 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
         }
     }
 
-    Eigen::SparseMatrix<double> lap2; // to store the resulting laplacian^2 weighted by 
+    Eigen::SparseMatrix<double> lap2; // to store the resulting laplacian^2 weighted by inverse areas
     lap2.resize(npts, npts);
     lap2.setFromTriplets(nonzerosLap2.begin(), nonzerosLap2.end());
     // now lap2 = L*W^(-1), do the remaining *L
@@ -297,7 +414,19 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
 
     // now factorize the laplacian
     choleskyLaplacian.analyzePattern(lap2);
-    choleskyLaplacian.factorize(lap2);
+    choleskyLaplacian.factorize(lap2);*/
+    
+    // APPROXIMATION BY N SMALLEST EIGEN VALUES
+    // Construct matrix operation object using the wrapper class DenseGenMatProd
+    SparseSymMatProd<double> op(laplacian);
+    // Construct eigen solver object, requesting the largest three eigenvalues
+    vtkIdType n = vtkMath::Max((vtkIdType)(npts / EigenPrecision), vtkMath::Min((vtkIdType)10, npts));
+    SymEigsSolver< double, SMALLEST_ALGE, SparseSymMatProd<double> > eigs(&op, n, vtkMath::Min(npts, n * 3));
+    // Initialize and compute
+    eigs.init();
+    eigs.compute();
+    laplaceEigenValues = eigs.eigenvalues();
+    laplaceEigenVectors = eigs.eigenvectors();
 
     matricesBuilt = true;
 }
