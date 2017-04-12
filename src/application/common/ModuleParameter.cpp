@@ -16,6 +16,8 @@ void ModuleParameter::setDefault()
     init("PhysPosi", "autoStopNbIterationMax", static_cast<unsigned int>(50));
     init("PhysPosi", "autoStopVelocity", static_cast<double>(1e-6));
     init("PhysPosi", "voxelSize", static_cast<double>(8e-3));
+    init("PhysPosi", "scaleVoxelSize", false);
+    init("PhysPosi", "scaleVoxelSizeRefHeight", static_cast<double>(1.75));
     init("PhysPosi", "boneCollisionOffset", static_cast<double>(0.));
     init("PhysPosi", "boneCollisionNbVertex", static_cast<unsigned int>(50));
     init("PhysPosi", "nbAffinePerCapsule", static_cast<unsigned int>(10));

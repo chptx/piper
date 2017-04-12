@@ -252,3 +252,15 @@ def addCustomAffines():
                 coord = hbmModel.fem().getNode(nodeId).get().flatten()
                 coordList.append(coord)
             scene.param.samplingAdditionalPosition[entityRefName] = coordList
+
+def getVoxelSize():
+    voxelSize = piper.sofa.project().moduleParameter().getDouble("PhysPosi","voxelSize")
+    if piper.sofa.project().moduleParameter().getBool("PhysPosi", "scaleVoxelSize"):
+        anthropoHeight = piper.sofa.project().model().metadata().anthropometry().height
+        if not anthropoHeight.isDefined():
+            piper.app.logWarning("Scaled voxel size requested, but HBM height is not defined, using unscaled voxel size")
+            return voxelSize
+        scale = SofaPython.units.length_to_SI(anthropoHeight.value()) / piper.sofa.project().moduleParameter().getDouble("PhysPosi","scaleVoxelSizeRefHeight")
+        return scale * voxelSize
+    else:
+        return voxelSize

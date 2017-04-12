@@ -11,7 +11,7 @@ Dialog {
     standardButtons: StandardButton.Close | StandardButton.RestoreDefaults | StandardButton.Help
     visible: false
 
-    height: 700
+    height: 750
     width: 400
 
     property int helpLabelWidth : 300
@@ -62,6 +62,8 @@ Dialog {
                 "Maximum number of simulation iterations (auto stop mode)",
                 "Stop simulation when velocity is less than (auto stop mode)",
                 "Voxel size for geometry rasterization in the 3D grid",
+                "Enable voxel size scaling with HBM height",
+                "HBM reference height to scale the voxel size",
                 "Number of vertices considered for each collision",
                 "Add an offset to collision computation (bone, capsule, ligament)",
                 "Number of affine frames sampled per articular capsule",
@@ -95,6 +97,9 @@ Dialog {
                     param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
                     param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
                     param_PhysPosi_voxelSize.value = moduleParameter.PhysPosi_voxelSize;
+                    param_PhysPosi_scaleVoxelSize.checked = moduleParameter.PhysPosi_scaleVoxelSize;
+                    param_PhysPosi_scaleVoxelSizeRefHeight.text = moduleParameter.PhysPosi_scaleVoxelSizeRefHeight;
+
                     param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
                     param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
                     param_PhysPosi_nbAffinePerCapsule.value = moduleParameter.PhysPosi_nbAffinePerCapsule
@@ -171,6 +176,33 @@ Dialog {
                      Label {
                          Layout.alignment: Qt.AlignRight
                          Layout.row: 4
+                         text: "Scale Voxel:"
+                     }
+                     Switch {
+                        id: param_PhysPosi_scaleVoxelSize
+                        onCheckedChanged: { moduleParameter.PhysPosi_scaleVoxelSize = checked; }
+                     }
+                     Label {
+                         enabled: param_PhysPosi_scaleVoxelSize.checked
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 5
+                         text: "Scale reference (m):"
+                     }
+                     TextField {
+                         id: param_PhysPosi_scaleVoxelSizeRefHeight
+                         enabled: param_PhysPosi_scaleVoxelSize.checked
+                         implicitWidth: 50
+                         readOnly: false
+                         validator: DoubleValidator {bottom: 0; top:3; notation:DoubleValidator.StandardNotation}
+                         onTextChanged: {
+                             if (acceptableInput)
+                                 moduleParameter.PhysPosi_scaleVoxelSizeRefHeight = parseFloat(text);
+                         }
+                     }
+
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 6
                          text: "Collision vertices:"
                      }
                      SpinBox {
@@ -184,7 +216,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 5
+                         Layout.row: 7
                          text: "Collision offset (m):"
                      }
                      TextField {
@@ -199,7 +231,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 6
+                         Layout.row: 8
                          text: "Frames per capsule:"
                      }
                      SpinBox {
@@ -213,7 +245,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 7
+                         Layout.row: 9
                          text: "Tibia/Patella constraint:"
                      }
                      Switch {
@@ -222,7 +254,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 8
+                         Layout.row: 10
                          text: "Soft joint stiffness:"
                      }
                      StiffnessInput {
@@ -233,14 +265,14 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignLeft
-                         Layout.row: 9
+                         Layout.row: 11
                          Layout.columnSpan: 3
                          font.bold: true
                          text: "Pre-Position"
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 10
+                         Layout.row: 12
                          text: "Bone collision:"
                      }
                      Switch {
@@ -249,7 +281,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 11
+                         Layout.row: 13
                          text: "Articular capsule:"
                      }
                      Switch {
@@ -258,7 +290,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 12
+                         Layout.row: 14
                          text: "Voxel coarsening:"
                      }
                      SpinBox {
@@ -272,7 +304,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 13
+                         Layout.row: 15
                          text: "Affine density:"
                      }
                      SpinBox {
@@ -285,7 +317,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 14
+                         Layout.row: 16
                          text: "Custom affine:"
                      }
                      Switch {
@@ -294,7 +326,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 15
+                         Layout.row: 17
                          text: "Nodes update:"
                      }
                      Switch {
@@ -303,7 +335,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 16
+                         Layout.row: 18
                          text: "Target stiffness:"
                      }
                      StiffnessInput {
@@ -314,7 +346,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 17
+                         Layout.row: 19
                          text: "Spine stiffness:"
                      }
                      StiffnessInput {
@@ -325,14 +357,14 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignLeft
-                         Layout.row: 18
+                         Layout.row: 20
                          Layout.columnSpan: 3
                          font.bold: true
                          text: "Fine-Position"
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 19
+                         Layout.row: 21
                          text: "Bone collision:"
                      }
                      Switch {
@@ -341,7 +373,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 20
+                         Layout.row: 22
                          text: "Articular capsule:"
                      }
                      Switch {
@@ -350,7 +382,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 21
+                         Layout.row: 23
                          text: "Affine density:"
                      }
                      SpinBox {
@@ -363,7 +395,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 22
+                         Layout.row: 24
                          text: "Custom affine:"
                      }
                      Switch {
@@ -372,7 +404,7 @@ Dialog {
                      }
                      Label {
                          Layout.alignment: Qt.AlignRight
-                         Layout.row: 23
+                         Layout.row: 25
                          text: "Target stiffness:"
                      }
                      StiffnessInput {
@@ -382,7 +414,7 @@ Dialog {
                          }
                      }
                      Item {
-                         Layout.row: 24
+                         Layout.row: 26
                          Layout.fillHeight: true
                      }
                      Component.onCompleted: {
