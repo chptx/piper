@@ -55,6 +55,16 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _geoDist->SetInputData(_srcSurface);
 }
 
+void KrigingDeformation::SetGeodesicPrecision(double geoDistanceEigenPrecision)
+{
+    if (_geoDist && _geoDist->GetEigenPrecision() != geoDistanceEigenPrecision)
+    {
+        _geoDist->SetEigenPrecision(geoDistanceEigenPrecision);
+        _lastGeoCorrelationTime = 0;
+        _lastGeoDeformationTime = 0; // ensure the filter will get updated
+    }
+}
+
 bool KrigingDeformation::FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt)
 {
     _srcCtrlPt = srcCtrlPt ;

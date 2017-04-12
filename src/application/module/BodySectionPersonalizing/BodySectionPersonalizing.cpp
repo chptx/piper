@@ -1536,6 +1536,7 @@ namespace piper {
 
             if (useSmartKriging)
             {
+                m_anthropoModel.setGeoDistancePrecision(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
                 m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
@@ -1622,6 +1623,7 @@ namespace piper {
 
         void BodySectionPersonalizing::transformSkin()
         {
+            m_anthropoModel.setGeoDistancePrecision(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
             m_anthropoModel.scaleSkin();
             m_anthroDisplay->SetSkinPreview(m_anthropoModel.getScaledSkin());
             m_anthroDisplay->visibleSkinPreview(true, true, false);

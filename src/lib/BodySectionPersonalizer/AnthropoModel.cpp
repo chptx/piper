@@ -630,6 +630,21 @@ namespace piper
             return m_useDefaultNugget;
         }
 
+
+        void AnthropoModel::setGeoDistancePrecision(double precision)
+        {
+            if (precision != m_geodesicPrecision)
+            {
+                m_geodesicPrecision = precision;
+                m_krigingGeodesic.SetGeodesicPrecision(precision);
+            }
+        }
+
+        double AnthropoModel::getGeoDistancePrecision()
+        {
+            return m_geodesicPrecision;
+        }
+
         void AnthropoModel::scaleSkin()
         {
             if (!m_skinTransValid)
@@ -1153,6 +1168,7 @@ namespace piper
                     m_sourceValidGeodesic = true;
                 }
                 std::cout << "setted up skin deformation, # control points: " << coord_source.size() << std::endl;
+                m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
                 m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
             }
         }

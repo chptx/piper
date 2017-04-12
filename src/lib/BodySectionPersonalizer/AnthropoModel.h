@@ -197,11 +197,18 @@ namespace piper {
             double getNuggetScale();
             
             /// <summary>
-            /// Sets the use default nugget.
+            /// Sets the if default nugget should be used or not.
             /// </summary>
             /// <param name="useDefault">If set to <c>true</c>, no smart nugget will be computed, instead the default nugget will be used for all points.</param>
             void setUseDefaultNugget(bool useDefault);
             bool getUseDefaultNugget();
+
+            /// <summary>
+            /// Sets the precision to use when topology aware distance is used for scaling the skin.
+            /// </summary>
+            /// <param name="precision">Precision of geodesic distance computation (i.e. EigenPrecision of vtkSurfaceDistance).</param>
+            void setGeoDistancePrecision(double precision);
+            double getGeoDistancePrecision();
 
             
             /// <summary>
@@ -340,7 +347,7 @@ namespace piper {
             KrigingPiperInterface m_krigingGeodesic, m_krigingEuclid;
             bool m_sourceValidGeodesic = false, m_sourceValidEuclid = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
-            // smart kriging
+            // topology-aware kriging
             bool m_smartUseBones = true, m_smartUseSkin = true;
             piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
             bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false;
@@ -349,7 +356,7 @@ namespace piper {
             double globalNugget = 0; // nugget to use for all points if no other nugget is specified
             boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
             bool m_useGeodesicSkin = true, m_useDefaultNugget = false;
-            double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScale = 1;
+            double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScale = 1, m_geodesicPrecision = 50;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);

@@ -41,6 +41,7 @@ Dialog {
         "Maximum amount of control points per box (box will be splitted if it has more)",
         "Maximum amount of all points per box (box will be splitted if it has more)",
         "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
+        "Precision of the approximation of geodesic distance, the lower the more precise, but will take longer to compute. Takes values 1 to number of points on the skin.",
     ]
 
     property int helpLabelWidth : 200
@@ -90,7 +91,7 @@ Dialog {
         param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
         param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
         param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
-
+        param_Kriging_geoPrecision.text = moduleParameter.Kriging_geoPrecision;
     }
 
     onVisibleChanged: {
@@ -452,6 +453,23 @@ Dialog {
                         moduleParameter.Kriging_splitBoxOverlap = sliderValue
                     }
                 }
+                Label
+				{
+                    Layout.alignment: Qt.AlignRight
+                    Layout.row: 5
+                    text : "Topological distance precision (the lower the more precise):"
+				}
+				TextField
+				{
+                    id: param_Kriging_geoPrecision
+					validator: DoubleValidator {bottom: 1.01; }
+                    horizontalAlignment : Text.AlignRight			
+                    onTextChanged :
+                    {
+                        if (acceptableInput)
+                            moduleParameter.Kriging_geoPrecision = parseFloat(text);
+                    }
+				}
             }
         }
     }

@@ -131,7 +131,6 @@ namespace piper
             std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
             throw std::runtime_error(msg.c_str());
         }
-
     }
 
 
@@ -629,6 +628,11 @@ namespace piper
                 (*destCtrlPt)(i, 2) = reordered[i][2];
             }
         }
+    }
+
+    void KrigingPiperInterface::SetGeodesicPrecision(double geoDistanceEigenPrecision)
+    {
+        krigingDeformer->SetGeodesicPrecision(geoDistanceEigenPrecision);
     }
 
     void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight)

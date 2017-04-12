@@ -48,6 +48,13 @@ public :
     KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
     //~KrigingDeformation()
 
+    /// <summary>
+    /// Sets the precision of geodesic distance computation. Only relevant if one of the constructors <c>accepting geodesicSurface</c> was used.
+    /// </summary>
+    /// <param name="geoDistanceEigenPrecision">The precision to use when computing geodesic distance using the vtkSurfaceDistance filter - this is it's
+    /// <c>EigenPrecision</c> parameter.</param>
+    void SetGeodesicPrecision(double geoDistanceEigenPrecision);
+
     // resets the systems without having to call a new constructor
     bool FillSystemMatrixDense();
     bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr<MatrixXd > destCtrlPt);

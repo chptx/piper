@@ -81,6 +81,12 @@ namespace piper
         /// <param name="piperTargetCtrlPt">Coordinates of target control points.</param>
         void setTargetControlPoints(hbm::VCoord& piperTargetCtrlPt);
 
+        /// <summary>
+        /// Sets the precision of geodesic distance computation. Only relevant if <c>surfaceMeshGeodesic</c> was specified when setting control points.
+        /// </summary>
+        /// <param name="geoDistanceEigenPrecision">The precision to use when computing geodesic distance using the vtkSurfaceDistance filter - this is it's
+        /// <c>EigenPrecision</c> parameter.</param>
+        void SetGeodesicPrecision(double geoDistanceEigenPrecision);
 
         void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 

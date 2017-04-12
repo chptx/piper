@@ -26,7 +26,7 @@ vtkSurfaceDistance::vtkSurfaceDistance()
     BoundaryConditions = 0;
     lastRunTime = 0;
     lastModeChangeTime = 0;
-    EigenPrecision = 50;
+    EigenPrecision = 100;
     matricesBuilt = false;
     Mode = DistanceComputeSubset::AllToAll;
     inputData = vtkSmartPointer<vtkLaplacianPolyData>::New();
@@ -64,7 +64,7 @@ void vtkSurfaceDistance::SetEigenPrecision(double _arg)
     if (_arg != EigenPrecision)
     {
         if (_arg <= 1) // TODO - implement the "precise" mode and activate it if this condition is satisfied
-            EigenPrecision = 50;
+            EigenPrecision = 100;
         else
             EigenPrecision = _arg;
         Modified();
