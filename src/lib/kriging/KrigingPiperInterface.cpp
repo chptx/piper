@@ -58,6 +58,7 @@ namespace piper
             std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt / srcMesh in function " + std::string(__func__) + " in " + std::string(__FILE__));
             throw std::runtime_error(msg.c_str());
         }
+        krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt);
         compute();
     }
 
@@ -632,7 +633,8 @@ namespace piper
 
     void KrigingPiperInterface::SetGeodesicPrecision(double geoDistanceEigenPrecision)
     {
-        krigingDeformer->SetGeodesicPrecision(geoDistanceEigenPrecision);
+        if (krigingDeformer)
+            krigingDeformer->SetGeodesicPrecision(geoDistanceEigenPrecision);
     }
 
     void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight)

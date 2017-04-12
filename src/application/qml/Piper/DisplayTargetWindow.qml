@@ -91,23 +91,7 @@ ModuleToolWindow
                 title: "Types"
                 width:100
             }
-            TableViewColumn
-            {
-                role: "apply"
-                title: "APPLY"
-                width:50
-                delegate: Button
-                {
-                    text:"APPLY"
-                    checkable: true
-                    onClicked:
-                    {
-                        if (checked){
-                             //contextMetaManager.targetApply((this.tableView.row).target, (this.tableView.row).type);
-                        }
-                    }
-                }
-            }           
+
             Connections
             {
                 target: tableView.selection
@@ -136,6 +120,9 @@ ModuleToolWindow
                 target: context
                 onVisDataLoaded:
                 {
+                    tableView.getList();
+                }
+                onTargetChanged: {
                     tableView.getList();
                 }
             }

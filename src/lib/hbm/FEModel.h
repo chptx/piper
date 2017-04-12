@@ -284,6 +284,7 @@ namespace piper {
 			FEModelParameter const& getFEModelParameter(const Id& id) const;
             void setParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
             void appendParametersValue(const Id& id, std::string const& name, std::vector<double>const& value);
+            void appendParametersValue(const Id& id, std::string const& name, std::vector<unsigned int>const& value);
 			/*!
 			* \brief Get orientation of the frame identified by its id
 			* \param id, id of the frame

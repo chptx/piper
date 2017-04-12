@@ -152,24 +152,46 @@ ModuleToolWindow {
             Rectangle{
                 height:groupBox.height; width:175
                 color: "transparent"
-                GroupBox{
-                        height:parent.height;
-                    ColumnLayout{
-                            RowLayout{
-                            Label{text:"Model Opacity : "}
-                            SpinBox {
-                                id: fullModelOpacity;
-                                decimals: 2
-                                minimumValue: 0.00
-                                maximumValue: 1.00
-                                stepSize: 0.10
-                                value: 1.00
-                                onValueChanged: {
-                                    myContourDeformation.setOpacity(fullModelOpacity.value);
+                ColumnLayout{
+                    GroupBox{
+                            height:parent.height;
+                        ColumnLayout{
+                                RowLayout{
+                                Label{text:"Model Opacity : "}
+                                SpinBox {
+                                    id: fullModelOpacity;
+                                    decimals: 2
+                                    minimumValue: 0.00
+                                    maximumValue: 1.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                        myContourDeformation.setOpacity(fullModelOpacity.value);
+                                    }
                                 }
                             }
-                        }
 
+                        }
+                    }
+                    GroupBox{
+                            height:parent.height;
+                        ColumnLayout{
+                                RowLayout{
+                                Label{text:"ContourCL Opacity : "}
+                                SpinBox {
+                                    id: clOpacity;
+                                    decimals: 2
+                                    minimumValue: 0.00
+                                    maximumValue: 1.00
+                                    stepSize: 0.10
+                                    value: 1.00
+                                    onValueChanged: {
+                                        myContourDeformation.setCLOpacity(clOpacity.value);
+                                    }
+                                }
+                            }
+
+                        }
                     }
                 }
             }
@@ -327,7 +349,7 @@ ModuleToolWindow {
                                 selectReposSide.enabled = true
                                 break;
                             case "Thorax":
-                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
+                                typeComboBox.model = [ "Flexion/Extension", "Lateral Flexion"]
                                 selectReposSide.enabled = false
                                 break;
                             case "Lumbar":
@@ -384,6 +406,9 @@ ModuleToolWindow {
                                 case "Abduction/Adduction":
                                     myContourDeformation.ui_setReposType(1)
                                     break;
+                                case "Lateral Flexion":
+                                    myContourDeformation.ui_setReposType(1)
+                                    break;
                                 case "Internal/External Rotation":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
@@ -399,9 +424,7 @@ ModuleToolWindow {
                                 case "Inversion/Aversion":
                                     myContourDeformation.ui_setReposType(2)
                                     break;
-                                case "Lateral Flexion":
-                                    myContourDeformation.ui_setReposType(3)
-                                    break;
+
                             }
                         }
                     }

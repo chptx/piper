@@ -857,6 +857,12 @@ namespace piper {
             m_parameters.getActive()->appendValue(id, name, value);
 		}
 
+        void FEModel::appendParametersValue(const Id& id, std::string const& name, std::vector<unsigned int>const& value) {
+            std::vector<double> doubleValue(value.begin(), value.end());
+            m_parameters.getActive()->appendValue(id, name, doubleValue);
+        }
+
+
         void FEModel::setParametersValue(const Id& id, string const& name, vector<double>const& value) {
             m_parameters.getActive()->setValue(id, name, value);
         }

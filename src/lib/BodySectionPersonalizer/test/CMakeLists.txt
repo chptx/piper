@@ -21,6 +21,7 @@ endif()
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} hbm AnthropoModel gtest_main)
+add_definitions(-DSQLITE_DIR="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 
 if(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})

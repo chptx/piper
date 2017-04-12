@@ -285,7 +285,7 @@ namespace piper {
                             // fix all bone nodes
                             for (Id nodeId : temp)
                                 fixedNodes[inverseNid[nodeId]] = true;
-                            // use only surface nodes as control points
+                        // use only surface nodes as control points
                         }
                         controlNodesCandidatesBones.insert(controlNodesCandidatesBones.end(), temp.begin(), temp.end());
                     }

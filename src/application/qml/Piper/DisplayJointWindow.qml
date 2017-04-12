@@ -9,7 +9,8 @@ import Piper 1.0
 ModuleToolWindow
 {
     title: "Joint Display Options"
-
+    minimumHeight : 560
+    minimumWidth : 730
     //Component.onCompleted: setCurrentWindowSizeFixed()
     property int nb: 0;
     ColumnLayout
@@ -87,31 +88,31 @@ ModuleToolWindow
             }
             TableViewColumn
             {
-                width: 100
+                width: 250
                 role: "role"
                 title: "Joints"
             }
             TableViewColumn
             {
-                width: 70
+                width: 150
                 role: "entity1"
                 title: "Entity 1"
             }
             TableViewColumn
             {
-                width: 20
+                width: 40
                 role: "frame1"
                 title: "F1"
             }
             TableViewColumn
             {
-                width: 70
+                width: 150
                 role: "entity2"
                 title: "Entity 2"
             }
             TableViewColumn
             {
-                width: 20
+                width: 40
                 role: "frame2"
                 title: "F2"
             }           

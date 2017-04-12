@@ -1,10 +1,11 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
-
-<!ELEMENT anthropoComponent (name,parentPosition?,
-       ((centerPosition?,viapoint*) |
-        (centerPosition?,skinRegion,centerPosition?,controlPoint,orient,rotaxis) |
-        (type,scaling?,(componentReference?,component+)?))
-        )>
+        
+<!ELEMENT anthropoComponent (name,
+        (((parentPosition?,centerPosition?), 
+          ((viapoint*) |
+            (entity,controlPoint,orient,rotaxis))) |
+         (type,scaling?,(componentReference?,component+)?))
+          )>      
         
 <!ATTLIST anthropoComponent type (SEGMENT|SECTION|DIMENSION) #REQUIRED>
 
@@ -19,7 +20,7 @@
 
 
 <!-- AnthropoBodySection -->
-<!ELEMENT skinRegion (#PCDATA)>
+<!ELEMENT entity (#PCDATA)>
 <!ELEMENT controlPoint (#PCDATA)>
 <!ATTLIST controlPoint center CDATA #REQUIRED>
 <!ATTLIST controlPoint minmaxWidth CDATA #REQUIRED>

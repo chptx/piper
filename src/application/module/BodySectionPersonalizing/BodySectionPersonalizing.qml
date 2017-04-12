@@ -6,7 +6,6 @@ import QtQuick.Dialogs 1.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
-import piper.AnthropoModelDisplay 1.0
 import VtkQuick 1.0
 import "../anthropometry"
 
@@ -86,20 +85,6 @@ ModuleLayout
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
                 }
-//                ModuleToolWindowButton {
-//                    id: segmentButton
-//                    text:"Body \&Segment"
-//                    shortcutChar: 'G'
-//                    toolWindow: bodySegment
-//                    exclusiveGroup: moduletoolsGroup
-//                }
-//                ModuleToolWindowButton {
-//                    id: sectionButton
-//                    text:"Adjust/Define Body Sections"
-//                    shortcutChar: 'A'
-//                    toolWindow: bodySection
-//                    exclusiveGroup: moduletoolsGroup
-//                }
                 ModuleToolWindowButton {
                     id: dimensionButton
                     text:"Link Dimensions to Sections"
@@ -133,14 +118,15 @@ ModuleLayout
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
-                    if (visible)
+                    if (visible) {
                         myAnthropoModelDisplayGUI.refresh()
+//                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
+                    }
                 }
             }
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelCleared: {
-                    console.log("onAnthropoModelCleared")
                     if (visible)
                         myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
                 }
@@ -161,15 +147,7 @@ ModuleLayout
             }
             Connections {
                 target: myBodySectionPersonalizing
-                onCurrentBodySegmentChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
                 onCurrentComponentChanged: {
-//                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                 }
@@ -183,19 +161,13 @@ ModuleLayout
             }
             Connections {
                 target: myBodySectionPersonalizing
-                onCurrentBodySectionChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
                 onCurrentBodyDimChanged: {
                     if (visible)
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
                 }
             }
         }
+
         VtkViewerCommonTools
         {
 
@@ -206,12 +178,6 @@ ModuleLayout
         BodyDimension {
             id: bodyDimension
         }
-//        BodySegment {
-//            id: bodySegment
-//        }
-//        BodySection {
-//            id: bodySection
-//        }
         TargetDimension {
             id: targetDimension
         }
@@ -286,16 +252,16 @@ ModuleLayout
                 anthropoModelTree._myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 krigingdeformation._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySegment._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySegment._warningDialog = warningDialog
-//                bodySegment._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
-//                bodySection._myBodySectionPersonalizing = myBodySectionPersonalizing
-//                bodySection._warningDialog = warningDialog
                 bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myAnthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay()
-                bodyDimension._warningDialog = warningDialog
                 persoSourceTargetDialog._myBodySectionPersonalizing = myBodySectionPersonalizing
                 persoSourceTargetDialog._myAnthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay()
+                anthropoModelTree._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+                bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
+
+                bodyDimension._warningDialog = warningDialog
+                anthropoModelTree._warningDialog = warningDialog
+
             }
         }
     }

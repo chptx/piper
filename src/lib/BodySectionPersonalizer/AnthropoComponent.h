@@ -12,11 +12,13 @@
 #endif
 
 #include "hbm/types.h"
+#include "hbm/target.h"
 
 #include <tinyxml/tinyxml2.h>
 #include <Eigen/Geometry>
 
 #include <vtkSmartPointer.h>
+#include <vtkUnstructuredGrid.h>
 
 #include <vector>
 #include <array>
@@ -192,6 +194,8 @@ namespace piper {
             */
             virtual double getValue(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
             virtual double getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) = 0;
+            bool isDefinedFromParent() const { return m_fromParent; }
+            void setIsDefinedFromParent(bool const& truefalse);
             /*!
             *  \brief get the normalized position of the reference frame on parent component
             *
@@ -204,6 +208,19 @@ namespace piper {
             * \param value: the normalized position
             */
             void setPosition(double const& value);
+            /*!
+            *  \brief is a control point defined n parent
+            *
+            * \return: true or false
+            */
+            bool controlPointOnParent() const;
+            /*!
+            *  \brief defines if a control point is defined on parent
+            *
+            * \param value: the normalized position
+            */
+            void setControlPointOnParent(bool const& value);
+
             /*!
             *  \brief define a frame on the component at normalized position (the definition of the position depends of the componentNode Type
             *
@@ -243,19 +260,24 @@ namespace piper {
             void removeChild(AbstractAnthropoComponentNode * component);
             std::set<AbstractAnthropoComponentNode*>&  getChildren();
             std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
+            std::list<std::string> getRecursiveChildrenList() const;
+
+            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
             virtual bool checkComponentDimensions() const = 0;
-
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
+            virtual void clearLandmarksTarget();
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
-
+            bool m_fromParent;
             Eigen::Matrix3Xd m_controlpoints, m_component;
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
             AnthropoFrame m_sectionentity, m_TargetTransf;
             double m_position;
             bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
+            std::map<std::string, piper::hbm::Coord> m_landtargets;
 
             virtual bool const& isComputed() const;
             virtual bool compute(piper::hbm::HumanBodyModel *const model);
@@ -264,6 +286,7 @@ namespace piper {
             virtual void doCompute(piper::hbm::HumanBodyModel *const model) = 0;
 
             virtual void computeTarget(piper::hbm::HumanBodyModel *const model);
+            virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model)=0;
 
             bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
             virtual bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values) = 0;
@@ -271,7 +294,6 @@ namespace piper {
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
 
-            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
 
         };
@@ -356,29 +378,29 @@ namespace piper {
             */
             void setcontrolPointsPosition(std::vector<double> const& values);
             /*!
-            *  \brief get name  of the skin entities used to define the skin region
+            *  \brief get name  of the entities used to define the skin region
             *
-            * \return: vector of skin entity names
+            * \return: vector of entity names
             */
-            std::set<std::string> const& getSkinEntity() const;
+            std::set<std::string> const& getEntity() const;
             /*!
             *  \brief set name of the skin entities used to define the skin region
             *
-            * \param entitiesname: vector of skin entity names
+            * \param entitiesname: vector of entity names
             */
-            void setSkinEntity(std::vector<std::string> const& entitiesname);
+            void setEntity(std::vector<std::string> const& entitiesname);
             /*!
             *  \brief add skin entity used to define the skin region
             *
             * \param entityname: name of skin entity to add
             */ 
-            void setSkinEntity(std::string const& entityname);
+            void setEntity(std::string const& entityname);
             /*!
             *  \brief remove skin entity used to define the skin region
             *
             * \param entityname: name of skin entity to remove
             */
-            void removeSkinEntity(std::string const& entityname);
+            void removeEntity(std::string const& entityname);
             /*!
             *  \brief get angle that defines axial rotation of the body section
             *
@@ -432,16 +454,20 @@ namespace piper {
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) { return true; };
+
         private:
-            std::set<std::string> m_skinregion;
+            std::set<std::string> m_entities;
             //control point
             bool m_minmaxWidth, m_minmaxDepth, m_center;
             std::vector<double> m_pos_controlpoints;
             //section center and normale
             double m_rotY, m_rotaxis;
+            vtkSmartPointer<vtkUnstructuredGrid> m_envVTK;
 
             void doCompute(piper::hbm::HumanBodyModel *const model);
             bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values);
+            void doComputeTarget(piper::hbm::HumanBodyModel *const model);
 
             struct sort_pred {
                 bool operator()(const std::pair<size_t, double> &left, const std::pair<size_t, double> &right) {
@@ -485,9 +511,10 @@ namespace piper {
             /*!
             *  \brief get the target value for body dimension
             *
+            * \param model: a human body model
             * \return: the target value
             */
-            double const& getTargetValue() const;
+            double getTargetValue(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief get anthropometric component associated wth the body dimension with weight
             *
@@ -545,9 +572,15 @@ namespace piper {
             /*!
             *  \brief set target value of the body section
             *
-            * \param value: target value of the body section
+            * \param value: the target value
             */
-            void setTargetValue(double const& value);
+            bool setTargetValue(double const& value);
+            /*!
+            *  \brief set target value of the body section
+            *
+            * \param value: AnthropometricDimensionTarget
+            */
+            bool setTargetValue(hbm::AnthropometricDimensionTarget const& target);
             /*!
             *  \brief return true if a target value is defined
             *
@@ -565,7 +598,7 @@ namespace piper {
             * \param type: type of dimension
             * \return value: value of the dimension
             */
-            double getValue(piper::hbm::HumanBodyModel *const model);
+            double getValue(piper::hbm::HumanBodyModel *const model) const;
             /*!
             *  \brief check if the component is defined (with minimal description available)
             *
@@ -614,7 +647,6 @@ namespace piper {
                 ScalingMatrix scalingmatrix = _scalingmatrix.asDiagonal();
                 scaling = scalingmatrix * scaling;
                 double crit = _target - AnthropoBodySection::computeSectionCircumference(scaling * _component);
-                //std::cout << "for x = " << x << " target : " << _target << " current : " << AnthropoBodySection::computeSectionCircumference(scaling * _component) << std::endl;
                 return abs(crit);
             }
             double _target;

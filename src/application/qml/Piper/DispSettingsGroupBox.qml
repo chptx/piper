@@ -5,6 +5,7 @@ import QtQuick.Layouts 1.0
 GroupBox
 {
     title: "Viewer settings"
+	flat: true
     GridLayout
     {
         anchors.centerIn: parent
@@ -62,8 +63,8 @@ GroupBox
         Button
         {
             id: buttonRenderEdges
-            Layout.row: 1
-            Layout.column : 0
+            Layout.row: 0
+            Layout.column : 3
             iconSource: "qrc:///icon/element-edges.png"
             tooltip: "Toggle see element edges"
             checkable: true
@@ -79,7 +80,7 @@ GroupBox
         {
             id: buttonRenderNormals
             Layout.row: 1
-            Layout.column : 1
+            Layout.column : 0
             iconSource: "qrc:///icon/element-normal.png"
             tooltip: "Toggle see element normals"
             checkable: true
@@ -96,7 +97,7 @@ GroupBox
         {
             id: buttonDisplayOriginAxis
             Layout.row: 1
-            Layout.column : 2
+            Layout.column : 1
             iconSource: "qrc:///icon/origin-axis.png"
             tooltip: "Toggle see origin axis"
             checkable: true
@@ -112,8 +113,8 @@ GroupBox
         }
         Button
         {
-            Layout.row: 2
-            Layout.column : 0
+            Layout.row: 1
+            Layout.column : 2
             iconSource: "qrc:///icon/reset-camera-x.png"
             tooltip: "Set Camera in X Direction"
             onClicked:
@@ -123,8 +124,8 @@ GroupBox
         }
         Button
         {
-            Layout.row: 2
-            Layout.column : 1
+            Layout.row: 1
+            Layout.column : 3
             iconSource: "qrc:///icon/reset-camera-y.png"
             tooltip: "Set Camera in Y Direction"
             onClicked:
@@ -135,7 +136,7 @@ GroupBox
         Button
         {
             Layout.row: 2
-            Layout.column : 2
+            Layout.column : 1
             iconSource: "qrc:///icon/reset-camera-z.png"
             tooltip: "Set Camera in Z Direction"
             onClicked:
@@ -145,8 +146,8 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 3
-            Layout.column : 0
+            Layout.row: 2
+            Layout.column : 2
             iconSource: "qrc:///icon/clip.png"
             tooltip: "Clipping Plane"
             toolWindow: clippingPlaneWindow

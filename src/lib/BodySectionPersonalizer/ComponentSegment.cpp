@@ -122,46 +122,40 @@ void AnthropoBodySegment::checkmetadata(piper::hbm::HumanBodyModel const * const
     }
 }
 
-std::set<std::string> AnthropoBodySegment::getProxLandmarks() const {
-    if (m_viapoint.size() > 0)
-        return  *m_viapoint.begin();
-    else
-        return std::set<std::string>();
-}
+
 
 std::vector<std::set<std::string>> const& AnthropoBodySegment::getLandmarks() const {
     return m_viapoint;
 }
 
-std::set<std::string> AnthropoBodySegment::getDistLandmarks() const {
-    if (m_viapoint.size() > 0)
-        return m_viapoint.back();
-    else
-        return std::set<std::string>();
-}
 
-void AnthropoBodySegment::addProxLandmarks(std::string const& name) {
-    m_viapoint.begin()->insert(name);
+void AnthropoBodySegment::addLandmark(size_t n, std::string const& landname) {
+    m_viapoint[n].insert(landname);
     setComputed(false);
 }
 
-void AnthropoBodySegment::removeProxLandmarks(std::string const& name) {
-    m_viapoint.begin()->erase(name);
+
+void AnthropoBodySegment::removeLandmark(size_t n, std::string const& landname) {
+    m_viapoint[n].erase(landname);
     setComputed(false);
 }
 
-void AnthropoBodySegment::addDistLandmarks(std::string const& name) {
-    m_viapoint.back().insert(name);
+void AnthropoBodySegment::insertViapoint(size_t n) {
+    m_viapoint.insert(m_viapoint.begin() + n, std::set<std::string>());
+    m_cp_viapoint.insert(m_cp_viapoint.begin() + n, false);
+    m_cp_landmark.insert(m_cp_landmark.begin() + n, false);
     setComputed(false);
 }
 
-void AnthropoBodySegment::removeDistLandmarks(std::string const& name) {
-    m_viapoint.back().erase(name);
+void AnthropoBodySegment::removeViapoint(size_t n) {
+    m_viapoint.erase(m_viapoint.begin() + n);
+    m_cp_viapoint.erase(m_cp_viapoint.begin() + n);
+    m_cp_landmark.erase(m_cp_landmark.begin() + n);
     setComputed(false);
 }
 
 bool AnthropoBodySegment::isDefined() const {
-    if (m_position != -1.0 || m_centerParent) {
+    if (m_fromParent || m_centerParent) {
         return (m_viapoint.size() >= 1 && parent != nullptr && parent->isDefined());
     }
     else {
@@ -174,7 +168,8 @@ bool AnthropoBodySegment::isDefined() const {
 
 double AnthropoBodySegment::getValueTarget(piper::hbm::HumanBodyModel *const model, AnthropoDimensionType const& type) {
     double value = -1.0;
-    if (!compute(model))
+    computeTarget(model);
+    if (!m_isTargetComputed)
         return value;
     if (type == AnthropoDimensionType::SEGMENT_MULTILENGTH) {
         //compute norm of inter segment
@@ -207,42 +202,46 @@ double AnthropoBodySegment::getValue(piper::hbm::HumanBodyModel *const model, An
 }
 
 void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
-    //std::cout << "doCompute segment 0 " << m_component.cols() << std::endl;
     m_component.resize(3, 0);
     m_controlpoints.resize(3, 0);
     m_sectionentity.setIdentity();
+    int numbercp = 0;
     int number = 0;
-    if (m_position != -1.0 && m_cp_onparent)
-        number++;
-
+    if (m_fromParent && m_cp_onparent)
+        numbercp++;
+    // how many control point and component points we have to define
     std::vector<bool>::const_iterator it_viapoint = m_cp_viapoint.begin();
-    std::vector<bool>::const_iterator it_landmark = m_cp_landmark.begin();
+    std::vector<bool>::const_iterator it_landmark = m_cp_landmark.begin(); 
     for (auto const& cur : m_viapoint) {
-        if (*it_viapoint)
+        if (cur.size() > 0) {
             number++;
+            if (*it_viapoint)
+                numbercp++;
+        }
         if (*it_landmark)
-            number += (int)cur.size();
+            numbercp += (int)cur.size();
         it_viapoint++;
         it_landmark++;
     }
-    m_controlpoints.resize(3, number);
+    m_controlpoints.resize(3, numbercp);
 
-    if (m_position != -1.0)
-        m_component.resize(3, m_viapoint.size() + 1);
+    if (m_fromParent)
+        m_component.resize(3, number + 1);
     else
-        m_component.resize(3, m_viapoint.size());
+        m_component.resize(3, number);
 
     int count = 0;
-    if (m_position != -1.0) {
-        //std::cout << "doCompute segment 1 " << m_name << "get parent position " << parent->name() << std::endl;
+    int count_cp = 0;
+    if (m_fromParent) {
         AnthropoFrame local = parent->getPointatPosition(model, m_position);
         m_component.col(count) = local.translation();
-        if (m_cp_onparent)
-            m_controlpoints.col(count) = local.translation();
+        if (m_cp_onparent) {
+            m_controlpoints.col(count_cp) = local.translation();
+            count_cp++;
+        }
         count++;
     }
 
-    int count_cp = count;
     it_viapoint = m_cp_viapoint.begin();
     it_landmark = m_cp_landmark.begin();
     for (auto const& cur : m_viapoint) {
@@ -264,27 +263,20 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
                 count_cp++;
             }
         }
-        else
-            m_component.col(count) = hbm::Coord(0.0, 0.0, 0.0);
+
         count++;
         it_landmark++;
         it_viapoint++;
     }
-
-    //m_controlpoints = m_component;
-    //std::cout << "doCompute segment 3 " << m_component.size() << std::endl;
     //
     hbm::Coord normalsection = m_component.col(m_component.cols() - 1) - m_component.col(0);
     normalsection.normalize();
-    //std::cout << "doCompute segment 3-0 " << m_name << std::endl;
     Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(2));
     axisref.normalize();
     double angle = acos(normalsection.dot(m_sectionentity.linear().col(2)));
-    //std::cout << "doCompute segment 3-1 " << m_name << std::endl;
     Eigen::AngleAxisd realign(-angle, axisref);
     Eigen::Isometry3d transformation;
     transformation.setIdentity();
-    //std::cout << "doCompute segment 3-2 " << m_name << std::endl;
     transformation = realign * transformation;
     m_sectionentity = transformation * m_sectionentity;
 
@@ -292,20 +284,35 @@ void AnthropoBodySegment::doCompute(piper::hbm::HumanBodyModel *const model) {
         m_sectionentity.translation() = m_component.col(0);
     else 
         m_sectionentity.translation() = getCenterFromParentIntersection(parent, model);
-    //std::cout << "doCompute segment 3-3 " << m_name << std::endl;
     setComputed(true);
-    //std::cout << "doCompute segment 4 " << m_name << std::endl;
 }
 
-void AnthropoBodySegment::setControlPointViaPoint(bool const& truefalse) {
-    //m_cp_viapoint = truefalse; 
-    //setComputed(false);
+void AnthropoBodySegment::setControlPointViaPoint(size_t n, bool const& truefalse) {
+    if (n >= 0 && n < m_cp_viapoint.size() && m_cp_viapoint[n] != truefalse) {
+        m_cp_viapoint[n] = truefalse;
+        setComputed(false);
+    }
 }
  
-void AnthropoBodySegment::setControlPointtLandmark(bool const& truefalse) { 
-    //m_cp_landmark = truefalse; 
-    //setComputed(false);
+void AnthropoBodySegment::setControlPointtLandmark(size_t n, bool const& truefalse) {
+    if (n >= 0 && n < m_cp_landmark.size() && m_cp_landmark[n] != truefalse) {
+        m_cp_landmark[n] = truefalse;
+        setComputed(false);
+    }
 }
+
+bool AnthropoBodySegment::getControlPointtLandmark(size_t n) const {
+    if (n >= 0 && n < m_cp_landmark.size())
+        return m_cp_landmark[n];
+    else return false;
+}
+
+bool AnthropoBodySegment::getControlPointViaPoint(size_t n) const {
+    if (n >= 0 && n < m_cp_viapoint.size())
+        return m_cp_viapoint[n];
+    else return false;
+}
+
 
 bool AnthropoBodySegment::checkComponentDimensions() const {
     // if only one dim, it is ok
@@ -315,11 +322,12 @@ bool AnthropoBodySegment::checkComponentDimensions() const {
         return true;
 }
 
+
 bool AnthropoBodySegment::doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & scales) {
     for (auto const& cur : m_dim) {
         if (cur->isDefined() && cur->isTargetValueDefined()) {
             double current = cur->getValue(model);
-            double target = cur->getTargetValue();
+            double target = cur->getTargetValue(model);
             double weight = cur->getScalingWeight(this);
             double scale = weight * target / current;
             switch (cur->getType()) {
@@ -421,10 +429,6 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
 
         // get the difference of the two closest points
         double ShortDist = (w + P1inter - P2inter).norm();  // =  S1(sc) - S2(tc)
-
-        //std::cout << "P1inter : " << P1inter[0] << " , " << P1inter[1] << " , " << P1inter[2] << std::endl;
-        //std::cout << "P2inter : " << P2inter[0] << " , " << P2inter[1] << " , " << P2inter[2] << std::endl;
-        //std::cout << "dist(P1inter,P2inter) : " << ShortDist << std::endl;
         return P1inter;
     }
     else {
@@ -457,6 +461,92 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
         return S1P0 + sI * u;
 
     }
+}
+
+bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) {
+    // we can set landmark target for mono segment
+    if ((!m_fromParent && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_fromParent))
+        return true;
+
+    // check if all required landmarks are defined
+    size_t nland=0;
+    for (auto const& landlist : m_viapoint) {
+        nland += landlist.size();
+        for (auto const& land : landlist) {
+            if (landtargets.find(land) != landtargets.end())
+                m_landtargets[land] = landtargets.at(land);
+        }
+    }
+    if (m_landtargets.size() == 0 || m_landtargets.size() == nland)
+        return true;
+    else {
+        m_landtargets.clear();
+        return false;
+    }
+    setTargetComputed(false);
+}
+
+void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const model) {
+    m_componentTarget.resize(3, m_component.cols());
+    m_controlpointsTarget.resize(3, m_controlpoints.cols());
+
+    int count = 0;
+    int count_cp = 0;
+    if (m_fromParent) {
+        AnthropoFrame local = parent->getPointatPosition(model, m_position);
+        m_componentTarget.col(count) = local.translation();
+        if (m_cp_onparent) {
+            m_controlpointsTarget.col(count_cp) = local.translation();
+            count_cp++;
+        }
+        count++;
+    }
+    std::vector<bool>::const_iterator it_viapoint = m_cp_viapoint.begin();
+    std::vector<bool>::const_iterator it_landmark = m_cp_landmark.begin();
+    for (auto const& cur : m_viapoint) {
+        Eigen::Matrix3Xd mat;
+        mat.resize(3, cur.size());
+        if (cur.size() > 0) {
+            Eigen::Matrix3Xd::Index n = 0;
+            for (auto const& curl : cur) {
+                mat.col(n) = m_landtargets.at(curl);
+                if (*it_landmark) {
+                    m_controlpointsTarget.col(count_cp) = mat.col(n);
+                    count_cp++;
+                }
+                n++;
+            }
+            m_componentTarget.col(count) = mat.rowwise().sum().array() / cur.size();
+            if (*it_viapoint) {
+                m_controlpointsTarget.col(count_cp) = mat.rowwise().sum().array() / cur.size();
+                count_cp++;
+            }
+        }
+
+        count++;
+        it_landmark++;
+        it_viapoint++;
+    }
+    //compute component target using scaling
+    AnthropoFrame scaling;
+    scaling.setIdentity();
+    double scalefactor = (m_componentTarget.col(1) - m_componentTarget.col(0)).norm() / (m_component.col(1) - m_component.col(0)).norm();
+    Eigen::Vector3d scales(1, 1, scalefactor);
+    ScalingMatrix scalingmatrix = scales.asDiagonal();
+    scaling = scalingmatrix * scaling;
+    // compute rotation to reach target component
+    Coord newZ = m_componentTarget.col(1) - m_componentTarget.col(0);
+    newZ.normalize();
+    Eigen::Vector3d axisref = newZ.cross(m_sectionentity.linear().col(2));
+    axisref.normalize();
+    double dotscalar = newZ.dot(m_sectionentity.linear().col(2));
+    double angle = acos(dotscalar);
+
+    Eigen::Isometry3d transformation;
+    transformation = Eigen::Translation3d(m_componentTarget.col(0)) * Eigen::AngleAxisd(-angle, axisref) * Eigen::Translation3d(m_component.col(0)).inverse();
+
+    m_TargetTransf = m_TargetTransf *transformation *  m_sectionentity * scaling * m_sectionentity.inverse();
+    setTargetComputed(true);
 }
 
 #pragma endregion AnthropoBodySegment

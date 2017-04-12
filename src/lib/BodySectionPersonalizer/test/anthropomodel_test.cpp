@@ -1,5 +1,6 @@
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "anatomyDB/query.h"
+#include "hbm/target.h"
 
 #include <boost/filesystem.hpp>
 
@@ -17,11 +18,7 @@ protected:
     }
 };
 
-
-
-
 TEST(anthropomodel_test, widthScaling) {
-    anatomydb::init("./");
     HumanBodyModel hbm;
     AnthropoModel anthropomodel;
     hbm.setSource("model_Cylinder_description_LSDyna.pmr");
@@ -143,4 +140,39 @@ TEST(anthropomodel_test, segmentintersect2) {
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[0], -28.3471239, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.462967, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 96.092008, 1e-4);
+}
+
+
+TEST(anthropomodel_test, test_landmarktargets) {
+    HumanBodyModel hbm;
+    AnthropoModel anthropomodel;
+    hbm.setSource("model_Cylinder_description_LSDyna.pmr");
+    hbm.fem().updateVTKRepresentation();
+    hbm.fem().getFEModelVTK()->setMeshAsEntities(hbm.metadata().entities(), hbm.fem(), true);
+    anthropomodel.read("anthropoModelCylinder_landTarget.xml");
+    anthropomodel.setModel(&hbm);
+    // load target file
+    TargetList taretlist;
+    taretlist.read("target_anthropoModelCylinder.ptt");
+    //set landmark target for segment
+    anthropomodel.setLandmarksTarget(taretlist.landmark);
+ }
+
+TEST(anthropomodel_test, test_relativedimension) {
+    HumanBodyModel hbm;
+    AnthropoModel anthropomodel;
+    hbm.setSource("model_Cylinder_description_LSDyna.pmr");
+    hbm.fem().updateVTKRepresentation();
+    hbm.fem().getFEModelVTK()->setMeshAsEntities(hbm.metadata().entities(), hbm.fem(), true);
+    anthropomodel.read("anthropoModelCylinder_widthScaling.xml");
+    anthropomodel.setModel(&hbm);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setScalingRelative(true);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(1.5);
+    double targetlengthvalue = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
+    EXPECT_NEAR(targetlengthvalue, 150, 1e-5);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setScalingRelative(false);
+    anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(140);
+    double targetlengthvalue2 = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
+    EXPECT_NEAR(targetlengthvalue2, 140, 1e-5);
+
 }

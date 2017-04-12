@@ -552,6 +552,70 @@ namespace piper
             }
         }
 
+        void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+            // replace landname by metadata landname
+            std::map<std::string, piper::hbm::Coord> landtarget;
+            for (auto const& cur : landtargets) {
+                hbm::LandmarkTarget::ValueType coordval = cur.value();
+                if (coordval.size() != 3) {
+                    std::stringstream str;
+                    str << "[FAILED] Set target landmarks for segment: " << std::endl;
+                    str << "Target coordinates for landmark " << cur.landmark << " is incomplete." << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+                Coord coord(coordval[0], coordval[1], coordval[2]);
+
+                std::vector<std::string> syn;
+                if (anatomydb::isLandmark(cur.landmark))
+                    syn = anatomydb::getSynonymList(cur.landmark);
+                else
+                    syn.push_back(cur.landmark);
+                for (auto const& cursyn : syn) {
+                    if (m_hbm->metadata().hasLandmark(cursyn)) {
+                        landtarget[cursyn] = coord;
+                        break;
+                    }
+                }
+            }
+
+            for (auto & comp : m_components) {
+                if (!comp.second->setLandmarksTarget(landtarget)) {
+                    std::stringstream str;
+                    str << "[FAILED] Set target landmarks for segment: " << std::endl;
+                    str << "Missing landmarks target to fully describe the segment " << comp.first << "." << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
+            }
+        }
+
+
+        std::list<std::string> AnthropoModel::listComponents() const {
+            std::list<std::string> list;
+            for (auto const& cur : m_components)
+                list.push_back(cur.first);
+            return list;
+        }
+
+        std::set<std::string> AnthropoModel::getRootComponentName() const {
+            m_roots.clear();
+            for (auto const & cur : m_components) {
+                if (!cur.second->hasParent())
+                    m_roots.insert(cur.second->name());
+            }
+            return m_roots;
+        }
+
+        void AnthropoModel::clearTargetsValue() {
+            std::set<std::string> const listdim = listAnthropoBodyDimension();
+            for (auto const& dim : m_bodydimension) {
+                dim.second->setTargetValue(-1);
+            }
+        }
+
+#pragma region Topology Aware Kriging
+
         void AnthropoModel::setUseGeodesicSkin(bool usegeo)
         {
             if (usegeo != m_useGeodesicSkin)
@@ -1172,5 +1236,8 @@ namespace piper
                 m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
             }
         }
+
+#pragma endregion
+
     }
 }

@@ -24,7 +24,6 @@ ModuleToolWindow
     property alias dimensionSectionTabItem: tabsection.item
 
     onVisibleChanged: {
-        console.log("Body Dimensions onVisibleChanged")
          _myBodySectionPersonalizing.setCurrentBodyDim("");
         dimTabView.getTab(dimTabView.currentIndex).item.currentDimension =  ""
         dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp("")

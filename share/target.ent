@@ -6,7 +6,7 @@
         (joint) |
         (isRelative?,frameSource,frameTarget) |
         (hbmparameter) |
-        (posture?))
+        (scale?,posture?))
         )>
 
 <!ATTLIST target type (FixedBone|Landmark|Joint|FrameToFrame|ScalingParameter|AnthropometricDimension|Age|Weight|Height|ControlPoint) #REQUIRED>
@@ -21,7 +21,7 @@
 <!ATTLIST units mass (kg|hg|g|dg|cg|mg) #IMPLIED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
-
+<!ATTLIST value scale (true|false) #IMPLIED>
 <!-- target type FixedBone -->
 <!ELEMENT bone (#PCDATA)>
 

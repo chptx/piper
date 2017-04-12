@@ -38,12 +38,8 @@ Creates a new Piper model from a human body model (From finite element model or 
 - <b>Project &rarr; Import &rarr; Import Piper metadata</b> :
 Import Piper metadata from a <tt>.pmr</tt> file metadata with selection of metadata types to import 
 \image html app_importMetadata.png "Import metadata from pmr file" 
-- <b>Project &rarr; Import &rarr; Import Piper HBM</b> :
-Import a Piper model from a <tt>.pmd</tt> file, geometry and metadata.
 - <b>Project &rarr; Export &rarr; Export HBM to vendor files</b> :
 Exports the model (transformed by the Piper application) in a new directory. It Generates a copy of the original Finite Element Model files in the selected output directory with updated node coordinates and updated parameter values.
-- <b>Project &rarr; Export &rarr; Export Piper model</b> :
-Export the Piper model, the geometry in the <tt>.vtu</tt> in the VTK format, and metadata in the <tt>.pmd</tt> file.
 - <b>Project &rarr; Export &rarr; Export Piper metadata</b> :
 Export Piper metadata to a <tt>.pmr</tt> file with selection of metadata types to export. All current metadata of selected types are deleted and replaced by imported ones.
 \image html app_exportMetadata.png "Import metadata from pmr file" 
@@ -75,7 +71,7 @@ Available modules integrated in the PIPER application can be selected in the mod
 
 \section secGuimoduleParam Module parameters
 
-Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The meaning of these parameters are described in respective module documentation pages. The modules parameters are saved in the project <tt>.ppj</tt> file.
+Some modules have parameters which can be set in the <em>Module Parameters</em> dialog accessible in the Project menu and a tool icon. The description of these parameters can be display with the \e Help button. The modules parameters are saved in the project <tt>.ppj</tt> file.
 
 \image html app_moduleParameter.png "Set modules parameters"
 \image latex app_moduleParameter.png "Set modules parameters" width=0.5\textwidth
@@ -163,6 +159,29 @@ The following figure shows an exemplar workflow for model exploration using blan
 
 \image html 3dDisplayVtkExample.png "Simple exploration workflow - select elements by box -> blank selected elements -> compute and visualize quality to inspect the elements inside (the See element edges option is turned on)" width=0.25\textwidth
 \image latex 3dDisplayVtkExample.png "Selecting by box" width=0.25\textwidth
+
+\subsubsection secDisplay3DVtkMetadataEditor Metadata Editing Tools
+In this group of buttons, there is one button for each type of metadata for editing the respective type of metadata (left to right, top to bottom): Entity Editor, Landmark Editor, Named Metadata Editor, Joint Editor, Control Point Editor.
+.
+<b>Entity Editor</b>
+\anchor guiIV \image html 3dDisplayVtkEntityEditor.png "Entity Editor" 
+\image latex 3dDisplayVtkEntityEditor.png "Entity Editor" width=0.2\textwidth
+.
+<b>Landmark Editor</b>
+\anchor guiV \image html 3dDisplayVtkLandmarkEditor.png "Landmark Editor" 
+\image latex 3dDisplayVtkLandmarkEditor.png "Landmark Editor" width=0.2\textwidth
+.
+<b>Named Metadata Editor</b>
+\anchor guiVI \image html 3dDisplayVtkNamedMetadataEditor.png "Named Metadata Editor" 
+\image latex 3dDisplayVtkNamedMetadataEditor.png "Named Metadata Editor" width=0.2\textwidth
+.
+<b>Joint Editor</b>
+\anchor guiVII \image html 3dDisplayVtkJointEditor.png "Joint Editor" 
+\image latex 3dDisplayVtkJointEditor.png "Joint Editor" width=0.2\textwidth
+.
+<b>Control Point Editor</b>
+\anchor guiVIII \image html 3dDisplayVtkControlPointEditor.png "Control Point Editor" 
+\image latex 3dDisplayVtkControlPointEditor.png "Control Point Editor" width=0.2\textwidth
 
 \subsection secDisplay3DSofa Physics simulation viewer
 This viewer is utilized in the \ref modulePhysPosiInter and \ref modulePhysPosiDeform modules. The model displayed in this viewer is derived from the loaded FE model specifically for the purpose of physics based positioning. This means that the tools available in the \ref secDisplay3DVtk are not available here, because the displayed model is technically not the original one.\n

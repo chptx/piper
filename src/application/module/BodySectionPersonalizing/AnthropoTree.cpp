@@ -142,7 +142,7 @@ namespace piper {
             QList<AnthropoTreeItem*> parents;
             parents << parent;
 
-            std::set<std::string> const& rootcomponent = anthropopmodel.getRootComponentName();
+            std::set<std::string> rootcomponent = anthropopmodel.getRootComponentName();
             for (auto const& curroot : rootcomponent) {
                 AbstractAnthropoComponentNode const* curNode = anthropopmodel.getAnthropoComponent(curroot);
                 QList<QVariant> curdata;

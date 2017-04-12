@@ -188,6 +188,7 @@ namespace piper {
 				addEntity(name.toStdString(), vid1D, vid2D, vid3D, update);
 			}
 			else{
+				cout << "test" << std::endl;
 				addGenericMetadata(name.toStdString(), vid1D, vid2D, vid3D, update);
 			}
 		}
@@ -293,6 +294,9 @@ namespace piper {
 			if (create == 0){
 				addLandmark(name.toStdString(), type.toStdString(), vId, update);
 			}
+			else if (create == 1){
+				addControlPoint(name.toStdString(), type.toStdString(), vId, update);
+			}
 		}
 	}
 
@@ -381,6 +385,69 @@ namespace piper {
 		emit Context::instance().metadataChanged();
 		Context::instance().display().Refresh(false);
 	}
+
+
+	void MetaEditor::addControlPoint(std::string name, std::string type, VId vId, int update){
+		if (vId.size() > 0){
+			FEModel& m_fem = Context::instance().project().model().fem();
+			Metadata& m_meta = Context::instance().project().model().metadata();
+			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
+
+			std::string typeStr = type;
+			InteractionControlPointSet::ControlPointRole m_role;
+			std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::toupper);
+			if (typeStr == "NONE"){
+				m_role = InteractionControlPointSet::ControlPointRole::CONTROLPOINT_ROLENOTSET;
+			}
+			else if (typeStr == "SOURCE"){
+				m_role = InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE;
+			}
+			else if (typeStr == "TARGET"){
+				m_role = InteractionControlPointSet::ControlPointRole::CONTROLPOINT_TARGET;
+			}
+
+			if (update == 0){
+				InteractionControlPoint newObject(name, vId);
+                InteractionControlPointSet s;
+				s.setControlPointRole(m_role);
+                s.setName(name);
+                newObject.setAssociation(name);
+                s.addControlPointSubset(newObject);
+				if (!m_meta.hasInteractionControlPoint(name)){
+					m_meta.addInteractionControlPoint(s);
+				}
+				else{
+					pInfo() << WARNING << QStringLiteral("Control Point with this name already exists, enter an new name");
+					return;
+				}
+			}
+			else{
+                InteractionControlPoint object = m_meta.interactionControlPoint(name, name);
+				for (auto it = vId.begin(); it != vId.end(); ++it) {
+					object.addNodeId(*it);
+				}
+			}
+			if (update != 0){
+				removeControlPointActors(name);
+			}
+
+			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
+			{
+				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
+			}
+			Context::instance().display().RemoveNonpersistentActors();
+			Context::instance().display().DeselectAllActors();
+			Context::instance().display().deselectAllPoints();
+
+			if (update == 0){
+				new_controlpoints.push_back(name);
+			}
+		}
+		emit Context::instance().metadataChanged();
+		Context::instance().display().Refresh(false);
+	}
+
+
 	/*
 	void MetaEditor::updateLandmarkPoints(){
 	auto updatedActors = Context::instance().display().updatedActors;
@@ -943,14 +1010,40 @@ namespace piper {
 	}
 	*/
 #pragma region RemoveMetadata
-	/*
-	void MetaEditor::removeLandmarkActors(std::string name){
-	std::vector<std::string> landmarks = metaViewManager.getLandmarkActorNames(name);
-	for (auto const& value : landmarks) {
-	Context::instance().display().RemoveActor(value, true);
+
+	std::vector<std::string> MetaEditor::getControlPointActorNames(std::string name){
+		std::vector<std::string> controlPoints;
+		auto actors = Context::instance().display().GetDisplayActors();
+		for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
+		{
+			if (it->first.find("CP#" + name) != std::string::npos){
+				std::cout << it->first << std::endl;
+				controlPoints.push_back(it->first);
+			}
+		}
+		return controlPoints;
 	}
+	
+	void MetaEditor::removeControlPointActors(std::string name){
+		std::vector<std::string> landmarks = getControlPointActorNames(name);
+		for (auto const& value : landmarks) {
+			Context::instance().display().RemoveActor(value, true);
+		}
 	}
-	*/
+
+	void MetaEditor::removeControlPoint(QString name){
+		if (!Context::instance().project().model().empty()) {
+			Metadata& m_meta = Context::instance().project().model().metadata();
+			m_meta.removeInteractionControlPoint(name.toStdString());
+			removeControlPointActors(name.toStdString());
+
+			Context::instance().display().Refresh(false);
+			Context::instance().display().RemoveNonpersistentActors();		
+
+			emit Context::instance().metadataChanged();
+		}
+	}
+
 	void MetaEditor::removeEntity(QString name){
 		if (!Context::instance().project().model().empty()) {
 			Metadata& m_meta = Context::instance().project().model().metadata();

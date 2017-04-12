@@ -8,28 +8,34 @@ import QtQml.Models 2.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
     title: "Anthropometric Component"
-    //width : childrenRect.width + 20
+    width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
+    property AnthropoModelDisplay _myAnthropoModelDisplay
+    property MessageDialog _warningDialog
+
+    property double _windowheight
 
 
-
-
-
-    MessageDialog {
-        id: warningDialog
-        title: "WARNING:"
-        icon: StandardIcon.Warning
-        text: "This name already exist."
-        standardButtons: StandardButton.Ok
+    Component {
+        id: bodysectionProperties
+        BodySection  { }
     }
-
+    Component {
+        id: bodysegmentProperties
+        BodySegment  {
+            Component.onCompleted: {
+                _myAnthropoModelDisplay = window._myAnthropoModelDisplay
+            }
+        }
+    }
     GridLayout {
         anchors.fill: parent
         anchors.margins : itemMargin
@@ -48,10 +54,7 @@ ModuleToolWindow
             placeholderText: qsTr("component name")
             property bool spy
             onAccepted: {
-                //                console.log("onAccepted " + name.text)
                 name.spy = _myBodySectionPersonalizing.renameComponent(_myBodySectionPersonalizing.currentComponent, name.text)
-                //                if (!(spy))
-                //                    _warningDialog.open()
                 if (spy) {
                     _myBodySectionPersonalizing.currentComponent = name.text
                 }
@@ -76,27 +79,170 @@ ModuleToolWindow
             Layout.columnSpan: 1
             Layout.fillWidth : true
             model: [ "SECTION", "SEGMENT" ]
-            currentIndex: {
-                if (_myBodySectionPersonalizing!==null)
-                    find(_myBodySectionPersonalizing.currentComponentType)
-                else
-                    -1
-            }
-            Connections {
-                target: _myBodySectionPersonalizing
-                onCurrentComponentChanged: comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
+            enabled: false
+//            currentIndex: {
+//                if (_myBodySectionPersonalizing!==null)
+//                    find(_myBodySectionPersonalizing.currentComponentType)
+//                else
+//                    -1
+//            }
+            onModelChanged:  {
+                if (_myBodySectionPersonalizing != null)
+                    comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
             }
         }
+        Label {
+            Layout.columnSpan: 1
+            Layout.fillWidth : true
+            text: "Parent"
+        }
+        ComboBox {
+            id: compparent
+            Layout.columnSpan: 1
+            Layout.fillWidth : true
+            model: _myBodySectionPersonalizing.listComponents
+            enabled: true
+            onModelChanged: {
+                compparent.currentIndex=-1
+            }
+
+            onActivated:  {
+                if (_myBodySectionPersonalizing !== null && index > -1 && _myBodySectionPersonalizing.currentComponentParent !== textAt(index)) {
+                    _myBodySectionPersonalizing.currentComponentParent = textAt(index)
+                }
+            }
+        }
+
+        Label {
+            Layout.columnSpan: 1
+            Layout.fillWidth : true
+            text: "center scaling"
+        }
+        CheckBox {
+            id: compCenterCheck
+            Layout.fillWidth : true
+            enabled: _myBodySectionPersonalizing.currentComponentParent !== "none"
+            text: qsTr("on parent")
+            onClicked: {
+                if (_myBodySectionPersonalizing.centerScaleOnParent !== checked)
+                    _myBodySectionPersonalizing.centerScaleOnParent=checked
+            }
+            Component.onCompleted:  {
+                if (_myBodySectionPersonalizing !== null)
+                    checked = _myBodySectionPersonalizing.centerScaleOnParent
+            }
+        }
+
+        GroupBox {
+            id: compGroupParent
+            checkable: true
+            property double value_position: 0.0;
+            Layout.columnSpan: 2
+            Layout.fillWidth : true
+            flat: false
+            title: "Position on parent"
+            onCheckedChanged: {
+                _myBodySectionPersonalizing.isDefinedFromParent = checked
+            }
+            Component.onCompleted:  {
+                if (_myBodySectionPersonalizing !== null)
+                    checked = _myBodySectionPersonalizing.isDefinedFromParent
+            }
+            GridLayout {
+                anchors.fill: parent
+                anchors.margins : itemMargin
+                columns: 2
+                enabled: compGroupParent.checked
+                SpinSliderComponent {
+                    id: positionComp
+                    title: "position"
+                    Layout.columnSpan: 2
+                    Layout.fillWidth : true
+                    incValue: 0.01
+                    maxValue: 1
+                    minValue: 0
+                    decimals: 2
+                    valueComponent: compGroupParent.value_position
+                    onValueFinalized: {
+                        if (_myBodySectionPersonalizing !== null) {
+                            compGroupParent.value_position = positionComp.valueComponent
+                            _myBodySectionPersonalizing.currentComponentPosition = positionComp.valueComponent
+                        }
+                    }
+                }
+                Label {
+                    Layout.columnSpan: 1
+                    text: "Define Contol Point"
+                }
+                CheckBox {
+                    id: compCpParent
+                    //                    text: qsTr("on parent")
+                    onClicked: {
+                        if (_myBodySectionPersonalizing.controlPointOnParent !== checked)
+                            _myBodySectionPersonalizing.controlPointOnParent=checked
+                    }
+                    Component.onCompleted:  {
+                        if (_myBodySectionPersonalizing !== null && checked !== _myBodySectionPersonalizing.controlPointOnParent)
+                            checked = _myBodySectionPersonalizing.controlPointOnParent
+                    }
+                }
+            }
+        }
+
+
+        GroupBox {
+            title: "Component Properties"
+            id: grpProp
+            Layout.columnSpan: 2
+            Layout.fillWidth : true
+            Layout.fillHeight : true
+            width: compGroupProp.width
+            anchors.margins: itemMargin
+            Loader {
+                id: compGroupProp
+                sourceComponent: bodysegmentProperties
+            }
+        }
+
+
+
+
+
+        Connections {
+            target: _myBodySectionPersonalizing
+            onCurrentComponentChanged: {
+                comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
+                compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
+                compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
+                compCenterCheck.enabled = _myBodySectionPersonalizing.currentComponentParent !== "none"
+                compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
+                compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
+                compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
+                if (_myBodySectionPersonalizing.isCurrentSegment()) {
+                    compGroupProp.sourceComponent = bodysegmentProperties
+                }
+                else {
+                    compGroupProp.sourceComponent = bodysectionProperties
+                }
+            }
+        }
+
+
+
 
     }
 
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
-        //        height += 240;
-        //        width += 200;
-        //setCurrentWindowSizeFixed()
+        _windowheight = height + 260
+        height = _windowheight
+        width += 180;
+        setCurrentWindowSizeFixed()
     }
+
+
+
 
 }
 

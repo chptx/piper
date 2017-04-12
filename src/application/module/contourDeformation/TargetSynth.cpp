@@ -4,6 +4,7 @@
 
 using namespace Eigen;
 using namespace std;
+using namespace piper::hbm;
 
 namespace piper {
     namespace contourdeformation {
@@ -14,13 +15,9 @@ namespace piper {
     }
 
     void TargetSynth::ComputeJointAngleFromTarget()
-        {
-            ComputeImportantTargets();
-
-        }
-
-
-
+    {
+        ComputeImportantTargets();
+    }
 
     double TargetSynth::GetAxesToPointDistance(Coord a1, Coord a2, Coord l)
     {
@@ -994,7 +991,7 @@ namespace piper {
 		  Metadata& m_meta = Context::instance().project().model().metadata();
 		  piper::contours::ComputeTarget comptargets;
 		  		  
-		  double reposFunc, reposType, reposSide, angleLimitMin, angleLimitMax;
+          double reposFunc, reposType, reposSide, angle, angleTarget, currentAngle, angleLimitMin, angleLimitMax;
 		  
 		  int elementIndex = this->currentElementStatus.first;
 		  int currentDofIndex = this->currentElementStatus.second;
@@ -1077,13 +1074,9 @@ namespace piper {
 		  std::vector<std::string> reference_landmarks = { reference1, reference2 };
 		  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
 		  std::vector<std::string> target_landmarks = { target1, target2 };
-
-		  /*bool deviated = true;
 		  std::vector<double> target1_coordinates = getLandmarkTargetCoordinates(target1);
-		  Coord coord = m_meta.landmark(target1).position(m_fem);
-		  if (target1_coordinates.at(0) == coord[0] && target1_coordinates.at(0) == coord[0] && target1_coordinates.at(0) == coord[0])
 		  std::vector<double> target2_coordinates = getLandmarkTargetCoordinates(target2);
-		  for (int i = 0; i < target1_coordinates.size(); i++);
+		  
 
 		  angleTarget = comptargets.computeTwistAngleForTarget(m_meta, m_fem, target1_coordinates, target2_coordinates, reference_landmarks, nomral_vector_landmarks);
 		  currentAngle = comptargets.computeAbsoluteTwistAngle(m_meta, m_fem, target_landmarks, reference_landmarks, nomral_vector_landmarks);
@@ -1092,9 +1085,8 @@ namespace piper {
 		  else if (angleTarget < angleLimitMin)
 			  angle = currentAngle - angleLimitMin;
 		  else
-			  angle = angleTarget - currentAngle;*/
+			  angle = angleTarget - currentAngle;
 
-		  //Setting repos Parameters here , this will be replaced by the display name of the joint soon 
 		  reposFunc = reposFuncMap[currentElement];
 		  reposSide = reposSideMap[currentElement];
 		  

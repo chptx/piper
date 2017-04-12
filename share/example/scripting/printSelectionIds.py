@@ -1,4 +1,4 @@
-# Print the selected nodes PIPER ids
+# Print the currently selected nodes PIPER ids
 
 import piper.hbm
 import piper.app

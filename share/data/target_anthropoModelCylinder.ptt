@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--<!DOCTYPE piper SYSTEM "piper-target.dtd">-->
+<piper-target version="0.8">
+    <targetList>
+        <target type="Landmark">
+            <name>seg_1_prox</name>
+            <units length="mm" />
+            <value dof="x">21</value>
+            <value dof="y">-15</value>
+            <value dof="z">-10</value>
+            <landmark>seg_1_prox</landmark>
+        </target>
+        <target type="Landmark">
+            <name>seg_1_dist</name>
+            <units length="mm" />
+            <value dof="x">-10</value>
+            <value dof="y">-40</value>
+            <value dof="z">55</value>
+            <landmark>seg_1_dist</landmark>
+        </target>
+        <target type="Landmark">
+            <name>seg_2_dist</name>
+            <units length="mm" />
+            <value dof="x">50</value>
+            <value dof="y">-60</value>
+            <value dof="z">120</value>
+            <landmark>seg_2_dist</landmark>
+        </target>
+    </targetList>
+</piper-target>

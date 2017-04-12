@@ -267,7 +267,6 @@ namespace piper {
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end());
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end());
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
                 }
                 else if (m_option == OPTION::UPDATE_FILES) {
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
@@ -282,6 +281,7 @@ namespace piper {
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement3D).begin(), m_meshcomp.at(MESHCOMP::componentGElement3D).end());
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGGroup).begin(), m_meshcomp.at(MESHCOMP::componentGGroup).end());
                     m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentFrame).begin(), m_meshcomp.at(MESHCOMP::componentFrame).end());
+                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
                     // remove kw already parse in mesh_only
                     keywordcont tmp;
                     set_difference(m_keywordlist.begin(), m_keywordlist.end(),
