@@ -154,7 +154,7 @@ if strfind(unit,'kg/m^2')
 elseif strfind(unit,'g')
     unitType='mass';
 elseif strfind(unit,'y')
-    unitType='time';
+    unitType='age';
 elseif strfind(unit,'l')
     error('unsupported volume unit');
 elseif strfind(unit,'s')
