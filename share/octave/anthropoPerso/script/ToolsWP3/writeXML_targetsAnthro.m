@@ -72,6 +72,9 @@ for j=1:length(u)
     valueTarget=u(j);
     unitTarget=M(strcmp(M(:,colREF),RefCode),colUNIT);
     unitTarget=unitTarget{1};
+    if strcmp(unitTarget,"y")
+        unitTarget = "year"
+    end
     postureTarget=M(strcmp(M(:,colREF),RefCode),colPOSTURE);
     postureTarget=postureTarget{1};
     %
