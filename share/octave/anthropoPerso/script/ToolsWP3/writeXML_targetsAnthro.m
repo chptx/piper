@@ -18,7 +18,7 @@ function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
 %         <?xml version="1.0" encoding="UTF-8"?>
 %         <piper-target version="0.5">
 %            <targetList>
-%               <target type="AnthropometricSectionDimensions">
+%               <target type="AnthropometricDimension">
 %                  <name>ANSUR_CODE_NAME</name>
 %                  <units length="m" />
 %                  <value>300</value>
@@ -97,8 +97,7 @@ tgt_node=tgtList_node.child{indTarget};
 %
 % Exception of target types for stature, weight, BMI, and age
 if (strcmp(RefCode,'STATURE') && strcmp(originalDatabase,'ANSUR')) || ...
-   (strcmp(RefCode,'Stature') && strcmp(originalDatabase,'SNYDER')) || ...
-   (strcmp(RefCode,'Taille') && strcmp(originalDatabase,'CCTANTHRO'))
+   (strcmp(RefCode,'Stature') && strcmp(originalDatabase,'SNYDER'))
     tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
 elseif strcmp(RefCode,'Sitting_Height')&&strcmp(originalDatabase,'SNYDER')
     tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
@@ -106,12 +105,10 @@ elseif strcmp(RefCode,'Eye_Height_Sitting')&&...
         strcmp(originalDatabase,'SNYDER')
     tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
 elseif (strcmp(RefCode,'WEIGHT')&& strcmp(originalDatabase,'ANSUR')) || ...
-       (strcmp(RefCode,'Weight')&& strcmp(originalDatabase,'SNYDER'))|| ...
-       (strcmp(RefCode,'Poids')&& strcmp(originalDatabase,'CCTANTHRO'))
+       (strcmp(RefCode,'Weight')&& strcmp(originalDatabase,'SNYDER'))
     tgt_node=xml_assignAttribute(tgt_node,'type','"Weight"');
 elseif (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'ANSUR')) || ...
-       (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'SNYDER'))|| ...
-       (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'CCTANTHRO'))
+       (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'SNYDER'))
     tgt_node=xml_assignAttribute(tgt_node,'type','"BMI"');
 elseif (strcmp(RefCode,'AGE-ANSUR88')&&strcmp(originalDatabase,'ANSUR'))...
     || (strcmp(RefCode,'Age_in_Years')&&strcmp(originalDatabase,'SNYDER'))
@@ -119,10 +116,10 @@ elseif (strcmp(RefCode,'AGE-ANSUR88')&&strcmp(originalDatabase,'ANSUR'))...
 else
 % Default anthropometric type...
 % Note that there was a change in the generic measurement type from
-%    AnthropometricSectionDimensions to AnthropometricBodySection
+%    AnthropometricSectionDimensions to AnthropometricDimension
 % tgt_node=xml_assignAttribute(tgt_node,'type','"AnthropometricSectionDimensions"');
     tgt_node=xml_assignAttribute(tgt_node,'type',...
-                          '"AnthropometricBodySection"');
+                          '"AnthropometricDimension"');
 end
 %
 tgt_node=xml_assignChild(tgt_node,'name',RefCode);

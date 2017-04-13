@@ -26,7 +26,6 @@ ModuleToolWindow
 
 	property var selectedMeasureOfInterestItemsArray: []
     property var selectedMeasureOfInterestItemsList: []
-	property variant snyderListOfListOfVarByGroups: [[]]
 
     property AnthropometryModule _myAnthropometryModule
 
@@ -42,7 +41,6 @@ ModuleToolWindow
 	property bool sampleOutputCombo_initbool: true
 	property var nbPopPercentageTxtFieldInRepeater : 0
 	property bool onRaceCombo_init: true
-	property bool addSnyderGroup1Variables: false
 	property var nbRaceComboInRepeater: 0
 	property var nbPredictorColumns: 2
 
@@ -491,17 +489,12 @@ ModuleToolWindow
 								{
 									selectedDatasetName= "ANSUR"
 									fixedRepeat.model =""
-
 									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
-
 									predictorBox.visible= true;
 									measureOfInterestBox.visible = false;
-
 									predictorList.clearSelection()
 									measureOfInterestList.clearSelection()
-
-									selectedPredictorItemsList = []
-									selectedMeasureOfInterestItemsList = []
+								
 								
 									genderByDataset = "GENDER"
 									selectedDatasetName = "ANSUR"
@@ -518,24 +511,14 @@ ModuleToolWindow
 								Layout.column:1
 								onClicked:
 								{
-									var zeez= []
 									selectedDatasetName= "SNYDER"
 									fixedRepeat.model =""
-									snyderListOfListOfVarByGroups = _myAnthropometryModule.getDataBaseMemberListOfList()
-
-
 									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
 									measureOfInterestList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
-
 									predictorBox.visible= true;
 									measureOfInterestBox.visible = true;
-
 									predictorList.clearSelection()
 									measureOfInterestList.clearSelection()
-
-									selectedPredictorItemsList = []
-									selectedMeasureOfInterestItemsList = []
-
 									genderByDataset = "Gender"
 									selectedDatasetName = "SNYDER"
 									ageNameByDataset = "Age_in_Years"
@@ -577,7 +560,8 @@ ModuleToolWindow
 								onSelectionChanged:  
 								{
 									selectedPredictorItemsList = []
-																		
+									//selectedPredictorItemsList = predictorList.itemSelected// 
+									
 									if(selectedDatasetName==="SNYDER")
 									{
 										var lastItem = predictorList.itemSelected.length-1
@@ -599,6 +583,7 @@ ModuleToolWindow
 									checkIfAllInfoDefined()
 								}
 							}
+												
 						}
 						Rectangle
 						{
@@ -626,7 +611,6 @@ ModuleToolWindow
 								target: measureOfInterestList.treeView.selection
 								onSelectionChanged:  
 								{
-									selectedPredictorItemsList = []
 									selectedMeasureOfInterestItemsList = []
 									if(selectedDatasetName==="SNYDER")
 									{
@@ -636,7 +620,6 @@ ModuleToolWindow
 												measureOfInterestList.itemSelected[lastItem]= ""
 											}
 									}
-									selectedPredictorItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(predictorList.itemSelected)
 									selectedMeasureOfInterestItemsList = _myAnthropometryModule.getSelectedDataBaseMemberInAList(measureOfInterestList.itemSelected)
 									checkIfAllInfoDefined()
 								}
@@ -1585,7 +1568,7 @@ ModuleToolWindow
 		{
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
 			return true
-		}																								
+		}
 		else if(selectSnyderDataset_radio.checked === true && selectedPredictorItemsList.length !== 0 && selectedMeasureOfInterestItemsList.length !== 0)
 		{
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
@@ -1894,29 +1877,10 @@ ModuleToolWindow
 			selectedMoiItemsList = _myAnthropometryModule.getDataBaseMemberList(selectedDatasetName)
 
 			if(selectedPredictorItemsList.length !== 0 )
-			{	
-				if(selectedDatasetName === "ANSUR")
+			{
+				for(var i=0; i<selectedPredictorItemsList.length; ++i)
 				{
-					for(var i=0; i<selectedPredictorItemsList.length; ++i)
-					{
-						userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+",,,,,,,,,"
-					}
-				}
-				if(selectedDatasetName === "SNYDER")
-				{
-					checkIfAddSnyderGroup1Variables()
-					if(addSnyderGroup1Variables === true)
-					{
-						for(var i=1; i<snyderListOfListOfVarByGroups[0].length; ++i)
-						{
-							userInputArray[nbLines++] = "RegressionInformation,Predictor,"+snyderListOfListOfVarByGroups[0][i]+",Internal,,,,,,,,"
-						}
-					}
-					for(var i=0; i<selectedPredictorItemsList.length; ++i)
-					{
-						userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+",,,,,,,,,"
-					}
-					
+					userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+",,,,,,,,,"
 				}
 			}
 			else if(sampleInputTypeCombo.currentIndex === 1)
@@ -1937,17 +1901,9 @@ ModuleToolWindow
 		
 			//Get list of measure of interest selected by user if DB = SNYDER
 			if(selectedMoiItemsList.length !== 0 && selectedDatasetName === "SNYDER")
-			{
-				if(addSnyderGroup1Variables === true)
-				{
-					for(var i=1; i<snyderListOfListOfVarByGroups[0].length; ++i)
-					{
-						userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+snyderListOfListOfVarByGroups[0][i]+",Internal,,,,,,,,"
-					}
-				}
 				for(var i=0; i<selectedMeasureOfInterestItemsList.length; ++i)
 					userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMeasureOfInterestItemsList[i]+",,,,,,,,,"
-			}
+			
 			//Population descriptor
 
 			if(nbBinsCombo.currentIndex !== -10 && nbBinsCombo.currentIndex !== 0)
@@ -2078,8 +2034,6 @@ ModuleToolWindow
         if(sampleOutputCombo.currentIndex === 1)
             userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
-		addSnyderGroup1Variables = false
-
         //Send the full array to C++
         _myAnthropometryModule.CreateTargets(userInputArray);
     }
@@ -2089,70 +2043,9 @@ ModuleToolWindow
         return (str.slice(str.lastIndexOf("/")+1))
     }
 
-	function checkIfAddSnyderGroup1Variables()
-	{
-		var groupNumber = 0
-		var anyoneFromGroupOnePred = false
-		var anyoneFromDifferentGroupsPred = false
-		var anyoneFromGroupOneMoi = false
-		var anyoneFromDifferentGroupsMoi = false
-
-		for(var i=0;i<selectedPredictorItemsList.length; ++i)
-		{
-			for(var j=0; j<snyderListOfListOfVarByGroups.length; ++j)
-			{				
-				for(var k=0; k< snyderListOfListOfVarByGroups[j].length; ++k)
-				{
 					if(selectedPredictorItemsList[i] === snyderListOfListOfVarByGroups[j][k])
-					{
-						if(groupNumber ===0)
-							groupNumber= j+1
-						if(groupNumber!= j+1)
-						{
-							anyoneFromDifferentGroupsPred = true
-						}
-						groupNumber= j+1
-						if(groupNumber ===1)
-						{
-							anyoneFromGroupOnePred = true
-						}
-					}	
-				}
-			}
-		}
-		groupNumber= 0
-		for(var i=0;i<selectedMeasureOfInterestItemsList.length; ++i)
-		{
-			for(var j=0; j<snyderListOfListOfVarByGroups.length; ++j)
-			{				
-				for(var k=0; k< snyderListOfListOfVarByGroups[j].length; ++k)
-				{
-					if(selectedMeasureOfInterestItemsList[i]=== snyderListOfListOfVarByGroups[j][k])
-					{
-						if(groupNumber ===0)
-							groupNumber= j+1
-						if(groupNumber!= j+1)
-						{
-							anyoneFromDifferentGroupsMoi = true
-						}
-						groupNumber= j+1
-						if(groupNumber ===1)
-						{
-							anyoneFromGroupOneMoi = true
-						}
-					}	
-				}
-			}
-		}
-		if(!anyoneFromGroupOnePred && anyoneFromDifferentGroupsPred && !anyoneFromGroupOneMoi && anyoneFromDifferentGroupsMoi)
-		{
-			addSnyderGroup1Variables = true
-		}
-		return 0
-	}
-
 	function resetGUI()
-	{		
+	{
 		//Hide directory lines, and set default value
 		generateNewRegFile_radio.checked = false
 		openExistingRegFile_radio.checked = false
@@ -2193,6 +2086,7 @@ ModuleToolWindow
 		setRegressionFilePath_panel.visible = false
 
 		checkIfAllInfoDefined()
+
 	}
 	
 	Settings 

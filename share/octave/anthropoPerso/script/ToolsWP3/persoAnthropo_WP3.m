@@ -289,7 +289,6 @@ end
 loadMat=1;
 useANSUR=find(strcmp(Ldatasets,'ANSUR'));
 useSNYDER=sign(find(strcmp(Ldatasets,'SNYDER')));
-useCCTANTHRO=sign(find(strcmp(Ldatasets,'CCTANTHRO')));
 %
 if useANSUR
    ANSURdir=paramPerso('ANSURdir');
@@ -301,13 +300,7 @@ if useSNYDER
    [SNYDERdata,SNYDERheading]=loadSNYDERdata(SNYDERdir,loadMat);
 end
 %
-if useCCTANTHRO
-   CCTANTHROdir=paramPerso('CCTANTHROdir');
-   [CCTANTHROdata,CCTANTHROheading]=loadCCTANTHROdata(CCTANTHROdir,...
-                                                               loadMat);
-end
-%
-if sum([useANSUR,useSNYDER,useCCTANTHRO])>1
+if sum([useANSUR,useSNYDER])>1
     error('The use of multiple anthropometric datasets is not yet supported')
 else
     if useANSUR
@@ -318,11 +311,6 @@ else
     if useSNYDER
         Adata=SNYDERdata;
         Aheading=SNYDERheading;
-    end
-    %
-    if useCCTANTHRO
-        Adata=CCTANTHROdata;
-        Aheading=CCTANTHROheading;
     end
     %
 end
@@ -375,10 +363,6 @@ elseif useSNYDER
     [Adata,Aheading]=loadSNYDERreference(SNYDERdir); 
     colReference=find(strcmp(Aheading,'Reference Code, SNYDER77'));
     groupY.dataset='SNYDER';
-elseif useCCTANTHRO
-    [Adata,Aheading]=loadCCTANTHROreference(CCTANTHROdir); 
-    colReference=find(strcmp(Aheading,'Reference Code, CCTANTHRO17'));
-    groupY.dataset='CCTANTHRO';
 end
 groupY.referenceCode=Adata(:,colReference);
 colGroup=find(strcmp(Aheading,'Group'));

@@ -1,10 +1,10 @@
-function launchPersoAnthropoFromWP3(inputFile,CodeDir)
+%function launchPersoAnthropoFromWP3(inputFile,CodeDir)
 %
 % % Please uncomment the lines below and comment the first line of this
 % %       file if the script is called from the PIPER application
-% arg_list = argv();
-% inputFile=arg_list{1};
-% CodeDir=arg_list{2};
+arg_list = argv();
+inputFile=arg_list{1};
+CodeDir=arg_list{2};
 %
 %
 if nargin>=2
@@ -37,8 +37,6 @@ initParamPerso('ANSURdir',...
     [paramPerso('databaseDir'),filesep,'Dataset_Ansur_1989']);
 initParamPerso('SNYDERdir',...
     [paramPerso('databaseDir'),filesep,'Dataset_Snyder_1977']);
-initParamPerso('CCTanthroDir',...
-    [paramPerso('databaseDir'),filesep,'Dataset_CCTanthro_2017']);
 %
 if isfield(Input,'RegressionDir')
     initParamPerso('RegressionDir',Input.RegressionDir);
@@ -138,13 +136,10 @@ elseif strcmp(regression.originalDatabase,'ANSUR')
             referenceFilename=[paramPerso('ANSURdir'),filesep,...
                 'Reference_ansur_withBMI.csv'];
             referenceHeading='Reference Code, ANSUR88';
-elseif strcmp(regression.originalDatabase,'CCTANTHRO')
-            referenceFilename=[paramPerso('CCTanthroDir'),filesep,...
-                'Reference_cctanthro_withBMI.csv'];
-            referenceHeading='Reference Code, CEESARCT17';
 else
     error(['Currently unsupported target export for database ',...
-                                     regression.originalDatabase]);end
+                                     regression.originalDatabase]);
+end
 %
 if isfield(Input,'SampleOutputType')
     if ~exist('regression','var')

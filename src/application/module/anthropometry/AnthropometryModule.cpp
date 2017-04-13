@@ -51,68 +51,12 @@ using namespace std;
             if (targetsUpdated)
                 connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::targetsUpdated);
         }
-        QVariantList AnthropometryModule::getDataBaseMemberListOfList()
+
+        QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
         {
             QFile file;
             //the output list
-            QVariantList list;
-            
-            QStringList SnyderlistG1;
-            SnyderlistG1.append("Group 1");
-            QStringList SnyderlistG2;
-            SnyderlistG2.append("Group 2");
-            QStringList SnyderlistG3;
-            SnyderlistG3.append("Group 3");
-            QStringList SnyderlistG4;
-            SnyderlistG4.append("Group 4");
-            QStringList SnyderlistG5;
-            SnyderlistG5.append("Group 5");
-            QStringList SnyderlistG6;
-            SnyderlistG6.append("Group 6");
-            
-            file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
-
-            if (!file.open(QIODevice::ReadOnly)) {
-                pInfo() << file.errorString();
-            }
-            //Go through the database file
-            while (!file.atEnd())
-            {
-                //Read the current line, and split it by ','
-                QList<QByteArray> splitedLine = file.readLine().split(',');
-
-                QString firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
-                QString lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
-
-                if (lastOfLine.contains("Numeric"))
-                {
-                    QString groupNumber = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString());
-
-                    if (groupNumber == "1")
-                        SnyderlistG1.append(firstOfLine);
-                    if (groupNumber == "2")
-                        SnyderlistG2.append(firstOfLine);
-                    if (groupNumber == "3")
-                        SnyderlistG3.append(firstOfLine);
-                    if (groupNumber == "4")
-                        SnyderlistG4.append(firstOfLine);
-                    if (groupNumber == "5")
-                        SnyderlistG5.append(firstOfLine);
-                    if (groupNumber == "6")
-                        SnyderlistG6.append(firstOfLine);
-                }
-            }
-            list << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
-            return list;
-        }
-
-        QVariantList AnthropometryModule::getDataBaseMemberList(QString dbName)
-        {
-            QFile file;
-            //the output list
-            QVariantList list;
-            QList<QVariant> Ansurlist;
-
+            QList<QVariant> list;
             QList<QVariant> SnyderlistG1;
             SnyderlistG1.append("Group 1");
             QList<QVariant> SnyderlistG2;
@@ -126,7 +70,7 @@ using namespace std;
             QList<QVariant> SnyderlistG6;
             SnyderlistG6.append("Group 6");
             bool snyderDb = false;
-
+            QMap<int, QString> row;
             //The user selected ANSUR Database
             if (dbName == "ANSUR")
             {
@@ -144,22 +88,21 @@ using namespace std;
             //Go through the database file
             while (!file.atEnd()) 
             {
-                //Read the current line, and split it by ','
-                QList<QByteArray> splitedLine = file.readLine().split(',');
+                //Read the current line
+                QByteArray line = file.readLine();
 
-                QString firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
-                QString lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size()-1).toStdString()); // last element is variable type
+                QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
+                QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
 
                 if (lastOfLine.contains("Numeric"))
                 {  
                     if (snyderDb == false)
-                        Ansurlist.append(firstOfLine);
+                        list.append(firstOfLine);
                     else
                     {
-                        QString groupNumber = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString());
-                        QVariant qv(firstOfLine);
+                        QString groupNumber = QString::fromStdString(line.split(',').at(5).toStdString());
                         if (groupNumber == "1")
-                            SnyderlistG1.append(qv);
+                            SnyderlistG1.append(firstOfLine);
                         if (groupNumber == "2")
                             SnyderlistG2.append(firstOfLine);
                         if (groupNumber == "3")
@@ -175,16 +118,7 @@ using namespace std;
             }
             if (snyderDb == true)
             {
-                //std::array<QList<QVariant>, 6> tempArray;
-                //tempArray[0] = SnyderlistG1; tempArray[1] = SnyderlistG2; tempArray[2] = SnyderlistG3; tempArray[3] = SnyderlistG4; tempArray[4] = SnyderlistG5; tempArray[5] = SnyderlistG6;
-                //tempArray << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
-                list << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
-                //return tempArray;
-             
-            }
-            else
-            {
-                list.append(Ansurlist);
+                list = SnyderlistG1 +SnyderlistG2 + SnyderlistG3 + SnyderlistG4 + SnyderlistG5 + SnyderlistG6;
             }
             return list;
         }
@@ -466,9 +400,7 @@ using namespace std;
 
                         
             if (!xmllint.canBeStarted())
-            if (!xmllint.canBeStarted()){
-            }
-                
+            if (!xmllint.canBeStarted())
                 + xmllint.readAllStandardOutput().constData());
         void AnthropometryModule::updateTarget()
         {

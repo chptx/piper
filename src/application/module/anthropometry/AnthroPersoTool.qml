@@ -15,139 +15,130 @@ import "qrc:///module//bodyDimTargetGen" 1.0
 ModuleLayout
 {
     id: root
+    anchors.fill: parent
     content: DefaultVtkViewer { }
-    toolbar:ColumnLayout
+
+    toolbar:
+    ColumnLayout
     {
+        anchors.fill: parent
         ColumnLayout
         {
+            anchors.top: parent.top
             id: moduleSpecificControls
-			anchors.top: parent.top
-			RowLayout
-			{
-				GroupBox
-				{
-					id: createAntrhoTools
-					title: qsTr("Create Anthro Target (ptt)")
-					Layout.fillWidth: true
-					ColumnLayout
-					{	
-						anchors.fill: parent			
-						ModuleToolWindowButton
-						{
-							text:"From Dataset"
-							toolWindow: anthroPerso
-							tooltip: qsTr("Create anthropometry target based on available databases using Parkinson and Reed method") 
-							checkable: true
-							Layout.fillWidth: true						
-
-						}
-					
-						Button{
-							text:"From Gebod"
-							Layout.fillWidth: true					
-							tooltip: qsTr("Create anthropometry target based on gebod method") 	
-							onClicked:{
-								 myBodyDimTargetGenDialog.open()
-								 geBodVals.enabled = true
-							}
-						}			
-					}
-				}
-			}
-			RowLayout
-			{
-				//Layout.fillWidth: true
-				GroupBox
-				{
-					id: scalingTools
-					//Layout.fillWidth: true
-					//anchors.fill: parent
-					//anchors.top: createAntrhoTools.bottom
-					title: qsTr("Scaling Tools")
-
-					ExclusiveGroup
+		    GroupBox
+            {
+                id: createAntrhoTools
+                Layout.fillWidth: true
+                title: qsTr("Create Anthro Target (ptt)")
+				ColumnLayout
+                {
+					ModuleToolWindowButton
 					{
-						id: scalingToolsGroup
+						text:"From Dataset"
+						shortcutChar: "A"
+						toolWindow: anthroPerso
+						tooltip: qsTr("Create anthropometry target based on available databases using Parkinson and Reed method") 
+						Layout.fillWidth: true
+						checkable: true
 					}
-
-					ColumnLayout
-					{
-						anchors.fill: parent
-						//Layout.fillWidth: true
-						ModuleToolWindowButton
-						{
-							id: anthroPersoChildTool
-							text:"\&PIPER-child scaling"
-							shortcutChar: "C"
-							toolWindow: anthroPersoChild
-							tooltip: qsTr("Scale child model by age or height") 
-							//onClicked: anthroPersoChild.listControlPoints.currentIndex = 1
-							checkable: true
-							Layout.fillWidth: true						
-							exclusiveGroup: scalingToolsGroup
-						}
-						ModuleToolWindowButton
-						{
-							text:"\&Apply anthropometry  "
-							shortcutChar: "D"
-							toolWindow: anthroPersoAdultDeformation
-							checkable: true
-							exclusiveGroup: scalingToolsGroup
-							Layout.fillWidth: true		
+					Button{
+						text:"From Gebod"
+						Layout.fillWidth: true
+						onClicked:{
+							 myBodyDimTargetGenDialog.open()
+							 geBodVals.enabled = true
 						}
 					}
 				}
 			}
-		}
-		ColumnLayout
-		{
-			anchors.bottom: parent.bottom
-			anchors.bottomMargin: 10
-			DetachableVtkViewerCommonTools
-			{
-			}
+
+			GroupBox
+            {
+                id: scalingTools
+                Layout.fillWidth: true
+                title: qsTr("Scaling Tools")
+
+                ExclusiveGroup
+                {
+                    id: scalingToolsGroup
+                }
+
+                ColumnLayout
+                {
+                    ModuleToolWindowButton
+                    {
+                        id: anthroPersoChildTool
+                        text:"\&PIPER-child scaling"
+                        shortcutChar: "C"
+                        toolWindow: anthroPersoChild
+						//onClicked: anthroPersoChild.listControlPoints.currentIndex = 1
+                        Layout.fillWidth: true
+                        checkable: true
+                        exclusiveGroup: scalingToolsGroup
+                    }
+                    ModuleToolWindowButton
+                    {
+                        text:"\&Apply anthropometry"
+                        shortcutChar: "D"
+                        toolWindow: anthroPersoAdultDeformation
+                        Layout.fillWidth: true
+                        checkable: true
+                        exclusiveGroup: scalingToolsGroup
+                    }
+                }
+            }
         }
+        ColumnLayout
+        {
+            id: generalControls
+            anchors.bottom: parent.bottom
+            VtkViewerCommonTools
+            {
+                Layout.fillWidth: true
+                anchors.bottom : parent.bottom
+            }
+        }
+    }
+    Item
+    {
+        AnthropometryModule
+        {
+            id:myAnthropometryModule
+        }
+        Connections
+        {
+            target: context
+            onVisDataLoaded: {
+                myAnthropometryModule.init()
+                contextVtkDisplay.Refresh();
+            }
+        }
+        Component.onCompleted: {
+            myAnthropometryModule.init();
+            anthroPerso._myAnthropometryModule = myAnthropometryModule
+            myAnthropometryModule.checkIfResultFolderExists();
+            anthroPersoAdultDeformation._myAnthropometryModule = myAnthropometryModule
+        }
+    }
 
-		Item
-		{
-			AnthropometryModule
-			{
-				id:myAnthropometryModule
-			}
-			Connections
-			{
-				target: context
-				onVisDataLoaded: {
-					myAnthropometryModule.init()
-					contextVtkDisplay.Refresh();
-				}
-			}
-			Component.onCompleted: {
-				myAnthropometryModule.init();
-				anthroPerso._myAnthropometryModule = myAnthropometryModule
-				myAnthropometryModule.checkIfResultFolderExists();
-				anthroPersoAdultDeformation._myAnthropometryModule = myAnthropometryModule
-			}
-				
-		}
+    AnthroPersoChild {
+        id: anthroPersoChild
+    }
+    AnthroPerso {
+        id: anthroPerso
+    }
 
-		AnthroPersoChild {
-			id: anthroPersoChild
-		}
-		AnthroPerso {
-			id: anthroPerso
-		}
+    AnthroPersoAdultDeformation {
+        id: anthroPersoAdultDeformation
+    }
 
-		AnthroPersoAdultDeformation {
-			id: anthroPersoAdultDeformation
-		}
+    BodyDimTargetGen {
+        id: myBodyDimTargetGen
+    }
 
-		BodyDimTargetGen {
-			id: myBodyDimTargetGen
-		}
+    BodyDimTargetGenDialog {
+        id: myBodyDimTargetGenDialog
+    }
 
-		BodyDimTargetGenDialog {
-			id: myBodyDimTargetGenDialog
-		}		
-	}
 }

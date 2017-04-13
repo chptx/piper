@@ -20,9 +20,8 @@ ColumnLayout{
 		width: 20
 		anchors.right: vtkViewerCommonTools.right
 		anchors.top: vtkViewerCommonTools.top
-		anchors.topMargin: -3
 		anchors.rightMargin: 1
-		iconSource: "qrc:///icon/pinIcon_atached.png"
+		iconSource: "qrc:///icon/pinIcon_detached.png"
 		toolWindow: vtkViewerCommonToolsWindow
 		tooltip: qsTr("Detach the viewer options from the right panel")
 		onClicked:
@@ -30,17 +29,18 @@ ColumnLayout{
 			if(checked)
 			{
 				vtkViewerCommonTools.visible = false
-				iconSource= "qrc:///icon/pinIcon_detached.png"
+				iconSource= "qrc:///icon/pinIcon_atached.png"
 				tooltip= qsTr("Atach the viewer options from the right panel")
 			}
 			else
 			{
 				vtkViewerCommonTools.visible = true
-				iconSource= "qrc:///icon/pinIcon_atached.png"
+				iconSource= "qrc:///icon/pinIcon_detached.png"
 				tooltip= qsTr("Detach the viewer options from the right panel")
 			}
 		}
 	}
+		
 	VtkViewerCommonToolsWindow
 	{
 		id: vtkViewerCommonToolsWindow
@@ -49,7 +49,7 @@ ColumnLayout{
 			if(close.accepted=== true)
 			{
 				vtkViewerCommonTools.visible = true
-				detachUserToolsButton.iconSource= "qrc:///icon/pinIcon_atached.png"
+				detachUserToolsButton.iconSource= "qrc:///icon/pinIcon_detached.png"
 				detachUserToolsButton.tooltip= qsTr("Detach the viewer options from the right panel")
 			}
 		}

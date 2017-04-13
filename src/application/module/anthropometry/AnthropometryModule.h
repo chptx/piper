@@ -32,10 +32,9 @@ public:
 
 public slots:
     /// \returns return a list containing reference codes of an anthropometric database
-    QVariantList getDataBaseMemberList(QString dbName);
+    QList<QVariant> getDataBaseMemberList(QString dbName);
     //void checkSelection(QList<QString> liste);
     QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
-    QVariantList getDataBaseMemberListOfList();
     void CreateTargets(QStringList userInputArray);
     void checkIfResultFolderExists();
     void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);

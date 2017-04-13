@@ -152,11 +152,9 @@ ModuleLayout
     {
         id: viewerToolbox
         
-		DetachableVtkViewerCommonTools
-		{
-			anchors.bottom: parent.bottom
-			anchors.bottomMargin: 10
-		}
+        VtkViewerCommonTools
+        {
+        }
     }
     content: viewerContent
     toolbar:
