@@ -390,12 +390,16 @@ namespace piper {
 		return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
 	}
 
+    void Context::addNewHistory(std::string const& historyName) {
+        m_project.model().history().addNewHistory(
+            m_project.model().history().getValidHistoryName(historyName)
+            );
+        emit historyListChanged();
+    }
+
 	void Context::addNewHistory(QString const& historyName)
 	{
-		m_project.model().history().addNewHistory(
-			m_project.model().history().getValidHistoryName(historyName.toStdString())
-			);
-		emit historyListChanged();
+        addNewHistory(historyName.toStdString());
 	}
 
 	void Context::renameCurrentModel(QString const& proposal) {

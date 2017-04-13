@@ -128,6 +128,7 @@ namespace piper {
 		// without assigning it as a dataModel for some qml component, use this method instead of the historyList property
 		Q_INVOKABLE QStringList getHistoryList();
 		Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
+        void addNewHistory(std::string const& historyName);
 		Q_INVOKABLE void addNewHistory(QString const& historyName);
 		Q_INVOKABLE void renameCurrentModel(QString const& proposal);
 		// updates the VTK representation of the current project's FE model
