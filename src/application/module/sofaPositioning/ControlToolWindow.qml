@@ -94,13 +94,13 @@ ModuleToolWindow {
         }
         Switch {
             id: positioningAutoStop
+            Layout.columnSpan: 2
             checked: false
             enabled: !sofaScene.animate
             onCheckedChanged: {
                 sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
             }
         }
-        Label { } // Just an Item { } does not fill the grid cell
         Connections {
             target: sofaScene
             onAnimateChanged: {
@@ -143,6 +143,29 @@ ModuleToolWindow {
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setCollisionNbVertex", value);
             }            
         }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Run script"
+        }
+        Switch {
+            Layout.columnSpan: 2
+            function callMostRecentScript() {
+                runMostRecentScriptAction.trigger();
+            }
+
+            onCheckedChanged: {
+                if (checked) {
+                    sofaScene.stepEnd.connect(callMostRecentScript);
+                }
+                else {
+                    sofaScene.stepEnd.disconnect(callMostRecentScript);
+                }
+            }
+            ToolTip {
+                text: "Run most recent python script after each simulation step"
+            }
+        }
+
         Button {
             id: collisionInfo
             checkable: true
