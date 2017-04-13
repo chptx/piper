@@ -44,9 +44,9 @@
 #define _GEODESIC_CHOSENPOINTS "_geodesic_chosenpoints" // name of the pointdata vtkBitArray that marks for which point to compute the distance
 
 enum SurfaceDistance { GeodesicByHeat,
-    Biharmonic, // !!! CURRENTLY NOT WORKING CORRECTLY
+    Biharmonic,
     Green,
-    BiharmGreenCombined // !!! CURRENTLY NOT WORKING CORRECTLY. distance is an interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic
+    BiharmGreenCombined // distance is an interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic
 };
 
 enum DistanceComputeSubset { 
@@ -54,7 +54,7 @@ enum DistanceComputeSubset {
     SourceToAll, // computes only for points in the source list to all other point; use SetSourcePoints to set the list; results in a pointDataArray written to the output
     EachChosenToEachChosen, // computes distances only among points selected in the _GEODESIC_CHOSENPOINTS vtkBitArray; 
                             // results in nChosen x nChosen distance matrix, where nChosen is the number of nodes for which the array has 1
-    EachChosenToAll  // !!! not working efficiently right now !!! computes from each chosen point (_GEODESIC_CHOSENPOINTS pointData array) to each other node of the mesh; results in nChosen x npts distance matrix 
+    EachChosenToAll  // computes from each chosen point (_GEODESIC_CHOSENPOINTS pointData array) to each other node of the mesh; results in nChosen x npts distance matrix 
 };
 
 /// <summary>
@@ -148,7 +148,6 @@ public:
     /// Biharmonic/Green computes the distance according to 
     /// Biharmonic Distance by Yaron Lipman, Raif Rustamov, Thomas Funkhouser, 
     /// published in ACM Transactions on Graphics 29, issue 3, 2010.
-    /// !!! Biharmonic and Biharmonic/Green combination are currently not working correctly, use Green (it is algorithmically equal to biharmonic).
     /// </param>
     vtkSetMacro(ComputeDistance, SurfaceDistance);
     vtkGetMacro(ComputeDistance, SurfaceDistance);

@@ -297,7 +297,7 @@ void vtkSurfaceDistance::processSingleSourcesBiharmonic(std::vector<vtkIdType> &
             for (j = 0; j < DistanceMatrix->cols(); j++)
             {
                 double w = (*DistanceMatrix)(i, j) / maxBi;
-                (*DistanceMatrix)(i, j) = (*DistanceMatrix)(i, j) * (1 - w) + (*green)(i, j) * w;
+                (*DistanceMatrix)(i, j) = (*DistanceMatrix)(i, j) * w + (*green)(i, j) * (1 - w);
             }
         }
     }
@@ -428,8 +428,27 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
     // Initialize and compute
     eigs.init();
     eigs.compute();
-    laplaceEigenValues = eigs.eigenvalues();
-    laplaceEigenVectors = eigs.eigenvectors();
+    int discard = 0;
+    for (int i = 0; i < eigs.eigenvalues().count(); i++)
+    {
+        if (eigs.eigenvalues()(i) < 0.00001)
+        {
+            discard++;
+            eigs.eigenvalues()(i) = 0;
+        }
+    }
+    laplaceEigenValues.resize(eigs.eigenvalues().count() - discard);
+    laplaceEigenVectors.resize(eigs.eigenvectors().rows(), eigs.eigenvalues().count() - discard);
+    int counter = 0;
+    for (int i = 0; i < eigs.eigenvalues().count(); i++)
+    {
+        if (eigs.eigenvalues()(i) > 0.00001)
+        {
+            laplaceEigenValues(counter) = eigs.eigenvalues()(i);
+            laplaceEigenVectors.col(counter) = eigs.eigenvectors().col(i);
+            counter++;
+        }
+    }
 
     matricesBuilt = true;
 }
