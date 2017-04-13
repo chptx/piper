@@ -90,32 +90,6 @@ ModuleToolWindow
                     onTargetHeightChanged: targetHeightText.text = _myBodySectionPersonalizing.targetHeight
                 }
             }
-            Label {
-                id: heightControlPointText
-                Layout.fillWidth : true
-                enabled: heightscalingCheckBox.checked
-                text: "Constraint on skeleton"
-                horizontalAlignment: TextInput.AlignLeft
-            }
-            ComboBox {
-                id: heightControlPointCombo
-                Layout.fillWidth : true
-                enabled: heightscalingCheckBox.checked
-                model: _myBodySectionPersonalizing.hbmcontrolpoints
-                Connections {
-                    target: _myBodySectionPersonalizing
-                    onHeightcontrolPointsChanged: {
-                        heightControlPointCombo.currentIndex = heightControlPointCombo.find(_myBodySectionPersonalizing.heightcontrolPoints)
-                    }
-                }
-                onCurrentIndexChanged: {
-                    if (heightControlPointCombo.currentIndex>0)
-                        _myBodySectionPersonalizing.setHeightcontrolPoints( heightControlPointCombo.textAt(heightControlPointCombo.currentIndex))
-                    else
-                        heightControlPointCombo.currentIndex == 0
-                }
-            }
-
         }
         CheckBox {
             id: heightscalingCheckBox
