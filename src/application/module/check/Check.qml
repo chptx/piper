@@ -9,7 +9,6 @@ import VtkQuick 1.0
 
 import "../sofaDisplay"
 
-
 ModuleLayout 
 {
     id: root
@@ -107,18 +106,19 @@ ModuleLayout
         id: viewerContent
         DefaultVtkViewer { }
     }
-             
+
     Component 
     {
         id: viewerToolbox
-        
-        VtkViewerCommonTools
-        {
-
-        }
+	
+		DetachableVtkViewerCommonTools
+		{
+			anchors.bottom: parent.bottom
+			anchors.bottomMargin: 10
+		}
+		
     }
-     
-
+    
     content: diagnosticContent
     toolbar:
     ColumnLayout 
@@ -164,7 +164,7 @@ ModuleLayout
                 {
                     id: button3dView
                     Layout.fillWidth: true
-                    text: qsTr("3D View")
+                    text: qsTr("	  3D View    ")
                     checkable: true
                     exclusiveGroup: displayModeGroup
                     onCheckedChanged: 
@@ -189,7 +189,4 @@ ModuleLayout
             Layout.fillHeight: true
         }    
     }
-  
-
 }
-

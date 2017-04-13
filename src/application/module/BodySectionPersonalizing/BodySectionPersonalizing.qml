@@ -17,185 +17,196 @@ ModuleLayout
     content: DefaultVtkViewer {}
     toolbar:ColumnLayout 
 	{
-        anchors.fill: parent
+		ColumnLayout
+		{
+			anchors.fill: parent
 
-        ExclusiveGroup
-        {
-            id: moduletoolsGroup
-        }
+			ExclusiveGroup
+			{
+				id: moduletoolsGroup
+			}
 
 
-        GroupBox
-        {
-            id: inputmodule
-            title: qsTr("Module Input")
-            anchors.top: parent.top
-            Layout.fillWidth: true
-            ColumnLayout {
-                anchors.fill: parent
-                Button {
-                    id: loadButton
-                    Layout.fillWidth: true
-                    action: importAnthropoModel
-                }
-                ModuleToolWindowButton {
-                    id: targetDimensionButton
-                    text:"\&Target Dimensions"
-                    shortcutChar: 'T'
-                    toolWindow: targetDimension
-                    exclusiveGroup: moduletoolsGroup
-                }
-            }
-        }
-        GroupBox
-        {
-            id: outputmodule
-            title: qsTr("Module Output")
-            anchors.top: inputmodule.bottom
-            Layout.fillWidth: true
-            ColumnLayout {
-                anchors.fill: parent
-                Button {
-                    id: exportButton
-                    Layout.fillWidth: true
-                    action: exportAction
-                }
-                Button {
-                    id: savetargetButton
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    action: savetargetAction
-                }
-            }
-        }
-        GroupBox
-        {
-            id: moduletools
-            title: qsTr("Module Tools")
-            anchors.top: outputmodule.bottom
-            Layout.fillWidth: true
-            ColumnLayout {
-                anchors.fill: parent
-                Layout.fillWidth: true
-                ModuleToolWindowButton {
-                    id: modeltreeButton
-                    text:"Anthropo. Model"
-                    shortcutChar: 'M'
-                    toolWindow: anthropoModelTree
-                    exclusiveGroup: moduletoolsGroup
-                }
-//                ModuleToolWindowButton {
-//                    id: segmentButton
-//                    text:"Body \&Segment"
-//                    shortcutChar: 'G'
-//                    toolWindow: bodySegment
-//                    exclusiveGroup: moduletoolsGroup
-//                }
-//                ModuleToolWindowButton {
-//                    id: sectionButton
-//                    text:"Adjust/Define Body Sections"
-//                    shortcutChar: 'A'
-//                    toolWindow: bodySection
-//                    exclusiveGroup: moduletoolsGroup
-//                }
-                ModuleToolWindowButton {
-                    id: dimensionButton
-                    text:"Link Dimensions to Sections"
-                    shortcutChar: 'L'
-                    toolWindow: bodyDimension
-                    exclusiveGroup: moduletoolsGroup
-                }
-                ModuleToolWindowButton {
-                    id: targetbodydimButton
-                    text:"Adjust Target Dimensions"
-                    shortcutChar: 'T'
-                    toolWindow: persoSourceTargetDialog
-                    exclusiveGroup: moduletoolsGroup
-                }
-                ModuleToolWindowButton {
-                    id: krigingdeformationButton
-                    text:"Perform Deformation"
-                    shortcutChar: 'P'
-                    toolWindow: krigingdeformation
-                    exclusiveGroup: moduletoolsGroup
-                }
-
-            }
-        }
-        AnthropoModelDisplayGUI {
-            id: myAnthropoModelDisplayGUI
-            Connections {
-                target: myBodySectionPersonalizing
-                onAnthropoModelChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.refresh()
+			GroupBox
+			{
+				id: inputmodule
+				title: qsTr("Module Input")
+				anchors.top: parent.top
+				Layout.fillWidth: true
+				ColumnLayout {
+					anchors.fill: parent
+					Button {
+						id: loadButton
+						Layout.fillWidth: true
+						action: importAnthropoModel
+					}
+					ModuleToolWindowButton {
+						id: targetDimensionButton
+						text:"\&Target Dimensions"
+						shortcutChar: 'T'
+						toolWindow: targetDimension
+						exclusiveGroup: moduletoolsGroup
+					}
+				}
+			}
+			GroupBox
+			{
+				id: outputmodule
+				title: qsTr("Module Output")
+				anchors.top: inputmodule.bottom
+				Layout.fillWidth: true
+				ColumnLayout {
+					anchors.fill: parent
+					Button {
+						id: exportButton
+						Layout.fillWidth: true
+						action: exportAction
+					}
+					Button {
+						id: savetargetButton
+						anchors.left: parent.left
+						anchors.right: parent.right
+						action: savetargetAction
+					}
+				}
+			}
+			GroupBox
+			{
+				id: moduletools
+				title: qsTr("Module Tools")
+				anchors.top: outputmodule.bottom
+				Layout.fillWidth: true
+				ColumnLayout {
+					anchors.fill: parent
+					Layout.fillWidth: true
+					ModuleToolWindowButton {
+						id: modeltreeButton
+						text:"Anthropo. Model"
+						shortcutChar: 'M'
+						toolWindow: anthropoModelTree
+						exclusiveGroup: moduletoolsGroup
+					}
+	//                ModuleToolWindowButton {
+	//                    id: segmentButton
+	//                    text:"Body \&Segment"
+	//                    shortcutChar: 'G'
+	//                    toolWindow: bodySegment
+	//                    exclusiveGroup: moduletoolsGroup
+	//                }
+	//                ModuleToolWindowButton {
+	//                    id: sectionButton
+	//                    text:"Adjust/Define Body Sections"
+	//                    shortcutChar: 'A'
+	//                    toolWindow: bodySection
+	//                    exclusiveGroup: moduletoolsGroup
+	//                }
+					ModuleToolWindowButton {
+						id: dimensionButton
+						text:"Link Dimensions to Sections"
+						shortcutChar: 'L'
+						toolWindow: bodyDimension
+						exclusiveGroup: moduletoolsGroup
+					}
+					ModuleToolWindowButton {
+						id: targetbodydimButton
+						text:"Adjust Target Dimensions"
+						shortcutChar: 'T'
+						toolWindow: persoSourceTargetDialog
+						exclusiveGroup: moduletoolsGroup
+					}
+					ModuleToolWindowButton {
+						id: krigingdeformationButton
+						text:"Perform Deformation"
+						shortcutChar: 'P'
+						toolWindow: krigingdeformation
+						exclusiveGroup: moduletoolsGroup
+					}
+				}
+			}
+			AnthropoModelDisplayGUI {
+				id: myAnthropoModelDisplayGUI
+				anchors.top: moduletools.bottom
+				Connections {
+					target: myBodySectionPersonalizing
+					onAnthropoModelChanged: {
+						if (visible)
+							myAnthropoModelDisplayGUI.refresh()
 //                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                     }
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onAnthropoModelCleared: {
-                    console.log("onAnthropoModelCleared")
-                    if (visible)
-                        myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
-                }
-            }
-            Connections {
-                target: context
-                onModelUpdated: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.refreshPreview()
-                }
-            }
-            Connections {
-                target: context
-                onVisDataLoaded: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.refreshPreview()
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentBodySegmentChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentComponentChanged: {
-//                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentComponentDeleted: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.deleteComponent(myBodySectionPersonalizing.currentComponent,true)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentBodySectionChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)
-                }
-            }
-            Connections {
-                target: myBodySectionPersonalizing
-                onCurrentBodyDimChanged: {
-                    if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
-                }
-            }
-        }
-        VtkViewerCommonTools
-        {
+					}
+				}
 
-        }
+
+
+				Connections {
+					target: myBodySectionPersonalizing
+					onAnthropoModelCleared: {
+						console.log("onAnthropoModelCleared")
+						if (visible)
+							myAnthropoModelDisplayGUI.clearAnthropoModelDisplay()
+					}
+				}
+
+				Connections {
+					target: context
+					onModelUpdated: {
+						if (visible)
+							myAnthropoModelDisplayGUI.refreshPreview()
+					}
+				}
+				Connections {
+					target: context
+					onVisDataLoaded: {
+						if (visible)
+							myAnthropoModelDisplayGUI.refreshPreview()
+					}
+				}
+				Connections {
+					target: myBodySectionPersonalizing
+					onCurrentBodySegmentChanged: {
+						if (visible)
+							myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSegment(myBodySectionPersonalizing.currentBodySegment,false)
+					}
+				}
+				Connections {
+					target: myBodySectionPersonalizing
+					onCurrentComponentChanged: {
+	//                    console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + ".")
+						if (visible)
+							myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
+					}
+				}
+				Connections {
+					target: myBodySectionPersonalizing
+					onCurrentComponentDeleted: {
+						if (visible)
+							myAnthropoModelDisplayGUI.anthropoModelDisplay.deleteComponent(myBodySectionPersonalizing.currentComponent,true)
+					}
+				}
+				Connections {
+					target: myBodySectionPersonalizing
+					onCurrentBodySectionChanged: {
+						if (visible)
+							myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightSourceSection(myBodySectionPersonalizing.currentBodySection,false)
+					}
+				}
+				Connections {
+					target: myBodySectionPersonalizing
+					onCurrentBodyDimChanged: {
+						if (visible)
+							myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
+					}
+				}
+			}
+		}
+		ColumnLayout
+		{
+			DetachableVtkViewerCommonTools
+			{
+				id: detachableVtkViewerCommonTools
+			}
+		}
+	
         AnthropoModelTree {
             id: anthropoModelTree
         }
