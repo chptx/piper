@@ -35,6 +35,9 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
 #                contact.node.activated = SimulationControlInteractor.boneCollisionActivated
 #            SimulationControlInteractor.doUpdateBoneCollisionActivation = False
 
+    def createGraph(self, node):
+        self.node = node
+
     def setCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
@@ -95,6 +98,11 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         for node in sceneCommon.allNodesList:
             node.activated = activated
 
+    def isAllNodesActivated(self):
+        if 0 == len(sceneCommon.allNodesList):
+            return False
+        return sceneCommon.allNodesList[0].activated
+
     def setAutoStop(self, autoStop):
         self.autoStop = autoStop
 
@@ -140,6 +148,10 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         if  self._getMaxCartesianVelocity() < self.autoStopMaxCartesianVelocity2:
             self._stopSimulation()
             return
+
+    def updateModelNodes(self):
+        self.node.sendGUIEvent("","exportFullModel","");
+        self.node.sendGUIEvent("","exportEntities","");
 
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
@@ -336,6 +348,9 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         for jointName in sceneCommon.jointControllers.keys():
             self.removeController(jointName)
 
+    def getControllerNames(self):
+        return sceneCommon.jointControllers.keys()
+
     def getTarget(self, jointName):
         return sceneCommon.jointControllers[jointName].progressiveTarget.target
 
@@ -406,12 +421,18 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         del self.landmarkCtrlp[name]
         return True
 
+    def getControllerNames(self):
+        return sceneCommon.landmarkControllers.keys()
+
     def removeAllControllers(self):
         for name in sceneCommon.landmarkControllers.keys():
             self.removeController(name)
 
     def getCurrentPosition(self, name):
         return sceneCommon.landmarkControllers[name].node.getParents()[0].getObject("dofs").position[0]
+
+    def getMask(self, name):
+        return sceneCommon.landmarkControllers[name].mask
 
     def getTarget(self, name):
         return sceneCommon.landmarkControllers[name].getTarget()
@@ -514,8 +535,14 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         for name in sceneCommon.frameControllers.keys():
             self.removeController(name)
 
+    def getControllerNames(self):
+        return sceneCommon.frameControllers.keys()
+
     def getCurrentPosition(self, name):
         return sceneCommon.frameControllers[name].getCurrentPosition()
+
+    def getMask(self, name):
+        return sceneCommon.frameControllers[name].mask
 
     def getTarget(self, name):
         return list(sceneCommon.frameControllers[name].getTarget())
