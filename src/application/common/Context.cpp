@@ -676,6 +676,7 @@ namespace piper {
 			vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, false);
 		auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 		// for each entity, create its actor
+        vtkMath::RandomSeed(7);
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
@@ -717,6 +718,7 @@ namespace piper {
             vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
         auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
         // for each genericMetadata, create its actor
+        vtkMath::RandomSeed(7);
         for (auto it = map->begin(); it != map->end(); it++)
         {
             m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process
