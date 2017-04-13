@@ -17,9 +17,10 @@ Dialog {
 
     FolderListModel {
         id: standardScriptsModel
-        folder: "file://"+context.shareDirPath()+"/python/scripting"
+        folder: Qt.resolvedUrl("file:"+context.shareDirPath()+"/python/scripting")
         nameFilters: [ "*.py" ]
         showDirs: false
+        showFiles: true
     }
 
     GridLayout {
