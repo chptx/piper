@@ -72,6 +72,9 @@ for j=1:length(u)
     valueTarget=u(j);
     unitTarget=M(strcmp(M(:,colREF),RefCode),colUNIT);
     unitTarget=unitTarget{1};
+    if strcmp(unitTarget,"y")
+        unitTarget = "year"
+    end
     postureTarget=M(strcmp(M(:,colREF),RefCode),colPOSTURE);
     postureTarget=postureTarget{1};
     %
@@ -151,7 +154,7 @@ if strfind(unit,'kg/m^2')
 elseif strfind(unit,'g')
     unitType='mass';
 elseif strfind(unit,'y')
-    unitType='time';
+    unitType='age';
 elseif strfind(unit,'l')
     error('unsupported volume unit');
 elseif strfind(unit,'s')

@@ -76,11 +76,9 @@ void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element
 
     //position on parent
     if (element->FirstChildElement("parentPosition") != nullptr) {
-        //std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
+        std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
         element->FirstChildElement("parentPosition")->QueryBoolAttribute("cp_defined", &m_cp_onparent);
-        //elemValue >> std::setprecision(3) >> m_position;
-        std::string str(element->FirstChildElement("parentPosition")->GetText());
-        m_position = std::stod(str);
+        elemValue >> m_position;
         m_fromParent = true;
     }
     if (element->FirstChildElement("centerPosition") != nullptr)
@@ -1083,10 +1081,9 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
         const tinyxml2::XMLElement* xmlComp = element->FirstChildElement("component");
         while (xmlComp != nullptr) {
             componentname = xmlComp->FirstChildElement("name")->GetText();
-            //std::stringstream elemValue(xmlComp->FirstChildElement("weight")->GetText());
-            std::string str(element->FirstChildElement("weight")->GetText());
-            double weight = std::stod(str);
-            //elemValue >> std::setprecision(3) >> weight;
+            std::stringstream elemValue(xmlComp->FirstChildElement("weight")->GetText());
+            double weight;
+            elemValue >> weight;
             if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
                 (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type))) {
                 m_component[anthropomodel.getAnthropoComponent(componentname)] = weight;
