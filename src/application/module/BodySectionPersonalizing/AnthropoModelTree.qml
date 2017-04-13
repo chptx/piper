@@ -289,7 +289,23 @@ ModuleToolWindow
         title: qsTr("export Body Section file")
         selectExisting: false
         nameFilters: [ "xml files (*.xml)" ]
-        onAccepted: myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
+        onAccepted:{
+            settings.recentAnthroModelImportFolder = folder
+            myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentAnthroModelImportFolder))
+                    folder = settings.recentAnthroModelImportFolder
+        }
+    }
+
+    Settings
+    {
+        id: settings
+        category: "application"
+        property url recentAnthroModelImportFolder
     }
 
 }

@@ -170,13 +170,6 @@ ModuleLayout
             showtarget: true
         }
 
-		Settings 
-		{
-			id: settings
-			category: "application"
-			property url recentAnthroModelImportFolder
-		}
-
         MessageDialog {
             id: warningDialog
             title: "WARNING:"
