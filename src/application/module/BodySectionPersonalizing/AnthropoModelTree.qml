@@ -82,11 +82,20 @@ ModuleToolWindow
     }
     ColumnLayout {
         anchors.fill: parent
+        anchors.margins : itemMargin
+        Button {
+            id: loadButton
+            Layout.fillWidth : true
+            action: importAnthropoModel
+        }
+        Button {
+            id: exportButton
+            Layout.fillWidth : true
+            action: exportAction
+        }
         Button {
             id: newCompButton
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins : itemMargin
+            Layout.fillWidth : true
             action: newComponent
         }
 
@@ -96,7 +105,11 @@ ModuleToolWindow
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.top: newCompButton.bottom
-            anchors.margins : itemMargin
+            Layout.fillWidth : true
+            Layout.fillHeight: true
+//            height: 320
+
+//            anchors.margins : itemMargin
             TableViewColumn {
                 title: "Name"
                 role: "name"
@@ -239,6 +252,44 @@ ModuleToolWindow
             newname.text=""
             newtypeCombo.currentIndex=0
         }
+    }
+
+
+    Action {
+        id: importAnthropoModel
+        text: qsTr("Import Anthropo. Model")
+        tooltip: qsTr("Import Anthropometric Model")
+        onTriggered: {
+            openBodySectionDialog.open()
+        }
+    }
+    FileDialog {
+        id: openBodySectionDialog
+        title: qsTr("Export Anthropo. Model")
+        nameFilters: [ "xml files (*.xml)" ]
+        onAccepted:{
+            myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
+            settings.recentAnthroModelImportFolder = folder
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentAnthroModelImportFolder))
+                    folder = settings.recentAnthroModelImportFolder
+        }
+    }
+    Action {
+        id: exportAction
+        text: qsTr("Export Body Section")
+        onTriggered: exportBodySectionDialog.open()
+    }
+
+    FileDialog {
+        id: exportBodySectionDialog
+        title: qsTr("export Body Section file")
+        selectExisting: false
+        nameFilters: [ "xml files (*.xml)" ]
+        onAccepted: myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
     }
 
 }
