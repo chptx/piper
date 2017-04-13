@@ -68,7 +68,7 @@ Dialog {
                 "Add an offset to collision computation (bone, capsule, ligament)",
                 "Number of affine frames sampled per articular capsule",
                 "Enable the distance constraints between the patella and the tibial tuberosity",
-                "default stiffness value" ]
+                "Stiffness value for the fixed degrees of freedom of the <i>soft</i> robotic joints" ]
 
             property var help_param_PhysPosiInter : [
                 "Enable bones collisions",
@@ -77,8 +77,8 @@ Dialog {
                 "Density of affine frames spread uniformely in the flesh",
                 "Enable custom affine frames defined in metadata",
                 "Must be on to be able to update HBM nodes position",
-                "Default target stiffness",
-                "Default spine target stiffness"
+                "Default target stiffness, can be set for each constraint",
+                "Default spine target stiffness, can be changed in the module"
             ]
 
             property var help_param_PhysPosiDefo : [
@@ -86,7 +86,7 @@ Dialog {
                 "Enable frames and collisions for articular capsules and ligaments",
                 "Density of affine frames spread uniformely in the flesh",
                 "Enable custom affine frames defined in metadata",
-                "Default target stiffness"
+                "Default target stiffness, can be changed in the module"
             ]
 
             ScrollView {
@@ -176,7 +176,7 @@ Dialog {
                      Label {
                          Layout.alignment: Qt.AlignRight
                          Layout.row: 4
-                         text: "Scale Voxel:"
+                         text: "Scale voxel:"
                      }
                      Switch {
                         id: param_PhysPosi_scaleVoxelSize
