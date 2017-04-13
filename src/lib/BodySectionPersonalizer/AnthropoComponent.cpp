@@ -414,6 +414,7 @@ AnthropoBodySection::AnthropoBodySection()
     m_envVTK->Allocate();
     vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
     m_envVTK->SetPoints(points);
+    m_fromParent = true;
 }
 
 void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {

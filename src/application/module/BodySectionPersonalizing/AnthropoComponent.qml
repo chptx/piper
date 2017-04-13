@@ -149,6 +149,7 @@ ModuleToolWindow
                 if (_myBodySectionPersonalizing !== null)
                     checked = _myBodySectionPersonalizing.isDefinedFromParent
             }
+            enabled: compparent.currentIndex > 0
             GridLayout {
                 anchors.fill: parent
 //                anchors.margins : itemMargin
