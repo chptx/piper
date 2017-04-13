@@ -1049,8 +1049,10 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
             tinyxml2::XMLElement* xmlcompname = element->GetDocument()->NewElement("name");
             xmlcompname->SetText(comp.first->name().c_str());
             xmlcomp->InsertEndChild(xmlcompname);
+            std::stringstream ss;
             tinyxml2::XMLElement* xmlcompweight = element->GetDocument()->NewElement("weight");
-            xmlcompweight->SetText(comp.second);
+            ss << std::fixed << std::setprecision(3) << xmlcompweight;
+            xmlcompweight->SetText(ss.str().c_str());
             xmlcomp->InsertEndChild(xmlcompweight);
             element->InsertEndChild(xmlcomp);
         }
