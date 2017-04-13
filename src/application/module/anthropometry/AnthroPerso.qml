@@ -502,10 +502,7 @@ ModuleToolWindow
 
 									selectedPredictorItemsList = []
 									selectedMeasureOfInterestItemsList = []
-
-									context.logWarning("ANSUR")
-									context.logWarning(predictorList.itemSelected.length)
-									context.logWarning(measureOfInterestList.itemSelected.length)								
+								
 									genderByDataset = "GENDER"
 									selectedDatasetName = "ANSUR"
 									ageNameByDataset = "AGE-ANSUR88"
@@ -2106,7 +2103,7 @@ ModuleToolWindow
 			{				
 				for(var k=0; k< snyderListOfListOfVarByGroups[j].length; ++k)
 				{
-					if(selectedPredictorItemsList[i] ===s nyderListOfListOfVarByGroups[j][k])
+					if(selectedPredictorItemsList[i] === snyderListOfListOfVarByGroups[j][k])
 					{
 						if(groupNumber ===0)
 							groupNumber= j+1

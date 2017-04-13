@@ -86,7 +86,6 @@ using namespace std;
 
                 if (lastOfLine.contains("Numeric"))
                 {
-
                     QString groupNumber = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString());
 
                     if (groupNumber == "1")
@@ -466,15 +465,11 @@ using namespace std;
 
 
                         
-            pInfo() << "damn";
-            pInfo() << "damn";
             if (!xmllint.canBeStarted())
             if (!xmllint.canBeStarted()){
-                pInfo() << "damn";
             }
                 
                 + xmllint.readAllStandardOutput().constData());
-            pInfo() << "damn";
         void AnthropometryModule::updateTarget()
         {
             m_bodypersonalizer->loadTargets();
