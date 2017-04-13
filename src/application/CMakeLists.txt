@@ -63,6 +63,7 @@ set(QML_FILES
     qml/RunScriptDialog.qml
     qml/ModuleAction.qml
     qml/Piper/ModelHistoryNameDialog.qml
+    qml/Piper/ModuleButton.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
