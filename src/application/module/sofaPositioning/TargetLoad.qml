@@ -24,14 +24,17 @@ GroupBox {
             Layout.row: 1
         }
         Button {
+            id: loadButton
             Layout.alignment: Qt.AlignRight
             text: "Load"
             tooltip: "Load the current target list into the simulation"
-            enabled: project.targetSize()
+            enabled: (0 !== project.targetSize())
             onClicked: targetLoader.process("Default")
             Connections {
                 target: context
-                onTargetChanged: { enabled = project.targetSize(); }
+                onTargetChanged: {
+                    loadButton.enabled = (0 !== project.targetSize());
+                }
             }
         }
     }
