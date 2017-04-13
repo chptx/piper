@@ -26,6 +26,11 @@ Button {
                         font.bold: true
                     }
                 }
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: control.text
+                    color: control.checked ? "white" : "black"
+                }
             }
         }
     }
