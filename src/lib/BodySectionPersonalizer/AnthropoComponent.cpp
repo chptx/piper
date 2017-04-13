@@ -394,6 +394,11 @@ void AbstractAnthropoComponentNode::setControlPointParameter(AnthropoComponentPa
     else m_used_skin = value;
 }
 
+void AbstractAnthropoComponentNode::resetComponent() {
+    setTargetComputed(false);
+    setComputed(false);
+}
+
 
 #pragma region AnthropoBodySection
 
@@ -996,7 +1001,13 @@ bool AnthropoBodySection::isDefined() const {
 
 }
 
-
+void AnthropoBodySection::resetComponent() {
+    AbstractAnthropoComponentNode::resetComponent();
+    m_envVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
+    m_envVTK->Allocate();
+    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+    m_envVTK->SetPoints(points);
+}
 
 #pragma endregion AnthropoBodySection
 

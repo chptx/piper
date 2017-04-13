@@ -21,8 +21,7 @@ void AnthropoModel::setModel(piper::hbm::HumanBodyModel* hbmref) {
 
 void AnthropoModel::resetModel() {
     for (auto& comp : m_components) {
-        comp.second->setTargetComputed(false);
-        comp.second->setComputed(false);
+        comp.second->resetComponent();
     }
 }
 

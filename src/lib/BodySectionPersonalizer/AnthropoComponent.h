@@ -267,6 +267,8 @@ namespace piper {
             double const& getControlPointParameter(AnthropoComponentParam const& paramtype) const;
             void setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value);
 
+            virtual void resetComponent();
+
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
             bool m_fromParent;
@@ -454,6 +456,8 @@ namespace piper {
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
             virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) { return true; };
+
+            virtual void resetComponent();
 
         private:
             std::set<std::string> m_entities;

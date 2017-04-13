@@ -86,24 +86,7 @@ Item {
             onCurrentRowChanged: {
                 viapointProp.currentviapoint = currentRow
             }
-//            onModelChanged: {
-//                if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
-//                    currentsegment = _myBodySectionPersonalizing.currentComponent
-//                    viapointTable.selection.clear()
-//                    viapointTable.currentRow = -1
-//                    viapointProp.currentviapoint = -1
-//                }
-//                if (viapointProp.currentviapoint > -1) {
-//                    viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
-//                     _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
-//                    landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
-//                }
-//            }
-
             Menu { id: contextMenuViaPoint
-//                MenuItem {
-//                    action: newViaPointAction
-//                }
                 MenuItem {
                     action: deleteViaPointAction
                 }
@@ -194,15 +177,6 @@ Item {
         id: deleteViaPointAction
         text: qsTr("delete current Via-point")
         onTriggered: {
-            console.log("deleteViaPointAction " + viapointProp.currentviapoint + " - " + viapointTable.rowCount)
-//            if (viapointProp.currentviapoint === 0 && viapointTable.rowCount > 1) {
-//                viapointProp.currentviapoint = -1
-//                viapointProp.currentviapoint = 0
-//            }
-//            else if (viapointProp.currentviapoint === 0 && viapointTable.rowCount === 1) {
-//                viapointProp.currentviapoint = -1
-//            }
-//            else
             viapointProp.currentviapoint = viapointProp.currentviapoint - 1
             _myBodySectionPersonalizing.removeViapoint(viapointProp.currentviapoint+1)
         }
