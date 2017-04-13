@@ -18,11 +18,13 @@ Button {
                     Layout.alignment: Qt.AlignHCenter
                     source: control.iconSource
                     sourceSize.width: 36
-                }
-                Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: control.text
-                    color: control.checked ? "white" : "black"
+                    Label {
+                        anchors.centerIn: parent
+                        text: control.action.letter
+                        color: control.action.color
+                        font.pixelSize: 24
+                        font.bold: true
+                    }
                 }
             }
         }
@@ -31,10 +33,4 @@ Button {
     activeFocusOnPress: true
     style: moduleButtonStyle
     iconSource: "qrc:///icon/module_background.png"
-    Label {
-        anchors.centerIn: parent
-        text: parent.action.letter
-        color: parent.action.color
-        font.pixelSize: 20
-    }
 }
