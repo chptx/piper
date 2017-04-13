@@ -991,8 +991,9 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
         m_controlpoints.resize(0, 0);
         m_component.resize(0, 0);
     }
-    m_sectionentity.translation() = parentCenterTranslsation;
     m_component = m_sectionentity * m_component;
+    if (m_centerParent)
+        m_sectionentity.translation() = parentCenterTranslsation;
     setComputed(true);
 }
 
