@@ -465,34 +465,9 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
     }
 }
 
-std::string const& AnthropoModel::getHeightcontrolPointSet() const {
-    return m_controlpointset;
-}
-
-void AnthropoModel::setHeightcontrolPoints(std::string const& name) {
-    if (m_hbm->metadata().hasInteractionControlPoint(name))
-        m_controlpointset = name;
-    else
-        m_controlpointset = "";
-    defineHeightcontrolPoints();
-}
-
 void AnthropoModel::setScalingRelative(bool const& truefalse) {
     for (auto & dim : m_bodydimension) {
         dim.second.get()->setScalingRelative(truefalse);
-    }
-}
-
-
-void AnthropoModel::defineHeightcontrolPoints() {
-    m_controlpointsHeight_source.clear();
-    if (m_hbm->metadata().hasInteractionControlPoint(m_controlpointset)) {
-        m_hbm->metadata().interactionControlPoint(m_controlpointset).getCoordControlPoint(m_hbm->fem(), m_controlpointsHeight_source);
-        m_controlpointsHeight_target = m_controlpointsHeight_source;
-    }
-    else {
-        m_controlpointsHeight_source.clear();
-        m_controlpointsHeight_target.clear();
     }
 }
 

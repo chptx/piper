@@ -308,7 +308,7 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         if (parent != nullptr) {
              parenttransf = parent->getTransformationTarget(model);
         }
-        if (m_landtargets.size() == 0) {
+        if (m_landtargets.size() == 0) { // component is driven from target dimension value
             m_componentTarget = m_component;
             m_controlpointsTarget = m_controlpoints;
 
@@ -328,7 +328,7 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
             m_componentTarget = m_TargetTransf * m_componentTarget;
             m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
         }
-        else
+        else // component is driven from target landmarks position
             doComputeTarget(model);
         setTargetComputed(true);
     }

@@ -1421,16 +1421,6 @@ namespace piper {
         }
 
 
-        void BodySectionPersonalizing::setHeightcontrolPoints(const QString &value) {
-            if (value.toStdString() == m_anthropoModel.getHeightcontrolPointSet())
-                return;
-            m_anthropoModel.setHeightcontrolPoints(value.toStdString());
-        }
-
-        QString BodySectionPersonalizing::heightcontrolPoints() const {
-            return QString::fromStdString(m_anthropoModel.getHeightcontrolPointSet());
-        }
-
         QString BodySectionPersonalizing::getHbmHeight() const {
             std::string valuestr = std::to_string(Context::instance().project().model().metadata().anthropometry().height.value());
             return QString::fromStdString(valuestr);

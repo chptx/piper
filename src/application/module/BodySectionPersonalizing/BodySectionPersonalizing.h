@@ -316,11 +316,6 @@ namespace piper {
                 */
                 Q_PROPERTY(bool optionScaleSkeleton READ optionScaleSkeleton WRITE setOptionScaleSkeleton NOTIFY optionScaleSkeletonChanged)
                 /*!
-                *  \brief string to identify the set of control points to drive the skeleton height
-                *
-                */
-                Q_PROPERTY(QString heightcontrolPoints READ heightcontrolPoints WRITE setHeightcontrolPoints NOTIFY heightcontrolPointsChanged)
-                /*!
                 *  \brief double property for target height
                 *
                 */
@@ -424,7 +419,6 @@ namespace piper {
             Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile);
             Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
-            Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
             Q_INVOKABLE void setTargetHeight(const QString &value);            
             Q_INVOKABLE QString getHbmHeight() const;
             Q_INVOKABLE QString getValidControlPointName() const;
@@ -452,7 +446,6 @@ namespace piper {
             double anglerotationaxe() const;
             double angletilt() const;
             bool optionScaleSkeleton() const;
-            QString heightcontrolPoints() const;
             QString targetHeight() const;
 
         signals:
@@ -478,7 +471,6 @@ namespace piper {
             void bodySectionSourceTargetChanged();
             void bodySegmentSourceTargetChanged();
             void optionScaleSkeletonChanged();
-            void heightcontrolPointsChanged();
             void targetHeightChanged() const;
 
 private:
