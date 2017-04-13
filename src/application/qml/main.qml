@@ -633,7 +633,7 @@ ApplicationWindow {
             id: meshoptimizingAction
             checkable: true
             text: "Smooth"
-			letter: "L"
+            letter: "S"
 			color: "lightskyblue"
             tooltip: "Mesh Optimization"
             moduleSource: "qrc:///module/meshOptimizing/meshOptimizing.qml"
