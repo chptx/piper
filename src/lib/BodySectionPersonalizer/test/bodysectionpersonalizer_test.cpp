@@ -43,6 +43,15 @@ protected:
         EXPECT_TRUE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().size() == 1);
         EXPECT_FALSE(mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().find(mypersonalizer.getAnthropoBodySection("section_1")) == mypersonalizer.getAnthropoComponent("shoulder_elbow")->getChildren().end());
         EXPECT_TRUE(mypersonalizer.getAnthropoBodySection("section_1")->centerOnParent());
+        //control point parameters
+        EXPECT_EQ(0.3, mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->getControlPointParameter(AnthropoComponentParam::USE_BONE));
+        EXPECT_EQ(0.6, mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
+        EXPECT_EQ(1.0, mypersonalizer.getAnthropoBodySegment("forearm_hand")->getControlPointParameter(AnthropoComponentParam::USE_BONE));
+        EXPECT_EQ(0.0, mypersonalizer.getAnthropoBodySegment("forearm_hand")->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
+        EXPECT_EQ(0.241, mypersonalizer.getAnthropoBodySection("section_1")->getControlPointParameter(AnthropoComponentParam::USE_BONE));
+        EXPECT_EQ(0.87459, mypersonalizer.getAnthropoBodySection("section_1")->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
+        EXPECT_EQ(0.0, mypersonalizer.getAnthropoBodySection("section_2")->getControlPointParameter(AnthropoComponentParam::USE_BONE));
+        EXPECT_EQ(1.0, mypersonalizer.getAnthropoBodySection("section_2")->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
     }
 
     AnthropoModel mypersonalizer;
@@ -75,8 +84,15 @@ TEST_F(BodySectionPersonalizer_test, setRelactiveScaling) {
 }
 
 TEST_F(BodySectionPersonalizer_test, overconstrained) {
-    AnthropoModel mypersonalizer; 
     //mypersonalizer.read("anthropoModelTest_overconstrainted1.xml");
+    mypersonalizer.clearAnthropoModel();
     EXPECT_NO_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted1.xml"));
+    mypersonalizer.clearAnthropoModel();
     EXPECT_THROW(mypersonalizer.read("anthropoModelTest_overconstrainted2.xml"), std::runtime_error);
 }
+
+TEST_F(BodySectionPersonalizer_test, test_controlParameters) {
+    EXPECT_THROW(mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->setControlPointParameter(AnthropoComponentParam::USE_BONE, -0.1), std::runtime_error);
+    EXPECT_THROW(mypersonalizer.getAnthropoBodySegment("shoulder_elbow")->setControlPointParameter(AnthropoComponentParam::USE_BONE, 1.1), std::runtime_error);
+}
+

@@ -46,8 +46,7 @@ namespace piper
 
         void AnthropoModel::resetModel() {
             for (auto& comp : m_components) {
-                comp.second->setTargetComputed(false);
-                comp.second->setComputed(false);
+                comp.second->resetComponent();
             }
             resetKrigingInterface();
         }

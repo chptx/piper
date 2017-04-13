@@ -1,7 +1,7 @@
 <!ELEMENT anthropometricModel (anthropoComponent*,anthropoTree?)>
         
 <!ELEMENT anthropoComponent (name,
-        (((parentPosition?,centerPosition?), 
+        (((controlParameters?,parentPosition?,centerPosition?), 
           ((viapoint*) |
             (entity,controlPoint,orient,rotaxis))) |
          (type,scaling?,(componentReference?,component+)?))
@@ -12,6 +12,10 @@
 <!ELEMENT name (#PCDATA)>
 <!ELEMENT parentPosition (#PCDATA)>
 <!ATTLIST parentPosition cp_defined CDATA #IMPLIED>
+<!ELEMENT controlParameters EMPTY>
+<!ATTLIST controlParameters used_bone CDATA #REQUIRED>
+<!ELEMENT controlParameters EMPTY>
+<!ATTLIST controlParameters used_skin CDATA #REQUIRED>
 
 <!-- AnthropoBodySegment -->
 <!ELEMENT viapoint (#PCDATA)>

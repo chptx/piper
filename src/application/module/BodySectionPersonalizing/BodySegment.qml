@@ -13,12 +13,20 @@ Item {
     Layout.fillWidth : true
     ColumnLayout {
         Layout.fillWidth : true
-        width: 360
+        width: 340
         anchors.margins : itemMargin
 
+        Button {
+            id: newViaPointButton
+            Layout.fillWidth : true
+            anchors.margins : itemMargin
+            action: newViaPointAction
+        }
         TableView {
             id: viapointTable
             Layout.fillWidth : true
+            Layout.fillHeight : true
+            Layout.preferredHeight: 110
             model: _myBodySectionPersonalizing.viapoint
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
@@ -29,8 +37,8 @@ Item {
                 role: "NameRole"
                 title: "Name"
                 movable: false
-                resizable: true
-                width: 160
+                resizable: false
+                width: 115
             }
             TableViewColumn {
                 id: col_cpviapoint
@@ -38,14 +46,14 @@ Item {
                 title: "C.P. on viapoint"
                 resizable: true
                 movable: false
-                width: 100
+                width: 110
                 delegate: Item {
                     CheckBox {
                         id: checkCpViaPoint
                         enabled: viapointTable.currentRow === styleData.row
-                        anchors.fill:parent
+                        anchors.centerIn:parent
                         Component.onCompleted: {
-                            checked= viapointTable.model.get(styleData.row).cpViaPointRole
+                            checked= viapointTable.model.get(styleData.row).cpViaPointRole                            
                         }
                         onClicked: {
                             _myBodySectionPersonalizing.setViapointCP(viapointTable.currentRow, checked)
@@ -59,13 +67,13 @@ Item {
                 role:"cpLandmarkRole"
                 title: "C.P. on landmarks"
                 resizable: false
-                movable: true
-                width: 100
+                movable: false
+                width: 110
                 delegate: Item {
                     CheckBox {
                         id: checkCpLandmark
                         enabled: viapointTable.currentRow === styleData.row
-                        anchors.fill:parent
+                        anchors.centerIn:parent
                         Component.onCompleted: {
                             checked= viapointTable.model.get(styleData.row).cpLandmarkRole
                         }
@@ -78,24 +86,7 @@ Item {
             onCurrentRowChanged: {
                 viapointProp.currentviapoint = currentRow
             }
-            onModelChanged: {
-                if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
-                    viapointProp.currentviapoint = -1
-                    currentsegment = _myBodySectionPersonalizing.currentComponent
-                    viapointTable.selection.clear()
-                    viapointTable.currentRow = -1
-                }
-                if (viapointProp.currentviapoint > -1) {
-                    viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
-                     _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
-                }
-                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
-            }
-
             Menu { id: contextMenuViaPoint
-                MenuItem {
-                    action: newViaPointAction
-                }
                 MenuItem {
                     action: deleteViaPointAction
                 }
@@ -130,7 +121,8 @@ Item {
         ComboTableComponent {
             id: landamrksComboTable
             Layout.fillWidth : true
-            implicitTableHeight: 60
+            implicitTableHeight: 90
+            enabled: viapointProp.currentviapoint!= -1
 
             internalComboList: _myBodySectionPersonalizing.hbmlandmarks
             internalTableModel: _myBodySectionPersonalizing.viapoint.getLandmarksModel(viapointProp.currentviapoint)
@@ -156,6 +148,23 @@ Item {
         }
     }
 
+    Connections {
+        target: _myBodySectionPersonalizing
+        onCurrentComponentChanged: {
+            if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
+                currentsegment = _myBodySectionPersonalizing.currentComponent
+                viapointTable.selection.clear()
+                viapointTable.currentRow = -1
+                viapointProp.currentviapoint = -1
+            }
+            if (viapointProp.currentviapoint > -1) {
+                viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
+                 _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
+                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
+            }
+        }
+    }
+
     Action {
         id: newViaPointAction
         text: qsTr("Add New Via-point")
@@ -168,8 +177,8 @@ Item {
         id: deleteViaPointAction
         text: qsTr("delete current Via-point")
         onTriggered: {
-            _myBodySectionPersonalizing.removeViapoint(viapointProp.currentviapoint)
-            viapointProp.currentviapoint=-1
+            viapointProp.currentviapoint = viapointProp.currentviapoint - 1
+            _myBodySectionPersonalizing.removeViapoint(viapointProp.currentviapoint+1)
         }
     }
 

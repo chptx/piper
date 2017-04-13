@@ -566,10 +566,11 @@ ApplicationWindow {
         ModuleAction {
             id: checkAction
             checkable: true
-            text: qsTr("Check")
-            iconSource: "qrc:///icon/module_check.png"
+            text: "Check"
+            letter: "C"
+            color: "white"
             shortcut: "Ctrl+Alt+C"
-            tooltip: qsTr("Check the current model")
+            tooltip: "Check the current model"
             moduleSource: "qrc:///module/check/Check.qml"
             onTriggered: defaultLoadModule(checkAction);
         }
@@ -856,11 +857,9 @@ ApplicationWindow {
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Pre-Process" }
-                Button {
+                ModuleButton {
                     Layout.fillWidth: true
                     action: checkAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2

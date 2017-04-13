@@ -32,7 +32,7 @@ ColumnLayout {
         Layout.fillWidth : true
         Layout.fillHeight : true
         model: parent.internalComboList
-        onActivated: {
+        onCurrentIndexChanged: {
             if (currentIndex >0) {
                 myComboTable.addInTable(myCombo.currentText)
             }
