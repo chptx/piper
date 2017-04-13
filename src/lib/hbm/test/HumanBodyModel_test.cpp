@@ -635,3 +635,60 @@ TEST(HumanBodyModel_test, ImportExportMetadataPamCrash) {
     EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
     EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
 }
+
+TEST(HumanBodyModel_test, ExportMetadataImportModelLSDyna) {
+    std::string pmrImportFile = "model_01_description_LSDyna_importTest.pmr";
+    HumanBodyModel hbm;
+    hbm.setSource("model_01_description_LSDyna.pmr");
+
+    boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+    tmp /= "piper_hbm_test_HumanBodyModel.pmr";
+    hbm.metadata().exportMetadata(tmp.string(), hbm.fem());
+
+    hbm.clear();
+    hbm.setSource(pmrImportFile);
+
+    // check metadata after import
+    EXPECT_EQ(38, hbm.fem().getNbNode());
+    // entities
+    EXPECT_EQ(2, hbm.metadata().entities().size());
+    //landmarks
+    EXPECT_EQ(2, hbm.metadata().landmarks().size());
+    //control point
+    EXPECT_EQ(2, hbm.metadata().interactionControlPoints().size());
+    //joint
+    EXPECT_EQ(1, hbm.metadata().joints().size());
+    //contact
+    EXPECT_EQ(1, hbm.metadata().contacts().size());
+    // generic metadata
+    EXPECT_EQ(2, hbm.metadata().genericmetadatas().size());
+    //hbmparameters
+    EXPECT_EQ(2, hbm.metadata().hbmParameters().size());
+    // anthropometry
+    EXPECT_EQ(32, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(50, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1500, hbm.metadata().anthropometry().height.value());
+
+    hbm.metadata().importMetadata(tmp.string(), hbm.fem());
+    //reimporte exported metadata + check
+    EXPECT_EQ(44, hbm.fem().getNbNode());
+    // entities
+    EXPECT_EQ(4, hbm.metadata().entities().size());
+    //landmarks
+    EXPECT_EQ(6, hbm.metadata().landmarks().size());
+    //control point
+    EXPECT_EQ(4, hbm.metadata().interactionControlPoints().size());
+    //joint
+    EXPECT_EQ(3, hbm.metadata().joints().size());
+    //contact
+    EXPECT_EQ(2, hbm.metadata().contacts().size());
+    // generic metadata
+    EXPECT_EQ(4, hbm.metadata().genericmetadatas().size());
+    //hbmparameters
+    EXPECT_EQ(5, hbm.metadata().hbmParameters().size());
+    // anthropometry
+    EXPECT_EQ(28, hbm.metadata().anthropometry().age.value());
+    EXPECT_EQ(77, hbm.metadata().anthropometry().weight.value());
+    EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
+}
+
