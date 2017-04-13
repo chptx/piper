@@ -2146,6 +2146,7 @@ ModuleToolWindow
 		if(!anyoneFromGroupOnePred && anyoneFromDifferentGroupsPred && !anyoneFromGroupOneMoi && anyoneFromDifferentGroupsMoi)
 		{
 			addSnyderGroup1Variables = true
+			context.logWarning("NICE TRY")
 		}
 		return 0
 	}

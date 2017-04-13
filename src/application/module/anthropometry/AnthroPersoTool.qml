@@ -118,12 +118,12 @@ ModuleLayout
 			{
 				target: context
 				onVisDataLoaded: {
-					myAnthropometryModule.init()
+					//myAnthropometryModule.init()
 					contextVtkDisplay.Refresh();
 				}
 			}
 			Component.onCompleted: {
-				myAnthropometryModule.init();
+				//myAnthropometryModule.init();
 				anthroPerso._myAnthropometryModule = myAnthropometryModule
 				myAnthropometryModule.checkIfResultFolderExists();
 				anthroPersoAdultDeformation._myAnthropometryModule = myAnthropometryModule

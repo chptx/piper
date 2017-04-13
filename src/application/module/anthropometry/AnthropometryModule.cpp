@@ -34,23 +34,24 @@ namespace piper {
     AnthropometryModule::AnthropometryModule()
         : m_testOctaveComputeResult(0)
         , previewDone(false)
-            , m_bodypersonalizer(new anthropoPersonalizing::BodySectionPersonalizing())
+        , m_bodypersonalizer(new anthropoPersonalizing::BodySectionPersonalizing())
     {
         connect(&Context::instance(), &Context::targetChanged, this, &AnthropometryModule::updateTarget);
     }
 
-        AnthropometryModule::~AnthropometryModule() {
-            delete m_bodypersonalizer;
-        }
+    AnthropometryModule::~AnthropometryModule() {
+        delete m_bodypersonalizer;
+    }
 
 
 
-        void AnthropometryModule::setOperationSignals( bool targetsUpdated)
+    void AnthropometryModule::setOperationSignals(bool targetsUpdated)
     {
         disconnect(&Context::instance(), &Context::operationFinished, 0, 0);
         if (targetsUpdated)
             connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::targetsUpdated);
     }
+
     QVariantList AnthropometryModule::getDataBaseMemberListOfList()
     {
         QFile file;
@@ -201,7 +202,7 @@ namespace piper {
 
     void AnthropometryModule::CreateTargets(QStringList userInputArray)
     {
-            setOperationSignals(false);
+        setOperationSignals(false);
         Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
     }
 
@@ -457,21 +458,9 @@ namespace piper {
         return basenameWithExtension.split(".", QString::SkipEmptyParts).at(0);
     }
 
-    void AnthropometryModule::loadAnthropoModel(QUrl filename) {
-
-
-
-
-
-                        
-        if (!xmllint.canBeStarted()){
-            if (!xmllint.canBeStarted())
-        }
-
-            + xmllint.readAllStandardOutput().constData());
     void AnthropometryModule::updateTarget()
     {
-            m_bodypersonalizer->loadTargets();
+        m_bodypersonalizer->loadTargets();
     }
 
     AnthroChildScaling::AnthroChildScaling()
