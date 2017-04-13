@@ -76,9 +76,11 @@ void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element
 
     //position on parent
     if (element->FirstChildElement("parentPosition") != nullptr) {
-        std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
+        //std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
         element->FirstChildElement("parentPosition")->QueryBoolAttribute("cp_defined", &m_cp_onparent);
-        elemValue >> m_position;
+        //elemValue >> std::setprecision(3) >> m_position;
+        std::string str(element->FirstChildElement("parentPosition")->GetText());
+        m_position = std::stod(str);
         m_fromParent = true;
     }
     if (element->FirstChildElement("centerPosition") != nullptr)
@@ -96,8 +98,10 @@ void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) 
     xmlParam->SetAttribute("used_skin", m_used_skin);
     //position on parent
     if (m_fromParent) {
+        std::stringstream ss;
         tinyxml2::XMLElement* xmlseg = element->GetDocument()->NewElement("parentPosition");
-        xmlseg->SetText(m_position);
+        ss << std::fixed << std::setprecision(3) << m_position;
+        xmlseg->SetText(ss.str().c_str());
         xmlseg->SetAttribute("cp_defined", m_cp_onparent);
         element->InsertEndChild(xmlseg);
     }
@@ -308,7 +312,7 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
         if (parent != nullptr) {
              parenttransf = parent->getTransformationTarget(model);
         }
-        if (m_landtargets.size() == 0) {
+        if (m_landtargets.size() == 0) { // component is driven from target dimension value
             m_componentTarget = m_component;
             m_controlpointsTarget = m_controlpoints;
 
@@ -328,7 +332,7 @@ void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *co
             m_componentTarget = m_TargetTransf * m_componentTarget;
             m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
         }
-        else
+        else // component is driven from target landmarks position
             doComputeTarget(model);
         setTargetComputed(true);
     }
@@ -1047,8 +1051,10 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
             tinyxml2::XMLElement* xmlcompname = element->GetDocument()->NewElement("name");
             xmlcompname->SetText(comp.first->name().c_str());
             xmlcomp->InsertEndChild(xmlcompname);
+            std::stringstream ss;
             tinyxml2::XMLElement* xmlcompweight = element->GetDocument()->NewElement("weight");
-            xmlcompweight->SetText(comp.second);
+            ss << std::fixed << std::setprecision(3) << xmlcompweight;
+            xmlcompweight->SetText(ss.str().c_str());
             xmlcomp->InsertEndChild(xmlcompweight);
             element->InsertEndChild(xmlcomp);
         }
@@ -1077,9 +1083,10 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
         const tinyxml2::XMLElement* xmlComp = element->FirstChildElement("component");
         while (xmlComp != nullptr) {
             componentname = xmlComp->FirstChildElement("name")->GetText();
-            std::stringstream elemValue(xmlComp->FirstChildElement("weight")->GetText());
-            double weight;
-            elemValue >> weight;
+            //std::stringstream elemValue(xmlComp->FirstChildElement("weight")->GetText());
+            std::string str(element->FirstChildElement("weight")->GetText());
+            double weight = std::stod(str);
+            //elemValue >> std::setprecision(3) >> weight;
             if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
                 (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type))) {
                 m_component[anthropomodel.getAnthropoComponent(componentname)] = weight;

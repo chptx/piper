@@ -1,6 +1,6 @@
 /*! \page modulePhysPosiInter Physics-based Interactive Pre-Position Module
 
-This module implements a lightweight physics simulation which enables the user to interactively position the Human Body Model. Its main focus is to define the target bones position of the HBM. The final deformation should be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
+This module implements a physics simulation with a reduced number of degrees of freedom. Hence the user can \e interactively position the Human Body Model. The main focus of this module is to define the target bones position of the HBM. The final deformation should be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
 
 - \b Metadata: The skin and skeleton must be defined by \ref secFrameworkMetadataEntity, the kinematics of the HBM is constructed from \ref secFrameworkMetadataJoint and \ref secFrameworkMetadataContact. More details are given in the \ref secModulePhysPosiInterMetadata section.
 
