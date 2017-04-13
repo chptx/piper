@@ -420,7 +420,7 @@ namespace piper {
             , m_currentBodydim("")
         {
             m_anthroDisplay = std::make_shared<AnthropoModelDisplay>();
-            m_anthroDisplay->init(m_anthropoModel.getKrigingInterfaceGeodesic(), m_anthropoModel.getKrigingInterfaceEuclid(), &Context::instance().display());
+            m_anthroDisplay->init(m_anthropoModel.getKrigingInterfaceGeodesic(), m_anthropoModel.getKrigingInterfaceEuclidBones(), &Context::instance().display());
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
             m_antrhopoTreeProxy->setSortRole(AnthropoTree::DisplayRoles::NameRole);

@@ -300,7 +300,8 @@ namespace piper {
 
             bool getIsBonesValid() { return m_bonesTransValid; }
 
-            KrigingPiperInterface *getKrigingInterfaceEuclid() { return &m_krigingEuclid; }
+            KrigingPiperInterface *getKrigingInterfaceEuclidSkin() { return &m_krigingEuclidSkin; }
+            KrigingPiperInterface *getKrigingInterfaceEuclidBones() { return &m_krigingEuclidBones; }
             KrigingPiperInterface *getKrigingInterfaceGeodesic() { return &m_krigingGeodesic; }
 
             // sets whether bones should be used as a target for doing smart kriging or not.
@@ -345,8 +346,8 @@ namespace piper {
             double m_targetHeight;
             std::string m_controlpointset;
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
-            KrigingPiperInterface m_krigingGeodesic, m_krigingEuclid;
-            bool m_sourceValidGeodesic = false, m_sourceValidEuclid = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
+            KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
+            bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
             // topology-aware kriging
             bool m_smartUseBones = true, m_smartUseSkin = true;
@@ -387,13 +388,14 @@ namespace piper {
             /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
             /// get control points from all segment and section-typed components).</param>
             /// <param name="nugget">The nugget to assign to each control point.</param>
+            /// <param name="isSkin">Flag to separate skin and bones kriging.</param>
             /// <param name="surface">The surface to use for computing non-euclidean distance between control points,
             /// i.e. "surface", "geodesic-like" distance between the points - how far they are from each other when marching over this surface.
             /// If the control points are not directly on this surface, surface points closest to these control points will be used instead
             /// as the source points, while the target remains unchanged. This may result in small violations of the targets, but should not be critical,
             /// unless the control points are far from the surface - but in such a case, the surface distance should not be used in the first place.
             /// To use euclidean distance, keep this at the default (NULL) parameter.</param>
-            void initDeformation(unsigned int allowedCompTypes, double nugget = 0.0, vtkSmartPointer<vtkPolyData> surface = NULL);
+            void initDeformation(unsigned int allowedCompTypes, double nugget, bool isSkin, vtkSmartPointer<vtkPolyData> surface = NULL);
         };
 
 
