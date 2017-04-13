@@ -142,28 +142,28 @@ namespace piper {
             /// add xml representation of this target to \a element
             virtual void serializeXmlNode(tinyxml2::XMLElement* element) const;
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get components points
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
             */
             virtual Eigen::Matrix3Xd const& getComponentCoord(piper::hbm::HumanBodyModel *const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get control points sources
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
             */
             virtual Eigen::Matrix3Xd const& getComponentControlPoints(piper::hbm::HumanBodyModel *const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get target components points
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
             */
             virtual Eigen::Matrix3Xd const& getComponentCoordTarget(piper::hbm::HumanBodyModel *const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get control points target
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
