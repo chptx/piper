@@ -96,8 +96,10 @@ void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) 
     xmlParam->SetAttribute("used_skin", m_used_skin);
     //position on parent
     if (m_fromParent) {
+        std::stringstream ss;
         tinyxml2::XMLElement* xmlseg = element->GetDocument()->NewElement("parentPosition");
-        xmlseg->SetText(m_position);
+        ss << std::fixed << std::setprecision(3) << m_position;
+        xmlseg->SetText(ss.str().c_str());
         xmlseg->SetAttribute("cp_defined", m_cp_onparent);
         element->InsertEndChild(xmlseg);
     }
