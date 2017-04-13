@@ -43,6 +43,7 @@ namespace piper
             m_sourceValidEuclidSkin = false;
             m_sourceValidEuclidBones = false;
             m_sourceValidGeodesic = false;
+            resetKrigingInterface();
         }
 
         void AnthropoModel::resetModel() {

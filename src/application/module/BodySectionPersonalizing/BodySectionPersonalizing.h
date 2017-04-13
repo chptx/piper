@@ -504,8 +504,10 @@ namespace piper {
             double nuggetScale();
             bool useDefaultNugget();
             piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
-            // resets the anthropoModel's kriging interface (anthropoModel is not a Qobject so it can't have the slot itself
+            // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
             void resetKrigingInterface();
+            // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
+            void resetKrigingSources();
 
         signals:
             void deformed();

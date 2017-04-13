@@ -446,6 +446,7 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
 
             connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::resetKrigingInterface);
+            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::resetKrigingSources);
 
             // connection signal to update GUI
                         
@@ -500,6 +501,11 @@ namespace piper {
             m_anthroDisplay->setBonePreviewValid(false);
             m_anthroDisplay->setSkinPreviewValid(false);
             emit krigingReset();
+        }
+
+        void BodySectionPersonalizing::resetKrigingSources()
+        {
+            m_anthropoModel.sourcesReset();
         }
 
 		QStringList BodySectionPersonalizing::hbmlandmarks() const {
