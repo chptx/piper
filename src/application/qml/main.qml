@@ -791,30 +791,6 @@ ApplicationWindow {
     }
 
     Component {
-        id: moduleButtonStyle
-        ButtonStyle {
-            background : Rectangle {
-                Layout.fillWidth: true
-                border.width: 0
-                color: control.checked ? "dimgray" : "transparent"
-            }
-            label: ColumnLayout {
-                spacing: 1
-                Image {
-                    Layout.alignment: Qt.AlignHCenter
-                    source: control.iconSource
-                    sourceSize.width: 36
-                }
-                Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: control.text
-                    color: control.checked ? "white" : "black"
-                }
-            }
-        }
-    }
-
-    Component {
        id: moduleCategoryLabel
        Rectangle {
            Layout.fillWidth: true
