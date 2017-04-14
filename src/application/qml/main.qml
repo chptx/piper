@@ -579,7 +579,7 @@ ApplicationWindow {
             checkable: true
             text: "Anthro"
             letter: "A"
-			color: "Yellow"
+			color: "gold"
 			shortcut: "Ctrl+Alt+A"
             tooltip: "Compute personalization of the current model based on anthropometric data"
             moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
@@ -590,7 +590,7 @@ ApplicationWindow {
             checkable: true
             text: "Kriging"
             letter: "K"
-			color: "mediumspringgreen"
+			color: "limegreen"
             tooltip: "Compute kriging deformation of the current model based on ControlPoints"
             moduleSource: "qrc:///module/kriging/Kriging.qml"
             onTriggered: defaultLoadModule(krigingAction);
@@ -601,7 +601,7 @@ ApplicationWindow {
             text: "Pre"
 			letter: "P"
             tooltip: "Physics based Interactive Positioning"
-			color: "Orange"
+			color: "darkorange"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
             onTriggered: {
@@ -612,7 +612,7 @@ ApplicationWindow {
             id: physPositioningDeformationAction
             checkable: true
             text: "Fine"
-			color: "Orange"
+			color: "darkorange"
 			letter: "F"
             tooltip: qsTr("Physics based Fine Positioning")
             shortcut: "Ctrl+Alt+F"
@@ -624,7 +624,7 @@ ApplicationWindow {
             checkable: true
             text: "Param"
 			letter: "P"
-			color: "lightskyblue"
+			color: "deepskyblue"
             tooltip: "Scaling Parameter"
             moduleSource: "qrc:///module/scalingParameter/scalingParameter.qml"
             onTriggered : defaultLoadModule(scalingParameterAction)
@@ -634,7 +634,7 @@ ApplicationWindow {
             checkable: true
             text: "Smooth"
             letter: "S"
-			color: "lightskyblue"
+			color: "deepskyblue"
             tooltip: "Mesh Optimization"
             moduleSource: "qrc:///module/meshOptimizing/meshOptimizing.qml"
             onTriggered: defaultLoadModule(meshoptimizingAction)
@@ -644,7 +644,7 @@ ApplicationWindow {
             checkable: true
             text: "Section"
 			letter: "S"
-			color: "Yellow"
+			color: "gold"
 			shortcut: "Ctrl+Alt+S"
             tooltip: "Body Section"
             moduleSource: "qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml"
@@ -655,7 +655,7 @@ ApplicationWindow {
             checkable: true
             text: "Contour"
 			letter: "C"
-			color: "mediumspringgreen"
+			color: "limegreen"
             tooltip: "Contour"
             moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
             onTriggered: defaultLoadModule(contourDeformationAction)
@@ -791,6 +791,7 @@ ApplicationWindow {
     }
 
     Component {
+                color: control.checked ? "dimgray" : "transparent"
        id: moduleCategoryLabel
        Rectangle {
            Layout.fillWidth: true
