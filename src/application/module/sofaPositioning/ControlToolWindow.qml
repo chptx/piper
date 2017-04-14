@@ -184,6 +184,10 @@ ModuleToolWindow {
                 else
                     sofaScene.stepEnd.disconnect(callCheck);
             }
+            Component.onDestruction: {
+                if (checked)
+                    sofaScene.stepEnd.disconnect(callCheck);
+            }
         }
 
         Component.onCompleted: {
