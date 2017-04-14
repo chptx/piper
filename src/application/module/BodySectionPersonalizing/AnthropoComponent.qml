@@ -284,8 +284,8 @@ ModuleToolWindow
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
-        height += 260
-        width += 100
+        height += 290
+        width += 140
         setCurrentWindowSizeFixed()
     }
 
