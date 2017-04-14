@@ -7,8 +7,6 @@ import piper.Kriging 1.0
 import Piper 1.0
 import VtkQuick 1.0
 
-
-
 ModuleLayout
 {
     id: root
@@ -35,7 +33,6 @@ ModuleLayout
                 onModelUpdated: contextVtkDisplay.Refresh();
             }
 
-
             ColumnLayout
             {
                 anchors.fill: parent
@@ -58,34 +55,11 @@ ModuleLayout
                 }
             }
         }
-
-        GroupBox
-        {
-            id: deformationtools
-            anchors.margins: itemMargin
-            Layout.fillWidth: true
-            title: qsTr("Deformation")
-            anchors.top: moduletools.bottom
-
-            ColumnLayout {
-                anchors.fill: parent
-                Layout.fillWidth: true
-                Button
-                {
-                    id: previewButton
-                    action: previewAction
-					tooltip: qsTr("Preview transformation (skin only)")
-                    Layout.fillWidth: true
-                }
-                Button
-                {
-                    id: applyKrigingButton
-					tooltip: qsTr("Apply Kriging transformation")
-                    action: applyKrigingAction
-                    Layout.fillWidth: true
-                }
-            }
-
+        ModuleToolWindowButton {
+            id: krigingdeformationButton
+            text:"Perform Deformation"
+            shortcutChar: 'P'
+            toolWindow: krigingdeformation
         }
         GroupBox
         {
@@ -93,7 +67,7 @@ ModuleLayout
             anchors.margins: itemMargin
             Layout.fillWidth: true
             title: qsTr("GeodesicTest")
-            anchors.top: deformationtools.bottom
+            anchors.top: krigingdeformationButton.bottom
 
             ColumnLayout {
                 anchors.fill: parent
@@ -111,21 +85,6 @@ ModuleLayout
                     Layout.fillWidth: true
                 }
             }
-
-        }
-        Action {
-            id: applyKrigingAction
-            text: "Apply"
-            shortcut: StandardKey.Refresh
-            onTriggered: {
-                kriging.krige()
-            }
-        }
-
-        Action {
-            id: previewAction
-            text: "Preview"
-            onTriggered: kriging.generatePreview()
         }
 
         Action {
@@ -138,32 +97,6 @@ ModuleLayout
             id: geodesicAllAction
             text: "Compute all geodesic, show selected"
             onTriggered: kriging.computeAllGeodesicShowSelected()
-        }
-
-        Connections {
-            target: kriging
-            onDeformed: 
-            {
-                myModelValidator.text = context.getValidHistoryName("Model_Kriging")
-                myModelValidator.open()
-            }
-        }
-
-        MessageDialog {
-            id: warningDialog
-            title: "WARNING:"
-            icon: StandardIcon.Warning
-            text: "Kriging module does not support model History. History will be reset. Do you want to continue?"
-            standardButtons: StandardButton.Yes | StandardButton.No
-            onYes: kriging.setResultinHistory(qsTr("*"+myModelValidator.text))
-            onNo: context.logInfo(qsTr("Model is not saved in history"))
-        }
-
-        ModelHistoryNameDialog {
-            id: myModelValidator
-    //        text: context.getValidHistoryName("Model_Kriging")
-    //        onAccepted: warningDialog.open()
-            onAccepted: kriging.setResultinHistory(text)
         }
 
         TargetPoints
@@ -212,5 +145,14 @@ ModuleLayout
         {
             anchors.bottom: parent.bottom
         }
+
+        Krigingdeformation{
+            id: krigingdeformation
+        }
+        Component.onCompleted:
+        {
+            krigingdeformation._kriging = kriging
+        }
     }
+
 }

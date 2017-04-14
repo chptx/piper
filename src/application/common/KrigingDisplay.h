@@ -1,8 +1,6 @@
 #ifndef PIPER_KRIGINGDISPLAY_H
 #define PIPER_KRIGINGDISPLAY_H
 
-#include <QObject>
-
 #include "kriging/KrigingPiperInterface.h"
 #include "common/VtkDisplay.h"
 

@@ -24,10 +24,6 @@ GroupBox {
         anthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
         anthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
         anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
-        anthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true)
-    }
-    function refreshPreview() {
-        anthropoModelDisplay.visibleSkinPreview(displayPreview.checked, true, true)
     }
 
     function clearAnthropoModelDisplay() {
@@ -207,18 +203,6 @@ GroupBox {
 				}
 			}
 		}
-        
-		CheckBox {
-            anchors.horizontalCenter: parent.horizontalCenter
-            //Layout.fillWidth: true
-            id: displayPreview
-            checked: false
-            text: qsTr("Display Preview")
-            //                    tooltip: qsTr("Only Skin entities are deformed. Need at least on target dimension value defined.")
-            onClicked: {
-                refresh()
-            }
-        }
     }
 
 }

@@ -4,8 +4,9 @@ import QtQuick 2.3
 import QtQuick.Window 2.2
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
+
 import Piper 1.0
-import piper.BodySectionPersonalizing 1.0
+import piper.Kriging 1.0
 
 ModuleToolWindow
 {
@@ -14,7 +15,7 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property BodySectionPersonalizing _myBodySectionPersonalizing
+    property Kriging _kriging
 
     ColumnLayout
     {
@@ -24,20 +25,20 @@ ModuleToolWindow
         GroupBox
         {
             id: smartKrigingOptions
-            title : qsTr("Smart Kriging")
+            title : qsTr("Kriging with Intermediate targets")
             ColumnLayout
             {
                 CheckBox
                 {
-                    checked: _myBodySectionPersonalizing.useGeodesicSkin
+                    checked: _kriging.useGeodesicSkin
                     text: qsTr("Use topology-aware distance")
                  //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
                     Layout.fillWidth: true
                     onCheckedChanged :
                     {
-                        _myBodySectionPersonalizing.useGeodesicSkin = checked
+                        _kriging.useGeodesicSkin = checked
                         if (skinPreviewCheckbox.checked)
-                            _myBodySectionPersonalizing.toggleSkinPreview(skinPreviewCheckbox.checked)
+                            _kriging.toggleSkinPreview(skinPreviewCheckbox.checked)
                     }
                 }           
                 CheckBox
@@ -47,7 +48,7 @@ ModuleToolWindow
                     text: qsTr("Use skin as intermediate target")
                //     tooltip: qsTr("If set, skin will first be transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
                     Layout.fillWidth: true
-                    onCheckedChanged: _myBodySectionPersonalizing.setSmartKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 CheckBox
                 {
@@ -56,7 +57,7 @@ ModuleToolWindow
                     text : qsTr("Use bones as intermediate target")
                //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
-                    onCheckedChanged: _myBodySectionPersonalizing.setSmartKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 GroupBox
                 {
@@ -80,8 +81,8 @@ ModuleToolWindow
                             text: qsTr("30")
                             onTextChanged :
                             {
-                                if (acceptableInput && _myBodySectionPersonalizing)
-                                    _myBodySectionPersonalizing.decimationRadius = parseFloat(text);
+                                if (acceptableInput && _kriging)
+                                    _kriging.decimationRadius = parseFloat(text);
                             }
 				        }
                         Label
@@ -99,8 +100,8 @@ ModuleToolWindow
                             text: qsTr("0.15")
                             onTextChanged :
                             {
-                                if (acceptableInput && _myBodySectionPersonalizing)
-                                    _myBodySectionPersonalizing.decimationDeviation = parseFloat(text);
+                                if (acceptableInput && _kriging)
+                                    _kriging.decimationDeviation = parseFloat(text);
                             }
 				        }
                         CheckBox
@@ -111,12 +112,12 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged:
                             {                
-                                if (_myBodySectionPersonalizing)
+                                if (_kriging)
                                 {
                                     if (checked)
-                                        _myBodySectionPersonalizing.visualizeCtrlPoints(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        _kriging.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                                     else
-                                        _myBodySectionPersonalizing.visualizeCtrlPointsOff(true, true)
+                                        _kriging.visualizeCtrlPointsOffinterm(true, true)
                                 }
                             }
                         }
@@ -155,11 +156,11 @@ ModuleToolWindow
 					        sliderMinValue: 0.0
 					        sliderStep: 0.05
                             sliderText: "Bone-skin nugget distribution ratio:"
-                            sliderValue:  _myBodySectionPersonalizing.nuggetBoneWeight
+                            sliderValue:  _kriging.nuggetBoneWeight
                             onSliderValueModified:
                             {
-                                if (_myBodySectionPersonalizing)
-                                    _myBodySectionPersonalizing.nuggetBoneWeight = sliderValue
+                                if (_kriging)
+                                    _kriging.nuggetBoneWeight = sliderValue
                             }
                         }
                         Label
@@ -176,8 +177,8 @@ ModuleToolWindow
                             text: qsTr("1")
                             onTextChanged :
                             {
-                                if (acceptableInput && _myBodySectionPersonalizing)
-                                    _myBodySectionPersonalizing.nuggetScale = parseFloat(text);
+                                if (acceptableInput && _kriging)
+                                    _kriging.nuggetScale = parseFloat(text);
                             }
 				        }
                         Button
@@ -195,20 +196,20 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged:
                             {                
-                                if (_myBodySectionPersonalizing)
+                                if (_kriging)
                                 {
                                     if (checked)
                                     {
-                                        _myBodySectionPersonalizing.computeSmartNuggets()
-                                        _myBodySectionPersonalizing.visualizeNuggets(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        _kriging.computeIntermNuggets()
+                                        _kriging.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                                     }
                                     else
-                                        _myBodySectionPersonalizing.visualizeNuggetsOff(true, true)
+                                        _kriging.visualizeNuggetsOffInterm(true, true)
                                 }
                             }
                             Connections
                             {
-                                target: _myBodySectionPersonalizing
+                                target: _kriging
                                 onKrigingReset: visNuggetCheckbox.enabled = false
                             }
                         }
@@ -222,11 +223,11 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     onCheckedChanged :
                     {
-                        _myBodySectionPersonalizing.toggleSkinPreview(checked)
+                        _kriging.toggleSkinPreview(checked)
                     }
                     Connections
                     {
-                        target: _myBodySectionPersonalizing
+                        target: _kriging
                         onKrigingReset: skinPreviewCheckbox.checked = false
                     }
                 }
@@ -238,11 +239,11 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     onCheckedChanged :
                     {
-                        _myBodySectionPersonalizing.toggleBonePreview(checked)
+                        _kriging.toggleBonePreview(checked)
                     }
                     Connections
                     {
-                        target: _myBodySectionPersonalizing
+                        target: _kriging
                         onKrigingReset: bonePreviewCheckbox.checked = false
                     }
                 }
@@ -263,14 +264,6 @@ ModuleToolWindow
         }
 
         Button {
-            id: saveControlPointsButton
-            anchors.left: parent.left
-            anchors.right: parent.right
-            action: saveControlPointsAction
-
-        }
-
-        Button {
             id: applydeformationButton
             anchors.left: parent.left
             anchors.right: parent.right
@@ -279,30 +272,6 @@ ModuleToolWindow
             onClicked: krigingAction.trigger();
 
         }
-
-    }
-
-    ControlPointsNameDialog {
-        id: myControlPointsDialog
-        text: _myBodySectionPersonalizing.getValidControlPointName()
-        onAccepted: {
-            krigingAutoLoaControlPointsName = text
-            _myBodySectionPersonalizing.saveKrigingControlPoints(text)
-        }
-        onRejected: krigingAutoLoaControlPointsName = "none"
-        onVisibleChanged: {
-            if (visible) {
-                text=_myBodySectionPersonalizing.getValidControlPointName()
-            }
-        }
-    }
-
-    Action {
-        id: saveControlPointsAction
-        text: qsTr("Save Control Points")
-        onTriggered: {
-            myControlPointsDialog.open()
-        }
     }
 
     Action {
@@ -310,7 +279,7 @@ ModuleToolWindow
         text: "Apply - no intermediate targets"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            _myBodySectionPersonalizing.krige(false, false, false)
+            _kriging.krige(false)
         }
     }
     
@@ -318,7 +287,7 @@ ModuleToolWindow
         id: applySmartKrigingAction
         text: "Apply - with intermediate targets"
         onTriggered: {
-            _myBodySectionPersonalizing.krige(true, true, true)
+            _kriging.krige(true)
             visNuggetCheckbox.enabled = true
         }
     }
@@ -327,7 +296,7 @@ ModuleToolWindow
         id: computeNuggetsAction 
         text: "Compute nuggets on skin and bones"
         onTriggered: {
-            _myBodySectionPersonalizing.computeSmartNuggets()
+            _kriging.computeIntermNuggets()
             visNuggetCheckbox.enabled = true
         }
     }
@@ -336,7 +305,7 @@ ModuleToolWindow
         id: decimateCtrlPointsAction 
         text: "Decimate control points"
         onTriggered: {
-            _myBodySectionPersonalizing.decimateCtrlPoints()
+            _kriging.decimateCtrlPoints()
             visNuggetCheckbox.enabled = false
         }
     }
@@ -347,7 +316,7 @@ ModuleToolWindow
     }
 
     Connections {
-        target: _myBodySectionPersonalizing
+        target: _kriging
         onDeformed:
         {
             myModelValidator.text = context.getValidHistoryName("Model_Scaling")
@@ -357,7 +326,7 @@ ModuleToolWindow
 
     ModelHistoryNameDialog {
         id: myModelValidator
-        onAccepted: _myBodySectionPersonalizing.setResultinHistory(text)
+        onAccepted : _kriging.setResultinHistory(text)
     }
 }
 

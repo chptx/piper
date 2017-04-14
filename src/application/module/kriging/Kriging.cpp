@@ -197,19 +197,20 @@ namespace piper {
             , m_currentControlPointSource("")
             , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
+            , m_kriging(std::make_shared<IntermediateTargetsInterface>())
         {
-            
+            connect(&Context::instance(), &Context::modelChanged, this, &Kriging::reset);
             connect(&Context::instance(), &Context::modelUpdated, this, &Kriging::updateDisplay);
             connect(&Context::instance(), &Context::targetChanged, this, &Kriging::updateTargets);
 
-            connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::availableControlPointsChanged);
-            connect(this, &Kriging::controlPointsSourceChanged, this, &Kriging::currentListSourcePointsChanged);
+            connect(this, &Kriging::availableControlPointsChanged, this, &Kriging::controlPointsSourceChanged);
+            connect(this, &Kriging::currentListSourcePointsChanged, this, &Kriging::controlPointsSourceChanged);
+            connect(this, &Kriging::willPerformKriging, this, &Kriging::updateModuleParameters);
 
             connect(this, &Kriging::targetPointsChanged, this, &Kriging::availableTargetPointsChanged);
 
-            Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-
-            m_krigingdisplay.init(&m_kriging, &m_kriging, &Context::instance().display());
+            m_kriging->setRefHBM(&Context::instance().project().model());
+            m_krigingdisplay.init(m_kriging->getKrigingInterfaceEuclidSkin(), m_kriging->getKrigingInterfaceEuclidBones(), &Context::instance().display());
 
         }
 
@@ -223,8 +224,6 @@ namespace piper {
                 model_targetPoints->clear();
                 delete model_targetPoints;
             }
-
-            Context::instance().display().RemoveNonpersistentActors();
         }
 
         void Kriging::computeAllGeodesicShowSelected()
@@ -358,6 +357,35 @@ namespace piper {
         }
 
 
+        void Kriging::resetKrigingTargets()
+        {
+            toggleBonePreview(false);
+            toggleSkinPreview(false);
+            m_kriging->resetKrigingInterface();
+            m_krigingdisplay.setBonePreviewValid(false);
+            m_krigingdisplay.setSkinPreviewValid(false);
+            emit krigingReset();
+        }
+
+        void Kriging::resetKrigingSources()
+        {
+            m_kriging->sourcesReset();
+        }
+
+        void Kriging::reset()
+        {
+            m_currentControlPointSource = "";
+            m_currentTargetPoints = "";
+            m_kriging->setRefHBM(&Context::instance().project().model());
+
+            updateDisplay();
+        }
+
+        void Kriging::updateModuleParameters()
+        {
+            m_kriging->setGeoDistancePrecision(
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
+        }
 
         void Kriging::InitModuleData(QString const& initdata) {
             setOperationSignals(true);
@@ -371,9 +399,6 @@ namespace piper {
 
         void Kriging::doInitModuleData(std::string const& initdata) {
             pInfo() << START << "Module Kriging initialization ";
-            m_currentControlPointSource = "";
-            m_currentTargetPoints = "";
-            m_kriging.clearSystemMatrix();
             //m_controlPointsSource.clear();
             //m_targetPoints.clear();
             //m_assoSourceTargetPoints.clear();
@@ -631,25 +656,11 @@ namespace piper {
             pInfo() << START << "Save model in history ";
             FEModel& femodel = Context::instance().project().model().fem(); //shortcut
             Context::instance().addNewHistory(QString::fromStdString(historyName));
-            Context::instance().display().RemoveNonpersistentActors();
+            m_krigingdisplay.setBonePreviewValid(false);
+            m_krigingdisplay.setSkinPreviewValid(false);
             // copy new nodes coordinates in the current model in history
             femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
-            // ugly workaround assuming that kirging is used only in scaling workflow!!!!! done for Beta version
-            TargetList const& target = Context::instance().project().target();
-            Metadata& metadata = Context::instance().project().model().metadata();
-            //look for age target
-            if (target.age.size() == 1) {
-                if (metadata.anthropometry().age.isDefined())
-                    metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
-                    metadata.anthropometry().age.setValue(target.age.begin()->value());
-            }
-            //lokk for height target
-            if (target.height.size() == 1) {
-                if (metadata.anthropometry().height.isDefined())
-                    metadata.anthropometry().height.convertToUnit(metadata.lengthUnit());
-                metadata.anthropometry().height.setValue(target.height.begin()->value());
-            }
             std::string curmodel = Context::instance().currentModel().toStdString();
             pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
             //emit Context::instance().modelUpdated();
@@ -664,8 +675,6 @@ namespace piper {
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
                 false, true, true, false, false);
         }
-
-
 
         QString Kriging::getValidControlPointSetName() const {
             Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
@@ -791,7 +800,6 @@ namespace piper {
 
         void Kriging::updateDisplay() {
             m_krigingdisplay.reset();
-            Context::instance().display().RemoveNonpersistentActors();
             // source
             for (auto const& curset : m_controlPointsSource)  {
                 m_krigingdisplay.displayControlPointsSource(curset.first, true, false);
@@ -858,10 +866,17 @@ namespace piper {
         void Kriging::setUpKrigingSystem() {
             std::vector<Coord> coord_source, coord_target;
             collectControlPoints(coord_source, coord_target);
-            m_kriging.clearSystemMatrix();
-            m_kriging.setControlPoints(coord_source, coord_target,
-                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
-            m_kriging.compute(true);
+            // TODO differentiate between bone and skin control points, take into account use_skin/use_bone params etc. -> requires new version of collectControlPoints
+            InteractionControlPointSet sources, targets;
+            InteractionControlPoint s, t;
+            s.getControlPt3dCont().insert(s.getControlPt3dCont().begin(), coord_source.begin(), coord_source.end());
+            s.setGlobalWeight(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+            sources.addControlPointSubset(s);
+            t.getControlPt3dCont().insert(t.getControlPt3dCont().begin(), coord_target.begin(), coord_target.end());
+            t.setGlobalWeight(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+            targets.addControlPointSubset(t);
+            m_kriging->setControlPoints(sources, targets, 0.5, 0.5);
+            m_kriging->getKrigingInterfaceEuclidBones()->compute(true);
         }
 
         void Kriging::generatePreview() {
@@ -901,32 +916,43 @@ namespace piper {
         }
 
 
-        void Kriging::krige() {
+        void Kriging::krige(bool useKrigingWIntermediates) {
             setOperationSignals(false);
-            void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)())
-                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)() > ;
-            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige),
+            void(*krigeWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(bool), bool)
+                = &piper::wrapClassMethodCall < piper::kriging::Kriging, void (piper::kriging::Kriging::*)(bool) , bool> ;
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::kriging::Kriging::doKrige, useKrigingWIntermediates),
                 false, false, false, false, false);
         }
 
 
-        void Kriging::doKrige() {
+        void Kriging::doKrige(bool useKrigingWIntermediates) {
             pInfo() << START << "Applying kriging to the model.";
+
+            HumanBodyModel& hbmref = Context::instance().project().model();
+            if (hbmref.empty()){
+                pCritical() << QStringLiteral("No model loaded, aborting.");
+                return;
+            }
 
             if (m_assoSourceTargetPoints.size() == 0) {
                 pCritical() << "Kriging deformation is not defined: No control points source are associated with target points.";
                 return;
             }
 
-            if (Context::instance().project().model().empty()){
-                pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
-            }
-            HumanBodyModel& hbmref = Context::instance().project().model();
-            Metadata::InteractionControlPointCont  & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+            emit willPerformKriging();
 
-            // copy fem nodes
-            m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            m_kriging.applyDeformation(hbmref.fem().getNodes(), &m_nodes);
+            if (useKrigingWIntermediates)
+            {
+                m_kriging->scaleHBMDenseWIntermediates(&m_nodes,
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP));
+            }
+            else
+            {
+                // copy fem nodes
+                m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+                m_kriging->scaleSparseAllCPs(hbmref.fem().getNodes(), &m_nodes);
+            }
 
             pInfo() << DONE;
             emit this->deformed();
@@ -934,7 +960,7 @@ namespace piper {
 
         void Kriging::setOperationSignals(bool initModuleGUI)
         {
-            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
+            disconnect(&Context::instance(), &Context::operationFinished, 0, 0);
             if (initModuleGUI)
                 connect(&Context::instance(), &Context::operationFinished, this, &Kriging::initModuleGUI);
         }
@@ -1045,6 +1071,291 @@ namespace piper {
             }
             myfile.close();
         }
+
+#pragma region kriging with intermediate targets
+
+        void Kriging::toggleSkinPreview(bool visible)
+        {
+            if ((m_kriging->getIsSkinValid() || !visible) && m_krigingdisplay.getSkinPreviewValid())
+            {
+                m_krigingdisplay.visibleSkinPreview(visible, false, false);
+                Context::instance().display().Render();
+            }
+            else if (visible)
+            {
+                setOperationSignals(false);
+                void(*transformSkinWrapper)(piper::kriging::Kriging*,
+                    void (piper::kriging::Kriging::*)())
+                    = &piper::wrapClassMethodCall < piper::kriging::Kriging,
+                    void(piper::kriging::Kriging::*)() >;
+
+                Context::instance().performAsynchronousOperation(std::bind(transformSkinWrapper,
+                    this, &piper::kriging::Kriging::transformSkin),
+                    false, false, false, false, false);
+            }
+        }
+
+        void Kriging::transformSkin()
+        {
+            emit willPerformKriging();
+            m_kriging->scaleSkin();
+            m_krigingdisplay.SetSkinPreview(m_kriging->getScaledSkin());
+            m_krigingdisplay.visibleSkinPreview(true, true, false);
+        }
+
+        void Kriging::toggleBonePreview(bool visible)
+        {
+            if ((m_kriging->getIsBonesValid() || !visible) && m_krigingdisplay.getBonePreviewValid())
+            {
+                m_krigingdisplay.visibleBonePreview(visible, false, false);
+                Context::instance().display().Render();
+            }
+            else if (visible)
+            {
+                setOperationSignals(false);
+                void(*transformBonesWrapper)(piper::kriging::Kriging*,
+                    void (piper::kriging::Kriging::*)())
+                    = &piper::wrapClassMethodCall < piper::kriging::Kriging,
+                    void(piper::kriging::Kriging::*)() >;
+
+                Context::instance().performAsynchronousOperation(std::bind(transformBonesWrapper,
+                    this, &piper::kriging::Kriging::transformBones),
+                    false, false, false, false, false);
+            }
+        }
+
+        void Kriging::transformBones()
+        {
+            emit willPerformKriging();
+            m_kriging->scaleBones();
+            m_krigingdisplay.SetBonePreview(m_kriging->getScaledBones());
+            m_krigingdisplay.visibleBonePreview(true, true, false);
+        }
+        
+        void Kriging::setIntermediateKrigingTarget(bool useSkin, bool useBones)
+        {
+            if (useBones == useSkin)
+            {
+                m_kriging->setUseSmartKrigingBones(true);
+                m_kriging->setUseSmartKrigingSkin(true);
+            }
+            else
+            {
+                m_kriging->setUseSmartKrigingBones(useBones);
+                m_kriging->setUseSmartKrigingSkin(useSkin);
+            }
+            resetKrigingTargets();
+        }
+
+        bool Kriging::useGeodesicSkin()
+        {
+            return m_kriging->getUseGeodesicSkin();
+        }
+
+        double Kriging::nuggetBoneWeight()
+        {
+            return m_kriging->getNuggetBoneWeight();
+        }
+
+        double Kriging::decimationRadius()
+        {
+            return m_kriging->getDecimationRadius();
+        }
+
+        double Kriging::decimationDeviation()
+        {
+            return m_kriging->getDecimationDeviation();
+        }
+
+        double Kriging::nuggetScale()
+        {
+            return m_kriging->getNuggetScale();
+        }
+
+        void Kriging::setNuggetScale(double scale)
+        {
+            m_kriging->setNuggetScale(scale);
+            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+        }
+
+        bool Kriging::useDefaultNugget()
+        {
+            return m_kriging->getUseDefaultNugget();
+        }
+
+        void Kriging::setUseDefaultNugget(bool useDefault)
+        {
+            m_kriging->setUseDefaultNugget(useDefault);
+            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+        }
+
+        void Kriging::setDecimationRadius(double radius)
+        {
+            m_kriging->setDecimationRadius(radius);
+            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+        }
+
+        void Kriging::setDecimationDeviation(double deviation)
+        {
+            m_kriging->setDecimationDeviation(deviation);
+            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+        }
+
+        void Kriging::setNuggetBoneWeight(const double &weight)
+        {
+            m_kriging->setNuggetBoneWeight(weight);
+            visualizeNuggetsOffInterm(true, true);
+        }
+
+        void Kriging::setUseGeodesicSkin(bool usegeodesic)
+        {
+            m_kriging->setUseGeodesicSkin(usegeodesic);
+        }
+
+        void Kriging::decimateCtrlPoints()
+        {
+            setOperationSignals(false);
+            void(*deciWrapper)(piper::kriging::Kriging*,
+                void (piper::kriging::Kriging::*)())
+                = &piper::wrapClassMethodCall < piper::kriging::Kriging,
+                void(piper::kriging::Kriging::*)() >;
+
+            Context::instance().performAsynchronousOperation(std::bind(deciWrapper,
+                this, &piper::kriging::Kriging::doDecimateCtrlPoints),
+                false, false, false, false, false);
+        }
+
+        void Kriging::doDecimateCtrlPoints()
+        {
+            m_kriging->decimateCtrlPoints();
+            visualizeNuggetsOffInterm(true, true);
+        }
+
+        void Kriging::computeIntermNuggets()
+        {
+            setOperationSignals(false);
+            void(*nuggetWrapper)(piper::kriging::Kriging*,
+                void (piper::kriging::Kriging::*)())
+                = &piper::wrapClassMethodCall < piper::kriging::Kriging,
+                void(piper::kriging::Kriging::*)() >;
+
+            Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
+                this, &piper::kriging::Kriging::doComputeSmartNuggets),
+                false, false, false, false, false);
+        }
+
+        void Kriging::doComputeSmartNuggets()
+        {
+            m_kriging->computeNuggetsSmartKriging();
+        }
+
+        void Kriging::visualizeNuggetsOffInterm(bool skin, bool bones)
+        {
+            if (skin)
+                Context::instance().display().HighlightElementsByScalarsOff(m_krigingdisplay.previewSkinName);
+            if (bones)
+            {
+                auto bonePrevMeshes = m_krigingdisplay.GetBonePreview();
+                for (auto &cur : *bonePrevMeshes)
+                    Context::instance().display().HighlightElementsByScalarsOff(cur.first);
+            }
+            Context::instance().display().Render();
+        }
+
+        void Kriging::visualizeNuggetsInterm(bool skin, bool bones)
+        {
+            if (skin)
+            {
+                vtkSmartPointer<vtkPolyData> skinmesh = m_krigingdisplay.GetSkinPreview();
+                if (skinmesh)
+                {
+                    m_kriging->createNuggetMapSkin(skinmesh);
+                    vtkSmartPointer<vtkDoubleArray> map = vtkDoubleArray::SafeDownCast(skinmesh->GetPointData()->GetArray(_PIPER_NUGGET_MAP));
+                    if (map)
+                    {
+                        double minVal = DBL_MAX;
+                        for (vtkIdType i = 0; i < map->GetNumberOfTuples(); i++)
+                        {
+                            if (map->GetValue(i) < minVal)
+                                minVal = map->GetValue(i);
+                        }
+                        vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+                        ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
+                        ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
+                        ctf->AddRGBPoint(1, 1, 1, 1); // points with no nugget white
+                        Context::instance().display().UpdateActor(m_krigingdisplay.previewSkinName);
+                        Context::instance().display().HighlightElementsByScalars(_PIPER_NUGGET_MAP, true, m_krigingdisplay.previewSkinName, ctf);
+                    }
+                }
+            }
+            if (bones)
+            {
+                vtkSmartPointer<vtkDoubleArray> map = m_kriging->createNuggetMapBones();
+                if (map)
+                {
+                    double minVal = DBL_MAX;
+                    for (vtkIdType i = 0; i < map->GetNumberOfTuples(); i++)
+                    {
+                        if (map->GetValue(i) < minVal)
+                            minVal = map->GetValue(i);
+                    }
+                    vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+                    ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
+                    ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
+                    ctf->AddRGBPoint(1, 1, 1, 1); // points with no nugget white
+                    auto bonePrevMeshes = m_krigingdisplay.GetBonePreview();
+                    for (auto &cur : *bonePrevMeshes)
+                    {
+                        cur.second->GetPointData()->AddArray(map);
+                        Context::instance().display().UpdateActor(cur.first);
+                        Context::instance().display().HighlightElementsByScalars(_PIPER_NUGGET_MAP, true, cur.first, ctf);
+                    }
+                }
+            }
+            Context::instance().display().Render();
+        }
+
+        void Kriging::visualizeCtrlPointsOffInterm(bool skin, bool bones)
+        {
+            if (skin)
+                Context::instance().display().HighlightPointsOff(m_krigingdisplay.previewSkinName);
+            if (bones)
+            {
+                auto bonePrevMeshes = m_krigingdisplay.GetBonePreview();
+                for (auto &cur : *bonePrevMeshes)
+                    Context::instance().display().HighlightPointsOff(cur.first);
+            }
+            Context::instance().display().Render();
+        }
+
+        void Kriging::visualizeCtrlPointsInterm(bool skin, bool bones)
+        {
+            if (skin)
+            {
+                vtkSmartPointer<vtkPolyData> skinmesh = m_krigingdisplay.GetSkinPreview();
+                if (skinmesh)
+                {
+                    m_kriging->createDecimationMapSkin(skinmesh);
+                    Context::instance().display().UpdateActor(m_krigingdisplay.previewSkinName);
+                    Context::instance().display().HighlightPoints(m_krigingdisplay.previewSkinName, false,
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS / Context::instance().display().POINTHIGHLIGH_SMALL_FACTOR, false, _PIPER_DECIMATION_MAP);
+                }
+            }
+            if (bones)
+            {
+                vtkSmartPointer<vtkBitArray> map = m_kriging->createDecimationMapBones();
+                auto bonePrevMeshes = m_krigingdisplay.GetBonePreview();
+                for (auto &cur : *bonePrevMeshes)
+                {
+                    cur.second->GetPointData()->AddArray(map);
+                    Context::instance().display().UpdateActor(cur.first);
+                    Context::instance().display().HighlightPoints(cur.first, false,
+                        Context::instance().display().POINTHIGHLIGHT_RADIUS / Context::instance().display().POINTHIGHLIGH_SMALL_FACTOR, false, _PIPER_DECIMATION_MAP);
+                }
+            }
+            Context::instance().display().Refresh();
+        }
+#pragma endregion
 
     }
 }

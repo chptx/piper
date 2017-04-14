@@ -136,6 +136,7 @@ set(QML_FILES
     module/sofaPositioning/ReloadButton.qml
 
     module/kriging/Kriging.qml
+    module/kriging/Krigingdeformation.qml
     module/scalingParameter/scalingParameter.qml
 	module/scalingParameter/ValuesTable.qml
     module/meshOptimizing/meshOptimizing.qml
@@ -151,7 +152,6 @@ set(QML_FILES
     module/BodySectionPersonalizing/DimensionTypeSegment.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
-    module/BodySectionPersonalizing/Krigingdeformation.qml
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
     module/BodySectionPersonalizing/BodySegment.qml

@@ -358,9 +358,7 @@ namespace piper {
             if (visible && !m_skinPreviewValid)
                 updateSkinPreview(forcereset);
             else
-            {
                 m_display->SetActorVisible(previewSkinName, visible);
-            }
             if (refreshDisplay)
                 m_display->Refresh();
         }

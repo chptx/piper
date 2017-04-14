@@ -40,9 +40,18 @@ namespace piper {
 
         class ANTHROPOMODEL_EXPORT AnthropoModel {
         public:
-            AnthropoModel() : m_hbm(nullptr) {}
-            AnthropoModel(piper::hbm::HumanBodyModel* hbmref);
+            AnthropoModel();
+            AnthropoModel(std::shared_ptr<IntermediateTargetsInterface> krigInterface) : m_hbm(nullptr), m_krigingInterface(krigInterface) {}
+            AnthropoModel(piper::hbm::HumanBodyModel* hbmref, std::shared_ptr<IntermediateTargetsInterface> krigInterface);
             void setModel(piper::hbm::HumanBodyModel* hbmref);
+            
+            /// <summary>
+            /// Sets the interface to use for kriging. If not set through the constructor or this method, AnthropoModel will create its own.
+            /// </summary>
+            /// <param name="krigI">The kriging interface to use. If it is NULL, it is ignored and not set.</param>
+            void setKrigingInterface(std::shared_ptr<IntermediateTargetsInterface> krigI);
+            std::shared_ptr<IntermediateTargetsInterface> getKrigingInterface() { return m_krigingInterface; }
+
             void resetModel();
             void read(std::string const& file);
             void write(std::string const& file);
@@ -178,32 +187,12 @@ namespace piper {
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
 
             void clearTargetsValue();
-
-            /// <summary>
-            /// Updates the control points if necessarry and performs skin scaling according to set parameters.
-            /// </summary>
-            void scaleSkin();
-
-            /// <summary>
-            /// Updates the control points if necessarry and performs bones scaling according to set parameters.
-            /// </summary>
-            void scaleBones();
             
             /// <summary>
-            /// Scales the provided nodes accroding to the current deformation field defined by all the control points from all components,
-            /// regardless of their bone/skin association, using regular dual kriging with euclidean distances.
+            /// Gathers source and target control points from all components and sets them to the kriging interface.
+            /// Relies on the m_sourceCPsValid/m_targetCPsValid flags - only updates sources/targets if the flags are false
             /// </summary>
-            /// <param name="source">The source nodes.</param>
-            /// <param name="target">This will contain the target positions. This must be initialized to the same size as source.</param>
-            void applyScaleSparse(hbm::Nodes &source, hbm::Nodes *target);
-            
-            /// <summary>
-            /// Scales the whole referenced HBM by kriging with intermediate targets. 
-            /// </summary>
-            /// <param name="target">This will contain the target positions. Does not need to be initialized (but must not be null), will be cleared anyway.</param>
-            /// <param name="boxSplitCP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
-            /// <param name="boxSplitAll">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
-            void applyScaleHBMWIntermediates(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, unsigned int boxSplitAll);
+            void updateControlPoints();
 
             void resetTargets();
             void resetSources();
@@ -228,8 +217,6 @@ namespace piper {
             /// <param name="minThresholdSkin">The minimum threshold for use_skin.</param>
             void setUseSkinMinThreshold(double minThresholdSkin){ this->m_minThresholdSkin = minThresholdSkin; }
 
-
-            IntermediateTargetsInterface& getKrigingInterface() { return m_krigingInterface; }
                         
         private:
             piper::hbm::HumanBodyModel* m_hbm;
@@ -242,7 +229,7 @@ namespace piper {
             double m_targetHeight;
             std::string m_controlpointset;
             std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
-            IntermediateTargetsInterface m_krigingInterface;
+            std::shared_ptr<IntermediateTargetsInterface> m_krigingInterface;
             bool m_sourceCPsValid = false, m_targetCPsValid = false;
             double m_globalNugget = 0;
             double m_minThresholdBones = 0.5, m_minThresholdSkin = 0.5;
@@ -261,12 +248,6 @@ namespace piper {
 
             void defineHeightcontrolPoints();
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);
-            
-            /// <summary>
-            /// Gathers source and target control points from all components and sets them to the kriging interface.
-            /// Relies on the m_sourceCPsValid/m_targetCPsValid flags - only updates sources/targets if the flags are false
-            /// </summary>
-            void updateControlPoints();
             
         };
 

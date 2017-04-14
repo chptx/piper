@@ -10,18 +10,24 @@ namespace piper
 {
     namespace anthropometricmodel
     {
+        AnthropoModel::AnthropoModel() : m_hbm(nullptr)
+        {
+            m_krigingInterface = std::make_shared<IntermediateTargetsInterface>();
+        }
 
-        AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
+        AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref, std::shared_ptr<IntermediateTargetsInterface> krigInterface)
             : m_hbm(hbmref)
-            , m_krigingInterface(hbmref)
+            , m_krigingInterface(krigInterface)
             , m_optionscaling(OptionScaleSkeleton::NONE)
             , m_targetHeight(0.0)
             , m_controlpointset("")
-        {}
+        {
+            m_krigingInterface->setRefHBM(m_hbm);
+        }
 
         void AnthropoModel::setModel(piper::hbm::HumanBodyModel* hbmref) {
             m_hbm = hbmref;
-            m_krigingInterface.setRefHBM(hbmref);
+            m_krigingInterface->setRefHBM(hbmref);
             resetModel();
         }
 
@@ -29,8 +35,8 @@ namespace piper
             for (auto& comp : m_components) {
                 comp.second->resetComponent();
             }
-            m_krigingInterface.resetKrigingInterface();
-            m_krigingInterface.sourcesReset();
+            m_krigingInterface->resetKrigingInterface();
+            m_krigingInterface->sourcesReset();
         }
 
 
@@ -239,8 +245,8 @@ namespace piper
             m_bodysegment.clear();
             m_components.clear();
             m_roots.clear();
-            m_krigingInterface.resetKrigingInterface();
-            m_krigingInterface.sourcesReset();
+            m_krigingInterface->resetKrigingInterface();
+            m_krigingInterface->sourcesReset();
         }
 
         std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
@@ -639,7 +645,7 @@ namespace piper
                     auto subsets = controlPointsSource.getAllSubsets();
                     for (auto subset : subsets)
                         subset.second.setGlobalWeight(m_globalNugget);
-                    m_krigingInterface.setControlPoints(controlPointsSource, controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
+                    m_krigingInterface->setControlPoints(controlPointsSource, controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
                 }
                 else // only targets are invalid, set only those
                 {
@@ -647,35 +653,20 @@ namespace piper
                     for (auto subset : subsets)
                         subset.second.setGlobalWeight(m_globalNugget);
 
-                    m_krigingInterface.setTargetControlPoints(controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
+                    m_krigingInterface->setTargetControlPoints(controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
                 }
                 m_sourceCPsValid = true;
                 m_targetCPsValid = true;
             }
         }
 
-        void AnthropoModel::scaleSkin()
+        void AnthropoModel::setKrigingInterface(std::shared_ptr<IntermediateTargetsInterface> krigI)
         {
-            updateControlPoints();
-            m_krigingInterface.scaleSkin();
-        }
-
-        void AnthropoModel::scaleBones()
-        {
-            updateControlPoints();
-            m_krigingInterface.scaleBones();
-        }
-
-        void AnthropoModel::applyScaleSparse(hbm::Nodes &source, hbm::Nodes *target)
-        {
-            updateControlPoints();
-            m_krigingInterface.scaleSparseAllCPs(source, target);
-        }
-
-        void AnthropoModel::applyScaleHBMWIntermediates(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, unsigned int boxSplitAll)
-        {
-            updateControlPoints();
-            m_krigingInterface.scaleHBMDenseWIntermediates(outputNodes, boxSplitCP, boxSplitAll, m_globalNugget);
+            if (krigI)
+            {
+                m_krigingInterface = krigI;
+                resetSources();
+            }
         }
 
         void AnthropoModel::clearTargetsValue() {
@@ -688,14 +679,14 @@ namespace piper
         void AnthropoModel::resetTargets()
         {
             m_targetCPsValid = false;
-            m_krigingInterface.resetKrigingInterface();
+            m_krigingInterface->resetKrigingInterface();
         }
 
         void AnthropoModel::resetSources()
         {
             m_sourceCPsValid = false;
             m_targetCPsValid = false;
-            m_krigingInterface.sourcesReset();
+            m_krigingInterface->sourcesReset();
         }
     }
 }

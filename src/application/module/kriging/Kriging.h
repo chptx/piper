@@ -1,9 +1,10 @@
+#ifndef _PIPER_KRIGING_H
+#define _PIPER_KRIGING_H
+
 #include "hbm/HumanBodyModel.h"
 #include "common/KrigingDisplay.h"
+#include "kriging/IntermediateTargetsInterface.h"
 
-#include <QObject>
-#include <QString>
-#include <QUrl>
 #include <QtCore>
 
 namespace piper {
@@ -91,11 +92,13 @@ namespace kriging {
         QList<ModeItemTarget*> items;
     };
 
-
-/** @brief Kriging module.
- *
- * @author Thomas Dupeux @date 2015
- */
+    /// <summary>
+    /// GUI interface for transformation by kriging
+    /// </summary>
+    /// <author>
+    /// Thomas Dupeux, Tomas Janak
+    /// </author>
+    /// <seealso cref="QObject" />
     class Kriging : public QObject
     {
         Q_OBJECT
@@ -109,6 +112,14 @@ namespace kriging {
             Q_PROPERTY(QStringList availableTargetPoints READ availableTargetPoints NOTIFY availableTargetPointsChanged)
             Q_PROPERTY(ModelTableTarget* targetPoints READ targetPoints NOTIFY targetPointsChanged)
 
+
+            Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
+            Q_PROPERTY(double nuggetBoneWeight READ nuggetBoneWeight WRITE setNuggetBoneWeight NOTIFY nuggetBoneWeightChanged)
+            Q_PROPERTY(double nuggetScale READ nuggetScale WRITE setNuggetScale NOTIFY nuggetScaleChanged)
+            Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
+            Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
+            Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
+
     public:
         Kriging();
         ~Kriging();
@@ -119,7 +130,12 @@ namespace kriging {
         std::map<std::string, std::shared_ptr<Eigen::MatrixXd>> computedGeodesics;
 
         Q_INVOKABLE void generatePreview();
-        Q_INVOKABLE void krige();
+        /// <summary>
+        /// Performs kriging transformation of the HBM.
+        /// </summary>
+        /// <param name="useKrigingWIntermediates">If set to <c>true</c>, intermediate targets (bones and skin) will be used for kriging,
+        /// i.e. first skin and bones will be transformed separately and then used as a target to do transform the entire mesh.</param>
+        Q_INVOKABLE void krige(bool useKrigingWIntermediates);
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
         Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
         Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
@@ -152,11 +168,42 @@ namespace kriging {
         Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
         void doGenerateTargetPoints(std::string const& scriptpath);
 
+        /// <summary>
+        /// Sets whether bones or skin or both should be used as itermediate targets. Relevant only when "kriging with intermediate targets" is used.
+        /// </summary>
+        /// <param name="useSkin">If set to <c>true</c>, skin will be used as an intermediate target. If set to <c>false</c> and
+        /// useBones is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
+        /// since at least something has to be used as a target. If useKrigingWIntermediates is <c>false</c>, this option is ignored.</param>
+        /// <param name="useBones">If set to <c>true</c>, bones will be used as a target for smart kriging. If set to <c>false</c> and
+        /// useSkin is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
+        /// since at least something has to be used as a target. If useKrigingWIntermediates is <c>false</c>, this option is ignored.</param>
+        Q_INVOKABLE void setIntermediateKrigingTarget(bool useSkin, bool useBones);
+        // visualizes nuggets on the preview meshes. the meshes must be created before calling this, otherwise it will have no effect
+        Q_INVOKABLE void visualizeNuggetsInterm(bool skin, bool bones);
+        Q_INVOKABLE void visualizeNuggetsOffInterm(bool skin, bool bones);
+        Q_INVOKABLE void visualizeCtrlPointsInterm(bool skin, bool bones);
+        Q_INVOKABLE void visualizeCtrlPointsOffInterm(bool skin, bool bones);
+        Q_INVOKABLE void toggleSkinPreview(bool visible);
+        Q_INVOKABLE void toggleBonePreview(bool visible);
+        Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
+        Q_INVOKABLE void setDecimationRadius(double radius);
+        Q_INVOKABLE void setDecimationDeviation(double deviation);
+        Q_INVOKABLE void setNuggetScale(double scale);
+        Q_INVOKABLE void setUseDefaultNugget(bool useDefault);
+        Q_INVOKABLE void computeIntermNuggets();
+        Q_INVOKABLE void decimateCtrlPoints();
+        Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
+
         //Q_INVOKABLE void generateChidScalingTargetPoints();
         //void doGenerateChidScalingTargetPoints();
 
         void updateDisplay();
-
+        
+        /// <summary>
+        /// Returns the IntermediateTargetsInterface that is responsible of all kriging transformations.
+        /// </summary>
+        /// <returns>Reference to the interface.</returns>
+        std::shared_ptr<IntermediateTargetsInterface> getKrigingInterface() { return m_kriging; }
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
         void doLoadTargetPoint(std::string const& filename, std::string const& name);
@@ -165,8 +212,24 @@ namespace kriging {
 
     public slots:
         void updateTargets();
+        void updateModuleParameters();
+        void reset();
+        bool useGeodesicSkin();
+        double nuggetBoneWeight();
+        double decimationRadius();
+        double decimationDeviation();
+        double nuggetScale();
+        bool useDefaultNugget();
+        // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
+        void resetKrigingTargets();
+        // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
+        void resetKrigingSources();
 
     signals:
+                        
+        // this signal must always be emitteded right before any kriging transformation by the interface (getKrigingInterface) is done. 
+        // you can use this to hook up functions that update control points etc. from outside of the Kriging class if needed.
+        void willPerformKriging();
         void deformed();
 
         void availableControlPointsChanged();
@@ -179,8 +242,15 @@ namespace kriging {
         void targetPointsChanged();
         void currentTargetPointsChanged();
 
+        void useGeodesicSkinChanged();
+        void nuggetBoneWeightChanged();
+        void decimationRadiusChanged();
+        void decimationDeviationChanged();
+        void useDefaultNuggetChanged();
+        void nuggetScaleChanged();
+        void krigingReset();
     private:
-        KrigingPiperInterface m_kriging;
+        std::shared_ptr<IntermediateTargetsInterface> m_kriging;
         kriging::KrigingDisplay m_krigingdisplay;
         piper::hbm::Nodes m_nodes;
         
@@ -199,11 +269,23 @@ namespace kriging {
         void checkTargetPoints();
 
         void collectControlPoints(piper::hbm::VCoord& source, piper::hbm::VCoord& target) const;
-        void doKrige();
+        void doKrige(bool useKrigingWIntermediates);
         void initModuleGUI();
         void doInitModuleData(std::string const& initdate="none");
         void doSetResultinHistory(std::string const& historyName);
         void exportControlPointsSource(std::string const& controlPointSource, QString const& filepath);
+        
+        /// <summary>
+        /// Calls the scaleSkin of anthropomodel and adds the result as a preview to the associated anthropo display.
+        /// </summary>
+        void transformSkin();
+
+        /// <summary>
+        /// Calls the scaleBones of anthropomodel and adds the result as a preview to the associated anthropo display.
+        /// </summary>
+        void transformBones();
+        void doComputeSmartNuggets();
+        void doDecimateCtrlPoints();
     };
 
 
@@ -212,3 +294,6 @@ namespace kriging {
 
 Q_DECLARE_METATYPE(piper::kriging::ModelTableSimple*)
 Q_DECLARE_METATYPE(piper::kriging::ModelTableTarget*)
+
+
+#endif

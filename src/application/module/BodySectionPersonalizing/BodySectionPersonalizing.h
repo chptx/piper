@@ -2,8 +2,7 @@
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "AnthropoModelDisplay.h"
 #include "AnthropoTree.h"
-
-#include <vtkAxesActor.h>
+#include "module/kriging/Kriging.h"
 
 #include <QObject>
 #include <QString>
@@ -273,7 +272,8 @@ namespace piper {
                 // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
-                Q_PROPERTY(piper::anthropometricmodel::AnthropoModelDisplay* display READ anthroDisplay)
+                Q_PROPERTY(piper::anthropometricmodel::AnthropoModelDisplay* anthroDisplay READ anthroDisplay)
+                Q_PROPERTY(piper::kriging::Kriging* kriging READ kriging)
 
                 Q_PROPERTY(AnthropoTreeProxy* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
 
@@ -327,18 +327,7 @@ namespace piper {
                 *
                 */
                 Q_PROPERTY(QString targetHeight READ targetHeight WRITE setTargetHeight NOTIFY targetHeightChanged)
-
-                Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
-                Q_PROPERTY(double nuggetBoneWeight READ nuggetBoneWeight WRITE setNuggetBoneWeight NOTIFY nuggetBoneWeightChanged)
-                Q_PROPERTY(double nuggetScale READ nuggetScale WRITE setNuggetScale NOTIFY nuggetScaleChanged)
-                Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
-                Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
-                Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
-
                 
-                
-
-
         public:
             BodySectionPersonalizing();
             ~BodySectionPersonalizing();
@@ -346,8 +335,8 @@ namespace piper {
             Q_INVOKABLE void InitModuleData();
             Q_INVOKABLE void importAnthropoModel(QUrl filename);
             Q_INVOKABLE void exportAnthropoModel(QUrl filename);
-            Q_INVOKABLE void setResultinHistory(QString const& historyName);
             Q_INVOKABLE bool isAnthropoModelDefined() const;
+            Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
 
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
@@ -365,8 +354,6 @@ namespace piper {
             Q_INVOKABLE void setCurrentComponentParent(QString const& componentparent);
             Q_INVOKABLE void setPosition(const double &value);
             Q_INVOKABLE void setControlPointOnParent(const bool &value);
-            Q_INVOKABLE void setUseBone(const double &value);
-            Q_INVOKABLE void setUseSkin(const double &value);
             Q_INVOKABLE void setCenterScaleOnParent(const bool &value);
             Q_INVOKABLE void deleteComponent(QString const& sectionname);
             Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
@@ -443,86 +430,44 @@ namespace piper {
             Q_INVOKABLE QString getValidControlPointName() const;
 
             // KRIGING
-            
-            /// <summary>
-            /// Performs kriging transformation of the HBM.
-            /// </summary>
-            /// <param name="useKrigingWIntermediates">If set to <c>true</c>, intermediate targets (bones and skin) will be used for kriging,
-            /// i.e. first skin and bones will be transformed separately and then used as a target to do transform the entire mesh.</param>
-            Q_INVOKABLE void krige(bool useKrigingWIntermediates);
-
-            /// <summary>
-            /// Sets whether bones or skin or both should be used as itermediate targets. Relevant only when "kriging with intermediate targets" is used.
-            /// </summary>
-            /// <param name="useSkin">If set to <c>true</c>, skin will be used as an intermediate target. If set to <c>false</c> and
-            /// useBones is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
-            /// since at least something has to be used as a target. If useKrigingWIntermediates is <c>false</c>, this option is ignored.</param>
-            /// <param name="useBones">If set to <c>true</c>, bones will be used as a target for smart kriging. If set to <c>false</c> and
-            /// useSkin is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
-            /// since at least something has to be used as a target. If useKrigingWIntermediates is <c>false</c>, this option is ignored.</param>
-            Q_INVOKABLE void setIntermediateKrigingTarget(bool useSkin, bool useBones);
-            Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
-            // visualizes nuggets on the preview meshes. the meshes must be created before calling this, otherwise it will have no effect
-            Q_INVOKABLE void visualizeNuggets(bool skin, bool bones);
-            Q_INVOKABLE void visualizeNuggetsOff(bool skin, bool bones);
-            Q_INVOKABLE void visualizeCtrlPoints(bool skin, bool bones);
-            Q_INVOKABLE void visualizeCtrlPointsOff(bool skin, bool bones);
-            Q_INVOKABLE void toggleSkinPreview(bool visible);
-            Q_INVOKABLE void toggleBonePreview(bool visible);
-            Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
-            Q_INVOKABLE void setDecimationRadius(double radius);
-            Q_INVOKABLE void setDecimationDeviation(double deviation);
-            Q_INVOKABLE void setNuggetScale(double scale);
-            Q_INVOKABLE void setUseDefaultNugget(bool useDefault);
-            Q_INVOKABLE void computeSmartNuggets();
-            Q_INVOKABLE void decimateCtrlPoints();
-            Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
-            void setOperationSignals(bool moduleData, bool anthropomodel, bool deformed);
+            Q_INVOKABLE void setUseBone(const double &value);
+            Q_INVOKABLE void setUseSkin(const double &value);
+                       
+            void setOperationSignals(bool moduleData, bool anthropomodel);
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
 
         public slots:        
 
+            // will update the control points of the underlying anthropo model (if they are not up to date). 
+            void updateControlPoints();
+            double useBone() const;
+            double useSkin() const;
             bool optionCenter() const;
             bool optionMinMaxWidth() const;
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
             bool controlPointOnParent() const;
-            double useBone() const;
-            double useSkin() const;
             bool centerScaleOnParent() const;
             double anglerotationaxe() const;
             double angletilt() const;
             bool optionScaleSkeleton() const;
             QString heightcontrolPoints() const;
             QString targetHeight() const;
-            bool useGeodesicSkin();
-            double nuggetBoneWeight();
-            double decimationRadius();
-            double decimationDeviation();
-            double nuggetScale();
-            bool useDefaultNugget();
-            piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
-            // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
+            anthropometricmodel::AnthropoModelDisplay *anthroDisplay();    
+            kriging::Kriging *kriging();
             void resetKrigingTargets();
-            // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
             void resetKrigingSources();
+            void updateHBMHeight();
 
         signals:
-            void deformed();
             void anthropoModelChanged();
             void anthropoModelCleared();
             void currentComponentChanged();
             void listComponentsChanged();
             void currentComponentDeleted();
-            void useGeodesicSkinChanged();
-            void nuggetBoneWeightChanged();
-            void decimationRadiusChanged();
-            void decimationDeviationChanged();
-            void useDefaultNuggetChanged();
-            void nuggetScaleChanged();
-            void krigingReset();
+           
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmentitiesChanged();
@@ -545,6 +490,7 @@ namespace piper {
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             std::shared_ptr<anthropometricmodel::AnthropoModelDisplay> m_anthroDisplay;
+            piper::kriging::Kriging m_kriging;
             piper::hbm::Nodes m_nodes;
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
@@ -569,32 +515,18 @@ private:
             void doInitModuleData();
             void updateModuleGUI();
             void doSaveKrigingControlPoints(std::string const &name);
-            void doKrige(bool useSmartKriging);
 
 
 
             void doImportAnthropoModel(std::string const& filename);
             void doExportAnthropoModel(std::string const& filename) const;
             void validateXml(std::string const& file);
-            void doSetResultinHistory(std::string const& historyName);
             void doLoadTargetsFromFile(std::string const& targetFile);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
  
             static bool isSegmentDimensionType(std::string const& type);
-            
-            /// <summary>
-            /// Calls the scaleSkin of anthropomodel and adds the result as a preview to the associated anthropo display.
-            /// </summary>
-            void transformSkin();
-
-            /// <summary>
-            /// Calls the scaleBones of anthropomodel and adds the result as a preview to the associated anthropo display.
-            /// </summary>
-            void transformBones();
-            void doComputeSmartNuggets();
-            void doDecimateCtrlPoints();
         };
 
 
