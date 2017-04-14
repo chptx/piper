@@ -58,8 +58,10 @@ Item {
                         }
                         onClicked: {
                             _myBodySectionPersonalizing.setViapointCP(viapointTable.currentRow, checked)
-                            viapointTable.selection.clear()
-                            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+                            if (viapointTable.currentRow > -1) {
+                                viapointTable.selection.clear()
+                                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+                            }
                         }
                     }
                 }
@@ -82,9 +84,10 @@ Item {
                         }
                         onClicked: {
                             _myBodySectionPersonalizing.setLandmarkCP(viapointTable.currentRow, checked)
-                            viapointTable.selection.clear()
-                            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
-
+                            if (viapointTable.currentRow > -1) {
+                                viapointTable.selection.clear()
+                                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+                            }
                         }
                     }
                 }
@@ -142,12 +145,16 @@ Item {
                 landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointTable.currentRow)
             }
             onInternalTableModelChanged: {
-                viapointTable.selection.clear()
-                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+                if (viapointTable.currentRow > -1) {
+                    viapointTable.selection.clear()
+                    viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+                }
             }
 
         }
     }
+
+    onVisibleChanged: viapointTable.currentRow=-1
 
     Connections {
         target: _myBodySectionPersonalizing
@@ -157,7 +164,6 @@ Item {
                 viapointTable.currentRow = -1
             }
             if (viapointTable.currentRow > -1) {
-                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointTable.currentRow, true, true)
                 viapointTable.selection.clear()
                 viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
             }
@@ -170,8 +176,11 @@ Item {
         onTriggered: {
             _myBodySectionPersonalizing.insertViapoint(viapointTable.currentRow+1)
             viapointTable.currentRow = viapointTable.currentRow + 1
-            viapointTable.selection.clear()
-            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)        }
+            if (viapointTable.currentRow > -1) {
+                viapointTable.selection.clear()
+                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+            }
+        }
     }
     Action {
         id: deleteViaPointAction
@@ -179,9 +188,11 @@ Item {
         onTriggered: {
             viapointTable.currentRow = viapointTable.currentRow - 1
             _myBodySectionPersonalizing.removeViapoint(viapointTable.currentRow+1)
-            viapointTable.selection.clear()
-            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)        }
+            if (viapointTable.currentRow > -1) {
+                viapointTable.selection.clear()
+                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+            }
+        }
     }
-
 
 }

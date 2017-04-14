@@ -388,13 +388,15 @@ namespace piper {
                 m_visibleLandmarks.clear();
             }
             //draw landmark
-            std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
             QVariantList landvisibility;
-            //for (auto const& curset : landmarks) {
-            if (landmarks[n].size() > 0) {
-                for (auto const& curland : landmarks[n]) {
-                    m_visibleLandmarks.append(QString::fromStdString(curland));
-                    landvisibility.append(true);
+            if (n > -1) {
+                std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
+                //for (auto const& curset : landmarks) {
+                if (landmarks[n].size() > 0) {
+                    for (auto const& curland : landmarks[n]) {
+                        m_visibleLandmarks.append(QString::fromStdString(curland));
+                        landvisibility.append(true);
+                    }
                 }
             }
             //}
