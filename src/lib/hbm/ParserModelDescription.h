@@ -115,11 +115,12 @@ namespace piper {
             public:
                 ControlPointSubset() {
                     weight = NAN;// set weight as NAN - a flag that will be interpreted as "no weight specified, using the default weight"
-                    association = ""; // default "generic" association
+                    as_skin = 0; // skin is treated specially in many cases (surface distance in kriging etc.), never turn it on implicitly
+                    as_bones = 1;
                 }
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
-                std::string association;
+                double as_skin, as_bones;
                 VCoord vcoord;
                 double weight;
             };

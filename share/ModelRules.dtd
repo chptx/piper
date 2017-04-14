@@ -74,7 +74,8 @@
 >
 <!ELEMENT controlPointSubset			(keyword*|coord|coordfix)>
 <!ATTLIST controlPointSubset
-		  association			CDATA	        #IMPLIED		
+		  as_bones  			CDATA	        #IMPLIED		
+          as_skin   			CDATA	        #IMPLIED		
 		  weight				CDATA           #IMPLIED
 >
 <!ELEMENT coord				(#PCDATA)>

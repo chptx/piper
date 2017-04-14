@@ -143,11 +143,11 @@ public:
     /// For a specified control point set, returns the subset of the control points that is associated with the specified part of the model.
     /// </summary>
     /// <param name="name">The name of the set of control points.</param>
-    /// <param name="association">The association of the requested subset. 
-    /// Generic points with no association are stored under the name "", which is the default value.</param>
+    /// <param name="subsetName">Name of the specified subset to retrieve. If no subset name is specified, the default value is the name of the parent set of control points.
+    /// This is commonly used in case of control points set with only one subset.</param>
     /// <returns>Subset of control points.</returns>
-    InteractionControlPoint & interactionControlPoint(std::string const& name, std::string association = "");
-    InteractionControlPoint const& interactionControlPoint(std::string const& name, std::string association = "") const;
+    InteractionControlPoint *interactionControlPoint(std::string const& name, std::string subsetName);
+    InteractionControlPoint const* interactionControlPoint(std::string const& name, std::string subsetName) const;
     bool hasInteractionControlPoint(std::string const& name) const;
     bool addInteractionControlPoint(InteractionControlPointSet& ctrlPt);
 

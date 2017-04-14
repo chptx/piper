@@ -588,9 +588,24 @@ namespace piper {
                             catch (std::exception e) { // do nothing, keep the default NAN value
                             }
                         }
-                        att = subsetElement->Attribute("association");
+                        att = subsetElement->Attribute("as_bones");
                         if (att)
-                            subset.association = std::string(att);
+                        {
+                            try{
+                                subset.as_bones = std::stod(att);
+                            }
+                            catch (std::exception e) { // do nothing, keep the default value
+                            }
+                        }
+                        att = subsetElement->Attribute("as_skin");
+                        if (att)
+                        {
+                            try{
+                                subset.as_skin = std::stod(att);
+                            }
+                            catch (std::exception e) { // do nothing, keep the default value
+                            }
+                        }
                         // parse content
                         parseSubsetContent(subsetElement, subset);
                         subsets.push_back(subset);
@@ -670,7 +685,7 @@ namespace piper {
                         }
                         // all points have been set, set the weight
                         ctrlPt.setGlobalWeight(subset.weight);
-                        ctrlPt.setAssociation(subset.association);
+                        ctrlPt.setAssociation(subset.as_bones, subset.as_skin);
                         set.addControlPointSubset(ctrlPt);
                     }
                     //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);

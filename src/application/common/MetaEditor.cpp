@@ -411,7 +411,7 @@ namespace piper {
                 InteractionControlPointSet s;
 				s.setControlPointRole(m_role);
                 s.setName(name);
-                newObject.setAssociation(name);
+                newObject.setName(name);
                 s.addControlPointSubset(newObject);
 				if (!m_meta.hasInteractionControlPoint(name)){
 					m_meta.addInteractionControlPoint(s);
@@ -422,9 +422,9 @@ namespace piper {
 				}
 			}
 			else{
-                InteractionControlPoint object = m_meta.interactionControlPoint(name, name);
+                InteractionControlPoint *object = m_meta.interactionControlPoint(name, name);
 				for (auto it = vId.begin(); it != vId.end(); ++it) {
-					object.addNodeId(*it);
+					object->addNodeId(*it);
 				}
 			}
 			if (update != 0){

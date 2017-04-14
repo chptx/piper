@@ -274,14 +274,14 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
-InteractionControlPoint & Metadata::interactionControlPoint(std::string const& name, std::string association)
+InteractionControlPoint * Metadata::interactionControlPoint(std::string const& name, std::string subsetName)
 {
-    return m_controlPoints.at(name).getControlPointsSubset(association);
+    return m_controlPoints.at(name).getControlPointsSubset(subsetName);
 }
 
-InteractionControlPoint const& Metadata::interactionControlPoint(std::string const& name, std::string association) const
+InteractionControlPoint const* Metadata::interactionControlPoint(std::string const& name, std::string subsetName) const
 {
-    return m_controlPoints.at(name).getControlPointsSubset(association);
+    return m_controlPoints.at(name).getControlPointsSubset(subsetName);
 }
 
 bool Metadata::hasInteractionControlPoint(std::string const& name) const{

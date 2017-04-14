@@ -497,7 +497,7 @@ namespace piper {
             ctrlPt.addControlPointSubset(def);
             if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
                 addControlPointsSource(QString::fromStdString(name));
-                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name).getNbControlPt();
+                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name)->getNbControlPt();
                 pInfo() << DONE << " loaded source control points: " << name << " with " << nb << " control points.";
             }
             else {
@@ -605,15 +605,15 @@ namespace piper {
                 return;
             }
             else if (itSecondCtrlPt != ctrlPtCont.end()){ //second control point defined 
-                if ((*itSecondCtrlPt).second.getControlPointsSubset("").getWeight().size() > 0){ // reset its weight if defined
-                    ctrlPtWeight = &(*itSecondCtrlPt).second.getControlPointsSubset("").getWeight();
+                if ((*itSecondCtrlPt).second.getControlPointsSubset("")->getWeight().size() > 0){ // reset its weight if defined
+                    ctrlPtWeight = &(*itSecondCtrlPt).second.getControlPointsSubset("")->getWeight();
                 }
                 else{ //otherwise reset first control points weight
-                    ctrlPtWeight = &(*itFirstCtrlPt).second.getControlPointsSubset("").getWeight();
+                    ctrlPtWeight = &(*itFirstCtrlPt).second.getControlPointsSubset("")->getWeight();
                 }
             }
             else{ //only one first control point defined
-                ctrlPtWeight = &(*itFirstCtrlPt).second.getControlPointsSubset("").getWeight();
+                ctrlPtWeight = &(*itFirstCtrlPt).second.getControlPointsSubset("")->getWeight();
             }
 
             //store data in a ctrlptset
@@ -748,7 +748,7 @@ namespace piper {
         }
 
         void Kriging::addControlPointsSource(QString const& name) {
-            m_controlPointsSource[name.toStdString()] = (int)Context::instance().project().model().metadata().interactionControlPoint(name.toStdString()).getNbControlPt();
+            m_controlPointsSource[name.toStdString()] = (int)Context::instance().project().model().metadata().interactionControlPoint(name.toStdString())->getNbControlPt();
             setCurrentControlPointSource(name);
             emit this->controlPointsSourceChanged();
         }
@@ -880,7 +880,7 @@ namespace piper {
             std::vector<std::string> targets;
             for (auto const& cur : m_assoSourceTargetPoints) {
                 std::vector<Coord> curvcoord_source, curvcoord_target;
-                metadata.interactionControlPoint(cur.second).getCoordControlPoint(fem, curvcoord_source);
+                metadata.interactionControlPoint(cur.second)->getCoordControlPoint(fem, curvcoord_source);
                 for (auto const& curset : target.controlPoint)  {
                     if (curset.name() == cur.first)
                         curvcoord_target = curset.value();
@@ -1024,7 +1024,7 @@ namespace piper {
             //create the csv input file in the piper temp folder
             myfile.open(filepath.toStdString());
 
-            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getGroupNodeId();
+            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource)->getGroupNodeId();
             if (vid.size() > 0) {
                 for (auto const& id : vid) {
                     Coord const& coord = hbm.fem().getNode(id).get();
@@ -1035,7 +1035,7 @@ namespace piper {
                 }
             }
             else { //the set of control points has been imported in kriging module
-                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource).getControlPt3dCont();
+                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource)->getControlPt3dCont();
                 int count = 1;
                 for (auto const& coord : vcoord) {
                     myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;

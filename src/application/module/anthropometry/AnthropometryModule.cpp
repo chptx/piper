@@ -517,7 +517,7 @@ namespace piper {
                 std::string key;
                 IdKey idfe;
                 VId *id_source = &id_source_inner;
-                if (subset.second.getAssociation() == "skin")
+                if (subset.second.getAssociationSkin() == 1)
                     id_source = &id_source_skin;
                 if (id_source->size() > 0) {
                     for (size_t n = 0; n < id_source->size(); n++, c_sIndex++)
@@ -604,7 +604,7 @@ namespace piper {
         for (auto &subset : ctrlPtCont[m_setname])
         {
             VCoord *target = &coord_target_inner;
-            if (subset.second.getAssociation() == "skin")
+            if (subset.second.getAssociationSkin() == 1)
             {
                 if (isnan(subset.second.getGlobalWeight()))
                     m_skinNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
@@ -687,7 +687,7 @@ namespace piper {
             {
                 VId vid = subset.second.getGroupNodeId();
                 VId *id_source = &id_source_inner;
-                if (subset.second.getAssociation() == "skin")
+                if (subset.second.getAssociationSkin() == 1)
                     id_source = &id_source_skin;
                 if (vid.size() > 0) {
                     for (auto const& id : vid) {

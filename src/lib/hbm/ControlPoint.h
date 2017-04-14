@@ -74,7 +74,6 @@ namespace piper {
 
 
             std::vector<Coord> & getControlPt3dCont();
-            std::vector<Coord> const& getControlPt3dCont() const;
             std::vector<double> & getWeight() ;    
 
             /// <summary>
@@ -87,20 +86,22 @@ namespace piper {
             /// <summary>
             /// Gets the weight that should be used with all control points in this subset of control points.
             /// </summary>
-            /// <returns>The weight to use or NAN if no global weight should be used (use weights obtained from getWeight instead or the default weight).</returns>
+            /// <returns>The weight to use or NAN if no global weight should be used (use weights obtained from getWeight instead of the global weight).</returns>
             double getGlobalWeight();
     
             /// <summary>
-            /// Sets the name of the part of the model to which these control points are associated to.
+            /// Sets if this set of control points is associated with bones or skin (or both).
             /// </summary>
-            /// <param name="">The association, empty string for "general".</param>
-            void setAssociation(std::string);
+            /// <param name="as_bone">0-1, describes how much should these control points affect bones.</param>
+            /// <param name="as_skin">0-1, describes how much should these control points affect skin.</param>
+            void setAssociation(double as_bones, double as_skin);
             
             /// <summary>
-            /// Describes which part of the model is the control point associated. Empty string for "general"
+            /// Describes if this set of control points is associated with skin/bones.
             /// </summary>
-            /// <returns>"" if no association is assigned, otherwise name of the part of the model to which it is associated.</returns>
-            std::string getAssociation();
+            /// <returns>0-1, 0 = no association at all, 1 = exactly on skin/bone.</returns>
+            double getAssociationSkin();
+            double getAssociationBones();
 
         private :
             virtual void doParseXml(tinyxml2::XMLElement* element);
@@ -109,7 +110,7 @@ namespace piper {
 
             std::vector<double> weightCont;
             double globalWeight;
-            std::string association; // the name of the part of the model to which these control points are associated to.
+            double as_bones, as_skin;
     };
     
     /// <summary>
@@ -130,11 +131,11 @@ namespace piper {
             /// <summary>
             /// Adds the specified subset to this set of control points.
             /// </summary>
-            /// <param name="subset">The subset to add. The association of the subset should be defined, otherwise it will be added under the name "".</param>
+            /// <param name="subset">The subset to add. The name of the subset is used to store it - should be unique.</param>
             void addControlPointSubset(InteractionControlPoint subset);
 
-            InteractionControlPoint & getControlPointsSubset(std::string association);
-            InteractionControlPoint const& getControlPointsSubset(std::string association) const;
+            InteractionControlPoint * getControlPointsSubset(std::string name);
+            InteractionControlPoint const* getControlPointsSubset(std::string name) const;
             
             /// <summary>
             /// All subsets of this control points set, mapped by their association.
@@ -155,10 +156,10 @@ namespace piper {
             void parseXml(tinyxml2::XMLElement* element);
             
             /// For iterating through the collection of control point subsets
-            std::map<std::string, InteractionControlPoint>::iterator begin() { return setsByAssociation.begin(); }
-            std::map<std::string, InteractionControlPoint>::const_iterator begin() const { return setsByAssociation.begin(); }
-            std::map<std::string, InteractionControlPoint>::iterator end() { return setsByAssociation.end(); }
-            std::map<std::string, InteractionControlPoint>::const_iterator end() const { return setsByAssociation.end(); }
+            std::map<std::string, InteractionControlPoint>::iterator begin() { return subsets.begin(); }
+            std::map<std::string, InteractionControlPoint>::const_iterator begin() const { return subsets.begin(); }
+            std::map<std::string, InteractionControlPoint>::iterator end() { return subsets.end(); }
+            std::map<std::string, InteractionControlPoint>::const_iterator end() const { return subsets.end(); }
 
             /// <summary>
             /// Gets the total number of control points in this set across all subsets (associations).
@@ -172,7 +173,7 @@ namespace piper {
 
             std::string m_name;
             ControlPointRole ctrlPtRole;
-            std::map<std::string, InteractionControlPoint> setsByAssociation;
+            std::map<std::string, InteractionControlPoint> subsets;
 
         };
 

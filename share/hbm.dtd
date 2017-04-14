@@ -46,7 +46,8 @@
 <!ATTLIST controlPoint role (source|target) #IMPLIED>
 <!ELEMENT controlPointSubset			(name,weight*,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPointSubset
-		  association			CDATA	        #IMPLIED		
+		  as_bones  			CDATA	        #IMPLIED		
+          as_skin   			CDATA	        #IMPLIED		
 		  weight				CDATA           #IMPLIED
 >
 <!ELEMENT weight (#PCDATA)>

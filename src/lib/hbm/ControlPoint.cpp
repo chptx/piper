@@ -22,6 +22,8 @@ namespace piper {
         tinyxml2::XMLElement* name = element->FirstChildElement("name");
         if (name)
             m_name = name->GetText();
+        else
+            m_name = "";
     }
 
     void GenericControlPoint::serializeXml(tinyxml2::XMLElement* element) const
@@ -200,7 +202,7 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
 
 
-    InteractionControlPoint::InteractionControlPoint() : association(""){}
+    InteractionControlPoint::InteractionControlPoint() : as_bones(1), as_skin(0){}
 
     InteractionControlPoint::InteractionControlPoint(std::string const& name) : GenericControlPoint(name) {}
 
@@ -214,23 +216,19 @@ void GenericControlPoint::clear(FEModel& fem) {
 
     void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     {
-        const char* as = element->Attribute("association");
-        if (as)
-            association = std::string(as);
-
+        globalWeight = NAN;
+        as_bones = 1;
+        as_skin = 0;
+        const char *asbones = element->Attribute("as_bones");
+        if (asbones)
+            as_bones = std::stod(asbones);
+        const char *asskin = element->Attribute("as_skin");
+        if (asskin)
+            as_skin = std::stod(asskin);
         parseValueCont(weightCont, element->FirstChildElement("weight")); // individual weights are set as element
         const char* w = element->Attribute("weight"); // global weight is set as attribute
         if (w)
-        {
-            try {
-                globalWeight = std::stod(w);
-            }
-            catch (std::exception e) {
-                globalWeight = NAN;
-            }
-        }
-        else
-            globalWeight = NAN;
+            globalWeight = std::stod(w);
     }
 
     void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
@@ -243,8 +241,9 @@ void GenericControlPoint::clear(FEModel& fem) {
         }
         if (!isnan(globalWeight))
             element->SetAttribute("weight",globalWeight);
-        if (association != "")
-            element->SetAttribute("association", association.c_str());
+
+        element->SetAttribute("as_bones", as_bones);
+        element->SetAttribute("as_skin", as_skin);
     }
 
     void InteractionControlPoint::doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const
@@ -257,8 +256,8 @@ void GenericControlPoint::clear(FEModel& fem) {
         }*/
         if (!isnan(globalWeight))
             element->SetAttribute("weight", globalWeight);
-        if (association != "")
-            element->SetAttribute("association", association.c_str());
+        element->SetAttribute("as_bones", as_bones);
+        element->SetAttribute("as_skin", as_skin);
     }
 
     void InteractionControlPoint::setGlobalWeight(double weight)
@@ -271,14 +270,20 @@ void GenericControlPoint::clear(FEModel& fem) {
         return globalWeight;
     }
 
-    void InteractionControlPoint::setAssociation(std::string association)
+    void InteractionControlPoint::setAssociation(double as_bones, double as_skin)
     {
-        this->association = association;
+        this->as_bones = as_bones;
+        this->as_skin = as_skin;
     }
 
-    std::string InteractionControlPoint::getAssociation()
+    double InteractionControlPoint::getAssociationSkin()
     {
-        return association;
+        return as_skin;
+    }
+
+    double InteractionControlPoint::getAssociationBones()
+    {
+        return as_bones;
     }
 
     std::vector<double> const& InteractionControlPoint::getWeight() const{
@@ -292,30 +297,31 @@ void GenericControlPoint::clear(FEModel& fem) {
         return weightCont;
     }
 
-    std::vector<Coord> const& InteractionControlPoint::getControlPt3dCont() const{
-        return point3dCont;
-    }
-
     InteractionControlPointSet::InteractionControlPointSet(tinyxml2::XMLElement* element) {
         parseXml(element);
     }
 
     void InteractionControlPointSet::addControlPointSubset(InteractionControlPoint subset) {
-        setsByAssociation[subset.getAssociation()] = subset;
+        subsets[subset.name()] = subset;
     }
 
-    InteractionControlPoint & InteractionControlPointSet::getControlPointsSubset(std::string association) {
-        return setsByAssociation[association];
-    }
-
-    InteractionControlPoint const& InteractionControlPointSet::getControlPointsSubset(std::string association) const
+    InteractionControlPoint * InteractionControlPointSet::getControlPointsSubset(std::string name) 
     {
-        return setsByAssociation.at(association);
+        if (subsets.find(name) != subsets.end())
+            return &subsets[name];
+        return NULL;
+    }
+
+    InteractionControlPoint const* InteractionControlPointSet::getControlPointsSubset(std::string name) const
+    {
+        if (subsets.find(name) != subsets.end())
+            return &subsets.at(name);
+        return NULL;
     }
 
     std::map<std::string, InteractionControlPoint> const& InteractionControlPointSet::getAllSubsets() const
     {
-        return setsByAssociation;
+        return subsets;
     }
 
     std::string const& InteractionControlPointSet::name() const {
@@ -340,7 +346,7 @@ void GenericControlPoint::clear(FEModel& fem) {
     size_t InteractionControlPointSet::getNbControlPt() const
     {
         size_t total = 0;
-        for (auto const &set : setsByAssociation)
+        for (auto const &set : subsets)
             total += set.second.getNbControlPt();
         return total;
     }
@@ -422,7 +428,7 @@ void GenericControlPoint::clear(FEModel& fem) {
             element->InsertEndChild(xmlName);
         }
         // serialize the subsets
-        for (auto const& subset: setsByAssociation)
+        for (auto const& subset: subsets)
         {
             tinyxml2::XMLElement* subElement = element->GetDocument()->NewElement("controlPointSubset");
             subset.second.serializeXml(subElement);
@@ -441,7 +447,7 @@ void GenericControlPoint::clear(FEModel& fem) {
             element->SetAttribute("name", m_name.c_str());
         }
         // serialize the subsets
-        for (auto const& subset : setsByAssociation)
+        for (auto const& subset : subsets)
         {
             tinyxml2::XMLElement* subElement = element->GetDocument()->NewElement("controlPointSubset");
             subset.second.serializePmr(subElement, fem);
