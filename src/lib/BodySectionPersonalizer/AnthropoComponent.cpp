@@ -915,8 +915,8 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_controlpoints.resize(3, n);
             int count = 0;
             if (m_cp_onparent) {
-                AnthropoFrame tmp = parent->getPointatPosition(model, m_position);
-                m_controlpoints.col(count) = tmp.translation();
+                //AnthropoFrame tmp = parent->getPointatPosition(model, m_position);
+                m_controlpoints.col(count) = parentCenterTranslsation;
                 count++;
             }
 
