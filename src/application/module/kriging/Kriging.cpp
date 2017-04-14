@@ -497,7 +497,7 @@ namespace piper {
             ctrlPt.addControlPointSubset(def);
             if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
                 addControlPointsSource(QString::fromStdString(name));
-                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name)->getNbControlPt();
+                size_t nb = Context::instance().project().model().metadata().interactionControlPoint(name, name)->getNbControlPt();
                 pInfo() << DONE << " loaded source control points: " << name << " with " << nb << " control points.";
             }
             else {
@@ -748,7 +748,8 @@ namespace piper {
         }
 
         void Kriging::addControlPointsSource(QString const& name) {
-            m_controlPointsSource[name.toStdString()] = (int)Context::instance().project().model().metadata().interactionControlPoint(name.toStdString())->getNbControlPt();
+            m_controlPointsSource[name.toStdString()] =
+                (int)Context::instance().project().model().metadata().interactionControlPoint(name.toStdString(), name.toStdString())->getNbControlPt();
             setCurrentControlPointSource(name);
             emit this->controlPointsSourceChanged();
         }
@@ -880,7 +881,7 @@ namespace piper {
             std::vector<std::string> targets;
             for (auto const& cur : m_assoSourceTargetPoints) {
                 std::vector<Coord> curvcoord_source, curvcoord_target;
-                metadata.interactionControlPoint(cur.second)->getCoordControlPoint(fem, curvcoord_source);
+                metadata.interactionControlPoint(cur.second, cur.second)->getCoordControlPoint(fem, curvcoord_source);
                 for (auto const& curset : target.controlPoint)  {
                     if (curset.name() == cur.first)
                         curvcoord_target = curset.value();
@@ -1024,7 +1025,7 @@ namespace piper {
             //create the csv input file in the piper temp folder
             myfile.open(filepath.toStdString());
 
-            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource)->getGroupNodeId();
+            VId vid = hbm.metadata().interactionControlPoint(m_currentControlPointSource, m_currentControlPointSource)->getGroupNodeId();
             if (vid.size() > 0) {
                 for (auto const& id : vid) {
                     Coord const& coord = hbm.fem().getNode(id).get();
@@ -1035,7 +1036,7 @@ namespace piper {
                 }
             }
             else { //the set of control points has been imported in kriging module
-                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource)->getControlPt3dCont();
+                VCoord const& vcoord = hbm.metadata().interactionControlPoint(m_currentControlPointSource, m_currentControlPointSource)->getControlPt3dCont();
                 int count = 1;
                 for (auto const& coord : vcoord) {
                     myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;

@@ -447,20 +447,20 @@ namespace piper {
             /// <summary>
             /// Performs kriging transformation of the HBM.
             /// </summary>
-            /// <param name="useSmartKriging">If set to <c>true</c>, the "smart kriging" will be performed, i.e. first skin and bones will be 
-            /// transformed separately based on the section and segment control points and then used as a target to do transform the entire mesh.</param>
-            Q_INVOKABLE void krige(bool useSmartKriging);
+            /// <param name="useKrigingWIntermediates">If set to <c>true</c>, intermediate targets (bones and skin) will be used for kriging,
+            /// i.e. first skin and bones will be transformed separately and then used as a target to do transform the entire mesh.</param>
+            Q_INVOKABLE void krige(bool useKrigingWIntermediates);
 
             /// <summary>
-            /// Sets whether bones or skin or both should be used as itermediate targets for smart kriging.
+            /// Sets whether bones or skin or both should be used as itermediate targets. Relevant only when "kriging with intermediate targets" is used.
             /// </summary>
-            /// <param name="smartUseSkin">If set to <c>true</c>, skin will be used as a target for smart kriging. If set to <c>false</c> and
-            /// smartUseBones is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
-            /// since at least something has to be used as a target. If useSmartKriging is <c>false</c>, this option is ignored.</param>
-            /// <param name="smartUseBones">If set to <c>true</c>, bones will be used as a target for smart kriging. If set to <c>false</c> and
-            /// smartUseSkin is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
-            /// since at least something has to be used as a target. If useSmartKriging is <c>false</c>, this option is ignored.</param>
-            Q_INVOKABLE void setSmartKrigingTarget(bool smartUseSkin, bool smartUseBones);
+            /// <param name="useSkin">If set to <c>true</c>, skin will be used as an intermediate target. If set to <c>false</c> and
+            /// useBones is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
+            /// since at least something has to be used as a target. If useKrigingWIntermediates is <c>false</c>, this option is ignored.</param>
+            /// <param name="useBones">If set to <c>true</c>, bones will be used as a target for smart kriging. If set to <c>false</c> and
+            /// useSkin is also set to <c>false</c>, both will be used as a target, i.e. the option will be ignored, 
+            /// since at least something has to be used as a target. If useKrigingWIntermediates is <c>false</c>, this option is ignored.</param>
+            Q_INVOKABLE void setIntermediateKrigingTarget(bool useSkin, bool useBones);
             Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
             // visualizes nuggets on the preview meshes. the meshes must be created before calling this, otherwise it will have no effect
             Q_INVOKABLE void visualizeNuggets(bool skin, bool bones);
@@ -505,7 +505,7 @@ namespace piper {
             bool useDefaultNugget();
             piper::anthropometricmodel::AnthropoModelDisplay *anthroDisplay();
             // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
-            void resetKrigingInterface();
+            void resetKrigingTargets();
             // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
             void resetKrigingSources();
 

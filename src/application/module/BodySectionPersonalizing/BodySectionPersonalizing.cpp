@@ -420,7 +420,8 @@ namespace piper {
             , m_currentBodydim("")
         {
             m_anthroDisplay = std::make_shared<AnthropoModelDisplay>();
-            m_anthroDisplay->init(m_anthropoModel.getKrigingInterfaceGeodesic(), m_anthropoModel.getKrigingInterfaceEuclidBones(), &Context::instance().display());
+            m_anthroDisplay->init(m_anthropoModel.getKrigingInterface().getKrigingInterfaceGeodesic(),
+                m_anthropoModel.getKrigingInterface().getKrigingInterfaceEuclidBones(), &Context::instance().display());
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
             m_antrhopoTreeProxy->setSortRole(AnthropoTree::DisplayRoles::NameRole);
@@ -445,7 +446,7 @@ namespace piper {
             connect(this, &BodySectionPersonalizing::bodySectionSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
             connect(this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
 
-            connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::resetKrigingInterface);
+            connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::resetKrigingTargets);
             connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::resetKrigingSources);
 
             // connection signal to update GUI
@@ -493,11 +494,11 @@ namespace piper {
             }
 		}
 
-        void BodySectionPersonalizing::resetKrigingInterface()
+        void BodySectionPersonalizing::resetKrigingTargets()
         {
             toggleBonePreview(false);
             toggleSkinPreview(false);
-            m_anthropoModel.resetKrigingInterface();
+            m_anthropoModel.resetTargets();
             m_anthroDisplay->setBonePreviewValid(false);
             m_anthroDisplay->setSkinPreviewValid(false);
             emit krigingReset();
@@ -505,7 +506,7 @@ namespace piper {
 
         void BodySectionPersonalizing::resetKrigingSources()
         {
-            m_anthropoModel.sourcesReset();
+            m_anthropoModel.resetSources();
         }
 
 		QStringList BodySectionPersonalizing::hbmlandmarks() const {
@@ -646,7 +647,7 @@ namespace piper {
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
                 m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
                 pInfo() << DONE;
-                m_anthropoModel.sourcesReset();
+                m_anthropoModel.resetSources();
             }
             catch (std::exception const& e) {
                 m_anthropoModel.clearAnthropoModel();
@@ -1525,52 +1526,53 @@ namespace piper {
             return QString::fromStdString(m_currentBodydim);
         }
 
-        void BodySectionPersonalizing::setSmartKrigingTarget(bool smartUseSkin, bool smartUseBones)
+        void BodySectionPersonalizing::setIntermediateKrigingTarget(bool useSkin, bool useBones)
         {
-            if (smartUseBones == smartUseSkin)
+            if (useBones == useSkin)
             {
-                m_anthropoModel.setUseSmartKrigingBones(true);
-                m_anthropoModel.setUseSmartKrigingSkin(true);
+                m_anthropoModel.getKrigingInterface().setUseSmartKrigingBones(true);
+                m_anthropoModel.getKrigingInterface().setUseSmartKrigingSkin(true);
             }
             else
             {
-                m_anthropoModel.setUseSmartKrigingBones(smartUseBones);
-                m_anthropoModel.setUseSmartKrigingSkin(smartUseSkin);
+                m_anthropoModel.getKrigingInterface().setUseSmartKrigingBones(useBones);
+                m_anthropoModel.getKrigingInterface().setUseSmartKrigingSkin(useSkin);
             }
-            resetKrigingInterface();
+            resetKrigingTargets();
         }
 
-        void BodySectionPersonalizing::krige(bool useSmartKriging)
+        void BodySectionPersonalizing::krige(bool useKrigingWIntermediates)
         {
             setOperationSignals(false, false, true);
             void(*krigeWrapper)(piper::anthropoPersonalizing::BodySectionPersonalizing*, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(bool), bool)
                 = &piper::wrapClassMethodCall < piper::anthropoPersonalizing::BodySectionPersonalizing, void (piper::anthropoPersonalizing::BodySectionPersonalizing::*)(bool), bool >;
-            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige, useSmartKriging),
+            Context::instance().performAsynchronousOperation(std::bind(krigeWrapper, this, &piper::anthropoPersonalizing::BodySectionPersonalizing::doKrige, useKrigingWIntermediates),
                 false, false, false, false, false);
         }
 
 
-        void BodySectionPersonalizing::doKrige(bool useSmartKriging) {
+        void BodySectionPersonalizing::doKrige(bool useKrigingWIntermediates) {
             pInfo() << START << "Applying kriging to the model.";
             if (Context::instance().project().model().empty()){
                 pCritical() << QStringLiteral("while trying to apply kriging deformation : no model.");
             }
             HumanBodyModel& hbmref = Context::instance().project().model();
 
-            if (useSmartKriging)
+            if (useKrigingWIntermediates)
             {
-                m_anthropoModel.setGeoDistancePrecision(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
-                m_anthropoModel.scaleHBMDenseSmartKriging(&m_nodes,
+                m_anthropoModel.getKrigingInterface().setGeoDistancePrecision(
+                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
+                m_anthropoModel.setGlobalNugget(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+                m_anthropoModel.applyScaleHBMWIntermediates(&m_nodes,
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
-                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
-                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP));
             }
             else
             {
+                m_anthropoModel.setGlobalNugget(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
                 // copy fem nodes
                 m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-                m_anthropoModel.applyDeformation(hbmref.fem().getNodes(), &m_nodes, 
-                    Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+                m_anthropoModel.applyScaleSparse(hbmref.fem().getNodes(), &m_nodes);
             }
             pInfo() << DONE;
         }
@@ -1625,7 +1627,7 @@ namespace piper {
 
         void BodySectionPersonalizing::toggleSkinPreview(bool visible)
         {
-            if (m_anthropoModel.getIsSkinValid() && m_anthroDisplay->getSkinPreviewValid())
+            if ((m_anthropoModel.getKrigingInterface().getIsSkinValid() || !visible) && m_anthroDisplay->getSkinPreviewValid())
             {
                 m_anthroDisplay->visibleSkinPreview(visible, false, false);
                 Context::instance().display().Render();
@@ -1646,15 +1648,16 @@ namespace piper {
 
         void BodySectionPersonalizing::transformSkin()
         {
-            m_anthropoModel.setGeoDistancePrecision(Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
+            m_anthropoModel.getKrigingInterface().setGeoDistancePrecision(
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
             m_anthropoModel.scaleSkin();
-            m_anthroDisplay->SetSkinPreview(m_anthropoModel.getScaledSkin());
+            m_anthroDisplay->SetSkinPreview(m_anthropoModel.getKrigingInterface().getScaledSkin());
             m_anthroDisplay->visibleSkinPreview(true, true, false);
         }
 
         void BodySectionPersonalizing::toggleBonePreview(bool visible)
         {
-            if (m_anthropoModel.getIsBonesValid() && m_anthroDisplay->getBonePreviewValid())
+            if ((m_anthropoModel.getKrigingInterface().getIsBonesValid() || !visible) && m_anthroDisplay->getBonePreviewValid())
             {
                 m_anthroDisplay->visibleBonePreview(visible, false, false);
                 Context::instance().display().Render();
@@ -1676,73 +1679,73 @@ namespace piper {
         void BodySectionPersonalizing::transformBones()
         {
             m_anthropoModel.scaleBones();
-            m_anthroDisplay->SetBonePreview(m_anthropoModel.getScaledBones());
+            m_anthroDisplay->SetBonePreview(m_anthropoModel.getKrigingInterface().getScaledBones());
             m_anthroDisplay->visibleBonePreview(true, true, false);
         }
 
         bool BodySectionPersonalizing::useGeodesicSkin()
         {
-            return m_anthropoModel.getUseGeodesicSkin();
+            return m_anthropoModel.getKrigingInterface().getUseGeodesicSkin();
         }
 
         double BodySectionPersonalizing::nuggetBoneWeight()
         {
-            return m_anthropoModel.getNuggetBoneWeight();
+            return m_anthropoModel.getKrigingInterface().getNuggetBoneWeight();
         }
 
         double BodySectionPersonalizing::decimationRadius()
         {
-            return m_anthropoModel.getDecimationRadius();
+            return m_anthropoModel.getKrigingInterface().getDecimationRadius();
         }
 
         double BodySectionPersonalizing::decimationDeviation()
         {
-            return m_anthropoModel.getDecimationDeviation();
+            return m_anthropoModel.getKrigingInterface().getDecimationDeviation();
         }
 
         double BodySectionPersonalizing::nuggetScale()
         {
-            return m_anthropoModel.getNuggetScale();
+            return m_anthropoModel.getKrigingInterface().getNuggetScale();
         }
 
         void BodySectionPersonalizing::setNuggetScale(double scale)
         {
-            m_anthropoModel.setNuggetScale(scale);
+            m_anthropoModel.getKrigingInterface().setNuggetScale(scale);
             visualizeNuggetsOff(true, true); // nuggets are no longer valid
         }
 
         bool BodySectionPersonalizing::useDefaultNugget()
         {
-            return m_anthropoModel.getUseDefaultNugget();
+            return m_anthropoModel.getKrigingInterface().getUseDefaultNugget();
         }
 
         void BodySectionPersonalizing::setUseDefaultNugget(bool useDefault)
         {
-            m_anthropoModel.setUseDefaultNugget(useDefault);
+            m_anthropoModel.getKrigingInterface().setUseDefaultNugget(useDefault);
             visualizeNuggetsOff(true, true); // nuggets are no longer valid
         }
 
         void BodySectionPersonalizing::setDecimationRadius(double radius)
         {
-            m_anthropoModel.setDecimationRadius(radius);
+            m_anthropoModel.getKrigingInterface().setDecimationRadius(radius);
             visualizeNuggetsOff(true, true); // nuggets are no longer valid
         }
 
         void BodySectionPersonalizing::setDecimationDeviation(double deviation)
         {
-            m_anthropoModel.setDecimationDeviation(deviation);
+            m_anthropoModel.getKrigingInterface().setDecimationDeviation(deviation);
             visualizeNuggetsOff(true, true); // nuggets are no longer valid
         }
 
         void BodySectionPersonalizing::setNuggetBoneWeight(const double &weight)
         {
-            m_anthropoModel.setNuggetBoneWeight(weight);
+            m_anthropoModel.getKrigingInterface().setNuggetBoneWeight(weight);
             visualizeNuggetsOff(true, true);
         }
 
         void BodySectionPersonalizing::setUseGeodesicSkin(bool usegeodesic)
         {
-            m_anthropoModel.setUseGeodesicSkin(usegeodesic);
+            m_anthropoModel.getKrigingInterface().setUseGeodesicSkin(usegeodesic);
         }
 
         void BodySectionPersonalizing::decimateCtrlPoints()
@@ -1760,7 +1763,7 @@ namespace piper {
 
         void BodySectionPersonalizing::doDecimateCtrlPoints()
         {
-            m_anthropoModel.decimateCtrlPoints();
+            m_anthropoModel.getKrigingInterface().decimateCtrlPoints();
             visualizeNuggetsOff(true, true);
         }
 
@@ -1779,7 +1782,7 @@ namespace piper {
 
         void BodySectionPersonalizing::doComputeSmartNuggets()
         {
-            m_anthropoModel.computeNuggetsSmartKriging();
+            m_anthropoModel.getKrigingInterface().computeNuggetsSmartKriging();
         }
 
         void BodySectionPersonalizing::visualizeNuggetsOff(bool skin, bool bones)
@@ -1802,7 +1805,7 @@ namespace piper {
                 vtkSmartPointer<vtkPolyData> skinmesh = m_anthroDisplay->GetSkinPreview();
                 if (skinmesh)
                 {
-                    m_anthropoModel.createNuggetMapSkin(skinmesh);
+                    m_anthropoModel.getKrigingInterface().createNuggetMapSkin(skinmesh);
                     vtkSmartPointer<vtkDoubleArray> map = vtkDoubleArray::SafeDownCast(skinmesh->GetPointData()->GetArray(_PIPER_NUGGET_MAP));
                     if (map)
                     {
@@ -1823,7 +1826,7 @@ namespace piper {
             }
             if (bones)
             {
-                vtkSmartPointer<vtkDoubleArray> map = m_anthropoModel.createNuggetMapBones();
+                vtkSmartPointer<vtkDoubleArray> map = m_anthropoModel.getKrigingInterface().createNuggetMapBones();
                 if (map)
                 {
                     double minVal = DBL_MAX;
@@ -1868,7 +1871,7 @@ namespace piper {
                 vtkSmartPointer<vtkPolyData> skinmesh = m_anthroDisplay->GetSkinPreview();
                 if (skinmesh)
                 {
-                    m_anthropoModel.createDecimationMapSkin(skinmesh);
+                    m_anthropoModel.getKrigingInterface().createDecimationMapSkin(skinmesh);
                     Context::instance().display().UpdateActor(m_anthroDisplay->previewSkinName);
                     Context::instance().display().HighlightPoints(m_anthroDisplay->previewSkinName, false, 
                         Context::instance().display().POINTHIGHLIGHT_RADIUS / Context::instance().display().POINTHIGHLIGH_SMALL_FACTOR, false, _PIPER_DECIMATION_MAP);
@@ -1876,7 +1879,7 @@ namespace piper {
             }
             if (bones)
             {
-                vtkSmartPointer<vtkBitArray> map = m_anthropoModel.createDecimationMapBones();
+                vtkSmartPointer<vtkBitArray> map = m_anthropoModel.getKrigingInterface().createDecimationMapBones();
                 auto bonePrevMeshes = m_anthroDisplay->GetBonePreview();
                 for (auto &cur : *bonePrevMeshes)
                 {

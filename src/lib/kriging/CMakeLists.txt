@@ -10,10 +10,12 @@ endif()
 
 SET(HEADER_FILES krigingdeformation.h 
 		KrigingPiperInterface.h
+                IntermediateTargetsInterface.h
 		CtrlPtLoader.h)
 
 SET(SOURCE_FILES krigingdeformation.cpp 
 		KrigingPiperInterface.cpp
+                IntermediateTargetsInterface.cpp
 		CtrlPtLoader.cpp)
         
 IF(NOT MSVC)
