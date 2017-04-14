@@ -24,6 +24,7 @@ ModuleToolWindow
     property double _used_Bone
     property double _used_Skin
 
+    property string currentsegment: ""
 
     Component {
         id: bodysectionProperties
@@ -260,14 +261,18 @@ ModuleToolWindow
                 compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
                 compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
-                if (_myBodySectionPersonalizing.isCurrentSegment()) {
-                    compGroupProp.sourceComponent = bodysegmentProperties
-                }
-                else {
-                    compGroupProp.sourceComponent = bodysectionProperties
-                }
                 _used_Bone = _myBodySectionPersonalizing.useBone
                 _used_Skin = _myBodySectionPersonalizing.useSkin
+                if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
+                    currentsegment = _myBodySectionPersonalizing.currentComponent
+                    if (_myBodySectionPersonalizing.isCurrentSegment()) {
+                        compGroupProp.sourceComponent = bodysegmentProperties
+                    }
+                    else {
+                        compGroupProp.sourceComponent = bodysectionProperties
+                    }
+
+                }
             }
         }
 

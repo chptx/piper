@@ -8,8 +8,9 @@ import Piper 1.0
 
 Item {
     id: viapointProp
-    property int currentviapoint: -1
+//    property int currentviapoint: -1
     property string currentsegment: ""
+
     Layout.fillWidth : true
     ColumnLayout {
         Layout.fillWidth : true
@@ -57,6 +58,8 @@ Item {
                         }
                         onClicked: {
                             _myBodySectionPersonalizing.setViapointCP(viapointTable.currentRow, checked)
+                            viapointTable.selection.clear()
+                            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
                         }
                     }
                 }
@@ -79,12 +82,16 @@ Item {
                         }
                         onClicked: {
                             _myBodySectionPersonalizing.setLandmarkCP(viapointTable.currentRow, checked)
+                            viapointTable.selection.clear()
+                            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
+
                         }
                     }
                 }
             }
             onCurrentRowChanged: {
-                viapointProp.currentviapoint = currentRow
+                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointTable.currentRow)
+                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointTable.currentRow, true, true)
             }
             Menu { id: contextMenuViaPoint
                 MenuItem {
@@ -122,29 +129,23 @@ Item {
             id: landamrksComboTable
             Layout.fillWidth : true
             implicitTableHeight: 90
-            enabled: viapointProp.currentviapoint!= -1
+            enabled: viapointTable.currentRow!= -1
 
             internalComboList: _myBodySectionPersonalizing.hbmlandmarks
-            internalTableModel: _myBodySectionPersonalizing.viapoint.getLandmarksModel(viapointProp.currentviapoint)
+            internalTableModel: _myBodySectionPersonalizing.viapoint.getLandmarksModel(viapointTable.currentRow)
             onAddInTable: {
                 _myBodySectionPersonalizing.addLandmarks(viapointTable.currentRow, comboItem)
-                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
+                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointTable.currentRow)
             }
             onRemoveCurrentItem: {
                 _myBodySectionPersonalizing.removeLandmarks(viapointTable.currentRow, tableItem)
-                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
+                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointTable.currentRow)
+            }
+            onInternalTableModelChanged: {
+                viapointTable.selection.clear()
+                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
             }
 
-        }
-    }
-
-    onCurrentviapointChanged: {
-        if (viapointProp.currentviapoint >-1) {
-            _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
-            landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
-            viapointTable.selection.clear()
-            viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
-            viapointTable.currentRow = viapointProp.currentviapoint
         }
     }
 
@@ -153,14 +154,12 @@ Item {
         onCurrentComponentChanged: {
             if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
                 currentsegment = _myBodySectionPersonalizing.currentComponent
-                viapointTable.selection.clear()
                 viapointTable.currentRow = -1
-                viapointProp.currentviapoint = -1
             }
-            if (viapointProp.currentviapoint > -1) {
-                viapointTable.selection.select(viapointProp.currentviapoint, viapointProp.currentviapoint)
-                 _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointProp.currentviapoint, true, true)
-                landamrksComboTable.internalTableModel = viapointTable.model.getLandmarksModel(viapointProp.currentviapoint)
+            if (viapointTable.currentRow > -1) {
+                _myAnthropoModelDisplay.highlightSourceSegmentViaPoint(_myBodySectionPersonalizing.currentComponent, viapointTable.currentRow, true, true)
+                viapointTable.selection.clear()
+                viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)
             }
         }
     }
@@ -169,17 +168,19 @@ Item {
         id: newViaPointAction
         text: qsTr("Add New Via-point")
         onTriggered: {
-            _myBodySectionPersonalizing.insertViapoint(viapointProp.currentviapoint+1)
-            viapointProp.currentviapoint = viapointProp.currentviapoint + 1
-        }
+            _myBodySectionPersonalizing.insertViapoint(viapointTable.currentRow+1)
+            viapointTable.currentRow = viapointTable.currentRow + 1
+            viapointTable.selection.clear()
+            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)        }
     }
     Action {
         id: deleteViaPointAction
         text: qsTr("delete current Via-point")
         onTriggered: {
-            viapointProp.currentviapoint = viapointProp.currentviapoint - 1
-            _myBodySectionPersonalizing.removeViapoint(viapointProp.currentviapoint+1)
-        }
+            viapointTable.currentRow = viapointTable.currentRow - 1
+            _myBodySectionPersonalizing.removeViapoint(viapointTable.currentRow+1)
+            viapointTable.selection.clear()
+            viapointTable.selection.select(viapointTable.currentRow, viapointTable.currentRow)        }
     }
 
 
