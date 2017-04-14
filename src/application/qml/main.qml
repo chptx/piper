@@ -791,7 +791,6 @@ ApplicationWindow {
     }
 
     Component {
-               // color: control.checked ? "dimgray" : "transparent"
        id: moduleCategoryLabel
        Rectangle {
            Layout.fillWidth: true
