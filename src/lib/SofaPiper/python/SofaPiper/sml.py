@@ -444,7 +444,12 @@ class Model(SofaPython.sml.Model):
                     softTissueCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
             if "all" == doCollision:
                 jointName = piper.anatomyDB.getPartOfSubClassList(capsule.id, "Joint")[0]
-                jointBones = piper.anatomyDB.getSubPartOfList(jointName, "Bone")
+                jointBones = list(piper.anatomyDB.getSubPartOfList(jointName, "Bone"))
+                jointBonesPartOf = ()
+                for boneName in jointBones:
+                    jointBonesPartOf += piper.anatomyDB.getPartOfSubClassList(boneName, "Bone", True)
+                print type(jointBones), type(jointBonesPartOf)
+                jointBones += jointBonesPartOf
                 for boneName in jointBones:
                     if not boneName in self.solids:
                         continue
