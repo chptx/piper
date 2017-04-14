@@ -878,8 +878,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_component.col(i)[2] = coord[2];
             //m_component.col(i) = sectionentityInv * m_component.col(i);
         }
-        if (m_centerParent)
-            parentCenterTranslsation = m_sectionentity.translation();
+        parentCenterTranslsation = m_sectionentity.translation();
         m_sectionentity.translation() = m_component.rowwise().mean();
         AnthropoFrame sectionentityInv = m_sectionentity.inverse();
         m_component = sectionentityInv * m_component;
