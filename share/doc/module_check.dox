@@ -23,14 +23,9 @@ In this mode various information on the model and its metadata are displayed.
 - <b>search:</b> highlight a word in the diagnostic text
 - <b>Anatomical frame:</b> check for anatomical frames availability (these frames are defined in \ref pageAppendixFrame)
 - <b>Verbose:</b> print even more information
-- <b>Refresh button:</b> click to run the check again and update output information.
-- <b>Landmarks:</b> export the coordinates of the landmarks defined on the model in a simple text file
 
-\section secCheck3dView 3D View
-
-In this mode the user can explore the model and its metadata in a 3D.
-
-TODO
+\section secHints Hints
+If you see warning regarding landmarks, joints, etc, it may be that the name of the entity is not present in the anatomy database (misspelling of other).
 
 
 */
