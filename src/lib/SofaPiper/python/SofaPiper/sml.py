@@ -421,6 +421,7 @@ class Model(SofaPython.sml.Model):
                     contact.surfaces[1] = SofaPython.sml.Model.Surface()
                     contact.surfaces[1].solid = bone
                     self.surfaceLinks[contact.id]=contact
+#                    piper.app.logDebug("Capsule attached to bone {0}".format(contact.id))
                 if "insert" == doCollision:
                     # soft tissue in collision with bones in insert on
                     contact = SofaPython.sml.Model.SurfaceLink()
@@ -471,7 +472,7 @@ class Model(SofaPython.sml.Model):
                             piper.app.logWarning("No inner capsule bone surface defined for capsule {0} on bone {1}".format(capsule.name, bone.name))
                     else:
                         contact.surfaces[1].group = capsule.name
-                    piper.app.logDebug("capsule collision bone groups: ".format(contact.surfaces[1].mesh.group))
+#                    piper.app.logDebug("capsule collision bone groups: {0}".format(contact.surfaces[1].mesh.group))
                     self.surfaceLinks[contact.id] = contact
                     softTissueCollisions.append("{0}/{1}".format(contact.surfaces[0].solid.name, contact.surfaces[1].solid.name))
         if len(softTissueCollisions):
