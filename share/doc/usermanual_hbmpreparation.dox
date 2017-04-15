@@ -4,23 +4,42 @@
 
 \section introduction Introduction
 
-To be able to import a Finite Element Human Body model in the PIPER application, the followings steps are required:
-\li a format rules files must exist for the considered finite element format (if not defined see \ref pageMultiformatParser to define one).
-\li prepare the Finite Element Human Body model (\ref preparation)
-\li defined model metadata in  the description model file (\ref modeldescr)
+The followings steps are typically required to import a Finite Element Human Body model (HBM) in the PIPER application:
+\li Step 1: check that a format rules file (.pfr) exists for the considered finite element format (if not, see \ref pageMultiformatParser to define a new one). This is required to parse the finite element files.
+\li Step 2: prepare the Finite Element Human Body Model (\ref preparation). Typically, the preparation consists in creating  groups of finite element entities corresponding to anatomical or PIPER components. For example, the user could create a group of all FE parts constituting the femur. These are stored in the native finite element format.
+\li Step 3: define model metadata in the description model file (\ref modeldescr). Typically, groups prepared in the previous step are associated to PIPER entities (.pmr file).
+
+Step 2 and Step 3 are detailed after the summary table below.
+
+Summary of files needed to import a FE HBM and build the internal representation of the HBM (PIPER model)
+Contents                                                   | Format           | Defined           |
+-----------------------------------------------------------|------------------|-------------------|
+Rules to parse the FE format*                              | .pfr (XML based) | once per FE format|
+Groups corresponding to anatomical or PIPER components     | native FE format | once per HBM      |
+Association between PIPER components and FE groups/entities| .pmr (XML based) |          ^        |
+* available pfr files are stored in the Piper/bin directory
+
+\cond
+PB this section could be removed. The piper components are only defined in the next section so it is difficult to follow
 
 <hr>
 \section preparation Describing the Human Body Model structure
 
-In order to load the Finite Element Model in the PIPER application, the model needs to be prepared such that anatomical structures and their relationships can be found during the import process.
-This can be achieved by defining association rules between groups defined in the Finite Element Model and \link meshcomponent PIPER component pipercomp\endlink. 
-This approach was selected such that the users can define groups (in the FE model sense) in their favorite model pre-processor.
-In most cases, groups should also be able to be carried with the model without affecting the computation. 
+The finite element HBM needs to be prepared such that anatomical structures or entities that need to be associated with PIPER components (\link meshcomponent PIPER component \endlink) can be easily found during the import process.
+\cond
+ This can be achieved by defining association rules between groups defined in the finite element HBM and \link meshcomponent PIPER component pipercomp\endlink.  PB: this seems to be a descriptoin of the next section.
+\endcond
+This approach was selected such that the users can define these groups (in the FE model sense) in their finite element pre-processor without needing to import the complete HBM inside PIPER.
+In most cases, groups may be included with the FE HBM without affecting the computation (example: if they are a set of existing nodes). 
+
+\cond
+PB: I am really confused with that step. it is not clear for the file is... the pfr? the pmr? another one?
 Once the groups are defined, the associations (\ref modeldescr) are stored in a XML file called the Parser File (\ref genstruct).
+\endcond
 
 \subsection prepareentity Entities
 
-In order to describe the anatomical structure of the human body model, the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using external Pre-Processing software tool.
+In order to describe the anatomical structure of the human body model, the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using their finite element pre-processor.
 Then the user has to define the association rules between the groups defined and the entities (\ref entity).
 From this set of groups, all elements that composed the entity must be included. For example, if the femur is modelled with 3d element for trabecular bone with an overlay of 2D elements for cortical bone, group(s) must include all 3D and 2D elements.
 
@@ -39,20 +58,27 @@ Joints can correspond to springs or joints existing in the FE model or can be us
 
 To define a landmark, the user has to define a group of nodes in the Finite Element Model using external Pre-Processing software tool. Then the user has to define the association rules between the groups defined and the landmark (\ref landmark).
 
+\endcond
+
 <hr>
-\section modeldescr Model description file
+\section modeldescr Preparing the metadata
 
 The Model description file (xml based format with extension .pmr) is defined to:
 \li provide information about model units, location of file to be parsed and identification of \ref genstruct to be used for parsing
 \li describe the structure of the Human Body Model according to the description of the \ref secFrameworkMetadata of the model.\n
-Following PIPER components can be described:
+
+The following PIPER components can be described:
 \li \ref entity
 \li \ref joint
 \li \ref landmark
 \li \ref controlpoints
 \li \ref parameter
 
-Structure of the model description file:
+If groups or FE entity are created specifically to be associated with these PIPER components, it is suggested to store them in separate include files of the FE format (see the example of the child model).
+
+\subsection pmrstructure Structure of the model description file
+A typical overall structure of a model description file (.pmr) is shown below, with detailed descriptions of the components in the following subsections. The pmr file of the PIPER child model can also be used as an example.
+
 \code{.xml}
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE format_description SYSTEM "ModelRules.dtd">
@@ -100,7 +126,6 @@ Structure of the model description file:
 </model_description>
 \endcode
 
-
 \subsection modelunits "model units" element
 
 Length units: m, dm, cm, mm\n
@@ -113,7 +138,7 @@ Age unit: year, month\n
 \endcode
 
 \subsection source "source" element
-The path of the main file to be imported to create the piper HBM need to be specified as follow. THe path can be absolute or relative:
+The path of the main file to be imported to create the piper HBM need to be specified as follow. The path can be absolute or relative:
 \code{.xml}
 	<-- source file or source directory (required) -->
     <source>model_01_separator.dyn</source>
@@ -121,7 +146,7 @@ The path of the main file to be imported to create the piper HBM need to be spec
 
 \subsection formatrule "Format" element
 
-For LSDyna and pamCrash FE format, format rule afile are provided with PIPER application, so only format name is required. following format names are available;
+For the LSDyna and pamCrash FE formats, format rule files are provided with PIPER application, so only format name is required. The following format names are available;
 - LSDyna_fix: for FE files in LSDyna fix (or block) format
 \code{.xml}
 	<-- source format rule file (required) -->
@@ -148,10 +173,8 @@ If format rules required for parsing is not one of those provided with PIPER app
 
 \subsection componentid "FE component identification" element
 
-
 Depending on the FE format of the input Human Body model, a FE component (nodes, groups, material...) is associated with an unique identifier which can be an integer or a name.
 To specify which FE component is involved in  a association, the "keyword" element is used as follows (example considering LS-Dyna format and Pamcrash format):
-
 
 \code{.xml}
 <-- FE component identified by an integer identifier (example for LS Dyna format):  -->
@@ -169,7 +192,9 @@ In the second one, the FE component corresponding to the keyword GROUP (a group 
 
 \subsection entity "entity" element
 
-The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model (see \ref pageHbmPreparation) and a \ref secFrameworkMetadataEntity identified by \p name.
+Entities are typically used to describe anatomical entities such as bones, skin, ligaments, etc. The list of available anatomical entities is provided in \ref pageAppendixEntity .
+
+The "entity" element defines association between group(s) of elements (or group(s) of part) in the FE Human Body Model and a \ref secFrameworkMetadataEntity identified by \p name .
 
 Example of "entity" element, the "entity" named Entity_1 is associated with FE components identified by:
 \li the keyword "kw_for_group_of_element3d" and Id 10 and 101
@@ -186,7 +211,16 @@ Example of "entity" element, the "entity" named Entity_1 is associated with FE c
 </entity>
 \endcode
 
-If the original Finite Element format allows to define a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
+\subsubsection prepareentity2 Model preparation for entities
+
+The user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using their finite element pre-processor. All elements composing the anatomical entity must be included. For example, if the femur is modelled with 3d element for trabecular bone with an overlay of 2D elements for cortical bone, group(s) must include all 3D and 2D elements.
+
+If 2D elements are included in the entity definition, normal orientation and topology must be carefully checked (the envelope should be closed, manifold, oriented coherently with normals pointing out). If this is not the case, the user can either modify their HBM or, as a workaround, add a part composed with null elements respecting these criteria to describe the outside boundary of the entity. The PIPER child model is an example of model with properly oriented normals.
+
+If the original Finite Element format allows defining a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
+\cond
+what is the piper dictionary?
+\endcond
 To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pageMultiformatParser).
 
 Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
@@ -202,6 +236,8 @@ Example of "entity" element with "auto" mode: In this example, two FE group comp
 
 
 \subsection joint "joint" element
+
+Joints are typically used to articulate two bones with a robotic joint (which can match an anatomical convention or not).
 
 To define a joint between two \link meshcomponent piper components\endlink, a frame is associated with each entity involved. This can be achieved using the "setFrame" element that 
 identify the proper FE frame component using the "keyword" element. The "setDof" element is defined to specify degrees of freedom of the joint (relatively to frame defined for entity_1 of the frame).
@@ -227,7 +263,7 @@ identify the proper FE frame component using the "keyword" element. The "setDof"
 </joint>
 \endcode
 
-In example, a \ref secFrameworkMetadataJoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
+In the example, a \ref secFrameworkMetadataJoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" with id equal to 60010 is associated with \p Entiyname1 and Frame defined in the keyword "kw_frame" with id equal to 5050 is associated with \p Entiyname2.
 The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
 
 The global frame axis of the FE model can be used to define a joint frame (see example 2)\n.
@@ -252,13 +288,19 @@ The global frame axis of the FE model can be used to define a joint frame (see e
 </joint>
 \endcode
 
-In example, a \ref secFrameworkMetadataJoint named \p Joint_1 is defined between entity /p Entiyname1 and /p Entiyname2. Frame defined in the keyword "kw_frame" and its orientation are identical to the global model frame (/p type="global"). The origin of the joint frame is defined by setting a node id.
-The degree of freedom of the joint are rotation relative to the X axis of the /p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
+In example, a \ref secFrameworkMetadataJoint named \p Joint_1 is defined between entity \p Entiyname1 and \p Entiyname2. Frame defined in the keyword "kw_frame" and its orientation are identical to the global model frame (\p type="global"). The origin of the joint frame is defined by setting a node id.
+The degree of freedom of the joint are rotation relative to the X axis of the \p Entiyname1 frame and rotation relative to the Z axis of the \p Entiyname1 frame.
+
+\subsubsection preparejoint2 Model preparation for joint
+
+When springs or 6 d.o.f. joints are already used in the FE model to articulate bones, it is suggested to use that definition as the basis for the joint entity. 
 
 \subsection landmark "landmark" element
 
-The "landmark" element is used to associated FE group of nodes identified by the "keyword"" elements and a /ref metadatalandmark identified by its /p name and /p type (point, barycenter, sphere).
-In the following example, a landmark with /p name Landmark_2 is defined by the group of node identified by the "keyword" element.
+Landmarks are typically 
+
+The "landmark" element is used to associate FE groups of nodes and a \ref metadatalandmark identified by its \p name and \p type (point, barycenter, sphere).
+In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
 \code{.xml}	
 <landmarks name="Landmark_2" type="sphere">
 	<keyword kw="ground_node_keyword">
@@ -267,10 +309,46 @@ In the following example, a landmark with /p name Landmark_2 is defined by the g
 </landmarks>
 \endcode
 
+\subsubsection prepareland2 Prepare HBM Landmarks
+
+To define a landmark, the user has to define a group of nodes in the Finite Element Human Body Model in the Finite Element Model using their finite element pre-processor. The node number can also be used directly if only one node is needed. 
+
 If the original Finite Element format allows to define a group name, association between group and landmark can be made in "auto" mode if the group name correspond to an landmark name following PIPER dictionary.
+\cond
+PB: same comment about dictionalry. It is anatomyDB or a relaxed version?
+\endcond
 To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format ( see \ref pageMultiformatParser).
 
+\subsection contact Contact element
+
+In order to describe a contact between \e entity1 and \e entity2, groups of nodes have to be defined to identify the contact region on both entities. In theory a contact is symmetric, but the way it is implemented in the \ref modulePhysPosiInter it is not. \e entity1 shall be the entity which has its contact region always in contact.
+
+Contacts are defined between groups of nodes. Their property includes a thickness parameter which can maintain the contact between the objects. An example of contact is provided below.
+
+\code{.xml}	
+<contact name="Left_hip" type="sliding">		
+	<thickness keep="true" />
+	<entity_contact_1 name="Pelvic_skeleton">
+		<setGroup>
+			<keyword kw="*SET_NODE_LIST_TITLE">
+				<id>9903818</id>
+			</keyword>				
+		</setGroup>
+	</entity_contact_1>
+	<entity_contact_2 name="Left_femur">
+		<setGroup>
+			<keyword kw="*SET_NODE_LIST_TITLE">
+				<id>9901621</id>
+			</keyword>              
+		</setGroup>
+	</entity_contact_2>
+</contact>	
+\endcode
+
+
 \subsection parameter "parameter" element
+
+The parameter element is typically used for finite element parameters which are not described by nodes or elements (e.g. material properties, shell thickness).
 
 The "hbm_parameter" element allows to gather parameters parsed with keyword format rules (\ref piperparam) in a set. The \p parameternamesource corresponds to the name of the parameter defined in the rule to parse each keywords.
  
@@ -285,6 +363,8 @@ The "hbm_parameter" element allows to gather parameters parsed with keyword form
 	</keyword>	
 </hbm_parameter>
 \endcode
+
+There is no specific model preparation for this element.
 
 \subsection controlpoints "Control Points" element
 
@@ -301,7 +381,6 @@ To define an ordered set of control points to be used as source control points i
     </keyword>
 </controlPoint> 
 \endcode
-
 
 
 */

@@ -17,10 +17,7 @@ It was selected because it allows the user to implement additional rules for oth
 
 This section describes how to define rules to add support for additional keywords in the provided files, or to develop new files for another Finite Element format.
 
-Note 1: this rule file is not specific to a finite element Human Body Model. If a rule file already exists for the finite element format used by your HBM, it is likely not needed to modify it even if you develop new metadata.
-
-Note 2: to be able to easily use a new rule file, save it in the Piper/bin folder using the following naming convention: Formatrules_<format name>.pfr (e.g. Formatrules_LSDyna_Fixed.pfr for the LSDyna_Fixed format). 
-
+Note: this rule file is not specific to a finite element Human Body Model. If a rule file already exists for the finite element format used by your HBM, it is likely not needed to modify it even if you develop new metadata.
 
 \n
 <hr>
