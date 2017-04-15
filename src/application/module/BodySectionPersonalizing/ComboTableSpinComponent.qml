@@ -98,8 +98,10 @@ ColumnLayout {
 
 
         onCurrentRowChanged:  {
-            if (currentRow > -1)
+            if (currentRow > -1) {
+                console.log("combospintab onCurrentRowChanged " + model.getName(myTable.currentRow))
                 myComboSpinTable.setCurrentItem(model.getName(myTable.currentRow))
+            }
         }
         Menu { id: contextMenu
             MenuItem {

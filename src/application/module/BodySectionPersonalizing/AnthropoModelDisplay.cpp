@@ -39,7 +39,9 @@ namespace piper {
 
 
         void AnthropoModelDisplay::displaySourceComponent(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
+            std::cout << "displaySourceComponent" << name.toStdString() << std::endl;
             displaySourceComponent(name.toStdString(), visible, refreshDisplay, trame);
+            std::cout << "displaySourceComponent ok" << name.toStdString() << std::endl;
         }
 
         void AnthropoModelDisplay::displaySourceComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
@@ -73,7 +75,7 @@ namespace piper {
                 displaySourceSection(false, false);
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
-                        displaySourceComponent(cur, visible, false);
+                        displaySourceComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -93,7 +95,7 @@ namespace piper {
                 displaySourceSegment(false, false);
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
-                        displaySourceComponent(cur, visible, false);
+                        displaySourceComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -177,7 +179,7 @@ namespace piper {
                 displayTargetSegment(false, false);
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
-                        displayTargetComponent(cur, visible, false);
+                        displayTargetComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -197,7 +199,7 @@ namespace piper {
                 displayTargetSection(false, false);
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
-                        displayTargetComponent(cur, visible, false);
+                        displayTargetComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -208,7 +210,9 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::displayTargetComponent(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
+            std::cout << "displayTargetComponent" << name.toStdString() << std::endl;
             displayTargetComponent(name.toStdString(), visible, refreshDisplay, trame);
+            std::cout << "displayTargetComponent ok" << name.toStdString() << std::endl;
         }
 
         void AnthropoModelDisplay::displayTargetComponent(std::string const& name, bool const& visible, bool refreshDisplay, std::string const& trame) {
@@ -303,6 +307,7 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::highlightComponent(std::string const& name, bool const& refreshDisplay, bool const& subcompo) {
+            std::cout << "highlightComponent " << name << std::endl;
             if (m_anthropomodel.hasAnthropoBodySegment(name))
                 highlightSourceSegment(name, refreshDisplay);
             else if (m_anthropomodel.hasAnthropoBodySection(name))
@@ -318,7 +323,9 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::highlightSourceSegment(QString const& name, bool refreshDisplay) {
+            std::cout << "highlightSourceSegment " << name.toStdString() << std::endl;
             highlightSourceSegment(name.toStdString(), refreshDisplay);
+            std::cout << "highlightSourceSegment ok" << name.toStdString() << std::endl;
         }
 
         void AnthropoModelDisplay::highlightSourceSegment(std::string const& name, bool const& refreshDisplay, bool const& subcompo) {
@@ -424,7 +431,9 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::highlightSourceSection(QString const& name, bool refreshDisplay) {
+            std::cout << "highlightSourceSection " << name.toStdString() << std::endl;
             highlightSourceSection(name.toStdString(), refreshDisplay);
+            std::cout << "highlightSourceSection ok" << name.toStdString() << std::endl;
         }
 
         void AnthropoModelDisplay::highlightSourceSection(std::string const& name, bool const& refreshDisplay, bool const& subcompo) {
@@ -583,18 +592,23 @@ namespace piper {
 
         }
 
-        void AnthropoModelDisplay::updateHighlight() {
+        void AnthropoModelDisplay::updateHighlight(bool refreshDisplay) {
             clearHighlight();
             if (highlightcomp.size() > 0) {
                 if (m_anthropomodel.hasAnthropoBodySection(highlightcomp))
-                    highlightSourceSection(highlightcomp, false);
+                    highlightSourceSection(highlightcomp, true);
                 else if (m_anthropomodel.hasAnthropoBodySegment(highlightcomp))
-                    highlightSourceSegment(highlightcomp, false);
+                    highlightSourceSegment(highlightcomp, true);
                 else
-                    highlightDimension(highlightcomp, false);
+                    highlightDimension(highlightcomp, true);
             }
-            highlightSourceSegmentLandmark(highlightLandmark, false);
-            highlightDimensionComponent(highlightDimensionComp, false);
+            if (m_visibleLandmarks.size() > 0) {
+                highlightSourceSegmentLandmark(highlightLandmark, true);
+            }
+            if (highlightDimensionComp.size() > 0)
+                highlightDimensionComponent(highlightDimensionComp, true);
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
         void AnthropoModelDisplay::clearHighlight() {
@@ -624,6 +638,7 @@ namespace piper {
         }
 
         void AnthropoModelDisplay::highlightDimension(std::string const& name, bool const& refreshDisplay) {
+            std::cout << "highlightDimension " << name << std::endl;
             clearHighlight();
             highlightcomp = name;
             if (name.size() > 0) {

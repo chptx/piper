@@ -304,7 +304,7 @@ namespace piper {
                 // BODY DIMENSION
                 Q_PROPERTY(ModelTableCombo* modelDimensionSegment READ modelDimensionSegment NOTIFY modelDimensionSegmentChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
-                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentBodyDimChanged)
+                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentComponentChanged)
 
 				//source target
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
@@ -447,6 +447,7 @@ namespace piper {
             double angletilt() const;
             bool optionScaleSkeleton() const;
             QString targetHeight() const;
+            void updateCurrentSelection();
 
         signals:
             void deformed();
@@ -490,7 +491,7 @@ private:
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
             ModelviaPoint* m_viapoint;
-            std::string m_currentBodydim;
+            //std::string m_currentBodydim;
             BodyDimensionSourceTargetTable* m_BodySectionSourceTarget;
             BodyDimensionSourceTargetTable* m_BodyLengthSourceTarget;
             bool m_showtarget;

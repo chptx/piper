@@ -42,13 +42,17 @@ ModuleToolWindow
         }
     }
 
+
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            window.currentComponent = _myBodySectionPersonalizing.currentComponent
+            console.log("onCurrentComponentChanged tree " + window.currentComponent)
+            if (visible)
+                window.currentComponent = _myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
+        console.log("window.currentComponent set " + window.currentComponent)
         _myBodySectionPersonalizing.setCurrentComponent(window.currentComponent)
         if (window.currentComponent!=="") {
             mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
@@ -59,9 +63,9 @@ ModuleToolWindow
     }
 
     onVisibleChanged: {
-        window.currentComponent = ""
         if (!visible) {
             anthropoComponent.close()
+            window.currentComponent = ""
         }
     }
 
@@ -122,24 +126,27 @@ ModuleToolWindow
             }
             model: _myBodySectionPersonalizing.anthropoTree
             onModelChanged: {
-                window.currentComponent = _myBodySectionPersonalizing.currentComponent
-                expandAll()
-                if (window.currentComponent!=="") {
-                    mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
-                }
-                else {
-                    mytree.selection.clearCurrentIndex()
-                }        }
+                    console.log("window.onModelChanged " + window.currentComponent + " - " + _myBodySectionPersonalizing.currentComponent)
+                    expandAll()
+                    if (_myBodySectionPersonalizing.currentComponent!=="") {
+                        window.currentComponent = _myBodySectionPersonalizing.currentComponent
+                        mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+                    }
+                    else {
+                        mytree.selection.clearCurrentIndex()
+                    }
+            }
             selectionMode: SelectionMode.SingleSelection
             selection: ItemSelectionModel {
                 model: mytree.model
                 onCurrentChanged: {
-                    if (currentIndex.valid) {
-                        window.currentComponent = model.get(currentIndex).name
-                    }
-                    else {
-                        window.currentComponent = ""
-                    }
+                    console.log("INDEX onCurrentChanged")
+                        if (currentIndex.valid) {
+                            window.currentComponent = model.get(currentIndex).name
+                        }
+                        else {
+                            window.currentComponent = ""
+                        }
                 }
             }
             onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)

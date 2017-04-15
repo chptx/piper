@@ -24,10 +24,7 @@ ModuleToolWindow
     property alias dimensionSectionTabItem: tabsection.item
 
     onVisibleChanged: {
-         _myBodySectionPersonalizing.setCurrentBodyDim("");
-        dimTabView.getTab(dimTabView.currentIndex).item.currentDimension =  ""
-        dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp("")
-        dimTabView.getTab(dimTabView.currentIndex).item.deselectAllBodyDim()
+         _myBodySectionPersonalizing.currentBodyDim = ""
     }
 
     Connections {
@@ -36,24 +33,18 @@ ModuleToolWindow
             if (visible) {
                 dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentBodyDim)
                 dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
-            }
-        }
-    }
 
-
-    Connections {
-        target: _myBodySectionPersonalizing
-        onModelDimensionSectionChanged: {
-            if (dimTabView.currentIndex==1) {
-                dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = _myBodySectionPersonalizing.modelDimensionSection.get(_myBodySectionPersonalizing.currentBodyDim)
             }
         }
     }
     Connections {
         target: _myBodySectionPersonalizing
-        onModelDimensionSegmentChanged: {
-            if (dimTabView.currentIndex==0) {
-                dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = _myBodySectionPersonalizing.modelDimensionSegment.get(_myBodySectionPersonalizing.currentBodyDim)
+        onAnthropoModelChanged: {
+            if (visible) {
+                console.log("onAnthropoModelChanged tag " + _myBodySectionPersonalizing.currentBodyDim)
+                dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentBodyDim)
+                dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+
             }
         }
     }
@@ -76,21 +67,17 @@ ModuleToolWindow
         }
     }
     function initSegment() {
+        console.log("initSegment")
         if (dimensionSectionTabItem !== null)
-            dimensionSectionTabItem._myBodySectionPersonalizing.setCurrentBodyDim("")
-        dimensionSegmentTabItem._myAnthropoModelDisplay = window._myAnthropoModelDisplay
-        dimensionSegmentTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
         dimensionSegmentTabItem.dimensionType = dimensionTypeSegment
-        dimensionSegmentTabItem.deselectAllBodyDim()
+//        dimensionSegmentTabItem.deselectAllBodyDim()
         dimensionSegmentTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
     function initSection() {
+        console.log("initSection")
         if (dimensionSegmentTabItem !== null)
-            dimensionSegmentTabItem._myBodySectionPersonalizing.setCurrentBodyDim("")
-        dimensionSectionTabItem._myAnthropoModelDisplay = window._myAnthropoModelDisplay
-        dimensionSectionTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
         dimensionSectionTabItem.dimensionType = dimensionTypeSection
-        dimensionSectionTabItem.deselectAllBodyDim()
+//        dimensionSectionTabItem.deselectAllBodyDim()
         dimensionSectionTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
 
@@ -107,15 +94,13 @@ ModuleToolWindow
             Tab {
                 id: tabsegment
                 title: "Segment"
-                active: false
+                active: true
                 onLoaded: {
                     initSegment()
                 }
                 onFocusChanged: {
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
-                        tabsegment.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
-                        tabsegment.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSegmentComp
@@ -124,28 +109,26 @@ ModuleToolWindow
                 id: tabsection
                 title: "Sections"
                 anchors.fill: parent
-                active: false
+                active: true
                 onLoaded: {
                     initSection()
                 }
                 onFocusChanged: {
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
-                        tabsection.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
-                        tabsection.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSectionComp
 
             }
         }
-        Button {
-            id: sourcebodydimButton
-            Layout.fillWidth : true
-            Layout.row: 1
-            anchors.top:dimTabView.botom
-            action: showtablesourceDim
-        }
+//        Button {
+//            id: sourcebodydimButton
+//            Layout.fillWidth : true
+//            Layout.row: 1
+//            anchors.top:dimTabView.botom
+//            action: showtablesourceDim
+//        }
     }
     DimensionTypeSegment {
         id: dimensionTypeSegment
@@ -153,28 +136,24 @@ ModuleToolWindow
     DimensionTypeSection {
         id: dimensionTypeSection
     }
-    PersoSourceTargetDialog {
-        id: persoSourceNoTargetDialog
-        showtarget: false
-    }
-    Action {
-        id: showtablesourceDim
-        text: qsTr("Dimension value on current HBM")
-        onTriggered: {
-            _myBodySectionPersonalizing.currentBodyDim=""
-            persoSourceNoTargetDialog.title = "Dimensions Source"
-            persoSourceNoTargetDialog.show()
-            persoSourceNoTargetDialog.width= 700
+//    PersoSourceTargetDialog {
+//        id: persoSourceNoTargetDialog
+//        showtarget: false
+//    }
+//    Action {
+//        id: showtablesourceDim
+//        text: qsTr("Dimension value on current HBM")
+//        onTriggered: {
+//            _myBodySectionPersonalizing.currentComponent=""
+//            persoSourceNoTargetDialog.title = "Dimensions Source"
+//            persoSourceNoTargetDialog.show()
+//            persoSourceNoTargetDialog.width= 700
 
-        }
-    }
+//        }
+//    }
     Component.onCompleted: {
-        persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
-        persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
-        dimensionSegmentTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
-        dimensionSegmentTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
-//        dimensionSectionTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
-//        dimensionSectionTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
+//        persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
+//        persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
         adjustWindowSizeToContent();
         height += 240;
         width += 350;

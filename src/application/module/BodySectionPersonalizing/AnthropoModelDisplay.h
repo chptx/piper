@@ -63,6 +63,7 @@ namespace piper {
             Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay, bool forcereset=false);
             //
             //           
+            Q_INVOKABLE void updateHighlight(bool refreshDisplay=false);
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
             Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
             //
@@ -79,7 +80,6 @@ namespace piper {
             void highlightSourceSegment(std::string const& name, bool const& refreshDisplay, bool const& subcompo = true);
             void highlightDimension(std::string const& name, bool const& refreshDisplay);
 
-            void updateHighlight();
         private:
             AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;
