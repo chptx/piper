@@ -15,6 +15,11 @@ ModuleToolWindow {
 
     function init() {
         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkinOpacity", skinOpacity.value);
+        // start with capsules mesh displayed only if they are simulated
+        if (physPositioningInteractiveAction.text === currentModuleName)
+            capsuleCheckBox.checked = moduleParameter.PhysPosiInter_capsuleEnabled;
+        else
+            capsuleCheckBox.checked = moduleParameter.PhysPosiDefo_capsuleEnabled;
     }
 
     function setLandmarkVisible(visible) {
@@ -54,10 +59,11 @@ ModuleToolWindow {
                     }
                 }
                 CheckBox {
+                    id: capsuleCheckBox
                     text: "Capsule"
                     partiallyCheckedEnabled: true
-                    checkedState: Qt.Checked
-                    onClicked: {
+                    checkedState:  Qt.Checked
+                    onCheckedChanged: {
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "capsule", checkedState);
                     }
                     ToolTip {

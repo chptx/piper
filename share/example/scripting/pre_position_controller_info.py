@@ -20,6 +20,6 @@ else:
     elif controllerName in frameController.getControllerNames():
         controller = frameController
     if not controller is None:
-        piper.app.logInfo("Controller: {0} - position: {1} - mask: {2}".format(controllerName, controller.getCurrentPosition(controllerName), controller.getMask(controllerName)))
+        piper.app.logInfo("Controller: {0} - target: {1} - mask: {2} - position: {3}".format(controllerName, controller.getTarget(controllerName), controller.getMask(controllerName), controller.getCurrentPosition(controllerName)))
     else:
         piper.app.logInfo("Controller {0} does not exist".format(controllerName))
