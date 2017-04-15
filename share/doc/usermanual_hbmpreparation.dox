@@ -256,7 +256,7 @@ When springs or 6 d.o.f. joints are already used in the FE model to articulate b
 
 Landmarks are typically 
 
-The "landmark" element is used to associate FE groups of nodes and a \ref metadatalandmark identified by its \p name and \p type (point, barycenter, sphere).
+The "landmark" element is used to associate FE groups of nodes and a \ref secFrameworkMetadataLandmark identified by its \p name and \p type (point, barycenter, sphere).
 In the following example, a landmark with \p name Landmark_2 is defined by the group of node identified by the "keyword" element.
 \code{.xml}	
 <landmarks name="Landmark_2" type="sphere">
