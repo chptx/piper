@@ -14,50 +14,13 @@ Step 2 and Step 3 are detailed after the summary table below.
 Summary of files needed to import a FE HBM and build the internal representation of the HBM (PIPER model)
 Contents                                                   | Format           | Defined           |
 -----------------------------------------------------------|------------------|-------------------|
-Rules to parse the FE format*                              | .pfr (XML based) | once per FE format|
+Rules to parse the FE format (1)                           | .pfr (XML based) | once per FE format|
 Groups corresponding to anatomical or PIPER components     | native FE format | once per HBM      |
 Association between PIPER components and FE groups/entities| .pmr (XML based) | once per HBM      |
-* available pfr files are stored in the Piper/bin directory
-
-\cond
-PB this section could be removed. The piper components are only defined in the next section so it is difficult to follow
+(1) available pfr files are stored in the Piper/bin directory
 
 <hr>
-\section preparation Describing the Human Body Model structure
-
-The finite element HBM needs to be prepared such that anatomical structures or entities that need to be associated with PIPER components (\link meshcomponent PIPER component \endlink) can be easily found during the import process.
- This can be achieved by defining association rules between groups defined in the finite element HBM and \link meshcomponent PIPER component pipercomp\endlink.  
-This approach was selected such that the users can define these groups (in the FE model sense) in their finite element pre-processor without needing to import the complete HBM inside PIPER.
-In most cases, groups may be included with the FE HBM without affecting the computation (example: if they are a set of existing nodes). 
-
-PB: I am really confused with that step. it is not clear for the file is... the pfr? the pmr? another one?
-Once the groups are defined, the associations (\ref modeldescr) are stored in a XML file called the Parser File (\ref genstruct).
-
-\subsection prepareentity Entities
-
-In order to describe the anatomical structure of the human body model, the user has to first define group(s) of elements or a group(s) of parts in the Finite Element Model using their finite element pre-processor.
-Then the user has to define the association rules between the groups defined and the entities (\ref entity).
-From this set of groups, all elements that composed the entity must be included. For example, if the femur is modelled with 3d element for trabecular bone with an overlay of 2D elements for cortical bone, group(s) must include all 3D and 2D elements.
-
-If 2D elements are included in the entity definition, normal orientation and topology must be carefully checked. 
-
-\subsection preparecontact Contact
-
-In order to describe a contact between \e entity1 and \e entity2, groups of nodes have to be defined to identify the contact region on both entities. In theory a contact is symmetric, but the way it is implemented in the \ref modulePhysPosiInter it is not. \e entity1 shall be the entity which has its contact region always in contact.
-
-\subsection preparejoint Joint
-
-In order to describe joints, if available in the Finite Element Model, local Frame and Degree of Freedom of the joint have to be identified.
-Joints can correspond to springs or joints existing in the FE model or can be used to defined simplified relationships between components.
-
-\subsection prepareland Landmark
-
-To define a landmark, the user has to define a group of nodes in the Finite Element Model using external Pre-Processing software tool. Then the user has to define the association rules between the groups defined and the landmark (\ref landmark).
-
-\endcond
-
-<hr>
-\section modeldescr Preparing the metadata
+\section modeldescr Preparing the model and metadata
 
 The Model description file (xml based format with extension .pmr) is defined to:
 \li provide information about model units, location of file to be parsed and identification of \ref genstruct to be used for parsing
