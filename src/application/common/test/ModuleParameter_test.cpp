@@ -9,9 +9,9 @@ using namespace piper;
 TEST(ModuleParameter_test, init) {
     ModuleParameter parameter;
     EXPECT_EQ(0, parameter.getUInt("PhysPosiInter","affineDensity"));
-    EXPECT_EQ(1000, parameter.getUInt("PhysPosiDefo","affineDensity"));
-    EXPECT_DOUBLE_EQ(8e-3, parameter.getDouble("PhysPosi", "voxelSize"));
-    EXPECT_EQ(2, parameter.getUInt("PhysPosiInter","voxelCoarsening"));
+    EXPECT_EQ(500, parameter.getUInt("PhysPosiDefo","affineDensity"));
+    EXPECT_DOUBLE_EQ(5e-3, parameter.getDouble("PhysPosi", "voxelSize"));
+    EXPECT_EQ(3, parameter.getUInt("PhysPosiInter","voxelCoarsening"));
     EXPECT_FALSE(parameter.getBool("PhysPosiDefo", "boneCollisionEnabled"));
 }
 
