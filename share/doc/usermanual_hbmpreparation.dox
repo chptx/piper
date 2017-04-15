@@ -177,9 +177,7 @@ The user has to first define group(s) of elements or a group(s) of parts in the 
 If 2D elements are included in the entity definition, normal orientation and topology must be carefully checked (the envelope should be closed, manifold, oriented coherently with normals pointing out). If this is not the case, the user can either modify their HBM or, as a workaround, add a part composed with null elements respecting these criteria to describe the outside boundary of the entity. The PIPER child model is an example of model with properly oriented normals.
 
 If the original Finite Element format allows defining a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
-\cond
-what is the piper dictionary?
-\endcond
+<!-- what is it? -->
 To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pageMultiformatParser).
 
 Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
@@ -272,10 +270,7 @@ In the following example, a landmark with \p name Landmark_2 is defined by the g
 
 To define a landmark, the user has to define a group of nodes in the Finite Element Human Body Model in the Finite Element Model using their finite element pre-processor. The node number can also be used directly if only one node is needed. 
 
-If the original Finite Element format allows to define a group name, association between group and landmark can be made in "auto" mode if the group name correspond to an landmark name following PIPER dictionary.
-\cond
-PB: same comment about dictionalry. It is anatomyDB or a relaxed version?
-\endcond
+If the original Finite Element format allows to define a group name, association between group and landmark can be made in "auto" mode if the group name correspond to an landmark name following the AnatomyDB definition for landmarks.
 To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format ( see \ref pageMultiformatParser).
 
 \subsection contact Contact element
