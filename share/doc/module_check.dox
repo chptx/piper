@@ -2,7 +2,7 @@
 
 \section secCheckOverview Overview
 
-The application starts with this module which checks several elements of the model and outputs a \ref secCheckDiagnostic, it also offer to explore the model in a \ref secCheck3dView.
+The application starts with this module which checks several elements of the model and outputs a \ref secCheckDiagnostic, it also offer to explore the model in a 3D view.
 
 - \b Parameters: None
 - \b Metadata: 
