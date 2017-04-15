@@ -16,7 +16,7 @@ Contents                                                   | Format           | 
 -----------------------------------------------------------|------------------|-------------------|
 Rules to parse the FE format*                              | .pfr (XML based) | once per FE format|
 Groups corresponding to anatomical or PIPER components     | native FE format | once per HBM      |
-Association between PIPER components and FE groups/entities| .pmr (XML based) |          ^        |
+Association between PIPER components and FE groups/entities| .pmr (XML based) | once per HBM      |
 * available pfr files are stored in the Piper/bin directory
 
 \cond
@@ -26,16 +26,12 @@ PB this section could be removed. The piper components are only defined in the n
 \section preparation Describing the Human Body Model structure
 
 The finite element HBM needs to be prepared such that anatomical structures or entities that need to be associated with PIPER components (\link meshcomponent PIPER component \endlink) can be easily found during the import process.
-\cond
- This can be achieved by defining association rules between groups defined in the finite element HBM and \link meshcomponent PIPER component pipercomp\endlink.  PB: this seems to be a descriptoin of the next section.
-\endcond
+ This can be achieved by defining association rules between groups defined in the finite element HBM and \link meshcomponent PIPER component pipercomp\endlink.  
 This approach was selected such that the users can define these groups (in the FE model sense) in their finite element pre-processor without needing to import the complete HBM inside PIPER.
 In most cases, groups may be included with the FE HBM without affecting the computation (example: if they are a set of existing nodes). 
 
-\cond
 PB: I am really confused with that step. it is not clear for the file is... the pfr? the pmr? another one?
 Once the groups are defined, the associations (\ref modeldescr) are stored in a XML file called the Parser File (\ref genstruct).
-\endcond
 
 \subsection prepareentity Entities
 
