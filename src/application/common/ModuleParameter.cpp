@@ -38,7 +38,7 @@ void ModuleParameter::setDefault()
     // Physics based positioning module deformation
     init("PhysPosiDefo", "boneCollisionEnabled", false);
     init("PhysPosiDefo", "capsuleEnabled", true);
-    init("PhysPosiDefo", "affineDensity", static_cast<unsigned int>(100));
+    init("PhysPosiDefo", "affineDensity", static_cast<unsigned int>(500));
     init("PhysPosiDefo", "customAffine", true);
     init("PhysPosiDefo", "targetDefaultStiffness", static_cast<double>(1e4));
 

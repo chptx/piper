@@ -79,7 +79,12 @@ A \e landmark is used to describe a specific anatomical location (that could be 
 - type sphere: defined by the center of the least squares sphere deduced from a group of nodes.
 - type barycenter: defined by the barycenter of a group of nodes.
 
-The naming of the landmark must respect the PIPER anatomy Database of Landmark (\ref pageAppendixLandmark). Among others, this is useful to know which entity (e.g. bone) the landmark should be associated with, to compute \subsubsection secFrameworkMetadataAnatJoint, etc. If needed, the database could be extended (see AnatomyDB documentation).
+The naming of the landmark must respect the PIPER anatomy Database of Landmark (\ref pageAppendixLandmark). Among others, the anatomy database is usefull:
+- to know which entity (e.g. bone) the landmark should be associated with, 
+- to compute anatomical frames (\ref pageAppendixFrame),
+- to compute \ref secFrameworkMetadataAnatJoint,
+- etc...
+If needed, the database could be extended (see \ref anatomyDB).
 
 \subsubsection secFrameworkMetadataContact Contact
 
