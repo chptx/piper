@@ -10,6 +10,7 @@
 \subsection secLimitationsPhysPosiInter Pre Position
 - The gui of the joint controller only offers to control rotational degrees of freedom, no translation.
 - There is no way to save spine spline positioning target
+- There are no constraints on the volume conservation
 
 \subsection secLimitationsAnthropo Anthropometry personalization
 - For the population definition, make sure that if you defined a criteria for a bin, to define the same criteria for the rest of the bins. 

@@ -1,6 +1,7 @@
-/*! \page modulePhysPosiInter Physics-based Interactive Pre-Position Module
+/*! \page modulePhysPosiInter Physics-based Interactive Pre-Positioning Module
 
-This module implements a physics simulation with a reduced number of degrees of freedom. Hence the user can \e interactively position the Human Body Model. The main focus of this module is to define the target bones position of the HBM. The final deformation should be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
+This module implements a physics simulation with a reduced number of degrees of freedom. Hence the user can \e interactively position the Human Body Model. The main focus of this module is to define the target bones position of the HBM. The final deformation can be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
+Please refer to \ref secModulePositioningIntro for a general introduction.
 
 - \b Metadata: The skin and skeleton must be defined by \ref secFrameworkMetadataEntity, the kinematics of the HBM is constructed from \ref secFrameworkMetadataJoint and \ref secFrameworkMetadataContact. More details are given in the \ref secModulePhysPosiInterMetadata section.
 
@@ -15,7 +16,7 @@ This module implements a physics simulation with a reduced number of degrees of 
 \section secModulePhysPosiInterMetadata Metadata
 - \ref secFrameworkMetadataEntity
   - <b>[REQUIRED]</b> \e Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
-  - <em>Articular capsules</em> can be defined to make the flesh slide on the bone around a joint. This prevents flesh 3d elements close to the joints to suffer large deformation and quality degradation when the joint moves. Normals at the capsule surface must point outwards the flesh, hence toward the joint center. In conjonction to capsules, the corresponding bony regions included in the capsule must be defined (see below)
+  - <em>Articular capsules</em> can be defined to make the flesh slide on the bone around a joint. This prevents flesh 3d elements close to the joints to suffer large deformation and quality degradation when the joint moves. Normals at the capsule surface must point outwards the flesh, hence toward the joint center. In conjunction with capsules, the corresponding bony regions included in the capsule must be defined (see below)
   - \e Ligaments must be defined when a capsule is defined, to prevent them from penetrating into the bones.
   - For constraints such that bone, and ligament collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
 - \ref secFrameworkMetadataJoint, \ref secFrameworkMetadataAnatJoint and \ref secFrameworkMetadataContact are used to create the kinematics model for the positioning.
@@ -36,7 +37,8 @@ The simulation model is built using the geometry defined in the PIPER model, the
 - the \ref secFrameworkMetadataContact defined between bones are also simulated, the distance between the two contact surfaces tries to be maintained
 - capsules and ligaments are simulated and collision constraints are created with related bones (can be disabled)
 
-This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Framework</a>.
+The time needed to build the simulation is typically between less than 1 minute and a few minutes depending on the size of the HBM and the speed of your machine.
+The simulation is then run in the <a href="https://www.sofa-framework.org/">SOFA Framework</a>.
 
 \section secModulePhysPosiInterParam Parameters
 
@@ -174,9 +176,9 @@ You can concentrate on positioning a sub part of the HBM, then fix the correspon
 \subsection secModulePhysPosiInterHowToSkin The skin of the arm looks attached to the body, how to fix it ?
 
 Depending of the initial position of your HBM, the rasterization process used to set up the simulation might \e attach close parts of the skin.
-To get ride of this kindd of problems you can split your skin entity in several entities, at least close skin parts should be put in seperate entities.
+To get ride of this kind of problems you can split your skin entity in several entities, at least close skin parts should be put in separate entities.
 
-\subsection secModulePhysPosiInterHowToUnstable The simulation is unstable even whith no target
+\subsection secModulePhysPosiInterHowToUnstable The simulation is unstable even with no target
 
 If you have bone collision enabled try to disable it in the \ref secGuimoduleParam, if this fixes the problem it is likely that you have wrongly defined normals for some bone meshes. You can check the normals using the \ref secModulePhysPosiInterDisplay in this module, or the \ref secDisplay3DVtk in the \ref modulecheck, and fix them in your favorite preprocessor software.
 
