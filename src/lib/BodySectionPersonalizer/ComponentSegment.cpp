@@ -548,25 +548,18 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         it_landmark++;
         it_viapoint++;
     }
-    //compute component target using scaling
-    AnthropoFrame scaling;
-    scaling.setIdentity();
-    double scalefactor = (m_componentTarget.col(1) - m_componentTarget.col(0)).norm() / (m_component.col(1) - m_component.col(0)).norm();
-    Eigen::Vector3d scales(1, 1, scalefactor);
-    ScalingMatrix scalingmatrix = scales.asDiagonal();
-    scaling = scalingmatrix * scaling;
-    // compute rotation to reach target component
-    Coord newZ = m_componentTarget.col(1) - m_componentTarget.col(0);
-    newZ.normalize();
-    Eigen::Vector3d axisref = newZ.cross(m_sectionentity.linear().col(2));
-    axisref.normalize();
-    double dotscalar = newZ.dot(m_sectionentity.linear().col(2));
-    double angle = acos(dotscalar);
+    if (m_componentTarget.cols() == 2) {
+        double scalefactor = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm() / (m_component.col(m_componentTarget.cols() - 1) - m_component.col(0)).norm();
+        Eigen::Vector3d scales(1, 1, scalefactor);
+        //define transformation + parent offset
+        ComponentTransformation offsetparent;
+        offsetparent.setIdentity();
+        if (hasParent()) {
+            offsetparent = parent->getTransformationTarget(model);
+        }
+        m_transf.set(offsetparent, scales, m_sectionentity);
 
-    Eigen::Isometry3d transformation;
-    transformation = Eigen::Translation3d(m_componentTarget.col(0)) * Eigen::AngleAxisd(-angle, axisref) * Eigen::Translation3d(m_component.col(0)).inverse();
-
-    m_TargetTransf = m_TargetTransf *transformation *  m_sectionentity * scaling * m_sectionentity.inverse();
+    }
     setTargetComputed(true);
 }
 

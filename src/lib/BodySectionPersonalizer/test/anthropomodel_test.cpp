@@ -32,10 +32,10 @@ TEST(anthropomodel_test, widthScaling) {
     anthropomodel.getAnthropoBodyDimension("Dim_lower_Width")->setTargetValue(50);
     anthropomodel.getAnthropoBodyDimension("Dim_upper_Width")->setTargetValue(60);
     anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(133);
+    double targetlengthvalue = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
     double targetwidthuppervalue = anthropomodel.getAnthropoComponent("upperSection")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_lower_Width")->getType());
     double targetwidthmiddlevalue = anthropomodel.getAnthropoComponent("middleSection")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_upper_Width")->getType());
     double targetwidthlowervalue = anthropomodel.getAnthropoComponent("lowerSection")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_upper_Width")->getType());
-    double targetlengthvalue = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
     EXPECT_NEAR(targetwidthlowervalue, 50, 1e-5);
     EXPECT_NEAR(targetwidthmiddlevalue, 53, 1e-5);
     EXPECT_NEAR(targetwidthuppervalue, 60, 1e-5);
@@ -56,10 +56,10 @@ TEST(anthropomodel_test, circScaling) {
     anthropomodel.getAnthropoBodyDimension("Dim_lower_Circ")->setTargetValue(140);
     anthropomodel.getAnthropoBodyDimension("Dim_upper_Circ")->setTargetValue(180);
     anthropomodel.getAnthropoBodyDimension("Dim_segment")->setTargetValue(112);
+    double targetlengthvalue = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
     double targetwidthuppervalue = anthropomodel.getAnthropoComponent("upperSection")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_lower_Circ")->getType());
     double targetwidthmiddlevalue = anthropomodel.getAnthropoComponent("middleSection")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_upper_Circ")->getType());
     double targetwidthlowervalue = anthropomodel.getAnthropoComponent("lowerSection")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_upper_Circ")->getType());
-    double targetlengthvalue = anthropomodel.getAnthropoComponent("compSegment")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("Dim_segment")->getType());
     EXPECT_NEAR(targetwidthlowervalue, 140, 1e-5);
     EXPECT_NEAR(targetwidthmiddlevalue, 152, 1e-5);
     EXPECT_NEAR(targetwidthuppervalue, 180, 1e-5);
