@@ -28,15 +28,6 @@ ModuleToolWindow
     }
 
 
-//    Connections {
-//        target: _myBodySectionPersonalizing
-//        onAnthropoModelChanged: {
-//            if (visible) {
-//                dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
-
-//            }
-//        }
-//    }
     Component {
         id: dimensionSegmentComp
         BodyDimensionTab {
@@ -62,12 +53,10 @@ ModuleToolWindow
     function initSegment() {
         if (dimensionSectionTabItem !== null)
         dimensionSegmentTabItem.dimensionType = dimensionTypeSegment
-//        dimensionSegmentTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
     function initSection() {
         if (dimensionSegmentTabItem !== null)
         dimensionSectionTabItem.dimensionType = dimensionTypeSection
-//        dimensionSectionTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
 
     ColumnLayout {
