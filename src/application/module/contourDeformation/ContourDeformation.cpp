@@ -2311,20 +2311,8 @@ namespace piper {
 						case 0:{
 								   pInfo() << "Left " << endl;
 
-								   if (!m_meta.hasEntity("Left_hand_skeleton")){
-									   pInfo() << ERRORMSG << "Missing Left_hand_skeleton entity" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_a_left")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_left landmark" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_b_left")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_left landmark" << endl;
-								   }
-								   else if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+								   if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
 									   pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
-								   }
-								   else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-									   pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
 								   }
 								   else{
 									   double angle = flexion_angle;
@@ -2341,20 +2329,8 @@ namespace piper {
 						}
 						case 1:{
 								   pInfo() << "Right " << endl;
-								   if (!m_meta.hasEntity("Right_hand_skeleton")){
-									   pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_a_right")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_right landmark" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_b_right")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
-								   }
-								   else if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+								   if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
 									   pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
-								   }
-								   else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-									   pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 								   }
 								   else{
 									   double angle = flexion_angle;
