@@ -16,6 +16,7 @@
 #define LEFT_ELBOW_FLEXION_MAX
 #define RIGHT_ELBOW_FLEXION_MIN
 #define RIGHT_ELBOW_FLEXION_MAX
+
 using namespace std;
 using namespace piper::contourdeformation;
 namespace piper {
@@ -3918,6 +3919,35 @@ namespace piper {
 			metaEditor.addEntity("Skin_head_neck", vid1D, vid2D, vid3D, 0);
 			std::cout << 4;
 		}
+
+		void ContourDeformation::createLandmarkTargetFile(){
+			if (!Context::instance().project().model().empty()) {
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				string name;
+				ofstream file;
+				file.open("new_target_file.ptt");
+				file << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+				file << "<piper-target version=\"0.6\">\n";
+				file << "\t<targetList>\n";
+				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+					std::string name = it->second.name();
+					Coord coorda = m_meta.landmark(it->second.name()).position(m_fem);
+					file << "\t\t<target type=\"Landmark\">\n";
+					file << "\t\t\t<name>" << name << "</name>\n";
+					file << "\t\t\t<units length = \"mm\"/>\n";
+					file << "\t\t\t<value dof=\"x\">"<< coorda[0] <<"/value>\n";
+					file << "\t\t\t<value dof=\"y\">" << coorda[1] << "</value>\n";
+					file << "\t\t\t<value dof=\"z\">" << coorda[2] << "</value>\n";
+					file << "\t\t\t<landmark>" << name << "</landmark>\n";
+					file << "\t\t</target>\n";
+				}
+				file << "\t</targetList>\n";
+				file << "</piper-target>";
+				file.close();
+			}
+		}
+
 	}
 }
 
