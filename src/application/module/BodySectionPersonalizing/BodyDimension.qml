@@ -27,27 +27,16 @@ ModuleToolWindow
          _myBodySectionPersonalizing.currentBodyDim = ""
     }
 
-    Connections {
-        target: _myBodySectionPersonalizing
-        onCurrentBodyDimChanged: {
-            if (visible) {
-                dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentBodyDim)
-                dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
 
-            }
-        }
-    }
-    Connections {
-        target: _myBodySectionPersonalizing
-        onAnthropoModelChanged: {
-            if (visible) {
-                console.log("onAnthropoModelChanged tag " + _myBodySectionPersonalizing.currentBodyDim)
-                dimTabView.getTab(dimTabView.currentIndex).item.currentDimension = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentBodyDim)
-                dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//    Connections {
+//        target: _myBodySectionPersonalizing
+//        onAnthropoModelChanged: {
+//            if (visible) {
+//                dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
 
-            }
-        }
-    }
+//            }
+//        }
+//    }
     Component {
         id: dimensionSegmentComp
         BodyDimensionTab {
@@ -55,6 +44,8 @@ ModuleToolWindow
             dimensionType: dimensionTypeSegment
             modelDimension: _myBodySectionPersonalizing.modelDimensionSegment
             componentList: _myBodySectionPersonalizing.listBodySegment
+            componentList2: _myBodySectionPersonalizing.listBodySegment
+            dimensionComponent: _myBodySectionPersonalizing.modelDimensionCompSegment
         }
     }
     Component {
@@ -64,21 +55,19 @@ ModuleToolWindow
             dimensionType: dimensionTypeSection
             modelDimension: _myBodySectionPersonalizing.modelDimensionSection
             componentList: _myBodySectionPersonalizing.listBodysection
+            componentList2: _myBodySectionPersonalizing.listBodysection
+            dimensionComponent: _myBodySectionPersonalizing.modelDimensionCompSection
         }
     }
     function initSegment() {
-        console.log("initSegment")
         if (dimensionSectionTabItem !== null)
         dimensionSegmentTabItem.dimensionType = dimensionTypeSegment
-//        dimensionSegmentTabItem.deselectAllBodyDim()
-        dimensionSegmentTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//        dimensionSegmentTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
     function initSection() {
-        console.log("initSection")
         if (dimensionSegmentTabItem !== null)
         dimensionSectionTabItem.dimensionType = dimensionTypeSection
-//        dimensionSectionTabItem.deselectAllBodyDim()
-        dimensionSectionTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//        dimensionSectionTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
 
     ColumnLayout {

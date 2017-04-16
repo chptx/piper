@@ -304,6 +304,8 @@ namespace piper {
                 // BODY DIMENSION
                 Q_PROPERTY(ModelTableCombo* modelDimensionSegment READ modelDimensionSegment NOTIFY modelDimensionSegmentChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
+                Q_PROPERTY(ModelAssBodySection* modelDimensionCompSection READ modelDimensionCompSection NOTIFY modelDimensionCompSectionChanged)
+                Q_PROPERTY(ModelAssBodySection* modelDimensionCompSegment READ modelDimensionCompSegment NOTIFY modelDimensionCompSegmentChanged)
                 Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentComponentChanged)
 
 				//source target
@@ -388,7 +390,8 @@ namespace piper {
             //Q_INVOKABLE ModelTableCombo* modelBodydim();
             Q_INVOKABLE ModelTableCombo* modelDimensionSegment();
             Q_INVOKABLE ModelTableCombo* modelDimensionSection();
-            Q_INVOKABLE ModelAssBodySection* modelAnthropoComp(QString const& dimname) const;
+            Q_INVOKABLE ModelAssBodySection* modelDimensionCompSegment();
+            Q_INVOKABLE ModelAssBodySection* modelDimensionCompSection();
 			Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
             Q_INVOKABLE bool setBodydimRef(QString const& dimname, QString const& dimref);
@@ -468,6 +471,8 @@ namespace piper {
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
+            void modelDimensionCompSectionChanged();
+            void modelDimensionCompSegmentChanged();
             // TARGETS
             void bodySectionSourceTargetChanged();
             void bodySegmentSourceTargetChanged();
@@ -491,6 +496,8 @@ private:
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
             ModelviaPoint* m_viapoint;
+            ModelAssBodySection* m_assBodycomponentSection;
+            ModelAssBodySection* m_assBodycomponentSegment;
             //std::string m_currentBodydim;
             BodyDimensionSourceTargetTable* m_BodySectionSourceTarget;
             BodyDimensionSourceTargetTable* m_BodyLengthSourceTarget;

@@ -16,8 +16,8 @@ Rectangle {
     property variant modelDimension
     property variant dimensionType
     property variant componentList
+    property variant componentList2
     property variant dimensionComponent
-    property int currentDimension:-1;
     
     
 
@@ -27,6 +27,14 @@ Rectangle {
         bodydimTableView.selection.clear()
     }
 
+//        Connections {
+//            target: _myBodySectionPersonalizing
+//            onCurrentBodyDimChanged: {
+//                if (visible) {
+//                    dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//                }
+//            }
+//        }
 
     color: "lightgray"
     ColumnLayout
@@ -45,7 +53,6 @@ Rectangle {
             model: tab.modelDimension
             headerVisible: true
             selectionMode: SelectionMode.SingleSelection
-            //currentRow: tab.currentDimension
             
             TableViewColumn {
                 id: col_name
@@ -65,14 +72,12 @@ Rectangle {
                 delegate: Item {
                     ComboBox {
                         id: typeCombo
-                        //enabled: bodydimTableView.currentRow === styleData.row
                         anchors.fill:parent
                         model: tab.dimensionType
                         Component.onCompleted: {
                             currentIndex= find(bodydimTableView.model.getType(styleData.row))
                         }
                         onActivated: {
-                            console.log("click " + bodydimTableView.model.getName(styleData.row) + " - " +typeCombo.textAt(index))
                             _myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(styleData.row),  typeCombo.textAt(index))
                         }
                     }
@@ -106,16 +111,14 @@ Rectangle {
                                 if (spy) {
                                     bodydimsectionTableView.setCurrent( typeComboRef.textAt(index))
                                     _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
-                                    bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                                 }
                                 else {
-                                    index = typeComboRef.find("Select")
+                                    currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                                 }
                             }
                             else if (bodydimTableView.currentRow > -1 && index == 0) {
                                 _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getName(styleData.row),  typeComboRef.textAt(index))
                                 _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
-                                bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                             }
                         }
                     }
@@ -139,7 +142,6 @@ Rectangle {
                         }
                         onClicked: {
                             _myBodySectionPersonalizing.setBodydimRelative(bodydimTableView.model.getName(styleData.row), checked)
-                            bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                         }
                     }
                 }
@@ -150,12 +152,10 @@ Rectangle {
 
             onCurrentRowChanged: {
                 if (currentRow > -1) {
-                    console.log("onCurrentRowChanged table  " +  model.getName(currentRow))
                     _myBodySectionPersonalizing.currentBodyDim = model.getName(currentRow)
                 }
                 else
                     _myBodySectionPersonalizing.currentBodyDim = ""
-                bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
             }
             Menu { id: contextMenuBodyDim
                 MenuItem {
@@ -211,33 +211,32 @@ Rectangle {
                     id: bodydimsectionTableView
                     Layout.fillWidth : true
                     implicitTableHeight: 90
-                    internalComboList: tab.componentList
+                    internalComboList: tab.componentList2
                     internalTableModel: tab.dimensionComponent
                     onAddInTable: {
                         if (bodydimTableView.currentRow > -1) {
                             if (_myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)) {
                                 bodydimsectionTableView.setCurrent( comboItem)
                                 _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
-                                bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//                                dimensionComponent = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                             }
                         }
                     }
                     onSetCurrentItem: {
                         if (bodydimTableView.currentRow > -1) {
-                            console.log("onSetCurrentItem " + tableItem)
                             _myAnthropoModelDisplay.highlightDimensionComponent( tableItem, true)
                         }
                     }
                     onRemoveCurrentItem: {
                         if (bodydimTableView.currentRow > -1) {
                             _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
-                            bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//                            dimensionComponent = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                         }
                     }
                     onSetWeight: {
                         if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), bodydimsectionTableView.internalTableModel.getName(tableItem), weight)
-                            bodydimsectionTableView.internalTableModel = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                            _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), tab.dimensionComponent.getName(tableItem), weight)
+//                            dimensionComponent = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
                         }
                     }
                 }

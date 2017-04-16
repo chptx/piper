@@ -155,7 +155,6 @@ void AnthropoBodySegment::insertViapoint(size_t n) {
 }
 
 void AnthropoBodySegment::removeViapoint(size_t n) {
-    std::cout << "remove start" << n << std::endl;
     if (m_viapoint.size() == 1 && n == 0) {
         m_viapoint.clear();
         m_cp_viapoint.clear();

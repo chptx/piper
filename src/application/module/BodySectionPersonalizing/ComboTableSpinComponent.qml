@@ -99,7 +99,6 @@ ColumnLayout {
 
         onCurrentRowChanged:  {
             if (currentRow > -1) {
-                console.log("combospintab onCurrentRowChanged " + model.getName(myTable.currentRow))
                 myComboSpinTable.setCurrentItem(model.getName(myTable.currentRow))
             }
         }
@@ -134,7 +133,7 @@ ColumnLayout {
             }//Rectangle
         }//rowDelegate
         onModelChanged: {
-            resizeColumnsToContents()
+            //resizeColumnsToContents()
             myTable.currentRow = -1
         }
     }

@@ -46,13 +46,11 @@ ModuleToolWindow
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            console.log("onCurrentComponentChanged tree " + window.currentComponent)
             if (visible)
                 window.currentComponent = _myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
-        console.log("window.currentComponent set " + window.currentComponent)
         _myBodySectionPersonalizing.setCurrentComponent(window.currentComponent)
         if (window.currentComponent!=="") {
             mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
@@ -126,7 +124,6 @@ ModuleToolWindow
             }
             model: _myBodySectionPersonalizing.anthropoTree
             onModelChanged: {
-                    console.log("window.onModelChanged " + window.currentComponent + " - " + _myBodySectionPersonalizing.currentComponent)
                     expandAll()
                     if (_myBodySectionPersonalizing.currentComponent!=="") {
                         window.currentComponent = _myBodySectionPersonalizing.currentComponent
@@ -140,7 +137,6 @@ ModuleToolWindow
             selection: ItemSelectionModel {
                 model: mytree.model
                 onCurrentChanged: {
-                    console.log("INDEX onCurrentChanged")
                         if (currentIndex.valid) {
                             window.currentComponent = model.get(currentIndex).name
                         }

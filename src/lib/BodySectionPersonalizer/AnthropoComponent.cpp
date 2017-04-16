@@ -1071,10 +1071,8 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
         //m_relativescaling = element->FirstChildElement("scaling")->Attribute("relative");
     if (element->FirstChildElement("componentReference") != nullptr) {
         std::string componentname = element->FirstChildElement("componentReference")->Attribute("name");
-        std::cout << "start ref " << componentname << " for " << m_name << std::endl;
         if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
             (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type))) {
-            std::cout << "add " << componentname << " for " << m_name << std::endl;
             m_componentReference = anthropomodel.getAnthropoComponent(componentname);
         }
         else {

@@ -50,30 +50,6 @@ ModuleToolWindow
         initSegment()
     }
 
-    //    Connections {
-    //        target: _myBodySectionPersonalizing
-    //        onAnthropoModelChanged: {
-    //            console.log("i am here " + _myBodySectionPersonalizing.currentBodyDim)
-
-    //        }
-    //    }
-
-    //    Connections {
-    //        target: _myBodySectionPersonalizing
-    //        onBodySectionSourceTargetChanged: {
-    //            console.log("onBodySectionSourceTargetChanged")
-    //            initSection()
-    //        }
-    //    }
-
-    //    Connections {
-    //        target: _myBodySectionPersonalizing
-    //        onBodySegmentSourceTargetChanged: {
-    //            console.log("onBodySectionSourceTargetChanged")
-    //            initSegment()
-    //        }
-    //    }
-
     Item {
         Component {
             id: editableDelegateSection
@@ -211,14 +187,12 @@ ModuleToolWindow
             }
             onCurrentRowChanged: {
                 if (currentRow>-1) {
-                    console.log("onCurrentRowChanged section " +model.getDimName(currentRow) )
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
                 }
                 else
                     _myBodySectionPersonalizing.currentBodyDim = ""
             }
             onModelChanged: {
-                console.log("onModelChanged section " + currentRow)
                 currentRow = -1
             }
             onVisibleChanged: currentRow = -1
@@ -266,14 +240,12 @@ ModuleToolWindow
             }
             onCurrentRowChanged: {
                 if (currentRow>-1) {
-                    console.log("onCurrentRowChanged segment " +model.getDimName(currentRow) )
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
                 }
                 else
                     _myBodySectionPersonalizing.currentBodyDim = ""
             }
             onModelChanged: {
-                console.log("onModelChanged secgment " + currentRow)
                 currentRow = -1
             }
             onVisibleChanged: currentRow = -1

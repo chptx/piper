@@ -419,19 +419,13 @@ void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptyp
         if (m_components.find(newname) != m_components.end())
             return;
         if (m_components.find(oldname) != m_components.end()) {
-            //std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
             std::swap(m_components[newname], m_components.find(oldname)->second);
-            //std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
             m_components[newname]->setName(newname);
-            //m_components[newname] = m_components[oldname];
             m_components.erase(oldname);
-            //std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
         }
         else return;
         for (auto const& cur : m_roots)
-            //std::cout << "m_roots " << cur << std::endl;
         if (m_roots.find(oldname) != m_roots.end()) {
-            //std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
             m_roots.erase(oldname);
             m_roots.insert(newname);
         }

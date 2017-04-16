@@ -95,9 +95,7 @@ ModuleLayout
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
                     if (visible) {
-                        console.log("onAnthropoModelChanged " + myBodySectionPersonalizing.currentComponent + " - ")
                         myAnthropoModelDisplayGUI.refresh()
-//                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                     }
                 }
             }
@@ -126,7 +124,6 @@ ModuleLayout
                 target: myBodySectionPersonalizing
                 onCurrentComponentChanged: {
                     if (visible)
-                        console.log("onCurrentComponentChanged " + myBodySectionPersonalizing.currentComponent + " - " + myBodySectionPersonalizing.currentBodyDim + ".")
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                 }
             }
@@ -141,7 +138,6 @@ ModuleLayout
                 target: myBodySectionPersonalizing
                 onCurrentBodyDimChanged: {
                     if (visible)
-                        console.log("onCurrentBodyDimChanged " + myBodySectionPersonalizing.currentBodyDim + " - " + myBodySectionPersonalizing.currentComponent + ".")
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,true)
                 }
             }
