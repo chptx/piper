@@ -907,6 +907,14 @@ namespace piper {
             if (oldname != newname && m_anthropoModel.hasAnthropoBodyDimension(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodyDimension(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::DIMENSION, oldname.toStdString(), newname.toStdString());
                 m_currentComponent = newname.toStdString();
+                if (m_currentComponent.size() > 0) {
+                    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                }
+                else {
+                    m_assBodycomponentSection->clear();
+                    m_assBodycomponentSegment->clear();
+                }
                 emit this->anthropoModelCleared();
                 emit this->anthropoModelChanged();
                 return true;
@@ -945,6 +953,14 @@ namespace piper {
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {
             m_currentComponent = "";
             m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
+            if (m_currentComponent.size() > 0) {
+                m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            }
+            else {
+                m_assBodycomponentSection->clear();
+                m_assBodycomponentSegment->clear();
+            }
             emit this->anthropoModelCleared();
             emit this->anthropoModelChanged();
         }
@@ -954,6 +970,14 @@ namespace piper {
                 return false;
             m_anthropoModel.newAnthropoComponent(AbstractAnthropoComponent::AnthropoComponentTypefromString(type.toStdString()), name.toStdString());
             m_currentComponent = name.toStdString();
+            if (m_currentComponent.size() > 0) {
+                m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            }
+            else {
+                m_assBodycomponentSection->clear();
+                m_assBodycomponentSegment->clear();
+            }
             emit this->listComponentsChanged();
             emit this->anthropoModelChanged();
             return true;
