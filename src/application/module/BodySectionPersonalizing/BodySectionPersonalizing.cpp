@@ -480,10 +480,6 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
                 emit this->currentComponentChanged();
             else if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent)) {
-                //if (currentBodyDim().size() > 0) {
-                //    m_assBodycomponent->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-                //}
-                //else m_assBodycomponent->clear();
                 emit this->currentBodyDimChanged();
             }
             m_BodyLengthSourceTarget->construct(m_anthropoModel, "segment");
@@ -510,8 +506,19 @@ namespace piper {
                 }
             }
             m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
-
-
+            // segment, section list
+            std::vector<std::string> vlistseg, vlistsec;
+            vlistseg.push_back("Select");
+            std::set<std::string> const& vbodysegment = m_anthropoModel.listAnthropoBodySegment();
+            vlistseg.insert(vlistseg.end(), vbodysegment.begin(), vbodysegment.end());
+            m_listBodySegment->init(vlistseg);
+            emit this->listBodySegmentChanged();
+            m_listBodysection->clear();
+            vlistsec.push_back("Select");
+            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySection();
+            vlistsec.insert(vlistsec.end(), vbodysection.begin(), vbodysection.end());
+            m_listBodysection->init(vlistsec);
+            emit this->listBodysectionChanged();
         }
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
@@ -761,22 +768,10 @@ namespace piper {
         }
         
         QStringList BodySectionPersonalizing::listBodysection() {
-            m_listBodysection->clear();
-            std::vector<std::string> vlist;
-            vlist.push_back("Select");
-            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySection();
-            vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
-            m_listBodysection->init(vlist);
             return m_listBodysection->data();
         }
 
         QStringList BodySectionPersonalizing::listBodySegment() {
-            m_listBodySegment->clear();
-            std::vector<std::string> vlist;
-            vlist.push_back("Select");
-            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySegment();
-            vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
-            m_listBodySegment->init(vlist);
             return m_listBodySegment->data();
         }
 
