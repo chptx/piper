@@ -1,10 +1,10 @@
 /*! \page pageWorkflow
 
-The PIPER application offer versatile workflows by sequencing different modules. The following pages explore a few example workflows that you can try.
+The PIPER application allows versatile workflows by sequencing different modules. The following pages explore a few example workflows that you can try.
 
 <table>
 <caption>List of workflows</caption>
-<tr> <th>Workflow</th> <th>Model</th> <th>Demonstrated modules</th> </tr>
+<tr> <th>Workflow</th> <th>Model</th> <th>Modules used</th> </tr>
 <tr> <td>\subpage workflowAnthropoPersonalizationRegression </td> <td>GHBMC M50</td>     <td>\ref moduleAnthropometricPersonalization, \ref modulebodysection </td> </tr>
 <tr> <td>\subpage workflowChildScaling </td> <td>Child</td>     <td>\ref moduleAnthropometricPersonalization </td> </tr>
 <tr> <td>\subpage workflowPositioningSmoothing </td>              <td>Child</td>     <td>\ref modulePhysPosiInter, \ref modulemeshoptim </td> </tr>
