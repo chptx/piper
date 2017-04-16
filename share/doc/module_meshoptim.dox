@@ -27,7 +27,7 @@ All three methods can be applied even if the model transformation was not made i
 
 \section meshoptimmodulegui Module GUI
 
-There are currently four different methods available in this module. Only one can be active at a time. To switch between them, use the buttons in the right panel, marked by number "1" in the Figure \ref I "Module Main Window". Clicking them will also open a window with options of the given method. See \ref methods for details on the individual methods.\n
+There are currently four different methods available in this module. Only one can be active at a time. To switch between them, use the buttons in the right panel, marked by number "1" in the Figure \ref I "Module Main Window". Clicking them will also open a window with options of the given method. See below for details on the individual methods.\n
 
 The results display has two modes - information grid and 3D view. The mode can be changed using the two buttons on the right panel marked by number "2" in the Figure \ref I "Module Main Window".\n
 The information grid mode is currently used only by the \ref mesquitetoolkit method. It displays the amounts of low quality elements in individual parts of the FE model as text.\n
