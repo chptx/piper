@@ -79,6 +79,7 @@ namespace piper {
 			if (visible == 1){
 				pskeleton = ContourGen::getInstance();
 				pskeleton->ComputeContours();
+				getContourActorList();
 				saveInitialContourData();
 				emit Context::instance().metadataChanged();
 			}
@@ -159,16 +160,16 @@ namespace piper {
 					br_name = name.toStdString();
 				}
 
-				std::vector<std::string> contour_names = getBRContours(br_name);
-
 				std::string file_name = "perso_file";
 				repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
 				repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
 
-				int i = 0;
 				std::vector<NodePtr> nodes_vector;
+				std::vector<std::string> contour_names = getBRContours(br_name);
+
+				int i = 0;
 				for (auto const& contour : contour_names) {
-					if (i > 0 && i <= contour_names.size()){
+					if (i > 2 && i <= contour_names.size()){
 						getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
 					}
 					i++;
@@ -224,7 +225,7 @@ namespace piper {
 
 				double initial_length = distance2BetweenContourActors(contour1, contour2);
 
-				double source_point[3], target_point[3];
+				double source_point[3];
 
 				if (forward_direction){
 					centerOfMass(contour1, source_point);
@@ -333,6 +334,10 @@ namespace piper {
 			if (!Context::instance().project().model().empty()) {
 				return contourBRList;
 			}
+			else{
+				QList<QString> datalist;
+				return datalist;
+			}
 		}
 #pragma endregion
 #pragma region Functions
@@ -344,66 +349,46 @@ namespace piper {
 					for (auto const& node : getContourActorNodes(contour_name)) {
 						contour_nodes.push_back(node);
 					}
+					// Storing as vtkPoints
+					vtkSmartPointer<vtkPoints> new_points = vtkSmartPointer<vtkPoints>::New();
+					new_points = getContourActorPoints(contour_name);
+					initial_contour_points[contour_name] = new_points;
 				}
-
 				initial_contour_data[value.toStdString()] = contour_nodes;
 			}
 		}
 
 		void ContourPersonalization::refreshDisplay(){
 			fem1.updateVTKRepresentation();
+			pskeleton->ComputeSkeleton();
 			pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
 			saveInitialContourData();
 		}
 
 		void ContourPersonalization::getNodesWithinBounds(std::string contour1, std::string contour2, std::vector<piper::hbm::NodePtr>* nodes_vector){
-
 			std::vector<piper::hbm::Node> nodes;
 			actors = Context::instance().display().GetDisplayActors();
-
-			vtkSmartPointer<vtkPolyData> contour1Polydata = vtkSmartPointer<vtkPolyData>::New();
-			vtkSmartPointer<vtkPolyData> contour2Polydata = vtkSmartPointer<vtkPolyData>::New();
-
-			auto it = (*actors).find(contour1);
-			if (it != (*actors).end())
+			vtkSmartPointer<vtkPoints> vtk_points1 = vtkSmartPointer<vtkPoints>::New();
+			vtk_points1 = initial_contour_points[contour1];
+			vtkSmartPointer<vtkPoints> vtk_points2 = vtkSmartPointer<vtkPoints>::New();
+			vtk_points2 = initial_contour_points[contour2];
+			// Appending the two vtkPoints
+			int NumPts = vtk_points2->GetNumberOfPoints();
+			for (int i = 0; i < NumPts; i++)
 			{
-				contour1Polydata->DeepCopy(it->second->GetMapper()->GetInput());
+				double p[3];
+				vtk_points2->GetPoint(i, p);
+				vtk_points1->InsertNextPoint(p);
 			}
-
-			it = (*actors).find(contour2);
-			if (it != (*actors).end())
-			{
-				contour2Polydata->DeepCopy(it->second->GetMapper()->GetInput());
-			}
-
-			//Append the two meshes 
-			vtkSmartPointer<vtkAppendPolyData> appendFilter = vtkSmartPointer<vtkAppendPolyData>::New();
-			appendFilter->AddInputData(contour1Polydata);
-			appendFilter->AddInputData(contour2Polydata);
-			appendFilter->Update();
-
-			// Remove any duplicate points.
-			vtkSmartPointer<vtkCleanPolyData> cleanFilter = vtkSmartPointer<vtkCleanPolyData>::New();
-			cleanFilter->SetInputConnection(appendFilter->GetOutputPort());
-			cleanFilter->Update();
-
-			//Create a mapper and actor
-			vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-			mapper->SetInputConnection(cleanFilter->GetOutputPort());
-
-			vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
-			actor->SetMapper(mapper);
-
-			vtkSmartPointer<vtkPolyData> combinedPolydata = vtkSmartPointer<vtkPolyData>::New();
-			combinedPolydata->DeepCopy(actor->GetMapper()->GetInput());
+			double bounds[6];
+			vtk_points1->GetBounds(bounds);
 
 			double delta[3] = { 0, 0, 0 };
-
 			piper::hbm::Nodes m_nodes = fem1.getNodes();
 			for (auto const& node : m_nodes) {
 				double p[3] = { node->getCoordX(), node->getCoordY(), node->getCoordZ() };
-				if (vtkMath::PointIsWithinBounds(p, combinedPolydata->GetBounds(), delta)){
+				if (vtkMath::PointIsWithinBounds(p, bounds, delta)){
 					nodes_vector->push_back(node);
 				}
 			}
@@ -450,6 +435,22 @@ namespace piper {
 				}
 			}
 			return nodes;
+		}
+
+		vtkSmartPointer<vtkPoints> ContourPersonalization::getContourActorPoints(std::string name){
+			auto it = (*actors).find(name);
+			if (it != (*actors).end())
+			{
+				vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
+				polyDataOut->DeepCopy(it->second->GetMapper()->GetInput());
+				vtkSmartPointer<vtkPoints> new_points = vtkSmartPointer<vtkPoints>::New();
+				new_points = polyDataOut->GetPoints();
+				return new_points;
+			}
+			else{
+				vtkSmartPointer<vtkPoints> new_points = vtkSmartPointer<vtkPoints>::New();
+				return new_points;
+			}
 		}
 
 		void ContourPersonalization::centerOfMass(std::string actor_name, double center[3]){

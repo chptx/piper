@@ -65,6 +65,7 @@ namespace piper {
 			std::string getContourBR(std::string name);
 			std::vector<std::string> getBRContours(std::string name);
 			std::vector<piper::hbm::Node> getContourActorNodes(std::string name);
+			vtkSmartPointer<vtkPoints> getContourActorPoints(std::string name);
 			double distance2BetweenContourActors(std::string contour1, std::string contour2);
 			void centerOfMass(std::string actor_name, double center[3]);
 			void translatePointOnLine(double p1[3], double p2[3], double distance, double point[3]);
@@ -81,6 +82,7 @@ namespace piper {
 			Metadata& m_meta = Context::instance().project().model().metadata();
 
 			std::map<std::string, std::vector<Node>> initial_contour_data, final_contour_data;
+			std::map<std::string, vtkSmartPointer<vtkPoints>> initial_contour_points;
 
 			piper::contours::MainRepositioning main_repo;
 
