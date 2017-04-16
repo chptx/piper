@@ -2195,34 +2195,13 @@ namespace piper {
 								  case 0:{
 											 pInfo() << "Left " << endl;
 
-											 if (!m_meta.hasEntity("Left_radius"))
-											 {
-												 pCritical() << "Missing Left_radius entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_ulna"))
-											 {
-												 pCritical() << "Missing Left_ulna entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_hand_skeleton"))
-											 {
-												 pCritical() << "Missing Left_hand_skeleton entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_humerus"))
-											 {
-												 pCritical() << "Missing Left_humerus entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
 											 {
 												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
 											 }
 											 else{
 												 pInfo() << "Left Elbow Flexion of Contours starts";
 												 std::vector<std::string> landmarkvec;
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
 												 /*
 												 pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
@@ -2247,22 +2226,6 @@ namespace piper {
 
 												 */
 
-												 double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarml_proximal", "forearml_distal");
-												 pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
-												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-												 pInfo() << "Absolute angle" << angle1;
-												 //							flexion_angle = 58.328 - flexion_angle;
-												 double angle_limit = angle1 + flexion_angle;
-
-												 if (angle_limit > 135){
-													 flexion_angle = 135 - angle1;
-													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 150 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-												 }
-												 else if (angle_limit < 75){
-													 flexion_angle = 75 - angle1;
-													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-												 }
 												 double angle = flexion_angle;
 												 pInfo() << "Flexion angle" << angle;
 												 reposAngle = flexion_angle;
@@ -2602,6 +2565,14 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+										  double angle = flexion_angle;
+
+											std::cout << "shoulder flexionj starts:" << std::endl;
+											  main_repo.shoulderLateralFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+											  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+											enableReposButton = true;
+
+									  
 											 break;
 								  }
 								  case 1: {
@@ -2619,6 +2590,13 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.shoulderTwist(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
+									  //}
 											 break;
 								  }
 								  case 1: {
@@ -3212,6 +3190,7 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+									  main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 											 break;
 								  }
 								  case 1: {
@@ -3229,6 +3208,8 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+											  main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 											 break;
 								  }
 								  case 1: {
@@ -3466,7 +3447,9 @@ namespace piper {
 			else{
 				pCritical() << "file does not exist";
 			}
-			createSkinHeadNeck();
+
+			if (m_meta.hasEntity("Skin_of_neck") && m_meta.hasEntity("Skin_of_head"))
+				createSkinHeadNeck();
 
 
 		}
