@@ -7,6 +7,7 @@ The following modules are available in the application:
 
 - \subpage modulecheck : checks the HBM when it is imported.
 - \subpage moduleAnthropometricPersonalization : estimates anthropometric dimensions based on a set of predictors (scaling)
+- \subpage moduleChildScaling : a small module/function dedicated to the age scaling of the PIPER child model (scaling)
 - \subpage modulebodysection : allows building a correspondence between anthropometric dimensions and a HBM to prepare scaling, and calls the Kriging module to transform the HBM (scaling)
 - \subpage modulekriging : transforms the HBM using Kriging interpolation and sets of control points (tool)
 - \subpage modulePhysPosiInter : pre-position the PIPER model using an interactive physics-based simulation (positioning)
@@ -40,7 +41,7 @@ The main modules provided include:
 - a module to estimates anthropometric dimensions based on a set of predictors (\ref moduleAnthropometricPersonalization) and three public anthropometric databases from children to elderly. A functionality to predict anthropometric dimensions directly using the GEBOD regression is also included.
 - the \ref modulebodysection to build interactively correspondences between anthropometric dimensions and a HBM to prepare scaling. The module can also call all required modules to define the target and perform the transformation
 - a geometrical interpolation module to support model morphing (\ref modulekriging). The module integrates many numerical features useful within the context of HBM scaling (allows arbitrary number of control points, automatic control point decimation, weighting of the bone and skin, use of surface distance...)
-- a module dedicated to the PIPER Child scaling with age, which allows generating easily models by selecting and age or stature started (based on the GEBOD regressions). The functionality to scale the material parameters with age is also included as an experimental feature. 
+- a module (\ref moduleChildScaling) dedicated to the PIPER Child scaling with age, which allows generating easily models by selecting and age or stature started (based on the GEBOD regressions). The functionality to scale the material parameters with age is also included as an experimental feature. 
 - a \ref moduleContourDeformation to transform the HBM using contour based approaches
 
 In all cases, smoothing functionalities can be used to improve the HBM quality after export (\ref modulemeshoptim).
