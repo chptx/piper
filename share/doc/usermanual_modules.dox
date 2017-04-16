@@ -27,7 +27,7 @@ The PIPER framework aims to propose some alternative methodologies that can be u
 The pre-positioning process is the place where the user can input its various constraints, weight them, and compute a plausible posture (for the skeleton in particular). Constraints could also include <i>a priori</i> knowledge such as physiological observations or postural preferences which are not classical mechanical parameters. For now, physiological descriptions of the spinal curvature (called \ref secPhysPosiInterSpine) can interact with the model (e.g. collision detection on the vertebrae) during postural change. 
 
 Several options are then possible to transform the HBM using this pre-position as the target:
-- the \modulePhysPosiDeform : the pre-positioning motion can be repeated (using the constraints or the bone positions) with finer parameters for the simulation. While more time consuming (for the initialization in particular), it can provide a more plausible deformation of the flesh.
+- the \ref modulePhysPosiDeform : the pre-positioning motion can be repeated (using the constraints or the bone positions) with finer parameters for the simulation. While more time consuming (for the initialization in particular), it can provide a more plausible deformation of the flesh.
 - the \ref moduleContourDeformation can be applied using the bony landmarks from the preposition as a target. It can also be used independently
 - the pre-position can be used to generate a finite element simulation input (though a python script, an example being provided) and a full finite element simulation can be run.
 
