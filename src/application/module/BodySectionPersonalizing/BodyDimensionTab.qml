@@ -27,15 +27,6 @@ Rectangle {
         bodydimTableView.selection.clear()
     }
 
-//        Connections {
-//            target: _myBodySectionPersonalizing
-//            onCurrentBodyDimChanged: {
-//                if (visible) {
-//                    dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
-//                }
-//            }
-//        }
-
     color: "lightgray"
     ColumnLayout
     {

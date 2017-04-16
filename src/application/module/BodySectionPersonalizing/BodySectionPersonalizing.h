@@ -164,6 +164,7 @@ namespace piper {
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
             Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
+            Q_INVOKABLE double getTargetValue(const int &index) const { return items[index]->m_valueTarget; }
 			int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
 			QHash<int, QByteArray> roleNames() const;

@@ -73,7 +73,7 @@ ModuleToolWindow
                         onEditingFinished: {
                             if (styleData.role === "ValueTargetRole") {
                                 dimensionSectionTabItem.model.setData(styleData.row, styleData.column, loaderEditorTargetSection.item.text)
-                                _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), loaderEditorTargetSection.item.text)
+                                _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), dimensionSectionTabItem.model.getTargetValue(styleData.row))
                                 dimensionSectionTabItem.model.currentRow = -1
                             }
                         }
@@ -121,7 +121,7 @@ ModuleToolWindow
                         onEditingFinished: {
                             if (styleData.role === "ValueTargetRole") {
                                 dimensionSegmentTabItem.model.setData(styleData.row, styleData.column, loaderEditor.item.text)
-                                _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), loaderEditor.item.text)
+                                _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), dimensionSegmentTabItem.model.getTargetValue(styleData.row))
                                 dimensionSegmentTabItem.model.currentRow = -1
                             }
                         }

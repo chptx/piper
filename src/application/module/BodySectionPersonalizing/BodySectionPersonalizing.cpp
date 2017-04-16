@@ -553,7 +553,7 @@ namespace piper {
             if (m_modelDimensionSegment != nullptr) {
                 m_modelDimensionSegment->clear();
                 delete m_modelDimensionSegment;
-            }           
+            }
             if (m_modelDimensionSection != nullptr) {
                 m_modelDimensionSection->clear();
                 delete m_modelDimensionSection;
@@ -572,19 +572,25 @@ namespace piper {
             }
             if (m_assBodycomponentSection != nullptr) {
                 m_assBodycomponentSection->clear();
+                delete m_assBodycomponentSegment;
             }
-            delete m_assBodycomponentSegment;
             if (m_assBodycomponentSegment != nullptr) {
                 m_assBodycomponentSegment->clear();
+                //delete m_assBodycomponentSegment;
             }
-            delete m_assBodycomponentSegment;
 
             //kriging
             if (m_hbmcontrolpoints != nullptr) {
                 m_hbmcontrolpoints->clear();
                 delete m_hbmcontrolpoints;
             }
-		}
+            if (m_antrhopoTreeProxy != nullptr)
+                delete m_antrhopoTreeProxy;
+            if (m_antrhopoTree != nullptr) {
+                m_antrhopoTree->clear();
+                delete m_antrhopoTree;
+            }
+        }
 
 
 
@@ -616,14 +622,17 @@ namespace piper {
                 m_hbmcontrolpoints->clear();
                 m_currentComponent = "";
                 // clean model
+                m_listBodySegment->clear();
+                m_listBodysection->clear();
                 m_modelDimensionSegment->clear();
                 m_modelDimensionSection->clear();
                 m_BodyLengthSourceTarget->clear();
                 m_BodySectionSourceTarget->clear();
                 m_assBodycomponentSection->clear();
                 m_assBodycomponentSegment->clear();
-
                 m_viapoint->clear();
+                m_antrhopoTree->clear();
+
                 //
                 //
                 updateModuleGUI();
@@ -1551,15 +1560,9 @@ namespace piper {
             emit this->hbmlandmarksChanged();
             emit this->hbmentitiesChanged();
             emit this->hbmcontrolpointsChanged();
-
-            emit this->modelDimensionSegmentChanged();
-            emit this->modelDimensionSectionChanged();
-            emit this->bodySectionSourceTargetChanged();
-            emit this->bodySegmentSourceTargetChanged();
             emit this->anthropoModelChanged();
 
  
-            emit m_hbmcontrolpoints->dataChanged();
             emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
 
