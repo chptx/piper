@@ -146,7 +146,6 @@ ModuleToolWindow
                                 if(myContourDeformation.ui_validateFile(openAnthropometricDimensionTargetFileDialog.fileUrl,"<?xml version=\"1.0\" encoding=\"UTF-8\"?>")){
                                     myContourDeformation.openTargetFile(openAnthropometricDimensionTargetFileDialog.fileUrl);
                                     targetVals.enabled = true
-                                    myContourDeformation.loadTargetsFromFile(openAnthropometricDimensionTargetFileDialog.fileUrl);
                                 targetValsHint.visible = false
                                 }else{
                                     messageDialog.text = "Invalid Anthropometric target File";

@@ -1158,1479 +1158,1457 @@ namespace piper {
 
 				// Knee 
 			case 1:{
-				// Flexion
-				pInfo() << "Flexion";
-				switch (reposSide){
-					// Left
-				case 0:{
-					pInfo() << "Left knee " << endl;
+					   // Flexion
+					   pInfo() << "Flexion";
+					   switch (reposSide){
+						   // Left
+					   case 0:{
+								  pInfo() << "Left knee " << endl;
 
-					if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
-					{
-						pCritical() << "Missing lateral_condyle_of_left_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("medial_condyle_left_femur"))
-					{
-						pCritical() << "Missing medial_condyle_left_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("femur_twist_axis_a"))
-					{
-						pCritical() << "Missing femur_twist_axis_a landmark";
-					}
-					else if (!m_meta.hasLandmark("femur_twist_axis_b"))
-					{
-						pCritical() << "Missing femur_twist_axis_b landmark";
-					}
-					else if (!m_meta.hasLandmark("distal_diaphysis_of_left_femur"))
-					{
-						pCritical() << "Missing distal_diaphysis_of_left_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_femur"))
-					{
-						pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
-					{
-						pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
-					}
-					else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
-					{
-						pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
-					}
-					else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
-					{
-						pCritical() << "Missing Flesh_left_foot genericmetadata";
-					}
-					else if (!m_meta.hasEntity("Skin_of_left_free_lower_limb")){
-						pCritical() << "Missing entity so contours can't be craeted on left free lower limb";
-					}
-					else
-					{
-						pInfo() << "Left Knee Repositioning starts for angle ";
+								  if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
+								  {
+									  pCritical() << "Missing lateral_condyle_of_left_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("medial_condyle_left_femur"))
+								  {
+									  pCritical() << "Missing medial_condyle_left_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("femur_twist_axis_a"))
+								  {
+									  pCritical() << "Missing femur_twist_axis_a landmark";
+								  }
+								  else if (!m_meta.hasLandmark("femur_twist_axis_b"))
+								  {
+									  pCritical() << "Missing femur_twist_axis_b landmark";
+								  }
+								  else if (!m_meta.hasLandmark("distal_diaphysis_of_left_femur"))
+								  {
+									  pCritical() << "Missing distal_diaphysis_of_left_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_femur"))
+								  {
+									  pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
+								  {
+									  pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
+								  }
+								  else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
+								  {
+									  pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
+								  }
+								  else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
+								  {
+									  pCritical() << "Missing Flesh_left_foot genericmetadata";
+								  }
+								  else if (!m_meta.hasEntity("Skin_of_left_free_lower_limb")){
+									  pCritical() << "Missing entity so contours can't be craeted on left free lower limb";
+								  }
+								  else
+								  {
+									  pInfo() << "Left Knee Repositioning starts for angle ";
 
 
 #ifdef CONTOUR_INPUT
-						main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
-							m_meta, tmpPath);
+									  main_repo.Left_Leg_Repositioning(flexion_angle, fem1,
+										  m_meta, tmpPath);
 #endif
 #ifdef CONTOUR_INPUT_SPLINE
-						main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
+									  main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 
-						ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
+                                      ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
+									  
+									  std::vector<std::string> landmarkvec;
+									  if (knee->flexionaxeslandmarks.size() == 2){
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(1));
 
-						std::vector<std::string> landmarkvec;
-						if (knee->flexionaxeslandmarks.size() == 2){
-							landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(knee->flexionaxeslandmarks.at(1));
-
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, knee->joint_splinet1, knee->joint_splinet2);
-							knee->jointangle = angle;
-
-
-							pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-							double angle_limit = angle + flexion_angle;
-							pInfo() << "User wants to do a flexion of " << flexion_angle;
-
-							if (angle_limit > 180){
-								flexion_angle = 180 - angle;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else if (angle_limit < 120){
-								flexion_angle = 120 - angle;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else{
-								pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
-							}
-						}
+										  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, knee->joint_splinet1, knee->joint_splinet2);
+										  knee->jointangle = angle;
 
 
-						reposAngle = flexion_angle;
-						main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
+										  pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
+										  pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-						//							std::string joint_name = "kneel";
-						//							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
+										  double angle_limit = angle + flexion_angle;
+										  pInfo() << "User wants to do a flexion of " << flexion_angle;
 
-						enableReposButton = true;
-						hip_process = true;
-					}
+										  if (angle_limit > 180){
+											  flexion_angle = 180 - angle;
+											  pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
+										  }
+										  else if (angle_limit < 120){
+											  flexion_angle = 120 - angle;
+											  pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
+										  }
+										  else{
+											  pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
+										  }
+									  }
 
-					break;
 
-				}
-					   // Right
-				case 1:{
-					pInfo() << "Right " << endl;
+									  reposAngle = flexion_angle;
+									  main_repo.Left_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
 
-					if (!m_meta.hasLandmark("lateral_condyle_of_right_femur"))
-					{
-						pCritical() << "Missing lateral_condyle_of_right_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("medial_consdyle_of_right_femur"))
-					{
-						pCritical() << "Missing medial_consdyle_of_right_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("femur_twist_axis_a_right"))
-					{
-						pCritical() << "Missing femur_twist_axis_a_right landmark";
-					}
-					else if (!m_meta.hasLandmark("femur_twist_axis_b_right"))
-					{
-						pCritical() << "Missing femur_twist_axis_b_right landmark";
-					}
-					else if (!m_meta.hasLandmark("distal_diaphysis_of_right_femur"))
-					{
-						pCritical() << "Missing distal_diaphysis_of_right_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("proximal_diaphysis_of_right_femur"))
-					{
-						pCritical() << "Missing proximal_diaphysis_of_right_femur landmark";
-					}
-					else if (!m_meta.hasLandmark("ankletocalfr_distal"))
-					{
-						pCritical() << "Missing ankletocalfr_distal landmark";
-					}
-					else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
-					{
-						pCritical() << "Missing ankletocalfr_proximal landmark";
-					}
-					else if (!m_meta.hasGenericmetadata("Right_full_leg"))
-					{
-						pCritical() << "Missing Right_full_leg genericmetadata";
-					}
-					else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
-						pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
-					}
-					else{
+									  //							std::string joint_name = "kneel";
+									  //							main_repo.repositionContours(flexion_angle, fem1, m_meta, tmpPath, joint_name);
+
+									  enableReposButton = true;
+									  hip_process = true;
+								  }
+
+								  break;
+
+					   }
+						   // Right
+					   case 1:{
+								  pInfo() << "Right " << endl;
+
+								  if (!m_meta.hasLandmark("lateral_condyle_of_right_femur"))
+								  {
+									  pCritical() << "Missing lateral_condyle_of_right_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("medial_consdyle_of_right_femur"))
+								  {
+									  pCritical() << "Missing medial_consdyle_of_right_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("femur_twist_axis_a_right"))
+								  {
+									  pCritical() << "Missing femur_twist_axis_a_right landmark";
+								  }
+								  else if (!m_meta.hasLandmark("femur_twist_axis_b_right"))
+								  {
+									  pCritical() << "Missing femur_twist_axis_b_right landmark";
+								  }
+								  else if (!m_meta.hasLandmark("distal_diaphysis_of_right_femur"))
+								  {
+									  pCritical() << "Missing distal_diaphysis_of_right_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("proximal_diaphysis_of_right_femur"))
+								  {
+									  pCritical() << "Missing proximal_diaphysis_of_right_femur landmark";
+								  }
+								  else if (!m_meta.hasLandmark("ankletocalfr_distal"))
+								  {
+									  pCritical() << "Missing ankletocalfr_distal landmark";
+								  }
+								  else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
+								  {
+									  pCritical() << "Missing ankletocalfr_proximal landmark";
+								  }
+								  else if (!m_meta.hasGenericmetadata("Right_full_leg"))
+								  {
+									  pCritical() << "Missing Right_full_leg genericmetadata";
+								  }
+								  else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
+									  pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
+								  }
+								  else{
 #ifdef CONTOUR_INPUT
-						main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
-						SId nid_content_right_leg;
-						if (m_meta.hasGenericmetadata("right_flesh_leg"))
-						{
-							VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
-							for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
-								nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
-						}
-						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
+									  main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
+									  SId nid_content_right_leg;
+									  if (m_meta.hasGenericmetadata("right_flesh_leg"))
+									  {
+										  VId idgroupe = m_meta.genericmetadata("right_flesh_leg").get_groupNode();
+										  for (auto it = idgroupe.begin(); it != idgroupe.end(); ++it)
+											  nid_content_right_leg.insert(fem.get<GroupNode>(*it)->get().begin(), fem.get<GroupNode>(*it)->get().end());
+									  }
+									  main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
 #endif
 
-						ContourCLj* knee = m_meta.ctrl_line.getJoint("kneer");
-						std::cout << knee->name << std::endl;
+									  ContourCLj* knee = m_meta.ctrl_line.getJoint("kneer");
+									  std::cout << knee->name << std::endl;
 
 
-						std::vector<std::string> landmarkvec;
-						if (knee->flexionaxeslandmarks.size() == 2){
-							landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(knee->flexionaxeslandmarks.at(1));
-							std::cout << "1";
+									  std::vector<std::string> landmarkvec;
+									  if (knee->flexionaxeslandmarks.size() == 2){
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
+										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(1));
+										  std::cout << "1";
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, knee->joint_splinet1, knee->joint_splinet2);
-							knee->jointangle = angle;
+										  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, knee->joint_splinet1, knee->joint_splinet2);
+										  knee->jointangle = angle;
 
-							std::cout << "2";
+										  std::cout << "2";
 
-							pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-
-							//							flexion_angle = 58.328 - flexion_angle;
-							double angle_limit = angle + flexion_angle;
-							pInfo() << "User wants to do a flexion of " << flexion_angle;
-
-							if (angle_limit > 180){
-								flexion_angle = 180 - angle;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else if (angle_limit < 120){
-								flexion_angle = 120 - angle;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else{
-								pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
-							}
-						}
-						reposAngle = flexion_angle;
-						main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
-						enableReposButton = true;
-						//						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
-
-						//						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
-						hip_process = true;
+										  pInfo() << "current angle between femur and tibia is :" << angle << " The max and min angle between femur and tibia can be 180 and 120 degree respectively.";
+										  pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
 
-					}
+										  //							flexion_angle = 58.328 - flexion_angle;
+										  double angle_limit = angle + flexion_angle;
+										  pInfo() << "User wants to do a flexion of " << flexion_angle;
+
+										  if (angle_limit > 180){
+											  flexion_angle = 180 - angle;
+											  pInfo() << "But as it exceeds the max angle limit by which one can do the flexion of knee. The max angle limit is 180 degree angle between femur and tibia that is when femur and tibia comes straight in one line. So the maximum flexion which can occur from the current position is " << flexion_angle;
+										  }
+										  else if (angle_limit < 120){
+											  flexion_angle = 120 - angle;
+											  pInfo() << "But as it exceeds the min angle limit by which one can do the flexion of knee. The min angle limit is 120 degree angle between femur and tibia that is when femur and tibia axes. So the minimum flexion which can occur from the current position is " << flexion_angle;
+										  }
+										  else{
+											  pInfo() << "flexion angle is in the permissible limits." << flexion_angle;
+										  }
+									  }
+									  reposAngle = flexion_angle;
+									  main_repo.Right_Knee_Spline_RepositioningcontourCL(flexion_angle, fem1, m_meta, tmpPath);
+									  enableReposButton = true;
+									  //						main_repo.Delaunay_Right_Leg_Repositioning(&nid_content_right_leg, fem1, m_meta, MAPPING_REPOSITIONING);
+
+									  //						pInfo() << "Right Knee Repositioning ends for angle " << flexion_angle;
+									  hip_process = true;
 
 
-					break;
+								  }
 
-				}
-				}
-				break;
+
+								  break;
+
+					   }
+					   }
+					   break;
 			}
 
-				   // Ankle 
+				// Ankle 
 			case 2:{
-				pInfo() << INFO << " Ankle ";
-				switch (reposType){
-					//Flexion 
-				case 0:{
-					pInfo() << "Flexion";
-					switch (reposSide){
-						//Left
-					case 0:{
-						pInfo() << "Left " << endl;
+					   pInfo() << INFO << " Ankle ";
+					   switch (reposType){
+						   //Flexion 
+					   case 0:{
+								  pInfo() << "Flexion";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+											 pInfo() << "Left " << endl;
 
-						if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
-						{
-							pCritical() << "Missing foot_flexion_axis_a_left landmark";
-						}
-						else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
-						{
-							pCritical() << "Missing foot_flexion_axis_b_left landmark";
-						}
-						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
-						{
-							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
-						}
-						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
-						{
-							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
-						}
-						else if (!m_meta.hasLandmark("footl_proximal")){
-							pCritical() << "Missing footl_proximal landmark";
-						}
-						else if (!m_meta.hasLandmark("footl_distal")){
-							pCritical() << "Missing footl_distal landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
-						{
-							pCritical() << "Missing Flesh_left_foot genericmetadata";
-						}
-						else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
-							pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
-						}
-						else{
-							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
-							std::vector<std::string> landmarkvec;
+											 if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_a_left landmark";
+											 }
+											 else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_b_left landmark";
+											 }
+											 else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
+											 {
+												 pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
+											 }
+											 else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
+											 {
+												 pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footl_proximal")){
+												 pCritical() << "Missing footl_proximal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footl_distal")){
+												 pCritical() << "Missing footl_distal landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
+											 {
+												 pCritical() << "Missing Flesh_left_foot genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
+												 pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
+												 pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+												 std::vector<std::string> landmarkvec;
 
-
-							std::cout << "asasasasasassasa" << std::endl;
-							reposAngle = flexion_angle;
-							main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-							hip_process = true;
-
-
-						}
+												
+												 std::cout << "asasasasasassasa" << std::endl;
+												 reposAngle = flexion_angle;
+												 main_repo.leftFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+												 hip_process = true;
 
 
-						break;
-					}
-						   //Right
-					case 1:{
-						pInfo() << "Right " << endl;
+											 }
 
 
-						if (!m_meta.hasLandmark("foot_flexion_axis_a_right"))
-						{
-							pCritical() << "Missing foot_flexion_axis_a_right landmark";
-						}
-						else if (!m_meta.hasLandmark("foot_flexion_axis_b_right"))
-						{
-							pCritical() << "Missing foot_flexion_axis_b_right landmark";
-						}
-						else if (!m_meta.hasLandmark("ankletocalfr_distal"))
-						{
-							pCritical() << "Missing ankletocalfr_distal landmark";
-						}
-						else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
-						{
-							pCritical() << "Missing ankletocalfr_proximal landmark";
-						}
-						else if (!m_meta.hasLandmark("footr_proximal")){
-							pCritical() << "Missing footr_proximal landmark";
-						}
-						else if (!m_meta.hasLandmark("footr_distal")){
-							pCritical() << "Missing footr_distal landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("Flesh_right_foot"))
-						{
-							pCritical() << "Missing Flesh_right_foot genericmetadata";
-						}
-						else{
-
-							reposAngle = flexion_angle;
-							pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-							hip_process = true;
-
-						}
+											 break;
+								  }
+									  //Right
+								  case 1:{
+											 pInfo() << "Right " << endl;
 
 
+											 if (!m_meta.hasLandmark("foot_flexion_axis_a_right"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_a_right landmark";
+											 }
+											 else if (!m_meta.hasLandmark("foot_flexion_axis_b_right"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_b_right landmark";
+											 }
+											 else if (!m_meta.hasLandmark("ankletocalfr_distal"))
+											 {
+												 pCritical() << "Missing ankletocalfr_distal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
+											 {
+												 pCritical() << "Missing ankletocalfr_proximal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footr_proximal")){
+												 pCritical() << "Missing footr_proximal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footr_distal")){
+												 pCritical() << "Missing footr_distal landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Flesh_right_foot"))
+											 {
+												 pCritical() << "Missing Flesh_right_foot genericmetadata";
+											 }
+											 else{
+
+												 reposAngle = flexion_angle;
+												 pInfo() << "Right Foot Repositioning starts for angle " << flexion_angle << endl;
+												 main_repo.rightFootReposContourCl(flexion_angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+												 hip_process = true;
+
+											 }
 
 
-						break;
-					}
-					}
-					break;
-				}
-
-					   // twisting
-				case 2:{
-					pInfo() << " twisting ";
-					switch (reposSide){
-						//Left
-					case 0:{
-						pInfo() << "Left " << endl;
-
-						if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
-						{
-							pCritical() << "Missing foot_flexion_axis_a_left landmark";
-						}
-						else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
-						{
-							pCritical() << "Missing foot_flexion_axis_b_left landmark";
-						}
-						else if (!m_meta.hasLandmark("foot_twist_axis_b_left"))
-						{
-							pCritical() << "Missing foot_twist_axis_b_left landmark";
-						}
-						else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
-						{
-							pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
-						}
-						else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
-						{
-							pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
-						}
-						else if (!m_meta.hasLandmark("footl_proximal")){
-							pCritical() << "Missing footl_proximal landmark";
-						}
-						else if (!m_meta.hasLandmark("footl_distal")){
-							pCritical() << "Missing footl_distal landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
-						{
-							pCritical() << "Missing Flesh_left_foot genericmetadata";
-						}
-						else{
-
-							pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
-							main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-							hip_process = true;
 
 
-						}
+											 break;
+								  }
+								  }
+								  break;
+					   }
 
-						break;
-					}
-						   //right
-					case 1:{
-						pInfo() << "Right " << endl;
-						if (!m_meta.hasLandmark("foot_flexion_axis_a_right"))
-						{
-							pCritical() << "Missing foot_flexion_axis_a_right landmark";
-						}
-						else if (!m_meta.hasLandmark("foot_flexion_axis_b_right"))
-						{
-							pCritical() << "Missing foot_flexion_axis_b_right landmark";
-						}
-						else if (!m_meta.hasLandmark("foot_twist_axis_b_right"))
-						{
-							pCritical() << "Missing foot_twist_axis_b_right landmark";
-						}
-						else if (!m_meta.hasLandmark("ankletocalfr_distal"))
-						{
-							pCritical() << "Missing ankletocalfr_distal landmark";
-						}
-						else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
-						{
-							pCritical() << "Missing ankletocalfr_proximal landmark";
-						}
-						else if (!m_meta.hasLandmark("footr_proximal")){
-							pCritical() << "Missing footr_proximal landmark";
-						}
-						else if (!m_meta.hasLandmark("footr_distal")){
-							pCritical() << "Missing footr_distal landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("Flesh_right_foot"))
-						{
-							pCritical() << "Missing Flesh_right_foot genericmetadata";
-						}
-						else{
+						   // twisting
+					   case 2:{
+								  pInfo() << " twisting ";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+											 pInfo() << "Left " << endl;
 
-							pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
-							main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-							hip_process = true;
+											 if (!m_meta.hasLandmark("foot_flexion_axis_a_left"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_a_left landmark";
+											 }
+											 else if (!m_meta.hasLandmark("foot_flexion_axis_b_left"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_b_left landmark";
+											 }
+											 else if (!m_meta.hasLandmark("foot_twist_axis_b_left"))
+											 {
+												 pCritical() << "Missing foot_twist_axis_b_left landmark";
+											 }
+											 else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
+											 {
+												 pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
+											 }
+											 else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
+											 {
+												 pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footl_proximal")){
+												 pCritical() << "Missing footl_proximal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footl_distal")){
+												 pCritical() << "Missing footl_distal landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
+											 {
+												 pCritical() << "Missing Flesh_left_foot genericmetadata";
+											 }
+											 else{
+
+												 pInfo() << "Left Foot Repositioning starts for angle " << flexion_angle << endl;
+												 main_repo.leftFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+												 hip_process = true;
 
 
-						}
-						break;
-					}
-					}
-					break;
-				}
-				}
-				break;
+											 }
+
+											 break;
+								  }
+									  //right
+								  case 1:{
+											 pInfo() << "Right " << endl;
+											 if (!m_meta.hasLandmark("foot_flexion_axis_a_right"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_a_right landmark";
+											 }
+											 else if (!m_meta.hasLandmark("foot_flexion_axis_b_right"))
+											 {
+												 pCritical() << "Missing foot_flexion_axis_b_right landmark";
+											 }
+											 else if (!m_meta.hasLandmark("foot_twist_axis_b_right"))
+											 {
+												 pCritical() << "Missing foot_twist_axis_b_right landmark";
+											 }
+											 else if (!m_meta.hasLandmark("ankletocalfr_distal"))
+											 {
+												 pCritical() << "Missing ankletocalfr_distal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
+											 {
+												 pCritical() << "Missing ankletocalfr_proximal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footr_proximal")){
+												 pCritical() << "Missing footr_proximal landmark";
+											 }
+											 else if (!m_meta.hasLandmark("footr_distal")){
+												 pCritical() << "Missing footr_distal landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Flesh_right_foot"))
+											 {
+												 pCritical() << "Missing Flesh_right_foot genericmetadata";
+											 }
+											 else{
+
+												 pInfo() << "Right Foot twisting starts for angle " << flexion_angle << endl;
+												 main_repo.rightFootTwistContourCl(flexion_angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+												 hip_process = true;
+
+
+											 }
+											 break;
+								  }
+								  }
+								  break;
+					   }
+					   }
+					   break;
 			}
 
-				   // Hip
+				// Hip
 			case 3:{
-				pInfo() << INFO << " Hip ";
-				switch (reposType){
-					//Flexion 
-				case 0:{
-					pInfo() << "Flexion";
-					switch (reposSide){
-						//Left
-					case 0:{
-						enableReposButton = true;
-						pInfo() << "Left " << endl;
+					   pInfo() << INFO << " Hip ";
+					   switch (reposType){
+						   //Flexion 
+					   case 0:{
+								  pInfo() << "Flexion";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+									         enableReposButton = true;
+											 pInfo() << "Left " << endl;
 
-						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
-						{
-							pCritical() << "Missing flexion_axis_hip_a landmark";
-						}
-						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
-						{
-							pCritical() << "Missing flexion_axis_hip_b landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set genericmetadata";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
-						else{
+											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_a landmark";
+											 }
+											 else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_b landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set genericmetadata";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
 
-							std::vector<std::string> landmarkvec;
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
-							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+												 std::vector<std::string> landmarkvec;
+												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
+												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+												 pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
-							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;
+												 double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
+												 m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;
 
-							pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+												 pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-							pInfo() << "Absolute angle" << angle;
-							//							flexion_angle = 58.328 - flexion_angle;
-							double angle_limit = angle + flexion_angle;
+												 pInfo() << "Absolute angle" << angle;
+												 //							flexion_angle = 58.328 - flexion_angle;
+												 double angle_limit = angle + flexion_angle;
 
-							pInfo() << "spline tangent" << m_meta.ctrl_line.root->childrenjts.at(1)->spline_tangent.at(0);
-							if (angle_limit > 190){
-								flexion_angle = 190 - angle;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 190 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+												 pInfo() << "spline tangent" << m_meta.ctrl_line.root->childrenjts.at(1)->spline_tangent.at(0);
+												 if (angle_limit > 190){
+													 flexion_angle = 190 - angle;
+													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 190 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 
-							}
-							else if (angle_limit < 135){
-								flexion_angle = 135 - angle;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 135 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+												 }
+												 else if (angle_limit < 135){
+													 flexion_angle = 135 - angle;
+													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 135 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 
-							}
+												 }
 
-							reposAngle = flexion_angle;
-
-
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+												 reposAngle = flexion_angle;
 
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-							enableReposButton = true;
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 
-
-						}
-
-
-						//Hip
-
-
-						break;
-					}
-						   //Right
-					case 1:{
-						pInfo() << "Right " << endl;
-						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
-						{
-							pCritical() << "Missing flexion_axis_hip_a landmark";
-						}
-						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
-						{
-							pCritical() << "Missing flexion_axis_hip_b landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set genericmetadata";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
-						else{
-							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
-
-							std::vector<std::string> landmarkvec;
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
-							pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
-
-							//							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
-
-							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
-							m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;
-
-							pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-							pInfo() << "Absolute angle" << angle;
-
-
-							pInfo() << "Absolute angle" << angle;
-							double angle_limit = angle + flexion_angle;
-							pInfo() << "target absolute angle: " << angle_limit;
-
-							if (angle_limit > 190){
-								flexion_angle = 190 - angle;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 190 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else if (angle_limit < 135){
-								flexion_angle = 135 - angle;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 135 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-							}
-
-
-							reposAngle = flexion_angle;
-
-							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
-							enableReposButton = true;
-						}
-						break;
-					}
-					}
-					break;
-				}
-
-					   //Abduction
-				case 1:{
-					pInfo() << " Abduction ";
-					switch (reposSide){
-						//Left
-					case 0:{
-						pInfo() << "Left " << endl;
-
-						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
-						{
-							pCritical() << "Missing flexion_axis_hip_a landmark";
-						}
-						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
-						{
-							pCritical() << "Missing flexion_axis_hip_b landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set genericmetadata";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
-						else{
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+												 enableReposButton = true;
 
 
 
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+											 }
 
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-							enableReposButton = true;
+											 //Hip
 
 
-						}
+											 break;
+								  }
+									  //Right
+								  case 1:{
+											 pInfo() << "Right " << endl;
+											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_a landmark";
+											 }
+											 else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_b landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set genericmetadata";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
+												 pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
 
-						break;
-					}
-						   //Right
-					case 1:{
-						pInfo() << "Right " << endl;
-						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
-						{
-							pCritical() << "Missing flexion_axis_hip_a landmark";
-						}
-						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
-						{
-							pCritical() << "Missing flexion_axis_hip_b landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set genericmetadata";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
-						else{
+												 std::vector<std::string> landmarkvec;
+												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(0));
+												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+												 pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
+												 //							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
 
+												 double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
+												 m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;
 
-							pInfo() << "Right Hip Abduction starts for angle " << flexion_angle;
+												 pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-
-							pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
-							enableReposButton = true;
-
-						}
-
-						break;
-					}
-					}
-					break;
-				}
-
-					   // twisting
-				case 2:{
-					pInfo() << " Twisting ";
-					switch (reposSide){
-						//Left
-					case 0:{
-						pInfo() << "Left " << endl;
-
-						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
-						{
-							pCritical() << "Missing flexion_axis_hip_a landmark";
-						}
-						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
-						{
-							pCritical() << "Missing flexion_axis_hip_b landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set genericmetadata";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+												 pInfo() << "Absolute angle" << angle;
 
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-							enableReposButton = true;
+												 pInfo() << "Absolute angle" << angle;
+												 double angle_limit = angle + flexion_angle;
+												 pInfo() << "target absolute angle: " << angle_limit;
 
-						}
-
-						break;
-					}
-						   //right
-					case 1:{
-						pInfo() << "Right " << endl;
-						if (!m_meta.hasLandmark("flexion_axis_hip_a"))
-						{
-							pCritical() << "Missing flexion_axis_hip_a landmark";
-						}
-						else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
-						{
-							pCritical() << "Missing flexion_axis_hip_b landmark";
-						}
-						else if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set genericmetadata";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
-						}
-						else{
-							pInfo() << "Right Hip Twisting starts for angle " << flexion_angle;
+												 if (angle_limit > 190){
+													 flexion_angle = 190 - angle;
+													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 190 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+												 }
+												 else if (angle_limit < 135){
+													 flexion_angle = 135 - angle;
+													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 135 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+												 }
 
 
-							pInfo() << "Right Hip Twisting ends for angle " << flexion_angle;
-							enableReposButton = true;
+												 reposAngle = flexion_angle;
 
-						}
+												 pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
+												 enableReposButton = true;
+											 }
+											 break;
+								  }
+								  }
+								  break;
+					   }
 
-						break;
-					}
-					}
-					break;
-				}
-				}
-				break;
+						   //Abduction
+					   case 1:{
+								  pInfo() << " Abduction ";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+											 pInfo() << "Left " << endl;
+
+											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_a landmark";
+											 }
+											 else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_b landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set genericmetadata";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
+
+
+
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+
+
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+												 enableReposButton = true;
+
+
+											 }
+
+											 break;
+								  }
+									  //Right
+								  case 1:{
+											 pInfo() << "Right " << endl;
+											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_a landmark";
+											 }
+											 else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_b landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set genericmetadata";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
+
+
+
+												 pInfo() << "Right Hip Abduction starts for angle " << flexion_angle;
+
+
+												 pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
+												 enableReposButton = true;
+
+											 }
+
+											 break;
+								  }
+								  }
+								  break;
+					   }
+
+						   // twisting
+					   case 2:{
+								  pInfo() << " Twisting ";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+											 pInfo() << "Left " << endl;
+
+											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_a landmark";
+											 }
+											 else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_b landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set genericmetadata";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+
+
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+												 enableReposButton = true;
+
+											 }
+
+											 break;
+								  }
+									  //right
+								  case 1:{
+											 pInfo() << "Right " << endl;
+											 if (!m_meta.hasLandmark("flexion_axis_hip_a"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_a landmark";
+											 }
+											 else if (!m_meta.hasLandmark("flexion_axis_hip_b"))
+											 {
+												 pCritical() << "Missing flexion_axis_hip_b landmark";
+											 }
+											 else if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set genericmetadata";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(2)->childbodyregion->skingenericmetadata << " entity so contours can't be craeted on left free lower limb";
+											 }
+											 else{
+												 pInfo() << "Right Hip Twisting starts for angle " << flexion_angle;
+
+
+												 pInfo() << "Right Hip Twisting ends for angle " << flexion_angle;
+												 enableReposButton = true;
+
+											 }
+
+											 break;
+								  }
+								  }
+								  break;
+					   }
+					   }
+					   break;
 			}
 
-				   // Neck 
+				// Neck 
 			case 4:{
-				pInfo() << INFO << " Neck " << endl;
+					   pInfo() << INFO << " Neck " << endl;
 
 
 
-				switch (reposType){
-					//Flexion 
-				case 0:{
-					pInfo() << "Flexion / Extension of Cervical Region";
+					   switch (reposType){
+						   //Flexion 
+					   case 0:{
+								  pInfo() << "Flexion / Extension of Cervical Region";
 
-					if (!m_meta.hasEntity("Atlas"))
-					{
-						pCritical() << "Missing Atlas entity";
-					}
-					else if (!m_meta.hasEntity("Axis"))
-					{
-						pCritical() << "Missing Axis entity";
-					}
-					else if (!m_meta.hasEntity("Third_cervical_vertebra"))
-					{
-						pCritical() << "Missing Third_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Fourth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Fifth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Sixth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
-					{
-						pCritical() << "Missing Seventh_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("First_thoracic_vertebra"))
-					{
-						pCritical() << "Missing First_thoracic_vertebra entity";
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-					}
-					else{
+								  if (!m_meta.hasEntity("Atlas"))
+								  {
+									  pCritical() << "Missing Atlas entity";
+								  }
+								  else if (!m_meta.hasEntity("Axis"))
+								  {
+									  pCritical() << "Missing Axis entity";
+								  }
+								  else if (!m_meta.hasEntity("Third_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Third_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Fourth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Fifth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Sixth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Seventh_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("First_thoracic_vertebra"))
+								  {
+									  pCritical() << "Missing First_thoracic_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+								  }
+								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+								  }
+								  else{
 
-						/*						std::vector<std::string> landmarkvec;
-						landmarkvec.push_back();
-						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
-						pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
+									  /*						std::vector<std::string> landmarkvec;
+									  landmarkvec.push_back();
+									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(1)->flexionaxeslandmarks.at(1));
+									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(1)->name;
 
-						//							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
-						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
-						m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
-						pInfo() << "Absolute angle" << angle;
-						//							flexion_angle = 58.328 - flexion_angle;
-						double angle_limit = angle + flexion_angle;
-
-
-						if (angle_limit > 180){
-						flexion_angle = 180 - angle;
-						}
-						else if (angle_limit < 100){
-						flexion_angle = 100 - angle;
-						}
-
-						pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
-						pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-						pInfo() << "Absolute angle" << angle;
+									  //							double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "torso_proximal", "thighr_distal");
+									  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet1, m_meta.ctrl_line.root->childrenjts.at(1)->joint_splinet2);
+									  m_meta.ctrl_line.root->childrenjts.at(1)->jointangle = angle;;
+									  pInfo() << "Absolute angle" << angle;
+									  //							flexion_angle = 58.328 - flexion_angle;
+									  double angle_limit = angle + flexion_angle;
 
 
-						pInfo() << "Absolute angle" << angle;
-						double angle_limit = angle + flexion_angle;
-						pInfo() << "target absolute angle: " << angle_limit;
+									  if (angle_limit > 180){
+									  flexion_angle = 180 - angle;
+									  }
+									  else if (angle_limit < 100){
+									  flexion_angle = 100 - angle;
+									  }
 
-						if (angle_limit > 180){
-						flexion_angle = 180 - angle;
-						pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-						}
-						else if (angle_limit < 100){
-						flexion_angle = 100 - angle;
-						pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-						}
+									  pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+									  pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-
-						reposAngle = flexion_angle;
+									  pInfo() << "Absolute angle" << angle;
 
 
-						*/
-						//						std::cout << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1_info.at(0);
+									  pInfo() << "Absolute angle" << angle;
+									  double angle_limit = angle + flexion_angle;
+									  pInfo() << "target absolute angle: " << angle_limit;
+
+									  if (angle_limit > 180){
+									  flexion_angle = 180 - angle;
+									  pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+									  }
+									  else if (angle_limit < 100){
+									  flexion_angle = 100 - angle;
+									  pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+									  }
 
 
-						std::vector<std::string> landmarkvec;
-						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0));
-
-						landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1));
-						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1);
-						pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1);
-						double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
-						pInfo() << "current angle between the center of the inferior plate of T1 and C2 about Left and Right point of inferior plate of T1 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
-						pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-						pInfo() << "Absolute angle" << angle;
+									  reposAngle = flexion_angle;
 
 
-						double angle_limit = angle + flexion_angle;
+									  */
+									  //						std::cout << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1_info.at(0);
 
 
-						if (angle_limit > 35){
-							flexion_angle = 35 - angle;
-							pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at cervical joint. The max angle limit is 35 degree so the maximum extension which can occur from the current position is " << flexion_angle;
-						}
-						else if (angle_limit < -20){
-							flexion_angle = -20 - angle;
-							pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
-						}
+									  std::vector<std::string> landmarkvec;
+									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0));
 
-						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						reposAngle = flexion_angle;
+									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1));
+									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1);
+									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1);
+									  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
+									  pInfo() << "current angle between the center of the inferior plate of T1 and C2 about Left and Right point of inferior plate of T1 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
+									  pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-
-						pDebug() << "flexion angle" << flexion_angle;
-						//main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-						//						main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-
-						main_repo.CervicalVertebraeEntityFlexion2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-
-						//						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
-						//						pInfo() << " Final Absolute angle" << angle;
-
-						pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
-						pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
-						enableReposButton = true;
-
-					}
-
-					break;
-				}
-
-					   //Lateral Rotation(twisting)
-				case 2:{
-					pInfo() << " Lateral Rotation ";
-					if (!m_meta.hasEntity("Atlas"))
-					{
-						pCritical() << "Missing Atlas entity";
-					}
-					else if (!m_meta.hasEntity("Axis"))
-					{
-						pCritical() << "Missing Axis entity";
-					}
-					else if (!m_meta.hasEntity("Third_cervical_vertebra"))
-					{
-						pCritical() << "Missing Third_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Fourth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Fifth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Sixth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
-					{
-						pCritical() << "Missing Seventh_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("First_thoracic_vertebra"))
-					{
-						pCritical() << "Missing First_thoracic_vertebra entity";
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-					}
-					else{
-
-						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						/// neck repositioning through delaunnay
+									  pInfo() << "Absolute angle" << angle;
 
 
-						main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
-						enableReposButton = true;
+									  double angle_limit = angle + flexion_angle;
 
-					}
-					break;
-				}
 
-					   // Lateral Flexion  
-				case 1:{
-					pInfo() << " Lateral Flexion ";
-					if (!m_meta.hasEntity("Atlas"))
-					{
-						pCritical() << "Missing Atlas entity";
-					}
-					else if (!m_meta.hasEntity("Axis"))
-					{
-						pCritical() << "Missing Axis entity";
-					}
-					else if (!m_meta.hasEntity("Third_cervical_vertebra"))
-					{
-						pCritical() << "Missing Third_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Fourth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Fifth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
-					{
-						pCritical() << "Missing Sixth_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
-					{
-						pCritical() << "Missing Seventh_cervical_vertebra entity";
-					}
-					else if (!m_meta.hasEntity("First_thoracic_vertebra"))
-					{
-						pCritical() << "Missing First_thoracic_vertebra entity";
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-					}
-					else{
-						pInfo() << "enters the func";
-						reposAngle = flexion_angle;
+									  if (angle_limit > 35){
+										  flexion_angle = 35 - angle;
+										  pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at cervical joint. The max angle limit is 35 degree so the maximum extension which can occur from the current position is " << flexion_angle;
+									  }
+									  else if (angle_limit < -20){
+										  flexion_angle = -20 - angle;
+										  pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
+									  }
 
-						pInfo() << "Neck Lateral Flexion of Contours start";
-						vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-						vector<NodePtr > cstore;  /// contains centroids of vertebrae
-						pInfo() << "angle" << flexion_angle;
-						main_repo.CervicalVertebraeEntityLateral2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-						enableReposButton = true;
-						/*									  pInfo() << "lateral flexion starting";
-															  std::vector<std::string> landmarkvec;
-															  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(0));
+									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  reposAngle = flexion_angle;
 
-															  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(1));
-															  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(1);
-															  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3);
-															  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
 
-															  pInfo() << "current angle between the center of the inferior plate of T1 and C2 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
-															  pInfo() << "User needs to input the amount of lateral flexion or extension which he wants with respect to current position.";
+									  pDebug() << "flexion angle" << flexion_angle;
+									  //main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+									  //						main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
-															  pInfo() << "Absolute angle" << angle;
+									  main_repo.CervicalVertebraeEntityFlexion2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
 
-															  double angle_limit = angle + flexion_angle;
-															  pInfo() << "lateral flexion angle processing";
-															  if (angle_limit > 20){
-															  flexion_angle = 20 - angle;
-															  pInfo() << "But as it exceeds the max angle limit by which one can do the lateral flexion at cervical joint. The max angle limit is 20.00 degree so the maximum extension which can occur from the current position is " << flexion_angle;
-															  }
-															  else if (angle_limit < -20){
-															  flexion_angle = -20 - angle;
-															  pInfo() << "But as it exceeds the min angle limit by which one can do the lateral flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
-															  }
+									  //						angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
+									  //						pInfo() << " Final Absolute angle" << angle;
 
-															  reposAngle = flexion_angle;
+									  pInfo() << "Vertebrae and skull moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
+									  pInfo() << "Contours moved by " << flexion_angle << "about an axis passing through the centroid of T1 in segital plane";
+									  enableReposButton = true;
 
-															  pInfo() << "Neck Lateral Flexion of Contours start";
-															  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-															  vector<NodePtr > cstore;  /// contains centroids of vertebrae
-															  pInfo() << "angle" << flexion_angle;
-															  main_repo.CervicalVertebraeEntityLateral2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-															  angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
-															  pInfo() << "Final Absolute angle" << angle;
-															  enableReposButton = true;
-															  */
-					}
+								  }
 
-					break;
-				}
-				}
-				break;
+								  break;
+					   }
+
+						   //Lateral Rotation(twisting)
+					   case 2:{
+								  pInfo() << " Lateral Rotation ";
+								  if (!m_meta.hasEntity("Atlas"))
+								  {
+									  pCritical() << "Missing Atlas entity";
+								  }
+								  else if (!m_meta.hasEntity("Axis"))
+								  {
+									  pCritical() << "Missing Axis entity";
+								  }
+								  else if (!m_meta.hasEntity("Third_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Third_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Fourth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Fifth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Sixth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Seventh_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("First_thoracic_vertebra"))
+								  {
+									  pCritical() << "Missing First_thoracic_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+								  }
+								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+								  }
+								  else{
+
+									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  /// neck repositioning through delaunnay
+
+
+									  main_repo.CervicalVertebraeTwist(flexion_angle, &cstore, &all_nodes, fem1, m_meta, tmpPath);
+									  enableReposButton = true;
+
+								  }
+								  break;
+					   }
+
+						   // Lateral Flexion  
+					   case 1:{
+								  pInfo() << " Lateral Flexion ";
+								  if (!m_meta.hasEntity("Atlas"))
+								  {
+									  pCritical() << "Missing Atlas entity";
+								  }
+								  else if (!m_meta.hasEntity("Axis"))
+								  {
+									  pCritical() << "Missing Axis entity";
+								  }
+								  else if (!m_meta.hasEntity("Third_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Third_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Fourth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Fourth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Fifth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Fifth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Sixth_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Sixth_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("Seventh_cervical_vertebra"))
+								  {
+									  pCritical() << "Missing Seventh_cervical_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity("First_thoracic_vertebra"))
+								  {
+									  pCritical() << "Missing First_thoracic_vertebra entity";
+								  }
+								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+								  }
+								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
+									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+								  }
+								  else{
+									  pInfo() << "enters the func";
+									  reposAngle = flexion_angle;
+
+									  pInfo() << "Neck Lateral Flexion of Contours start";
+									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  pInfo() << "angle" << flexion_angle;
+									  main_repo.CervicalVertebraeEntityLateral2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+									  main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+									  enableReposButton = true;
+/*									  pInfo() << "lateral flexion starting";
+									  std::vector<std::string> landmarkvec;
+									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(0));
+
+									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(1));
+									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof3.at(1);
+									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3);
+									  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
+
+									  pInfo() << "current angle between the center of the inferior plate of T1 and C2 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
+									  pInfo() << "User needs to input the amount of lateral flexion or extension which he wants with respect to current position.";
+
+									  pInfo() << "Absolute angle" << angle;
+
+									  double angle_limit = angle + flexion_angle;
+									  pInfo() << "lateral flexion angle processing";
+									  if (angle_limit > 20){
+										  flexion_angle = 20 - angle;
+										  pInfo() << "But as it exceeds the max angle limit by which one can do the lateral flexion at cervical joint. The max angle limit is 20.00 degree so the maximum extension which can occur from the current position is " << flexion_angle;
+									  }
+									  else if (angle_limit < -20){
+										  flexion_angle = -20 - angle;
+										  pInfo() << "But as it exceeds the min angle limit by which one can do the lateral flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
+									  }
+
+									  reposAngle = flexion_angle;
+
+									  pInfo() << "Neck Lateral Flexion of Contours start";
+									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+									  pInfo() << "angle" << flexion_angle;
+									  main_repo.CervicalVertebraeEntityLateral2(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+									  angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(2), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(3));
+									  pInfo() << "Final Absolute angle" << angle;
+									  enableReposButton = true;
+									  */
+								  }
+
+								  break;
+					   }
+					   }
+					   break;
 			}
 
-				   // Elbow
+				// Elbow
 			case 5:{
-				pInfo() << INFO << " Elbow ";
-				switch (reposType){
-					//Flexion 
-				case 0:{
-					pInfo() << "Flexion";
-					switch (reposSide){
-						//Left
-					case 0:{
-						pInfo() << "Left " << endl;
+					   pInfo() << INFO << " Elbow ";
+					   switch (reposType){
+						   //Flexion 
+					   case 0:{
+								  pInfo() << "Flexion";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+											 pInfo() << "Left " << endl;
 
-						if (!m_meta.hasEntity("Left_radius"))
-						{
-							pCritical() << "Missing Left_radius entity";
-						}
-						else if (!m_meta.hasEntity("Left_ulna"))
-						{
-							pCritical() << "Missing Left_ulna entity";
-						}
-						else if (!m_meta.hasEntity("Left_hand_skeleton"))
-						{
-							pCritical() << "Missing Left_hand_skeleton entity";
-						}
-						else if (!m_meta.hasEntity("Left_humerus"))
-						{
-							pCritical() << "Missing Left_humerus entity";
-						}
-						else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
-						{
-							pCritical() << "Missing Left_arm_Flesh genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-						}
-						else{
-							pInfo() << "Left Elbow Flexion of Contours starts";
-							std::vector<std::string> landmarkvec;
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Left Elbow Flexion of Contours starts";
+												 std::vector<std::string> landmarkvec;
 
-							/*
-							pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+												 /*
+												 pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
+												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-							pInfo() << "Absolute angle" << angle;
-							//							flexion_angle = 58.328 - flexion_angle;
-							double angle_limit = angle + flexion_angle;
+												 pInfo() << "Absolute angle" << angle;
+												 //							flexion_angle = 58.328 - flexion_angle;
+												 double angle_limit = angle + flexion_angle;
 
 
-							if (angle_limit > 180){
-							flexion_angle = 180 - angle;
-							pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+												 if (angle_limit > 180){
+												 flexion_angle = 180 - angle;
+												 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at hip joint. The max angle limit is 126 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
 
-							}
-							else if (angle_limit < 100){
-							flexion_angle = 100 - angle;
-							pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+												 }
+												 else if (angle_limit < 100){
+												 flexion_angle = 100 - angle;
+												 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at hip joint. The min angle limit is 81 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
 
-							}
+												 }
 
 
-							*/
+												 */
 
-							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarml_proximal", "forearml_distal");
-							pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
+												 double angle = flexion_angle;
+												 pInfo() << "Flexion angle" << angle;
+												 reposAngle = flexion_angle;
+												 main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
+												 main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+												 enableReposButton = true;
+											 }
+											 break;
+								  }
+									  //Right
+								  case 1:{
+											 pInfo() << "Right " << endl;
+											 if (!m_meta.hasEntity("Right_radius"))
+											 {
+												 pCritical() << "Missing Right_radius entity";
+											 }
+											 else if (!m_meta.hasEntity("Right_ulna"))
+											 {
+												 pCritical() << "Missing Right_ulna entity";
+											 }
+											 else if (!m_meta.hasEntity("Right_hand_skeleton"))
+											 {
+												 pCritical() << "Missing Right_hand_skeleton entity";
+											 }
+											 else if (!m_meta.hasEntity("Right_humerus"))
+											 {
+												 pCritical() << "Missing Right_humerus entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
+											 }
+											 else{
+												 std::vector<std::string> landmarkvec;
+												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
+												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-							pInfo() << "Absolute angle" << angle1;
-							//							flexion_angle = 58.328 - flexion_angle;
-							double angle_limit = angle1 + flexion_angle;
+												 double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarmr_proximal", "forearmr_distal");
+												 pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
+												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
 
-							if (angle_limit > 135){
-								flexion_angle = 135 - angle1;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 150 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else if (angle_limit < 75){
-								flexion_angle = 75 - angle1;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-							}
-							double angle = flexion_angle;
-							pInfo() << "Flexion angle" << angle;
-							reposAngle = flexion_angle;
-							main_repo.LeftElbowContourCL(angle, fem1, m_meta, tmpPath);
-							main_repo.LeftElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							enableReposButton = true;
-						}
-						break;
-					}
-						   //Right
-					case 1:{
-						pInfo() << "Right " << endl;
-						if (!m_meta.hasEntity("Right_radius"))
-						{
-							pCritical() << "Missing Right_radius entity";
-						}
-						else if (!m_meta.hasEntity("Right_ulna"))
-						{
-							pCritical() << "Missing Right_ulna entity";
-						}
-						else if (!m_meta.hasEntity("Right_hand_skeleton"))
-						{
-							pCritical() << "Missing Right_hand_skeleton entity";
-						}
-						else if (!m_meta.hasEntity("Right_humerus"))
-						{
-							pCritical() << "Missing Right_humerus entity";
-						}
-						else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
-						{
-							pCritical() << "Missing Right_arm_Flesh genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-						}
-						else{
-							std::vector<std::string> landmarkvec;
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-							landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
+												 pInfo() << "Absolute angle" << angle1;
+												 //							flexion_angle = 58.328 - flexion_angle;
+												 double angle_limit = angle1 + flexion_angle;
 
-							double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarmr_proximal", "forearmr_distal");
-							pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
-							pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-							pInfo() << "Absolute angle" << angle1;
-							//							flexion_angle = 58.328 - flexion_angle;
-							double angle_limit = angle1 + flexion_angle;
-
-							if (angle_limit > 135){
-								flexion_angle = 135 - angle1;
-								pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 160 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-							}
-							else if (angle_limit < 75){
-								flexion_angle = 75 - angle1;
-								pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-							}
-							reposAngle = flexion_angle;
-							double angle = flexion_angle;
-							pInfo() << "Flexion angle" << angle;
-							main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
-							main_repo.RightElbowContourCL(angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-						}
+												 if (angle_limit > 135){
+													 flexion_angle = 135 - angle1;
+													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 160 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
+												 }
+												 else if (angle_limit < 75){
+													 flexion_angle = 75 - angle1;
+													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
+												 }
+												 reposAngle = flexion_angle;
+												 double angle = flexion_angle;
+												 pInfo() << "Flexion angle" << angle;
+												 main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
+												 main_repo.RightElbowContourCL(angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+											 }
 
 
 
 
 
-						break;
-					}
-					}
-					break;
-				}
+											 break;
+								  }
+								  }
+								  break;
+					   }
 
-					   // twisting
-				case 2:{
-					pInfo() << " Twisting ";
-					switch (reposSide){
-						//Left
-					case 0:{
-						pInfo() << "Left " << endl;
-						if (!m_meta.hasEntity("Left_radius"))
-						{
-							pCritical() << "Missing Left_radius entity";
-						}
-						else if (!m_meta.hasEntity("Left_ulna"))
-						{
-							pCritical() << "Missing Left_ulna entity";
-						}
-						else if (!m_meta.hasEntity("Left_hand_skeleton"))
-						{
-							pCritical() << "Missing Left_hand_skeleton entity";
-						}
-						else if (!m_meta.hasEntity("Left_humerus"))
-						{
-							pCritical() << "Missing Left_humerus entity";
-						}
-						else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
-						{
-							pCritical() << "Missing Left_arm_Flesh genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
-						}
-						else{
-							double angle = flexion_angle;
-							main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
+						   // twisting
+					   case 2:{
+								  pInfo() << " Twisting ";
+								  switch (reposSide){
+									  //Left
+								  case 0:{
+											 pInfo() << "Left " << endl;
+											 if (!m_meta.hasEntity("Left_radius"))
+											 {
+												 pCritical() << "Missing Left_radius entity";
+											 }
+											 else if (!m_meta.hasEntity("Left_ulna"))
+											 {
+												 pCritical() << "Missing Left_ulna entity";
+											 }
+											 else if (!m_meta.hasEntity("Left_hand_skeleton"))
+											 {
+												 pCritical() << "Missing Left_hand_skeleton entity";
+											 }
+											 else if (!m_meta.hasEntity("Left_humerus"))
+											 {
+												 pCritical() << "Missing Left_humerus entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
+											 }
+											 else{
+												 double angle = flexion_angle;
+												 main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
 
-							main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-						}
-						break;
-					}
-						   //right
-					case 1:{
+												 main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+											 }
+											 break;
+								  }
+									  //right
+								  case 1:{
 
-						pInfo() << "Left " << endl;
-						if (!m_meta.hasEntity("Right_radius"))
-						{
-							pCritical() << "Missing Right_radius entity";
-						}
-						else if (!m_meta.hasEntity("Right_ulna"))
-						{
-							pCritical() << "Missing Right_ulna entity";
-						}
-						else if (!m_meta.hasEntity("Right_hand_skeleton"))
-						{
-							pCritical() << "Missing Right_hand_skeleton entity";
-						}
-						else if (!m_meta.hasEntity("Right_humerus"))
-						{
-							pCritical() << "Missing Right_humerus entity";
-						}
-						else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
-						{
-							pCritical() << "Missing Right_arm_Flesh genericmetadata";
-						}
-						else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-							pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
-						}
-						else{
+											 pInfo() << "Left " << endl;
+											 if (!m_meta.hasEntity("Right_radius"))
+											 {
+												 pCritical() << "Missing Right_radius entity";
+											 }
+											 else if (!m_meta.hasEntity("Right_ulna"))
+											 {
+												 pCritical() << "Missing Right_ulna entity";
+											 }
+											 else if (!m_meta.hasEntity("Right_hand_skeleton"))
+											 {
+												 pCritical() << "Missing Right_hand_skeleton entity";
+											 }
+											 else if (!m_meta.hasEntity("Right_humerus"))
+											 {
+												 pCritical() << "Missing Right_humerus entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
+											 }
+											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
+											 }
+											 else{
 
-							double angle = flexion_angle;
+												 double angle = flexion_angle;
 
-							main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
+												 main_repo.RightElbowTwist(angle, fem, fem1, m_meta);
 
-							main_repo.RightElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
-							enableReposButton = true;
-						}
+												 main_repo.RightElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
+												 enableReposButton = true;
+											 }
 
-						break;
-					}
-					}
-					break;
-				}
-				}
-				break;
+											 break;
+								  }
+								  }
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 6:	{
-				pInfo() << INFO << " Wrist ";
-				switch (reposSide){
-				case 0:{
-					pInfo() << "Left " << endl;
+						pInfo() << INFO << " Wrist ";
+						switch (reposSide){
+						case 0:{
+								   pInfo() << "Left " << endl;
 
-					if (!m_meta.hasEntity("Left_hand_skeleton")){
-						pInfo() << ERRORMSG << "Missing Left_hand_skeleton entity" << endl;
-					}
-					else if (!m_meta.hasLandmark("wrist_flexion_axis_a_left")){
-						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_left landmark" << endl;
-					}
-					else if (!m_meta.hasLandmark("wrist_flexion_axis_b_left")){
-						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_left landmark" << endl;
-					}
-					else if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
-						pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
-					}
-					else{
-						double angle = flexion_angle;
-						main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
-						main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
-						enableReposButton = true;
-					}
-
-
+								   if (!m_meta.hasEntity("Left_hand_skeleton")){
+									   pInfo() << ERRORMSG << "Missing Left_hand_skeleton entity" << endl;
+								   }
+								   else if (!m_meta.hasLandmark("wrist_flexion_axis_a_left")){
+									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_left landmark" << endl;
+								   }
+								   else if (!m_meta.hasLandmark("wrist_flexion_axis_b_left")){
+									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_left landmark" << endl;
+								   }
+								   else if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+									   pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
+								   }
+								   else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
+									   pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
+								   }
+								   else{
+									   double angle = flexion_angle;
+									   main_repo.LeftWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
+									   main_repo.LeftWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									   enableReposButton = true;
+								   }
 
 
 
-					break;
-				}
-				case 1:{
-					pInfo() << "Right " << endl;
-					if (!m_meta.hasEntity("Right_hand_skeleton")){
-						pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
-					}
-					else if (!m_meta.hasLandmark("wrist_flexion_axis_a_right")){
-						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_right landmark" << endl;
-					}
-					else if (!m_meta.hasLandmark("wrist_flexion_axis_b_right")){
-						pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
-					}
-					else if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
-						pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
-					}
-					else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-						pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
-					}
-					else{
-						double angle = flexion_angle;
-						main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
-						main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
-						enableReposButton = true;
-					}
-				}
-				}
-				break;
+
+
+								   break;
+						}
+						case 1:{
+								   pInfo() << "Right " << endl;
+								   if (!m_meta.hasEntity("Right_hand_skeleton")){
+									   pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
+								   }
+								   else if (!m_meta.hasLandmark("wrist_flexion_axis_a_right")){
+									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_right landmark" << endl;
+								   }
+								   else if (!m_meta.hasLandmark("wrist_flexion_axis_b_right")){
+									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
+								   }
+								   else if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+									   pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+								   }
+								   else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
+									   pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
+								   }
+								   else{
+									   double angle = flexion_angle;
+									   main_repo.RightWristFlexion(angle, fem1, fem, m_meta);   /// Bone Repositioning
+									   main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									   enableReposButton = true;
+								   }
+						}
+						}
+						break;
 			}
 
 			case 7:{
-				// Thorax
-				switch (reposType){
+					   // Thorax
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-					vector<NodePtr > cstore;  /// contains centroids of vertebrae
-					main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					//								  main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					enableReposButton = true;
-					break;
-				}
-				case 1:{
-					// Lateral Flexion
-					//func
+					   case 0:{
+								  // Flexion
+								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
+								  main_repo.ThoraxMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//								  main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  enableReposButton = true;
+								  break;
+					   }
+					   case 1:{
+								  // Lateral Flexion
+								  //func
 
-					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-					vector<NodePtr > cstore;  /// contains centroids of vertebrae
-					main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					enableReposButton = true;
+						   vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+						   vector<NodePtr > cstore;  /// contains centroids of vertebrae
+						   main_repo.ThoraxLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+						   enableReposButton = true;
 
-					break;
-				}
-				case 2:{
-					// Twisting
-					break;
-				}
-				}
-				break;
+								  break;
+					   }
+					   case 2:{
+								  // Twisting
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 8:{
-				// Lumbar
-				switch (reposType){
+					   // Lumbar
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-					vector<NodePtr > cstore;  /// contains centroids of vertebrae
+					   case 0:{
+								  // Flexion
+								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
-					main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					enableReposButton = true;
-					break;
-				}
-				case 1:{
-					// Lateral Flexion
-					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-					vector<NodePtr > cstore;  /// contains centroids of vertebrae
+								  main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  enableReposButton = true;
+								  break;
+					   }
+					   case 1:{
+								  // Lateral Flexion
+								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
-					main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					enableReposButton = true;
-					break;
-				}
-				case 2:{
-					// Twisting
-					vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
-					vector<NodePtr > cstore;  /// contains centroids of vertebrae
+								  main_repo.LumbarLateral(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  enableReposButton = true;
+								  break;
+					   }
+					   case 2:{
+								  // Twisting
+								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
+								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
-					main_repo.LumbarTwist(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
-					enableReposButton = true;
-					break;
-				}
-				}
-				break;
+								  main_repo.LumbarTwist(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  enableReposButton = true;
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 9:{
-				// Shoulder
-				switch (reposType){
+					   // Shoulder
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
-					case 0:{
-						// Flexion
-						switch (reposSide){
-						case 0:{
-							/*pInfo() << "Left Shoulder Flexion " << endl;
-							if (!m_meta.hasLandmark("glenohumeral_rotation_c")){
-							pInfo() << ERRORMSG << "Missing glenohumeral_rotation_c lanbdmark" << endl;
-							}
-							else if (!m_meta.hasLandmark("glenohumeral_rotation_flexion")){
-							pInfo() << ERRORMSG << "Missing glenohumeral_rotation_flexion landmark" << endl;
-							}
-							else{*/
-							double angle = flexion_angle;
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
+								  case 0:{
+											 // Flexion
+											 switch (reposSide){
+											 case 0:{
+														/*pInfo() << "Left Shoulder Flexion " << endl;
+														if (!m_meta.hasLandmark("glenohumeral_rotation_c")){
+														pInfo() << ERRORMSG << "Missing glenohumeral_rotation_c lanbdmark" << endl;
+														}
+														else if (!m_meta.hasLandmark("glenohumeral_rotation_flexion")){
+														pInfo() << ERRORMSG << "Missing glenohumeral_rotation_flexion landmark" << endl;
+														}
+														else{*/
+														double angle = flexion_angle;
 
-							std::cout << "shoulder flexionj starts:" << std::endl;
-							main_repo.shoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
-							//										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
-							enableReposButton = true;
-							//}
+														std::cout << "shoulder flexionj starts:" << std::endl;
+														main_repo.shoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+														//										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+														enableReposButton = true;
+														//}
 
-							// Left 
-							break;
-						}
-						case 1: {
-							// Right
-							break;
-						}
-						}
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
-					break;
-				}
+														// Left 
+														break;
+											 }
+											 case 1: {
+														 // Right
+														 break;
+											 }
+											 }
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
+								  break;
+					   }
 
-				case 1:{
-					// Lateral Flexion
+					   case 1:{
+								  // Lateral Flexion
 
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+										  double angle = flexion_angle;
 
-					break;
-				}
+											std::cout << "shoulder flexionj starts:" << std::endl;
+											  main_repo.shoulderLateralFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+											  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+											enableReposButton = true;
 
-				case 2:{
-					// Twisting
+									  
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
 
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
-					break;
-				}
+								  break;
+					   }
 
-				}
-				break;
+					   case 2:{
+								  // Twisting
+
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.shoulderTwist(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
+									  //}
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
+								  break;
+					   }
+
+					   }
+					   break;
 			}
 
 			}
@@ -2645,602 +2623,605 @@ namespace piper {
 			switch (reposFunc){
 
 			case 1:{
-				// Knee
-				switch (reposType){
+					   // Knee
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
 
-					case 0:{
-						if (m_meta.hasGenericmetadata("Flesh_left_leg")){
-							pInfo() << "Perform Delaunnay : Flexion of left Knee";
-							pInfo() << "BOOL " << MAPPING_REPOSITIONING;
+								  case 0:{
+											 if (m_meta.hasGenericmetadata("Flesh_left_leg")){
+												 pInfo() << "Perform Delaunnay : Flexion of left Knee";
+												 pInfo() << "BOOL " << MAPPING_REPOSITIONING;
 
-							pDebug() << "Contour temp dir path " << tmpPath;
-							main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
-								MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Left_full_leg genericmetadata is not prsent ";
-						}
+												 pDebug() << "Contour temp dir path " << tmpPath;
+												 main_repo.Delaunay_Left_Leg_Repositioning(fem1, m_meta,
+													 MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Left_full_leg genericmetadata is not prsent ";
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
-						pInfo() << "Flexion of right Knee";
-						if (m_meta.hasGenericmetadata("Right_full_leg")){
-							pInfo() << "Perform Delaunnay : Flexion of right Knee";
-							pInfo() << "BOOL " << MAPPING_REPOSITIONING;
-							main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						else{
-							pCritical() << "Right_full_leg genericmetadata is not prsent ";
-						}
+								  case 1:{
+											 pInfo() << "Flexion of right Knee";
+											 if (m_meta.hasGenericmetadata("Right_full_leg")){
+												 pInfo() << "Perform Delaunnay : Flexion of right Knee";
+												 pInfo() << "BOOL " << MAPPING_REPOSITIONING;
+												 main_repo.DelaunayRightLegFlexion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 else{
+												 pCritical() << "Right_full_leg genericmetadata is not prsent ";
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 2:{
-				// Ankle
-				switch (reposType){
+					   // Ankle
+					   switch (reposType){
 
-				case 0:{
-					//Flexion 
-					switch (reposSide){
+					   case 0:{
+								  //Flexion 
+								  switch (reposSide){
 
-					case 0:{
+								  case 0:{
 
-						pInfo() << "delaunnay of left Ankle";
+											 pInfo() << "delaunnay of left Ankle";
 
-						main_repo.Delaunay_Left_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.Delaunay_Left_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 
+											 break;
+								  }
 
-						break;
-					}
-
-					case 1:{
-
-
-						main_repo.Delaunay_Right_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-
-						break;
-					}
-
-					}
-					break;
-				}
-
-				case 2:{
-					//Twisting
-					switch (reposSide){
-
-					case 0:{
-						pInfo() << "delaunnay of left Ankle";
-
-						main_repo.Delaunay_Left_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-
-						break;
-					}
-
-					case 1:{
+								  case 1:{
 
 
-						main_repo.Delaunay_Right_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+									  main_repo.Delaunay_Right_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
+											 break;
+								  }
+
+								  }
+								  break;
+					   }
+
+					   case 2:{
+								  //Twisting
+								  switch (reposSide){
+
+								  case 0:{
+									  pInfo() << "delaunnay of left Ankle";
+
+									  main_repo.Delaunay_Left_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								 
+											 break;
+								  }
+
+								  case 1:{
+
+
+									  main_repo.Delaunay_Right_Foot_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
 
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 3:{
-				// Hip 
-				float angle = flexion_angle;
+					   // Hip 
+					   float angle = flexion_angle;
 
 
 
-				switch (reposType){
+					   switch (reposType){
 
-				case 0:{
-					//Flexion
-					switch (reposSide){
+					   case 0:{
+								  //Flexion
+								  switch (reposSide){
 
-					case 0:{
+								  case 0:{
 
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-							main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					case 1:{
+								  case 1:{
 
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
 
-							main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.ReposContourHipRightFlexion(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Right Hip Repositioning ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 1:{
-					//Abduction
-					switch (reposSide){
+					   case 1:{
+								  //Abduction
+								  switch (reposSide){
 
-					case 0:{
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+								  case 0:{
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					case 1:{
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
+								  case 1:{
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Right Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipAbductionRight(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
-						}
+												 pInfo() << "Right Hip Abduction ends for angle " << flexion_angle;
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 2:{
-					//Twisting
-					switch (reposSide){
+					   case 2:{
+								  //Twisting
+								  switch (reposSide){
 
-					case 0:{
-						pInfo() << "Twisting of left Hip";
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+								  case 0:{
+											 pInfo() << "Twisting of left Hip";
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
-							pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipTwistLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
 
-						}
-						break;
-					}
+											 }
+											 break;
+								  }
 
-					case 1:{
-						pInfo() << "Twisting of right Hip";
-						VId sidnodes, tempselector;
-						VId hip_test;
-						if (!m_meta.hasGenericmetadata("hip_part_set"))
-						{
-							pCritical() << "Missing hip_part_set entity";
-						}
-						else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-						{
-							pCritical() << "Missing lower_full_leg_hip entity";
-						}
-						else{
-							pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+								  case 1:{
+											 pInfo() << "Twisting of right Hip";
+											 VId sidnodes, tempselector;
+											 VId hip_test;
+											 if (!m_meta.hasGenericmetadata("hip_part_set"))
+											 {
+												 pCritical() << "Missing hip_part_set entity";
+											 }
+											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
+											 {
+												 pCritical() << "Missing lower_full_leg_hip entity";
+											 }
+											 else{
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
-							m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-							m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
-							hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
-							hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-							main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
-							main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 main_repo.ReposContourHipRightTwisting(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
-							pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
-						}
-						break;
-					}
+												 pInfo() << "Left Hip Twisting ends for angle " << flexion_angle;
+											 }
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 4:{
-				// Neck
-				switch (reposType){
+					   // Neck
+					   switch (reposType){
 
-				case 0:{
-					//Flexion
-					pInfo() << "Flexion of neck";
-					if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-					{
-						pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-					}
-					else{
+					   case 0:{
+								  //Flexion
+								  pInfo() << "Flexion of neck";
+								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
+								  {
+									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
+								  }
+								  else{
 
-						main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-						//								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						pInfo() << " Flexion Finished ";
-					}
-					break;
-				}
+									  main_repo.Delaunay_neck_Repositioning(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+									  //								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+									  pInfo() << " Flexion Finished ";
+								  }
+								  break;
+					   }
 
-				case 2:{
-					//Twisting
-					if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-					{
-						pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-					}
-					else{
-						pInfo() << "Twisting of neck";
-						main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-					}
-					break;
-				}
+					   case 2:{
+								  //Twisting
+								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
+								  {
+									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
+								  }
+								  else{
+									  pInfo() << "Twisting of neck";
+									  main_repo.Delaunay_neck_twisting(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+								  }
+								  break;
+					   }
 
-				case 1:{
-					//Lateral Flexion
-					if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-					{
-						pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-					}
-					else{
-						pInfo() << "Lateral Flexion of neck";
-						//									  main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
-					}
-					break;
-				}
+					   case 1:{
+								  //Lateral Flexion
+								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
+								  {
+									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
+								  }
+								  else{
+									  pInfo() << "Lateral Flexion of neck";
+//									  main_repo.Delaunay_neck_lateral(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);   /// neck repositioning through delaunnay
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 5:{
-				// Elbow
-				switch (reposType){
+					   // Elbow
+					   switch (reposType){
 
-				case 0:{
-					//Flexion
-					switch (reposSide){
+					   case 0:{
+								  //Flexion
+								  switch (reposSide){
 
-					case 0:{
-						if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
-						{
-							pCritical() << "Missing Left_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Flexion of left Elbow";
-							main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+								  case 0:{
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Flexion of left Elbow";
+												 main_repo.DelaunayLeftElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
-						if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
-						{
-							pCritical() << "Missing Right_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Flexion of Right Elbow";
-							main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+								  case 1:{
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Flexion of Right Elbow";
+												 main_repo.DelaunayRightElbow(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 2:{
-					// Twisting
-					switch (reposSide){
+					   case 2:{
+								  // Twisting
+								  switch (reposSide){
 
-					case 0:{
-						if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
-						{
-							pCritical() << "Missing Left_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Twisting of left Elbow";
-							main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						break;
-					}
+								  case 0:{
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Twisting of left Elbow";
+												 main_repo.DelaunayLeftElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 break;
+								  }
 
-					case 1:{
-						if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
-						{
-							pCritical() << "Missing Right_arm_Flesh genericmetadata";
-						}
-						else{
-							pInfo() << "Twisting of right Elbow";
-							main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
-						break;
-					}
+								  case 1:{
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 {
+												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
+											 }
+											 else{
+												 pInfo() << "Twisting of right Elbow";
+												 main_repo.DelaunayRightElbowTwist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 6:{
-				// Wrist
-				switch (reposType){
+					   // Wrist
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
 
-					case 0:{
-						if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
-							pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
-						}
-						else{
-							pInfo() << "Flexion of left Wrist";
-							main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+								  case 0:{
+											 if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+												 pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
+											 }
+											 else{
+												 pInfo() << "Flexion of left Wrist";
+												 main_repo.DelaunayLeftWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
+								  case 1:{
 
-						if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
-							pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
-						}
-						else{
-							pInfo() << "Flexion of right Wrist ";
-							main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-						}
+											 if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+												 pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
+											 }
+											 else{
+												 pInfo() << "Flexion of right Wrist ";
+												 main_repo.DelaunayRightWrist(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 }
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				case 1:{
-					// Lateral Flexion
-					switch (reposSide){
+					   case 1:{
+								  // Lateral Flexion
+								  switch (reposSide){
 
-					case 0:{
-						pInfo() << "Lateral Flexion of left Wrist";
+								  case 0:{
+											 pInfo() << "Lateral Flexion of left Wrist";
 
-						break;
-					}
+											 break;
+								  }
 
-					case 1:{
-						pInfo() << "Lateral Flexion of right Wrist ";
+								  case 1:{
+											 pInfo() << "Lateral Flexion of right Wrist ";
 
-						break;
-					}
+											 break;
+								  }
 
-					}
-					break;
-				}
+								  }
+								  break;
+					   }
 
-				}
-				break;
+					   }
+					   break;
 			}
 
 			case 7:{
-				// Thorax
-				switch (reposType){
+					   // Thorax
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+					   case 0:{
+								  // Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-					break;
-				}
-				case 1:{
-					// Lateral Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-					break;
-				}
-				case 2:{
-					// Twisting
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   case 1:{
+								  // Lateral Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   case 2:{
+								  // Twisting
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-					break;
-				}
-				}
-				break;
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 8:{
-				// Lumbar
-				switch (reposType){
+					   // Lumbar
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+					   case 0:{
+								  // Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-					break;
-				}
-				case 1:{
-					// Lateral Flexion
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-					break;
-				}
-				case 2:{
-					// Twisting
-					main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-					break;
-				}
-				}
-				break;
+								  break;
+					   }
+					   case 1:{
+								  // Lateral Flexion
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   case 2:{
+								  // Twisting
+								  main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+								  break;
+					   }
+					   }
+					   break;
 			}
 
 			case 9:{
-				// Shoulder
-				switch (reposType){
+					   // Shoulder
+					   switch (reposType){
 
-				case 0:{
-					// Flexion
-					switch (reposSide){
-					case 0:{
-						// Left
-						main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+					   case 0:{
+								  // Flexion
+								  switch (reposSide){
+								  case 0:{
+											 // Left
+											 main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
-					break;
-				}
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
+								  break;
+					   }
 
-				case 1:{
-					// Lateral Flexion
+					   case 1:{
+								  // Lateral Flexion
 
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+									  main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
 
-					break;
-				}
+								  break;
+					   }
 
-				case 2:{
-					// Twisting
+					   case 2:{
+								  // Twisting
 
-					switch (reposSide){
-					case 0:{
-						// Left 
-						break;
-					}
-					case 1: {
-						// Right
-						break;
-					}
-					}
-					break;
-				}
+								  switch (reposSide){
+								  case 0:{
+											 // Left 
+											  main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 
-				}
-				break;
+											 break;
+								  }
+								  case 1: {
+											  // Right
+											  break;
+								  }
+								  }
+								  break;
+					   }
+
+					   }
+					   break;
 			}
 
 			}
@@ -3466,7 +3447,9 @@ namespace piper {
 			else{
 				pCritical() << "file does not exist";
 			}
-			createSkinHeadNeck();
+
+			if (m_meta.hasEntity("Skin_of_neck") && m_meta.hasEntity("Skin_of_head"))
+				createSkinHeadNeck();
 
 
 		}
@@ -3702,7 +3685,7 @@ namespace piper {
 
 		void ContourDeformation::setResultinHistory(QString const& historyName) {
 			void(*setResultinHistoryWrapper)(piper::contourdeformation::ContourDeformation*, void (piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const&)
-				= &piper::wrapClassMethodCall < piper::contourdeformation::ContourDeformation, void(piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const& > ;
+				= &piper::wrapClassMethodCall < piper::contourdeformation::ContourDeformation, void(piper::contourdeformation::ContourDeformation::*)(std::string const&), std::string const& >;
 
 			Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
 				this, &piper::contourdeformation::ContourDeformation::doSetResultinHistory, historyName.toStdString()),
@@ -3727,14 +3710,14 @@ namespace piper {
 		}
 
 		void ContourDeformation::ui_initializeTargetsBusyIndicator(){
-			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::initializeTargets, this), false, false, false, false, false);
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::initializeTargets, this ), false, false, false, false, false);
 		}
-
+		
 		void ContourDeformation::initializeTargets(){
 			m_tsynth.init();
 			m_tsynth.calculateReposParameters();
 		}
-
+		
 		void ContourDeformation::ui_processNextTargetBusyIndicator(){
 			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::processNextTarget, this), false, false, false, false, false);
 		}
@@ -3744,7 +3727,7 @@ namespace piper {
 			int currentElementIndex = m_tsynth.currentElementStatus.first;
 			int currentDofIndex = m_tsynth.currentElementStatus.second;
 			if (currentElementIndex >= m_tsynth.CLElementVector.size()){
-				m_tsynth.reposParameters = { -1, -1, -1, -1 };
+				m_tsynth.reposParameters = {-1,-1,-1,-1};
 				return;
 			}
 			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
@@ -3768,7 +3751,7 @@ namespace piper {
 			std::cout << "\nParameters calculated : reposFunc = " << reposParams.at(0) << "\treposType =" << reposParams.at(1) << "\treposSide =" << reposParams.at(2) << "\treposAngle =" << reposParams.at(3);
 			// Angle threshold of 2 degrees 
 			double angle = reposParams.at(3);
-			while (angle < 2 && angle > -2){
+			while (angle < 2 && angle > -2){	
 				processNextTarget();
 			}
 		}
@@ -3861,25 +3844,6 @@ namespace piper {
 			MetaEditor metaEditor;
 			metaEditor.addEntity("Skin_head_neck", vid1D, vid2D, vid3D, 0);
 			std::cout << 4;
-		}
-
-		void ContourDeformation::loadTargets() {
-			for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
-				cout << bodysectiondimtarget.name() << std::endl;
-			}
-			cout << "###########################################" << std::endl;
-			auto actors = Context::instance().display().GetDisplayActors();
-			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
-			{
-				cout << it->first << std::endl;
-			}
-			cout << "###########################################" << std::endl;
-		}
-
-		void ContourDeformation::doLoadTargetsFromFile(std::string const& targetFile)
-		{
-			Context::instance().project().loadTarget(targetFile);
-			loadTargets();
 		}
 	}
 }
