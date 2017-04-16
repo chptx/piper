@@ -63,7 +63,7 @@ def init(moduleName) :
         except BaseException, e:
             piper.app.logDebug(str(e)+" - ignored")
     global model
-    model = SofaPiper.sml.Model(moduleName)
+    model = SofaPiper.sml.Model(doPaintBoneCapsule = piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"))
     if piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"):
         model.addSoftTissueContact({"capsule"}, doCollision="all")
         model.addSoftTissueContact({"ligament"}, doCollision="insert")

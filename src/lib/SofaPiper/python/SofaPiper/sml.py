@@ -24,7 +24,7 @@ class Model(SofaPython.sml.Model):
         "Left_thigh":  ["Skin_of_body_proper", "Skin_of_left_free_lower_limb"],
         "Right_thigh": ["Skin_of_body_proper", "Skin_of_right_free_lower_limb"] }
 
-    def __init__(self, moduleName):
+    def __init__(self, doPaintBoneCapsule=False):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
@@ -77,7 +77,7 @@ class Model(SofaPython.sml.Model):
                     piper.app.logWarning("no 2D or 3D element in bone "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("bone")
-                    if piper.sofa.project().moduleParameter().getBool(moduleName, "capsuleEnabled") and solid.name in self.articularCapsuleBoneMetadata:
+                    if doPaintBoneCapsule and solid.name in self.articularCapsuleBoneMetadata:
                         for metadata in self.articularCapsuleBoneMetadata[solid.name]:
                             group = self.getMeshGroupFromGenericMetadata(hbmModel.fem(), entity, metadata)
                             group.tags.add("capsule")
