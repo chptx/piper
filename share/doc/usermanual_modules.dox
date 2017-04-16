@@ -33,7 +33,7 @@ Several options are then possible to transform the HBM using this pre-position a
 
 In all cases, the use of the \ref meshoptimTranssmoothing after positioning was found to greatly improve the results. In some cases (for smaller motion), the pre-position may be directly used and lead to a plausible and runnable model after smoothing. 
 
-\section secModulePositioningIntro Scaling in PIPER: overview
+\section secModuleScalingIntro Scaling in PIPER: overview
 HBM Scaling approaches seem more widespread in the literature than positioning approaches.
 The PIPER framework provides several tools than greatly can help with HBM scaling mainly based on anthropometric dimensions or landmarks (unfortunately, no module using Statistical Shape Models could be integrated yet)
 The main modules provided include: 
