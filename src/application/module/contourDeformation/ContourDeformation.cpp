@@ -2282,29 +2282,9 @@ namespace piper {
 									  //right
 								  case 1:{
 
-											 pInfo() << "Left " << endl;
-											 if (!m_meta.hasEntity("Right_radius"))
-											 {
-												 pCritical() << "Missing Right_radius entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_ulna"))
-											 {
-												 pCritical() << "Missing Right_ulna entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_hand_skeleton"))
-											 {
-												 pCritical() << "Missing Right_hand_skeleton entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_humerus"))
-											 {
-												 pCritical() << "Missing Right_humerus entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
 											 {
 												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 											 }
 											 else{
 
