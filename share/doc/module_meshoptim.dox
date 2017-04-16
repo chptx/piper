@@ -41,7 +41,7 @@ The second mode switches to a standard 3D view of the model. Most of the quality
 
 \section qualitymetrics Quality metrics
 \subsection meshoptimVtktoolkit VTK toolkit Quality metrics
-[VTK toolkit (http:www.vtk.org)] integrates quality metrics defined in the [Verdict Library]. The metrics are computed on 2D and 3D elements (pyramid and penta element metrics are not available in the [Verdict Library]).\n
+The [VTK toolkit] integrates quality metrics defined in the [Verdict Library]. The metrics are computed on 2D and 3D elements (pyramid and penta element metrics are not available in the [Verdict Library]).\n
 These metrics are not used for any optimization. It is possible to display them in every module that utilizes the 3D view. You can bring it up using the "Element Quality" button in the right panel.\n
 Figure \ref II "Color by Quality" shows the options window for this method. You can choose from a number of quality metrics and set-up up to three quality ranges, each of which will be colored by a different color scheme. Upon pressing the "Display" button, the quality will be computed for each element for which the metric is defined and the elements will be colored. You can save the results to a file using the "Save Quality" button.\n
 Setting up the ranges is simple - tick a checkbox for each range you want to use, then enter the desired thresholds. The extremes of the ranges will be automatically modified so that no two ranges overlap.\n
@@ -55,7 +55,7 @@ If you check the "Use relative quality" checkbox, you can specify a "baseline" m
 \anchor II \image html meshoptimVTKColor.png "Color by Quality" width=0.7\textwidth
 \image latex meshoptimVTKColor.png "Color by Quality" width=0.8\textwidth
 
-[VTK toolkit (http:www.vtk.org)]: http:www.vtk.org
+[VTK toolkit]: http://www.vtk.org
 [Verdict Library]: http://www.csimsoft.com/download?file=Documents/sand20071751.pdf
 
 \subsection mesquitetoolkit MESQUITE Quality metrics
