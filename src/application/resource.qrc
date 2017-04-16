@@ -214,5 +214,7 @@
         <file>icon/pinIcon_atached.png</file>
         <file>qml/Piper/ModuleButton.qml</file>
         <file>icon/module_background.png</file>
+        <file>qml/PiperSofa/qmldir</file>
+        <file>qml/PiperSofa/ReloadButton.qml</file>
     </qresource>
 </RCC>

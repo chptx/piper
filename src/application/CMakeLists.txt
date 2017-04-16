@@ -109,6 +109,12 @@ set(QML_FILES
     qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
     qml/Piper/qmldir
+#
+# PiperSofa qml module
+#
+    qml/PiperSofa/ReloadButton.qml
+    qml/PiperSofa/qmldir
+
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml
 #
