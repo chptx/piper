@@ -1,5 +1,7 @@
 /*! \page modulePhysPosiDeform Physics-based Fine-Positioning Module
 
+\section secPhysPosiDeformOverview Overview
+
 This module implements the same numerical method as in the \ref modulePhysPosiInter. Compared to it, more degrees of freedom are added to simulate the soft tissue so as to get a high quality deformation of the model. As a consequence the simulation runs slower and is not interactive.
 
 - \b Parameters: voxelSize, affine density (voxelCoarsening is 1)
@@ -7,6 +9,8 @@ This module implements the same numerical method as in the \ref modulePhysPosiIn
 - <b>Target Input</b>: any user defined target (fixed bone, joint, frame to frame, landmark) can be loaded, however the standard workflow is to load bones inertia position created in the \ref modulePhysPosiInter.
 - <b>Target Output</b>: None
 - <b>Output</b>: updated model nodes
+
+\author Thomas Lemaire - INRIA
 
 \section secModulePhysPosiDeformParam Parameters
 - <b>voxel size</b>: decrease this value to have more precise deformation field, increase it to have faster loading time
