@@ -9593,24 +9593,28 @@ namespace piper {
 
 		void MainRepositioning::RightElbowBoneRepos(double angle, FEModel& fem1 , hbm::FEModel const& fem, Metadata& meta_ent){
 
-			NodePtr ax1(new Node);
-			NodePtr ax2(new Node);
-			SId nid_content;
 
-			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_1);
-			//ax1 = fem1.get<Node>(*nid_content.begin());
-			//nid_content = repo.getLandmarks(fem1, meta_ent, flexion_axis_2);
-			//ax2 = fem1.get<Node>(*nid_content.begin());
-//			ax1;
-//			ax2;
-			Id id = ax1->getId(); //piper id attributed to the new node
+
+			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
+			Coord coord;	/*!< To store the coordinates of a Node */
 			double axx, axy, axz;
-			axx = 19.895;
-			axy = +208.383;
-			axz = -224.504;
-			ax2->setCoord(axx, axy, axz);
-			axy = +248.383;
-			ax1->setCoord(axx, axy, axz);
+
+			//			axx = 19.895;
+			//			axy = -248.383;
+			//			axz = -224.504;
+
+			Coord flexion_axis_a;
+			//			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
+			flexion_axis_a = meta_ent.landmark("Lateral_epicondyle_of_right_humerus").position(fem);
+
+			Coord flexion_axis_b;
+			//			flexion_axis_b = meta_ent.landmark("left_elbow_medial_flexion_axis").position(fem);
+			flexion_axis_b = meta_ent.landmark("Medial_epicondyle_of_right_humerus").position(fem);
+
+
+			vectors ax2(flexion_axis_a[0], flexion_axis_a[1], flexion_axis_a[2]);
+			//			axy = -208.383;
+			vectors ax1(flexion_axis_b[0], flexion_axis_b[1], flexion_axis_b[2]);
 
 
 			VId radius, ulna, hand, humerus;
@@ -9839,10 +9843,10 @@ namespace piper {
 			//			axz = -224.504;
 
 			Coord flexion_axis_a;
-			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
+			flexion_axis_a = meta_ent.landmark("Lateral_epicondyle_of_left_humerus").position(fem);
 
 			Coord flexion_axis_b;
-			flexion_axis_b = meta_ent.landmark("left_elbow_medial_flexion_axis").position(fem);
+			flexion_axis_b = meta_ent.landmark("Medial_epicondyle_of_left_humerus").position(fem);
 
 
 			vectors ax2(flexion_axis_a[0], flexion_axis_a[1], flexion_axis_a[2]);
@@ -9881,45 +9885,33 @@ namespace piper {
 
 		void MainRepositioning::RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath){
 
+
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			double axx, axy, axz;
 
-			axx = 19.895;
-			axy = 208.383;
-			axz = -224.504;
+			//			axx = 19.895;
+			//			axy = -248.383;
+			//			axz = -224.504;
 
-			vectors axis2(axx, axy, axz);
-			axy = 248.383;
-			vectors axis1(axx, axy, axz);
+			Coord flexion_axis_a;
+			//			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
+			flexion_axis_a = meta_ent.landmark("Lateral_epicondyle_of_right_humerus").position(fem);
 
-			std::vector<hbm::Contour*> upperhand;
-			std::string name;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->name;
-			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->brcont;
-
-			std::vector<hbm::Contour*> elbow;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->name;
-			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->jointcont;
-
-			std::vector<hbm::Contour*> forearm;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			Coord flexion_axis_b;
+			//			flexion_axis_b = meta_ent.landmark("left_elbow_medial_flexion_axis").position(fem);
+			flexion_axis_b = meta_ent.landmark("Medial_epicondyle_of_right_humerus").position(fem);
 
 
-			std::vector<hbm::Contour*> forehand;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			forehand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			vectors axis2(flexion_axis_a[0], flexion_axis_a[1], flexion_axis_a[2]);
+			//			axy = -208.383;
+			vectors axis1(flexion_axis_b[0], flexion_axis_b[1], flexion_axis_b[2]);
 
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
-
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
+			std::vector<hbm::Contour*> upperhand = meta_ent.ctrl_line.getBodyRegion("Right_arm")->brcont;
+			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowr")->jointcont;
+			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Right_forearm")->brcont;
+			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Right_hand")->brcont;
 
 
 			for (int i = 0; i<upperhand.size(); i++)
@@ -10029,10 +10021,12 @@ namespace piper {
 			//			axz = -224.504;
 
 			Coord flexion_axis_a;
-			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
+//			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
+			flexion_axis_a = meta_ent.landmark("Lateral_epicondyle_of_left_humerus").position(fem);
 
 			Coord flexion_axis_b;
-			flexion_axis_b = meta_ent.landmark("left_elbow_medial_flexion_axis").position(fem);
+//			flexion_axis_b = meta_ent.landmark("left_elbow_medial_flexion_axis").position(fem);
+			flexion_axis_b = meta_ent.landmark("Medial_epicondyle_of_left_humerus").position(fem);
 
 
 			vectors axis2(flexion_axis_a[0], flexion_axis_a[1], flexion_axis_a[2]);
@@ -10044,18 +10038,6 @@ namespace piper {
 			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
 			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
 			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
-
-
-
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_b");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors elbow_flexion_axis_a(coord[0], coord[1], coord[2]);
-
-
-			nid_content = repo.getLandmarks(fem, meta_ent, "elbow_flex_axis_a");
-			coord = fem.get<Node>(*nid_content.begin())->get();
-			vectors elbow_flexion_axis_b(coord[0], coord[1], coord[2]);
 
 
 			for (int i = 0; i<upperhand.size(); i++)
@@ -10326,6 +10308,7 @@ namespace piper {
 
 		void MainRepositioning::LeftElbowTwistContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, string tmpPath){
 
+
 			std::string radius_axis_a = "radius_axis_a_left";
 			std::string radius_axis_b = "radius_axis_b_left";
 			std::string ulna_axis_a = "ulna_axis_a_left";
@@ -10351,23 +10334,11 @@ namespace piper {
 			ul_ax2 = fem.get<Node>(*nid_content.begin());
 
 
-			std::vector<hbm::Contour*> upperhand;
-			std::string name;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->name;
-			upperhand = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+			std::vector<hbm::Contour*> upperhand = meta_ent.ctrl_line.getBodyRegion("Left_arm")->brcont;
+			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
+			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
+			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
 
-			std::vector<hbm::Contour*> elbow;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->name;
-			elbow = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
-
-			std::vector<hbm::Contour*> forearm;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-
-
-			std::vector<hbm::Contour*> forehand;
-			name = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->name;
-			forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 
 			int count = 0;
 			size_t totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
