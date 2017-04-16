@@ -39,6 +39,7 @@ ModuleLayout
                     shortcutChar: 'T'
                     toolWindow: targetDimension
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Define Anthropoometric dimension target values."
                 }
                 Button {
                     id: savetargetButton
@@ -63,6 +64,7 @@ ModuleLayout
                     shortcutChar: 'M'
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to create, edit, import Anthropoometric model (.xml)."
                 }
                 ModuleToolWindowButton {
                     id: dimensionButton
@@ -70,6 +72,7 @@ ModuleLayout
                     shortcutChar: 'L'
                     toolWindow: bodyDimension
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to create, edit anthropometric dimensions on model."
                 }
                 ModuleToolWindowButton {
                     id: targetbodydimButton
@@ -77,6 +80,7 @@ ModuleLayout
                     shortcutChar: 'T'
                     toolWindow: persoSourceTargetDialog
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to edit current anthropometric dimension values on model and target values."
                 }
                 ModuleToolWindowButton {
                     id: krigingdeformationButton
@@ -84,6 +88,7 @@ ModuleLayout
                     shortcutChar: 'P'
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to apply, save the transformation."
                 }
 
             }
@@ -166,6 +171,7 @@ ModuleLayout
             id: savetargetAction
             text: qsTr("Save Target")
             onTriggered: myBodySectionPersonalizing.saveTargets()
+            tooltip: "Save current target values for anthropometric dimensions in a new list of anthropometric targets (deleting previous one)."
         }
 
         PersoSourceTargetDialog {

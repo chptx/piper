@@ -196,23 +196,24 @@ ModuleToolWindow
         text: qsTr("New Component")
         onTriggered:
             nameComponentDialog.open()
+        tooltip: "Define a new component (segment or section)."
     }
     Action {
         id: editComponent
-        text: qsTr("Edit Component")
+        text: qsTr("Edit selected component")
         onTriggered:
             anthropoComponent.show()
     }
     Action {
         id: deleteComponent
-        text: qsTr("Delete Component")
+        text: qsTr("Delete selected component")
         onTriggered: {
             _myBodySectionPersonalizing.deleteComponent(window.currentComponent)
         }
     }
     Action {
         id: deleteComponentAndChild
-        text: qsTr("Delete Component and Child")
+        text: qsTr("Delete component and child")
         onTriggered:
             _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
@@ -261,14 +262,14 @@ ModuleToolWindow
     Action {
         id: importAnthropoModel
         text: qsTr("Import Anthropo. Model")
-        tooltip: qsTr("Import Anthropometric Model")
+        tooltip: qsTr("Import Anthropometric Model for a xml file.")
         onTriggered: {
             openBodySectionDialog.open()
         }
     }
     FileDialog {
         id: openBodySectionDialog
-        title: qsTr("Export Anthropo. Model")
+        title: qsTr("Import Anthropometric Model")
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
             myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
@@ -283,13 +284,14 @@ ModuleToolWindow
     }
     Action {
         id: exportAction
-        text: qsTr("Export Body Section")
+        text: qsTr("Export Anthropo. Model")
+        tooltip: qsTr("Export Anthropometric Model in a xml file.")
         onTriggered: exportBodySectionDialog.open()
     }
 
     FileDialog {
         id: exportBodySectionDialog
-        title: qsTr("export Body Section file")
+        title: qsTr("Export Anthropometric Model")
         selectExisting: false
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
