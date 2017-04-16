@@ -480,6 +480,15 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
                 emit this->currentComponentChanged();
             else if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent)) {
+                //update ass model between dimension and model components
+                if (m_currentComponent.size() > 0) {
+                    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                }
+                else {
+                    m_assBodycomponentSection->clear();
+                    m_assBodycomponentSegment->clear();
+                }
                 emit this->currentBodyDimChanged();
             }
             m_BodyLengthSourceTarget->construct(m_anthropoModel, "segment");
@@ -519,6 +528,8 @@ namespace piper {
             vlistsec.insert(vlistsec.end(), vbodysection.begin(), vbodysection.end());
             m_listBodysection->init(vlistsec);
             emit this->listBodysectionChanged();
+
+
         }
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
