@@ -39,8 +39,7 @@ The second mode switches to a standard 3D view of the model. Most of the quality
 \image latex meshoptim1.png "Module Main Window" width=0.8\textwidth
 
 
-\section qualitymetrics Quality metrics
-\subsection meshoptimVtktoolkit VTK toolkit Quality metrics
+\section meshoptimVtktoolkit VTK toolkit Quality metrics
 The [VTK toolkit] integrates quality metrics defined in the [Verdict Library]. The metrics are computed on 2D and 3D elements (pyramid and penta element metrics are not available in the [Verdict Library]).\n
 These metrics are not used for any optimization. It is possible to display them in every module that utilizes the 3D view. You can bring it up using the "Element Quality" button in the right panel.\n
 Figure \ref II "Color by Quality" shows the options window for this method. You can choose from a number of quality metrics and set-up up to three quality ranges, each of which will be colored by a different color scheme. Upon pressing the "Display" button, the quality will be computed for each element for which the metric is defined and the elements will be colored. You can save the results to a file using the "Save Quality" button.\n
@@ -58,7 +57,7 @@ If you check the "Use relative quality" checkbox, you can specify a "baseline" m
 [VTK toolkit]: http://www.vtk.org
 [Verdict Library]: http://www.csimsoft.com/download?file=Documents/sand20071751.pdf
 
-\subsection mesquitetoolkit MESQUITE Quality metrics
+\section mesquitetoolkit MESQUITE Quality metrics
 
 [MESQUITE Quality metrics] are defined on 2D and 3D elements but only 3D elements metrics are considered in this module. Inverse mean ratio metric and untangle Beta metric (to detect inverted elements) are computed.
 
@@ -83,16 +82,14 @@ The button  "Apply Mesh Optimization" launches the optimisation process - see \r
 
 [MESQUITE Quality metrics]: https://trilinos.org/oldsite/packages/mesquite/ 
 
-\section methods Improving the mesh quality
-
-\subsection meshimprover Improving mesh quality using Mesquite metrics
+\section meshimprover Improving mesh quality using Mesquite metrics
 
 The second part of the Mesquite Options window allows you to perform some mesh optimization. The GUI for optimization is enabled only if quality is computed and up to date - you have to use the "Compute Quality" button before the optimization.\n
 The optimization is applied on each part (list in the table) with elements that not respect quality criteria. When mesh optimization is applied, each part is optimized individually. Nodes at the free surface of the part are defined as fixed nodes. When an element with quality that does not respect a specified criterion has nodes that are used in the entities that make the skin (use the provided "Select skin entities" box to defines which entities belong to skin), these nodes are not set fixed to allow improvement of this element. The criteria to use can be modified in the "Optimization options" part of the Mesquite Options window (see Figure \ref I "Module Main Window", window labeled by 4), namely you can specify to improve the mean ratio metric and also set the threshold that should be used to determine what is an acceptable quality; and you can specify whether to attempt to remove inverted elements or not (this is only a binary choice with no further parameters).\n
 You can use the "Select elements below threshold" button to perform a selection of elements. If you need to select elements above the threshold instead, simply use the "invert element selection" from the standard \c Picking menu.\n
 If you specified that you want to use the relative quality in the "Quality options" part of the Mesquite Options window, the value of the mean ratio threshold will also be relative - value of 0 will mean elements that have the same quality both in the current and baseline mesh, negative values will be elements that have lower quality now than in the baseline mesh and positive values mean elements that improve their quality in comparison to the baseline mesh.
 
-\subsection surfacesmooth Smoothing the surface of an entity
+\section surfacesmooth Smoothing the surface of an entity
 The surface smoothing method uses a windowed sinc function interpolation filter to relax the node positions on a surface of an entity (also known as Taubin smoothing). This means that only 2D elements (triangles, quadrilaterals...) will be take into account for the smoothing. Therefore, this method is useful in preprocessing surfaces that you intend to use as targets for \ref meshoptimTranssmoothing or similar purposes, or fixing small defects, but will not increase the quality of the model too much in terms of its suitability for FE simulation as problems are often in the 3D elements.\n
 After the smoothing is finished, a new model history is always added, so you can undo the smoothing at will. Apart from starting the smoothing process by pressing the "Smooth surface" button, there are three options you can change in the GUI of the method:\n
 <ul>
@@ -138,25 +135,45 @@ Lastly, the two checkboxes below the sliders serve to automatically create selec
 \anchor V \image html meshoptimCreaseDetBoxSelect.png "Surface crease damage detection, selection by box" width=0.7\textwidth
 \image latex meshoptimCreaseDetBoxSelect.png "Surface crease damage detection, selection by box" width=0.8\textwidth
 
-\subsection meshoptimTranssmoothing Transformation smoothing
-Mesh smoothing algorithms usually smooth the mesh based on some general quality metrics. However, smoothing disconnected groups of elements independently could lead to penetrations between them if the boundary is not kept, and to insufficient correction if it is. In the case of positioning and personalization, the user has access to the mesh before the deformation that potentially caused the damaged (assuming the initial model quality is acceptable). This transformation smoothing method takes this "baseline model" and the target model obtained from positioning or personalization and creates a smooth transformation of the former to the latter. This has the advantage of working with the entire model at once while not generating penetrations (as long as the transformation is smooth). A publication on this approach is being prepared. PIPER currently provides one algorithm to perform this transformation smoothing - Kriging "in a box".\n
-The algorithm applies the dual kriging interpolation (F. Trochu, "A contouring program based on Dual Kriging interpolation", Engineering With Computers, Vol.9, pp. 160-177, 1993) to nodes within a specified box. The region to which the kriging will be applied is based solely on the selection boxes - neither on which nodes are selected, nor on which elements are selected, only on the boxes themselves. You can create the boxes manually using the "Picking" toolbox or in the \ref creasedetection. Check the "See selection boxes" in order to visualize them. When using the "Picking" toolbox, it does not matter whether you are creating the boxes in the node selection or element selection mode - only the boxes themselves will be considered.\n<i>Hint: hold CTRL when drawing the box to activate the de-selection mode. This way, nothing inside the box will actually be selected.</i>\n
-Entities specified in the "Select target entities"-box are taken as a target. This means that nodes on the selected entities will be considered as control points for the kriging (but of course only those that are in a box) and all other nodes will be transformed according to them. Therefore, it is advised to use other optimization techniques, namely \ref surfacesmooth to preprocess the surface of the entities that you want to use so that it makes a good target. Apart from those control points, a special set of control points is chosen from among the internal flesh nodes and that is nodes that are near the boundary of the box. These nodes are assigned some nugget, i.e. a numerical parameter that relaxes the interpolation, so that they do not have to exactly match the position of their counterparts in the target mesh, but will still be reasonably close. This is done in order to avoid sharp transitions between areas inside and outside of the box.\n
-If the nugget assigned to an entity is 0, only the surface nodes of that entity are taken as control points. The internal nodes are not used at all - neither as control, nor as points to krige, their coordinates will remain unchanged after the process. This is done in order to decrease the amount of control points, thus increasing the speed of the computation, without affecting the quality of the output.\n
-Figure \ref VI "Kriging in a box GUI" shows the option window for kriging in a box, here is an explanation of the available options (going from the top to bottom):
-<ol>
-<li>Smooth by kriging button: this will run the kriging. Please note that for larger models and/or selected areas, this action can take up to several minutes. The button will not be available until you have some model opened and also until you specify the baseline model.\n
-<c>Hint: if you see the message "Smoothing not processed, check if all required parameters are set", may mean that some of the required parameters are not set or that there is no selection box.</c>
-<li>Baseline model selection: loads the baseline model from file or model history. Please refer to the Surface crease detection section \ref baselineSelect "above" for details
-<li>Box splitting options (available in the global parameter menu): the complexity of kriging grows rapidly with increasing amount of nodes, which makes the "divide and conquer" paradigm fit to apply here. By splitting a box that is too large, the computation time can be greatly enhanced without sacrificing much in terms of quality of the interpolation. The first two input text boxes allow you to specify a number of control points and total points inside the box. If the box has more, it will be recursively split into two until those thresholds are satisfied. The slider below allows to set some overlap between those split boxes to ensure that there are no big discrepancies on their boundary, i.e. so that the interpolation still behaves more or less as if it was only a single box.
-<li>Nuggets: another five lines of controls serve to set up nuggets of internal flesh control points, skin control points and bone control points. You can either check the "Compute nuggets of internal flesh / skin control points based on distance" to set the nuggets automatically (nugget will be equal to a negation of square of the shortest distance to a bone), or set it manually (if you uncheck the box) in the text box below. Note that the nugget should be a negative number.\n
-The internal flesh control points are the control points selected from among flesh nodes on the boundaries of the boxes (see explanation above).\n
-The skin control points are nodes of all skin/flesh entities from among the chosen targets. By default, the nugget is set to be computed also according to the distance to bones. Therefore, the skin nodes will be allowed to move a bit in order to improve the global result of the interpolation. However, if you pre-processed the skin somehow and you want the skin nodes to be preserved, set the nugget to zero.\n
-The bone control points are the nodes of all selected bony target entities. By default it is zero, so the kriging will not change the coordinates of bone nodes at all. Setting this to a non-zero value can be useful if you are smoothing the results of some personalization process that changed the skeleton.
-<li>Decimate control points: If this option is checked, it will be ensured that there is no control node that has another control node as a direct neighbor, i.e. it is connected to it by an edge. This is useful if you work with a very detailed dataset with dense node distribution, as it can increase computation time without any changes to the quality of the output.
-<li>Progressive kriging: this checkbox controls how are treated nodes that belong to more than one box, you can read the explanation directly in the GUI. In most cases, this option will not have a large impact on the results, but feel free to experiment with it.
-<li>See selection boxes: only a convenience checkbox - it is the same as the one in the "Picking" toolbox.
-</ol>
+\section meshoptimTranssmoothing Transformation smoothing
+\subsection meshoptimTranssmoothingoverview Overview
+Mesh smoothing algorithms usually smooth the mesh based on some general quality metrics. However, smoothing disconnected groups of elements independently could lead to penetrations between them if the boundary is not kept, and to insufficient correction if it is. In the case of positioning and personalization, the user has access to the mesh before the deformation that potentially caused the damaged (assuming the initial model quality is acceptable). This transformation smoothing method takes this "baseline model" and the target model obtained from positioning or personalization and creates a smooth transformation of the former to the latter. This has the advantage of working with the entire model at once while not generating penetrations (as long as the transformation is smooth). A publication on this approach is being prepared. PIPER currently provides one algorithm to perform this transformation smoothing. It is based on dual Kriging interpolation (see \ref modulekriging).
+
+\subsection meshoptimTranssmoothingbasic Basic smoothing with default parameters
+The first step is to select a baseline model (from file or model history. Please refer to the Surface crease detection section \ref baselineSelect "above" for details) as the transformation will be smoothed between the baseline and the current model.
+
+The region in which the transformation is smoothed is solely based on selection boxes. You can create the selection boxes manually using the "Picking" toolbox or with the \ref creasedetection. When using the "Picking" toolbox, it does not matter whether you are creating the boxes in the node selection or element selection mode - only the boxes themselves will be considered.\n
+<i>Hint: check the "See selection boxes" in order to visualize them. Hold CTRL when drawing the box to activate the de-selection mode. This way, nothing inside the box will actually be selected.</i>
+
+Entities selected with "Select target entities" are used to constrain the transformation, i.e. taken as a target. This means that nodes on the selected entities will be considered as control points for the kriging (but of course only those that are in a selection box) and all other nodes will be transformed according to them. 
+
+Once target entities and selection boxes have been selected, you can start the smoothing by pushing the "Smooth by kriging" button. <b>Please note that for larger models and/or selected areas, this action can take up to several minutes. </b>
+
+
+\remarks 
+- it is advised to use other techniques such as \ref surfacesmooth or external surface editing to pre-process the surface of the entities selected for target until they are deemed acceptable (as transformation smoothing will not affect them)
+- for transformation smoothing after positioning, bones should be selected to ensure they are kept rigid. 
+- you only want to smooth the soft tissues between the bones and the skin, then both have to be selected as targets.
+- The "Smooth by kriging" button will not be available both current and baseline model are specified.
+- if you see the message "Smoothing not processed, check if all required parameters are set", may mean that some of the required parameters are not set or that there is no selection box.
+
+Figure \ref VI "Smooth transformation" shows the option window.
+
+<!-- pb: some of this should be moved to kriging as it is the same for different processes and makes it difficult to follow --> 
+\subsection meshoptimTranssmoothingadvanced Details and advanced parameters
+Advanced parameters are related to (1) the "strength" of the smoothing allowed on both parts that are smoothed and on the entities selected for targets ("nugget" parameter), and (2) the strategy to deal with the large amount of control points typically used in the process (computing cost issues). The parameters and options are described below. Experimenting with a small model or region can be helpful to better understand their effects.
+
+Apart from the control points of the selected entities, a set of control points is chosen from the internal flesh nodes near the boundary of the selection box. These nodes are assigned some nugget, i.e. a numerical parameter that relaxes the interpolation, so that they do not have to exactly match the position of their counterparts in the target mesh, but will still be reasonably close. This is done in order to avoid sharp transitions between the inside and the outside of the selection box.\n
+If the nugget assigned to an entity is 0, only the surface nodes of that entity are taken as control points. The internal nodes are not used at all - neither as control, nor as points affected by the smoothing, and their coordinates will remain unchanged after the process. This is done to increase the speed of the computation and does not affect the quality of the smoothing .\n
+
+Another five lines of controls serve to set up nuggets of internal flesh control points, skin control points and bone control points. 
+- You can either check the "Compute nuggets of internal flesh / skin control points based on distance" to set the nuggets automatically (nugget will be equal to a negation of square of the shortest distance to a bone), or set it manually (if you uncheck the box) in the text box below. Note that the nugget should be a negative number.
+The internal flesh control points are the control points selected from among flesh nodes on the boundaries of the boxes (see explanation above). The skin control points are nodes of all skin/flesh entities from among the selected targets. By default, the nugget is set to be computed also according to the distance to bones. Therefore, the skin nodes will be allowed to move a bit in order to improve the global result of the interpolation. However, if you pre-processed the skin somehow and you want the skin nodes to be preserved, set the nugget to zero.\n
+- The bone control points are the nodes of all selected bony target entities. By default it is zero, so the kriging will not change the coordinates of bone nodes at all. Setting this to a non-zero value can be useful if you are smoothing the results of some scaling process that changed the skeleton.
+- Decimate control points: If this option is checked, it will be ensured that there is no control node that has another control node as a direct neighbor, i.e. it is connected to it by an edge. This is useful if you have very detailed surface meshes in the selected targets. This option will then decrease the computation time without other noticeable effect on the smoothing.
+- Progressive kriging: this checkbox controls how are treated nodes that belong to more than one box, you can read the explanation directly in the GUI. In most cases, this option will not have a large impact on the results, but feel free to experiment with it.
+
+\remark Box splitting options (available in the global parameter menu): the computation cost of the kriging grows rapidly with the number of control points, which makes the "divide and conquer" paradigm fit to apply here. By splitting a box that is too large, the computation time can be greatly enhanced without sacrificing much in terms of quality of the interpolation. This box splitting is automatic and should not be confused with the selection boxes. Parameters controlling this splitting are in the global parameter menu. The first two input text boxes allow you to specify a number of control points and total points allowed in a box. If the box has more, it will be recursively split into two until those thresholds are satisfied. The slider below allows to set some overlap between those split boxes to ensure that there are no large discrepancies on their boundary, i.e. so that the interpolation still behaves more or less as if it was only a single box.
 
 \anchor VI \image html meshoptimKrigInBox.png "Kriging in a box GUI" width=0.7\textwidth
 \image latex meshoptimKrigInBox.png "Kriging in a box GUI" width=0.8\textwidth
