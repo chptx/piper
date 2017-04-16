@@ -13,6 +13,8 @@ Please refer to \ref secModulePositioningIntro for a general introduction.
   - all landmarks position
 - <b>Output</b>: \ref secModulePhysPosiInterUpdate
 
+\author Thomas Lemaire - INRIA
+
 \section secModulePhysPosiInterMetadata Metadata
 - \ref secFrameworkMetadataEntity
   - <b>[REQUIRED]</b> \e Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
@@ -176,7 +178,7 @@ You can concentrate on positioning a sub part of the HBM, then fix the correspon
 \subsection secModulePhysPosiInterHowToSkin The skin of the arm looks attached to the body, how to fix it ?
 
 Depending of the initial position of your HBM, the rasterization process used to set up the simulation might \e attach close parts of the skin.
-To get ride of this kind of problems you can split your skin entity in several entities, at least close skin parts should be put in separate entities.
+To get rid of this kind of problems you can split your skin entity in several entities, at least close skin parts should be put in separate entities.
 
 \subsection secModulePhysPosiInterHowToUnstable The simulation is unstable even with no target
 
