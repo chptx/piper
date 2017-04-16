@@ -29,11 +29,13 @@ ModuleToolWindow
                 id: loadtargetButton
                 Layout.fillWidth : true
                 action: loadtargetAction
+                tooltip: "Use current list of anthropometric and landmarks targets "
             }
             Button {
                 id: importtargetButton
                 Layout.fillWidth : true
                 action: importTargetAction
+                tooltip: "Import list of anthropometric and landmarks targets for a target file (*.ptt)."
             }
         }
         ModuleToolWindowButton
@@ -42,6 +44,8 @@ ModuleToolWindow
             toolWindow: anthroPerso
             shortcutChar: "A"
             checkable: true
+            tooltip: "Create a  list of anthropometric targets using anthropometry prediction tool."
+
         }
         GridLayout {
             Layout.fillWidth : true
