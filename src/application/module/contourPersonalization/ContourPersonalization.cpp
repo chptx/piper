@@ -532,41 +532,24 @@ namespace piper {
 
 		std::vector<std::string> ContourPersonalization::getContourBRChildren(std::string br_name){
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			bool flag = false;
 			std::vector<std::string> body_regions;
 
-			ContourCLbr* br = m_meta.ctrl_line.root;
-			stack<ContourCLbr*> bodyRegions;
-			bodyRegions.push(br);
-			while (!bodyRegions.empty()){
-				br = bodyRegions.top();
-				bodyRegions.pop();
-				if (flag){
-					body_regions.push_back(br->name);
-				}
-				if (br->name == br_name)
-				{
-					flag = true;
-				}
-
-				if (br->childrenjts.size() == 0){
-					break;
-				}
-				for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-					body_regions.push_back(br->childrenjts.at(i)->name);
-					if (br->childrenjts.at(i)->childbodyregion){
-						bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-					}
+			ContourCLbr* contourBR = m_meta.ctrl_line.getBodyRegion(br_name);
+			if (contourBR->childrenjts.size() > 0){
+				body_regions.push_back(contourBR->childrenjts.at(0)->name);
+				if (contourBR->childrenjts.at(0)->childbodyregion){
+					body_regions.push_back(contourBR->childrenjts.at(0)->childbodyregion->name);
+					getContourBRChildren(contourBR->childrenjts.at(0)->childbodyregion->name);
 				}
 			}
+
 			return body_regions;
 		}
 
 		void ContourPersonalization::translateContourBRChildren(std::string br_name){
 			std::vector<std::string> contour_names = getBRContours(br_name);
 			std::vector<std::string> child_brs;
-			child_brs.push_back("anklel");
-			child_brs.push_back("Left_foot");
+			child_brs = getContourBRChildren(br_name);
 
 			//pushing contours of all contourBR into one vector
 			std::vector<std::string> all_contours;
