@@ -572,11 +572,11 @@ namespace piper {
             }
             if (m_assBodycomponentSection != nullptr) {
                 m_assBodycomponentSection->clear();
-                delete m_assBodycomponentSegment;
+                delete m_assBodycomponentSection;
             }
             if (m_assBodycomponentSegment != nullptr) {
                 m_assBodycomponentSegment->clear();
-                //delete m_assBodycomponentSegment;
+                delete m_assBodycomponentSegment;
             }
 
             //kriging
@@ -584,12 +584,11 @@ namespace piper {
                 m_hbmcontrolpoints->clear();
                 delete m_hbmcontrolpoints;
             }
-            if (m_antrhopoTreeProxy != nullptr)
-                delete m_antrhopoTreeProxy;
-            if (m_antrhopoTree != nullptr) {
-                m_antrhopoTree->clear();
-                delete m_antrhopoTree;
-            }
+            //if (m_antrhopoTreeProxy != nullptr)
+            //    delete m_antrhopoTreeProxy;
+            //if (m_antrhopoTree != nullptr) {
+            //    delete m_antrhopoTree;
+            //}
         }
 
 
@@ -631,7 +630,6 @@ namespace piper {
                 m_assBodycomponentSection->clear();
                 m_assBodycomponentSegment->clear();
                 m_viapoint->clear();
-                m_antrhopoTree->clear();
 
                 //
                 //
@@ -962,7 +960,7 @@ namespace piper {
                 m_assBodycomponentSegment->clear();
             }
             emit this->anthropoModelCleared();
-            emit this->anthropoModelChanged();
+            emit this->anthropoModelChanged(); m_antrhopoTree->clear();
         }
 
         bool BodySectionPersonalizing::newComponent(QString const& name, QString const& type) {
@@ -970,14 +968,14 @@ namespace piper {
                 return false;
             m_anthropoModel.newAnthropoComponent(AbstractAnthropoComponent::AnthropoComponentTypefromString(type.toStdString()), name.toStdString());
             m_currentComponent = name.toStdString();
-            if (m_currentComponent.size() > 0) {
-                m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-                m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-            }
-            else {
-                m_assBodycomponentSection->clear();
-                m_assBodycomponentSegment->clear();
-            }
+            //if (m_currentComponent.size() > 0) {
+            //    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            //    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            //}
+            //else {
+            //    m_assBodycomponentSection->clear();
+            //    m_assBodycomponentSegment->clear();
+            //}
             emit this->listComponentsChanged();
             emit this->anthropoModelChanged();
             return true;
