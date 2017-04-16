@@ -660,6 +660,18 @@ ApplicationWindow {
             moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
             onTriggered: defaultLoadModule(contourDeformationAction)
         }
+        ModuleAction {
+            id: physScalingAction
+            checkable: true
+            text: "Shape"
+            letter: "S"
+            tooltip: "Physics based Interactive Shaping/Scaling"
+            color: "limegreen"
+            moduleSource: "qrc:///module/sofaScaling/sofaScaling.qml"
+            onTriggered: {
+                sofaLoadModule(physScalingAction);
+            }
+        }
     }
 
             
@@ -770,6 +782,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: krigingAction }
             MenuItem { action: contourDeformationAction }
+            MenuItem { action: physScalingAction }
             MenuSeparator { }
             MenuItem { action: meshoptimizingAction }
             MenuItem { action: scalingParameterAction }
@@ -883,6 +896,10 @@ ApplicationWindow {
                 ModuleButton {
                     Layout.fillWidth: true
                     action: contourDeformationAction
+                }
+                ModuleButton {
+                    Layout.fillWidth: true
+                    action: physScalingAction
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
@@ -1070,7 +1087,7 @@ ApplicationWindow {
                                      importExportMetadataDialog.metadataType.genericmeta,
                                      importExportMetadataDialog.metadataType.contacts,
                                      importExportMetadataDialog.metadataType.joints,
-                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.point,
                                      importExportMetadataDialog.metadataType.hbmParameter)
             else
                 context.saveMetadata(importExportMetadataDialog.metadataFilePath,

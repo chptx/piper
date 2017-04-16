@@ -62,6 +62,9 @@ set(QML_FILES
     qml/LengthUnitChooser.qml
     qml/RunScriptDialog.qml
     qml/ModuleAction.qml
+#
+# Piper qml module
+#
     qml/Piper/ModelHistoryNameDialog.qml
     qml/Piper/ModuleButton.qml
     qml/Piper/ModuleLayout.qml
@@ -140,6 +143,11 @@ set(QML_FILES
     module/sofaPositioning/PredictorToolWindow.qml
     module/sofaPositioning/EnvironmentUpdater.qml
     module/sofaPositioning/ReloadButton.qml
+#
+# Physics scaling
+#
+    module/sofaScaling/sofaScaling.qml
+
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
@@ -182,8 +190,8 @@ set(SOFA_SCENES
 #    module/sofaPositioning/scenePositioningFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py
-#    module/sofaDisplay/DisplayTools.py
     module/empty.scn
+    module/sofaScaling/sceneScaling.py
 )
 
 set(QRC_FILES
