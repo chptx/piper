@@ -89,6 +89,17 @@ namespace piper {
 						bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
 
 			}
+			auto tempbRegion = bodyRegions;
+			while (tempbRegion.size())
+				tempbRegion.pop();
+			while (bodyRegions.size())
+			{
+				auto tp = bodyRegions.top();
+				bodyRegions.pop();
+				tempbRegion.push(tp);
+			}
+			bodyRegions = tempbRegion;
+			//std::reverse(bodyRegions.begin(), bodyRegions.end());
 			//std::cout << "\t ****Returning NULL";
 			return NULL;
 		}
