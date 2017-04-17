@@ -55,7 +55,7 @@ PiperMeshLoader::PiperMeshLoader()
     : d_loadModel(initData(&d_loadModel, false, "loadModel", "flag to load the full model"))
     , d_envelopOnly(initData(&d_envelopOnly, false, "envelopOnly", "flag to load only the 2d envelop of the entity"))
     , d_loadAllNodes(initData(&d_loadAllNodes, false, "loadAllNodes", "flag to load all nodes from the model"))
-    , d_entityName(initData(&d_entityName, "entityName", "Name of the entity"))
+    , d_entityNames(initData(&d_entityNames, "entityNames", "List of entities"))
     , d_environmentName(initData(&d_environmentName, "environmentName", "Name of the environment"))
     , d_landmarkName(initData(&d_landmarkName, "landmarkName", "Name of the landmark"))
     , d_positionsId(initData(&d_positionsId, "positionId", "ids of the positions"))
@@ -64,9 +64,11 @@ PiperMeshLoader::PiperMeshLoader()
 
 bool PiperMeshLoader::canLoad()
 {
-    if (d_entityName.isSet()) {
+    if (d_entityNames.isSet()) {
         auto const& entities = sofaPiper::project().model().metadata().entities();
-        return entities.find(d_entityName.getValue()) != entities.end();
+        for (std::string const& name : d_entityNames.getValue())
+            if (entities.find(name) == entities.end()) return false;
+        return true;
     }
     else if (d_environmentName.isSet()) {
         return sofaPiper::project().environment().isExistingName(d_environmentName.getValue());
@@ -327,8 +329,9 @@ bool PiperMeshLoader::load()
 
     m_piperIdToIndex.clear();
 
-    if (d_entityName.isSet())
-        loadEntity(d_entityName.getValue(), d_envelopOnly.getValue());
+    if (d_entityNames.isSet())
+        for (std::string const& name: d_entityNames.getValue())
+            loadEntity(name, d_envelopOnly.getValue());
     else if (d_environmentName.isSet())
         loadEnvironment(d_environmentName.getValue());
     else if (d_landmarkName.isSet())
