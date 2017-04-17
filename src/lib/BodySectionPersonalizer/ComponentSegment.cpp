@@ -486,6 +486,7 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
 
 bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) {
     // we can set landmark target for mono segment
+    m_landtargets.clear();
     if ((!m_fromParent && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_fromParent))
         return true;
 
