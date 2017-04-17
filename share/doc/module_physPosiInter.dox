@@ -1,4 +1,4 @@
-/*! \page modulePhysPosiInter Physics-based Interactive Pre-Positioning Module
+/*! \page modulePhysPosiInter Pre-Positioning Module
 
 This module implements a physics simulation with a reduced number of degrees of freedom. Hence the user can \e interactively position the Human Body Model. The main focus of this module is to define the target bones position of the HBM. The final deformation can be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
 Please refer to \ref secModulePositioningIntro for a general introduction.
