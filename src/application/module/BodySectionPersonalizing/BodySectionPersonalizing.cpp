@@ -1431,15 +1431,33 @@ namespace piper {
             //shortcut
             pInfo() << START << "Save anthropometricDimension targets";
             hbm::TargetList& target = Context::instance().project().target();
-            std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+            std::set<std::string> listdim = m_anthropoModel.listAnthropoBodyDimension();
             target.anthropometricDimension.clear(); //workaround until we can manage several targetlists
             int count = 0;
+            //Dimension targets
             for (auto const& cur : listdim) {
                 if (m_anthropoModel.getAnthropoBodyDimension(cur)->isTargetValueDefined()) {
                     hbm::AnthropometricDimensionTarget newtarget = hbm::AnthropometricDimensionTarget();
                     newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                     newtarget.setName(cur);
                     newtarget.setValue(m_anthropoModel.getAnthropoBodyDimension(cur)->getTargetValue(&Context::instance().project().model()));
+                    target.add(newtarget);
+                    count++;
+                }
+            }
+            // landmarks targets
+            std::set<std::string> const& listcomp = m_anthropoModel.listAnthropoBodySegment();
+            target.landmark.clear(); //workaround until we can manage several targetlists
+            for (auto comp : listcomp) {
+                for (auto const& land : m_anthropoModel.getAnthropoComponent(comp)->getLandmarksTarget()) {
+                    hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newtarget.setName(land.first);
+                    hbm::LandmarkTarget::ValueType targetcoord;
+                    targetcoord[0] = land.second[0];
+                    targetcoord[1] = land.second[1];
+                    targetcoord[2] = land.second[2];
+                    newtarget.setValue(targetcoord);
                     target.add(newtarget);
                     count++;
                 }

@@ -263,6 +263,7 @@ namespace piper {
             virtual ComponentTransformation const& getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
             virtual bool checkComponentDimensions() const = 0;
+            std::map<std::string, piper::hbm::Coord> const& getLandmarksTarget() const { return m_landtargets; };
             virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
             virtual void clearLandmarksTarget();
 

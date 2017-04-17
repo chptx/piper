@@ -558,4 +558,7 @@ void AnthropoModel::clearTargetsValue() {
     for (auto const& dim : m_bodydimension) {
         dim.second->setTargetValue(-1);
     }
+    for (auto const& comp : m_components) {
+        comp.second->clearLandmarksTarget();
+    }
 }
