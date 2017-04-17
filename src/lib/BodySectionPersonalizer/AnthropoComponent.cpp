@@ -1156,6 +1156,11 @@ void AnthropoBodyDimension::removeReferenceAnthropoComponent() {
 
 bool AnthropoBodyDimension::setTargetValue(double const& value) {
     m_targetvalue = value;
+    if (value != -1) {
+        m_componentReference->clearLandmarksTarget();
+        for (auto & comp : m_component)
+            comp.first->clearLandmarksTarget();
+    }
     for (auto & cur : m_component)
         cur.first->setTargetComputed(false);
     return true;
