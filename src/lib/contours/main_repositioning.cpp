@@ -5398,11 +5398,11 @@ namespace piper {
 			std::ofstream out("initial.k");
 				anum = 1;
 			out << "*NODE";
-			out << endl << setw(8) << anum++ << setw(16) << n0->getCoordX() << setw(16) << n0->getCoordY() << setw(16) << n0->getCoordZ();
-			out << endl << setw(8) << anum++ << setw(16) << n1->getCoordX() << setw(16) << n1->getCoordY() << setw(16) << n1->getCoordZ();
-			out << endl << setw(8) << anum++ << setw(16) << n2->getCoordX() << setw(16) << n2->getCoordY() << setw(16) << n2->getCoordZ();
-			out << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
-			out << std::endl << "*END";
+			//out << endl << setw(8) << anum++ << setw(16) << n0->getCoordX() << setw(16) << n0->getCoordY() << setw(16) << n0->getCoordZ();
+			//out << endl << setw(8) << anum++ << setw(16) << n1->getCoordX() << setw(16) << n1->getCoordY() << setw(16) << n1->getCoordZ();
+			//out << endl << setw(8) << anum++ << setw(16) << n2->getCoordX() << setw(16) << n2->getCoordY() << setw(16) << n2->getCoordZ();
+			//out << endl << setw(8) << anum++ << setw(16) << n3->getCoordX() << setw(16) << n3->getCoordY() << setw(16) << n3->getCoordZ();
+			//out << std::endl << "*END";
 
 			angle = -rot_angle;
 			
@@ -5413,8 +5413,10 @@ namespace piper {
 			{
 				vector<NodePtr> cur_contour = SkinT.at(i)->contour_points;
 				//vector<NodePtr> cur_contour = head.at(i)->contour_points;
+			
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					SkinT.at(i)->initial_contour_points.push_back(**it);
+					
 				}
 
 				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexveca, flexvecb);
@@ -5462,13 +5464,14 @@ namespace piper {
 					if (i!=0)
 						(*it) = repo.perform_rotation(*it, ((rot_angle>0) ? (-1) : 1)*(-180.00 / 3.14159)*std::acos(aa1.dot(aa2) / ((aa1.mod()*aa2.mod()))), flexion_axis_a, flexion_axis_b);
 					//std::cout << (*it)->getCoordX() << "  " << (*it)->getCoordY() << "  " << (*it)->getCoordZ() << "  \n";
+					out << endl << setw(8) << anum++ << setw(16) << (*it)->getCoordX() << setw(16) << (*it)->getCoordY() << setw(16) << (*it)->getCoordZ();
 					//head.at(i)->final_contour_points.push_back(**it);
 					SkinT.at(i)->final_contour_points.push_back(**it);
 
 				}
 			}
 
-
+			out << std::endl << "*END";
 			/*********************************Head Contours***************************************/
 
 			std::cout << "head size" << head.size() << std::endl;
