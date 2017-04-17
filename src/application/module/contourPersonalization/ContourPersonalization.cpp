@@ -286,13 +286,10 @@ namespace piper {
 
 				int i = 0;
 				for (auto const& value : contours) {
-					double contour_distance_initial = unit_distance_initial * i;
-					double contour_distance_final = unit_distance_final * i;
-					double displacement = contour_distance_final - contour_distance_initial;
 					double translate[3];
-					double point[3];
-					centerOfMass(value, point);
-					translatePointOnLine(source_point, point, displacement, translate);
+					translate[0] = total_translation[0] * i / contours.size();
+					translate[1] = total_translation[1] * i / contours.size();
+					translate[2] = total_translation[2] * i / contours.size();
 					translateContourActor(value, translate);
 					i++;
 				}
