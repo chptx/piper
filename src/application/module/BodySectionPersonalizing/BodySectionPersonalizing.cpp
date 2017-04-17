@@ -1447,19 +1447,24 @@ namespace piper {
             }
             // landmarks targets
             std::set<std::string> const& listcomp = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> listland;
             target.landmark.clear(); //workaround until we can manage several targetlists
             for (auto comp : listcomp) {
                 for (auto const& land : m_anthropoModel.getAnthropoComponent(comp)->getLandmarksTarget()) {
-                    hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
-                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-                    newtarget.setName(land.first);
-                    hbm::LandmarkTarget::ValueType targetcoord;
-                    targetcoord[0] = land.second[0];
-                    targetcoord[1] = land.second[1];
-                    targetcoord[2] = land.second[2];
-                    newtarget.setValue(targetcoord);
-                    target.add(newtarget);
-                    count++;
+                    if (listland.find(land.first) == listland.end()) { //don't add twice
+                        hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                        newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                        newtarget.setName(land.first);
+                        hbm::LandmarkTarget::ValueType targetcoord;
+                        targetcoord[0] = land.second[0];
+                        targetcoord[1] = land.second[1];
+                        targetcoord[2] = land.second[2];
+                        newtarget.setValue(targetcoord);
+                        newtarget.landmark = land.first;
+                        target.add(newtarget);
+                        count++;
+                        listland.insert(land.first);
+                    }
                 }
             }
             // create targets height
