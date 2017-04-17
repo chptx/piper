@@ -63,6 +63,7 @@ namespace piper {
             * \return: eigen matrix with coordinates of transfomed points
             */
             void set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local);
+            void set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local, Transf const& localtarget);
             /*!
             *  \brief set points in local target frame
             *
@@ -71,7 +72,6 @@ namespace piper {
             * \return: eigen matrix with coordinates of transfomed points
             */
             Eigen::Matrix3Xd TargetintoLocal(Eigen::Matrix3Xd const& points, Transf const& local);
-
         private:
             TransformationType m_type;
             Transf  m_scalingTransf; //store scaling transformation

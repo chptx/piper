@@ -33,6 +33,10 @@ Eigen::Matrix3Xd ComponentTransformation::apply(Eigen::Matrix3Xd const& points, 
 }
 
 void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local) {
+    set(offset, scalefactors, local, local);
+}
+
+void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local, Transf const& localtarget) {
     //
     setIdentity();
     m_type = TransformationType::SCALING;
@@ -54,9 +58,8 @@ void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::
     translate.translation() = parenttransf * local.translation();
     translate2.translation() = local.translation();
     m_scalingTransf = translate * rotate * translate2.inverse();
-    m_scalingTransf = m_scalingTransf * local * tmp * local.inverse();
+    m_scalingTransf = m_scalingTransf * localtarget * tmp * local.inverse();
 }
-
 
 Eigen::Matrix3Xd ComponentTransformation::TargetintoLocal(Eigen::Matrix3Xd const& points, Transf const& local) {
     Eigen::Isometry3d b;

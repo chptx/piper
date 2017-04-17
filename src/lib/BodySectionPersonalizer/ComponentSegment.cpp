@@ -550,7 +550,7 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         it_viapoint++;
     }
     if (m_componentTarget.cols() == 2) {
-        double scalefactor = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm() / (m_component.col(m_componentTarget.cols() - 1) - m_component.col(0)).norm();
+        double scalefactor = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm() / (m_component.col(m_component.cols() - 1) - m_component.col(0)).norm();
         Eigen::Vector3d scales(1, 1, scalefactor);
         //define transformation + parent offset
         ComponentTransformation offsetparent;
@@ -558,8 +558,22 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         if (hasParent()) {
             offsetparent = parent->getTransformationTarget(model);
         }
-        m_transf.set(offsetparent, scales, m_sectionentity);
+        AnthropoFrame sectionTarget;
+        sectionTarget.setIdentity();
 
+        hbm::Coord normalsection = m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0);
+        normalsection.normalize();
+        Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(2));
+        axisref.normalize();
+        double angle = acos(normalsection.dot(m_sectionentity.linear().col(2)));
+        Eigen::AngleAxisd realign(-angle, axisref);
+        Eigen::Isometry3d transformation;
+        transformation.setIdentity();
+        transformation = realign * transformation;
+        sectionTarget = transformation * m_sectionentity;
+        sectionTarget.translation() = m_componentTarget.col(0);
+
+        m_transf.set(offsetparent, scales, m_sectionentity, sectionTarget);
     }
     setTargetComputed(true);
 }

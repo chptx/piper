@@ -153,9 +153,11 @@ TEST(anthropomodel_test, test_landmarktargets) {
     anthropomodel.setModel(&hbm);
     // load target file
     TargetList taretlist;
-    taretlist.read("target_anthropoModelCylinder.ptt");
+    taretlist.read("target_scaling.ptt");
     //set landmark target for segment
     anthropomodel.setLandmarksTarget(taretlist.landmark);
+    double seg1value = anthropomodel.getAnthropoComponent("seg_1")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("dim_1")->getType());
+
  }
 
 TEST(anthropomodel_test, test_relativedimension) {
