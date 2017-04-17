@@ -20,6 +20,16 @@ Several modules are typically used (chained) to perform a transformation.
 An overview of the articulation of the modules and functionalities for positioning and scaling is provided below.
 A few examples of workflows are also provided in the \ref pageWorkflow .
 
+\section secModuleScalingIntro Scaling in PIPER: overview
+HBM Scaling approaches seem more widespread in the literature than positioning approaches.
+The PIPER framework provides several tools than greatly can help with HBM scaling mainly based on anthropometric dimensions or landmarks (unfortunately, no module using Statistical Shape Models could be integrated yet)
+The main modules provided include: 
+- a module to estimates anthropometric dimensions based on a set of predictors (\ref moduleAnthropometricPersonalization) and three public anthropometric databases from children to elderly. A functionality to predict anthropometric dimensions directly using the GEBOD regression is also included.
+- the \ref modulebodysection to build interactively correspondences between anthropometric dimensions and a HBM to prepare scaling. The module can also call all required modules to define the target and perform the transformation
+- a geometrical interpolation module to support model morphing (\ref modulekriging). The module integrates many numerical features useful within the context of HBM scaling (allows arbitrary number of control points, automatic control point decimation, weighting of the bone and skin, use of surface distance...)
+- a module (\ref moduleChildScaling) dedicated to the PIPER Child scaling with age, which allows generating easily models by selecting and age or stature started (based on the GEBOD regressions). The functionality to scale the material parameters with age is also included as an experimental feature. 
+- a \ref moduleContourDeformation to transform the HBM using contour based approaches
+
 \section secModulePositioningIntro Positioning in PIPER: overview
 Positioning finite element Human Body Models (HBM) for safety is a challenging task. To the contrary of dummies, applying a succession of rotations and translations is not possible because the HBM includes non robotic joints with complex articular contacts because soft tissues need to be deformed along. Because of this, HBM positioning is typically performed by finite element simulation. These can be time consuming to set up and to run. Beyond that, the properties of the HBM were typically selected for their response at high acceleration levels and may not be appropriate for physiological motion or low deceleration. Furthermore, postural preferences and muscular reactions also affect the posture .
 
@@ -34,17 +44,6 @@ Several options are then possible to transform the HBM using this pre-position a
 
 In all cases, the use of the \ref meshoptimTranssmoothing after positioning was found to greatly improve the results. In some cases (for smaller motion), the pre-position may be directly used and lead to a plausible and runnable model after smoothing. 
 
-\section secModuleScalingIntro Scaling in PIPER: overview
-HBM Scaling approaches seem more widespread in the literature than positioning approaches.
-The PIPER framework provides several tools than greatly can help with HBM scaling mainly based on anthropometric dimensions or landmarks (unfortunately, no module using Statistical Shape Models could be integrated yet)
-The main modules provided include: 
-- a module to estimates anthropometric dimensions based on a set of predictors (\ref moduleAnthropometricPersonalization) and three public anthropometric databases from children to elderly. A functionality to predict anthropometric dimensions directly using the GEBOD regression is also included.
-- the \ref modulebodysection to build interactively correspondences between anthropometric dimensions and a HBM to prepare scaling. The module can also call all required modules to define the target and perform the transformation
-- a geometrical interpolation module to support model morphing (\ref modulekriging). The module integrates many numerical features useful within the context of HBM scaling (allows arbitrary number of control points, automatic control point decimation, weighting of the bone and skin, use of surface distance...)
-- a module (\ref moduleChildScaling) dedicated to the PIPER Child scaling with age, which allows generating easily models by selecting and age or stature started (based on the GEBOD regressions). The functionality to scale the material parameters with age is also included as an experimental feature. 
-- a \ref moduleContourDeformation to transform the HBM using contour based approaches
-
-In all cases, smoothing functionalities can be used to improve the HBM quality after export (\ref modulemeshoptim).
-
+In all cases, smoothing functionalities can be used to improve the HBM quality (\ref modulemeshoptim).
 
 */
