@@ -1498,6 +1498,7 @@ namespace piper {
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
             if (m_anthropoModel.hasAnthropoBodyDimension(nameBodydim.toStdString())) {
                 if (m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->getTargetValue(&Context::instance().project().model()) != value.toDouble()) {
+                    m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setScalingRelative(false);
                     m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setTargetValue(value.toDouble());
                     emit this->anthropoModelChanged();
                 }
