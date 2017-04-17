@@ -620,15 +620,8 @@ namespace piper {
                 m_hbmentities->clear();
                 m_hbmcontrolpoints->clear();
                 m_currentComponent = "";
+                emit this->currentComponentChanged();
                 // clean model
-                m_listBodySegment->clear();
-                m_listBodysection->clear();
-                m_modelDimensionSegment->clear();
-                m_modelDimensionSection->clear();
-                m_BodyLengthSourceTarget->clear();
-                m_BodySectionSourceTarget->clear();
-                m_assBodycomponentSection->clear();
-                m_assBodycomponentSegment->clear();
                 m_viapoint->clear();
 
                 //
@@ -1583,6 +1576,7 @@ namespace piper {
             emit this->hbmentitiesChanged();
             emit this->hbmcontrolpointsChanged();
             emit this->anthropoModelChanged();
+            emit this->currentComponentChanged();
 
  
             emit this->optionScaleSkeletonChanged();
