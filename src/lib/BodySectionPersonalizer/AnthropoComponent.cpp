@@ -1076,7 +1076,7 @@ double AnthropoBodyDimension::getTargetValue(piper::hbm::HumanBodyModel *const m
     if (!m_relativescaling)
         return m_targetvalue;
     else
-        return m_targetvalue * this->getValue(model);
+        return std::abs(m_targetvalue) * this->getValue(model);
 }
 
 std::map<AbstractAnthropoComponentNode*, double> const& AnthropoBodyDimension::getAnthropoComponent() const {
