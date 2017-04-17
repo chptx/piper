@@ -32,6 +32,19 @@ ModuleLayout {
         onTriggered: physScalingAction.trigger()
     }
 
+    Action {
+        id: sofaSceneAnimateAction
+        text: "Scaling"
+        tooltip: "Start/Stop the scaling process (F4)"
+        checkable: true
+        onToggled: {
+            if(sofaScene) {
+                sofaScene.animate = checked;
+//                fpsDisplay.enabled = checked;
+            }
+        }
+    }
+
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
@@ -85,6 +98,10 @@ ModuleLayout {
     toolbar: ColumnLayout {
         anchors.right: parent.right
         anchors.left: parent.left
+        Button {
+            Layout.fillWidth: true
+            action: sofaSceneAnimateAction
+        }
         MouseToolSelection {
             Layout.fillWidth: true
             mouseToolActionArray: [
