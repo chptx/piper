@@ -1373,7 +1373,7 @@ namespace piper {
                         warnmsg += curdim;
                         warnmsg += " ";
                     }
-                    pInfo() << WARNING << warnmsg;
+                    pInfo() << INFO << warnmsg;
                 }
                 if (inconsistent_rel.size() > 0) {
                     std::string warnmsg;
