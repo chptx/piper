@@ -271,8 +271,6 @@ namespace piper {
 
         // check requirements
         Metadata const& metadata = Context::instance().project().model().metadata();
-            << " - " << metadata.anthropometry().height.isDefined()
-            << " - " << metadata.anthropometry().age.isDefined() << std::endl;
         if ((dataset != "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined() && metadata.anthropometry().age.isDefined()) ||
             (dataset == "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined())) {
             double weightvalue(0.0);
