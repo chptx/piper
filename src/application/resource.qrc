@@ -214,5 +214,11 @@
         <file>icon/pinIcon_atached.png</file>
         <file>qml/Piper/ModuleButton.qml</file>
         <file>icon/module_background.png</file>
+        <file>module/sofaScaling/sofaScaling.qml</file>
+        <file>qml/PiperSofa/qmldir</file>
+        <file>qml/PiperSofa/ReloadButton.qml</file>
+        <file>module/sofaScaling/SkinNodeToolWindow.qml</file>
+        <file>module/sofaScaling/ControlToolWindow.qml</file>
+        <file>qml/Piper/BetaLabel.qml</file>
     </qresource>
 </RCC>
