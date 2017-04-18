@@ -6,6 +6,7 @@
 #define FOOT_CONTOUR_COUNT 20
 #define SKIP_CONTOUR 4
 #define THORAX_CONTOUR_COUNT 12
+#define NECK_CONTOUR_COUNT 5
 using namespace std;
 
 
@@ -1222,6 +1223,8 @@ namespace piper {
 			no_of_contours = 16;
 		else if (current_br->name == "lumbar")
 			no_of_contours = THORAX_CONTOUR_COUNT;
+		else if (current_br->name == "Neck")
+			no_of_contours = NECK_CONTOUR_COUNT;
 
         pDebug() << current_br->name;
 

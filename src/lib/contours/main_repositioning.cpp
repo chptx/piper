@@ -10782,8 +10782,11 @@ namespace piper {
 				all_bones_final.push_back(*fem1.get<Node>(c1ID.at(i)));
 			}
 
-			std::vector<hbm::Contour*> head;
-			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::vector<hbm::Contour*> head = meta_ent.ctrl_line.getBodyRegion("Head")->brcont;
+			std::vector<hbm::Contour*> neck = meta_ent.ctrl_line.getBodyRegion("Neck")->brcont;
+			std::reverse(neck.begin(), neck.end());
+
+
 			for (int i = 0; i<head.size(); i++)
 			{
 				vector<NodePtr> cur_contour = head.at(i)->contour_points;
@@ -10804,8 +10807,6 @@ namespace piper {
 				}
 			}
 
-			std::vector<hbm::Contour*> neck;
-			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 			for (int i = 0; i<neck.size() - 1; i++)
 			{
 				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
@@ -11545,8 +11546,11 @@ namespace piper {
 			/*****************ContourCL MOVEMENT*******************/
 
 
-			std::vector<hbm::Contour*> head;
-			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::vector<hbm::Contour*> head = meta_ent.ctrl_line.getBodyRegion("Head")->brcont;
+			std::vector<hbm::Contour*> neck = meta_ent.ctrl_line.getBodyRegion("Neck")->brcont;
+			std::reverse(neck.begin(), neck.end());
+
+
 			for (size_t i = 0; i<head.size(); i++)
 			{
 				vector<NodePtr> cur_contour = head.at(i)->contour_points;
@@ -11561,8 +11565,6 @@ namespace piper {
 				}
 			}
 
-			std::vector<hbm::Contour*> neck;
-			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 
 			std::cout << neck.size() << "  neck length\n";
 			for (int i = 0; i<neck.size(); i++)
@@ -11865,8 +11867,12 @@ namespace piper {
 			
 
 
-			std::vector<hbm::Contour*> head;
-			head = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
+			std::vector<hbm::Contour*> head = meta_ent.ctrl_line.getBodyRegion("Head")->brcont;
+			std::vector<hbm::Contour*> neck = meta_ent.ctrl_line.getBodyRegion("Neck")->brcont;
+			std::reverse(neck.begin(), neck.end());
+
+			std::ofstream neckcont("neckcont.txt");
+
 			for (size_t i = 0; i<head.size(); i++)
 			{
 				vector<NodePtr> cur_contour = head.at(i)->contour_points;
@@ -11881,25 +11887,45 @@ namespace piper {
 				}
 			}
 
-			std::vector<hbm::Contour*> neck;
-			neck = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 
-			std::cout << neck.size() << "  neck length\n";
+
+			neckcont << neck.size() << "  neck length\n";
+			std::ofstream incont("incont.txt");
+			incont << "*NODE";
+			int knum = 0;
+			std::ofstream outcont("outcont.txt");
+			outcont << "*NODE";
+			int knum1 = 0;
+
 			for (int i = 0; i<neck.size(); i++)
 			{
 				vector<NodePtr> cur_contour = neck.at(i)->contour_points;
+				neckcont << "cur contour size " << cur_contour.size() << std::endl;
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
+					
+
 					neck.at(i)->initial_contour_points.push_back(**it);
 				} 
-				//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, i*angle / meta_ent.m_hbm_contours.Neck.size(), vectors(cstore[cstore.size() - 1]), vectors(cstore[cstore.size() - 1]).operator+(vectors(2, 0, 0)));
+
+				for (int u = 0; u < cur_contour.size(); u++){
+					incont << endl << setw(8) << knum++ << setw(16) << cur_contour.at(u)->getCoordX() << setw(16) << cur_contour.at(u)->getCoordY() << setw(16) << cur_contour.at(u)->getCoordZ();
+				}
+
+//				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * i*angle / meta_ent.m_hbm_contours.Neck.size(), flexion_axis_a, flexion_axis_b);
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * double((neck.size() - 1 - i)*angle / (neck.size() - 1)), flexion_axis_a, flexion_axis_b);
 				std::cout << "angle " << double((neck.size() - 1 - i)*angle/(neck.size()-1)) << std::endl;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					neck.at(i)->final_contour_points.push_back(**it);
 				}
+
+				for (int v = 0; v < cur_contour.size(); v++){
+					outcont << endl << setw(8) << knum1++ << setw(16) << cur_contour.at(v)->getCoordX() << setw(16) << cur_contour.at(v)->getCoordY() << setw(16) << cur_contour.at(v)->getCoordZ();
+				}
+
+
 			}
 
 			head.insert(head.end(), neck.begin(), neck.end());
