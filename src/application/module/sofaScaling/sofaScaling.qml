@@ -32,19 +32,6 @@ ModuleLayout {
         onTriggered: physScalingAction.trigger()
     }
 
-    Action {
-        id: sofaSceneAnimateAction
-        text: "Scaling"
-        tooltip: "Start/Stop the scaling process (F4)"
-        checkable: true
-        onToggled: {
-            if(sofaScene) {
-                sofaScene.animate = checked;
-//                fpsDisplay.enabled = checked;
-            }
-        }
-    }
-
     function loadSimulation() {
         if (!context.hasModel) {
             sofaScene.source = "";
@@ -100,7 +87,7 @@ ModuleLayout {
         anchors.left: parent.left
         Button {
             Layout.fillWidth: true
-            action: sofaSceneAnimateAction
+            action: controlToolWindow.sofaSceneAnimateAction
         }
         MouseToolSelection {
             Layout.fillWidth: true
@@ -108,6 +95,11 @@ ModuleLayout {
                 cameraInteractor,
                 skinNodeToolWindow.interactor
             ]
+        }
+        ModuleToolWindowButton {
+            text: "\&Control"
+            shortcutChar: "C"
+            toolWindow: controlToolWindow
         }
 //        ModuleToolWindowButton {
 //            text: "Skin \&Node"
@@ -121,6 +113,11 @@ ModuleLayout {
             Layout.fillWidth: true
             action: reloadModule
         }
+    }
+
+    ControlToolWindow {
+        id: controlToolWindow
+        Component.onCompleted: allToolWindows.push(controllerToolWindow);
     }
 
     SkinNodeToolWindow {
