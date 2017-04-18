@@ -262,7 +262,7 @@ ModuleToolWindow
     Action {
         id: importAnthropoModel
         text: qsTr("Import Anthropo. Model")
-        tooltip: qsTr("Import Anthropometric Model for a xml file.")
+        tooltip: qsTr("Import Anthropometric model for a xml file.\n If one is alreday loaded, it will be deleted.")
         onTriggered: {
             openBodySectionDialog.open()
         }

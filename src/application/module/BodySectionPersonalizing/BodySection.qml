@@ -87,13 +87,13 @@ Item {
                 Label {
                     id: angularpositionTitle
                     Layout.fillWidth : true
-                    text: "angular Positions (°)"
+                    text: "angular Positions (°)\n between -180° and 180° "
                     horizontalAlignment: TextInput.AlignHCenter
                 }
                 TextField {
                     id: angularpositionText
                     Layout.fillWidth : true
-                    placeholderText:qsTr("values separated by ;")
+                    placeholderText:qsTr("values between -180° and 180° separated by ;")
                     onEditingFinished: {
                         _myBodySectionPersonalizing.optionAngularPosition = text
                     }
