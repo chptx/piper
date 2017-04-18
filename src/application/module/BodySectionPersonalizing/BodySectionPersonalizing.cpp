@@ -1395,8 +1395,18 @@ namespace piper {
                 }
                 // ladnmark target
                 if (Context::instance().project().target().landmark.size() > 0) {// add a option in GUI to say yes orno i want to use such lmandmark targets for anthropomodel target definition
-                    m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    std::list<std::string> missingland = m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    if (missingland.size() > 0) {
+                        std::string warnmsg;
+                        warnmsg += "Following landmark target doesn't not have equivalent landmarks on current model: ";
+                        for (auto const& curland : missingland) {
+                            warnmsg += curland;
+                            warnmsg += " ";
+                        }
+                        pInfo() << WARNING << warnmsg;
+                    }
                 }
+
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
@@ -1467,6 +1477,25 @@ namespace piper {
                     }
                 }
             }
+            // save free landmarks targets
+            std::map<std::string, piper::hbm::Coord>const& freelandtargets = m_anthropoModel.getFreeLandmarksTargets();
+            for (auto land : freelandtargets) {
+                if (listland.find(land.first) == listland.end()) { //don't add twice
+                    hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newtarget.setName(land.first);
+                    hbm::LandmarkTarget::ValueType targetcoord;
+                    targetcoord[0] = land.second[0];
+                    targetcoord[1] = land.second[1];
+                    targetcoord[2] = land.second[2];
+                    newtarget.setValue(targetcoord);
+                    newtarget.landmark = land.first;
+                    target.add(newtarget);
+                    count++;
+                    listland.insert(land.first);
+                }
+            }
+
             // create targets height
             if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
                 if (Context::instance().project().target().height.size() == 0) {
@@ -1481,7 +1510,7 @@ namespace piper {
                 }
             }
 
-            pInfo() << DONE << "saved " << count << " anthropometric targets";
+            pInfo() << DONE << "saved " << count << " anthropometric dimensions and landmarks targets";
 
         }
 

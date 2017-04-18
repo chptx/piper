@@ -130,13 +130,19 @@ namespace piper {
 
             void setScalingRelative(bool const& truefalse);
 
-            void setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
+            std::list<std::string> setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
             std::set<std::string> getRootComponentName() const;
 
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
             void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
             void initDeformation(double nugget = 0.0);
             void clearTargetsValue();
+
+            // get freee landmarks  coordinates on current hbm
+            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksSource();
+            // get freee landmarks target 
+            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksTargets();
+
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
@@ -148,6 +154,7 @@ namespace piper {
             double m_targetHeight;
             std::string m_controlpointset;
             KrigingPiperInterface m_kriging;
+            std::map<std::string, piper::hbm::Coord> freeland_source, freeland_target;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);

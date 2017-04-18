@@ -484,7 +484,8 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
     }
 }
 
-bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) {
+bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used) {
+    std::set<std::string> my_used;
     // we can set landmark target for mono segment
     m_landtargets.clear();
     if ((!m_fromParent && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_fromParent))
@@ -495,14 +496,19 @@ bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::C
     for (auto const& landlist : m_viapoint) {
         nland += landlist.size();
         for (auto const& land : landlist) {
-            if (landtargets.find(land) != landtargets.end())
+            if (landtargets.find(land) != landtargets.end()) {
                 m_landtargets[land] = landtargets.at(land);
+                my_used.insert(land);
+            }
         }
     }
-    if (m_landtargets.size() == 0 || m_landtargets.size() == nland)
+    if (m_landtargets.size() == 0 || m_landtargets.size() == nland) {
+        used.insert(my_used.begin(), my_used.end());
         return true;
+    }
     else {
         m_landtargets.clear();
+        my_used.clear();
         return false;
     }
     setTargetComputed(false);
@@ -549,7 +555,7 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         it_landmark++;
         it_viapoint++;
     }
-    if (m_componentTarget.cols() == 2) {
+    //if (m_componentTarget.cols() == 2) {
         double scalefactor = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm() / (m_component.col(m_component.cols() - 1) - m_component.col(0)).norm();
         Eigen::Vector3d scales(1, 1, scalefactor);
         //define transformation + parent offset
@@ -574,7 +580,7 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         sectionTarget.translation() = m_componentTarget.col(0);
 
         m_transf.set(offsetparent, scales, m_sectionentity, sectionTarget);
-    }
+    //}
     setTargetComputed(true);
 }
 
