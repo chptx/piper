@@ -6,6 +6,7 @@ GroupBox {
     id: root
     title: "Mouse tool"
     enabled: context.hasModel
+    Layout.preferredWidth: helpLabelWidth
 
     property var mouseToolActionArray: []
     property int mouseToolIconGridColumns: 4
