@@ -900,6 +900,7 @@ ApplicationWindow {
                 ModuleButton {
                     Layout.fillWidth: true
                     action: physScalingAction
+                    BetaLabel { }
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
