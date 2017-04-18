@@ -147,6 +147,7 @@ set(QML_FILES
 # Physics scaling
 #
     module/sofaScaling/sofaScaling.qml
+    module/sofaScaling/SkinNodeToolWindow.qml
 
 
     module/kriging/Kriging.qml

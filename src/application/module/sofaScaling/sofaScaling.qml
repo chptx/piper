@@ -105,9 +105,15 @@ ModuleLayout {
         MouseToolSelection {
             Layout.fillWidth: true
             mouseToolActionArray: [
-                cameraInteractor
+                cameraInteractor,
+                skinNodeToolWindow.interactor
             ]
         }
+//        ModuleToolWindowButton {
+//            text: "Skin \&Node"
+//            shortcutChar: "N"
+//            toolWindow: skinNodeToolWindow
+//        }
         Item {
             Layout.fillHeight: true
         }
@@ -115,5 +121,10 @@ ModuleLayout {
             Layout.fillWidth: true
             action: reloadModule
         }
+    }
+
+    SkinNodeToolWindow {
+        id: skinNodeToolWindow
+        Component.onCompleted: allToolWindows.push(skinNodeToolWindow);
     }
 }

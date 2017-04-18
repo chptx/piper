@@ -21,14 +21,22 @@ def createSceneAndController(rootNode):
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("RequiredPlugin", name="Flexible")
+    rootNode.createObject("RequiredPlugin", name="Compliant")
     rootNode.createObject("RequiredPlugin", name="LinearSubspace")
     rootNode.createObject("RequiredPlugin", name="SofaTetGen")
+    rootNode.gravity= [0, 0, 0]
+
+    rootNode.createObject('PythonScriptController', name="skinNodeController", filename=__file__, classname="SkinNodeController")
+
+    rootNode.createObject("EulerImplicitSolver")
+    rootNode.createObject("CGLinearSolver", iterations="25", tolerance="1e-05", threshold="1e-05")
+
+#    rootNode.createObject('CompliantPseudoStaticSolver', name='odesolver', iterations=1, stabilization="pre-stabilization", neglecting_compliance_forces_in_geometric_stiffness=False)
+#    rootNode.createObject('SequentialSolver', name='numsolver', iterations=250, precision=1e-14, iterateOnBilaterals=True)
+#    rootNode.createObject('LDLTResponse', name='response')
 
     dataNode = rootNode.createChild("data")
     lsNode = rootNode.createChild("ls")
-
-    lsNode.createObject("EulerImplicitSolver")
-    lsNode.createObject("CGLinearSolver", iterations="25", tolerance="1e-05", threshold="1e-05")
 
     sfMesh = LinearSubspace.API.ShapeFunctionMesh(lsNode)
 
@@ -58,6 +66,7 @@ def createSceneAndController(rootNode):
     sf = LinearSubspace.API.ShapeFunction(sfMesh, lsDof)
     sf.addJaconsonShapeFunction()
 
+    global skinCollisionNode
     skinCollisionNode = lsDof.createChild("skinCollision")
     skinCollisionNode.createObject("MeshTopology", name="topology", src="@"+skinMeshLoader.getPathName())
     skinCollisionNode.createObject("MechanicalObject", template="Vec3", tags="skin", position="@"+skinMeshLoader.getPathName()+".position")
@@ -69,8 +78,35 @@ def createSceneAndController(rootNode):
     skinVisualNode.createObject("VisualModel", name="skinVisual", src=sfMesh.getEnvelopPath())
     skinVisualNode.createObject("IdentityMapping")
 
+    nodeTarget = skinCollisionNode.createChild("node_123")
+    nodeTarget.createObject("MechanicalObject", template="Vec3", name="dof")
+    nodeTarget.createObject('DifferenceFromTargetMapping', name="mapping", indices="123", targets="0 0 0")
+    nodeTarget.createObject('UniformCompliance', name='compliance', compliance=1e-5, isCompliance=False)
+
 
 def bwdInitGraph(node):
     piper.app.logInfo("Size of the system - rigids: {0} | points: {1}".format("N/A", "N/A"))
     piper.app.logDone("")
     return node
+
+class SkinNodeController(Sofa.PythonScriptController) :
+    def initGraph(self,node):
+#        self.skinNode = node.getChild("/ls/dofPoint/skinCollision")
+        self.skinNode = skinCollisionNode
+        self.skinNodeControllers = dict()
+
+    def addController(self, index):
+        piper.app.logDebug("Add controller on node {0}".format(index))
+        node = self.skinNode.createChild("node_{0}".format(index))
+        node.createObject("MechanicalObject", template="Vec3", name="dof")
+        node.createObject('DifferenceFromTargetMapping', name="mapping", indices=str(index), targets="0 0 0")
+        node.createObject('UniformCompliance', name='compliance', compliance=1e-5, isCompliance=False)
+        node.init()
+        self.skinNodeControllers[index] = node
+
+    def setTarget(self, index, value):
+        self.skinNodeControllers[index].getObject("mapping").targets = SofaPython.Tools.listToStr(value)
+
+    def setShowTarget(self, show):
+        pass
+

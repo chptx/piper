@@ -217,5 +217,6 @@
         <file>module/sofaScaling/sofaScaling.qml</file>
         <file>qml/PiperSofa/qmldir</file>
         <file>qml/PiperSofa/ReloadButton.qml</file>
+        <file>module/sofaScaling/SkinNodeToolWindow.qml</file>
     </qresource>
 </RCC>
