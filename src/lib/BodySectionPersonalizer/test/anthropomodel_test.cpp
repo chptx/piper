@@ -156,6 +156,8 @@ TEST(anthropomodel_test, test_landmarktargets) {
     taretlist.read("target_scaling.ptt");
     //set landmark target for segment
     anthropomodel.setLandmarksTarget(taretlist.landmark);
+    EXPECT_TRUE(anthropomodel.getFreeLandmarksSource().size(), 4);
+    EXPECT_TRUE(anthropomodel.getFreeLandmarksTargets().size(), 4);
     double seg1value = anthropomodel.getAnthropoComponent("seg_1")->getValueTarget(&hbm, anthropomodel.getAnthropoBodyDimension("dim_1")->getType());
 
  }

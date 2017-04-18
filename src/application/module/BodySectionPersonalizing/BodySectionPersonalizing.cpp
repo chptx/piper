@@ -1467,6 +1467,25 @@ namespace piper {
                     }
                 }
             }
+            // save free landmarks targets
+            std::map<std::string, piper::hbm::Coord>const& freelandtargets = m_anthropoModel.getFreeLandmarksTargets();
+            for (auto land : freelandtargets) {
+                if (listland.find(land.first) == listland.end()) { //don't add twice
+                    hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newtarget.setName(land.first);
+                    hbm::LandmarkTarget::ValueType targetcoord;
+                    targetcoord[0] = land.second[0];
+                    targetcoord[1] = land.second[1];
+                    targetcoord[2] = land.second[2];
+                    newtarget.setValue(targetcoord);
+                    newtarget.landmark = land.first;
+                    target.add(newtarget);
+                    count++;
+                    listland.insert(land.first);
+                }
+            }
+
             // create targets height
             if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
                 if (Context::instance().project().target().height.size() == 0) {
@@ -1481,7 +1500,7 @@ namespace piper {
                 }
             }
 
-            pInfo() << DONE << "saved " << count << " anthropometric targets";
+            pInfo() << DONE << "saved " << count << " anthropometric dimensions and landmarks targets";
 
         }
 

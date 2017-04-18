@@ -125,6 +125,47 @@ namespace piper {
             }
         }
 
+        void AnthropoModelDisplay::displayFreeLandmarksControlPoints(bool const& source, bool const& target, bool refreshDisplay) {
+            std::map<std::string, piper::hbm::Coord> const& sourceland = m_anthropomodel.getFreeLandmarksSource();
+            std::map<std::string, piper::hbm::Coord> const& targetland = m_anthropomodel.getFreeLandmarksSource();
+
+            if (!source) {
+                m_display.RemoveActor(COMPONENT_FREECP + "_source");
+            }
+            if (!target) {
+                m_display.RemoveActor(COMPONENT_FREECP + "_target");
+            }
+            if (target || source) {
+                displayFreeLandmarksControlPoints(false, false, false);
+                if (source && sourceland.size() > 0) {
+                    Eigen::Matrix3Xd vcoord;
+                    vcoord.resize(3, sourceland.size());
+                    size_t n = 0;
+                    for (auto const& cur : sourceland) {
+                        vcoord.col(n) = cur.second;
+                        n++;
+                    }
+                    AddGroupOfPoints(vcoord, COMPONENT_FREECP + "_source");
+                }
+                if (target && targetland.size() > 0) {
+                    Eigen::Matrix3Xd vcoord;
+                    vcoord.resize(3, targetland.size());
+                    size_t n = 0;
+                    for (auto const& cur : targetland) {
+                        vcoord.col(n) = cur.second;
+                        n++;
+                    }
+                    AddGroupOfPoints(vcoord, COMPONENT_FREECP + "_target");
+                    m_display.SetObjectColor(COMPONENT_FREECP + "_target", ANTHROPO_COLOR_TARGET_UNSELECTED);
+                }
+            }
+            if (refreshDisplay) {
+                updateHighlight();
+                m_display.Refresh();
+            }
+        }
+
+
         void AnthropoModelDisplay::displaySourceControlPointsSection(bool const& visible, bool refreshDisplay) {
             std::set<std::string> const listBodysections = m_anthropomodel.listAnthropoBodySection();
             if (!visible) {

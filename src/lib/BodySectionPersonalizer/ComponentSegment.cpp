@@ -484,7 +484,8 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
     }
 }
 
-bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) {
+bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used) {
+    std::set<std::string> my_used;
     // we can set landmark target for mono segment
     m_landtargets.clear();
     if ((!m_fromParent && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_fromParent))
@@ -495,14 +496,19 @@ bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::C
     for (auto const& landlist : m_viapoint) {
         nland += landlist.size();
         for (auto const& land : landlist) {
-            if (landtargets.find(land) != landtargets.end())
+            if (landtargets.find(land) != landtargets.end()) {
                 m_landtargets[land] = landtargets.at(land);
+                my_used.insert(land);
+            }
         }
     }
-    if (m_landtargets.size() == 0 || m_landtargets.size() == nland)
+    if (m_landtargets.size() == 0 || m_landtargets.size() == nland) {
+        used.insert(my_used.begin(), my_used.end());
         return true;
+    }
     else {
         m_landtargets.clear();
+        my_used.clear();
         return false;
     }
     setTargetComputed(false);
