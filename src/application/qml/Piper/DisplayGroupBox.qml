@@ -106,6 +106,7 @@ GroupBox
         }
         ModuleToolWindowButton
         {
+            visible: false
             Layout.row: 2
             Layout.column : 1
             iconSource: "qrc:///icon/display-target.png"
