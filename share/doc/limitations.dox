@@ -30,7 +30,7 @@
 - Only those ANSUR target parameters which correspond to 35 GEBOD parameters used to personalize the full GHBMC Model. 
 
 \subsection secLimitationsAnatomyDB Anatomy DB
-- classes should be implemented to facilitate checking the landmark consistency (are points symmetric, distal, cranial, media).
+- classes should be implemented to facilitate checking the landmark consistency (are points symmetric, distal, cranial, medial).
 - documentation still needs to be updated 
 
 */
