@@ -130,7 +130,7 @@ namespace piper {
 
             void setScalingRelative(bool const& truefalse);
 
-            void setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
+            std::list<std::string> setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
             std::set<std::string> getRootComponentName() const;
 
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);

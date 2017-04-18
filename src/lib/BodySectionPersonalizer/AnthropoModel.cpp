@@ -501,7 +501,8 @@ void AnthropoModel::initDeformation(double nugget) {
         m_kriging.compute(true, 0.01);
 }
 
-void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+    std::list<std::string> missingland;
     // replace landname by metadata landname
     std::map<std::string, piper::hbm::Coord> landtarget;
     for (auto const& cur : landtargets) {
@@ -511,7 +512,7 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
             str << "[FAILED] Set target landmarks for segment: " << std::endl;
             str << "Target coordinates for landmark " << cur.landmark << " is incomplete." << endl;
             throw std::runtime_error(str.str().c_str());
-            return;
+            return missingland;
         }
         Coord coord(coordval[0], coordval[1], coordval[2]);
 
@@ -534,7 +535,7 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
             str << "[FAILED] Set target landmarks for segment: " << std::endl;
             str << "Missing landmarks target to fully describe the segment " << comp.first << "." << endl;
             throw std::runtime_error(str.str().c_str());
-            return;
+            return missingland;
         }
     }
 
@@ -542,11 +543,14 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
     freeland_source.clear();
     freeland_target.clear();
     for (auto const& cur : landtarget) {
-        if (used_landmarks.find(cur.first) == used_landmarks.end()) { //it is a unsued landmarks
+        if (used_landmarks.find(cur.first) == used_landmarks.end() && m_hbm->metadata().hasLandmark(cur.first)) { //it is a unsued landmarks
             freeland_target[cur.first] = cur.second;
             freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
         }
+        else missingland.push_back(cur.first);
+
     }
+    return missingland;
 
 }
 

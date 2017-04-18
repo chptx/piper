@@ -555,7 +555,7 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         it_landmark++;
         it_viapoint++;
     }
-    if (m_componentTarget.cols() == 2) {
+    //if (m_componentTarget.cols() == 2) {
         double scalefactor = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm() / (m_component.col(m_component.cols() - 1) - m_component.col(0)).norm();
         Eigen::Vector3d scales(1, 1, scalefactor);
         //define transformation + parent offset
@@ -580,7 +580,7 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         sectionTarget.translation() = m_componentTarget.col(0);
 
         m_transf.set(offsetparent, scales, m_sectionentity, sectionTarget);
-    }
+    //}
     setTargetComputed(true);
 }
 

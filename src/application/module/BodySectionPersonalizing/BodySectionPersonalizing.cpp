@@ -1395,8 +1395,18 @@ namespace piper {
                 }
                 // ladnmark target
                 if (Context::instance().project().target().landmark.size() > 0) {// add a option in GUI to say yes orno i want to use such lmandmark targets for anthropomodel target definition
-                    m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    std::list<std::string> missingland = m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    if (missingland.size() > 0) {
+                        std::string warnmsg;
+                        warnmsg += "Following landmark target doesn't not have equivalent landmarks on current model: ";
+                        for (auto const& curland : missingland) {
+                            warnmsg += curland;
+                            warnmsg += " ";
+                        }
+                        pInfo() << WARNING << warnmsg;
+                    }
                 }
+
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
