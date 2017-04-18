@@ -521,12 +521,16 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
             syn = anatomydb::getSynonymList(cur.landmark);
         else
             syn.push_back(cur.landmark);
+        bool spy=false;
         for (auto const& cursyn : syn) {
             if (m_hbm->metadata().hasLandmark(cursyn)) {
                 landtarget[cursyn] = coord;
+                spy = true;
                 break;
             }
         }
+        if (!spy)
+            missingland.push_back(cur.landmark);
     }
     std::set<std::string> used_landmarks;
     for (auto & comp : m_components) {
@@ -547,8 +551,6 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
             freeland_target[cur.first] = cur.second;
             freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
         }
-        else missingland.push_back(cur.first);
-
     }
     return missingland;
 
