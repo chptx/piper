@@ -111,6 +111,7 @@ set(QML_FILES
     qml/Piper/MouseToolSelection.qml
     qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
+    qml/Piper/BetaLabel.qml
     qml/Piper/qmldir
 #
 # PiperSofa qml module
