@@ -24,7 +24,6 @@ ModuleToolWindow {
         property string middleButtonHelp: cameraInteractor.middleButtonHelp
         property string rightButtonHelp: cameraInteractor.rightButtonHelp
         onToggled: {
-            sofaScene.sofaPythonInteractor.call("skinNodeController", "setShowTarget", checked);
             if (checked)
                 SofaApplication.interactorComponent = skinNodeInteractor;
         }
@@ -37,18 +36,17 @@ ModuleToolWindow {
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
-//                if (null !== sofaScene.selectedComponent) {
-//                    // if a component is selected, try to catch one of its manipulator
-//                    var selectable = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
-//                    if(selectable && selectable.manipulator) {
-//                        sofaScene.selectedManipulator = selectable.manipulator;
-//                        if(sofaScene.selectedManipulator.mousePressed)
-//                            sofaScene.selectedManipulator.mousePressed(mouse, sofaViewer);
-//                        if(sofaScene.selectedManipulator.mouseMoved)
-//                            setMouseMovedMapping(sofaScene.selectedManipulator.mouseMoved);
-//                        return;
-//                    }
-//                }
+                // try to catch a manipulator
+                var selectableManipulator = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
+                if(selectableManipulator && selectableManipulator.manipulator) {
+                    sofaScene.selectedManipulator = selectableManipulator.manipulator;
+                    if(sofaScene.selectedManipulator.mousePressed)
+                        sofaScene.selectedManipulator.mousePressed(mouse, sofaViewer);
+                    if(sofaScene.selectedManipulator.mouseMoved)
+                        setMouseMovedMapping(sofaScene.selectedManipulator.mouseMoved);
+                    return;
+                }
+
                 // try to catch a skin node
                 var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["skin"]);
                 if(selectableParticle && selectableParticle.sofaComponent) {
@@ -127,35 +125,31 @@ ModuleToolWindow {
                 }
             }
 
-            function getPosition() {
-                var positionArray = sofaScene.sofaPythonInteractor.call("landmarkControllerInteractor", "getCtrlpPosition", name);
+            function updatePosition() {
+                var positionArray = sofaScene.sofaPythonInteractor.call("skinNodeController", "getTarget", index);
                 position = Qt.vector3d(positionArray[0], positionArray[1], positionArray[2]);
             }
 
-            function updatePosition() {
-                if (visible) getPosition();
-            }
-
-            Component.onCompleted: getPosition()
+            Component.onCompleted: updatePosition()
 
             onVisibleChanged: {
-                if (visible) getPosition();
+                if (visible) updatePosition();
             }
 
             onPositionChanged: {
-                sofaScene.sofaPythonInteractor.call("skinNodeController", "setTarget", index, position);
+                sofaScene.sofaPythonInteractor.call("skinNodeController", "setTarget", index, [position.x,position.y,position.z]);
             }
         }
-
     }
 
     function addController(index) { // initialValue
-        sofaScene.sofaPythonInteractor.call("skinNodeController", "addController", index);
-//        var myManipulator = manipulatorComponent.createObject(root, {objectName:index, sofaScene: sofaScene, index: index, visible: Qt.binding(function () {return this.name === root.currentIndex;})})
+        var currentPosition = sofaScene.sofaPythonInteractor.call("skinNodeController", "getCurrentPosition", index);
+        sofaScene.sofaPythonInteractor.call("skinNodeController", "addController", index, currentPosition);
+        var myManipulator = manipulatorComponent.createObject(root, {objectName:index, sofaScene: sofaScene, index: index, visible: Qt.binding(function () {return root.interactor.checked;})})
 //        myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
 //        sofaScene.onStepEnd.connect(myManipulator.updatePosition); // [TL] TODO sub optimal solution, send too many events
 //        sofaScene.onReseted.connect(myManipulator.updatePosition);
-//        sofaScene.addManipulator(myManipulator);
+        sofaScene.addManipulator(myManipulator);
 //        myController.removed.connect(root.removeManipulator);
     }
 }

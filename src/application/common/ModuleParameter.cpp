@@ -47,6 +47,10 @@ void ModuleParameter::setDefault()
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP, static_cast<unsigned int>(4000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP, static_cast<unsigned int>(30000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));
+
+    // Physics scaling
+    init("PhysScale", "nbPointHandles", static_cast<unsigned int>(10));
+    init("PhysScale", "targetDefaultStiffness", static_cast<double>(1e5));
 }
 
 bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)
