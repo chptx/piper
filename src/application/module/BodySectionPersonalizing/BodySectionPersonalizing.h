@@ -15,7 +15,12 @@ namespace piper {
 
     namespace anthropoPersonalizing {
 
-
+        enum class OPTION_SCALING {
+            ISOTROPIC = 0,     ///< 
+            PARAMETRIC,     ///< 
+            FIXBONES,
+            NONE,     ///< 
+        };
        
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}
@@ -483,6 +488,7 @@ namespace piper {
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             piper::hbm::Nodes m_nodes;
+            OPTION_SCALING m_option;
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
 			ListModel* m_hbmentities;

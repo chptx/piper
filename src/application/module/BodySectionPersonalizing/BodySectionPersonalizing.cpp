@@ -445,6 +445,7 @@ namespace piper {
             , m_currentComponent("")
             , m_assBodycomponentSection(new ModelAssBodySection())
             , m_assBodycomponentSegment(new ModelAssBodySection())
+            , m_option(OPTION_SCALING::NONE)
         {
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
@@ -470,10 +471,8 @@ namespace piper {
 
             connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateCurrentSelection);
 
-            connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
             m_anthropoModel.setModel(&Context::instance().project().model());
-            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
         }
 
         void BodySectionPersonalizing::updateCurrentSelection() {
@@ -734,7 +733,7 @@ namespace piper {
                 }
                 else msgdim = " No body Dimension defined.";
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
-                m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+
                 pInfo() << DONE;
             }
             catch (std::exception const& e) {
@@ -1121,25 +1120,6 @@ namespace piper {
             }
         }
 
-        bool BodySectionPersonalizing::optionScaleSkeleton() const {
-            return m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE;
-        }
-
-        void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
-            if ((m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) == value.toBool())
-                return;
-            if (value.toBool())
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::CONTROLPOINT_SET);
-            else
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::NONE);
-            // option can not be set to true because of missing metdata, msg to the log
-            if (value.toBool() && (m_anthropoModel.getOptionScaleSkeleton() == OptionScaleSkeleton::NONE)) {
-                pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
-            }
-            emit this->optionScaleSkeletonChanged();
-            emit this->anthropoModelChanged();
-        }
-
         bool BodySectionPersonalizing::isDefinedFromParent() const  {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
                 return m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent();
@@ -1497,7 +1477,7 @@ namespace piper {
             }
 
             // create targets height
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined()) {
                 if (Context::instance().project().target().height.size() == 0) {
                     hbm::HeightTarget newheighttarget;
                     newheighttarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
@@ -1672,7 +1652,7 @@ namespace piper {
             femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
             // updaye anthropo height if necessary
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE)
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined())
                 Context::instance().project().model().metadata().anthropometry().height.setValue(m_anthropoModel.getTargetHeight());
             std::string curmodel = Context::instance().currentModel().toStdString();
             //Context::instance().project().setCurrentModel(curmodel);

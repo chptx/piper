@@ -9,7 +9,6 @@ using namespace piper::anthropometricmodel;
 
 AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref)
     : m_hbm(hbmref)
-    , m_optionscaling(OptionScaleSkeleton::NONE)
     , m_targetHeight(0.0)
     , m_controlpointset("")
 {}
@@ -334,18 +333,6 @@ bool AnthropoModel::isSegmentDimensionType(AnthropoDimensionType const& type) {
     if (type_str.substr(0, 7) == "SECTION")
         return false;
     return true;
-}
-
-void AnthropoModel::setOptionScaleSkeleton(OptionScaleSkeleton const& option) {
-    m_optionscaling = option;
-    //check again to see if height metadata is defined
-    if (m_optionscaling != OptionScaleSkeleton::NONE)
-        if (m_hbm->metadata().anthropometry().height.value() == 0.0)
-            m_optionscaling = OptionScaleSkeleton::NONE;
-}
-
-OptionScaleSkeleton const& AnthropoModel::getOptionScaleSkeleton() const {
-    return m_optionscaling;
 }
 
 void AnthropoModel::setTargetHeight(double const& value) {
