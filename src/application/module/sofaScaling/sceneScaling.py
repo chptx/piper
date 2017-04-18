@@ -57,16 +57,13 @@ def createSceneAndController(rootNode):
     lsDof.addAffineFromExternalRoi(boneIndices.getPathName()+".indices")
     lsDof.addPointFromEnvelopSampler( piper.sofa.project().moduleParameter().getUInt("PhysScale", "nbPointHandles") )
     lsDof.addMechanicalObjects()
-#    lsDof.affineNode.createObject("FixedConstraint")
+    lsDof.affineNode.createObject("FixedConstraint")
 
     pointDof = lsDof.pointNode.getObject("dof")
-    pointDof.showObject = True
+    pointDof.showObject = False
     pointDof.showObjectScale = SofaPython.units.length_from_SI(0.01)
     pointDof.showColor="1 0 0 1"
     pointDof.drawMode = 1
-
-    affineDof = lsDof.affineNode.getObject("dof")
-    affineDof.position[3]=1.1
 
     sf = LinearSubspace.API.ShapeFunction(sfMesh, lsDof)
     sf.addJaconsonShapeFunction(perform_tests=False)
