@@ -417,7 +417,8 @@ namespace piper {
             , m_BodyLengthSourceTarget(new BodyDimensionSourceTargetTable())
             , m_viapoint(new ModelviaPoint())
             , m_currentComponent("")
-            , m_currentBodydim("")
+            , m_currentBodydim(""),
+            m_anthroDisplay(std::make_shared<AnthropoModelDisplay>())
         {
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
@@ -454,13 +455,14 @@ namespace piper {
             m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
             m_anthropoModel.setKrigingInterface(m_kriging.getKrigingInterface());
 
-            connect(&m_kriging, &piper::kriging::Kriging::willPerformKriging, this, &BodySectionPersonalizing::updateControlPoints); // emitted just before kriging
+            connect(&m_kriging, &piper::kriging::Kriging::willPerformKriging, this, &BodySectionPersonalizing::updateControlPoints,
+                Qt::ConnectionType::DirectConnection); // emitted just before kriging
             connect(&Context::instance(), &Context::historyListChanged, this, &BodySectionPersonalizing::anthropoModelChanged); // emitted after kriging finished
             connect(&Context::instance(), &Context::historyListChanged, this, &BodySectionPersonalizing::updateHBMHeight);
 
-            m_anthroDisplay = std::make_shared<AnthropoModelDisplay>();
             m_anthroDisplay->init(m_anthropoModel.getKrigingInterface()->getKrigingInterfaceGeodesic(),
                 m_anthropoModel.getKrigingInterface()->getKrigingInterfaceEuclidBones(), &Context::instance().display());
+            m_kriging.setDisplay(m_anthroDisplay);
         }
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
@@ -1476,47 +1478,45 @@ namespace piper {
         void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
             setOperationSignals(true, false);
             pInfo() << START << "Save Control points source and targets.";
-            VCoord source, target;
+            InteractionControlPointSet source, target;
             m_anthropoModel.getControlPoints(source, target);
             //
-            if (source.size() != target.size()) {
-                pCritical() << "Number of source and target points are not equals.";
-                return;
-            }
-            if ((source.size() == 0) || (target.size()==0)) {
-                pCritical() << "No of source or target control points are defined.";
-                return;
-            }
-            //
-            InteractionControlPointSet ctrlPt;
-            ctrlPt.setName(name);
-            ctrlPt.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
-            InteractionControlPoint def; // points with no association
-            for (auto const& cur : source) {
-                def.getControlPt3dCont().push_back(cur);
-            }
-            ctrlPt.addControlPointSubset(def);
+            source.setName(name);
+            source.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
             HumanBodyModel& hbmref = Context::instance().project().model();
-            if (!hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
-                pCritical() << "Control Point metedata with name = " << ctrlPt.name() << " already exists.";
+            if (!hbmref.metadata().addInteractionControlPoint(source)) {
+                pCritical() << "Control Point metadata with name = " << source.name() << " already exists.";
             }
-            //
+
             // define target
-            ControlPoint addtarget;
-            addtarget.setName(name);
-            addtarget.setValue(target);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-            Context::instance().project().target().add(addtarget);
-            pInfo() << DONE << "Saved " << source.size() << " Control points and " << target.size() << " target points.";
+            size_t nb = 0;
+            for (auto &subset : target)
+            {
+                ControlPoint addtarget;
+                VCoord CPs;
+                addtarget.setName(name);
+                addtarget.setSubsetName(subset.second.name());
+                subset.second.getCoordControlPoint(Context::instance().project().model().fem(), CPs);
+                addtarget.setValue(CPs);
+                nb += CPs.size();
+                addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                Context::instance().project().target().add(addtarget);
+            }
+            pInfo() << DONE << "Saved " << nb << " control points.";
+        }
+
+        void BodySectionPersonalizing::cleanupOperationSignals() {
+            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::cleanupOperationSignals);
         }
 
         void BodySectionPersonalizing::setOperationSignals( bool moduleData, bool anthropomodel) {
-            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
-            disconnect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
             if (moduleData)
-                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI);
+                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::updateModuleGUI, Qt::ConnectionType::DirectConnection);
             if (anthropomodel)
-                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared);
+                connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::anthropoModelCleared, Qt::ConnectionType::DirectConnection);
+            connect(&Context::instance(), &Context::operationFinished, this, &BodySectionPersonalizing::cleanupOperationSignals, Qt::ConnectionType::DirectConnection);
         }
 
         void BodySectionPersonalizing::updateModuleGUI() {

@@ -544,26 +544,31 @@ namespace piper
                 for (auto const& curcomp : components) {
                     if (curcomp.first->isDefined() && ((curcomp.first->type() & allowedCompTypes) != 0))
                     {
-                        InteractionControlPoint subsetSource, subsetTarget;
-                        subsetSource.setName(curcomp.first->name());
-                        subsetSource.setAssociation(curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE),
-                            curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
-                        subsetTarget.setName(curcomp.first->name());
-                        subsetTarget.setAssociation(curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE),
-                            curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
-
                         Eigen::Matrix3Xd const& cursource = curcomp.first->getComponentControlPoints(m_hbm);
-                        VCoord &cpsSource = subsetSource.getControlPt3dCont();
-                        for (int n = 0; n < cursource.cols(); n++)
-                            cpsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
-
                         Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
-                        VCoord &cpsTarget = subsetTarget.getControlPt3dCont();
-                        for (int n = 0; n < curtarget.cols(); n++)
-                            cpsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+                        if (cursource.cols() == curtarget.cols())
+                        {
+                            InteractionControlPoint subsetSource, subsetTarget;
+                            subsetSource.setName(curcomp.first->name());
+                            subsetSource.setAssociation(curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE),
+                                curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
+                            subsetTarget.setName(curcomp.first->name());
+                            subsetTarget.setAssociation(curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE),
+                                curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
 
-                        controlPointsSource.addControlPointSubset(subsetSource);
-                        controlPointsTarget.addControlPointSubset(subsetTarget);
+                            VCoord &cpsSource = subsetSource.getControlPt3dCont();
+                            for (int n = 0; n < cursource.cols(); n++)
+                                cpsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
+
+                            VCoord &cpsTarget = subsetTarget.getControlPt3dCont();
+                            for (int n = 0; n < curtarget.cols(); n++)
+                                cpsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+
+                            subsetSource.setGlobalWeight(m_globalNugget);
+                            subsetTarget.setGlobalWeight(m_globalNugget);
+                            controlPointsSource.addControlPointSubset(subsetSource);
+                            controlPointsTarget.addControlPointSubset(subsetTarget);
+                        }
                     }
                 }
             }

@@ -274,14 +274,32 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
+InteractionControlPointSet *Metadata::interactionControlPointSet(std::string const& name)
+{
+    if (m_controlPoints.find(name) != m_controlPoints.end())
+        return &m_controlPoints.at(name);
+    return NULL;
+}
+
+InteractionControlPointSet const* Metadata::interactionControlPointSet(std::string const& name) const
+{
+    if (m_controlPoints.find(name) != m_controlPoints.end())
+        return &m_controlPoints.at(name);
+    return NULL;
+}
+
 InteractionControlPoint * Metadata::interactionControlPoint(std::string const& name, std::string subsetName)
 {
-    return m_controlPoints.at(name).getControlPointsSubset(subsetName);
+    if (m_controlPoints.find(name) != m_controlPoints.end())
+        return m_controlPoints.at(name).getControlPointsSubset(subsetName);
+    return NULL;
 }
 
 InteractionControlPoint const* Metadata::interactionControlPoint(std::string const& name, std::string subsetName) const
 {
-    return m_controlPoints.at(name).getControlPointsSubset(subsetName);
+    if (m_controlPoints.find(name) != m_controlPoints.end())
+        return m_controlPoints.at(name).getControlPointsSubset(subsetName);
+    return NULL;
 }
 
 bool Metadata::hasInteractionControlPoint(std::string const& name) const{

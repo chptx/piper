@@ -589,7 +589,7 @@ ApplicationWindow {
             text: qsTr("Kriging")
             iconSource: "qrc:///icon/module_personalizing_kriging.png"
             tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
-            moduleSource: "qrc:///module/kriging/Kriging.qml"
+            moduleSource: "qrc:///module/kriging/KrigingModule.qml"
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {

@@ -88,6 +88,7 @@ namespace piper {
             /// </summary>
             /// <returns>The weight to use or NAN if no global weight should be used (use weights obtained from getWeight instead of the global weight).</returns>
             double getGlobalWeight();
+            double getGlobalWeight() const;
     
             /// <summary>
             /// Sets if this set of control points is associated with bones or skin (or both).
@@ -102,6 +103,8 @@ namespace piper {
             /// <returns>0-1, 0 = no association at all, 1 = exactly on skin/bone.</returns>
             double getAssociationSkin();
             double getAssociationBones();
+            double getAssociationSkin() const;
+            double getAssociationBones() const;
 
         private :
             virtual void doParseXml(tinyxml2::XMLElement* element);
@@ -142,6 +145,12 @@ namespace piper {
             /// </summary>
             /// <returns>Subsets of control points, mapped by association.</returns>
             std::map<std::string, InteractionControlPoint> const& getAllSubsets() const;
+            std::map<std::string, InteractionControlPoint> & getAllSubsets();
+            
+            /// <summary>
+            /// Removes all subsets of control points from this set.
+            /// </summary>
+            void clear();
 
             std::string const& name() const;
             void setName(std::string const& name);

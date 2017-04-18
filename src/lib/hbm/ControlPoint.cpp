@@ -202,15 +202,19 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
 
 
-    InteractionControlPoint::InteractionControlPoint() : as_bones(1), as_skin(0){}
+    InteractionControlPoint::InteractionControlPoint() : as_bones(1), as_skin(0), globalWeight(NAN) {}
 
-    InteractionControlPoint::InteractionControlPoint(std::string const& name) : GenericControlPoint(name) {}
+    InteractionControlPoint::InteractionControlPoint(std::string const& name) 
+        : GenericControlPoint(name), as_bones(1), as_skin(0), globalWeight(NAN) {}
 
-    InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) {
+    InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) : as_bones(1), as_skin(0), globalWeight(NAN) 
+    {
         parseXml(element);
     }
 
-    InteractionControlPoint::InteractionControlPoint(std::string const& name, VId const& ctrlPtSId) : GenericControlPoint(name) {
+    InteractionControlPoint::InteractionControlPoint(std::string const& name, VId const& ctrlPtSId) 
+        : GenericControlPoint(name), as_bones(1), as_skin(0), globalWeight(NAN)  
+    {
         groupNodeId=ctrlPtSId;
     }
 
@@ -270,6 +274,12 @@ void GenericControlPoint::clear(FEModel& fem) {
         return globalWeight;
     }
 
+    double InteractionControlPoint::getGlobalWeight() const
+    {
+        return globalWeight;
+    }
+
+
     void InteractionControlPoint::setAssociation(double as_bones, double as_skin)
     {
         this->as_bones = as_bones;
@@ -282,6 +292,16 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
 
     double InteractionControlPoint::getAssociationBones()
+    {
+        return as_bones;
+    }
+
+    double InteractionControlPoint::getAssociationSkin() const
+    {
+        return as_skin;
+    }
+
+    double InteractionControlPoint::getAssociationBones() const
     {
         return as_bones;
     }
@@ -322,6 +342,16 @@ void GenericControlPoint::clear(FEModel& fem) {
     std::map<std::string, InteractionControlPoint> const& InteractionControlPointSet::getAllSubsets() const
     {
         return subsets;
+    }
+
+    std::map<std::string, InteractionControlPoint> & InteractionControlPointSet::getAllSubsets()
+    {
+        return subsets;
+    }
+
+    void InteractionControlPointSet::clear()
+    {
+        subsets.clear();
     }
 
     std::string const& InteractionControlPointSet::name() const {

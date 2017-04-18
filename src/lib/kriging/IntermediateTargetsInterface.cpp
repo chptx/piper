@@ -63,7 +63,6 @@ namespace piper
                 VCoord coordsSource, coordsTarget;
                 source.second.getCoordControlPoint(m_hbm->fem(), coordsSource);
                 target->getCoordControlPoint(m_hbm->fem(), coordsTarget);
-
                 if (source.second.getAssociationBones() >= minThresholdBone)
                 {
                     m_cpBonesSource.insert(m_cpBonesSource.end(), coordsSource.begin(), coordsSource.end());
@@ -73,7 +72,7 @@ namespace piper
                     double globalNugget = source.second.getGlobalWeight();
                     if (nuggets.size() == coordsSource.size())
                         m_bonesNugget.insert(m_bonesNugget.end(), nuggets.begin(), nuggets.end());
-                    else if (globalNugget != NAN)
+                    else if (!isnan(globalNugget))
                         m_bonesNugget.insert(m_bonesNugget.end(), coordsSource.size(), globalNugget);
                     else
                         m_bonesNugget.insert(m_bonesNugget.end(), coordsSource.size(), 0);
@@ -83,12 +82,11 @@ namespace piper
                 {
                     m_cpSkinSource.insert(m_cpSkinSource.end(), coordsSource.begin(), coordsSource.end());
                     m_cpSkinTarget.insert(m_cpSkinTarget.end(), coordsTarget.begin(), coordsTarget.end());
-
                     std::vector<double> &nuggets = source.second.getWeight();
                     double globalNugget = source.second.getGlobalWeight();
                     if (nuggets.size() == coordsSource.size())
                         m_skinNugget.insert(m_skinNugget.end(), nuggets.begin(), nuggets.end());
-                    else if (globalNugget != NAN)
+                    else if (!isnan(globalNugget))
                         m_skinNugget.insert(m_skinNugget.end(), coordsSource.size(), globalNugget);
                     else
                         m_skinNugget.insert(m_skinNugget.end(), coordsSource.size(), 0);

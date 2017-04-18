@@ -31,7 +31,7 @@
 
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
-#include <module/kriging/Kriging.h>
+#include <module/kriging/KrigingModule.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
@@ -164,9 +164,10 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
+        qmlRegisterType<piper::kriging::KrigingModule>("piper.Kriging", 1, 0, "KrigingModule");
+        qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableSimple*");
+        qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableTarget*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging", 1, 0, "Kriging");
-        qRegisterMetaType<piper::kriging::Kriging*>("ModelTableSimple*");
-        qRegisterMetaType<piper::kriging::Kriging*>("ModelTableTarget*");
 
         qRegisterMetaType<piper::anthropoPersonalizing::AnthropoTreeProxy*>("AnthropoTreeProxy*");
         qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");

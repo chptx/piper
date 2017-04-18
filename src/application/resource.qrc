@@ -4,14 +4,14 @@
         <file>module/check/Check.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
-        <file>module/kriging/Kriging.qml</file>
+        <file>module/kriging/Krigingdeformation.qml</file>
+        <file>module/kriging/KrigingModule.qml</file>
         <file>module/kriging/ImportControlPointsDialog.qml</file>
         <file>module/kriging/ImportTargetPointsDialog.qml</file>
         <file>module/kriging/TargetPoints.qml</file>
         <file>module/kriging/SourcePoints.qml</file>
         <file>module/kriging/ComboTableComponent.qml</file>
         <file>module/kriging/ComboTableTargetComponent.qml</file>
-        <file>module/kriging/Krigingdeformation.qml</file>
         <file>module/testSofa/testSofa.qml</file>
         <file>module/sofaPositioning/sofaPositioning.qml</file>
         <file>module/sofaDisplay/DisplayOptionsTab.qml</file>

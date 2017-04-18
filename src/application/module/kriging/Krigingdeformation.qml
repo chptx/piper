@@ -30,7 +30,7 @@ ModuleToolWindow
             {
                 CheckBox
                 {
-                    checked: _kriging.useGeodesicSkin
+                    checked: true
                     text: qsTr("Use topology-aware distance")
                  //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
                     Layout.fillWidth: true
@@ -156,7 +156,7 @@ ModuleToolWindow
 					        sliderMinValue: 0.0
 					        sliderStep: 0.05
                             sliderText: "Bone-skin nugget distribution ratio:"
-                            sliderValue:  _kriging.nuggetBoneWeight
+                            sliderValue: 0.5
                             onSliderValueModified:
                             {
                                 if (_kriging)

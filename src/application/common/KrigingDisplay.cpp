@@ -54,20 +54,21 @@ namespace piper {
                 if (metadata.hasInteractionControlPoint(setname)) 
                 {
                     // create a vtk polydata for cotrol points
-                    vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
                     vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-                    controlPointMesh->SetPoints(controlPointPoints);
                     // concatenate all subsets of the set
-                    InteractionControlPointSet &s = metadata.interactionControlPoints().at(setname);
-                    for (auto const& subset : s)
+                    InteractionControlPointSet *s = metadata.interactionControlPointSet(setname);
+                    for (auto const& subset : *s)
                     {
                         std::vector<Coord> curvcoord;
                         subset.second.getCoordControlPoint(fem, curvcoord);
                         for (auto const& cur : curvcoord)
-                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
+                            controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
                     }
+                    vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                    controlPointMesh->SetPoints(controlPointPoints);
                     std::string name = "cpsource_" + setname;
                     drawnControlPointsSource.push_back(name);
+                    m_ControlPointsMesh[name] = controlPointMesh;
                     m_display->AddGroupOfPoints(controlPointMesh, name, false, m_display->POINTHIGHLIGHT_RADIUS, "",
                         DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
                     Context::instance().display().SetObjectColor(name, 224.0 / 255.0, 138.0 / 255.0, 44.0 / 255.0);
@@ -133,7 +134,7 @@ namespace piper {
         void KrigingDisplay::SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh)
         {
             m_skinPreview = skinMesh;
-            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
+            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, true, DISPLAY_MODE::HIGHLIGHTERS, false, true);
             m_display->ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);
@@ -175,23 +176,19 @@ namespace piper {
             piper::hbm::TargetList const& target = Context::instance().project().target();
 
             // create a vtk polydata for cotrol points
-            vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
             vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
-            controlPointMesh->SetPoints(controlPointPoints);
 
             for (auto const& cur : target.controlPoint) 
             {
-                // if the target is made of multiple subsets, the setname will be only a prefix of the target name -> check prefix, if it matches, append it to the mesh
-                if (setname.length() <= cur.name().length())
+                if (cur.name() == setname)
                 {
-                    auto prefix = std::mismatch(setname.begin(), setname.end(), cur.name().begin());
-                    if (prefix.first == setname.end()) {
-                        VCoord const& curvcoord = cur.value();
-                        for (auto const& cur : curvcoord)
-                            controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                    }
+                    VCoord const& curvcoord = cur.value();
+                    for (auto const& cur : curvcoord)
+                        controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
                 }
             }
+            vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+            controlPointMesh->SetPoints(controlPointPoints);
             if (controlPointPoints->GetNumberOfPoints() > 0)
             {
                 drawnControlPointsTarget.push_back(name);

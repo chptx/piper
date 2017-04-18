@@ -90,13 +90,13 @@ ModuleLayout
         Action {
             id: geodesicAction
             text: "Geodesic on selected point"
-            onTriggered: kriging.computeGeodesicSelectedPoint()
+            onTriggered: krigingmodule.computeGeodesicSelectedPoint()
         }
 
         Action {
             id: geodesicAllAction
             text: "Compute all geodesic, show selected"
-            onTriggered: kriging.computeAllGeodesicShowSelected()
+            onTriggered: krigingmodule.computeAllGeodesicShowSelected()
         }
 
         TargetPoints
@@ -114,14 +114,14 @@ ModuleLayout
         }
         Item
         {
-            Kriging
+            KrigingModule
             {
-                id: kriging
+                id: krigingmodule
             }
             Component.onCompleted: {
-                sourcePoints._kriging = kriging
-                targetPoints._kriging = kriging
-                kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                sourcePoints._kriging = krigingmodule
+                targetPoints._kriging = krigingmodule
+                krigingmodule.InitModuleData(krigingAutoLoaControlPointsName);
                 if (krigingAutoLoaControlPointsName !== "none") {
                     controlPointsButton.checked=true
                     targetPointsButton.checked=true
@@ -132,7 +132,7 @@ ModuleLayout
             {
                 target: context
                 onVisDataLoaded: {
-                    kriging.InitModuleData(krigingAutoLoaControlPointsName);
+                    krigingmodule.InitModuleData(krigingAutoLoaControlPointsName);
                     if (krigingAutoLoaControlPointsName !== "none") {
                         controlPointsButton.checked=true
                         targetPointsButton.checked=true
@@ -151,7 +151,7 @@ ModuleLayout
         }
         Component.onCompleted:
         {
-            krigingdeformation._kriging = kriging
+            krigingdeformation._kriging = krigingmodule.kriging
         }
     }
 

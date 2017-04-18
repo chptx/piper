@@ -23,7 +23,7 @@ GroupBox {
         anthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
         anthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
         anthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
+        anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true) // refresh only on the last call
     }
 
     function clearAnthropoModelDisplay() {

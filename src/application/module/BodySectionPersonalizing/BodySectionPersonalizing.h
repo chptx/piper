@@ -434,6 +434,7 @@ namespace piper {
             Q_INVOKABLE void setUseSkin(const double &value);
                        
             void setOperationSignals(bool moduleData, bool anthropomodel);
+            void cleanupOperationSignals();
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
 
@@ -491,7 +492,7 @@ private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             std::shared_ptr<anthropometricmodel::AnthropoModelDisplay> m_anthroDisplay;
             piper::kriging::Kriging m_kriging;
-            piper::hbm::Nodes m_nodes;
+
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
 			ListModel* m_hbmentities;

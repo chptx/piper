@@ -145,9 +145,17 @@ public:
     /// <param name="name">The name of the set of control points.</param>
     /// <param name="subsetName">Name of the specified subset to retrieve. If no subset name is specified, the default value is the name of the parent set of control points.
     /// This is commonly used in case of control points set with only one subset.</param>
-    /// <returns>Subset of control points.</returns>
+    /// <returns>Subset of control points. NULL if it the specified subset does not exist.</returns>
     InteractionControlPoint *interactionControlPoint(std::string const& name, std::string subsetName);
     InteractionControlPoint const* interactionControlPoint(std::string const& name, std::string subsetName) const;
+
+    /// <summary>
+    /// Gets a specified set of control points.
+    /// </summary>
+    /// <param name="name">The name of the set of control points.</param>
+    /// <returns>Set of control points. NULL if there is no set with the specified name.</returns>
+    InteractionControlPointSet *interactionControlPointSet(std::string const& name);
+    InteractionControlPointSet const* interactionControlPointSet(std::string const& name) const;
     bool hasInteractionControlPoint(std::string const& name) const;
     bool addInteractionControlPoint(InteractionControlPointSet& ctrlPt);
 
