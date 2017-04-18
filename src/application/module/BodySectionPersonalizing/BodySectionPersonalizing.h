@@ -319,11 +319,6 @@ namespace piper {
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
                 
                 /*!
-                *  \brief boolean to indicate if a global scaling of the skeleton is required to reach the target height
-                *
-                */
-                Q_PROPERTY(bool optionScaleSkeleton READ optionScaleSkeleton WRITE setOptionScaleSkeleton NOTIFY optionScaleSkeletonChanged)
-                /*!
                 *  \brief double property for target height
                 *
                 */
