@@ -53,7 +53,13 @@ namespace piper {
 
 			//Tables
 			QList<QString> getContourActorList();
+			QList<double> getContourCircumferenceList();
 			QList<QString> getContourBRList();
+
+			// TARGETS
+			Q_INVOKABLE void loadTargets();
+			/// import a target from file, stores it in project's target list and loads it into the bodysection's target list
+			Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile) { doLoadTargetsFromFile(targetFile.toLocalFile().toStdString()); };
 
 		signals:
 
@@ -72,6 +78,10 @@ namespace piper {
 			void translateContourActor(std::string name, double translate[3]);
 			void translateContourBRChildren(std::string br_name);
 			std::vector<std::string> getContourBRChildren(std::string br_name);
+			double getContourCircumference(std::string contour_name);
+
+			//TARGETS
+			void doLoadTargetsFromFile(std::string const& targetFile);
 
 		protected:
 			vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
@@ -94,6 +104,7 @@ namespace piper {
 			piper::contours::DelaunnayFunc dmp;
 
 			QList<QString> contourActorList;
+			QList<double> contourCircumferenceList;
 			QList<QString> contourBRList;
 
 			double total_translation[3];

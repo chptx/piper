@@ -117,6 +117,7 @@ namespace piper {
 
 		void scaleContour(double scale_value, std::string circum_element);
 		std::vector< std::string > getContourActors();
+		double SCALING_FACTOR = 1.10; //Scale circumference elements, as of now 10%.
 
 	private:
 		//Singleton class for contours

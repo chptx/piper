@@ -295,6 +295,14 @@ namespace piper {
 				}
 			}
 		}
+
+		void ContourPersonalization::loadTargets() {
+			pInfo() << START << "Load anthropometricDimension targets";
+			for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
+				cout << bodysectiondimtarget.name() << std::endl;
+			}
+			pInfo() << DONE;
+		}
 #pragma endregion
 #pragma region Tables
 		/// <summary>
@@ -303,13 +311,14 @@ namespace piper {
 		/// <returns>QList of QStings containing Contour Actor Names</returns>
 		QList<QString> ContourPersonalization::getContourActorList(){
 			contourActorList.clear();
+			contourCircumferenceList.clear();
 			std::string br_name;
 			if (!Context::instance().project().model().empty()) {
 				if (!Context::instance().project().model().empty()) {
 					pskeleton = ContourGen::getInstance();
 					std::vector< std::string > contourActors = pskeleton->getContourActors();
-
 					for (auto const& value : contourActors) {
+						contourCircumferenceList.append(getContourCircumference(value));
 						contourActorList.append(QString::fromStdString(value));
 						std::string new_br = getContourBR(value);
 						if (new_br != br_name){
@@ -320,6 +329,14 @@ namespace piper {
 				}
 			}
 			return contourActorList;
+		}
+
+		/// <summary>
+		/// Fill Contour Circumferences QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Contour Circumferences</returns>
+		QList<double> ContourPersonalization::getContourCircumferenceList(){
+			return contourCircumferenceList;
 		}
 
 		/// <summary>
@@ -361,6 +378,7 @@ namespace piper {
 			pskeleton->ForceContourGen();
 			Context::instance().display().Refresh();
 			saveInitialContourData();
+			emit Context::instance().metadataChanged();
 		}
 
 		void ContourPersonalization::getNodesWithinBounds(std::string contour1, std::string contour2, std::vector<piper::hbm::NodePtr>* nodes_vector){
@@ -435,6 +453,7 @@ namespace piper {
 		}
 
 		vtkSmartPointer<vtkPoints> ContourPersonalization::getContourActorPoints(std::string name){
+			actors = Context::instance().display().GetDisplayActors();
 			auto it = (*actors).find(name);
 			if (it != (*actors).end())
 			{
@@ -600,6 +619,38 @@ namespace piper {
 			}
 
 			br_nodes.clear();
+		}
+
+		double ContourPersonalization::getContourCircumference(std::string contour_name){
+			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+			points = getContourActorPoints(contour_name);
+			int NumPts = points->GetNumberOfPoints();
+			double p1[3], p2[3], total_distance = 0;
+			for (int i = 0; i < NumPts; i++)
+			{
+				if (i == NumPts - 1){
+					points->GetPoint(i, p1);
+					points->GetPoint(0, p2);
+				}
+				else{
+					points->GetPoint(i, p1);
+					points->GetPoint(i + 1, p2);
+				}
+				// Find the squared distance between the points.
+				double squaredDistance = vtkMath::Distance2BetweenPoints(p1, p2);
+				// Take the square root to get the Euclidean distance between the points.
+				double distance = sqrt(squaredDistance);
+				total_distance += distance;
+			}
+			// Getting original circumference by decreasing by scaling factor
+			total_distance = total_distance / pskeleton->SCALING_FACTOR;
+			return total_distance;
+		}
+
+		void ContourPersonalization::doLoadTargetsFromFile(std::string const& targetFile)
+		{
+			Context::instance().project().loadTarget(targetFile);
+			loadTargets();
 		}
 #pragma endregion
 

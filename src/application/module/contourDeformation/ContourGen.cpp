@@ -616,10 +616,8 @@ namespace piper {
 					cutter_points = polyDataOut->GetPoints();
 
 
-					//Scale circumference elements, as of now 5%.
-					double scaling_factor = 1.10;
 					vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-					scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
+					scaled_cutter_points = ScaleCircumference(cutter_points, SCALING_FACTOR, curr_p);
 
 					//Update the cutter points
 					polyDataOut->SetPoints(scaled_cutter_points);
@@ -1009,7 +1007,7 @@ namespace piper {
 		}
 #endif
 
-	}
+		}
 	/// Push the points got from thr VTK cutter to the joint contour data structures.
 	void ContourGen::PushGeneratedJointContours(vtkSmartPointer<vtkPoints> cutter_points, ContourCLbr* current_br, int index, std::string name, double uval)
 	{
@@ -1045,7 +1043,7 @@ namespace piper {
 		}
 #endif
 
-	}
+		}
 
 
 
@@ -1308,10 +1306,8 @@ namespace piper {
 						cutter_points = polyDataOut->GetPoints();
 
 
-						//Scale circumference elements, as of now 5%.
-						double scaling_factor = 1.10;
 						vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-						scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
+						scaled_cutter_points = ScaleCircumference(cutter_points, SCALING_FACTOR, curr_p);
 
 						//Update the cutter points
 						polyDataOut->SetPoints(scaled_cutter_points);
@@ -1401,10 +1397,8 @@ namespace piper {
 						cutter_points = polyDataOut->GetPoints();
 
 
-						//Scale circumference elements, as of now 5%.
-						double scaling_factor = 1.10;
 						vtkSmartPointer<vtkPoints> scaled_cutter_points = vtkSmartPointer<vtkPoints>::New();
-						scaled_cutter_points = ScaleCircumference(cutter_points, scaling_factor, curr_p);
+						scaled_cutter_points = ScaleCircumference(cutter_points, SCALING_FACTOR, curr_p);
 
 						//Update the cutter points
 						polyDataOut->SetPoints(scaled_cutter_points);
@@ -2065,7 +2059,7 @@ namespace piper {
 		return ContourActors;
 	}
 
-}
+	}
 
 //}
 

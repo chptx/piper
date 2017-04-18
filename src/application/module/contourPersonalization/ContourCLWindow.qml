@@ -44,8 +44,7 @@ ModuleToolWindow {
                     onClicked: {
                         myContourPersonalization.generateContBusyIndicator(1)
                     }
-                }
-
+                }               
                 FileDialog {
                     id: openContourCLXMLDialog
                     title: qsTr("Open ContourCL xml File...")
@@ -82,6 +81,18 @@ ModuleToolWindow {
                             messageDialog.visible = true
                         }
                     }
+                }
+            }
+            RowLayout{
+                Button {
+                    id: loadtargetButton
+                    Layout.fillWidth : true
+                    action: loadtargetAction
+                }
+                Button {
+                    id: importtargetButton
+                    Layout.fillWidth : true
+                    action: importTargetAction
                 }
             }
         }
@@ -136,6 +147,7 @@ ModuleToolWindow {
                     headerVisible: true
                     selectionMode: SelectionMode.SingleSelection
                     model: listModel
+                    property variant circums
                     property variant vals
                     property variant roles
                     property variant numbers
@@ -143,9 +155,10 @@ ModuleToolWindow {
                         listModel.clear()
                         nb = 0
                         vals = myContourPersonalization.getContourActorList()
+                        circums = myContourPersonalization.getContourCircumferenceList()
                         for (var i = 0; i < vals.length; i++) {
                             listModel.append({
-                                                 name: vals[i]
+                                                 name: vals[i], circum: circums[i]
                                              })
                             nb++
                         }
@@ -153,6 +166,10 @@ ModuleToolWindow {
                     TableViewColumn {
                         role: "name"
                         title: "Contours"
+                    }
+                    TableViewColumn {
+                        role: "circum"
+                        title: "Circumference"
                     }
                     Connections {
                         target: tableView.selection
@@ -415,5 +432,25 @@ ModuleToolWindow {
                 }
             }
         }
+    }
+    Action {
+        id: loadtargetAction
+        enabled: context.hasModel
+        text: qsTr("Use current targets")
+        tooltip: qsTr("Use targets that are currently loaded within the internal target list")
+        onTriggered: myContourPersonalization.loadTargets()
+    }
+    Action {
+        id: importTargetAction
+        enabled: context.hasModel
+        text: qsTr("Load targets from file")
+        tooltip: qsTr("Import targets from file")
+        onTriggered: importTargetDialog.open()
+    }
+    FileDialog {
+        id: importTargetDialog
+        title: qsTr("Import target...")
+        nameFilters: ["Target files (*.ptt)"]
+        onAccepted: myContourPersonalization.loadTargetsFromFile(importTargetDialog.fileUrl)
     }
 }
