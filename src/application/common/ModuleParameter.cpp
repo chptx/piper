@@ -49,7 +49,7 @@ void ModuleParameter::setDefault()
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));
 
     // Physics scaling
-    init("PhysScale", "nbPointHandles", static_cast<unsigned int>(10));
+    init("PhysScale", "nbPointHandles", static_cast<unsigned int>(500));
     init("PhysScale", "targetDefaultStiffness", static_cast<double>(1e5));
 }
 
