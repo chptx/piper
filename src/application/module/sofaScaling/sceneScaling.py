@@ -78,11 +78,6 @@ def createSceneAndController(rootNode):
     skinVisualNode.createObject("VisualModel", name="skinVisual", src=sfMesh.getEnvelopPath())
     skinVisualNode.createObject("IdentityMapping")
 
-    nodeTarget = skinCollisionNode.createChild("node_123")
-    nodeTarget.createObject("MechanicalObject", template="Vec3", name="dof")
-    nodeTarget.createObject('DifferenceFromTargetMapping', name="mapping", indices="123", targets="0 0 0")
-    nodeTarget.createObject('UniformCompliance', name='compliance', compliance=1e-5, isCompliance=False)
-
 
 def bwdInitGraph(node):
     piper.app.logInfo("Size of the system - rigids: {0} | points: {1}".format("N/A", "N/A"))
