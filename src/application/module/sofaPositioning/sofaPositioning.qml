@@ -229,6 +229,31 @@ ModuleLayout {
             Layout.fillWidth: true
             action: startDeformation
         }
+        RowLayout {
+            Button {
+                Layout.fillWidth: true
+                text: "Scripting"
+                tooltip: "Use scripting to deform your model"
+                action: runScriptAction
+            }
+            Switch {
+                id: runScriptSwitch
+                checked: controlToolWindow.autoRunScript
+                onClicked: {
+                    controlToolWindow.autoRunScript = checked;
+                }
+                ToolTip {
+                    text: "Run most recent python script after each simulation step"
+                }
+                Connections {
+                    target: controlToolWindow
+                    onAutoRunScriptChanged: {
+                        runScriptSwitch.checked = controlToolWindow.autoRunScript;
+                    }
+                }
+            }
+        }
+
         ReloadButton {
             Layout.fillWidth: true
             action: reloadModule

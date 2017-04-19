@@ -11,6 +11,7 @@ ModuleToolWindow {
     title: "Control"
 
     property var timeStepValues: [1.,0.1,0.01,0.003,0.001]
+    property alias autoRunScript: runScriptSwitch.checked
 
     property Action sofaSceneAnimateAction : Action {
         text: "Positioning"
@@ -148,6 +149,7 @@ ModuleToolWindow {
             text: "Run script"
         }
         Switch {
+            id: runScriptSwitch
             Layout.columnSpan: 2
             function callMostRecentScript() {
                 if (!scripting.recentScriptsArgs.length > 0) {
@@ -157,7 +159,6 @@ ModuleToolWindow {
                 var scriptArgs = scripting.recentScriptsArgs[0];
                 pythonScript.setPathUrl(scriptArgs[0]);
                 pythonScript.setArgs( (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []) );
-                console.log("callMostRecentScript", pythonScript.pathUrl(), pythonScript.args());
                 pythonScript.run();
             }
 
