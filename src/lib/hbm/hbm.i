@@ -337,7 +337,7 @@ class FEFrame {
 		%nodefaultdtor Element3D;
 		class Element3D : public piper::hbm::Element<piper::hbm::Element3D> { };
 
-class InteractionControlPointSet {
+		class InteractionControlPoint {
 		public: 
 
 		 int getControlPointRole();

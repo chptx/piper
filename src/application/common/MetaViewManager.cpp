@@ -643,32 +643,28 @@ namespace piper {
 				for (auto obj : objs){
 					if (obj.second.name() == itNames->toString().toStdString())
                     {
-                        std::map<std::string, InteractionControlPoint> subsets = obj.second.getAllSubsets();
-                        for (auto set : subsets)
+                        for (Id id : obj.second.getGroupNodeId())
                         {
-                            for (Id id : set.second.getGroupNodeId())
-                            {
-                                std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
-                                if (!itVisible->toBool()){
-                                    Context::instance().display().SetActorVisible(actorName, false);
+                            std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
+                            if (!itVisible->toBool()){
+                                Context::instance().display().SetActorVisible(actorName, false);
+                            }
+                            else{
+                                if (Context::instance().display().HasActor(actorName)){
+                                    Context::instance().display().SetActorVisible(actorName, true);
                                 }
                                 else{
-                                    if (Context::instance().display().HasActor(actorName)){
-                                        Context::instance().display().SetActorVisible(actorName, true);
-                                    }
-                                    else{
-                                        FEModel& m_fem = Context::instance().project().model().fem();
-                                        auto node = m_fem.get<Node>(id);
-                                        vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
-                                        Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
+                                    FEModel& m_fem = Context::instance().project().model().fem();
+                                    auto node = m_fem.get<Node>(id);
+                                    vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
+                                    Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
 
-                                        if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
-                                            Context::instance().display().Refresh();
-                                        else
-                                        {
-                                            Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
-                                            Context::instance().display().Refresh();
-                                        }
+                                    if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
+                                        Context::instance().display().Refresh();
+                                    else
+                                    {
+                                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
+                                        Context::instance().display().Refresh();
                                     }
                                 }
                             }

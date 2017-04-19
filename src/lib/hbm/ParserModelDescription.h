@@ -109,41 +109,24 @@ namespace piper {
 
             };
 
-            // helper class to store itermediate results of parsing control points
-            class ControlPointSubset
-            {
-            public:
-                ControlPointSubset() {
-                    weight = NAN;// set weight as NAN - a flag that will be interpreted as "no weight specified, using the default weight"
-                    as_skin = 0; // skin is treated specially in many cases (surface distance in kriging etc.), never turn it on implicitly
-                    as_bones = 1;
-                }
-                std::vector<std::string> key;
-                std::vector<std::vector<IdKey>> vidkey;
-                double as_skin, as_bones;
-                VCoord vcoord;
-                double weight;
-            };
-
 			class AssociationControlPoint: public TermDescription {
 			public:
-				AssociationControlPoint(){}                
+				AssociationControlPoint(){
+                    weight = NAN;// set weight as NAN - a flag that will be interpreted as "no weight specified, using the default weight"
+                }                
 
                 bool parseXml(tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
 
-                /// <summary>
-                /// Parses the contents of subset of control points - only the actual definition of the list of points from the source files,
-                /// i.e. the content of the XML element, not its attributes.
-                /// </summary>
-                /// <param name="element">The XML element "controlPoint".</param>
-                /// <param name="subset">This will be filled.</param>
-                void parseSubsetContent(tinyxml2::XMLElement* element, ControlPointSubset &subset);
 				std::string _ctrlPtRole;
 				std::string _name;
-                std::vector<ControlPointSubset> subsets; // the parsed subsets of control points
+                std::vector<std::string> key;
+                std::vector<std::vector<IdKey>> vidkey;
+                double as_skin, as_bones;
+                VCoord vcoord;
+                double weight;
 			};
 
             /// \todo test it in FEModel_test

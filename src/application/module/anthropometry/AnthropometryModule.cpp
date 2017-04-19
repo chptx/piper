@@ -780,21 +780,19 @@ namespace piper {
 
             Metadata::InteractionControlPointCont & ctrlPtCont = hbmodel.metadata().interactionControlPoints();
             // for each source control point subset, write the source to file for the script
-            int c_sIndex = 0; // index for traversin the coord_source array which is a concatenation of all subsets of control points
-            for (auto &subset : ctrlPtCont[m_setname]) // do it in the order the subsets are stored in the container to be able to reproduce it when reading back the result
+            std::string key;
+            IdKey idfe;
+            std::vector<double> as_skin = ctrlPtCont[m_setname].getAssociationSkin();
+            if (as_skin.size() != id_source_inner.size() + id_source_skin.size())
+                as_skin.insert(as_skin.begin(), id_source_inner.size(), 0); // if association does not exist, set it to 0 for skin
+            int skinIndex = 0, innerIndex = 0;
+            for (size_t n = 0; n < as_skin.size(); n++)
             {
-                std::string key;
-                IdKey idfe;
-                VId *id_source = &id_source_inner;
-                if (subset.second.getAssociationSkin() == 1)
-                    id_source = &id_source_skin;
-                if (id_source->size() > 0) {
-                    for (size_t n = 0; n < id_source->size(); n++, c_sIndex++)
-                    {
-                        hbmodel.fem().getInfoId<Node>((*id_source)[n], key, idfe); // get the FE id and write it
-                        myfile << idfe.id << " " << coord_source[c_sIndex][0] << " " << coord_source[c_sIndex][1] << " " << coord_source[c_sIndex][2] << std::endl;
-                    }
-                }
+                if (as_skin[n] == 1)
+                    hbmodel.fem().getInfoId<Node>(id_source_skin[skinIndex++], key, idfe); // get the FE id and write it
+                else
+                    hbmodel.fem().getInfoId<Node>(id_source_inner[innerIndex++], key, idfe); // get the FE id and write it
+                myfile << idfe.id << " " << coord_source[n][0] << " " << coord_source[n][1] << " " << coord_source[n][2] << std::endl;
             }
             myfile.close();
             //path of the output file
@@ -820,15 +818,18 @@ namespace piper {
 
             try
             {
+                double nug = hbmodel.metadata().interactionControlPoint(m_setname)->getGlobalWeight();
+                if (isnan(nug))
+                    nug = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
                 if (coord_target_skin.empty())
                 {
-                    m_kriging.setControlPoints(coord_source, coord_target_inner, m_innerNugget);
+                    m_kriging.setControlPoints(coord_source, coord_target_inner, nug);
                     m_kriging.compute();
                 }
                 else // setup skin kriging for the preview
                 {
                     vtkSmartPointer<vtkPolyData> skin = hbmodel.fem().getFEModelVTK()->getSkin(false, hbmodel.metadata().entities(), hbmodel.fem());
-                    m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, m_skinNugget, skin);
+                    m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, nug, skin);
                     m_kriging.compute();
                 }
             }
@@ -864,37 +865,23 @@ namespace piper {
 
         //store data in a ctrlptset
         auto scriptResults = myLoader.getData().begin();
-        int i = 0;
         hbm::Coord tempCoord;
         coord_target_skin.clear();
         coord_target_inner.clear();
-        // for each source control point subset, load the target created by the script 
+        // load the target created by the script 
         // this is all based on the assumption that the target is in the same order as the source was provided
-        for (auto &subset : ctrlPtCont[m_setname])
+        std::vector<double> &as_skin = ctrlPtCont[m_setname].getAssociationSkin();
+        if (as_skin.size() != ctrlPtCont[m_setname].getNbControlPt())
+            as_skin.insert(as_skin.begin(), ctrlPtCont[m_setname].getNbControlPt(), 0); // if association does not exist, set it to "associated with bone" for all points
+         for (size_t i = 0; i < ctrlPtCont[m_setname].getNbControlPt(); i++) // read the amount of control points that was in the source
         {
-            VCoord *target = &coord_target_inner;
-            if (subset.second.getAssociationSkin() == 1)
-            {
-                if (isnan(subset.second.getGlobalWeight()))
-                    m_skinNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
-                else
-                    m_skinNugget = subset.second.getGlobalWeight();
-                target = &coord_target_skin;
-            }
-            else
-            {
-                if (isnan(subset.second.getGlobalWeight()))
-                    m_innerNugget = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
-                else
-                    m_innerNugget = subset.second.getGlobalWeight();
-            }
-            for (size_t i = 0; i < subset.second.getNbControlPt(); i++) // read the amount of control points that was in the source
-            {
-                for (int j = 0; j < 3; j++, scriptResults++)
-                    tempCoord[j] = *scriptResults;
+            for (int j = 0; j < 3; j++, scriptResults++)
+                tempCoord[j] = *scriptResults;
 
-                target->push_back(tempCoord);
-            }
+            if (as_skin[i] == 1)
+                coord_target_skin.push_back(tempCoord);
+            else
+                coord_target_inner.push_back(tempCoord);
         }
         if (!coord_target_skin.empty()) // if the control points are in different subsets, set them as two distinctive targets
         {
@@ -923,20 +910,20 @@ namespace piper {
         }
         else
         {
-        // define target
-        std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
-        for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end(); it++) {
-            if (it->name() == name) {
-                ControlPointTarget.erase(it);
-                break;
+            // define target
+            std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
+            for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end(); it++) {
+                if (it->name() == name) {
+                    ControlPointTarget.erase(it);
+                    break;
+                }
             }
-        }
-        ControlPoint addtarget;
-        addtarget.setName(name);
-        addtarget.setValue(coord_target_inner);
-        addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-        ControlPointTarget.push_back(addtarget);
-        pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_inner.size() << " points.";
+            ControlPoint addtarget;
+            addtarget.setName(name);
+            addtarget.setValue(coord_target_inner);
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+            ControlPointTarget.push_back(addtarget);
+            pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_inner.size() << " points.";
         }
 
     }
@@ -951,31 +938,42 @@ namespace piper {
             coord_target_inner.clear();
             coord_target_skin.clear();
             piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
-            InteractionControlPointSet ctrlPointSet = hbm.metadata().interactionControlPoints()[m_setname];
-            for (auto &subset : ctrlPointSet)
+            InteractionControlPoint *ctrlPointSet = hbm.metadata().interactionControlPoint(m_setname);
+            if (ctrlPointSet)
             {
-                VId vid = subset.second.getGroupNodeId();
-                VId *id_source = &id_source_inner;
-                if (subset.second.getAssociationSkin() == 1)
-                    id_source = &id_source_skin;
-            if (vid.size() > 0) {
-                for (auto const& id : vid) {
-                    id_source->push_back(id);
-                    coord_source.push_back(hbm.fem().getNode(id).get());
+                std::vector<Coord> &pt = ctrlPointSet->getControlPt3dCont();
+                VId const& vid = ctrlPointSet->getGroupNodeId();
+
+                std::vector<double> &as_skin = ctrlPointSet->getAssociationSkin();
+                if (vid.size() > 0 && as_skin.size() != vid.size())
+                    as_skin.insert(as_skin.begin(), vid.size(), 0); // if no association is defined, set it associated to bone for all points
+                else if (as_skin.size() != pt.size())
+                    as_skin.insert(as_skin.begin(), pt.size(), 0);
+
+                if (vid.size() > 0) {
+                    for (size_t i = 0; i < vid.size(); i++)
+                    {
+                        if (as_skin[i] == 1)
+                            id_source_skin.push_back(vid[i]);
+                        else
+                            id_source_inner.push_back(vid[i]);
+                        coord_source.push_back(hbm.fem().getNode(vid[i]).get());
+                    }
                 }
-            }
-            else { //the set of control points has been imported in kriging module
-                    std::vector<Coord> pt = subset.second.getControlPt3dCont();
+                else { //the set of control points has been imported in kriging module
                     coord_source.insert(coord_source.begin(), pt.begin(), pt.end());
-                int count = 1;
-                for (auto const& coord : coord_source) {
-                    id_source->push_back(count);
-                    count++;
+
+                    for (size_t i = 0; i < pt.size(); i++)
+                    {
+                        if (as_skin[i] == 1)
+                            id_source_skin.push_back((Id)i);
+                        else
+                            id_source_inner.push_back((Id)i);
+                    }
                 }
+                m_krigingdisplay.reset();
+                emit this->previewModelChanged();
             }
-            }
-            m_krigingdisplay.reset();
-            emit this->previewModelChanged();
         }
     }
 
@@ -1010,8 +1008,6 @@ namespace piper {
             std::vector<double> nuggets;
             concatCtrlPointsIDs.insert(concatCtrlPointsIDs.begin(), id_source_inner.begin(), id_source_inner.end());
             concatCtrlPointCoords.insert(concatCtrlPointCoords.begin(), coord_target_inner.begin(), coord_target_inner.end());
-            for (int i = 0; i < concatCtrlPointsIDs.size(); i++)
-                nuggets.push_back(m_innerNugget); // put the specified inner points nugget for the inner points
             // now add the skin points
             for (vtkIdType i = 0; i < skin->GetNumberOfPoints(); i++)
             {
@@ -1019,9 +1015,11 @@ namespace piper {
                 concatCtrlPointsIDs.push_back(n);
                 std::shared_ptr<Node> curNode = hbm_nodes.getEntity(n); // hbm_nodes contains the results of the previous skin-based kriging - use that as target
                 concatCtrlPointCoords.push_back(curNode->get());
-                nuggets.push_back(m_skinNugget);
             }
-            m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nuggets); // use euclidean kriging
+            double nug = hbmref.metadata().interactionControlPoint(m_setname)->getGlobalWeight();
+            if (isnan(nug))
+                nug = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
+            m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nug); // use euclidean kriging
             m_kriging.compute();
             pInfo() << INFO << "System built, applying dense control points.";
             // now run the deformation again using the dense control points

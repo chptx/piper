@@ -392,19 +392,13 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
             out << "[name : " <<
                 QString::fromStdString(it->second.name()) << ", role: " <<
                 QString(it->second.getControlPointRoleStr().c_str()) << ", total number of control points: "
-                << it->second.getNbControlPt() << ", associated subsets: ";
-            auto subsets = it->second.getAllSubsets();
-            for (auto & subset : subsets)
-            {
-                out << (subset.first == "" ? "default" : QString(subset.first.c_str())) << ") "
-                    << subset.second.getNbControlPt() << " points, ";
-                if (!isnan(subset.second.getGlobalWeight()))
-                    out << subset.second.getGlobalWeight() << " is global weight;";
-                else if (subset.second.getWeight().size() > 0)
-                    out << " individual weights set; ";
-                else
-                    out << " no weights set;";
-            }
+                << it->second.getNbControlPt() << ", ";
+            if (!isnan(it->second.getGlobalWeight()))
+                out << "global weight " << it->second.getGlobalWeight() << " set;";
+            else if (it->second.getWeight().size() > 0)
+                out << " individual weights set; ";
+            else
+                out << " no weights set;";
             out << "], ";
         }
         // TODO: check landmarks: sphere 3+nodeId / nodeId exists

@@ -508,10 +508,16 @@ namespace piper
             }
         }
 
-        void AnthropoModel::getControlPoints(InteractionControlPointSet& controlPointsSource, InteractionControlPointSet& controlPointsTarget, unsigned int allowedCompTypes) 
+        void AnthropoModel::getControlPoints(InteractionControlPoint& controlPointsSource, InteractionControlPoint& controlPointsTarget, unsigned int allowedCompTypes) 
         {
-            controlPointsSource.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
-            controlPointsTarget.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_TARGET);
+            controlPointsSource.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+            controlPointsTarget.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+            std::vector<double> &as_bones = controlPointsSource.getAssociationBones();
+            std::vector<double> &as_skin = controlPointsSource.getAssociationSkin();
+            std::vector<double> &nuggets = controlPointsSource.getWeight();
+            VCoord &cpsSource = controlPointsSource.getControlPt3dCont();
+            VCoord &cpsTarget = controlPointsTarget.getControlPt3dCont();
+
             for (auto const& curdim : m_bodydimension) {
                 std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
                 for (auto const& curcomp : components) {
@@ -520,34 +526,32 @@ namespace piper
                         Eigen::Matrix3Xd const& cursource = curcomp.first->getComponentControlPoints(m_hbm);
                         Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
                         if (cursource.cols() == curtarget.cols())
-                        {
-                            InteractionControlPoint subsetSource, subsetTarget;
-                            subsetSource.setName(curcomp.first->name());
-                            subsetSource.setAssociation(curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE),
-                                curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
-                            subsetTarget.setName(curcomp.first->name());
-                            subsetTarget.setAssociation(curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE),
-                                curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN));
-
-                            VCoord &cpsSource = subsetSource.getControlPt3dCont();
+                        {                           
+                            // append coordinates
                             for (int n = 0; n < cursource.cols(); n++)
                                 cpsSource.push_back(hbm::Coord(cursource.col(n)(0), cursource.col(n)(1), cursource.col(n)(2)));
 
-                            VCoord &cpsTarget = subsetTarget.getControlPt3dCont();
                             for (int n = 0; n < curtarget.cols(); n++)
                                 cpsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
 
-                            subsetSource.setGlobalWeight(m_globalNugget);
-                            subsetTarget.setGlobalWeight(m_globalNugget);
-                            controlPointsSource.addControlPointSubset(subsetSource);
-                            controlPointsTarget.addControlPointSubset(subsetTarget);
+                            // append bone/skin association
+                            double boneness = curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE);
+                            double skinness = curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN);
+                            as_bones.insert(as_bones.end(), cursource.cols(), boneness);
+                            as_skin.insert(as_skin.end(), cursource.cols(), skinness);
+
+                            // append the global nugget as nugget of the component - TODO, allow setting nugget to each component through GUI
+                            nuggets.insert(nuggets.end(), cursource.cols(), m_globalNugget);
                         }
                     }
                 }
             }
+            std::cout << "as_bones size: " << as_bones.size() << std::endl;
+            controlPointsTarget.setAssociation(as_bones, as_skin);
+            controlPointsTarget.setWeights(nuggets);
         }
 
-std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+        std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
             std::list<std::string> missingland;
             // replace landname by metadata landname
             std::map<std::string, piper::hbm::Coord> landtarget;
@@ -566,7 +570,7 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
                     syn = anatomydb::getSynonymList(cur.landmark);
                 else
                     syn.push_back(cur.landmark);
-        bool spy=false;
+                 bool spy=false;
                 for (auto const& cursyn : syn) {
                     if (m_hbm->metadata().hasLandmark(cursyn)) {
                         landtarget[cursyn] = coord;
@@ -574,10 +578,10 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
                         break;
                     }
                 }
-        if (!spy)
-            missingland.push_back(cur.landmark);
+                if (!spy)
+                    missingland.push_back(cur.landmark);
             }
-    std::set<std::string> used_landmarks;
+            std::set<std::string> used_landmarks;
             for (auto & comp : m_components) {
                 if (!comp.second->setLandmarksTarget(landtarget, used_landmarks)) {
                     std::stringstream str;
@@ -586,17 +590,16 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
                     throw std::runtime_error(str.str().c_str());
                 }
             }
-    // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
-    freeland_source.clear();
-    freeland_target.clear();
-    for (auto const& cur : landtarget) {
-        if (used_landmarks.find(cur.first) == used_landmarks.end() && m_hbm->metadata().hasLandmark(cur.first)) { //it is a unsued landmarks
-            freeland_target[cur.first] = cur.second;
-            freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
-        }
-    }
-    return missingland;
-
+            // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
+            freeland_source.clear();
+            freeland_target.clear();
+            for (auto const& cur : landtarget) {
+                if (used_landmarks.find(cur.first) == used_landmarks.end() && m_hbm->metadata().hasLandmark(cur.first)) { //it is a unsued landmarks
+                    freeland_target[cur.first] = cur.second;
+                    freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
+                }
+            }
+            return missingland;
         }
 
 
@@ -629,24 +632,14 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
         {
             if (!m_sourceCPsValid || !m_targetCPsValid)
             {
-                InteractionControlPointSet controlPointsSource, controlPointsTarget;
+                InteractionControlPoint controlPointsSource, controlPointsTarget;
                 getControlPoints(controlPointsSource, controlPointsTarget);
 
                 if (!m_sourceCPsValid)
-                {
-                    auto subsets = controlPointsSource.getAllSubsets();
-                    for (auto subset : subsets)
-                        subset.second.setGlobalWeight(m_globalNugget);
                     m_krigingInterface->setControlPoints(controlPointsSource, controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
-                }
                 else // only targets are invalid, set only those
-                {
-                    auto subsets = controlPointsTarget.getAllSubsets();
-                    for (auto subset : subsets)
-                        subset.second.setGlobalWeight(m_globalNugget);
-
                     m_krigingInterface->setTargetControlPoints(controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
-                }
+
                 m_sourceCPsValid = true;
                 m_targetCPsValid = true;
             }

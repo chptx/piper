@@ -159,12 +159,12 @@ namespace piper {
             /// <summary>
             /// Gets the control points, including the use_skin and use_bone parameters.
             /// </summary>
-            /// <param name="controlPointsSource">This container will be filled with source positions. Each subset is one anthropo component.</param>
-            /// <param name="controlPointsTarget">This container will be filled with target positions. Each subset is one anthropo component.</param>
+            /// <param name="controlPointsSource">This container will be filled with source positions.</param>
+            /// <param name="controlPointsTarget">This container will be filled with target positions.</param>
             /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
             /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
             /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
-            void AnthropoModel::getControlPoints(hbm::InteractionControlPointSet& controlPointsSource, hbm::InteractionControlPointSet& controlPointsTarget,
+            void AnthropoModel::getControlPoints(hbm::InteractionControlPoint& controlPointsSource, hbm::InteractionControlPoint& controlPointsTarget,
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
 
             void clearTargetsValue();

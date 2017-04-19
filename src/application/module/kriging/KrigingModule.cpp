@@ -479,10 +479,9 @@ namespace piper {
             Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
             //store data in a ctrlptset
-            InteractionControlPointSet ctrlPt;
+            InteractionControlPoint ctrlPt;
             ctrlPt.setName(name);
-            ctrlPt.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
-            InteractionControlPoint def(name); // points with no association
+            ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
             auto it = myLoader.getData().begin();
             int i = 0;
             hbm::Coord tempCoord;
@@ -495,7 +494,7 @@ namespace piper {
                 }
                 else if (i >= 2){
                     tempCoord[2] = *it;
-                    def.getControlPt3dCont().push_back(tempCoord);
+                    ctrlPt.getControlPt3dCont().push_back(tempCoord);
                 }
 
                 if (i >= 2)
@@ -504,11 +503,10 @@ namespace piper {
                     ++i;
                 ++it;
             }
-            ctrlPt.addControlPointSubset(def);
             if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
                 addControlPointsSource(QString::fromStdString(name));
                 pInfo() << DONE << " loaded source control points: " << name << " with " << 
-                    Context::instance().project().model().metadata().interactionControlPoint(name, name)->getNbControlPt() << " control points.";
+                    Context::instance().project().model().metadata().interactionControlPoint(name)->getNbControlPt() << " control points.";
             }
             else {
                 pCritical() << "Control points with name " << name << " already exist in metadata.";
@@ -621,15 +619,15 @@ namespace piper {
             }
             else if (itSecondCtrlPt != ctrlPtCont.end())
             { //second control point defined 
-                if (((*itSecondCtrlPt).second.getAllSubsets().begin())->second.getWeight().size() > 0){ // reset its weight if defined
-                    ctrlPtWeight = &((*itSecondCtrlPt).second.getAllSubsets().begin())->second.getWeight();
+                if (itSecondCtrlPt->second.getWeight().size() > 0){ // reset its weight if defined
+                    ctrlPtWeight = &itSecondCtrlPt->second.getWeight();
                 }
                 else{ //otherwise reset first control points weight
-                    ctrlPtWeight = &((*itFirstCtrlPt).second.getAllSubsets().begin())->second.getWeight();
+                    ctrlPtWeight = &itFirstCtrlPt->second.getWeight();
                 }
             }
             else{ //only one first control point defined
-                ctrlPtWeight = &((*itFirstCtrlPt).second.getAllSubsets().begin())->second.getWeight();
+                ctrlPtWeight = &itFirstCtrlPt->second.getWeight();
             }
 
             //store data in a ctrlptset
@@ -721,20 +719,21 @@ namespace piper {
         }
 
         void KrigingModule::addControlPointsSource(QString const& name) {
-            size_t n = 0;
-            for (auto &set : *Context::instance().project().model().metadata().interactionControlPointSet(name.toStdString()))
-                n += set.second.getNbControlPt();
-
-            m_controlPointsSource[name.toStdString()] = n;
-            setCurrentControlPointSource(name);
-            emit this->controlPointsSourceChanged();
+            InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
+            if (set)
+            {
+                m_controlPointsSource[name.toStdString()] = set->getNbControlPt();
+                setCurrentControlPointSource(name);
+                emit this->controlPointsSourceChanged();
+            }
         }
 
         void KrigingModule::addTargetPoints(QString const& name) {
             size_t n = 0;
             for (auto const& cur : Context::instance().project().target().controlPoint) {
                 if (name.toStdString() == cur.name()) {
-                    n += cur.value().size(); // there can be multiple subsets belong to the same set (which has m_name == name)
+                    n = cur.value().size();
+                    break;
                 }
             }
             m_targetPoints[name.toStdString()] = n;
@@ -833,56 +832,74 @@ namespace piper {
         }
 
         void KrigingModule::setUpKrigingSystem() {
-            InteractionControlPointSet sources, targets;
+            InteractionControlPoint sources, targets;
             collectControlPoints(sources, targets);
 
             m_kriging.getKrigingInterface()->setControlPoints(sources, targets, 0.5, 0.5);
         }
 
-        void KrigingModule::collectControlPoints(InteractionControlPointSet& source, InteractionControlPointSet& target) const {
-            source.clear();
-            target.clear();
+        void KrigingModule::collectControlPoints(InteractionControlPoint& source, InteractionControlPoint& target) const {
             piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
             piper::hbm::Metadata const& metadata = Context::instance().project().model().metadata();
             piper::hbm::TargetList const& targetlist = Context::instance().project().target();
 
+
+            std::vector<double> &as_bones = source.getAssociationBones(); 
+            std::vector<double> &as_skin = source.getAssociationSkin();
+            std::vector<double> &nuggets = source.getWeight();
+            VCoord &pointsS = source.getControlPt3dCont();
+            VCoord &pointsT = target.getControlPt3dCont();
+
             std::vector<std::string> targets;
-            for (auto const& cur : m_assoSourceTargetPoints) 
+            for (auto const& cur : m_assoSourceTargetPoints) // concatenate all matched pairs of control points into one set of control points
             {
-                InteractionControlPointSet const* set = metadata.interactionControlPointSet(cur.second);
+                InteractionControlPoint const* set = metadata.interactionControlPoint(cur.second);
                 if (set)
                 {
-                    for (auto &subset : *set)
+                    for (auto const& curset : targetlist.controlPoint)
                     {
-                        for (auto const& curset : targetlist.controlPoint)
+                        if (curset.name() == cur.first) // find the matched target
                         {
-                            if (curset.name() == set->name() && curset.subsetName() == subset.second.name())
+                            if (curset.value().size() != set->getNbControlPt())
+                                pWarning() << "The number of target points, " << curset.value().size() << ", for target " << cur.first
+                                << " does not match the number of source points (" << set->getNbControlPt() << "). Target ignored.";
+                            else
                             {
-                                if (curset.value().size() != subset.second.getNbControlPt())
-                                    pWarning() << "The number of target points, " << curset.value().size() << ", for target " << cur.first
-                                    << " does not match the number of source points (" << subset.second.getNbControlPt() << "). Target ignored.";
+                                // concat coordinates
+                                VCoord s;
+                                set->getCoordControlPoint(fem, s);
+                                pointsS.insert(pointsS.end(), s.begin(), s.end());
+                                pointsT.insert(pointsT.end(), curset.value().begin(), curset.value().end());
+
+                                // concat associations - only for source, in the end copy to target
+                                std::vector<double> asBones = set->getAssociationBones();
+                                if (asBones.size() != s.size())
+                                    asBones.insert(asBones.begin(), s.size(), 1); // if it is not set, consider it a bone
+                                as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
+
+                                std::vector<double> asSkin = set->getAssociationSkin();
+                                if (asSkin.size() != s.size())
+                                    asSkin.insert(asSkin.begin(), s.size(), 0);
+                                as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
+
+                                // concat nuggets
+                                std::vector<double> const& n = set->getWeight();
+                                if (n.size() == s.size())
+                                    nuggets.insert(nuggets.end(), n.begin(), n.end());
+                                else if (isnan(set->getGlobalWeight()))
+                                    nuggets.insert(nuggets.end(), s.size(), 
+                                        Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
                                 else
-                                {
-                                    source.addControlPointSubset(subset.second);
-                                    InteractionControlPoint targetSubset(subset.second.name());
-                                    targetSubset.setAssociation(subset.second.getAssociationBones(), subset.second.getAssociationSkin());
-                                    VCoord &points = targetSubset.getControlPt3dCont();
-                                    points.insert(points.begin(), curset.value().begin(), curset.value().end());
-                                    if (subset.second.getGlobalWeight() == NAN)
-                                    {
-                                        source.getControlPointsSubset(subset.second.name())->setGlobalWeight(
-                                            Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
-                                        targetSubset.setGlobalWeight(
-                                            Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
-                                    }
-                                    target.addControlPointSubset(targetSubset);
-                                }
-                                break;
+                                    nuggets.insert(nuggets.end(), s.size(), set->getGlobalWeight());
                             }
+                            break;
                         }
                     }
                 }
             }
+
+            target.setAssociation(as_bones, as_skin);
+            target.setWeights(nuggets);
         }
         
         void KrigingModule::setOperationSignals(bool initModuleGUI)
@@ -962,21 +979,22 @@ namespace piper {
                 pCritical() << "No control points are selected: script is not applied!";
                 return;
             }
-            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
-            
-            QFileInfo infofile(filepath);
-            QUrl urlfile = QUrl::fromLocalFile(filepath);
-            QFile file(urlfile.path());
-            if (infofile.exists())
-                file.remove();
-            //Stream declaration to write in a csv file
-            ofstream myfile;
-            //create the csv input file in the piper temp folder
-            myfile.open(filepath.toStdString());
 
-            for (auto &subset : *hbm.metadata().interactionControlPointSet(m_currentControlPointSource))
+            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+            InteractionControlPoint *set = hbm.metadata().interactionControlPoint(m_currentControlPointSource);
+            if (set)
             {
-                VId vid = subset.second.getGroupNodeId();
+                QFileInfo infofile(filepath);
+                QUrl urlfile = QUrl::fromLocalFile(filepath);
+                QFile file(urlfile.path());
+                if (infofile.exists())
+                    file.remove();
+                //Stream declaration to write in a csv file
+                ofstream myfile;
+                //create the csv input file in the piper temp folder
+                myfile.open(filepath.toStdString());
+
+                VId vid = set->getGroupNodeId();
                 if (vid.size() > 0) {
                     for (auto const& id : vid) {
                         Coord const& coord = hbm.fem().getNode(id).get();
@@ -987,15 +1005,20 @@ namespace piper {
                     }
                 }
                 else { //the set of control points has been imported in kriging module
-                    VCoord const& vcoord = subset.second.getControlPt3dCont();
+                    VCoord const& vcoord = set->getControlPt3dCont();
                     int count = 1;
                     for (auto const& coord : vcoord) {
                         myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
                         count++;
                     }
                 }
+                myfile.close();
             }
-            myfile.close();
+            else
+            {
+                pCritical() << "Control point set \"" << m_currentControlPointSource << "\" not found.";
+                m_currentControlPointSource = "";
+            }
         }
     }
 }

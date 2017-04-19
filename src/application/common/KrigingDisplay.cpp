@@ -56,14 +56,11 @@ namespace piper {
                     // create a vtk polydata for cotrol points
                     vtkSmartPointer<vtkPoints> controlPointPoints = vtkSmartPointer<vtkPoints>::New();
                     // concatenate all subsets of the set
-                    InteractionControlPointSet *s = metadata.interactionControlPointSet(setname);
-                    for (auto const& subset : *s)
-                    {
-                        std::vector<Coord> curvcoord;
-                        subset.second.getCoordControlPoint(fem, curvcoord);
-                        for (auto const& cur : curvcoord)
-                            controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
-                    }
+                    InteractionControlPoint *s = metadata.interactionControlPoint(setname);
+                    std::vector<Coord> curvcoord;
+                    s->getCoordControlPoint(fem, curvcoord);
+                    for (auto const& cur : curvcoord)
+                        controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
                     vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
                     controlPointMesh->SetPoints(controlPointPoints);
                     std::string name = "cpsource_" + setname;

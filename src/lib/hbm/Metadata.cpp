@@ -274,31 +274,17 @@ Metadata::InteractionControlPointCont & Metadata::interactionControlPoints()
     return m_controlPoints;
 }
 
-InteractionControlPointSet *Metadata::interactionControlPointSet(std::string const& name)
+InteractionControlPoint *Metadata::interactionControlPoint(std::string const& name)
 {
     if (m_controlPoints.find(name) != m_controlPoints.end())
         return &m_controlPoints.at(name);
     return NULL;
 }
 
-InteractionControlPointSet const* Metadata::interactionControlPointSet(std::string const& name) const
+InteractionControlPoint const* Metadata::interactionControlPoint(std::string const& name) const
 {
     if (m_controlPoints.find(name) != m_controlPoints.end())
         return &m_controlPoints.at(name);
-    return NULL;
-}
-
-InteractionControlPoint * Metadata::interactionControlPoint(std::string const& name, std::string subsetName)
-{
-    if (m_controlPoints.find(name) != m_controlPoints.end())
-        return m_controlPoints.at(name).getControlPointsSubset(subsetName);
-    return NULL;
-}
-
-InteractionControlPoint const* Metadata::interactionControlPoint(std::string const& name, std::string subsetName) const
-{
-    if (m_controlPoints.find(name) != m_controlPoints.end())
-        return m_controlPoints.at(name).getControlPointsSubset(subsetName);
     return NULL;
 }
 
@@ -306,7 +292,7 @@ bool Metadata::hasInteractionControlPoint(std::string const& name) const{
     return (m_controlPoints.find(name) != m_controlPoints.end());
 }
 
-bool Metadata::addInteractionControlPoint(InteractionControlPointSet& ctrlPt){
+bool Metadata::addInteractionControlPoint(InteractionControlPoint& ctrlPt){
     std::pair<InteractionControlPointCont::iterator, bool> ret = m_controlPoints.insert(std::make_pair(ctrlPt.name(), ctrlPt));
     return ret.second;
 }
@@ -532,11 +518,7 @@ void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthro
     if (joint) m_joints.clear();
     if (controlpoint) {
         for (auto & cp : m_controlPoints)
-        {
-            std::map<std::string, InteractionControlPoint> subsets = cp.second.getAllSubsets();
-            for (auto & subset : subsets)
-                subset.second.clear(fem);
-        }
+            cp.second.clear(fem);
         m_controlPoints.clear();
     }
     //if (anatomicaljoint) m_anatomicalJoints.clear();

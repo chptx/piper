@@ -64,17 +64,23 @@ namespace piper {
     };
 
     class HBM_EXPORT InteractionControlPoint : public GenericControlPoint{
-        public :
+    public:
+        enum class ControlPointRole { CONTROLPOINT_ROLENOTSET = -1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
             InteractionControlPoint();
             InteractionControlPoint(tinyxml2::XMLElement* element);
             InteractionControlPoint(std::string const& name);
             InteractionControlPoint(std::string const& name, const VId& ctrlPtNodeSId);
 
             std::vector<double> const& getWeight() const;
+            std::vector<double> & getWeight();
 
 
             std::vector<Coord> & getControlPt3dCont();
-            std::vector<double> & getWeight() ;    
+
+            void setControlPointRole(const char* role);
+            ControlPointRole getControlPointRole() const;
+            void setControlPointRole(ControlPointRole iControlPointRole);
+            std::string getControlPointRoleStr() const;
 
             /// <summary>
             /// Sets the specified weight to be used by all control points in this set.
@@ -91,101 +97,42 @@ namespace piper {
             double getGlobalWeight() const;
     
             /// <summary>
-            /// Sets if this set of control points is associated with bones or skin (or both).
+            /// Sets the bone/skin association for each control point. The order must match the order of control points in the control points containers,
+            /// i.e. in the order the points would be returned from getCoordControlPoint().
+            /// ALL previously assigned association values will be overwritten!
             /// </summary>
-            /// <param name="as_bone">0-1, describes how much should these control points affect bones.</param>
-            /// <param name="as_skin">0-1, describes how much should these control points affect skin.</param>
-            void setAssociation(double as_bones, double as_skin);
+            /// <param name="as_bone">0-1 for each CP, describes how much should these control points affect bones.</param>
+            /// <param name="as_skin">0-1 for each CP, describes how much should these control points affect skin.</param>
+            void setAssociation(std::vector<double> as_bones, std::vector<double> as_skin);
+
+            /// <summary>
+            /// Sets the individual weights (nuggets) for each control point. The order must match the order of control points in the control points containers,
+            /// i.e. in the order the points would be returned from getCoordControlPoint().
+            /// ALL previously assigned weights will be overwritten!
+            /// </summary>
+            /// <param name="weight">Nugget values for individual control points in this set. Should be non-positive.</param>
+            void setWeights(std::vector<double> weight);
             
             /// <summary>
-            /// Describes if this set of control points is associated with skin/bones.
+            /// For each point, describes if it is associated with skin/bones.
             /// </summary>
-            /// <returns>0-1, 0 = no association at all, 1 = exactly on skin/bone.</returns>
-            double getAssociationSkin();
-            double getAssociationBones();
-            double getAssociationSkin() const;
-            double getAssociationBones() const;
+            /// <returns>A value between 0 and 1 for each control point, 0 = no association at all, 1 = exactly on skin/bone.</returns>
+            std::vector<double> &getAssociationSkin();
+            std::vector<double> &getAssociationBones();
+            std::vector<double> const&getAssociationSkin() const;
+            std::vector<double> const&getAssociationBones() const;
 
-        private :
+        protected :
             virtual void doParseXml(tinyxml2::XMLElement* element);
             virtual void doSerializeXml(tinyxml2::XMLElement* element) const;
             virtual void doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
+            bool getControlPointRoleString(std::string& iControlPointRole) const;
 
             std::vector<double> weightCont;
             double globalWeight;
-            double as_bones, as_skin;
-    };
-    
-    /// <summary>
-    /// Container of a set of control points, grouped into subsets based on their association to various parts of the model.
-    /// </summary>
-    class HBM_EXPORT InteractionControlPointSet
-    {
-        public:
-            enum class ControlPointRole { CONTROLPOINT_ROLENOTSET=-1, CONTROLPOINT_SOURCE, CONTROLPOINT_TARGET };
-            InteractionControlPointSet(){}            
-            /// <summary>
-            /// Initializes a new instance of the <see cref="InteractionControlPointSet"/> class based on data from the provided XML serialization.
-            /// </summary>
-            /// <param name="element">The XML representation of InteractionControlPointSet.</param>
-            InteractionControlPointSet(tinyxml2::XMLElement* element);
-            ~InteractionControlPointSet(){}
-            
-            /// <summary>
-            /// Adds the specified subset to this set of control points.
-            /// </summary>
-            /// <param name="subset">The subset to add. The name of the subset is used to store it - should be unique.</param>
-            void addControlPointSubset(InteractionControlPoint subset);
-
-            InteractionControlPoint * getControlPointsSubset(std::string name);
-            InteractionControlPoint const* getControlPointsSubset(std::string name) const;
-            
-            /// <summary>
-            /// All subsets of this control points set, mapped by their association.
-            /// </summary>
-            /// <returns>Subsets of control points, mapped by association.</returns>
-            std::map<std::string, InteractionControlPoint> const& getAllSubsets() const;
-            std::map<std::string, InteractionControlPoint> & getAllSubsets();
-            
-            /// <summary>
-            /// Removes all subsets of control points from this set.
-            /// </summary>
-            void clear();
-
-            std::string const& name() const;
-            void setName(std::string const& name);
-
-            void setControlPointRole(const char* role);
-            ControlPointRole getControlPointRole() const;
-            void setControlPointRole(ControlPointRole iControlPointRole);
-            std::string getControlPointRoleStr() const;
-
-            void serializeXml(tinyxml2::XMLElement* element) const;
-            void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
-            void parseXml(tinyxml2::XMLElement* element);
-            
-            /// For iterating through the collection of control point subsets
-            std::map<std::string, InteractionControlPoint>::iterator begin() { return subsets.begin(); }
-            std::map<std::string, InteractionControlPoint>::const_iterator begin() const { return subsets.begin(); }
-            std::map<std::string, InteractionControlPoint>::iterator end() { return subsets.end(); }
-            std::map<std::string, InteractionControlPoint>::const_iterator end() const { return subsets.end(); }
-
-            /// <summary>
-            /// Gets the total number of control points in this set across all subsets (associations).
-            /// </summary>
-            /// <returns>The total amount of control points in this set.</returns>
-            size_t getNbControlPt() const;
-
-        protected:
-
-            bool getControlPointRoleString(std::string& iControlPointRole) const;
-
-            std::string m_name;
+            std::vector<double> as_bones, as_skin;
             ControlPointRole ctrlPtRole;
-            std::map<std::string, InteractionControlPoint> subsets;
-
-        };
-
+    };    
     }
 }
 

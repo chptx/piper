@@ -67,13 +67,10 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*|coord|coordfix|controlPointSubset*)*>
+<!ELEMENT controlPoint			(keyword*|coord|coordfix)>
 <!ATTLIST controlPoint
 		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
->
-<!ELEMENT controlPointSubset			(keyword*|coord|coordfix)>
-<!ATTLIST controlPointSubset
 		  as_bones  			CDATA	        #IMPLIED		
           as_skin   			CDATA	        #IMPLIED		
 		  weight				CDATA           #IMPLIED

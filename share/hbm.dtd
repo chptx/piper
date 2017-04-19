@@ -42,15 +42,15 @@
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 
-<!ELEMENT controlPoint (name,(controlPointSubset*|(weight*,((nodeId+)|(point3d+)))))> <!-- contains any number of subsets or one unnamed "implicit" subset ! -->
-<!ATTLIST controlPoint role (source|target) #IMPLIED>
-<!ELEMENT controlPointSubset			(name,weight*,((nodeId+)|(point3d+)))>
-<!ATTLIST controlPointSubset
+<!ELEMENT controlPoint (name,(weight*,((nodeId+)|(point3d+))))>
+<!ATTLIST controlPoint role (source|target) #IMPLIED
 		  as_bones  			CDATA	        #IMPLIED		
           as_skin   			CDATA	        #IMPLIED		
 		  weight				CDATA           #IMPLIED
->
+    >
 <!ELEMENT weight (#PCDATA)>
+<!ELEMENT as_bones (#PCDATA)>
+<!ELEMENT as_skin (#PCDATA)>
 
 <!ELEMENT joint (name,Dof,jointEntity,jointEntity)>
 <!ELEMENT jointEntity (name, FrameId)>

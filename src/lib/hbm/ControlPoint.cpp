@@ -202,33 +202,30 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
 
 
-    InteractionControlPoint::InteractionControlPoint() : as_bones(1), as_skin(0), globalWeight(NAN) {}
+    InteractionControlPoint::InteractionControlPoint() :  globalWeight(NAN) {}
 
     InteractionControlPoint::InteractionControlPoint(std::string const& name) 
-        : GenericControlPoint(name), as_bones(1), as_skin(0), globalWeight(NAN) {}
+        : GenericControlPoint(name), globalWeight(NAN) {}
 
-    InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) : as_bones(1), as_skin(0), globalWeight(NAN) 
+    InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) : globalWeight(NAN) 
     {
         parseXml(element);
     }
 
     InteractionControlPoint::InteractionControlPoint(std::string const& name, VId const& ctrlPtSId) 
-        : GenericControlPoint(name), as_bones(1), as_skin(0), globalWeight(NAN)  
+        : GenericControlPoint(name), globalWeight(NAN)  
     {
         groupNodeId=ctrlPtSId;
     }
 
     void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     {
+        if (element && element->Attribute("role")){
+            setControlPointRole(element->Attribute("role"));
+        }
         globalWeight = NAN;
-        as_bones = 1;
-        as_skin = 0;
-        const char *asbones = element->Attribute("as_bones");
-        if (asbones)
-            as_bones = std::stod(asbones);
-        const char *asskin = element->Attribute("as_skin");
-        if (asskin)
-            as_skin = std::stod(asskin);
+        parseValueCont(weightCont, element->FirstChildElement("as_bones"));
+        parseValueCont(weightCont, element->FirstChildElement("as_skin"));
         parseValueCont(weightCont, element->FirstChildElement("weight")); // individual weights are set as element
         const char* w = element->Attribute("weight"); // global weight is set as attribute
         if (w)
@@ -237,31 +234,59 @@ void GenericControlPoint::clear(FEModel& fem) {
 
     void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
     {
+        std::string role;
+        if (getControlPointRoleString(role)){
+            element->SetAttribute("role", role.c_str());
+        }
         if(weightCont.size() > 0){
             tinyxml2::XMLElement* xmlWeight;
             xmlWeight = element->GetDocument()->NewElement("weight");
             serializeValueCont(xmlWeight, weightCont);
             element->InsertEndChild(xmlWeight);
         }
+        if (as_bones.size() > 0){
+            tinyxml2::XMLElement* xmlBones;
+            xmlBones = element->GetDocument()->NewElement("as_bones");
+            serializeValueCont(xmlBones, as_bones);
+            element->InsertEndChild(xmlBones);
+        }
+        if (as_bones.size() > 0){
+            tinyxml2::XMLElement* xmlSkin;
+            xmlSkin = element->GetDocument()->NewElement("as_skin");
+            serializeValueCont(xmlSkin, as_bones);
+            element->InsertEndChild(xmlSkin);
+        }
+
         if (!isnan(globalWeight))
             element->SetAttribute("weight",globalWeight);
-
-        element->SetAttribute("as_bones", as_bones);
-        element->SetAttribute("as_skin", as_skin);
     }
 
     void InteractionControlPoint::doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const
     {
-      /*  if (weightCont.size() > 0){
+        std::string role;
+        if (getControlPointRoleString(role)){
+            element->SetAttribute("role", role.c_str());
+        }
+      /* if (weightCont.size() > 0){
             tinyxml2::XMLElement* xmlWeight;
             xmlWeight = element->GetDocument()->NewElement("weight");
             serializeValueCont(xmlWeight, weightCont);
             element->InsertEndChild(xmlWeight);
-        }*/
+        }
+       if (as_bones.size() > 0){
+           tinyxml2::XMLElement* xmlBones;
+           xmlBones = element->GetDocument()->NewElement("as_bones");
+           serializeValueCont(xmlBones, as_bones);
+           element->InsertEndChild(xmlBones);
+       }
+       if (as_bones.size() > 0){
+           tinyxml2::XMLElement* xmlSkin;
+           xmlSkin = element->GetDocument()->NewElement("as_skin");
+           serializeValueCont(xmlSkin, as_bones);
+           element->InsertEndChild(xmlSkin);
+       }*/
         if (!isnan(globalWeight))
             element->SetAttribute("weight", globalWeight);
-        element->SetAttribute("as_bones", as_bones);
-        element->SetAttribute("as_skin", as_skin);
     }
 
     void InteractionControlPoint::setGlobalWeight(double weight)
@@ -280,28 +305,33 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
 
 
-    void InteractionControlPoint::setAssociation(double as_bones, double as_skin)
+    void InteractionControlPoint::setAssociation(std::vector<double> as_bones, std::vector<double> as_skin)
     {
         this->as_bones = as_bones;
         this->as_skin = as_skin;
     }
 
-    double InteractionControlPoint::getAssociationSkin()
+    void InteractionControlPoint::setWeights(std::vector<double> weight)
+    {
+        this->weightCont = weight;
+    }
+
+    std::vector<double> &InteractionControlPoint::getAssociationSkin()
     {
         return as_skin;
     }
 
-    double InteractionControlPoint::getAssociationBones()
+    std::vector<double> &InteractionControlPoint::getAssociationBones()
     {
         return as_bones;
     }
 
-    double InteractionControlPoint::getAssociationSkin() const
+    std::vector<double> const&InteractionControlPoint::getAssociationSkin() const
     {
         return as_skin;
     }
 
-    double InteractionControlPoint::getAssociationBones() const
+    std::vector<double> const&InteractionControlPoint::getAssociationBones() const
     {
         return as_bones;
     }
@@ -315,73 +345,19 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
     std::vector<double> & InteractionControlPoint::getWeight() {
         return weightCont;
-    }
+    }    
 
-    InteractionControlPointSet::InteractionControlPointSet(tinyxml2::XMLElement* element) {
-        parseXml(element);
-    }
-
-    void InteractionControlPointSet::addControlPointSubset(InteractionControlPoint subset) {
-        subsets[subset.name()] = subset;
-    }
-
-    InteractionControlPoint * InteractionControlPointSet::getControlPointsSubset(std::string name) 
-    {
-        if (subsets.find(name) != subsets.end())
-            return &subsets[name];
-        return NULL;
-    }
-
-    InteractionControlPoint const* InteractionControlPointSet::getControlPointsSubset(std::string name) const
-    {
-        if (subsets.find(name) != subsets.end())
-            return &subsets.at(name);
-        return NULL;
-    }
-
-    std::map<std::string, InteractionControlPoint> const& InteractionControlPointSet::getAllSubsets() const
-    {
-        return subsets;
-    }
-
-    std::map<std::string, InteractionControlPoint> & InteractionControlPointSet::getAllSubsets()
-    {
-        return subsets;
-    }
-
-    void InteractionControlPointSet::clear()
-    {
-        subsets.clear();
-    }
-
-    std::string const& InteractionControlPointSet::name() const {
-        return m_name;
-    }
-
-    void InteractionControlPointSet::setName(std::string const& name)  {
-        m_name = name;
-    }
-
-
-    InteractionControlPointSet::ControlPointRole InteractionControlPointSet::getControlPointRole() const{
+    InteractionControlPoint::ControlPointRole InteractionControlPoint::getControlPointRole() const{
         return ctrlPtRole;
     }
 
-    std::string InteractionControlPointSet::getControlPointRoleStr() const{
+    std::string InteractionControlPoint::getControlPointRoleStr() const{
         std::string role;
         getControlPointRoleString(role);
         return role;
     }
 
-    size_t InteractionControlPointSet::getNbControlPt() const
-    {
-        size_t total = 0;
-        for (auto const &set : subsets)
-            total += set.second.getNbControlPt();
-        return total;
-    }
-
-    bool InteractionControlPointSet::getControlPointRoleString(std::string& iControlPointRole) const{
+    bool InteractionControlPoint::getControlPointRoleString(std::string& iControlPointRole) const{
         switch (ctrlPtRole){
         case ControlPointRole::CONTROLPOINT_SOURCE: {
             iControlPointRole = "source";
@@ -396,12 +372,11 @@ void GenericControlPoint::clear(FEModel& fem) {
         }
     }
 
-
-    void InteractionControlPointSet::setControlPointRole(ControlPointRole iControlPointRole){
+    void InteractionControlPoint::setControlPointRole(ControlPointRole iControlPointRole){
         ctrlPtRole = iControlPointRole;
     }
 
-    void InteractionControlPointSet::setControlPointRole(const char* role){
+    void InteractionControlPoint::setControlPointRole(const char* role){
         if (!role){
             ctrlPtRole = ControlPointRole::CONTROLPOINT_ROLENOTSET;
             return;
@@ -417,72 +392,6 @@ void GenericControlPoint::clear(FEModel& fem) {
             return;
         }
         ctrlPtRole = ControlPointRole::CONTROLPOINT_ROLENOTSET;
-    }
-
-    void InteractionControlPointSet::parseXml(tinyxml2::XMLElement* element)
-    {
-        if (element && element->Attribute("role")){
-            setControlPointRole(element->Attribute("role"));
-        }
-        tinyxml2::XMLElement* name = element->FirstChildElement("name");
-        if (name)
-            m_name = name->GetText();
-        // parse the subsets
-        tinyxml2::XMLElement* subsetElement = element->FirstChildElement("controlPointSubset");
-        if (subsetElement)
-        {
-            while (subsetElement) // for each control point subset
-            {
-                InteractionControlPoint subset(subsetElement);
-                addControlPointSubset(subset);
-                subsetElement = subsetElement->NextSiblingElement("controlPointSubset");
-            }
-        }
-        else // if no subsets are defined, treat the whole content as one subset
-        {
-            InteractionControlPoint subset(element);
-            addControlPointSubset(subset);
-        }
-    }
-
-    void InteractionControlPointSet::serializeXml(tinyxml2::XMLElement* element) const
-    {
-        std::string role;
-        if (getControlPointRoleString(role)){
-            element->SetAttribute("role", role.c_str());
-        }
-        if (!m_name.empty())
-        {
-            tinyxml2::XMLElement* xmlName = element->GetDocument()->NewElement("name");
-            xmlName->SetText(m_name.c_str());
-            element->InsertEndChild(xmlName);
-        }
-        // serialize the subsets
-        for (auto const& subset: subsets)
-        {
-            tinyxml2::XMLElement* subElement = element->GetDocument()->NewElement("controlPointSubset");
-            subset.second.serializeXml(subElement);
-            element->InsertEndChild(subElement);
-        }
-    }
-
-    void InteractionControlPointSet::serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const {
-        std::string role;
-        if (getControlPointRoleString(role)){
-            element->SetAttribute("role", role.c_str());
-        }
-
-        if (!m_name.empty())
-        {
-            element->SetAttribute("name", m_name.c_str());
-        }
-        // serialize the subsets
-        for (auto const& subset : subsets)
-        {
-            tinyxml2::XMLElement* subElement = element->GetDocument()->NewElement("controlPointSubset");
-            subset.second.serializePmr(subElement, fem);
-            element->InsertEndChild(subElement);
-        }
     }
 
     }

@@ -200,7 +200,7 @@ namespace kriging {
         void checkControlsourcePoints();
         void checkTargetPoints();
 
-        void collectControlPoints(piper::hbm::InteractionControlPointSet& source, piper::hbm::InteractionControlPointSet& target) const;
+        void collectControlPoints(piper::hbm::InteractionControlPoint& source, piper::hbm::InteractionControlPoint& target) const;
         void initModuleGUI();
         void doInitModuleData(std::string const& initdate="none");
         void exportControlPointsSource(std::string const& controlPointSource, QString const& filepath);

@@ -99,7 +99,6 @@ namespace piper {
         KrigingPiperInterface m_kriging;
         kriging::KrigingDisplay m_krigingdisplay;
         hbm::VCoord coord_source, coord_target_skin, coord_target_inner;
-        double m_skinNugget = 0, m_innerNugget = 0;
         hbm::VId id_source_skin, id_source_inner; // stores the piper id of nodes
         std::string m_setname;
         std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;

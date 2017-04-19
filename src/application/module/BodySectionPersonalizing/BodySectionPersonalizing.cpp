@@ -1583,31 +1583,25 @@ namespace piper {
         void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
             setOperationSignals(true, false);
             pInfo() << START << "Save Control points source and targets.";
-            InteractionControlPointSet source, target;
+            InteractionControlPoint source, target;
             m_anthropoModel.getControlPoints(source, target);
             //
             source.setName(name);
-            source.setControlPointRole(InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE);
+            source.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
             HumanBodyModel& hbmref = Context::instance().project().model();
             if (!hbmref.metadata().addInteractionControlPoint(source)) {
                 pCritical() << "Control Point metadata with name = " << source.name() << " already exists.";
             }
 
             // define target
-            size_t nb = 0;
-            for (auto &subset : target)
-            {
-                ControlPoint addtarget;
-                VCoord CPs;
-                addtarget.setName(name);
-                addtarget.setSubsetName(subset.second.name());
-                subset.second.getCoordControlPoint(Context::instance().project().model().fem(), CPs);
-                addtarget.setValue(CPs);
-                nb += CPs.size();
-                addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-                Context::instance().project().target().add(addtarget);
-            }
-            pInfo() << DONE << "Saved " << nb << " control points.";
+            ControlPoint addtarget;
+            VCoord CPs;
+            addtarget.setName(name);
+            target.getCoordControlPoint(Context::instance().project().model().fem(), CPs);
+            addtarget.setValue(CPs);
+            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+            Context::instance().project().target().add(addtarget);
+            pInfo() << DONE << "Saved " << CPs.size() << " control points.";
         }
 
         void BodySectionPersonalizing::cleanupOperationSignals() {

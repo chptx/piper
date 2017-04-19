@@ -49,7 +49,7 @@ public:
 
     typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
     typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
-    typedef std::map<std::string, InteractionControlPointSet> InteractionControlPointCont; ///< Container type for control points
+    typedef std::map<std::string, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
     typedef std::map<std::string, AnatomicalJoint> AnatomicalJointCont; ///< Container type for anatomical joints
@@ -139,25 +139,16 @@ public:
     bool addLandmark(Landmark const& landmark);
 
     InteractionControlPointCont & interactionControlPoints();    
-    /// <summary>
-    /// For a specified control point set, returns the subset of the control points that is associated with the specified part of the model.
-    /// </summary>
-    /// <param name="name">The name of the set of control points.</param>
-    /// <param name="subsetName">Name of the specified subset to retrieve. If no subset name is specified, the default value is the name of the parent set of control points.
-    /// This is commonly used in case of control points set with only one subset.</param>
-    /// <returns>Subset of control points. NULL if it the specified subset does not exist.</returns>
-    InteractionControlPoint *interactionControlPoint(std::string const& name, std::string subsetName);
-    InteractionControlPoint const* interactionControlPoint(std::string const& name, std::string subsetName) const;
 
     /// <summary>
     /// Gets a specified set of control points.
     /// </summary>
     /// <param name="name">The name of the set of control points.</param>
     /// <returns>Set of control points. NULL if there is no set with the specified name.</returns>
-    InteractionControlPointSet *interactionControlPointSet(std::string const& name);
-    InteractionControlPointSet const* interactionControlPointSet(std::string const& name) const;
+    InteractionControlPoint *interactionControlPoint(std::string const& name);
+    InteractionControlPoint const* interactionControlPoint(std::string const& name) const;
     bool hasInteractionControlPoint(std::string const& name) const;
-    bool addInteractionControlPoint(InteractionControlPointSet& ctrlPt);
+    bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 
     EntityCont const& entities() const {return m_entities;}
     Entity const& entity( const std::string& entityname) const;

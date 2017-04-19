@@ -30,7 +30,7 @@ namespace piper
         void setRefHBM(piper::hbm::HumanBodyModel* hbmref);
 
         /// <summary>
-        /// Sets the control points for this kriging. Internally, all the points from all the subsets will divided into two groups, 
+        /// Sets the control points for this kriging. Internally, all the points are divided into two groups, 
         /// skin and bones, based on the value of <c>as_bones</c> and <c>as_skin</c> parameters.
         /// Nuggets are also read from the subsets (on source) and stored.
         /// Calling this always resets the whole interface (calls <c>sourceReset</c>).
@@ -41,7 +41,7 @@ namespace piper
         /// it is assumed that it is the same on target set.</param>
         /// <param name="minThresholdSkin">CPs with as_skin higher or equal to this threshold will be associated with skin. This value is checked on the source set,
         /// it is assumed that it is the same on target set.</param>
-        void setControlPoints(hbm::InteractionControlPointSet &cpsSource, hbm::InteractionControlPointSet &cpsTarget, double minThresholdBone, double minThresholdSkin);
+        void setControlPoints(hbm::InteractionControlPoint &cpsSource, hbm::InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin);
         
         /// <summary>
         /// Sets only the target control points. This assumes that setControlPoints was called before and provided the matching source control points.
@@ -49,7 +49,7 @@ namespace piper
         /// <param name="cpsTarget">The target points for kriging.</param>
         /// <param name="minThresholdBone">CPs with as_bones higher or equal to this threshold will be associated with bones.</param>
         /// <param name="minThresholdSkin">CPs with as_skin higher or equal to this threshold will be associated with skin.</param>
-        void setTargetControlPoints(hbm::InteractionControlPointSet &cpsTarget, double minThresholdBone, double minThresholdSkin);
+        void setTargetControlPoints(hbm::InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin);
 
         void resetKrigingInterface();
         // should be called when source points of the model changed (components added/removed/modified)

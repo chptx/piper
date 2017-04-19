@@ -51,66 +51,66 @@ namespace piper
         resetKrigingInterface();
     }
 
-    void IntermediateTargetsInterface::setControlPoints(InteractionControlPointSet &cpsSource,
-        InteractionControlPointSet &cpsTarget, double minThresholdBone, double minThresholdSkin)
+    void IntermediateTargetsInterface::setControlPoints(InteractionControlPoint &cpsSource,
+        InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin)
     {
         sourcesReset();
-        for (auto source : cpsSource)
+        if (cpsSource.getNbControlPt() == cpsTarget.getNbControlPt())
         {
-            InteractionControlPoint *target = cpsTarget.getControlPointsSubset(source.second.name());
-            if (target != NULL && target->getNbControlPt() == source.second.getNbControlPt())
+            VCoord coordsSource, coordsTarget;
+            cpsSource.getCoordControlPoint(m_hbm->fem(), coordsSource);
+            cpsTarget.getCoordControlPoint(m_hbm->fem(), coordsTarget);
+            std::vector<double> &as_bones = cpsSource.getAssociationBones();
+            std::vector<double> &as_skin = cpsSource.getAssociationBones();
+            std::vector<double> &nuggets = cpsSource.getWeight();
+            double globalNugget = cpsSource.getGlobalWeight();
+            for (size_t i = 0; i < coordsSource.size(); i++)
             {
-                VCoord coordsSource, coordsTarget;
-                source.second.getCoordControlPoint(m_hbm->fem(), coordsSource);
-                target->getCoordControlPoint(m_hbm->fem(), coordsTarget);
-                if (source.second.getAssociationBones() >= minThresholdBone)
+                if (as_bones[i] >= minThresholdBone)
                 {
-                    m_cpBonesSource.insert(m_cpBonesSource.end(), coordsSource.begin(), coordsSource.end());
-                    m_cpBonesTarget.insert(m_cpBonesTarget.end(), coordsTarget.begin(), coordsTarget.end());
+                    m_cpBonesSource.push_back(coordsSource[i]);
+                    m_cpBonesTarget.push_back(coordsTarget[i]);
 
-                    std::vector<double> &nuggets = source.second.getWeight();
-                    double globalNugget = source.second.getGlobalWeight();
                     if (nuggets.size() == coordsSource.size())
-                        m_bonesNugget.insert(m_bonesNugget.end(), nuggets.begin(), nuggets.end());
+                        m_bonesNugget.push_back(nuggets[i]);
                     else if (!isnan(globalNugget))
-                        m_bonesNugget.insert(m_bonesNugget.end(), coordsSource.size(), globalNugget);
+                        m_bonesNugget.push_back(globalNugget);
                     else
-                        m_bonesNugget.insert(m_bonesNugget.end(), coordsSource.size(), 0);
-                        
+                        m_bonesNugget.push_back(0);
+
                 }
-                if (source.second.getAssociationSkin() >= minThresholdSkin)
+                if (as_skin[i] >= minThresholdSkin)
                 {
-                    m_cpSkinSource.insert(m_cpSkinSource.end(), coordsSource.begin(), coordsSource.end());
-                    m_cpSkinTarget.insert(m_cpSkinTarget.end(), coordsTarget.begin(), coordsTarget.end());
-                    std::vector<double> &nuggets = source.second.getWeight();
-                    double globalNugget = source.second.getGlobalWeight();
+                    m_cpSkinSource.push_back(coordsSource[i]);
+                    m_cpSkinTarget.push_back(coordsTarget[i]);
+
                     if (nuggets.size() == coordsSource.size())
-                        m_skinNugget.insert(m_skinNugget.end(), nuggets.begin(), nuggets.end());
+                        m_skinNugget.push_back(nuggets[i]);
                     else if (!isnan(globalNugget))
-                        m_skinNugget.insert(m_skinNugget.end(), coordsSource.size(), globalNugget);
+                        m_skinNugget.push_back(globalNugget);
                     else
-                        m_skinNugget.insert(m_skinNugget.end(), coordsSource.size(), 0);
-                }                
+                        m_skinNugget.push_back(0);
+                }
             }
         }
     }
 
-    void IntermediateTargetsInterface::setTargetControlPoints(InteractionControlPointSet &cpsTarget, double minThresholdBone, double minThresholdSkin)
+    void IntermediateTargetsInterface::setTargetControlPoints(InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin)
     {
         resetKrigingInterface();
         m_cpBonesTarget.clear();
         m_cpSkinTarget.clear();
-        auto subsets = cpsTarget.getAllSubsets();
-        for (auto target : subsets)
+        std::vector<double> &as_bones = cpsTarget.getAssociationBones();
+        std::vector<double> &as_skin = cpsTarget.getAssociationBones();
+        VCoord coordsTarget;
+        cpsTarget.getCoordControlPoint(m_hbm->fem(), coordsTarget);
+        for (size_t i = 0; i < coordsTarget.size(); i++)
         {
-            VCoord coordsTarget;
-            target.second.getCoordControlPoint(m_hbm->fem(), coordsTarget);
+            if (as_bones[i] >= minThresholdBone)
+                m_cpBonesTarget.push_back(coordsTarget[i]);
 
-            if (target.second.getAssociationBones() >= minThresholdBone)
-                m_cpBonesTarget.insert(m_cpBonesTarget.end(), coordsTarget.begin(), coordsTarget.end());
-
-            if (target.second.getAssociationSkin() >= minThresholdSkin)
-                m_cpSkinTarget.insert(m_cpSkinTarget.end(), coordsTarget.begin(), coordsTarget.end());
+            if (as_skin[i] >= minThresholdSkin)
+                m_cpSkinTarget.push_back(coordsTarget[i]);
         }
     }
 

@@ -394,27 +394,23 @@ namespace piper {
 			FEModelVTK* m_fvtk = m_fem.getFEModelVTK();
 
 			std::string typeStr = type;
-			InteractionControlPointSet::ControlPointRole m_role;
+			InteractionControlPoint::ControlPointRole m_role;
 			std::transform(typeStr.begin(), typeStr.end(), typeStr.begin(), ::toupper);
 			if (typeStr == "NONE"){
-				m_role = InteractionControlPointSet::ControlPointRole::CONTROLPOINT_ROLENOTSET;
+				m_role = InteractionControlPoint::ControlPointRole::CONTROLPOINT_ROLENOTSET;
 			}
 			else if (typeStr == "SOURCE"){
-				m_role = InteractionControlPointSet::ControlPointRole::CONTROLPOINT_SOURCE;
+				m_role = InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE;
 			}
 			else if (typeStr == "TARGET"){
-				m_role = InteractionControlPointSet::ControlPointRole::CONTROLPOINT_TARGET;
+				m_role = InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET;
 			}
 
 			if (update == 0){
 				InteractionControlPoint newObject(name, vId);
-                InteractionControlPointSet s;
-				s.setControlPointRole(m_role);
-                s.setName(name);
-                newObject.setName(name);
-                s.addControlPointSubset(newObject);
+                newObject.setControlPointRole(m_role);
 				if (!m_meta.hasInteractionControlPoint(name)){
-					m_meta.addInteractionControlPoint(s);
+                    m_meta.addInteractionControlPoint(newObject);
 				}
 				else{
 					pInfo() << WARNING << QStringLiteral("Control Point with this name already exists, enter an new name");
@@ -422,7 +418,7 @@ namespace piper {
 				}
 			}
 			else{
-                InteractionControlPoint *object = m_meta.interactionControlPoint(name, name);
+                InteractionControlPoint *object = m_meta.interactionControlPoint(name);
 				for (auto it = vId.begin(); it != vId.end(); ++it) {
 					object->addNodeId(*it);
 				}
