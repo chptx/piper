@@ -572,11 +572,11 @@ namespace piper {
             }
             if (m_assBodycomponentSection != nullptr) {
                 m_assBodycomponentSection->clear();
-                delete m_assBodycomponentSegment;
+                delete m_assBodycomponentSection;
             }
             if (m_assBodycomponentSegment != nullptr) {
                 m_assBodycomponentSegment->clear();
-                //delete m_assBodycomponentSegment;
+                delete m_assBodycomponentSegment;
             }
 
             //kriging
@@ -584,12 +584,11 @@ namespace piper {
                 m_hbmcontrolpoints->clear();
                 delete m_hbmcontrolpoints;
             }
-            if (m_antrhopoTreeProxy != nullptr)
-                delete m_antrhopoTreeProxy;
-            if (m_antrhopoTree != nullptr) {
-                m_antrhopoTree->clear();
-                delete m_antrhopoTree;
-            }
+            //if (m_antrhopoTreeProxy != nullptr)
+            //    delete m_antrhopoTreeProxy;
+            //if (m_antrhopoTree != nullptr) {
+            //    delete m_antrhopoTree;
+            //}
         }
 
 
@@ -621,17 +620,9 @@ namespace piper {
                 m_hbmentities->clear();
                 m_hbmcontrolpoints->clear();
                 m_currentComponent = "";
+                emit this->currentComponentChanged();
                 // clean model
-                m_listBodySegment->clear();
-                m_listBodysection->clear();
-                m_modelDimensionSegment->clear();
-                m_modelDimensionSection->clear();
-                m_BodyLengthSourceTarget->clear();
-                m_BodySectionSourceTarget->clear();
-                m_assBodycomponentSection->clear();
-                m_assBodycomponentSegment->clear();
                 m_viapoint->clear();
-                m_antrhopoTree->clear();
 
                 //
                 //
@@ -907,6 +898,14 @@ namespace piper {
             if (oldname != newname && m_anthropoModel.hasAnthropoBodyDimension(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodyDimension(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::DIMENSION, oldname.toStdString(), newname.toStdString());
                 m_currentComponent = newname.toStdString();
+                if (m_currentComponent.size() > 0) {
+                    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                }
+                else {
+                    m_assBodycomponentSection->clear();
+                    m_assBodycomponentSegment->clear();
+                }
                 emit this->anthropoModelCleared();
                 emit this->anthropoModelChanged();
                 return true;
@@ -945,8 +944,16 @@ namespace piper {
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {
             m_currentComponent = "";
             m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
+            if (m_currentComponent.size() > 0) {
+                m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            }
+            else {
+                m_assBodycomponentSection->clear();
+                m_assBodycomponentSegment->clear();
+            }
             emit this->anthropoModelCleared();
-            emit this->anthropoModelChanged();
+            emit this->anthropoModelChanged(); m_antrhopoTree->clear();
         }
 
         bool BodySectionPersonalizing::newComponent(QString const& name, QString const& type) {
@@ -954,6 +961,14 @@ namespace piper {
                 return false;
             m_anthropoModel.newAnthropoComponent(AbstractAnthropoComponent::AnthropoComponentTypefromString(type.toStdString()), name.toStdString());
             m_currentComponent = name.toStdString();
+            //if (m_currentComponent.size() > 0) {
+            //    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            //    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            //}
+            //else {
+            //    m_assBodycomponentSection->clear();
+            //    m_assBodycomponentSegment->clear();
+            //}
             emit this->listComponentsChanged();
             emit this->anthropoModelChanged();
             return true;
@@ -1358,7 +1373,7 @@ namespace piper {
                         warnmsg += curdim;
                         warnmsg += " ";
                     }
-                    pInfo() << WARNING << warnmsg;
+                    pInfo() << INFO << warnmsg;
                 }
                 if (inconsistent_rel.size() > 0) {
                     std::string warnmsg;
@@ -1380,8 +1395,18 @@ namespace piper {
                 }
                 // ladnmark target
                 if (Context::instance().project().target().landmark.size() > 0) {// add a option in GUI to say yes orno i want to use such lmandmark targets for anthropomodel target definition
-                    m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    std::list<std::string> missingland = m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    if (missingland.size() > 0) {
+                        std::string warnmsg;
+                        warnmsg += "Following landmark target doesn't not have equivalent landmarks on current model: ";
+                        for (auto const& curland : missingland) {
+                            warnmsg += curland;
+                            warnmsg += " ";
+                        }
+                        pInfo() << WARNING << warnmsg;
+                    }
                 }
+
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
@@ -1416,9 +1441,10 @@ namespace piper {
             //shortcut
             pInfo() << START << "Save anthropometricDimension targets";
             hbm::TargetList& target = Context::instance().project().target();
-            std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+            std::set<std::string> listdim = m_anthropoModel.listAnthropoBodyDimension();
             target.anthropometricDimension.clear(); //workaround until we can manage several targetlists
             int count = 0;
+            //Dimension targets
             for (auto const& cur : listdim) {
                 if (m_anthropoModel.getAnthropoBodyDimension(cur)->isTargetValueDefined()) {
                     hbm::AnthropometricDimensionTarget newtarget = hbm::AnthropometricDimensionTarget();
@@ -1429,6 +1455,47 @@ namespace piper {
                     count++;
                 }
             }
+            // landmarks targets
+            std::set<std::string> const& listcomp = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> listland;
+            target.landmark.clear(); //workaround until we can manage several targetlists
+            for (auto comp : listcomp) {
+                for (auto const& land : m_anthropoModel.getAnthropoComponent(comp)->getLandmarksTarget()) {
+                    if (listland.find(land.first) == listland.end()) { //don't add twice
+                        hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                        newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                        newtarget.setName(land.first);
+                        hbm::LandmarkTarget::ValueType targetcoord;
+                        targetcoord[0] = land.second[0];
+                        targetcoord[1] = land.second[1];
+                        targetcoord[2] = land.second[2];
+                        newtarget.setValue(targetcoord);
+                        newtarget.landmark = land.first;
+                        target.add(newtarget);
+                        count++;
+                        listland.insert(land.first);
+                    }
+                }
+            }
+            // save free landmarks targets
+            std::map<std::string, piper::hbm::Coord>const& freelandtargets = m_anthropoModel.getFreeLandmarksTargets();
+            for (auto land : freelandtargets) {
+                if (listland.find(land.first) == listland.end()) { //don't add twice
+                    hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newtarget.setName(land.first);
+                    hbm::LandmarkTarget::ValueType targetcoord;
+                    targetcoord[0] = land.second[0];
+                    targetcoord[1] = land.second[1];
+                    targetcoord[2] = land.second[2];
+                    newtarget.setValue(targetcoord);
+                    newtarget.landmark = land.first;
+                    target.add(newtarget);
+                    count++;
+                    listland.insert(land.first);
+                }
+            }
+
             // create targets height
             if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
                 if (Context::instance().project().target().height.size() == 0) {
@@ -1443,7 +1510,7 @@ namespace piper {
                 }
             }
 
-            pInfo() << DONE << "saved " << count << " anthropometric targets";
+            pInfo() << DONE << "saved " << count << " anthropometric dimensions and landmarks targets";
 
         }
 
@@ -1460,6 +1527,7 @@ namespace piper {
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
             if (m_anthropoModel.hasAnthropoBodyDimension(nameBodydim.toStdString())) {
                 if (m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->getTargetValue(&Context::instance().project().model()) != value.toDouble()) {
+                    m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setScalingRelative(false);
                     m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setTargetValue(value.toDouble());
                     emit this->anthropoModelChanged();
                 }
@@ -1561,6 +1629,7 @@ namespace piper {
             emit this->hbmentitiesChanged();
             emit this->hbmcontrolpointsChanged();
             emit this->anthropoModelChanged();
+            emit this->currentComponentChanged();
 
  
             emit this->optionScaleSkeletonChanged();

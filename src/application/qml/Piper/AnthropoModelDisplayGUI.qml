@@ -31,6 +31,7 @@ GroupBox {
         _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
         _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
         _myAnthropoModelDisplay.displayPreview(displayPreview.checked, false)
+        _myAnthropoModelDisplay.displayFreeLandmarksControlPoints((displaySourceControlPoints.checked && (displaySourceSegment.checked || displaySourceSection.checked)),(displayTargetControlPoints.checked && (displayTargetSegment.checked || displayTargetSection.checked)), false)
         _myAnthropoModelDisplay.updateHighlight(true)
     }
     function refreshPreview() {

@@ -484,8 +484,10 @@ Coord AnthropoBodySegment::getCenterFromParentIntersection(AbstractAnthropoCompo
     }
 }
 
-bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) {
+bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used) {
+    std::set<std::string> my_used;
     // we can set landmark target for mono segment
+    m_landtargets.clear();
     if ((!m_fromParent && m_viapoint.size() != 2) || (m_viapoint.size() != 1 && m_fromParent))
         return true;
 
@@ -494,14 +496,19 @@ bool AnthropoBodySegment::setLandmarksTarget(std::map<std::string, piper::hbm::C
     for (auto const& landlist : m_viapoint) {
         nland += landlist.size();
         for (auto const& land : landlist) {
-            if (landtargets.find(land) != landtargets.end())
+            if (landtargets.find(land) != landtargets.end()) {
                 m_landtargets[land] = landtargets.at(land);
+                my_used.insert(land);
+            }
         }
     }
-    if (m_landtargets.size() == 0 || m_landtargets.size() == nland)
+    if (m_landtargets.size() == 0 || m_landtargets.size() == nland) {
+        used.insert(my_used.begin(), my_used.end());
         return true;
+    }
     else {
         m_landtargets.clear();
+        my_used.clear();
         return false;
     }
     setTargetComputed(false);
@@ -548,25 +555,32 @@ void AnthropoBodySegment::doComputeTarget(piper::hbm::HumanBodyModel *const mode
         it_landmark++;
         it_viapoint++;
     }
-    //compute component target using scaling
-    AnthropoFrame scaling;
-    scaling.setIdentity();
-    double scalefactor = (m_componentTarget.col(1) - m_componentTarget.col(0)).norm() / (m_component.col(1) - m_component.col(0)).norm();
-    Eigen::Vector3d scales(1, 1, scalefactor);
-    ScalingMatrix scalingmatrix = scales.asDiagonal();
-    scaling = scalingmatrix * scaling;
-    // compute rotation to reach target component
-    Coord newZ = m_componentTarget.col(1) - m_componentTarget.col(0);
-    newZ.normalize();
-    Eigen::Vector3d axisref = newZ.cross(m_sectionentity.linear().col(2));
-    axisref.normalize();
-    double dotscalar = newZ.dot(m_sectionentity.linear().col(2));
-    double angle = acos(dotscalar);
+    //if (m_componentTarget.cols() == 2) {
+        double scalefactor = (m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0)).norm() / (m_component.col(m_component.cols() - 1) - m_component.col(0)).norm();
+        Eigen::Vector3d scales(1, 1, scalefactor);
+        //define transformation + parent offset
+        ComponentTransformation offsetparent;
+        offsetparent.setIdentity();
+        if (hasParent()) {
+            offsetparent = parent->getTransformationTarget(model);
+        }
+        AnthropoFrame sectionTarget;
+        sectionTarget.setIdentity();
 
-    Eigen::Isometry3d transformation;
-    transformation = Eigen::Translation3d(m_componentTarget.col(0)) * Eigen::AngleAxisd(-angle, axisref) * Eigen::Translation3d(m_component.col(0)).inverse();
+        hbm::Coord normalsection = m_componentTarget.col(m_componentTarget.cols() - 1) - m_componentTarget.col(0);
+        normalsection.normalize();
+        Eigen::Vector3d axisref = normalsection.cross(m_sectionentity.linear().col(2));
+        axisref.normalize();
+        double angle = acos(normalsection.dot(m_sectionentity.linear().col(2)));
+        Eigen::AngleAxisd realign(-angle, axisref);
+        Eigen::Isometry3d transformation;
+        transformation.setIdentity();
+        transformation = realign * transformation;
+        sectionTarget = transformation * m_sectionentity;
+        sectionTarget.translation() = m_componentTarget.col(0);
 
-    m_TargetTransf = m_TargetTransf *transformation *  m_sectionentity * scaling * m_sectionentity.inverse();
+        m_transf.set(offsetparent, scales, m_sectionentity, sectionTarget);
+    //}
     setTargetComputed(true);
 }
 

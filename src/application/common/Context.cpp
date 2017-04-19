@@ -8,6 +8,7 @@
 #include <QtConcurrent/QtConcurrent>
 #include <QUrl>
 #include <QDesktopServices>
+#include <QStandardPaths>
 
 #include <vtkMath.h>
 
@@ -254,13 +255,22 @@ namespace piper {
         return piper::shareFolderPath();
     }
 
+    QString Context::userHomeDirPath() const
+    {
+        QStringList home = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
+        if (home.size()>0)
+            return home[0];
+        else
+            return "";
+
+    }
+
 	void Context::clearProject()
 	{
 		m_project.clear();
 		m_display.RemoveAllActors();
 		loadedModelActors.clear();
 		setProjectFile(QUrl());
-		emit projectFileChanged();
 		emit modelChanged();
 		emit envChanged();
 		emit targetChanged();

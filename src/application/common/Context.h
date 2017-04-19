@@ -110,6 +110,8 @@ namespace piper {
 
         Q_INVOKABLE QString shareDirPath() const;
 
+        Q_INVOKABLE QString userHomeDirPath() const;
+
 		Q_INVOKABLE QString versionDate() { return PIPER_VERSION_DATE; }
 		Q_INVOKABLE QString versionGitHash() { return PIPER_VERSION_GIT_HASH; }
 

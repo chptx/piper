@@ -13,11 +13,13 @@ endif()
 SET(HEADER_FILES AnthropoModel.h
     AnthropoComponent.h
     ComponentSegment.h
+    ComponentTransformation.h
 	)
 
 SET(SOURCE_FILES AnthropoModel.cpp
     AnthropoComponent.cpp
     ComponentSegment.cpp
+    ComponentTransformation.cpp
     )
 
 find_package(VTK 7.0 REQUIRED)

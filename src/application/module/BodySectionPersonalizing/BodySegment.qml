@@ -14,7 +14,7 @@ Item {
     Layout.fillWidth : true
     ColumnLayout {
         Layout.fillWidth : true
-        width: 340
+        width: 370
         anchors.margins : itemMargin
 
         Button {

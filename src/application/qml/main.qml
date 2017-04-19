@@ -143,9 +143,10 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-            context.newEmptyProject()
-            }
+            context.newEmptyProject();
+            checkAction.trigger();
         }
+    }
     
     Action {
         id: openAction
@@ -544,10 +545,13 @@ ApplicationWindow {
 
     // default function to load a module GUI
     function defaultLoadModule(moduleAction) {
-        contextVtkDisplay.RemoveNonpersistentActors();
-        setVisibleModuleLoader("default");
-        applicationWindow.currentModuleName = moduleAction.text;
-        defaultModuleLoader.setSource(moduleAction.moduleSource);
+        if (applicationWindow.currentModuleName != moduleAction.text)
+        {
+            contextVtkDisplay.RemoveNonpersistentActors();
+            setVisibleModuleLoader("default");
+            applicationWindow.currentModuleName = moduleAction.text;
+            defaultModuleLoader.setSource(moduleAction.moduleSource);
+        }
     }
 
     function sofaLoadModule(moduleAction) {
@@ -1124,7 +1128,12 @@ ApplicationWindow {
         }
         onAccepted: {
             settings.recentImportHBMmodelFolder = folder;
-            context.importModel(importHBMmodelDialog.fileUrl)
+            context.operationFinished.connect(importHBMmodelDialog.postImport);
+            context.importModel(importHBMmodelDialog.fileUrl);
+        }
+        function postImport() {
+            context.operationFinished.disconnect(importHBMmodelDialog.postImport);
+            checkAction.trigger();
         }
     }
 

@@ -23,6 +23,8 @@ void AnthropoModel::resetModel() {
     for (auto& comp : m_components) {
         comp.second->resetComponent();
     }
+    freeland_source.clear();
+    freeland_target.clear();
 }
 
 
@@ -231,6 +233,8 @@ void AnthropoModel::clearAnthropoModel() {
     m_bodysegment.clear();
     m_components.clear();
     m_roots.clear();
+    freeland_source.clear();
+    freeland_target.clear();
 }
 
 std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
@@ -497,7 +501,8 @@ void AnthropoModel::initDeformation(double nugget) {
         m_kriging.compute(true, 0.01);
 }
 
-void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+    std::list<std::string> missingland;
     // replace landname by metadata landname
     std::map<std::string, piper::hbm::Coord> landtarget;
     for (auto const& cur : landtargets) {
@@ -507,7 +512,7 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
             str << "[FAILED] Set target landmarks for segment: " << std::endl;
             str << "Target coordinates for landmark " << cur.landmark << " is incomplete." << endl;
             throw std::runtime_error(str.str().c_str());
-            return;
+            return missingland;
         }
         Coord coord(coordval[0], coordval[1], coordval[2]);
 
@@ -516,23 +521,38 @@ void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& lan
             syn = anatomydb::getSynonymList(cur.landmark);
         else
             syn.push_back(cur.landmark);
+        bool spy=false;
         for (auto const& cursyn : syn) {
             if (m_hbm->metadata().hasLandmark(cursyn)) {
                 landtarget[cursyn] = coord;
+                spy = true;
                 break;
             }
         }
+        if (!spy)
+            missingland.push_back(cur.landmark);
     }
-
+    std::set<std::string> used_landmarks;
     for (auto & comp : m_components) {
-        if (!comp.second->setLandmarksTarget(landtarget)) {
+        if (!comp.second->setLandmarksTarget(landtarget, used_landmarks)) {
             std::stringstream str;
             str << "[FAILED] Set target landmarks for segment: " << std::endl;
             str << "Missing landmarks target to fully describe the segment " << comp.first << "." << endl;
             throw std::runtime_error(str.str().c_str());
-            return;
+            return missingland;
         }
     }
+
+    // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
+    freeland_source.clear();
+    freeland_target.clear();
+    for (auto const& cur : landtarget) {
+        if (used_landmarks.find(cur.first) == used_landmarks.end() && m_hbm->metadata().hasLandmark(cur.first)) { //it is a unsued landmarks
+            freeland_target[cur.first] = cur.second;
+            freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
+        }
+    }
+    return missingland;
 
 }
 
@@ -558,4 +578,17 @@ void AnthropoModel::clearTargetsValue() {
     for (auto const& dim : m_bodydimension) {
         dim.second->setTargetValue(-1);
     }
+    for (auto const& comp : m_components) {
+        comp.second->clearLandmarksTarget();
+    }
+    freeland_source.clear();
+    freeland_target.clear();
+}
+
+std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() {
+    return freeland_source;
+}
+
+std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksTargets() {
+    return freeland_target;
 }

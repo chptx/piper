@@ -44,7 +44,7 @@ public:
 
     /// run the current script file with its current arguments
     void run(QString scriptPath, QStringList args = QStringList());
-    void run();
+    Q_INVOKABLE void run();
     bool success() const {return m_success;}
 
 signals:

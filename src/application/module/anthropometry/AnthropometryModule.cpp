@@ -240,10 +240,126 @@ namespace piper {
 
         }
         myfile.close();
-        pInfo() << DONE;
+
+
+        std::string stature("STATURE");
+        std::string weight("WEIGHT");
+        std::string age("AGE");
+        //re read the user input file and get the dataset name
+        ifstream csvfile;
+        csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
+        std::string line, dataset;
+        while (std::getline(csvfile, line)) {
+            istringstream csvStream(line);
+            std::vector<std::string> csvColumn;
+            std::string information;
+            // get selon element
+            getline(csvStream, information, ',');
+            getline(csvStream, information, ',');
+            if (information == "AnthropometricDataset") {
+                getline(csvStream, dataset, ',');
+                if (dataset != "ANSUR") {
+                    stature = "Stature";
+                    weight = "Weight";
+                    age = "Age_in_Years";
+                }
+                break;
+            }
+        }
+        csvfile.close();
+
+
+        // check requirements
+        Metadata const& metadata = Context::instance().project().model().metadata();
+        if ((dataset != "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined() && metadata.anthropometry().age.isDefined()) ||
+            (dataset == "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined())) {
+            double weightvalue(0.0);
+            double staturevalue(0.0);
+            double agevalue(-1.0);
+            weightvalue = units::convert(metadata.anthropometry().weight.value(), metadata.massUnit() , units::Mass::hg);
+            staturevalue = units::convert(metadata.anthropometry().height.value(), metadata.lengthUnit(), units::Length::mm);
+            if (dataset != "ANSUR") {
+                agevalue = units::convert(metadata.anthropometry().age.value(), metadata.ageUnit(), units::Age::year);
+            }
+            // write another target file, to define relative scaling factors for anthropometric dimensions
+            ofstream myfileHbm;
+            //create the csv input file in the piper temp folder
+            myfileHbm.open(piper::tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv", ios::trunc);
+            //re read the user input file to create a new fake one
+            ifstream csvfile;
+            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
+            std::string line;
+            bool spy = true;
+            while (std::getline(csvfile, line)) {
+                // target file for estimation of dimension for hbm weight and stature
+                std::string HbmDimensionFile = "HbmDimension.ptt";
+                istringstream csvStream(line);
+                std::vector<std::string> csvColumn;
+                std::string information;
+                // get selon element
+                getline(csvStream, information, ',');
+                getline(csvStream, information, ',');
+                if (information == "SampleDir") {
+                    line = "Parameter,SampleDir," + piper::tempDirectoryPath() + "/";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "Predictor" ) {
+                    if (spy) {
+                        line = "RegressionInformation,Predictor," + stature + ",,,,,,,,,";
+                        myfileHbm << line << "\n";
+                        line = "RegressionInformation,Predictor," + weight + ",,,,,,,,,";
+                        myfileHbm << line << "\n";
+                        if (dataset != "ANSUR") {
+                            line = "RegressionInformation,Predictor," + age + ",,,,,,,,,";
+                            myfileHbm << line << "\n";
+                        }
+                        spy = false;
+                    }
+                }
+                else if (information == "RegressionMatFilename") {
+                    std::string regressionfile;
+                    getline(csvStream, regressionfile, ',');
+                    std::size_t pos = regressionfile.find(".mat");
+                    regressionfile = regressionfile.substr(0, pos) + "_hbm.mat";
+                    line = "RegressionInformation,RegressionMatFilename," + regressionfile + ",,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleOutputType") {
+                    line = "SampleInformation,SampleOutputType,MeanOnly,,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleInputType") {
+                    line = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleOutputPDFType") {
+                    line = "SampleInformation,SampleOutputPDFType,Normal,,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleMeanOnlyXMLFilename") {
+                    line = "SampleInformation,SampleMeanOnlyXMLFilename," + HbmDimensionFile + ",,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleInputValues") {
+                    if (dataset == "ANSUR")
+                        line = "SampleInformation,SampleInputValues," + stature + "," + std::to_string(staturevalue) + "," + weight + "," + std::to_string(weightvalue);
+                    else
+                        line = "SampleInformation,SampleInputValues," + stature + "," + std::to_string(staturevalue) + "," + weight + "," + std::to_string(weightvalue) + "," + age + "," + std::to_string(agevalue);
+                    myfileHbm << line << "\n";
+                }
+                else
+                    myfileHbm << line << "\n";
+            }
+            csvfile.close();
+            myfileHbm.close();
+        }
+
         // input csv generated, now generate the targets
         generateTargetFileFromCsvFile();
         AnthropometryModule::getNumberOfSubject();
+
+        pInfo() << DONE;
+
     }
 
     void AnthropometryModule::generateTargetFileFromCsvFile()
@@ -273,11 +389,97 @@ namespace piper {
                 return;
             }
             //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
+
+
+
         }
         else{
             pWarning() << "The input file was not found, no files generated!";
         }
         pInfo() << DONE;
+
+        //hbm input
+        QFileInfo inputFromHbmCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv");
+
+        if (inputFromHbmCsv.exists())
+        {
+            pInfo() << START << "Generating current hbm dimensions from " << inputFromHbmCsv.absoluteFilePath().toStdString();
+            OctaveProcess & op = Context::instance().octaveProcess();
+            op.setMatlabCompatibleMode(false);
+            op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
+
+            //Octave console output 
+            op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat");
+
+            //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
+            op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
+            //op.setScriptArguments(QStringList() << "D:/mear/Documents/ARCHIVHE/anthropoPersoUserInputSNYDER.csv" << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
+            try {
+                if (!op.executeScript())
+                    pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
+            }
+            catch (std::exception const& e)
+            {
+                pCritical() << e.what();
+                return;
+            }
+
+            //re read the user input file and get the target file path name
+            ifstream csvfile;
+            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
+            std::string line, targetpath, targetfile;
+            while (std::getline(csvfile, line)) {
+                istringstream csvStream(line);
+                std::vector<std::string> csvColumn;
+                std::string information;
+                // get selon element
+                getline(csvStream, information, ',');
+                getline(csvStream, information, ',');
+                if (information == "SampleDir")
+                    getline(csvStream, targetpath, ',');
+                else if (information == "SampleMeanOnlyXMLFilename")
+                    getline(csvStream, targetfile, ',');
+            }
+            csvfile.close();
+            targetfile = targetpath + "/" + targetfile;
+            TargetList userTarget;
+            userTarget.read(targetfile);
+            //re read the hbm input file and get the target file path name
+            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv", ios::in);
+            std::string hbmpath, hbmfile;
+            while (std::getline(csvfile, line)) {
+                istringstream csvStream(line);
+                std::vector<std::string> csvColumn;
+                std::string information;
+                // get selon element
+                getline(csvStream, information, ',');
+                getline(csvStream, information, ',');
+                if (information == "SampleDir")
+                    getline(csvStream, hbmpath, ',');
+                else if (information == "SampleMeanOnlyXMLFilename")
+                    getline(csvStream, hbmfile, ',');
+            }
+            csvfile.close();
+            hbmfile = hbmpath + "/" + hbmfile;
+            TargetList hbmTarget;
+            hbmTarget.read(hbmfile);
+            // map hbm dims
+            std::map<std::string,double> hbmdims;
+            for (auto const& cur : hbmTarget.anthropometricDimension) {
+                hbmdims[cur.name()] = cur.value();
+            }
+            for (auto & cur : userTarget.anthropometricDimension) {
+                if (hbmdims.find(cur.name()) != hbmdims.end()) {
+                    cur.setScale(cur.value() / hbmdims[cur.name()]);
+                }
+            }
+            userTarget.write(targetfile);
+
+            pInfo() << DONE;
+            //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
+        }
+
+
     }
 
     //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
