@@ -117,7 +117,7 @@ ModuleToolWindow
                                     if (checked)
                                         _kriging.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                                     else
-                                        _kriging.visualizeCtrlPointsOffinterm(true, true)
+                                        _kriging.visualizeCtrlPointsOffInterm(true, true)
                                 }
                             }
                         }
@@ -184,7 +184,7 @@ ModuleToolWindow
                         Button
                         {
                             action: computeNuggetsAction
-                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
+                            tooltip: qsTr("Computes nuggets on control points of intermediate targets based on deviation from (local) mean of displacement - points with large deviation will be assigned high nugget (red color), small deviation low nugget (blue). White color is used for points that are not control points (were decimated).")
                             Layout.fillWidth: true
                         }
                         CheckBox

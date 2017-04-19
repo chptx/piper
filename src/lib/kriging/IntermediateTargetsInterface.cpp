@@ -259,16 +259,11 @@ namespace piper
             nuggetMap->SetName(_PIPER_NUGGET_MAP);
             nuggetMap->FillComponent(0, 1);
             skinMesh->GetPointData()->AddArray(nuggetMap);
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-            std::map<Id, vtkIdType> inverseNid;
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-                inverseNid[nid->GetValue(i)] = i;
             size_t i = 0;
             for (NodePtr n : m_skinTransformed)
             {
-                vtkIdType id = inverseNid[n->getId()];
                 if (!mapRejected[i + m_bonesTransformed.size()])
-                    nuggetMap->SetValue(id, smartNuggets[i + m_bonesTransformed.size()]); // skin nuggets are after bone nuggets -> offset by number of bone control points
+                    nuggetMap->SetValue(n->getId(), smartNuggets[i + m_bonesTransformed.size()]); // skin nuggets are after bone nuggets -> offset by number of bone control points
                 i++;
             }
         }
@@ -284,16 +279,11 @@ namespace piper
             deciMap->SetName(_PIPER_DECIMATION_MAP);
             deciMap->FillComponent(0, IS_PRIMITIVE_SELECTED);
             skinMesh->GetPointData()->AddArray(deciMap);
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-            std::map<Id, vtkIdType> inverseNid;
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-                inverseNid[nid->GetValue(i)] = i;
             size_t i = 0;
             for (NodePtr n : m_skinTransformed)
             {
-                vtkIdType id = inverseNid[n->getId()];
                 if (mapRejected[i + m_bonesTransformed.size()])// skin nodes are after bone -> offset by number of bone control points
-                    deciMap->SetValue(id, IS_NOT_PRIMITIVE_SELECTED);
+                    deciMap->SetValue(n->getId(), IS_NOT_PRIMITIVE_SELECTED);
                 i++;
             }
         }
