@@ -150,7 +150,15 @@ ModuleToolWindow {
         Switch {
             Layout.columnSpan: 2
             function callMostRecentScript() {
-                runMostRecentScriptAction.trigger();
+                if (!scripting.recentScriptsArgs.length > 0) {
+                    context.logError("No recent script to be run at each simulation step");
+                    return;
+                }
+                var scriptArgs = scripting.recentScriptsArgs[0];
+                pythonScript.setPathUrl(scriptArgs[0]);
+                pythonScript.setArgs( (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []) );
+                console.log("callMostRecentScript", pythonScript.pathUrl(), pythonScript.args());
+                pythonScript.run();
             }
 
             onCheckedChanged: {
