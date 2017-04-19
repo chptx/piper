@@ -143,9 +143,10 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-            context.newEmptyProject()
-            }
+            context.newEmptyProject();
+            checkAction.trigger();
         }
+    }
     
     Action {
         id: openAction
@@ -1106,7 +1107,12 @@ ApplicationWindow {
         }
         onAccepted: {
             settings.recentImportHBMmodelFolder = folder;
-            context.importModel(importHBMmodelDialog.fileUrl)
+            context.operationFinished.connect(importHBMmodelDialog.postImport);
+            context.importModel(importHBMmodelDialog.fileUrl);
+        }
+        function postImport() {
+            context.operationFinished.disconnect(importHBMmodelDialog.postImport);
+            checkAction.trigger();
         }
     }
 
