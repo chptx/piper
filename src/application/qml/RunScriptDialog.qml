@@ -233,7 +233,6 @@ Dialog {
                 folder = settings.recentScriptFolder
         }
         onAccepted: {
-            console.log("selectCustomScriptDialog", selectCustomScriptDialog.fileUrl);
             standardScriptTableViewLoader.item.selection.clear();
             customScriptTableViewLoader.item.selection.clear();
             settings.recentScriptFolder = folder;
