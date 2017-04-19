@@ -23,7 +23,9 @@ GroupBox {
         anthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
         anthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
         anthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, true) // refresh only on the last call
+        anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
+        anthropoModelDisplay.displayFreeLandmarksControlPoints((displaySourceControlPoints.checked && (displaySourceSegment.checked || displaySourceSection.checked)),(displayTargetControlPoints.checked && (displayTargetSegment.checked || displayTargetSection.checked)), false)
+        anthropoModelDisplay.updateHighlight(true)
     }
 
     function clearAnthropoModelDisplay() {

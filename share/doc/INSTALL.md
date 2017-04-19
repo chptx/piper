@@ -4,7 +4,10 @@ Install     {#pageInstall}
 Windows
 -------
 
-The provided software archive contains all the necessary dependencies
+The provided software archive contains all the necessary dependencies.
+It is a windows 64 version (tested on windows 7 and 10). 
+It can be started using “Runpiper.bat”. 
+No installation or administrative rights are needed.
 
 Linux
 -----

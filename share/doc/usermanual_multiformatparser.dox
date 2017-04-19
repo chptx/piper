@@ -8,16 +8,16 @@
 A dedicated XML-based language is used to define the rules needed  
 to parse the Finite Element Model file format.
 The approach can be used with multiple formats and codes and has been successfully tested against LS-dyna and Pamcrash models. 
-It was selected because it allows the user to implement additional rules for other codes or numerical features without recompiling the software.
+It was selected because it allows the user to implement additional rules for other codes or numerical features without recompiling the software. This is an alternative to a full templates (the only required rules are those needed to build the PIPER model for a given transformation).
 
-\ref genstruct : in this file (xml based with extension .pfr), general information and rule to parse the finite element format are defined.
- This rule format file are available for LS dyna (for both fixed sized and comma separated format) and Pamcrash format. It is possible to define a Format rule file for others finite element format and use it in the PIPER application.\n
- 
-Hypothesis on the FE format are:
- \li it is a keyword based format
- \li each component is identified by a id and/or a name.
+\ref genstruct : in this file (xml based with extension .pfr), general information and rules to parse the finite element format are defined.
+ In the release, rule format files are provided for LS dyna (for both fixed sized and comma separated format) and Pamcrash. The files (with a pfr extension) are stored in the Piper/bin directory. In principle, it is possible to define Format rules file for other finite element formats and use them in the PIPER application as long as:\n
+- the finite format is keyword based 
+- each component is identified by a id and/or a name.
 
- The PIPER application is released with format rule file defined for LS-DYNA &copy;, Pam-Crash &copy; with rules for main keywords. If additional rule is required or if a format rule files has to be defined for another Finite Element format, this section describes how to define rules.
+This section describes how to define rules to add support for additional keywords in the provided files, or to develop new files for another Finite Element format.
+
+Note: this rule file is not specific to a finite element Human Body Model. If a rule file already exists for the finite element format used by your HBM, it is likely not needed to modify it even if you develop new metadata.
 
 \n
 <hr>
@@ -62,9 +62,9 @@ The two first lines are mandatory. The first one is requested for the XML format
 \subsection formatinformation "formatInformation" element
 
 The \p formatInformation element has an attribute used to declare a \p name describing the format (mandatory) and is composed of:\n
-\li <b>"comment" element:</b> the character used in the FEM format for comment line. Multiple characters can be defined (separated by whitespace).
-\li <b>"include" element:</b> the keyword used to declare include files in the FEM format.
-\li <b>"separator" element:</b> the character used as a separator. If a whitespace is used as a separator in the FEM format, it should be declared using "ws".
+\li <b>"comment" element:</b> the character used in the FE format for comment line. Multiple characters can be defined (separated by whitespace).
+\li <b>"include" element:</b> the keyword used to declare include files in the FE format.
+\li <b>"separator" element:</b> the character used as a separator. If a whitespace is used as a separator in the FE format, it should be declared using "ws".
 
 
 Example of \p formatInformation element for Pamcrash. In this format, two different characters can be placed at the beginning of comment line.\n
@@ -82,13 +82,13 @@ Example of \p formatInformation element for LS-Dyna using comma as separator.\n
     <formatInformation format="LSDyna_separator">
 		<comment>$</comment>
 		<include>*INCLUDE</include>
-		<separator>,</spearator>
+		<separator>,</separator>
     </formatInformation>
 \endcode
 	
 \subsection meshcomponent "meshComponent" element
 
-The \p meshComponent element defines relation between keywords of the FEM format and a piper component. For each keyword defined in this element, a \ref rule must be defined.\n
+The \p meshComponent element defines relation between keywords of the FE format and a PIPER component. For each keyword defined in this element, a \ref rule must be defined.\n
 Components defined in this element are:
 \li <b>"componentNode" element:</b> Piper node
 \li <b>"componentElement1D" element:</b> Piper one-dimensional element
@@ -102,7 +102,7 @@ Components defined in this element are:
 \li <b>"componentFrame" element:</b> Piper Frame
 \li <b>"componentModelParameter" element:</b> Piper parameter
 
-In addition, the element ordering has to be specified in case the one in the considered FEM format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]).
+In addition, the element ordering has to be specified in case the one in the considered FE format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]).
 \n
 \p elementOrdering element can be used for this purpose. It describes the sequence ordering used to convert FE element definition to the Piper one for the following types:\n
 \li tri: triangle element (2D)
@@ -239,11 +239,11 @@ Example of "clearVar" usage:
 
 \subsection parselement "parse"" element
 
-This element is used to define how to parse the current line or variable of type character and assign the result in a variable. <!-- ThomasD : not clear -->
+This element defines how to (1) parse the current line or variable of type character and (2) assign the result to a variable. 
 
-Option of the "parse" element:\n
+Options of the "parse" element:\n
 <ul>
-<li> \p format: Type of data to be parsed. It can be C (characters), F (double), UI (integer number), UIpos (strictly positive integer number).\n
+<li> \p format: Type of data to be parsed. It can be C (characters), F (double), UI (integer), UIpos (strictly positive integer).\n
 <li> \p offset: Offset in digit if no separator is defined either in \p parse element or “formatinformation” element. Number of separator if a separator is defined 
 either in \p parse element or “formatinformation” element.\n
 <li> \p length: Number of digit to parse. It must be zero if a separator is defined\n
@@ -256,7 +256,7 @@ Default value is 0 if \p length is different from 0 and 1 if \p length equals 0.
 </ul>
 \n
 <b>Example 1:</b> Parse in fixed length format.\n
-String to parse (blanks are replaced by dot for visiblity and parsed values are in bold)\n
+String to parse (blanks are replaced by dot for visibility and parsed values are in bold)\n
 …….1.5<b>……0.06</b>……..-2………0\n
 
 \code{.xml}
@@ -473,7 +473,7 @@ the "generateId" element generates an id comprised between a start and an end va
 
 \n
 <hr>
-\subsection pipercompop Piper Component operation
+\subsection pipercompop PIPER Component operation
 
 This section is related to the operations that can be performed on a \link meshcomponent PIPER component\endlink. Each PIPER component created during the parsing of files can 
 be identified by its Id (or name) and the keyword defined in \p keyword defined in the \ref rule element used to create it.
@@ -588,9 +588,9 @@ Example of group of group using sourceId:
 \endcode
 
 	
-\subsubsection piperframe Piper Frame operation
+\subsubsection piperframe PIPER Frame operation
 
-The "objectFrame" element adds a frame definition in the Piper model. Methods of the "objectFrame" element are:
+The "objectFrame" element adds a frame definition in the PIPER model. Methods of the "objectFrame" element are:
 \li "setId": creates a new Frame or activates an already created one.
 \li "setName": sets a name frame.
 \li "setOrigin": sets the origin (node Id).
@@ -616,9 +616,9 @@ Example of "objectFrame" element usage:
 </objectFrame> 
 \endcode
 
-\subsubsection piperjoint Piper Joint operation (obsolete: not needed )
+\subsubsection piperjoint PIPER Joint operation (obsolete: not needed )
 
-The "objectJoint" element adds a joint definition in the Piper model. Revolute and Spherical joints are the allowed type of joint. Methods of the "objectJoint" element are:
+The "objectJoint" element adds a joint definition in the PIPER model. Revolute and Spherical joints are the allowed type of joint. Methods of the "objectJoint" element are:
 \li "setId": creates a new joint or activates an already created one.
 \li "setType": sets the type of the joint (REVOLUTE or SPHERICAL).
 \li "setCenter": sets the center of the joint (nodeId).
@@ -636,7 +636,7 @@ Example of "objectJoint" element usage (REVOLUTE joint):
 </objectJoint>
 \endcode
 
-\subsubsection piperparam Piper Parameter operation
+\subsubsection piperparam PIPER Parameter operation
 
 The "objectParameter" element adds a parameter definition in the Piper model. A parameter allows to associate a parameter name with a value parsed in the file. Methods of the "objectParameter" element are:
 \li "setId": creates a new parameter or activates an already created one.
@@ -654,23 +654,6 @@ Example of "objectParameter" element usage:
 	</setValue>
 </objectParameter>
 \endcode
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

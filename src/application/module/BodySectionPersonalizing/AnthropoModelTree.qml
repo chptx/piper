@@ -42,10 +42,12 @@ ModuleToolWindow
         }
     }
 
+
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            window.currentComponent = _myBodySectionPersonalizing.currentComponent
+            if (visible)
+                window.currentComponent = _myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
@@ -59,9 +61,9 @@ ModuleToolWindow
     }
 
     onVisibleChanged: {
-        window.currentComponent = ""
         if (!visible) {
             anthropoComponent.close()
+            window.currentComponent = ""
         }
     }
 
@@ -122,24 +124,25 @@ ModuleToolWindow
             }
             model: _myBodySectionPersonalizing.anthropoTree
             onModelChanged: {
-                window.currentComponent = _myBodySectionPersonalizing.currentComponent
-                expandAll()
-                if (window.currentComponent!=="") {
-                    mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
-                }
-                else {
-                    mytree.selection.clearCurrentIndex()
-                }        }
+                    expandAll()
+                    if (_myBodySectionPersonalizing.currentComponent!=="") {
+                        window.currentComponent = _myBodySectionPersonalizing.currentComponent
+                        mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+                    }
+                    else {
+                        mytree.selection.clearCurrentIndex()
+                    }
+            }
             selectionMode: SelectionMode.SingleSelection
             selection: ItemSelectionModel {
                 model: mytree.model
                 onCurrentChanged: {
-                    if (currentIndex.valid) {
-                        window.currentComponent = model.get(currentIndex).name
-                    }
-                    else {
-                        window.currentComponent = ""
-                    }
+                        if (currentIndex.valid) {
+                            window.currentComponent = model.get(currentIndex).name
+                        }
+                        else {
+                            window.currentComponent = ""
+                        }
                 }
             }
             onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
@@ -193,23 +196,24 @@ ModuleToolWindow
         text: qsTr("New Component")
         onTriggered:
             nameComponentDialog.open()
+        tooltip: "Define a new component (segment or section)."
     }
     Action {
         id: editComponent
-        text: qsTr("Edit Component")
+        text: qsTr("Edit selected component")
         onTriggered:
             anthropoComponent.show()
     }
     Action {
         id: deleteComponent
-        text: qsTr("Delete Component")
+        text: qsTr("Delete selected component")
         onTriggered: {
             _myBodySectionPersonalizing.deleteComponent(window.currentComponent)
         }
     }
     Action {
         id: deleteComponentAndChild
-        text: qsTr("Delete Component and Child")
+        text: qsTr("Delete component and child")
         onTriggered:
             _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
@@ -258,14 +262,14 @@ ModuleToolWindow
     Action {
         id: importAnthropoModel
         text: qsTr("Import Anthropo. Model")
-        tooltip: qsTr("Import Anthropometric Model")
+        tooltip: qsTr("Import Anthropometric Model for a xml file.")
         onTriggered: {
             openBodySectionDialog.open()
         }
     }
     FileDialog {
         id: openBodySectionDialog
-        title: qsTr("Export Anthropo. Model")
+        title: qsTr("Import Anthropometric Model")
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
             myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
@@ -280,13 +284,14 @@ ModuleToolWindow
     }
     Action {
         id: exportAction
-        text: qsTr("Export Body Section")
+        text: qsTr("Export Anthropo. Model")
+        tooltip: qsTr("Export Anthropometric Model in a xml file.")
         onTriggered: exportBodySectionDialog.open()
     }
 
     FileDialog {
         id: exportBodySectionDialog
-        title: qsTr("export Body Section file")
+        title: qsTr("Export Anthropometric Model")
         selectExisting: false
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{

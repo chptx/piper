@@ -57,7 +57,7 @@ endforeach()
 # sofa
 install(DIRECTORY "${SOFA_ROOT}/lib" DESTINATION .)
 install(DIRECTORY "${SOFA_ROOT}/etc" DESTINATION .)
-install(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders" DESTINATION "share/sofa")
+#install(DIRECTORY "${SOFA_ROOT}/share/sofa/shaders" DESTINATION "share/sofa")
 
 
 # install system dependencies along with the piper application

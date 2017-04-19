@@ -55,6 +55,7 @@ public:
     static piper::Context& instance();
     piper::Project& project();
     bool busyTaskCancelRequested() const;
+    void addNewHistory(std::string const& historyName);
 
 };
 

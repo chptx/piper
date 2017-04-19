@@ -2,8 +2,7 @@
 
 \tableofcontents
 
-The Scaling Parameter module allows to apply a scaling factor to parameter values defined in the parsing rule file (\ref parameter).
-
+The Scaling Parameter module allows to apply a scaling factor to parameter values defined in the parsing rule file (\ref parameter). A typical usage scenario would include the change of material parameters or shell thickness that is correlated with another predictor. An example of application (including a python script to compute material parameters as a function of age) is provided for the PIPER child model.
 
 The module GUI is divided in two part:
 \li  A table: a list of parameters defined in the PIPER model identified by their name in the first column of the table. A default value is set to 1.O for the scaling factor displayed in the second column. 

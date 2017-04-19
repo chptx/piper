@@ -141,9 +141,13 @@ ModuleLayout
                 }
             }
         }        
-        VtkViewerCommonTools
-        {
-            anchors.bottom: parent.bottom
+		ColumnLayout
+		{
+			anchors.bottom: parent.bottom
+			anchors.bottomMargin: 10
+			DetachableVtkViewerCommonTools
+			{
+			}
         }
 
         Krigingdeformation{

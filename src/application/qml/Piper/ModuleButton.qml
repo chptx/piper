@@ -10,7 +10,7 @@ Button {
             background : Rectangle {
                 Layout.fillWidth: true
                 border.width: 0
-                color: control.checked ? "dimgray" : "transparent"
+                color: control.checked ? "steelblue" : "transparent"
             }
             label: ColumnLayout {
                 spacing: 1

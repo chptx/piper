@@ -53,7 +53,8 @@ namespace piper {
                 return roles;
             }
 
-             void update();
+            void clear();
+            void update();
 
         private:
             void setupModelData(anthropometricmodel::AnthropoModel const& anthropopmodel, AnthropoTreeItem *parent);

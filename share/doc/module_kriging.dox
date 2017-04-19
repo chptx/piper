@@ -4,8 +4,7 @@
 
 The kriging module allows to deform the PIPER model according to a set of source and associated target control points.
 
-The deformation proposed is based on Dual Krigging formulation with generalized covariance (3D Euclidian distance) as detailed by Trochu (F. Trochu, “A contouring program based on Dual Kriging interpolation”, Engineering With Computers, Vol.
-9, pp. 160-177, 1993).
+The deformation proposed is based on Dual Krigging formulation with generalized covariance (3D Euclidian distance) as detailed by Trochu (F. Trochu, “A contouring program based on Dual Kriging interpolation”, Engineering With Computers, Vol. 9, pp. 160-177, 1993).
 
 
 - \b Parameters: None

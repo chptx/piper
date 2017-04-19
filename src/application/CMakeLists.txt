@@ -110,6 +110,7 @@ set(QML_FILES
     qml/Piper/MouseToolSelection.qml
     qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
+    qml/Piper/BetaLabel.qml
     qml/Piper/qmldir
     module/check/Check.qml
 #    module/check/SetOctaveFilesWindow.qml

@@ -21,7 +21,7 @@
 <!ATTLIST units mass (kg|hg|g|dg|cg|mg) #IMPLIED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
-<!ATTLIST value scale (true|false) #IMPLIED>
+<!ATTLIST value scale (yes|no) #IMPLIED>
 <!-- target type FixedBone -->
 <!ELEMENT bone (#PCDATA)>
 

@@ -91,7 +91,6 @@ ModuleToolWindow {
     }
 
     function removeManipulator(name) {
-        console.log(name, "currentLandmarkCtrlpName", root.currentLandmarkCtrlpName, "name", root.currentLandmarkCtrlpName);
         if (null !== sofaScene.selectedManipulator && name === sofaScene.selectedManipulator.objectName) {
             // kind of impossible case, just in case
             sofaScene.selectedManipulator = null;

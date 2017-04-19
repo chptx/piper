@@ -14,7 +14,7 @@
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>section_1</name>
-            <parentPosition>0.69999999999999996</parentPosition>
+            <parentPosition>0.7</parentPosition>
             <centerPosition onParent="true"/>
             <entity>Skin_of_left_free_upper_limb </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>

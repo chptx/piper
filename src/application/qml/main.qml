@@ -143,9 +143,10 @@ ApplicationWindow {
         tooltip: qsTr("New Empty Project")
         shortcut: StandardKey.New
         onTriggered: {
-            context.newEmptyProject()
-            }
+            context.newEmptyProject();
+            checkAction.trigger();
         }
+    }
     
     Action {
         id: openAction
@@ -544,10 +545,13 @@ ApplicationWindow {
 
     // default function to load a module GUI
     function defaultLoadModule(moduleAction) {
-        contextVtkDisplay.RemoveNonpersistentActors();
-        setVisibleModuleLoader("default");
-        applicationWindow.currentModuleName = moduleAction.text;
-        defaultModuleLoader.setSource(moduleAction.moduleSource);
+        if (applicationWindow.currentModuleName != moduleAction.text)
+        {
+            contextVtkDisplay.RemoveNonpersistentActors();
+            setVisibleModuleLoader("default");
+            applicationWindow.currentModuleName = moduleAction.text;
+            defaultModuleLoader.setSource(moduleAction.moduleSource);
+        }
     }
 
     function sofaLoadModule(moduleAction) {
@@ -577,39 +581,44 @@ ApplicationWindow {
         ModuleAction {
             id: anthroPersoAction
             checkable: true
-            text: qsTr("Anthropo")
-            iconSource: "qrc:///icon/module_personalizing_Anthropo.png"
-            tooltip: qsTr("Compute personalization of the current model based on anthropometric data")
+            text: "Anthro"
+            letter: "A"
+			color: "gold"
+			shortcut: "Ctrl+Alt+A"
+            tooltip: "Compute personalization of the current model based on anthropometric data"
             moduleSource: "qrc:///module/anthropometry/AnthroPersoTool.qml"
             onTriggered: defaultLoadModule(anthroPersoAction);
         }
         ModuleAction {
             id: krigingAction
             checkable: true
-            text: qsTr("Kriging")
-            iconSource: "qrc:///icon/module_personalizing_kriging.png"
-            tooltip: qsTr("Compute kriging deformation of the current model based on ControlPoints")
+            text: "Kriging"
+            letter: "K"
+            color: "limegreen"
             moduleSource: "qrc:///module/kriging/KrigingModule.qml"
+            tooltip: "Perform transformation of the current model by the kriging interpolation"
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
-            text: "Pre-Position"
-            tooltip: qsTr("Physics based Interactive Positioning")
-            iconSource: "qrc:///icon/module_physics_positioning_interactive.png"
+            text: "Pre"
+            letter: "P"
+            tooltip: "Physics based Interactive Positioning"
+			color: "darkorange"
             shortcut: "Ctrl+Alt+P"
             moduleSource: "qrc:///module/sofaPositioning/sofaPositioning.qml"
             onTriggered: {
                 sofaLoadModule(physPositioningInteractiveAction);
-            }
+            }    
         }
         ModuleAction {
             id: physPositioningDeformationAction
             checkable: true
-            text: "Fine-Position"
+            text: "Fine"
+			color: "darkorange"
+			letter: "F"
             tooltip: qsTr("Physics based Fine Positioning")
-            iconSource: "qrc:///icon/module_physics_positioning_deformation.png"
             shortcut: "Ctrl+Alt+F"
             moduleSource: "qrc:///module/sofaPositioning/sofaDeforming.qml"
             onTriggered: sofaLoadModule(physPositioningDeformationAction)
@@ -617,36 +626,41 @@ ApplicationWindow {
         ModuleAction {
             id: scalingParameterAction
             checkable: true
-            text: qsTr("Parameter")
-            tooltip: qsTr("Scaling Parameter")
-            iconSource: "qrc:///icon/module_parameter.png"
+            text: "Param"
+			letter: "P"
+			color: "deepskyblue"
+            tooltip: "Scaling Parameter"
             moduleSource: "qrc:///module/scalingParameter/scalingParameter.qml"
             onTriggered : defaultLoadModule(scalingParameterAction)
         }
         ModuleAction {
             id: meshoptimizingAction
             checkable: true
-            text: qsTr("Smooth")
-            tooltip: qsTr("Mesh Optimization")
-            iconSource: "qrc:///icon/module_smoothing.png"
+            text: "Smooth"
+            letter: "S"
+			color: "deepskyblue"
+            tooltip: "Mesh Optimization"
             moduleSource: "qrc:///module/meshOptimizing/meshOptimizing.qml"
             onTriggered: defaultLoadModule(meshoptimizingAction)
         }
         ModuleAction {
             id: bodysectionModuleAction
             checkable: true
-            text: qsTr("Body Section")
-            tooltip: qsTr("Body Section")
-            iconSource: "qrc:///icon/module_bodySection.png"
+            text: "Section"
+			letter: "S"
+			color: "gold"
+			shortcut: "Ctrl+Alt+S"
+            tooltip: "Body Section"
             moduleSource: "qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml"
             onTriggered: defaultLoadModule(bodysectionModuleAction);
         }
         ModuleAction {
             id: contourDeformationAction
             checkable: true
-            text: qsTr("Contour")
-            tooltip: qsTr("Contour")
-            iconSource: "qrc:///icon/module_contour_deformation.png"
+            text: "Contour"
+			letter: "C"
+			color: "limegreen"
+            tooltip: "Contour"
             moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
             onTriggered: defaultLoadModule(contourDeformationAction)
         }
@@ -781,30 +795,6 @@ ApplicationWindow {
     }
 
     Component {
-        id: moduleButtonStyle
-        ButtonStyle {
-            background : Rectangle {
-                Layout.fillWidth: true
-                border.width: 0
-                color: control.checked ? "dimgray" : "transparent"
-            }
-            label: ColumnLayout {
-                spacing: 1
-                Image {
-                    Layout.alignment: Qt.AlignHCenter
-                    source: control.iconSource
-                    sourceSize.width: 36
-                }
-                Label {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: control.text
-                    color: control.checked ? "white" : "black"
-                }
-            }
-        }
-    }
-
-    Component {
        id: moduleCategoryLabel
        Rectangle {
            Layout.fillWidth: true
@@ -865,70 +855,50 @@ ApplicationWindow {
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Scale" }
-                Button {
+				 ModuleButton {
                     Layout.fillWidth: true
                     action: anthroPersoAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
-                    text: "Anthro"
                 }
-                Button {
+				ModuleButton {
                     Layout.fillWidth: true
                     action: bodysectionModuleAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
-                    text: "Section"
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Position" }
-                Button {
+
+                ModuleButton {
                     Layout.fillWidth: true
                     action: physPositioningInteractiveAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
-                    text: "Pre"
                 }
-                Button {
+                ModuleButton {
                     Layout.fillWidth: true
                     action: physPositioningDeformationAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
-                    text: "Fine"
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Tools" }
-                Button {
+                ModuleButton {
                     Layout.fillWidth: true
                     action: krigingAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
                 }
-                Button {
+                ModuleButton {
                     Layout.fillWidth: true
                     action: contourDeformationAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
                 }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
                     property string labelText: "Post-Process" }
-                Button {
+                ModuleButton {
                     Layout.fillWidth: true
                     action: meshoptimizingAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
                 }
-                Button {
+                ModuleButton {
                     Layout.fillWidth: true
                     action: scalingParameterAction
-                    activeFocusOnPress: true
-                    style: moduleButtonStyle
-                    text: "Param"
                 }
             }
 
@@ -1140,7 +1110,12 @@ ApplicationWindow {
         }
         onAccepted: {
             settings.recentImportHBMmodelFolder = folder;
-            context.importModel(importHBMmodelDialog.fileUrl)
+            context.operationFinished.connect(importHBMmodelDialog.postImport);
+            context.importModel(importHBMmodelDialog.fileUrl);
+        }
+        function postImport() {
+            context.operationFinished.disconnect(importHBMmodelDialog.postImport);
+            checkAction.trigger();
         }
     }
 

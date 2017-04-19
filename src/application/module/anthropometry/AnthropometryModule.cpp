@@ -26,43 +26,101 @@ namespace piper {
     AnthropometryModule::AnthropometryModule()
         : m_testOctaveComputeResult(0)
         , previewDone(false)
-            , m_bodypersonalizer(new anthropoPersonalizing::BodySectionPersonalizing())
+        , m_bodypersonalizer(new anthropoPersonalizing::BodySectionPersonalizing())
     {
         connect(&Context::instance(), &Context::targetChanged, this, &AnthropometryModule::updateTarget);
     }
 
-        AnthropometryModule::~AnthropometryModule() {
-            delete m_bodypersonalizer;
-        }
+    AnthropometryModule::~AnthropometryModule() {
+        delete m_bodypersonalizer;
+    }
 
 
 
-        void AnthropometryModule::setOperationSignals( bool targetsUpdated)
+    void AnthropometryModule::setOperationSignals(bool targetsUpdated)
     {
         disconnect(&Context::instance(), &Context::operationFinished, 0, 0);
         if (targetsUpdated)
             connect(&Context::instance(), &Context::operationFinished, this, &AnthropometryModule::targetsUpdated);
     }
 
-    QList<QVariant> AnthropometryModule::getDataBaseMemberList(QString dbName)
+    QVariantList AnthropometryModule::getDataBaseMemberListOfList()
     {
         QFile file;
         //the output list
-        QList<QVariant> list;
-            QList<QVariant> SnyderlistG1;
-            SnyderlistG1.append("Group 1");
-            QList<QVariant> SnyderlistG2;
-            SnyderlistG2.append("Group 2");
-            QList<QVariant> SnyderlistG3;
-            SnyderlistG3.append("Group 3");
-            QList<QVariant> SnyderlistG4;
-            SnyderlistG4.append("Group 4");
-            QList<QVariant> SnyderlistG5;
-            SnyderlistG5.append("Group 5");
-            QList<QVariant> SnyderlistG6;
-            SnyderlistG6.append("Group 6");
-            bool snyderDb = false;
-            QMap<int, QString> row;
+        QVariantList list;
+
+        QStringList SnyderlistG1;
+        SnyderlistG1.append("Group 1");
+        QStringList SnyderlistG2;
+        SnyderlistG2.append("Group 2");
+        QStringList SnyderlistG3;
+        SnyderlistG3.append("Group 3");
+        QStringList SnyderlistG4;
+        SnyderlistG4.append("Group 4");
+        QStringList SnyderlistG5;
+        SnyderlistG5.append("Group 5");
+        QStringList SnyderlistG6;
+        SnyderlistG6.append("Group 6");
+
+        file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
+
+        if (!file.open(QIODevice::ReadOnly)) {
+            pInfo() << file.errorString();
+        }
+        //Go through the database file
+        while (!file.atEnd())
+        {
+            //Read the current line, and split it by ','
+            QList<QByteArray> splitedLine = file.readLine().split(',');
+
+            QString firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
+            QString lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
+
+            if (lastOfLine.contains("Numeric"))
+            {
+
+                QString groupNumber = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString());
+
+                if (groupNumber == "1")
+                    SnyderlistG1.append(firstOfLine);
+                if (groupNumber == "2")
+                    SnyderlistG2.append(firstOfLine);
+                if (groupNumber == "3")
+                    SnyderlistG3.append(firstOfLine);
+                if (groupNumber == "4")
+                    SnyderlistG4.append(firstOfLine);
+                if (groupNumber == "5")
+                    SnyderlistG5.append(firstOfLine);
+                if (groupNumber == "6")
+                    SnyderlistG6.append(firstOfLine);
+            }
+        }
+        list << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
+        return list;
+    }
+
+    QVariantList AnthropometryModule::getDataBaseMemberList(QString dbName)
+    {
+        QFile file;
+        //the output list
+        QVariantList list;
+        QList<QVariant> Ansurlist;
+
+        QList<QVariant> SnyderlistG1;
+        SnyderlistG1.append("Group 1");
+        QList<QVariant> SnyderlistG2;
+        SnyderlistG2.append("Group 2");
+        QList<QVariant> SnyderlistG3;
+        SnyderlistG3.append("Group 3");
+        QList<QVariant> SnyderlistG4;
+        SnyderlistG4.append("Group 4");
+        QList<QVariant> SnyderlistG5;
+        SnyderlistG5.append("Group 5");
+        QList<QVariant> SnyderlistG6;
+        SnyderlistG6.append("Group 6");
+        bool snyderDb = false;
+
         //The user selected ANSUR Database
         if (dbName == "ANSUR")
         {
@@ -71,47 +129,52 @@ namespace piper {
         }
         else if (dbName == "SNYDER")
         {
-                file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
-                snyderDb = true;
+            file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
+            snyderDb = true;
         }
         if (!file.open(QIODevice::ReadOnly)) {
             pInfo() << file.errorString();
         }
         //Go through the database file
-        while (!file.atEnd()) 
+        while (!file.atEnd())
         {
-            //Read the current line
-            QByteArray line = file.readLine();
+            //Read the current line, and split it by ','
+            QList<QByteArray> splitedLine = file.readLine().split(',');
 
-            QString firstOfLine = QString::fromStdString(line.split(',').first().toStdString());
-            QString lastOfLine = QString::fromStdString(line.split(',').last().toStdString());
+            QString firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
+            QString lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
 
             if (lastOfLine.contains("Numeric"))
-                {  
-                    if (snyderDb == false)
-                        list.append(firstOfLine);
-                    else
-                    {
-                        QString groupNumber = QString::fromStdString(line.split(',').at(5).toStdString());
-                        if (groupNumber == "1")
-                            SnyderlistG1.append(firstOfLine);
-                        if (groupNumber == "2")
-                            SnyderlistG2.append(firstOfLine);
-                        if (groupNumber == "3")
-                            SnyderlistG3.append(firstOfLine);
-                        if (groupNumber == "4")
-                            SnyderlistG4.append(firstOfLine);
-                        if (groupNumber == "5")
-                            SnyderlistG5.append(firstOfLine);
-                        if (groupNumber == "6")
-                            SnyderlistG6.append(firstOfLine);
-                    }
+            {
+                if (snyderDb == false)
+                    Ansurlist.append(firstOfLine);
+                else
+                {
+                    QString groupNumber = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString());
+                    QVariant qv(firstOfLine);
+                    if (groupNumber == "1")
+                        SnyderlistG1.append(qv);
+                    if (groupNumber == "2")
+                        SnyderlistG2.append(firstOfLine);
+                    if (groupNumber == "3")
+                        SnyderlistG3.append(firstOfLine);
+                    if (groupNumber == "4")
+                        SnyderlistG4.append(firstOfLine);
+                    if (groupNumber == "5")
+                        SnyderlistG5.append(firstOfLine);
+                    if (groupNumber == "6")
+                        SnyderlistG6.append(firstOfLine);
                 }
             }
-            if (snyderDb == true)
-            {
-                list = SnyderlistG1 +SnyderlistG2 + SnyderlistG3 + SnyderlistG4 + SnyderlistG5 + SnyderlistG6;
-            }
+        }
+        if (snyderDb == true)
+        {
+            list << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
+        }
+        else
+        {
+            list.append(Ansurlist);
+        }
         return list;
     }
 
@@ -120,7 +183,7 @@ namespace piper {
     {
         QList<QString> result;
         for (int j = 0; j < selectedElementsArray.size(); j++)
-        {   
+        {
             if (selectedElementsArray[j].toString() != "")
             {
                 result.append(selectedElementsArray.at(j).toString());
@@ -148,7 +211,7 @@ namespace piper {
 
         //Go through the array containing user input
         for (int j = 0; j < userInputArray.size(); j++)
-        {  
+        {
             //split the line regarding commas
             currentLine = userInputArray.at(j).split(",");
 
@@ -169,12 +232,128 @@ namespace piper {
 
         }
         myfile.close();
-        pInfo() << DONE;
+
+
+        std::string stature("STATURE");
+        std::string weight("WEIGHT");
+        std::string age("AGE");
+        //re read the user input file and get the dataset name
+        ifstream csvfile;
+        csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
+        std::string line, dataset;
+        while (std::getline(csvfile, line)) {
+            istringstream csvStream(line);
+            std::vector<std::string> csvColumn;
+            std::string information;
+            // get selon element
+            getline(csvStream, information, ',');
+            getline(csvStream, information, ',');
+            if (information == "AnthropometricDataset") {
+                getline(csvStream, dataset, ',');
+                if (dataset != "ANSUR") {
+                    stature = "Stature";
+                    weight = "Weight";
+                    age = "Age_in_Years";
+                }
+                break;
+            }
+        }
+        csvfile.close();
+
+
+        // check requirements
+        Metadata const& metadata = Context::instance().project().model().metadata();
+        if ((dataset != "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined() && metadata.anthropometry().age.isDefined()) ||
+            (dataset == "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined())) {
+            double weightvalue(0.0);
+            double staturevalue(0.0);
+            double agevalue(-1.0);
+            weightvalue = units::convert(metadata.anthropometry().weight.value(), metadata.massUnit() , units::Mass::hg);
+            staturevalue = units::convert(metadata.anthropometry().height.value(), metadata.lengthUnit(), units::Length::mm);
+            if (dataset != "ANSUR") {
+                agevalue = units::convert(metadata.anthropometry().age.value(), metadata.ageUnit(), units::Age::year);
+            }
+            // write another target file, to define relative scaling factors for anthropometric dimensions
+            ofstream myfileHbm;
+            //create the csv input file in the piper temp folder
+            myfileHbm.open(piper::tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv", ios::trunc);
+            //re read the user input file to create a new fake one
+            ifstream csvfile;
+            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
+            std::string line;
+            bool spy = true;
+            while (std::getline(csvfile, line)) {
+                // target file for estimation of dimension for hbm weight and stature
+                std::string HbmDimensionFile = "HbmDimension.ptt";
+                istringstream csvStream(line);
+                std::vector<std::string> csvColumn;
+                std::string information;
+                // get selon element
+                getline(csvStream, information, ',');
+                getline(csvStream, information, ',');
+                if (information == "SampleDir") {
+                    line = "Parameter,SampleDir," + piper::tempDirectoryPath() + "/";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "Predictor" ) {
+                    if (spy) {
+                        line = "RegressionInformation,Predictor," + stature + ",,,,,,,,,";
+                        myfileHbm << line << "\n";
+                        line = "RegressionInformation,Predictor," + weight + ",,,,,,,,,";
+                        myfileHbm << line << "\n";
+                        if (dataset != "ANSUR") {
+                            line = "RegressionInformation,Predictor," + age + ",,,,,,,,,";
+                            myfileHbm << line << "\n";
+                        }
+                        spy = false;
+                    }
+                }
+                else if (information == "RegressionMatFilename") {
+                    std::string regressionfile;
+                    getline(csvStream, regressionfile, ',');
+                    std::size_t pos = regressionfile.find(".mat");
+                    regressionfile = regressionfile.substr(0, pos) + "_hbm.mat";
+                    line = "RegressionInformation,RegressionMatFilename," + regressionfile + ",,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleOutputType") {
+                    line = "SampleInformation,SampleOutputType,MeanOnly,,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleInputType") {
+                    line = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleOutputPDFType") {
+                    line = "SampleInformation,SampleOutputPDFType,Normal,,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleMeanOnlyXMLFilename") {
+                    line = "SampleInformation,SampleMeanOnlyXMLFilename," + HbmDimensionFile + ",,,,,,,,,";
+                    myfileHbm << line << "\n";
+                }
+                else if (information == "SampleInputValues") {
+                    if (dataset == "ANSUR")
+                        line = "SampleInformation,SampleInputValues," + stature + "," + std::to_string(staturevalue) + "," + weight + "," + std::to_string(weightvalue);
+                    else
+                        line = "SampleInformation,SampleInputValues," + stature + "," + std::to_string(staturevalue) + "," + weight + "," + std::to_string(weightvalue) + "," + age + "," + std::to_string(agevalue);
+                    myfileHbm << line << "\n";
+                }
+                else
+                    myfileHbm << line << "\n";
+            }
+            csvfile.close();
+            myfileHbm.close();
+        }
+
         // input csv generated, now generate the targets
         generateTargetFileFromCsvFile();
         AnthropometryModule::getNumberOfSubject();
+
+        pInfo() << DONE;
+
     }
-        
+
     void AnthropometryModule::generateTargetFileFromCsvFile()
     {
         QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");
@@ -196,24 +375,110 @@ namespace piper {
                 if (!op.executeScript())
                     pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
             }
-            catch (std::exception const& e) 
-            {                                                                             
+            catch (std::exception const& e)
+            {
                 pCritical() << e.what();
                 return;
             }
             //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
+
+
+
         }
         else{
-            pWarning()  << "The input file was not found, no files generated!";
-        }            
+            pWarning() << "The input file was not found, no files generated!";
+        }
         pInfo() << DONE;
+
+        //hbm input
+        QFileInfo inputFromHbmCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv");
+
+        if (inputFromHbmCsv.exists())
+        {
+            pInfo() << START << "Generating current hbm dimensions from " << inputFromHbmCsv.absoluteFilePath().toStdString();
+            OctaveProcess & op = Context::instance().octaveProcess();
+            op.setMatlabCompatibleMode(false);
+            op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
+
+            //Octave console output 
+            op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat");
+
+            //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
+            op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
+            //op.setScriptArguments(QStringList() << "D:/mear/Documents/ARCHIVHE/anthropoPersoUserInputSNYDER.csv" << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
+            try {
+                if (!op.executeScript())
+                    pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
+            }
+            catch (std::exception const& e)
+            {
+                pCritical() << e.what();
+                return;
+            }
+
+            //re read the user input file and get the target file path name
+            ifstream csvfile;
+            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
+            std::string line, targetpath, targetfile;
+            while (std::getline(csvfile, line)) {
+                istringstream csvStream(line);
+                std::vector<std::string> csvColumn;
+                std::string information;
+                // get selon element
+                getline(csvStream, information, ',');
+                getline(csvStream, information, ',');
+                if (information == "SampleDir")
+                    getline(csvStream, targetpath, ',');
+                else if (information == "SampleMeanOnlyXMLFilename")
+                    getline(csvStream, targetfile, ',');
+            }
+            csvfile.close();
+            targetfile = targetpath + "/" + targetfile;
+            TargetList userTarget;
+            userTarget.read(targetfile);
+            //re read the hbm input file and get the target file path name
+            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv", ios::in);
+            std::string hbmpath, hbmfile;
+            while (std::getline(csvfile, line)) {
+                istringstream csvStream(line);
+                std::vector<std::string> csvColumn;
+                std::string information;
+                // get selon element
+                getline(csvStream, information, ',');
+                getline(csvStream, information, ',');
+                if (information == "SampleDir")
+                    getline(csvStream, hbmpath, ',');
+                else if (information == "SampleMeanOnlyXMLFilename")
+                    getline(csvStream, hbmfile, ',');
+            }
+            csvfile.close();
+            hbmfile = hbmpath + "/" + hbmfile;
+            TargetList hbmTarget;
+            hbmTarget.read(hbmfile);
+            // map hbm dims
+            std::map<std::string,double> hbmdims;
+            for (auto const& cur : hbmTarget.anthropometricDimension) {
+                hbmdims[cur.name()] = cur.value();
+            }
+            for (auto & cur : userTarget.anthropometricDimension) {
+                if (hbmdims.find(cur.name()) != hbmdims.end()) {
+                    cur.setScale(cur.value() / hbmdims[cur.name()]);
+                }
+            }
+            userTarget.write(targetfile);
+
+            pInfo() << DONE;
+            //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
+        }
+
+
     }
 
     //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
     //If not it creates these folders
     void AnthropometryModule::checkIfResultFolderExists()
     {
-        QString resultFolderPath = QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result" ;
+        QString resultFolderPath = QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/result";
         QFileInfo folderPathFI(resultFolderPath);
 
         QString resultFolderAbsolutePath = folderPathFI.absoluteFilePath();
@@ -230,17 +495,17 @@ namespace piper {
             QDir().mkdir(regressionFolderPath);
     }
 
-        QString AnthropometryModule::returnFolderPathFromFilePath(QString filePath)
+    QString AnthropometryModule::returnFolderPathFromFilePath(QString filePath)
+    {
+        QString result = "";
+        QStringList tempList = filePath.split("/");
+        for (int i = 0; i < tempList.size() - 1; i++)
         {
-            QString result = "";
-            QStringList tempList = filePath.split("/");
-            for (int i = 0; i < tempList.size()-1; i++)
-            {
-                result.append(tempList.at(i));
-                result.append("/");
-            }
-            return result;
+            result.append(tempList.at(i));
+            result.append("/");
         }
+        return result;
+    }
 
     void AnthropometryModule::extractPredictorsFromRegressionFile(QUrl pathToRegressionFile)
     {
@@ -280,7 +545,7 @@ namespace piper {
         QList<QVariant> result;
         //Open the corresponding database file
         QFile file(QString::fromStdString(tempDirectoryPath() + "/extractedPredictors.csv"));
-        if (!file.open(QIODevice::ReadOnly)) 
+        if (!file.open(QIODevice::ReadOnly))
         {
             pInfo() << file.errorString();
         }
@@ -306,7 +571,7 @@ namespace piper {
 
         //Path to the output octave file
         QFile octaveConsoleOutput(QString::fromStdString(tempDirectoryPath() + "/consoleReturns/standardOctaveConsoleOutput.dat"));
-        bool firstGroup= true;
+        bool firstGroup = true;
         bool error = false;
         int minValueOfBins = 0;
 
@@ -321,11 +586,11 @@ namespace piper {
                 if (line.contains("size of bins before upsampling"))
                 {
                     result = line.split(":").at(2).split(QRegExp("\\s+"), QString::SkipEmptyParts);    //Get bin sizes before upsampling
-                        
+
                     if (firstGroup == true)
-                    {                            
+                    {
                         for (int e = 0; e < result.length(); e++)
-                        {  
+                        {
                             //Write them in totalPop
                             totalPop.append(result.at(e));
                             if (e < result.length() - 1)
@@ -340,7 +605,7 @@ namespace piper {
                         {
                             if (minValueOfBins >result.at(f).toInt() && minValueOfBins >0)
                                 minValueOfBins = result.at(f).toInt();
-                            else if (minValueOfBins ==0)
+                            else if (minValueOfBins == 0)
                                 minValueOfBins = result.at(f).toInt();
                         }
                     }
@@ -355,8 +620,8 @@ namespace piper {
         if (error == false)
         {
             //Get the minimal value of the minResults list
-                if (totalPop>0)
-                    pInfo() << "Initial number of subjects in each bin of the master regression: " << totalPop << "\n";
+            if (totalPop>0)
+                pInfo() << "Initial number of subjects in each bin of the master regression: " << totalPop << "\n";
             if (minValueOfBins >0)
                 pInfo() << "The minimal subjects number of all bins from every slave regressions: " << minValueOfBins << "\n";
         }
@@ -366,8 +631,8 @@ namespace piper {
 
     QString AnthropometryModule::getAbsoluteScriptPath()
     {
-            QFileInfo folderPathFI(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/script");
-            return folderPathFI.absoluteFilePath();
+        QFileInfo folderPathFI(QCoreApplication::applicationDirPath() + "/../share/octave/anthropoPerso/script");
+        return folderPathFI.absoluteFilePath();
     }
 
     QString AnthropometryModule::getAbsoluteDatabasePath()
@@ -378,7 +643,7 @@ namespace piper {
 
     //Function to remove the "file:///" from a qml file path string
     QString AnthropometryModule::getAbsolutePathFromFile(QString filePath)
-    {   
+    {
         return filePath.remove(0, 8);
     }
 
@@ -389,7 +654,7 @@ namespace piper {
 
     void AnthropometryModule::updateTarget()
     {
-            m_bodypersonalizer->loadTargets();
+        m_bodypersonalizer->loadTargets();
     }
 
     AnthroChildScaling::AnthroChildScaling()
@@ -432,12 +697,16 @@ namespace piper {
 
     double AnthroChildScaling::getModelAge() const {
         //if age metadata is defined, let us it to init target age value
-        AnthropoMetadataAge age = Context::instance().project().model().metadata().anthropometry().age;
-        if (age.isDefined())      
-            return units::convert(age.value(), age.unit(), units::Age::month);
-        if (Context::instance().hasModel())
-            pWarning() << "No age is defined for current human body model.";
-        return 0.0;
+        if (Context::instance().project().model().metadata().anthropometry().age.isDefined()) {
+            double age = Context::instance().project().model().metadata().anthropometry().age.value();
+            age = units::convert(age, Context::instance().project().model().metadata().anthropometry().age.unit(), units::Age::month);
+            return age;
+        }
+        else {
+            if (Context::instance().hasModel())
+                pWarning() << "No age is defined for current human body model.";
+            return 0.0;
+        }
     }
 
     QStringList AnthroChildScaling::getListControlpointset() const {
@@ -470,9 +739,9 @@ namespace piper {
         {
             HumanBodyModel& hbmodel = Context::instance().project().model();
             //check if age model is defined
-            if (!hbmodel.metadata().anthropometry().age.isDefined())
+            if (!Context::instance().project().model().metadata().anthropometry().age.isDefined())
                 pWarning() << "Age of the current human body model is not defined!";
-            double source_age = hbmodel.metadata().anthropometry().age.value();
+            double source_age = Context::instance().project().model().metadata().anthropometry().age.value();
 
             // creta target age
             std::list<hbm::AgeTarget>& agetarget = Context::instance().project().target().age;
@@ -481,14 +750,14 @@ namespace piper {
                 ageTarget.setUnit(units::Age::month);
                 ageTarget.setValue(m_targetage);
                 ageTarget.setName("AGE");
-                ageTarget.convertToUnit(hbmodel.metadata().ageUnit());
+                ageTarget.convertToUnit(Context::instance().project().model().metadata().ageUnit());
                 agetarget.push_back(ageTarget);
             }
             else {
                 agetarget.begin()->setName("AGE");
                 agetarget.begin()->setUnit(units::Age::month);
                 agetarget.begin()->setValue(m_targetage);
-                agetarget.begin()->convertToUnit(hbmodel.metadata().ageUnit());
+                agetarget.begin()->convertToUnit(Context::instance().project().model().metadata().ageUnit());
                 ageTarget = *agetarget.begin();
             }
 
@@ -635,7 +904,7 @@ namespace piper {
                 if (it->name() == name + "_skin" || it->name() == name + "_inner") {
                     it = ControlPointTarget.erase(it);
                 }
-                else
+            else
                     it++;
             }
             ControlPoint addtargetSkin;
@@ -654,20 +923,20 @@ namespace piper {
         }
         else
         {
-            // define target
-            std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
-            for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end(); it++) {
-                if (it->name() == name) {
-                    ControlPointTarget.erase(it);
-                    break;
-                }
+        // define target
+        std::list<hbm::ControlPoint>& ControlPointTarget = Context::instance().project().target().controlPoint;
+        for (auto it = ControlPointTarget.begin(); it != ControlPointTarget.end(); it++) {
+            if (it->name() == name) {
+                ControlPointTarget.erase(it);
+                break;
             }
-            ControlPoint addtarget;
-            addtarget.setName(name);
-            addtarget.setValue(coord_target_inner);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-            ControlPointTarget.push_back(addtarget);
-            pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_inner.size() << " points.";
+        }
+        ControlPoint addtarget;
+        addtarget.setName(name);
+        addtarget.setValue(coord_target_inner);
+        addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+        ControlPointTarget.push_back(addtarget);
+        pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_inner.size() << " points.";
         }
 
     }
@@ -689,21 +958,21 @@ namespace piper {
                 VId *id_source = &id_source_inner;
                 if (subset.second.getAssociationSkin() == 1)
                     id_source = &id_source_skin;
-                if (vid.size() > 0) {
-                    for (auto const& id : vid) {
-                        id_source->push_back(id);
-                        coord_source.push_back(hbm.fem().getNode(id).get());
-                    }
+            if (vid.size() > 0) {
+                for (auto const& id : vid) {
+                    id_source->push_back(id);
+                    coord_source.push_back(hbm.fem().getNode(id).get());
                 }
-                else { //the set of control points has been imported in kriging module
+            }
+            else { //the set of control points has been imported in kriging module
                     std::vector<Coord> pt = subset.second.getControlPt3dCont();
                     coord_source.insert(coord_source.begin(), pt.begin(), pt.end());
-                    int count = 1;
-                    for (auto const& coord : coord_source) {
-                        id_source->push_back(count);
-                        count++;
-                    }
+                int count = 1;
+                for (auto const& coord : coord_source) {
+                    id_source->push_back(count);
+                    count++;
                 }
+            }
             }
             m_krigingdisplay.reset();
             emit this->previewModelChanged();
@@ -803,7 +1072,7 @@ namespace piper {
     void AnthroChildScaling::displayControlPointsTarget(QString const& setname, bool const& visible, bool refreshDisplay) {
         m_krigingdisplay.displayControlPointsTarget(setname.toStdString(), visible, refreshDisplay);
     }
-        
+
     void AnthroChildScaling::displayPreview(bool const& visible, bool refreshDisplay)
     {
         if (visible)

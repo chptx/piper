@@ -11,6 +11,8 @@
 #	define ANTHROPOMODEL_EXPORT
 #endif
 
+#include "ComponentTransformation.h"
+
 #include "hbm/types.h"
 #include "hbm/target.h"
 
@@ -267,10 +269,11 @@ namespace piper {
             std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
             std::list<std::string> getRecursiveChildrenList() const;
 
-            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
+            virtual ComponentTransformation const& getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
             virtual bool checkComponentDimensions() const = 0;
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
+            std::map<std::string, piper::hbm::Coord> const& getLandmarksTarget() const { return m_landtargets; };
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used) = 0;
             virtual void clearLandmarksTarget();
 
             double const& getControlPointParameter(AnthropoComponentParam const& paramtype) const;
@@ -283,12 +286,13 @@ namespace piper {
             bool m_fromParent;
             Eigen::Matrix3Xd m_controlpoints, m_component;
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
-            AnthropoFrame m_sectionentity, m_TargetTransf;
+            AnthropoFrame m_sectionentity;
             double m_position;
             bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
             std::map<std::string, piper::hbm::Coord> m_landtargets;
             double m_used_bones, m_used_skin;
+            ComponentTransformation m_transf;
 
             virtual bool const& isComputed() const;
             virtual bool compute(piper::hbm::HumanBodyModel *const model);
@@ -299,7 +303,6 @@ namespace piper {
             virtual void computeTarget(piper::hbm::HumanBodyModel *const model);
             virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model)=0;
 
-            bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
             virtual bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values) = 0;
 
             AbstractAnthropoComponentNode* parent;
@@ -464,7 +467,7 @@ namespace piper {
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) { return true; };
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& /*landtargets*/, std::set<std::string>& /*used*/) { return true; }
 
             virtual void resetComponent();
 

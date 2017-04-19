@@ -102,8 +102,8 @@ ModuleToolWindow {
                 RowLayout {
                     Slider {
                         id: postureValue
-                        minimumValue: 0
-                        maximumValue: 1
+                        minimumValue: -0.2
+                        maximumValue: 1.2
                         stepSize: 0.1
                         value: 0.5
                     }
@@ -111,7 +111,7 @@ ModuleToolWindow {
                         text: postureValue.value.toFixed(1)
                     }
                     ToolTip {
-                        text: "alpha value in [0,1] to select a target posture in [<i>A</i>, <i>B</i>] "
+                        text: "alpha value in [-0.2,1.2] to select a target posture in [<i>A</i>, <i>B</i>] "
                     }
                 }
 
@@ -126,11 +126,11 @@ ModuleToolWindow {
                     }
                     TextField {
                         id: latFlexTL
-                        validator: DoubleValidator {bottom: -27.7; top: 27.7; notation:DoubleValidator.StandardNotation}
+                        validator: DoubleValidator {bottom: -32; top: 32; notation:DoubleValidator.StandardNotation}
                         textColor: acceptableInput ? "black" : "red"
                         text: "0"
                         ToolTip {
-                            text: "thoraco-lumbar lateral flexion in [-27.7, 27.7]"
+                            text: "thoraco-lumbar lateral flexion in [-32, 32]"
                         }
                     }
                     Label {
@@ -139,11 +139,11 @@ ModuleToolWindow {
                     }
                     TextField {
                         id: latFlexC
-                        validator: DoubleValidator {bottom: -7.4; top: 7.4; notation:DoubleValidator.StandardNotation}
+                        validator: DoubleValidator {bottom: -8; top: 8; notation:DoubleValidator.StandardNotation}
                         textColor: acceptableInput ? "black" : "red"
                         text: "0"
                         ToolTip {
-                            text: "cervical lateral flexion in [-7.4, 7.4]"
+                            text: "cervical lateral flexion in [-8, 8]"
                         }
                     }
                 }

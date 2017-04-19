@@ -37,6 +37,8 @@ namespace piper
             }
             m_krigingInterface->resetKrigingInterface();
             m_krigingInterface->sourcesReset();
+            freeland_source.clear();
+            freeland_target.clear();
         }
 
 
@@ -247,6 +249,8 @@ namespace piper
             m_roots.clear();
             m_krigingInterface->resetKrigingInterface();
             m_krigingInterface->sourcesReset();
+            freeland_source.clear();
+            freeland_target.clear();
         }
 
         std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
@@ -438,19 +442,13 @@ namespace piper
                 if (m_components.find(newname) != m_components.end())
                     return;
                 if (m_components.find(oldname) != m_components.end()) {
-            //std::cout << "oldname " << getAnthropoComponent(oldname) << std::endl;
                     std::swap(m_components[newname], m_components.find(oldname)->second);
-            //std::cout << "newname " << getAnthropoComponent(newname) << std::endl;
                     m_components[newname]->setName(newname);
-                    //m_components[newname] = m_components[oldname];
                     m_components.erase(oldname);
-            //std::cout << "newname " << getAnthropoComponent(newname)->name() << std::endl;
                 }
                 else return;
                 for (auto const& cur : m_roots)
-            //std::cout << "m_roots " << cur << std::endl;
                 if (m_roots.find(oldname) != m_roots.end()) {
-            //std::cout << "insert " << getAnthropoComponent(newname)->name() << std::endl;
                     m_roots.erase(oldname);
                     m_roots.insert(newname);
                 }
@@ -484,34 +482,9 @@ namespace piper
             }
         }
 
-        std::string const& AnthropoModel::getHeightcontrolPointSet() const {
-            return m_controlpointset;
-        }
-
-        void AnthropoModel::setHeightcontrolPoints(std::string const& name) {
-            if (m_hbm->metadata().hasInteractionControlPoint(name))
-                m_controlpointset = name;
-            else
-                m_controlpointset = "";
-            defineHeightcontrolPoints();
-        }
-
         void AnthropoModel::setScalingRelative(bool const& truefalse) {
             for (auto & dim : m_bodydimension) {
                 dim.second.get()->setScalingRelative(truefalse);
-            }
-        }
-
-
-        void AnthropoModel::defineHeightcontrolPoints() {
-            m_controlpointsHeight_source.clear();
-            if (m_hbm->metadata().hasInteractionControlPoint(m_controlpointset)) {
-                m_hbm->metadata().interactionControlPoint(m_controlpointset, m_controlpointset)->getCoordControlPoint(m_hbm->fem(), m_controlpointsHeight_source);
-                m_controlpointsHeight_target = m_controlpointsHeight_source;
-            }
-            else {
-                m_controlpointsHeight_source.clear();
-                m_controlpointsHeight_target.clear();
             }
         }
 
@@ -574,7 +547,8 @@ namespace piper
             }
         }
 
-        void AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
+            std::list<std::string> missingland;
             // replace landname by metadata landname
             std::map<std::string, piper::hbm::Coord> landtarget;
             for (auto const& cur : landtargets) {
@@ -584,7 +558,6 @@ namespace piper
                     str << "[FAILED] Set target landmarks for segment: " << std::endl;
                     str << "Target coordinates for landmark " << cur.landmark << " is incomplete." << endl;
                     throw std::runtime_error(str.str().c_str());
-                    return;
                 }
                 Coord coord(coordval[0], coordval[1], coordval[2]);
 
@@ -593,23 +566,37 @@ namespace piper
                     syn = anatomydb::getSynonymList(cur.landmark);
                 else
                     syn.push_back(cur.landmark);
+        bool spy=false;
                 for (auto const& cursyn : syn) {
                     if (m_hbm->metadata().hasLandmark(cursyn)) {
                         landtarget[cursyn] = coord;
+                spy = true;
                         break;
                     }
                 }
+        if (!spy)
+            missingland.push_back(cur.landmark);
             }
-
+    std::set<std::string> used_landmarks;
             for (auto & comp : m_components) {
-                if (!comp.second->setLandmarksTarget(landtarget)) {
+                if (!comp.second->setLandmarksTarget(landtarget, used_landmarks)) {
                     std::stringstream str;
                     str << "[FAILED] Set target landmarks for segment: " << std::endl;
                     str << "Missing landmarks target to fully describe the segment " << comp.first << "." << endl;
                     throw std::runtime_error(str.str().c_str());
-                    return;
                 }
             }
+    // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
+    freeland_source.clear();
+    freeland_target.clear();
+    for (auto const& cur : landtarget) {
+        if (used_landmarks.find(cur.first) == used_landmarks.end() && m_hbm->metadata().hasLandmark(cur.first)) { //it is a unsued landmarks
+            freeland_target[cur.first] = cur.second;
+            freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
+        }
+    }
+    return missingland;
+
         }
 
 
@@ -679,6 +666,12 @@ namespace piper
             for (auto const& dim : m_bodydimension) {
                 dim.second->setTargetValue(-1);
             }
+            for (auto const& comp : m_components) {
+                comp.second->clearLandmarksTarget();
+            }
+            freeland_source.clear();
+            freeland_target.clear();
+            resetTargets();
         }
 
         void AnthropoModel::resetTargets()
@@ -692,6 +685,14 @@ namespace piper
             m_sourceCPsValid = false;
             m_targetCPsValid = false;
             m_krigingInterface->sourcesReset();
+        }
+
+        std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() {
+            return freeland_source;
+        }
+
+        std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksTargets() {
+            return freeland_target;
         }
     }
 }

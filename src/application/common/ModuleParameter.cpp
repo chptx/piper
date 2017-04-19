@@ -15,12 +15,12 @@ void ModuleParameter::setDefault()
     // Physics Positioning common parameter
     init("PhysPosi", "autoStopNbIterationMax", static_cast<unsigned int>(50));
     init("PhysPosi", "autoStopVelocity", static_cast<double>(1e-6));
-    init("PhysPosi", "voxelSize", static_cast<double>(8e-3));
+    init("PhysPosi", "voxelSize", static_cast<double>(5e-3));
     init("PhysPosi", "scaleVoxelSize", false);
     init("PhysPosi", "scaleVoxelSizeRefHeight", static_cast<double>(1.75));
     init("PhysPosi", "boneCollisionOffset", static_cast<double>(0.));
     init("PhysPosi", "boneCollisionNbVertex", static_cast<unsigned int>(50));
-    init("PhysPosi", "nbAffinePerCapsule", static_cast<unsigned int>(10));
+    init("PhysPosi", "nbAffinePerCapsule", static_cast<unsigned int>(4));
     init("PhysPosi","tibiaPatellaConstraintEnabled", false);
     init("PhysPosi", "softJointStiffness", static_cast<double>(1e4));
 
@@ -30,7 +30,7 @@ void ModuleParameter::setDefault()
     init("PhysPosiInter", "affineDensity", static_cast<unsigned int>(0));
     init("PhysPosiInter", "customAffine", false);
 
-    init("PhysPosiInter", "voxelCoarsening", static_cast<unsigned int>(2));
+    init("PhysPosiInter", "voxelCoarsening", static_cast<unsigned int>(3));
     init("PhysPosiInter", "modelUpdateEnabled", true);
     init("PhysPosiInter", "targetDefaultStiffness", static_cast<double>(1e8));
     init("PhysPosiInter", "spineTargetDefaultStiffness", static_cast<double>(1e3));
@@ -38,7 +38,7 @@ void ModuleParameter::setDefault()
     // Physics based positioning module deformation
     init("PhysPosiDefo", "boneCollisionEnabled", false);
     init("PhysPosiDefo", "capsuleEnabled", true);
-    init("PhysPosiDefo", "affineDensity", static_cast<unsigned int>(100));
+    init("PhysPosiDefo", "affineDensity", static_cast<unsigned int>(500));
     init("PhysPosiDefo", "customAffine", true);
     init("PhysPosiDefo", "targetDefaultStiffness", static_cast<double>(1e4));
 

@@ -8,6 +8,7 @@
 #include <QtConcurrent/QtConcurrent>
 #include <QUrl>
 #include <QDesktopServices>
+#include <QStandardPaths>
 
 #include <vtkMath.h>
 
@@ -254,13 +255,22 @@ namespace piper {
         return piper::shareFolderPath();
     }
 
+    QString Context::userHomeDirPath() const
+    {
+        QStringList home = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
+        if (home.size()>0)
+            return home[0];
+        else
+            return "";
+
+    }
+
 	void Context::clearProject()
 	{
 		m_project.clear();
 		m_display.RemoveAllActors();
 		loadedModelActors.clear();
 		setProjectFile(QUrl());
-		emit projectFileChanged();
 		emit modelChanged();
 		emit envChanged();
 		emit targetChanged();
@@ -390,12 +400,16 @@ namespace piper {
 		return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
 	}
 
+    void Context::addNewHistory(std::string const& historyName) {
+        m_project.model().history().addNewHistory(
+            m_project.model().history().getValidHistoryName(historyName)
+            );
+        emit historyListChanged();
+    }
+
 	void Context::addNewHistory(QString const& historyName)
 	{
-		m_project.model().history().addNewHistory(
-			m_project.model().history().getValidHistoryName(historyName.toStdString())
-			);
-		emit historyListChanged();
+        addNewHistory(historyName.toStdString());
 	}
 
 	void Context::renameCurrentModel(QString const& proposal) {

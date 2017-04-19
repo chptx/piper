@@ -37,5 +37,5 @@ TEST(PythonScript_test, run_scriptArguments) {
 TEST(PythonScript_test, description) {
     PythonScript script;
     script.setPath("PythonScript_01.py");
-    EXPECT_EQ("Trivial python test\n", script.description());
+    EXPECT_EQ(" Trivial python test\n", script.description());
 }

@@ -133,19 +133,6 @@ namespace piper {
             */
             void renameAnthropoComponent(AnthropoComponentType const& comptype, std::string const& oldname, std::string const& newname);
             /*!
-            *  \brief get control point set for height scaling
-            *
-            * \return: name of the set
-            */
-            std::string const& getHeightcontrolPointSet() const;
-            /*!
-            *  \brief set control point set for height scaling
-            *
-            * \param name: name of the set
-            */
-            void setHeightcontrolPoints(std::string const& name);
-
-            /*!
             *  \brief set the type of scaling for all dimensions of the model
             *
             * \param type: boolean equal to false if the dimension defines an absolute value and true for a relative scale value
@@ -153,16 +140,10 @@ namespace piper {
 
             void setScalingRelative(bool const& truefalse);
 
-            void setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
+            std::list<std::string> setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
             std::set<std::string> getRootComponentName() const;
 
-            std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
-                return m_controlpointsHeight_source;
-            }
 
-            std::vector<piper::hbm::Coord> const& controlpointsHeight_target() const {
-                return m_controlpointsHeight_target;
-            }
 
             /// <summary>
             /// Gets the control points.
@@ -187,6 +168,12 @@ namespace piper {
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
 
             void clearTargetsValue();
+
+            // get freee landmarks  coordinates on current hbm
+            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksSource();
+            // get freee landmarks target 
+            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksTargets();
+
             
             /// <summary>
             /// Gathers source and target control points from all components and sets them to the kriging interface.
@@ -228,9 +215,9 @@ namespace piper {
             OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;
             std::string m_controlpointset;
-            std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
             std::shared_ptr<IntermediateTargetsInterface> m_krigingInterface;
             bool m_sourceCPsValid = false, m_targetCPsValid = false;
+            std::map<std::string, piper::hbm::Coord> freeland_source, freeland_target;
             double m_globalNugget = 0;
             double m_minThresholdBones = 0.5, m_minThresholdSkin = 0.5;
 
@@ -246,7 +233,6 @@ namespace piper {
                 xmlAnthropoModel->InsertEndChild(xmlComponent);
             }
 
-            void defineHeightcontrolPoints();
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);
             
         };
