@@ -11,7 +11,9 @@ Please refer to \ref secModulePositioningIntro for a general introduction.
   - the current user defined targets
   - all bones inertia frame position (world frame to inertia frame targets), to work with the \ref modulePhysPosiDeform
   - all landmarks position
-- <b>Output</b>: \ref secModulePhysPosiInterUpdate
+- <b>Output</b>: 
+  - \ref secModulePhysPosiInterUpdate
+  - \ref secModulePhysPosiInterScripting
 
 \author Thomas Lemaire - INRIA
 
@@ -165,6 +167,15 @@ The \e Deformation button sends you directly to the \ref modulePhysPosiDeform ex
 -# the current user-defined targets are saved to the application target list
 -# the \ref modulePhysPosiDeform is started
 -# the previously saved targets are loaded in the Deformation module
+
+\section secModulePhysPosiInterScripting Scripting
+
+The module supports specific scripting functions to access intermediate states during the positioning process and export any data that could drive an external simulation to achieve the full HBM positioning.
+
+\subsection secModulePhysPosiInterScriptingSpecific Specific python objects
+
+TODO
+
 
 \section secModulePhysPosiInterHowTo How to...
 
