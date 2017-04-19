@@ -207,12 +207,12 @@ ModuleToolWindow
 					if(materialScalingScript.checked)
 					{	
 						var args = [myAnthroChildScaling.getModelAge(),ageTarget.valueComponent]
-						pythonScript.setPathUrl("file:///D:/mear/piper/share/example/scripting/materialScaling.py")
+						pythonScript.setPathUrl("file:///"+context.shareDirPath()+"/octave/ChildScaling/materialScaling.py")
 						pythonScript.setArgs(args);
 						scripting.runScript()
 					}
 					else
-						applyKrigingAction
+						applyKrigingAction						
 				}	
             }
             Button {
