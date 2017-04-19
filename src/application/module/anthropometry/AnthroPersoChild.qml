@@ -190,7 +190,7 @@ ModuleToolWindow
                 id:materialScalingScript
                 Layout.fillWidth : true
                 checked: false
-                text: qsTr("Material Scaling")
+                text: qsTr("Material Scaling (Experimental)")
                 onCheckedChanged : {
                    myAnthroChildScaling.displayPreview(previewButton.checked, true)
                 }
@@ -198,7 +198,7 @@ ModuleToolWindow
             Button
             {
                 id: applyKrigingButton
-                action: applyKrigingAction
+                //action: applyKrigingAction
 				text: "Apply"
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
@@ -207,10 +207,16 @@ ModuleToolWindow
 					if(materialScalingScript.checked)
 					{	
 						var args = [myAnthroChildScaling.getModelAge(),ageTarget.valueComponent]
-						scripting.runScript("file:///D:/mear/piper/share/example/scripting/materialScaling.py", args)
+						//context.logWarning("file:///D:/mear/piper/share/example/scripting/materialScaling.py")
+						pythonScript.setPathUrl("file:///D:/mear/piper/share/example/scripting/materialScaling.py")
+						pythonScript.setArgs(args);
+						scripting.runScript()
 					}
 					else
-						applyKrigingAction
+						if(listControlPoints.currentIndex > 0)
+							myAnthroChildScaling.krige()//action=applyKrigingAction
+						else
+							context.logWarning("Please, you need to select control points before applying transformation")
 				}	
             }
             Button {

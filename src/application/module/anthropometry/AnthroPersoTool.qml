@@ -56,13 +56,9 @@ ModuleLayout
 			}
 			RowLayout
 			{
-				//Layout.fillWidth: true
 				GroupBox
 				{
 					id: scalingTools
-					//Layout.fillWidth: true
-					//anchors.fill: parent
-					//anchors.top: createAntrhoTools.bottom
 					title: qsTr("Scaling Tools")
 
 					ExclusiveGroup
@@ -74,6 +70,7 @@ ModuleLayout
 					{
 						anchors.fill: parent
 						//Layout.fillWidth: true
+						/*
 						ModuleToolWindowButton
 						{
 							id: anthroPersoChildTool
@@ -86,6 +83,7 @@ ModuleLayout
 							Layout.fillWidth: true						
 							exclusiveGroup: scalingToolsGroup
 						}
+						*/
 						ModuleToolWindowButton
 						{
 							text:"\&Apply anthropometry  "
