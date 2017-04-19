@@ -260,7 +260,6 @@ namespace piper {
 		m_display.RemoveAllActors();
 		loadedModelActors.clear();
 		setProjectFile(QUrl());
-		emit projectFileChanged();
 		emit modelChanged();
 		emit envChanged();
 		emit targetChanged();
