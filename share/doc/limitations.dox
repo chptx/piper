@@ -11,6 +11,8 @@
 - The gui of the joint controller only offers to control rotational degrees of freedom, no translation.
 - There is no way to save spine spline positioning target
 - There are no constraints on the volume conservation
+- Make some processes parallel (initialization, collisions, ...) 
+- Store the target stiffness in the target file to facilitate repetitive tasks
 
 \subsection secLimitationsAnthropo Anthropometry personalization
 - For the population definition, make sure that if you defined a criteria for a bin, to define the same criteria for the rest of the bins. 
@@ -33,4 +35,6 @@
 - classes should be implemented to facilitate checking the landmark consistency (are points symmetric, distal, cranial, medial).
 - documentation still needs to be updated 
 
+\section secLimitationsPerspectives Perspectives/Ideas
+- a new module for motion learning / motion library (able to interpolate/cache common motion)
 */
