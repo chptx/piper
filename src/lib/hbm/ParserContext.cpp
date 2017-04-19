@@ -725,7 +725,10 @@ namespace piper {
                                         vector<double> paramvalue = femodel->get<FEModelParameter>(*itvid)->get(paramname);
 
                                         if (pp.m_type == parser::Type::UI) {
-                                            std::vector<unsigned int> paramvalueInt(paramvalue.begin(), paramvalue.end());    
+                                            std::vector<unsigned int> paramvalueInt;
+                                            paramvalueInt.reserve(paramvalue.size());
+                                            for (double val : paramvalue)
+                                                paramvalueInt.push_back(static_cast<int>(val));
                                             if (paramvalueInt.size() != pp.m_repeat)
                                                 updateValueInt(*itstr, ss, paramvalueInt[countVal], pp);
                                             else
@@ -805,43 +808,7 @@ namespace piper {
                     }
                 }
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            
             void ParserContext::contextReset() {
                 updateline.clear();
                 localvar.clear();
