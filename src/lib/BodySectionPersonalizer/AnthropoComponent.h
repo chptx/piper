@@ -264,7 +264,7 @@ namespace piper {
 
             virtual bool checkComponentDimensions() const = 0;
             std::map<std::string, piper::hbm::Coord> const& getLandmarksTarget() const { return m_landtargets; };
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used = std::set<std::string>()) = 0;
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used) = 0;
             virtual void clearLandmarksTarget();
 
             double const& getControlPointParameter(AnthropoComponentParam const& paramtype) const;
@@ -458,7 +458,7 @@ namespace piper {
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets, std::set<std::string>& used = std::set<std::string>()) { return true; };
+            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& /*landtargets*/, std::set<std::string>& /*used*/) { return true; }
 
             virtual void resetComponent();
 
