@@ -198,7 +198,7 @@ ModuleToolWindow
             Button
             {
                 id: applyKrigingButton
-                //action: applyKrigingAction
+                action: applyKrigingAction
 				text: "Apply"
                 anchors.margins : itemMargin
                 Layout.fillWidth : true
@@ -207,16 +207,12 @@ ModuleToolWindow
 					if(materialScalingScript.checked)
 					{	
 						var args = [myAnthroChildScaling.getModelAge(),ageTarget.valueComponent]
-						//context.logWarning("file:///D:/mear/piper/share/example/scripting/materialScaling.py")
 						pythonScript.setPathUrl("file:///D:/mear/piper/share/example/scripting/materialScaling.py")
 						pythonScript.setArgs(args);
 						scripting.runScript()
 					}
 					else
-						if(listControlPoints.currentIndex > 0)
-							myAnthroChildScaling.krige()//action=applyKrigingAction
-						else
-							context.logWarning("Please, you need to select control points before applying transformation")
+						applyKrigingAction
 				}	
             }
             Button {
