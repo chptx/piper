@@ -202,8 +202,8 @@ namespace piper {
             connect(&Context::instance(), &Context::modelUpdated, this, &KrigingModule::updateDisplay);
             connect(&Context::instance(), &Context::targetChanged, this, &KrigingModule::updateTargets);
 
-            connect(this, &KrigingModule::availableControlPointsChanged, this, &KrigingModule::controlPointsSourceChanged);
-            connect(this, &KrigingModule::currentListSourcePointsChanged, this, &KrigingModule::controlPointsSourceChanged);
+            connect(this, &KrigingModule::controlPointsSourceChanged, this, &KrigingModule::availableControlPointsChanged);
+            connect(this, &KrigingModule::controlPointsSourceChanged, this, &KrigingModule::currentListSourcePointsChanged);
 
             connect(this, &KrigingModule::targetPointsChanged, this, &KrigingModule::availableTargetPointsChanged);
 
