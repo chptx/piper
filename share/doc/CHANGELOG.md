@@ -19,6 +19,8 @@ v0.9.0 - 0x/2017
 - [framework] metadata can be exported and imported.
 - [framework] only pmr file is now required to imported HBM from FE file or graphic mesh format (obj).
 - [bodysection] refactoring module: anthropometric model can be edited. Handlaes of type of dimension with relative or absolute taget value
+- [kriging] skin transformation now possible using surface distance instead of euclidean
+- [kriging] kriging with intermediate bone and skin target
 
 v0.8.0 - 01/2017
 ----------------
