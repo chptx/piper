@@ -14,6 +14,8 @@ ModuleToolWindow {
 
     title: "Skin Node Controller"
 
+    property var controlledHandlesList: []
+
     property Action interactor: Action {
         checkable: true
         checked: false
@@ -47,11 +49,14 @@ ModuleToolWindow {
                     return;
                 }
 
-                // try to catch a skin node
+                // try to catch a skin handle
                 var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["skin"]);
                 if(selectableParticle && selectableParticle.sofaComponent) {
                     sofaScene.selectedComponent = selectableParticle.sofaComponent;
-                    addController(selectableParticle.particleIndex);
+                    if (-1 === controlledHandlesList.indexOf(selectableParticle.particleIndex))
+                        addController(selectableParticle.particleIndex);
+                    else
+                        removeController(selectableParticle.particleIndex);
                 }
 //                else {
 //                    sofaScene.selectedComponent = null;
@@ -76,18 +81,14 @@ ModuleToolWindow {
 
     }
 
-//    function removeManipulator(name) {
-//        if (null !== sofaScene.selectedManipulator && name === sofaScene.selectedManipulator.objectName) {
-//            // kind of impossible case, just in case
-//            sofaScene.selectedManipulator = null;
-//        }
-//        if (name === root.currentLandmarkCtrlpName) {
-//            sofaScene.selectedComponent = null;
-//            root.currentLandmarkCtrlpName = "";
-//        }
-//        var manip = sofaScene.removeManipulatorByName(name);
-//        manip[0].destroy();
-//    }
+    function removeManipulator(index) {
+        if (null !== sofaScene.selectedManipulator && index.toString() === sofaScene.selectedManipulator.objectName) {
+            // kind of impossible case, just in case
+            sofaScene.selectedManipulator = null;
+        }
+        var manip = sofaScene.removeManipulatorByName(index.toString());
+        manip[0].destroy();
+    }
 
     Component {
         id: manipulatorComponent
@@ -145,11 +146,36 @@ ModuleToolWindow {
     function addController(index) { // initialValue
         var currentPosition = sofaScene.sofaPythonInteractor.call("skinNodeController", "getCurrentPosition", index);
         sofaScene.sofaPythonInteractor.call("skinNodeController", "addController", index, currentPosition);
-        var myManipulator = manipulatorComponent.createObject(root, {objectName:index, sofaScene: sofaScene, index: index, visible: Qt.binding(function () {return root.interactor.checked;})})
-//        myController.valueChangedByUser.connect(myManipulator.updatePosition); // to update manipulator position
-//        sofaScene.onStepEnd.connect(myManipulator.updatePosition); // [TL] TODO sub optimal solution, send too many events
-//        sofaScene.onReseted.connect(myManipulator.updatePosition);
+        var myManipulator = manipulatorComponent.createObject(root, {objectName:index.toString(), sofaScene: sofaScene, index: index, visible: Qt.binding(function () {return root.interactor.checked;})})
         sofaScene.addManipulator(myManipulator);
-//        myController.removed.connect(root.removeManipulator);
+        controlledHandlesList.push(index);
     }
+
+    function removeController(index) {
+        sofaScene.sofaPythonInteractor.call("skinNodeController", "removeController", index);
+        removeManipulator(index);
+        controlledHandlesList.splice(controlledHandlesList.indexOf(index),1);
+    }
+
+//    function init() {
+//        stiffness.setValue(moduleParameter.PhysScale_targetDefaultStiffness);
+//    }
+
+//    GridLayout {
+//        columns: 2
+//        Label {
+//            Layout.alignment: Qt.AlignRight
+//            text: "Stiffness:"
+//        }
+//        StiffnessInput {
+//            id: stiffness
+//            onValueChanged: {
+//                if (sofaScene.ready)
+//                    sofaScene.sofaPythonInteractor.call("skinNodeController", "setCompliance", 1./value);
+//            }
+//            ToolTip {
+//                text: "Skin nodes target stiffness"
+//            }
+//        }
+//    }
 }

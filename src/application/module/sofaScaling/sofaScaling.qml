@@ -64,6 +64,8 @@ ModuleLayout {
                 return;
             if ("" === sofaScene.source)
                 return;
+            initGui();
+            sofaScene.sofaPythonInteractor.call("simulationController", "setAllNodesActivated", false);
             sofaSceneUpToDate.loaded();
         }
     }
@@ -101,6 +103,11 @@ ModuleLayout {
             shortcutChar: "C"
             toolWindow: controlToolWindow
         }
+        ModuleToolWindowButton {
+            text: "\&Display"
+            shortcutChar: "D"
+            toolWindow: displayToolWindow
+        }
 //        ModuleToolWindowButton {
 //            text: "Skin \&Node"
 //            shortcutChar: "N"
@@ -109,15 +116,28 @@ ModuleLayout {
         Item {
             Layout.fillHeight: true
         }
+        UpdateModel {
+            Layout.fillWidth: true
+        }
         ReloadButton {
             Layout.fillWidth: true
             action: reloadModule
         }
     }
 
+    function initGui() {
+        controlToolWindow.init();
+//        skinNodeToolWindow.init();
+    }
+
     ControlToolWindow {
         id: controlToolWindow
-        Component.onCompleted: allToolWindows.push(controllerToolWindow);
+        Component.onCompleted: allToolWindows.push(controlToolWindow);
+    }
+
+    DisplayToolWindow {
+        id: displayToolWindow
+        Component.onCompleted: allToolWindows.push(displayToolWindow);
     }
 
     SkinNodeToolWindow {

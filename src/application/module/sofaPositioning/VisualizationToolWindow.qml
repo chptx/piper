@@ -118,7 +118,6 @@ ModuleToolWindow {
                         }
                     }
                 }
-
             }
         }
         GroupBox {

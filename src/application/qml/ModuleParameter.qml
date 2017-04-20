@@ -534,11 +534,72 @@ Dialog {
                 }
             }
         }
+
+        Tab {
+            id: tabShape
+            title: "Shape"
+            active: true
+
+            ScrollView {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 5
+
+                function initParameterValue() {
+                    param_PhysScale_nbPointHandles.value = moduleParameter.PhysScale_nbPointHandles;
+                    param_PhysScale_targetDefaultStiffness.setValue(moduleParameter.PhysScale_targetDefaultStiffness);
+                    param_PhysScale_skinYoungModulus.setValue(moduleParameter.PhysScale_skinYoungModulus);
+                }
+
+                GridLayout
+                {
+                    id: layout_param_shape
+                     columns: 3
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 0
+                         text : "Points handle:"
+                     }
+                     SpinBox {
+                         id: param_PhysScale_nbPointHandles
+                         minimumValue: 10
+                         maximumValue: 10000
+                         decimals: 0
+                         stepSize: 100
+                         value: moduleParameter.PhysScale_nbPointHandles
+                         onValueChanged: { moduleParameter.PhysScale_nbPointHandles = parseInt(value); }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 1
+                         text : "Default target stiffness:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysScale_targetDefaultStiffness
+                         onValueChanged: {
+                             moduleParameter.PhysScale_targetDefaultStiffness = value;
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 2
+                         text : "Skin young modulus:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysScale_skinYoungModulus
+                         onValueChanged: {
+                             moduleParameter.PhysScale_skinYoungModulus = value;
+                         }
+                     }
+                }
+            }
+        }
     }
     onVisibleChanged: {
         if (visible) {
             tabPosition.item.initParameterValue();
             tabKriging.item.initParameterValue();
+            tabShape.item.initParameterValue();
         }
     }
 }

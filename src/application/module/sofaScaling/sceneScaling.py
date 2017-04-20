@@ -14,7 +14,12 @@ import piper.sofa
 SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 #SofaPython.mass.RigidMassInfo.setFromMesh = SofaPiper.tools.RigidMassInfo_setFromMesh
 
+skinColor = [1.,0.75,0.75,1.0]
+defaultTargetStiffness = 1e5
+defaultYoungModulus = 100
+
 def createSceneAndController(rootNode):
+    global lsDof, skinCollisionNode, skinVisualNode, boneVisualNode, allNodesNode
     piper.app.logStart("Loading physics Scaling...")
 
     SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
@@ -27,7 +32,9 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="SofaTetGen")
     rootNode.gravity= [0, 0, 0]
 
-    rootNode.createObject('PythonScriptController', name="skinNodeController", filename=__file__, classname="SkinNodeController")
+    rootNode.createObject("PythonScriptController", name="simulationController", filename=__file__, classname="SimulationController")
+    rootNode.createObject("PythonScriptController", name="displayController", filename=__file__, classname="DisplayController")
+    rootNode.createObject("PythonScriptController", name="skinNodeController", filename=__file__, classname="SkinNodeController")
 
     rootNode.createObject("EulerImplicitSolver")
     rootNode.createObject("CGLinearSolver", iterations="25", tolerance="1e-05", threshold="1e-05")
@@ -57,55 +64,121 @@ def createSceneAndController(rootNode):
     lsDof.addAffineFromExternalRoi(boneIndices.getPathName()+".indices")
     lsDof.addPointFromEnvelopSampler( piper.sofa.project().moduleParameter().getUInt("PhysScale", "nbPointHandles") )
     lsDof.addMechanicalObjects()
-    lsDof.affineNode.createObject("FixedConstraint")
 
     pointDof = lsDof.pointNode.getObject("dof")
+    pointDof.tags="skin"
     pointDof.showObject = False
-    pointDof.showObjectScale = SofaPython.units.length_from_SI(0.01)
+    pointDof.showObjectScale = SofaPython.units.length_from_SI(0.005)
     pointDof.showColor="1 0 0 1"
     pointDof.drawMode = 1
+    lsDof.pointNode.createObject("UniformMass", name="mass", totalmass=10) # TODO compute the mass based on the volume of the skin
 
     sf = LinearSubspace.API.ShapeFunction(sfMesh, lsDof)
     sf.addJaconsonShapeFunction(perform_tests=False)
 
-    global skinCollisionNode
     skinCollisionNode = lsDof.createChild("skinCollision")
     skinCollisionNode.createObject("MeshTopology", name="topology", src="@"+skinMeshLoader.getPathName())
-    skinCollisionNode.createObject("MechanicalObject", template="Vec3", name="dof", tags="skin", position="@"+skinMeshLoader.getPathName()+".position")
-    skinCollisionNode.createObject("UniformMass", name="mass", totalmass=10)
-    skinCollisionNode.createObject("TriangleFEMForceField", name="ff", youngModulus=50)
+    skinCollisionNode.createObject("MechanicalObject", template="Vec3", name="dof", position="@"+skinMeshLoader.getPathName()+".position")
+    skinCollisionNode.createObject("TriangleFEMForceField", name="ff", youngModulus=defaultYoungModulus)
     lsDof.insertLSMapping(skinCollisionNode, isMechanical=True)
 
     skinVisualNode = skinCollisionNode.createChild("skinVisual")
-    skinVisualNode.createObject("VisualModel", name="skinVisual", src="@"+sfMesh.getEnvelopObject().getPathName(), color=listToStr([1.,0.75,0.75,0.3]))
+    skinVisualNode.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
+    skinVisualNode.createObject("VisualModel", name="skinVisual", src="@"+sfMesh.getEnvelopObject().getPathName(), color=listToStr(skinColor))
     skinVisualNode.createObject("IdentityMapping")
 
     boneCollisionNode = lsDof.createChild("boneCollision")
     boneCollisionNode.createObject("MechanicalObject", template="Vec3", name="dof", position="@"+sfMesh.mergeInnerPoints.getPathName()+".position")
     lsDof.insertLSMapping(boneCollisionNode, isMechanical=False)
     boneVisualNode = boneCollisionNode.createChild("boneVisual")
+    boneVisualNode.createObject("VisualStyle", name="visualStyle", displayFlags="hideWireframe")
     boneVisualNode.createObject("VisualModel", name="skinVisual", src="@"+sfMesh.mergeInnerPoints.getPathName(), color="1 1 1 1")
     boneVisualNode.createObject("IdentityMapping")
 
+    allNodesNode = lsDof.createChild("allNodes")
+    allNodesNode.createObject("PiperMeshLoader", name="loader", loadAllNodes=True)
+    allNodesNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
+    allNodesNode.createObject("PiperExporter", template="Vec3", name="exporter", guiEventName="exportFullModel", positions="@allNodes.position", positionsId="@loader.positionId")
+    lsDof.insertLSMapping(allNodesNode, isMechanical=False)
+
 def bwdInitGraph(node):
     piper.app.logInfo("Size of the system - rigids: {0} | points: {1}".format("N/A", "N/A"))
+#    affineDof = lsDof.affineNode.getObject("dof")
+#    pos = affineDof.position
+#    pos[0][3] = 3
+#    affineDof.position = pos
+#    piper.app.logDebug(str(affineDof.position))
     piper.app.logDone("")
     return node
 
+class SimulationController(Sofa.PythonScriptController) :
+
+    def createGraph(self, node):
+        self.bonesFixedConstraint = None
+
+    def setBonesFixed(self, isFixed):
+        if isFixed and self.bonesFixedConstraint is None:
+            self.bonesFixedConstraint = lsDof.affineNode.createObject("FixedConstraint", warning=False, name="fixedConstraint")
+            self.bonesFixedConstraint.init()
+        elif not isFixed and not self.bonesFixedConstraint is None:
+            lsDof.affineNode.removeObject(self.bonesFixedConstraint)
+            self.bonesFixedConstraint=None
+
+    def setAllNodesActivated(self,activated):
+        allNodesNode.activated = activated
+
+    def setSkinYoungModulus(self, youngModulus):
+        ff = skinCollisionNode.getObject("ff")
+        ff.youngModulus = youngModulus
+        ff.reinit()
+
+class DisplayController(Sofa.PythonScriptController) :
+
+    # Qt GUI enum constant
+    Qt_UnChecked=0
+    Qt_PartiallyChecked=1
+    Qt_Checked=2
+
+    defaultEnvColor= [1., 1., 1., 1.]
+
+    def setShowSkin(self, show):
+        skinVisualNode.activated = (show != DisplayController.Qt_UnChecked)
+        if (show != DisplayController.Qt_UnChecked):
+            skinVisualNode.propagatePositionAndVelocity()
+            skinVisualNode.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayController.Qt_PartiallyChecked) else "showWireframe"
+
+    def setSkinOpacity(self, opacity):
+        color = skinColor
+        color[3] = opacity
+        skinVisualNode.getObject("skinVisual").setColor(color[0], color[1], color[2], color[3])
+
+    def setShowBones(self, show):
+        boneVisualNode.activated = (show != DisplayController.Qt_UnChecked)
+        if (show != DisplayController.Qt_UnChecked):
+            boneVisualNode.propagatePositionAndVelocity()
+            boneVisualNode.getObject("visualStyle").displayFlags = "hideWireframe" if (show != DisplayController.Qt_PartiallyChecked) else "showWireframe"
+
+    def setShowPointHandles(self, show):
+        lsDof.pointNode.getObject("dof").showObject = show
+
 class SkinNodeController(Sofa.PythonScriptController) :
     def initGraph(self,node):
-#        self.skinNode = node.getChild("/ls/dofPoint/skinCollision")
-        self.skinNode = skinCollisionNode
         self.skinNodeControllers = dict()
+        self.compliance = 1. / defaultTargetStiffness
 
     def addController(self, index, targetValue):
-        piper.app.logDebug("Add controller on node {0}".format(index))
-        node = self.skinNode.createChild("node_{0}".format(index))
+        piper.app.logDebug("Add controller on handle {0}".format(index))
+        node = lsDof.pointNode.createChild("node_{0}".format(index))
         node.createObject("MechanicalObject", template="Vec3", name="dof")
         node.createObject("DifferenceFromTargetMapping", name="mapping", indices=str(index), targets=listToStr(targetValue))
-        node.createObject("UniformCompliance", name='compliance', compliance=1e-5, isCompliance=False)
+        node.createObject("UniformCompliance", name="compliance", compliance=self.compliance, isCompliance=False)
         node.init()
         self.skinNodeControllers[index] = node
+
+    def removeController(self, index):
+        piper.app.logDebug("Remove controller on handle {0}".format(index))
+        self.skinNodeControllers[index].detachFromGraph()
+        del self.skinNodeControllers[index]
 
     def setTarget(self, index, value):
         self.skinNodeControllers[index].getObject("mapping").targets = listToStr(value)
@@ -114,8 +187,12 @@ class SkinNodeController(Sofa.PythonScriptController) :
         return self.skinNodeControllers[index].getObject("mapping").targets[0]
 
     def getCurrentPosition(self, index):
-        return self.skinNode.getObject("dof").position[index]
+        return lsDof.pointNode.getObject("dof").position[index]
 
-    def setCompliance(self, jointName, compliance) :
-        pass
+    def setCompliance(self, compliance) :
+        self.compliance = compliance
+        for controller in self.skinNodeControllers.itervalues():
+            uc = controller.getObject("compliance")
+            uc.compliance = compliance
+            uc.reinit()
 

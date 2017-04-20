@@ -22,6 +22,12 @@ ModuleToolWindow {
         }
     }
 
+    function init() {
+        fixedBonesSwitch.checked = true;
+        handleStiffness.setValue(moduleParameter.PhysScale_targetDefaultStiffness);
+        skinYoungModulus.setValue(moduleParameter.PhysScale_skinYoungModulus);
+    }
+
     Connections {
         target: sofaScene
         onAnimateChanged: {
@@ -58,6 +64,49 @@ ModuleToolWindow {
                     sofaScene.reset();
             }
         }
+        Label {
+            text: "Fixed bones"
+        }
+        Switch {
+            id: fixedBonesSwitch
+            Layout.columnSpan: 2
+            checked: false
+            enabled: !sofaScene.animate
+            onCheckedChanged: {
+                sofaScene.sofaPythonInteractor.call("simulationController", "setBonesFixed", checked);
+            }
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Handle stiffness:"
+        }
+        StiffnessInput {
+            id: handleStiffness
+            Layout.columnSpan: 2
+            onValueChanged: {
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("skinNodeController", "setCompliance", 1./value);
+            }
+            ToolTip {
+                text: "Point handle target stiffness"
+            }
+        }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Skin young modulus:"
+        }
+        StiffnessInput {
+            id: skinYoungModulus
+            Layout.columnSpan: 2
+            onValueChanged: {
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("simulationController", "setSkinYoungModulus", 1./value);
+            }
+            ToolTip {
+                text: "Skin triangle FEM young modulus"
+            }
+        }
+
     }
 
 }

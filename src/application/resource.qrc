@@ -220,5 +220,7 @@
         <file>module/sofaScaling/SkinNodeToolWindow.qml</file>
         <file>module/sofaScaling/ControlToolWindow.qml</file>
         <file>qml/Piper/BetaLabel.qml</file>
+        <file>module/sofaScaling/DisplayToolWindow.qml</file>
+        <file>module/sofaScaling/UpdateModel.qml</file>
     </qresource>
 </RCC>

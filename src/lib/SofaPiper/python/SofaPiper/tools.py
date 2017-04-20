@@ -2,9 +2,10 @@ import piper.app
 import piper.hbm
 import piper.sofa
 
-def meshLoader(parentNode, entityNames, name=None, **args):
+def meshLoader(parentNode, filename, name=None, **args):
     """ designed to replace SofaPython.Tools.meshLoader
     """
+    entityNames = filename
     if name is None:
         _name="loader_"+entityNames.replace(" ", "_")
     else:

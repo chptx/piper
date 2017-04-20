@@ -150,6 +150,8 @@ set(QML_FILES
     module/sofaScaling/sofaScaling.qml
     module/sofaScaling/SkinNodeToolWindow.qml
     module/sofaScaling/ControlToolWindow.qml
+    module/sofaScaling/DisplayToolWindow.qml
+    module/sofaScaling/UpdateModel.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
