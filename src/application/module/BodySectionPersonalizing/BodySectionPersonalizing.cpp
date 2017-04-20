@@ -321,20 +321,6 @@ namespace piper {
             , m_valueTarget(valuetarget)
         {}
         
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value)
-            : m_nameDimension(QString::fromStdString(dimName))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(value)
-        {}
-
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value, double valuetarget)
-            : m_nameDimension(QString::fromStdString(dimName))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(valuetarget)
-        {}
-        
         int BodyDimensionSourceTargetTable::columnCount(const QModelIndex &parent) const {
 			Q_UNUSED(parent);
 			return noOfColumns;
@@ -1612,7 +1598,6 @@ namespace piper {
             emit this->currentComponentChanged();
 
  
-            emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
 
         }

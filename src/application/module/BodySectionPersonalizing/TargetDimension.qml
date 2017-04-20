@@ -71,10 +71,6 @@ ModuleToolWindow
                     target: context
                     onModelChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
                 }
-                Connections {
-                    target: _myBodySectionPersonalizing
-                    onOptionScaleSkeletonChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
-                }
             }
 
             Label {
