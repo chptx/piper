@@ -16,6 +16,7 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
 #include "common/MetaEditor.h"
+#include <fstream>
 
 namespace piper {
 	namespace contourdeformation {
@@ -202,6 +203,8 @@ namespace piper {
 
 
 			void createSkinHeadNeck();
+
+			void createLandmarkTargetFile();
 
 		signals:
 			void displayChanged();

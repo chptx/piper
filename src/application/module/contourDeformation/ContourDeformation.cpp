@@ -3661,37 +3661,26 @@ namespace piper {
 		}
 
 		void ContourDeformation::processNextTarget(){
-
 			int currentElementIndex = m_tsynth.currentElementStatus.first;
-			int currentDofIndex = m_tsynth.currentElementStatus.second;
+			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
+			// Checking if all the available joints/body regions have been processed
 			if (currentElementIndex >= m_tsynth.CLElementVector.size()){
-				m_tsynth.reposParameters = {-1,-1,-1,-1};
+				m_tsynth.reposParameters = { -1, -1, -1, -1, -1, -1 };
 				return;
 			}
-			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
-			if (m_meta.ctrl_line.getBodyRegion(currentElement) != NULL){
-				ContourCLbr* br = m_meta.ctrl_line.getBodyRegion(currentElement);
-				if (currentDofIndex < br->degreesOfFreedom)
-					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
-				else
-					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
-			}
-			else if (m_meta.ctrl_line.getJoint(currentElement) != NULL){
-				ContourCLj* joint = m_meta.ctrl_line.getJoint(currentElement);
-				if (currentDofIndex < joint->degreesOfFreedom)
-					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
-				else
-					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
-			}
-
+			// Calculating next set of repositioning parameters
 			m_tsynth.calculateReposParameters();
-			std::vector<double> reposParams = m_tsynth.getReposParameters();
-			std::cout << "\nParameters calculated : reposFunc = " << reposParams.at(0) << "\treposType =" << reposParams.at(1) << "\treposSide =" << reposParams.at(2) << "\treposAngle =" << reposParams.at(3);
-			// Angle threshold of 2 degrees 
-			double angle = reposParams.at(3);
-			while (angle < 2 && angle > -2){	
-				processNextTarget();
+			// Updating the status of next repositioning to be processed
+			int currentDofIndex = m_tsynth.reposOrder[currentElement].at(m_tsynth.currentElementStatus.second);
+			if (currentDofIndex+1 < m_tsynth.reposOrder[currentElement].size())
+				m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex+1);
+			else{
+				m_tsynth.updateElementStatus(currentElementIndex+1, 0);
 			}
+			// Checking if the calculated angle is less than the threshold, if yes then moving on to the next repositioning 
+			/*double threshold_angle = 2.0;
+			if (m_tsynth.reposParameters.at(3) < threshold_angle)
+				processNextTarget();*/
 		}
 
 		QList<double> ContourDeformation::ui_getReposParameters(){
@@ -3749,13 +3738,13 @@ namespace piper {
 
 
 		void ContourDeformation::ui_TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
-			std::cout << "\n ui_TestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			//std::cout << "\n ui_TestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
 			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::TestTargetAngleComputation, this, currentElementIndex, currentDofIndex), false, false, false, false, false);
 
 		}
 		
 		void ContourDeformation::TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
-			std::cout << "\nTestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			//std::cout << "\nTestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
 			m_tsynth.hardcodingStuff();
 			m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex );
 			m_tsynth.calculateReposParameters();
@@ -3814,8 +3803,8 @@ namespace piper {
 					Coord coorda = m_meta.landmark(it->second.name()).position(m_fem);
 					file << "\t\t<target type=\"Landmark\">\n";
 					file << "\t\t\t<name>" << name << "</name>\n";
-					file << "\t\t\t<units length = \"mm\"/>\n";
-					file << "\t\t\t<value dof=\"x\">"<< coorda[0] <<"/value>\n";
+					file << "\t\t\t<units length=\"mm\"/>\n";
+					file << "\t\t\t<value dof=\"x\">"<< coorda[0] <<"</value>\n";
 					file << "\t\t\t<value dof=\"y\">" << coorda[1] << "</value>\n";
 					file << "\t\t\t<value dof=\"z\">" << coorda[2] << "</value>\n";
 					file << "\t\t\t<landmark>" << name << "</landmark>\n";

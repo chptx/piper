@@ -61,7 +61,7 @@ namespace piper {
 			// This vector holds the order of BR/joints that need to be repositioned 
 			std::vector<std::string> CLElementVector;
 
-			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
+			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle , reposAngle and angleLimit for the current Cl element repositioning
 			std::vector<double> reposParameters;
 
 			// This function calculates 
@@ -79,8 +79,13 @@ namespace piper {
 			std::map<std::string, int> reposFuncMap;
 			std::map<std::string, int> reposSideMap;
 
+			std::map<std::string, std::vector<int>> reposOrder;
+
 			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
-			std::vector<double> getLandmarkTargetCoordinates(std::string target);
+			Coord getLandmarkTargetCoordinates(std::string target);
+
+			
+			double calculateAngle(std::vector<Coord> vector1pts, std::vector<Coord> vector2pts, std::vector<Coord> normalpts);
 
         private:
 
