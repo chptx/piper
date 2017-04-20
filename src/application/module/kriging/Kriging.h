@@ -22,7 +22,8 @@ namespace kriging {
 
             Q_PROPERTY(bool useGeodesicSkin READ useGeodesicSkin WRITE setUseGeodesicSkin NOTIFY useGeodesicSkinChanged)
             Q_PROPERTY(double nuggetBoneWeight READ nuggetBoneWeight WRITE setNuggetBoneWeight NOTIFY nuggetBoneWeightChanged)
-            Q_PROPERTY(double nuggetScale READ nuggetScale WRITE setNuggetScale NOTIFY nuggetScaleChanged)
+            Q_PROPERTY(double nuggetScaleSkin READ nuggetScaleSkin WRITE setNuggetScaleSkin NOTIFY nuggetScaleSkinChanged)
+            Q_PROPERTY(double nuggetScaleBones READ nuggetScaleBones WRITE setNuggetScaleBones NOTIFY nuggetScaleBonesChanged)
             Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
             Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
             Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
@@ -72,7 +73,8 @@ namespace kriging {
         Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
         Q_INVOKABLE void setDecimationRadius(double radius);
         Q_INVOKABLE void setDecimationDeviation(double deviation);
-        Q_INVOKABLE void setNuggetScale(double scale);
+        Q_INVOKABLE void setNuggetScaleSkin(double scale);
+        Q_INVOKABLE void setNuggetScaleBones(double scale);
         Q_INVOKABLE void setUseDefaultNugget(bool useDefault);
         Q_INVOKABLE void computeIntermNuggets();
         Q_INVOKABLE void decimateCtrlPoints();
@@ -89,7 +91,8 @@ namespace kriging {
         double nuggetBoneWeight();
         double decimationRadius();
         double decimationDeviation();
-        double nuggetScale();
+        double nuggetScaleSkin();
+        double nuggetScaleBones();
         bool useDefaultNugget();
         // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
         void resetKrigingTargets();
@@ -109,7 +112,8 @@ namespace kriging {
         void decimationRadiusChanged();
         void decimationDeviationChanged();
         void useDefaultNuggetChanged();
-        void nuggetScaleChanged();
+        void nuggetScaleSkinChanged();
+        void nuggetScaleBonesChanged();
         void krigingReset();
     private:
         std::shared_ptr<IntermediateTargetsInterface> m_kriging;

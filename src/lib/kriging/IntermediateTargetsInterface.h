@@ -81,8 +81,10 @@ namespace piper
         /// Sets the nugget scale.
         /// </summary>
         /// <param name="scale">The multiplier that will be applied to the nugget after it has been automatically computed.</param>
-        void setNuggetScale(double scale);
-        double getNuggetScale();
+        void setNuggetScaleSkin(double scale);
+        double getNuggetScaleSkin();
+        void setNuggetScaleBones(double scale);
+        double getNuggetScaleBones();
 
         /// <summary>
         /// Sets the if default nugget should be used or not.
@@ -223,7 +225,7 @@ namespace piper
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
         bool m_useGeodesicSkin = true, m_useDefaultNugget = false;
-        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScale = 1, m_geodesicPrecision = 50;
+        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50;
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
 

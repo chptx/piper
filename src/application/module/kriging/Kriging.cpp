@@ -210,14 +210,25 @@ namespace piper {
             return m_kriging->getDecimationDeviation();
         }
 
-        double Kriging::nuggetScale()
+        double Kriging::nuggetScaleSkin()
         {
-            return m_kriging->getNuggetScale();
+            return m_kriging->getNuggetScaleSkin();
         }
 
-        void Kriging::setNuggetScale(double scale)
+        double Kriging::nuggetScaleBones()
         {
-            m_kriging->setNuggetScale(scale);
+            return m_kriging->getNuggetScaleBones();
+        }
+
+        void Kriging::setNuggetScaleSkin(double scale)
+        {
+            m_kriging->setNuggetScaleSkin(scale);
+            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+        }
+
+        void Kriging::setNuggetScaleBones(double scale)
+        {
+            m_kriging->setNuggetScaleBones(scale);
             visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
         }
 

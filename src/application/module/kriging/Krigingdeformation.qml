@@ -28,53 +28,136 @@ ModuleToolWindow
             title : qsTr("Kriging with Intermediate targets")
             ColumnLayout
             {
-                CheckBox
+                GroupBox
                 {
-                    checked: true
-                    text: qsTr("Use topology-aware distance")
-                 //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
                     Layout.fillWidth: true
-                    onCheckedChanged :
-                    {
-                        _kriging.useGeodesicSkin = checked
-                        if (skinPreviewCheckbox.checked)
-                            _kriging.toggleSkinPreview(skinPreviewCheckbox.checked)
+                    id: skinIntermediateOptions
+                    title : qsTr("Intermediate skin target")
+                    GridLayout
+                    {                 
+                        columns: 2
+                        Label
+				        {
+                            Layout.row: 0
+                            Layout.column : 0
+					        text : qsTr("Scale factor (multiplies the nugget): ")
+				        }
+				        TextField
+				        {
+                            Layout.row: 0
+                            Layout.column : 1
+					        id: param_Kriging_nuggetScaleSkin
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("1")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _kriging)
+                                    _kriging.nuggetScaleSkin = parseFloat(text);
+                            }
+				        }
+                        CheckBox
+                        {
+                            Layout.columnSpan: 2
+                            checked: true
+                            text: qsTr("Use topology-aware distance")
+                         //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
+                            Layout.fillWidth: true
+                            onCheckedChanged :
+                            {
+                                _kriging.useGeodesicSkin = checked
+                                if (skinPreviewCheckbox.checked)
+                                    _kriging.toggleSkinPreview(skinPreviewCheckbox.checked)
+                            }
+                        }
+                        CheckBox
+                        {
+                            Layout.columnSpan: 2
+                            id: skinPreviewCheckbox
+                            checked: false
+                            text: qsTr("Display intermediate skin target")
+                            Layout.fillWidth: true
+                            onCheckedChanged :
+                            {
+                                _kriging.toggleSkinPreview(checked)
+                            }
+                            Connections
+                            {
+                                target: _kriging
+                                onKrigingReset: skinPreviewCheckbox.checked = false
+                            }
+                        }
                     }
-                }           
-                CheckBox
+                }    
+                GroupBox
                 {
-                    id: applyKrigingSkinTarget
-                    checked: true
-                    text: qsTr("Use skin as intermediate target")
-               //     tooltip: qsTr("If set, skin will first be transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
                     Layout.fillWidth: true
-                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
-                }
-                CheckBox
-                {
-                    id: applyKrigingBonesTarget
-                    checked: true
-                    text : qsTr("Use bones as intermediate target")
-               //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
-                    Layout.fillWidth: true
-                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                    id: boneIntermediateOptions
+                    title : qsTr("Intermediate bones target")
+                    GridLayout
+                    {
+                        columns: 2
+                        Label
+				        {
+                            Layout.row: 0
+                            Layout.column : 0
+					        text : qsTr("Scale factor (multiplies the nugget): ")
+				        }
+				        TextField
+				        {
+                            Layout.row: 0
+                            Layout.column : 1
+					        id: param_Kriging_nuggetScaleBones
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("1")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _kriging)
+                                    _kriging.nuggetScaleBones = parseFloat(text);
+                            }
+				        }
+                        CheckBox
+                        {
+                            Layout.columnSpan: 2
+                            id: bonePreviewCheckbox
+                            checked: false
+                            text: qsTr("Display intermediate bones target")
+                            Layout.fillWidth: true
+                            onCheckedChanged :
+                            {
+                                _kriging.toggleBonePreview(checked)
+                            }
+                            Connections
+                            {
+                                target: _kriging
+                                onKrigingReset: bonePreviewCheckbox.checked = false
+                            }
+                        }
+                    }
                 }
                 GroupBox
                 {
                     Layout.fillWidth: true
                     title: qsTr("Control points decimation")
-                    ColumnLayout
+                    GridLayout
                     {      
-                        Layout.fillWidth: true
+                        columns: 2
                         Label
 				        {
+                            Layout.row: 0
+                            Layout.column: 0
 					        id: deciRadius
-					        text : qsTr("Influence radius of points when considering decimation: ")
+					        text : qsTr("Influence radius of points: ")
 				        }
 				        TextField
 				        {
                             //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated")
-					        id: param_Kriging_decimationRadius
+                            id: param_Kriging_decimationRadius
+                            Layout.row : 0
+                            Layout.column : 1
                             validator : DoubleValidator{ bottom: 0; }
 					        font.pointSize : 9
                             horizontalAlignment : Text.AlignRight
@@ -87,11 +170,15 @@ ModuleToolWindow
 				        }
                         Label
 				        {
+                            Layout.row: 1
+                            Layout.column : 0
 					        id: deciDeviation
-					        text : qsTr("Maximal deviation from average displacement: ")
+					        text : qsTr("Max. deviation from average displacement: ")
 				        }
 				        TextField
 				        {
+                            Layout.row: 1
+                            Layout.column : 1
 					        id: param_Kriging_decimationDeviation
                             //tooltip : qsTr("Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter")
                             validator : DoubleValidator{ bottom: 0; }
@@ -106,6 +193,8 @@ ModuleToolWindow
 				        }
                         CheckBox
                         {
+                            Layout.row: 2
+                            Layout.columnSpan: 2
                             id: visControlPointsCheckbox
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
                             text : qsTr("Visualize control points on intermediate targets")
@@ -120,7 +209,7 @@ ModuleToolWindow
                                         _kriging.visualizeCtrlPointsOffInterm(true, true)
                                 }
                             }
-                        }
+                        } 
                         Button
                         {
                             action: decimateCtrlPointsAction
@@ -136,7 +225,6 @@ ModuleToolWindow
                     onCheckedChanged:
                     {
                         nuggetGroupBox.enabled = !checked
-
                     }
                 }
                 GroupBox
@@ -163,24 +251,6 @@ ModuleToolWindow
                                     _kriging.nuggetBoneWeight = sliderValue
                             }
                         }
-                        Label
-				        {
-					        id: deciScale
-					        text : qsTr("Scale factor by which to multiply the nugget: ")
-				        }
-				        TextField
-				        {
-					        id: param_Kriging_nuggetScale
-                            validator : DoubleValidator{ bottom: 0; }
-					        font.pointSize : 9
-                            horizontalAlignment : Text.AlignRight
-                            text: qsTr("1")
-                            onTextChanged :
-                            {
-                                if (acceptableInput && _kriging)
-                                    _kriging.nuggetScale = parseFloat(text);
-                            }
-				        }
                         Button
                         {
                             action: computeNuggetsAction
@@ -217,35 +287,21 @@ ModuleToolWindow
                 }
                 CheckBox
                 {
-                    id: skinPreviewCheckbox
-                    checked: false
-                    text: qsTr("Display intermediate skin target")
+                    id: applyKrigingSkinTarget
+                    checked: true
+                    text: qsTr("Use skin as intermediate target")
+               //     tooltip: qsTr("If set, skin will first be transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
                     Layout.fillWidth: true
-                    onCheckedChanged :
-                    {
-                        _kriging.toggleSkinPreview(checked)
-                    }
-                    Connections
-                    {
-                        target: _kriging
-                        onKrigingReset: skinPreviewCheckbox.checked = false
-                    }
+                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 CheckBox
                 {
-                    id: bonePreviewCheckbox
-                    checked: false
-                    text: qsTr("Display intermediate bones target")
+                    id: applyKrigingBonesTarget
+                    checked: true
+                    text : qsTr("Use bones as intermediate target")
+               //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
-                    onCheckedChanged :
-                    {
-                        _kriging.toggleBonePreview(checked)
-                    }
-                    Connections
-                    {
-                        target: _kriging
-                        onKrigingReset: bonePreviewCheckbox.checked = false
-                    }
+                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 Button
                 {

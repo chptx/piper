@@ -167,18 +167,32 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::setNuggetScale(double scale)
+    void IntermediateTargetsInterface::setNuggetScaleSkin(double scale)
     {
-        if (m_nuggetScale != scale)
+        if (m_nuggetScaleSkin != scale)
         {
-            m_nuggetScale = scale;
+            m_nuggetScaleSkin = scale;
             m_nuggetsValid = false;
         }
     }
 
-    double IntermediateTargetsInterface::getNuggetScale()
+    double IntermediateTargetsInterface::getNuggetScaleSkin()
     {
-        return m_nuggetScale;
+        return m_nuggetScaleSkin;
+    }
+
+    void IntermediateTargetsInterface::setNuggetScaleBones(double scale)
+    {
+        if (m_nuggetScaleBones != scale)
+        {
+            m_nuggetScaleBones = scale;
+            m_nuggetsValid = false;
+        }
+    }
+
+    double IntermediateTargetsInterface::getNuggetScaleBones()
+    {
+        return m_nuggetScaleBones;
     }
 
     void IntermediateTargetsInterface::setUseDefaultNugget(bool useDefault)
@@ -562,7 +576,8 @@ namespace piper
                         avgDistanceBone /= distSumBone;
                     }
                     //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
-                    smartNuggets[i] = -m_nuggetScale * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
+                    smartNuggets[i] = (i < (vtkIdType)m_bonesTransformed.size() ? -m_nuggetScaleBones : -m_nuggetScaleSkin)
+                        * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
                 }
             }
             m_nuggetsValid = true;
