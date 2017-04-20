@@ -167,7 +167,7 @@ ModuleToolWindow {
                                                  name: names[i],
                                                  circum: circums[i],
                                                  target: targets[i],
-                                                 val: values[i],
+                                                 val: values[i]
                                              })
                             nb++
                         }
@@ -216,7 +216,7 @@ ModuleToolWindow {
                                     text: "Preview"
                                     Layout.fillWidth: true
                                     onClicked: {
-                                        myContourPersonalization.scaleTargetContourBR();
+                                        myContourPersonalization.scaleTargetContourBR()
                                     }
                                 }
                                 Button {
@@ -255,16 +255,24 @@ ModuleToolWindow {
                     headerVisible: true
                     selectionMode: SelectionMode.SingleSelection
                     model: lengthListModel
-                    property variant vals
-                    property variant roles
-                    property variant numbers
+                    property variant values
+                    property variant targets
+                    property variant dims
+                    property variant names
                     function getList() {
                         lengthListModel.clear()
                         nb = 0
-                        vals = myContourPersonalization.getContourBRList()
-                        for (var i = 0; i < vals.length; i++) {
+                        names = myContourPersonalization.getContourBRLengthTargetList(
+                                    true)
+                        dims = myContourPersonalization.getContourBRLengthList()
+                        targets = myContourPersonalization.getContourBRLengthTargetList()
+                        values = myContourPersonalization.getContourBRLengthTargetValueList()
+                        for (var i = 0; i < names.length; i++) {
                             lengthListModel.append({
-                                                       name: vals[i]
+                                                       name: names[i],
+                                                       dim: dims[i],
+                                                       target: targets[i],
+                                                       val: values[i]
                                                    })
                             nb++
                         }
@@ -272,6 +280,18 @@ ModuleToolWindow {
                     TableViewColumn {
                         role: "name"
                         title: "Body Regions"
+                    }
+                    TableViewColumn {
+                        role: "dim"
+                        title: "Lengths"
+                    }
+                    TableViewColumn {
+                        role: "target"
+                        title: "Targets"
+                    }
+                    TableViewColumn {
+                        role: "val"
+                        title: "Values"
                     }
                     Connections {
                         target: lengthTableView.selection
@@ -286,6 +306,7 @@ ModuleToolWindow {
                         target: context
                         onMetadataChanged: {
                             lengthTableView.getList()
+                            tools.enabled = true
                         }
                     }
                 }
@@ -296,48 +317,11 @@ ModuleToolWindow {
                         Layout.fillWidth: true
                         ColumnLayout {
                             RowLayout {
-                                GroupBox {
-                                    ColumnLayout {
-                                        RowLayout {
-                                            Layout.fillWidth: true
-                                            Label {
-                                                text: "Scale Body Region Length : "
-                                            }
-                                            SpinBox {
-                                                id: scaleBRLength
-                                                decimals: 2
-                                                minimumValue: 0.00
-                                                maximumValue: 100.00
-                                                stepSize: 0.10
-                                                value: 1.00
-                                                onValueChanged: {
-                                                    for (var i = 0; i
-                                                         < lengthListModel.count; i++) {
-                                                        if (lengthTableView.selection.contains(
-                                                                    i)) {
-                                                            myContourPersonalization.scaleContourBRLength(
-                                                                        scaleBRLength.value,
-                                                                        lengthListModel.get(
-                                                                            i).name)
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
                                 Button {
-                                    text: "Personalize"
+                                    text: "Preview"
                                     Layout.fillWidth: true
                                     onClicked: {
-                                        for (var i = 0; i < lengthListModel.count; i++) {
-                                            if (lengthTableView.selection.contains(
-                                                        i)) {
-                                                myContourPersonalization.personalizeBusyIndicator(
-                                                            lengthListModel.get(
-                                                                i).name, true)
-                                            }
-                                        }
+                                        myContourPersonalization.scaleTargetContourBRLength()
                                     }
                                 }
                                 Button {
@@ -345,6 +329,14 @@ ModuleToolWindow {
                                     Layout.fillWidth: true
                                     onClicked: {
                                         myContourPersonalization.resetContours()
+                                    }
+                                }
+                                Button {
+                                    text: "Personalize"
+                                    Layout.fillWidth: true
+                                    onClicked: {
+                                        myContourPersonalization.personalizeTargetsBusyIndicator(
+                                                    true)
                                     }
                                 }
                             }

@@ -48,11 +48,11 @@ namespace piper {
 			void saveBRContours(QString contour_name, bool is_br_name = false);
 			void personalizeBusyIndicator(QString name, bool is_br_name = false);
 			void personalize(QString contour_name, bool is_br_name = false);
-			void personalizeTargetsBusyIndicator();
-			void personalizeTargets();
+			void personalizeTargetsBusyIndicator(bool is_translate = false);
+			void personalizeTargets(bool is_translate = false);
 			double contourBRLength(QString br_name);
-			void changeContourBRLength(QString br_name, double length, bool forward_direction = true);
-			void scaleContourBRLength(float scale, QString br_name);
+			void scaleContourBRLength(float scale, QString br_name, bool reset = true);
+			void scaleTargetContourBRLength();
 
 			//Tables
 			QList<QString> getContourActorList();
@@ -88,7 +88,7 @@ namespace piper {
 			void translatePointOnLine(double p1[3], double p2[3], double distance, double point[3]);
 			void translateContourActor(std::string name, double translate[3]);
 			void translateContourBRChildren(std::string br_name);
-			std::vector<std::string> getContourBRChildren(std::string br_name);
+			void getContourBRChildren(std::string br_name, std::vector<std::string>* body_regions);
 			double getContourCircumference(std::string contour_name);
 			double getContourBRCircumference(std::string br_name);
 			double getContourBRLength(std::string br_name);
@@ -122,7 +122,7 @@ namespace piper {
 			QList<double> contourCircumferenceList;
 			QList<QString> contourBRList;
 
-			double total_translation[3];
+			std::map<std::string, double[3]> contourBRTotalTranslation;
 
 			std::map<std::string, std::map<std::string, std::map<std::string, std::string>>> contourBRDimensions;
 			std::map<std::string, std::string> contourBRCircumferenceAnsur;

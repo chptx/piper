@@ -162,8 +162,8 @@ namespace piper {
 				}
 
 				std::string file_name = "perso_file";
-				repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
-				repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
+				repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[br_name]);
+				repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[br_name]);
 
 				std::vector<NodePtr> nodes_vector;
 				std::vector<std::string> contour_names = getBRContours(br_name);
@@ -201,66 +201,109 @@ namespace piper {
 			}
 		}
 
-		void ContourPersonalization::personalizeTargetsBusyIndicator()
+		void ContourPersonalization::personalizeTargetsBusyIndicator(bool is_translate)
 		{
 			if (!Context::instance().project().model().empty()) {
-				Context::instance().performAsynchronousOperation(std::bind(&ContourPersonalization::personalizeTargets, this), false, false, false, false, false);
+				Context::instance().performAsynchronousOperation(std::bind(&ContourPersonalization::personalizeTargets, this, is_translate), false, false, false, false, false);
 			}
 		}
 
-		void ContourPersonalization::personalizeTargets(){
+		void ContourPersonalization::personalizeTargets(bool is_translate){
 			if (!Context::instance().project().model().empty()) {
+				if (!is_translate){
+					for (auto const& dim : contourBRCircumferenceAnsur) {
+						auto contours = getBRContours(dim.first);
+						if (contours.size() >= 2){
+							QString name = QString::fromStdString(contours.at(0));
+							saveBRContours(name);
 
-				bool is_br_name = false;
-				for (auto const& dim : contourBRCircumferenceAnsur) {
-					auto contours = getBRContours(dim.first);
-					if (contours.size() >= 2){
-						QString name = QString::fromStdString(contours.at(0));
-						saveBRContours(name, is_br_name);
-
-						std::string br_name;
-						if (!is_br_name){
+							std::string br_name;
 							br_name = getContourBR(name.toStdString());
-						}
-						else{
-							br_name = name.toStdString();
-						}
 
-						std::string file_name = "perso_file";
-						repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
-						repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
+							std::string file_name = "perso_file";
+							repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
+							repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
 
-						std::vector<NodePtr> nodes_vector;
-						std::vector<std::string> contour_names = getBRContours(br_name);
+							std::vector<NodePtr> nodes_vector;
+							std::vector<std::string> contour_names = getBRContours(br_name);
 
-						int i = 0;
-						for (auto const& contour : contour_names) {
-							if (i > 2 && i <= contour_names.size()){
-								getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
+							int i = 0;
+							for (auto const& contour : contour_names) {
+								if (i > 2 && i <= contour_names.size()){
+									getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
+								}
+								i++;
 							}
-							i++;
+
+							//Remove duplicate nodes
+							set<NodePtr> s(nodes_vector.begin(), nodes_vector.end());
+							nodes_vector.assign(s.begin(), s.end());
+
+							// Translation of all child body regions
+							if (is_translate){
+								translateContourBRChildren(br_name);
+							}
+
+							std::vector<point> vec_point;
+							vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", nodes_vector);
+
+							for (int i = 0; i < vec_point.size(); i++){
+								NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+								double x = vec_point.at(i).p_x;
+								double y = vec_point.at(i).p_y;
+								double z = vec_point.at(i).p_z;
+								p->setCoord(x, y, z);
+							}
+							vec_point.clear();
 						}
+					}
+				}
+				else{
+					for (auto const& dim : contourBRLengthAnsur) {
+						auto contours = getBRContours(dim.first);
+						if (contours.size() >= 2){
+							QString name = QString::fromStdString(contours.at(0));
+							saveBRContours(name);
 
-						//Remove duplicate nodes
-						set<NodePtr> s(nodes_vector.begin(), nodes_vector.end());
-						nodes_vector.assign(s.begin(), s.end());
+							std::string br_name;
+							br_name = getContourBR(name.toStdString());
 
-						// Translation of all child body regions
-						if (is_br_name){
-							translateContourBRChildren(br_name);
+							std::string file_name = "perso_file";
+							repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
+							repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
+
+							std::vector<NodePtr> nodes_vector;
+							std::vector<std::string> contour_names = getBRContours(br_name);
+
+							int i = 0;
+							for (auto const& contour : contour_names) {
+								if (i > 2 && i <= contour_names.size()){
+									getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
+								}
+								i++;
+							}
+
+							//Remove duplicate nodes
+							set<NodePtr> s(nodes_vector.begin(), nodes_vector.end());
+							nodes_vector.assign(s.begin(), s.end());
+
+							// Translation of all child body regions
+							if (is_translate){
+								translateContourBRChildren(br_name);
+							}
+
+							std::vector<point> vec_point;
+							vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", nodes_vector);
+
+							for (int i = 0; i < vec_point.size(); i++){
+								NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+								double x = vec_point.at(i).p_x;
+								double y = vec_point.at(i).p_y;
+								double z = vec_point.at(i).p_z;
+								p->setCoord(x, y, z);
+							}
+							vec_point.clear();
 						}
-
-						std::vector<point> vec_point;
-						vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", nodes_vector);
-
-						for (int i = 0; i < vec_point.size(); i++){
-							NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
-							double x = vec_point.at(i).p_x;
-							double y = vec_point.at(i).p_y;
-							double z = vec_point.at(i).p_z;
-							p->setCoord(x, y, z);
-						}
-						vec_point.clear();
 					}
 				}
 				refreshDisplay();
@@ -281,54 +324,12 @@ namespace piper {
 			}
 		}
 
-		void ContourPersonalization::changeContourBRLength(QString br_name, double final_length, bool forward_direction){
-			std::vector<std::string> contours;
-			contours = getBRContours(br_name.toStdString());
-
-			if (contours.size() >= 2){
-				string contour1, contour2;
-				contour1 = contours.at(0);
-				contour2 = contours.at(contours.size() - 1);
-
-				double initial_length = distance2BetweenContourActors(contour1, contour2);
-
-				double source_point[3];
-
-				if (forward_direction){
-					centerOfMass(contour1, source_point);
-				}
-				else{
-					centerOfMass(contour2, source_point);
-				}
-
-				double distance = final_length - initial_length;
-
-				double unit_distance_initial = initial_length / contours.size();
-				double unit_distance_final = final_length / contours.size();
-
-
-				int i = 0;
-				for (auto const& value : contours) {
-					double contour_distance_initial = unit_distance_initial * i;
-					double contour_distance_final = unit_distance_final * i;
-					double displacement = contour_distance_final - contour_distance_initial;
-					double translate[3];
-					double point[3];
-					centerOfMass(value, point);
-					translatePointOnLine(source_point, point, displacement, translate);
-					translateContourActor(value, translate);
-					i++;
-				}
+		void ContourPersonalization::scaleContourBRLength(float scale, QString br_name, bool reset){
+			if (reset){
+				resetContours(); // Reset contours before scaling
 			}
-		}
-
-		void ContourPersonalization::scaleContourBRLength(float scale, QString br_name){
-			resetContours(); // Reset contours before scaling
-
 			std::vector<std::string> contours;
 			contours = getBRContours(br_name.toStdString());
-
-
 
 			if (contours.size() >= 2){
 				string contour1, contour2;
@@ -345,7 +346,12 @@ namespace piper {
 
 				double distance = final_length - initial_length;
 
+				double total_translation[3];
 				translatePointOnLine(source_point, target_point, distance, total_translation);
+
+				contourBRTotalTranslation[br_name.toStdString()][0] = total_translation[0];
+				contourBRTotalTranslation[br_name.toStdString()][1] = total_translation[1];
+				contourBRTotalTranslation[br_name.toStdString()][2] = total_translation[2];
 
 				double unit_distance_initial = initial_length / contours.size();
 				double unit_distance_final = final_length / contours.size();
@@ -359,6 +365,24 @@ namespace piper {
 					translate[2] = total_translation[2] * i / contours.size();
 					translateContourActor(value, translate);
 					i++;
+				}
+			}
+		}
+
+		void ContourPersonalization::scaleTargetContourBRLength(){
+			resetContours(); // Reset contours before scaling
+			if (!Context::instance().project().model().empty()) {
+				if (contourBRLengthAnsurValues.size() > 0){
+					for (auto const& dim : contourBRLengthAnsurValues) {
+						double br_circum = getContourBRLength(dim.first);
+						if (br_circum > 0){
+							double target_circum = dim.second;
+							if (target_circum){
+								double scale = target_circum / br_circum;
+								scaleContourBRLength(scale, QString::fromStdString(dim.first), false);
+							}
+						}
+					}
 				}
 			}
 		}
@@ -758,26 +782,23 @@ namespace piper {
 			Context::instance().display().Refresh();
 		}
 
-		std::vector<std::string> ContourPersonalization::getContourBRChildren(std::string br_name){
+		void ContourPersonalization::getContourBRChildren(std::string br_name, std::vector<std::string>* body_regions){
 			Metadata& m_meta = Context::instance().project().model().metadata();
-			std::vector<std::string> body_regions;
 
 			ContourCLbr* contourBR = m_meta.ctrl_line.getBodyRegion(br_name);
 			if (contourBR->childrenjts.size() > 0){
-				body_regions.push_back(contourBR->childrenjts.at(0)->name);
+				body_regions->push_back(contourBR->childrenjts.at(0)->name);
 				if (contourBR->childrenjts.at(0)->childbodyregion){
-					body_regions.push_back(contourBR->childrenjts.at(0)->childbodyregion->name);
-					getContourBRChildren(contourBR->childrenjts.at(0)->childbodyregion->name);
+					body_regions->push_back(contourBR->childrenjts.at(0)->childbodyregion->name);
+					getContourBRChildren(contourBR->childrenjts.at(0)->childbodyregion->name, body_regions);
 				}
 			}
-
-			return body_regions;
 		}
 
 		void ContourPersonalization::translateContourBRChildren(std::string br_name){
 			std::vector<std::string> contour_names = getBRContours(br_name);
 			std::vector<std::string> child_brs;
-			child_brs = getContourBRChildren(br_name);
+			getContourBRChildren(br_name, &child_brs);
 
 			//pushing contours of all contourBR into one vector
 			std::vector<std::string> all_contours;
@@ -813,6 +834,7 @@ namespace piper {
 			inputPolyData->SetPoints(points);
 
 			vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
+			double total_translation[3] = { contourBRTotalTranslation[br_name][0], contourBRTotalTranslation[br_name][1], contourBRTotalTranslation[br_name][2] };
 			translation->Translate(total_translation[0], total_translation[1], total_translation[2]);
 			vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
 			transformFilter->SetInputData(inputPolyData);
@@ -871,11 +893,13 @@ namespace piper {
 
 		double ContourPersonalization::getContourBRLength(std::string br_name){
 			auto contours = getBRContours(br_name);
-			string contour1, contour2;
-			contour1 = contours.at(0);
-			contour2 = contours.at(contours.size() - 1);
-
-			double length = distance2BetweenContourActors(contour1, contour2);
+			double length = 0;
+			if (contours.size() >= 2){
+				string contour1, contour2;
+				contour1 = contours.at(0);
+				contour2 = contours.at(contours.size() - 1);
+				length = distance2BetweenContourActors(contour1, contour2);
+			}
 			return length;
 		}
 
