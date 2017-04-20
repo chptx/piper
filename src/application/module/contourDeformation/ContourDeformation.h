@@ -195,6 +195,7 @@ namespace piper {
 			void initializeTargets();
 			void processNextTarget();
 			QList<double> ui_getReposParameters();
+			//QList<QString> ui_getCurrentJointAndDOF();
 
 			void runDFSonCLTree();
 

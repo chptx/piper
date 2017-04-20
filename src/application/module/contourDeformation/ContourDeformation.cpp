@@ -3653,7 +3653,7 @@ namespace piper {
 		
 		void ContourDeformation::initializeTargets(){
 			m_tsynth.init();
-			m_tsynth.calculateReposParameters();
+			processNextTarget();
 		}
 		
 		void ContourDeformation::ui_processNextTargetBusyIndicator(){
@@ -3665,7 +3665,7 @@ namespace piper {
 			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
 			// Checking if all the available joints/body regions have been processed
 			if (currentElementIndex >= m_tsynth.CLElementVector.size()){
-				m_tsynth.reposParameters = { -1, -1, -1, -1, -1, -1 };
+				m_tsynth.reposParameters = { -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 };
 				return;
 			}
 			// Calculating next set of repositioning parameters
@@ -3678,9 +3678,12 @@ namespace piper {
 				m_tsynth.updateElementStatus(currentElementIndex+1, 0);
 			}
 			// Checking if the calculated angle is less than the threshold, if yes then moving on to the next repositioning 
-			/*double threshold_angle = 2.0;
-			if (m_tsynth.reposParameters.at(3) < threshold_angle)
-				processNextTarget();*/
+			double threshold_angle = 2.0;
+			double angleCalculated = fabs(m_tsynth.reposParameters.at(3));
+			if (angleCalculated < threshold_angle)
+				processNextTarget();
+			else
+				reposAngle = m_tsynth.reposParameters.at(3);
 		}
 
 		QList<double> ContourDeformation::ui_getReposParameters(){

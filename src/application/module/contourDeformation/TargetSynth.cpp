@@ -1003,7 +1003,7 @@ namespace piper {
 	  }
 
 	  void TargetSynth::updateElementStatus(int newCurrentElement, int currentDof){
-		  std::cout << "\n updateElementStatus called ";
+		  std::cout << "\n\n updateElementStatus called ; new status =  "<< newCurrentElement << "," << currentDof;
 		  this->currentElementStatus = std::make_pair(newCurrentElement, currentDof);
 	  }
 
@@ -1109,14 +1109,21 @@ namespace piper {
 			  }
 		  }
 		  
-		  std::cout << "\n\n Target landmarks " << target1 << "\t" << target2;
-		  std::cout << "\n Reference landmarks " << reference1 << "\t" <<  reference2;
-		  std::cout << "\n Normal landmarks " << normal1 << "\t" << normal2;
+		  std::cout << "\n Target landmarks    : " << target1 << "\t" << target2;
+		  std::cout << "\n Reference landmarks : " << reference1 << "\t" <<  reference2;
+		  std::cout << "\n Normal landmarks    : " << normal1 << "\t" << normal2;
 		  std::vector<std::string> landmarks = { normal1, normal2, target1, target2, reference1, reference2 };
+		  bool flag = true;
 		  for (int i = 0; i < landmarks.size(); i++)
-			  if (!m_meta.hasLandmark(landmarks.at(i)))
-				  std::cout << "landmark " << landmarks.at(i) << " not present!";
-		  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, reposAngleLimit };
+			  if (!m_meta.hasLandmark(landmarks.at(i))){
+				  std::cout << landmarks.at(i) << " not present!";
+				  flag = false;
+			  }
+		  if (!flag){
+			  std::cout << " \n Reqiured landmarks not present; skipping " << currentElement << " reposType = " << currentDofIndex;
+			  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, reposAngleLimit };
+			  return;
+		  }
 		
 		  std::vector<std::string> reference_landmarks = { reference1, reference2 };
 		  std::vector<Coord> reference_landmarks_coords = { m_meta.landmark(reference1).position(m_fem), m_meta.landmark(reference2).position(m_fem) };
@@ -1127,27 +1134,32 @@ namespace piper {
 		  std::vector<std::string> target_landmarks = { target1, target2 };
 		  std::vector<Coord> target_landmarks_initial_coords = { m_meta.landmark(target1).position(m_fem), m_meta.landmark(target2).position(m_fem) };
 		  std::vector<Coord> target_landmarks_final_coords = { getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2) };
-		  reposComputedAngle = calculateAngle(target_landmarks_final_coords, reference_landmarks_coords, nomral_vector_landmarks_coords);
+		  angleTarget = calculateAngle(target_landmarks_final_coords, reference_landmarks_coords, nomral_vector_landmarks_coords);
 		  currentAngle = calculateAngle(target_landmarks_initial_coords, reference_landmarks_coords, nomral_vector_landmarks_coords);
-		  std::cout << std::endl << " reposComputedAngle = " << reposComputedAngle << "\t currentAngle = " << currentAngle;
-		  if (reposComputedAngle > angleLimitMax){
+		  std::cout << std::endl << " Target angle = " << angleTarget << "\t Current angle = " << currentAngle << reposComputedAngle;
+		  reposComputedAngle = angleTarget - currentAngle;
+		  // If the angle limits for the max and min angle are equal then they are not defined in the contour Cl, hence just calculating the angle without cosidering the limits
+		  if (angleLimitMax == angleLimitMin){
+			  reposPossibleAngle = reposComputedAngle;
+			  reposAngleLimit = -999;
+		  }
+		  // IF the target angle exceeds the max limit
+		  else if ( angleTarget > angleLimitMax){
 			  reposPossibleAngle = angleLimitMax - currentAngle;
 			  reposAngleLimit = angleLimitMax;
 		  }
-		  else if (reposComputedAngle < angleLimitMin){
-			  reposPossibleAngle = currentAngle - angleLimitMin;
-			  reposAngleLimit = angleLimitMax;
+		  // IF the target angle is lower than the min limit
+		  else if (angleTarget < angleLimitMin){
+			  reposPossibleAngle = angleLimitMin - currentAngle;
+			  reposAngleLimit = angleLimitMin;
 		  }
+		  // If the target angle is within range
 		  else{
-			  reposPossibleAngle = reposComputedAngle - currentAngle;
+			  reposPossibleAngle = reposComputedAngle;
 		  }
-		  // If the angle limits for the max and min angle are equal then they are not defined in the contour Cl, hence just calculating the angle without cosidering the limits
-		  if (angleLimitMax == angleLimitMin){
-			  reposPossibleAngle = reposComputedAngle - currentAngle;
-			  reposAngleLimit = -999;
-		  }
+		  
 		  std::cout << std::endl << "Target angle calculation complete ; ReposFunc = " << reposFunc << ", ReposType = " << reposType << " , ReposSide = " << reposSide << ", angle" << reposPossibleAngle;
-		  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, reposAngleLimit };
+		  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
 	  }
 
 	  double TargetSynth::calculateAngle(std::vector<Coord> vector1pts, std::vector<Coord> vector2pts, std::vector<Coord> normalpts){
@@ -1160,11 +1172,11 @@ namespace piper {
 		  vtkMath::Normalize(vector2);
 		  vtkMath::Normalize(normalVec);
 		  double normal[3] = { normalVec[0], normalVec[1], normalVec[2] };
-		  double projected[3];
 		  vtkPlane::ProjectVector(vector1, origin, normal, vector1proj);
 		  vtkPlane::ProjectVector(vector2, origin, normal, vector2proj);
-		  double angle = vtkMath::AngleBetweenVectors(vector1proj, vector2proj);
-		  return vtkMath::DegreesFromRadians(angle);
+		  double angle = vtkMath::DegreesFromRadians(vtkMath::AngleBetweenVectors(vector1proj, vector2proj));
+		  angle = roundf(angle * 100) / 100;
+		  return angle;
 	  }
     
 	}

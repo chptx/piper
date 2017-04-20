@@ -64,6 +64,8 @@ namespace piper {
 			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle , reposAngle and angleLimit for the current Cl element repositioning
 			std::vector<double> reposParameters;
 
+			//std::pair<std::string, std::string> currentJointAndDOF;
+			
 			// This function calculates 
 			void calculateReposParameters();
 
@@ -83,6 +85,8 @@ namespace piper {
 
 			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
 			Coord getLandmarkTargetCoordinates(std::string target);
+
+			
 
 			
 			double calculateAngle(std::vector<Coord> vector1pts, std::vector<Coord> vector2pts, std::vector<Coord> normalpts);
