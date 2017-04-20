@@ -127,7 +127,7 @@ namespace piper {
 
         void AnthropoModelDisplay::displayFreeLandmarksControlPoints(bool const& source, bool const& target, bool refreshDisplay) {
             std::map<std::string, piper::hbm::Coord> const& sourceland = m_anthropomodel.getFreeLandmarksSource();
-            std::map<std::string, piper::hbm::Coord> const& targetland = m_anthropomodel.getFreeLandmarksSource();
+            std::map<std::string, piper::hbm::Coord> const& targetland = m_anthropomodel.getFreeLandmarksTargets();
 
             if (!source) {
                 m_display.RemoveActor(COMPONENT_FREECP + "_source");
