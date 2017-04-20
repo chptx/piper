@@ -126,7 +126,7 @@ void GenericControlPoint::clear(FEModel& fem) {
 
     size_t GenericControlPoint::getNbControlPt() const
     {
-        return groupNodeId.size() > 0 ? groupNodeId.size() : point3dCont.size();
+        return groupNodeId.size() + point3dCont.size();
     }
 
      VId const& GenericControlPoint::getGroupNodeId() const {

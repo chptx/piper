@@ -533,7 +533,6 @@ namespace piper
                     }
                 }
             }
-            std::cout << "as_bones size: " << as_bones.size() << std::endl;
             controlPointsTarget.setAssociation(as_bones, as_skin);
             controlPointsTarget.setWeights(nuggets);
         }

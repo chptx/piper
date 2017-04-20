@@ -61,7 +61,7 @@ namespace piper
             cpsSource.getCoordControlPoint(m_hbm->fem(), coordsSource);
             cpsTarget.getCoordControlPoint(m_hbm->fem(), coordsTarget);
             std::vector<double> &as_bones = cpsSource.getAssociationBones();
-            std::vector<double> &as_skin = cpsSource.getAssociationBones();
+            std::vector<double> &as_skin = cpsSource.getAssociationSkin();
             std::vector<double> &nuggets = cpsSource.getWeight();
             double globalNugget = cpsSource.getGlobalWeight();
             for (size_t i = 0; i < coordsSource.size(); i++)
