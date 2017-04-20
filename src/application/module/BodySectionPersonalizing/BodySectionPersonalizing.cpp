@@ -786,19 +786,15 @@ namespace piper {
         }
 
         QString BodySectionPersonalizing::currentComponent() const {
-            QString ret;
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
-                ret =  QString::fromStdString(m_currentComponent);
-            else ret = "";
-            return ret;
+                return QString::fromStdString(m_currentComponent);
+            else return "";
         }
 
         QString BodySectionPersonalizing::currentBodyDim() const {
-            QString ret;
             if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent))
-                ret = QString::fromStdString(m_currentComponent);
-            else ret = "";
-            return ret;
+                return QString::fromStdString(m_currentComponent);
+            else return "";
         }
 
         bool BodySectionPersonalizing::isCurrentSegment() const {
@@ -821,9 +817,8 @@ namespace piper {
                 m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
                 return QString::fromStdString(m_anthropoModel.getAnthropoComponent(m_currentComponent)->getParent()->name());
             }
-            else {
+            else 
                 return "none";
-            }
         }
 
         void BodySectionPersonalizing::updateHBMHeight()

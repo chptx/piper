@@ -16,7 +16,7 @@ ModuleToolWindow
     id: window
 
 
-    property BodySectionPersonalizing _myBodySectionPersonalizing
+    property BodySectionPersonalizing myBodySectionPersonalizing
     property MessageDialog _warningDialog
     property AnthropoModelDisplay _myAnthropoModelDisplay
 
@@ -24,7 +24,7 @@ ModuleToolWindow
     property alias dimensionSectionTabItem: tabsection.item
 
     onVisibleChanged: {
-         _myBodySectionPersonalizing.currentBodyDim = ""
+         myBodySectionPersonalizing.currentBodyDim = ""
     }
 
 
@@ -33,10 +33,10 @@ ModuleToolWindow
         BodyDimensionTab {
             id: dimensionSegmentTab
             dimensionType: dimensionTypeSegment
-            modelDimension: _myBodySectionPersonalizing.modelDimensionSegment
-            componentList: _myBodySectionPersonalizing.listBodySegment
-            componentList2: _myBodySectionPersonalizing.listBodySegment
-            dimensionComponent: _myBodySectionPersonalizing.modelDimensionCompSegment
+            modelDimension: myBodySectionPersonalizing.modelDimensionSegment
+            componentList: myBodySectionPersonalizing.listBodySegment
+            componentList2: myBodySectionPersonalizing.listBodySegment
+            dimensionComponent: myBodySectionPersonalizing.modelDimensionCompSegment
         }
     }
     Component {
@@ -44,10 +44,10 @@ ModuleToolWindow
         BodyDimensionTab {
             id: dimensionSectionTab
             dimensionType: dimensionTypeSection
-            modelDimension: _myBodySectionPersonalizing.modelDimensionSection
-            componentList: _myBodySectionPersonalizing.listBodysection
-            componentList2: _myBodySectionPersonalizing.listBodysection
-            dimensionComponent: _myBodySectionPersonalizing.modelDimensionCompSection
+            modelDimension: myBodySectionPersonalizing.modelDimensionSection
+            componentList: myBodySectionPersonalizing.listBodysection
+            componentList2: myBodySectionPersonalizing.listBodysection
+            dimensionComponent: myBodySectionPersonalizing.modelDimensionCompSection
         }
     }
     function initSegment() {
@@ -78,7 +78,7 @@ ModuleToolWindow
                 }
                 onFocusChanged: {
                     if (!focus) {
-                        _myBodySectionPersonalizing.currentBodyDim=""
+                        myBodySectionPersonalizing.currentBodyDim=""
                     }
                 }
                 sourceComponent:dimensionSegmentComp
@@ -93,7 +93,7 @@ ModuleToolWindow
                 }
                 onFocusChanged: {
                     if (!focus) {
-                        _myBodySectionPersonalizing.currentBodyDim=""
+                        myBodySectionPersonalizing.currentBodyDim=""
                     }
                 }
                 sourceComponent:dimensionSectionComp
@@ -122,7 +122,7 @@ ModuleToolWindow
 //        id: showtablesourceDim
 //        text: qsTr("Dimension value on current HBM")
 //        onTriggered: {
-//            _myBodySectionPersonalizing.currentComponent=""
+//            myBodySectionPersonalizing.currentComponent=""
 //            persoSourceNoTargetDialog.title = "Dimensions Source"
 //            persoSourceNoTargetDialog.show()
 //            persoSourceNoTargetDialog.width= 700
@@ -130,7 +130,7 @@ ModuleToolWindow
 //        }
 //    }
     Component.onCompleted: {
-//        persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
+//        persoSourceNoTargetDialog.myBodySectionPersonalizing = myBodySectionPersonalizing
 //        persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
         adjustWindowSizeToContent();
         height += 240;

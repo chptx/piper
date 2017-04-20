@@ -212,11 +212,11 @@ ModuleLayout
             }
             Component.onCompleted: {
                 krigingdeformation._kriging = myBodySectionPersonalizing.kriging
-                anthropoModelTree._myBodySectionPersonalizing = myBodySectionPersonalizing
-                targetDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
-                bodyDimension._myBodySectionPersonalizing = myBodySectionPersonalizing
+                anthropoModelTree.myBodySectionPersonalizing = myBodySectionPersonalizing
+                targetDimension.myBodySectionPersonalizing = myBodySectionPersonalizing
+                bodyDimension.myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension._myAnthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay
-                persoSourceTargetDialog._myBodySectionPersonalizing = myBodySectionPersonalizing
+                persoSourceTargetDialog.myBodySectionPersonalizing = myBodySectionPersonalizing
                 persoSourceTargetDialog._myAnthropoModelDisplay = myBodySectionPersonalizing.anthroDisplay
                 anthropoModelTree._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay
                 bodyDimension._myAnthropoModelDisplay = myAnthropoModelDisplayGUI.anthropoModelDisplay

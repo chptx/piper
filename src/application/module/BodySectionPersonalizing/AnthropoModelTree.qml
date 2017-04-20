@@ -18,7 +18,7 @@ ModuleToolWindow
     id: window
     property string currentComponent :""
 
-    property BodySectionPersonalizing _myBodySectionPersonalizing
+    property BodySectionPersonalizing myBodySectionPersonalizing
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
@@ -44,14 +44,14 @@ ModuleToolWindow
 
 
     Connections {
-        target: _myBodySectionPersonalizing
+        target: myBodySectionPersonalizing
         onCurrentComponentChanged: {
             if (visible)
-                window.currentComponent = _myBodySectionPersonalizing.currentComponent
+                window.currentComponent = myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
-        _myBodySectionPersonalizing.setCurrentComponent(window.currentComponent)
+        myBodySectionPersonalizing.setCurrentComponent(window.currentComponent)
         if (window.currentComponent!=="") {
             mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
         }
@@ -122,11 +122,11 @@ ModuleToolWindow
                 role: "type"
                 width: 100
             }
-            model: _myBodySectionPersonalizing.anthropoTree
+            model: myBodySectionPersonalizing.anthropoTree
             onModelChanged: {
                     expandAll()
-                    if (_myBodySectionPersonalizing.currentComponent!=="") {
-                        window.currentComponent = _myBodySectionPersonalizing.currentComponent
+                    if (myBodySectionPersonalizing.currentComponent!=="") {
+                        window.currentComponent = myBodySectionPersonalizing.currentComponent
                         mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
                     }
                     else {
@@ -186,7 +186,7 @@ ModuleToolWindow
         adjustWindowSizeToContent(20, 20)
         height += 240;
         width += 200;
-        anthropoComponent._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        anthropoComponent.myBodySectionPersonalizing = myBodySectionPersonalizing
         anthropoComponent._myAnthropoModelDisplay = _myAnthropoModelDisplay
         anthropoComponent._warningDialog = _warningDialog
     }
@@ -208,14 +208,14 @@ ModuleToolWindow
         id: deleteComponent
         text: qsTr("Delete selected component")
         onTriggered: {
-            _myBodySectionPersonalizing.deleteComponent(window.currentComponent)
+            myBodySectionPersonalizing.deleteComponent(window.currentComponent)
         }
     }
     Action {
         id: deleteComponentAndChild
         text: qsTr("Delete component and child")
         onTriggered:
-            _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
+            myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
 
     Dialog {
@@ -225,7 +225,7 @@ ModuleToolWindow
         property bool spy
         onAccepted: {
             if (newname.text.length > 0) {
-                spy = _myBodySectionPersonalizing.newComponent(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                spy = myBodySectionPersonalizing.newComponent(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
                 if (!spy)
                     _warningDialog.open()
             }

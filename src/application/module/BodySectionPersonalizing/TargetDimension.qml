@@ -17,7 +17,12 @@ ModuleToolWindow
     id: window
 
 
-    property BodySectionPersonalizing _myBodySectionPersonalizing
+    property BodySectionPersonalizing myBodySectionPersonalizing
+
+    onMyBodySectionPersonalizingChanged:
+    {
+        loadtargetAction.enabled = Qt.binding(function() { return myBodySectionPersonalizing.isAnthropoModelLoaded })
+    }
 
     ColumnLayout
     {
@@ -29,7 +34,6 @@ ModuleToolWindow
                 id: loadtargetButton
                 Layout.fillWidth : true
                 action: loadtargetAction
-                enabled: _myBodySectionPersonalizing.isAnthropoModelLoaded
                 tooltip: "Use current list of anthropometric and landmarks targets. Required to have an Anthropometric modelloaded."
             }
             Button {
@@ -45,7 +49,7 @@ ModuleToolWindow
             toolWindow: anthroPerso
             shortcutChar: "A"
             checkable: true
-            enabled: _myBodySectionPersonalizing.isAnthropoModelLoaded
+            enabled: myBodySectionPersonalizing.isAnthropoModelLoaded
             tooltip: "Create a  list of anthropometric targets using anthropometry prediction tool."
 
         }
@@ -61,15 +65,15 @@ ModuleToolWindow
             Text {
                 id: currentHeightText
                 Layout.fillWidth : true
-                text: _myBodySectionPersonalizing.getHbmHeight()
+                text: myBodySectionPersonalizing.getHbmHeight()
                 horizontalAlignment: TextInput.AlignLeft
                 Connections {
                     target: context
-                    onMetadataChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
+                    onMetadataChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
                 }
                 Connections {
                     target: context
-                    onModelChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
+                    onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
                 }
             }
 
@@ -83,13 +87,13 @@ ModuleToolWindow
                 id: targetHeightText
                 Layout.fillWidth : true
                 placeholderText:qsTr("Target height")
-                text: _myBodySectionPersonalizing.targetHeight
+                text: myBodySectionPersonalizing.targetHeight
                 onEditingFinished: {
-                    _myBodySectionPersonalizing.targetHeight = text
+                    myBodySectionPersonalizing.targetHeight = text
                 }
                 Connections {
-                    target: _myBodySectionPersonalizing
-                    onTargetHeightChanged: targetHeightText.text = _myBodySectionPersonalizing.targetHeight
+                    target: myBodySectionPersonalizing
+                    onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
                 }
             }
         }
@@ -97,9 +101,9 @@ ModuleToolWindow
             id: heightscalingCheckBox
             Layout.fillWidth : true
             text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
-            onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
+            onClicked: myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
             Component.onCompleted: {
-                checked = (_myBodySectionPersonalizing.optionScaleSkeleton !== true)
+                checked = (myBodySectionPersonalizing.optionScaleSkeleton !== true)
             }
         }
     }
@@ -112,7 +116,7 @@ ModuleToolWindow
         enabled: context.hasModel
         text: qsTr("Use current targets")
         tooltip: qsTr("Use targets that are currently loaded within the internal target list")
-        onTriggered: _myBodySectionPersonalizing.loadTargets()
+        onTriggered: myBodySectionPersonalizing.loadTargets()
     }
 
     Component.onCompleted: {
