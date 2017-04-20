@@ -89,6 +89,9 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0")->getNbControlPt());
     EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1")->getNbControlPt());
     EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2")->getNbControlPt());
+    EXPECT_EQ(-45, hbm.metadata().interactionControlPoint("CP_2")->getWeight()[4]);
+    EXPECT_EQ(0, hbm.metadata().interactionControlPoint("CP_2")->getAssociationBones()[4]);
+    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_2")->getAssociationSkin()[4]);
 
     //joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());

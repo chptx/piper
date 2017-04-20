@@ -107,6 +107,9 @@
       26        -43.3839        -20.0958         225.346
       27        -26.8911               0         193.384
         </coord>
+        <weight>-20 -20 -20 -45 -45</weight>
+        <as_bones>1 1 1 0 0</as_bones>
+        <as_skin> 0 0 0 1 1</as_skin>
     </controlPoint> 
     <controlPoint name="CP_3" role="source">
         <coordfix>

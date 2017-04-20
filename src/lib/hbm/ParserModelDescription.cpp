@@ -586,6 +586,9 @@ namespace piper {
                 else if (element->FirstChildElement("coordfix")) { //coordfix
                     VCoordParseXml(element->FirstChildElement("coordfix"), vcoord);
                 }
+                parseValueCont(weightsCont, element->FirstChildElement("weight"));
+                parseValueCont(as_bone, element->FirstChildElement("as_bones"));
+                parseValueCont(as_skin, element->FirstChildElement("as_skin"));
 				return true;
 			}
 
@@ -629,6 +632,8 @@ namespace piper {
                     else // coordfix
                         set.getControlPt3dCont() = vcoord;
                 }
+                set.setWeights(weightsCont);
+                set.setAssociation(as_bone, as_skin);
                 // all points have been set, set the weight
                 set.setGlobalWeight(weight);
                 //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);

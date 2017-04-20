@@ -124,9 +124,9 @@ namespace piper {
 				std::string _name;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
-                double as_skin, as_bones;
                 VCoord vcoord;
                 double weight;
+                std::vector<double> weightsCont, as_bone, as_skin;
 			};
 
             /// \todo test it in FEModel_test
