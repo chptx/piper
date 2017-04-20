@@ -22,7 +22,7 @@ ModuleLayout {
     toolbar: ColumnLayout {
         ModuleToolWindowButton
         {
-            text:"\&ContourCL"
+            text:"\&Custom Personalization"
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }

@@ -99,6 +99,12 @@ GroupBox
 
             Component.onCompleted : checked = contextVtkDisplay.renderEdges
         }
+        ModuleToolWindowButton
+        {
+            iconSource: "qrc:///icon/clip.png"
+            tooltip: "Clipping Plane"
+            toolWindow: clippingPlaneWindow
+        }
         Button
         {
             iconSource: "qrc:///icon/reset-camera-x.png"
@@ -125,13 +131,7 @@ GroupBox
             {
                 contextVtkDisplay.SetCamera(2);
             }
-        }
-        ModuleToolWindowButton
-        {
-            iconSource: "qrc:///icon/clip.png"
-            tooltip: "Clipping Plane"
-            toolWindow: clippingPlaneWindow
-        }
+        }        
     }
 
     ClippingPlaneWindow

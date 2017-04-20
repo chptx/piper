@@ -107,6 +107,7 @@ namespace piper {
 							double target_circum = dim.second;
 							if (target_circum){
 								double scale = target_circum / br_circum;
+								cout << dim.first << " :: " << scale << std::endl;
 								changeContourBRCircumference(scale, dim.first);
 							}
 						}
@@ -878,7 +879,7 @@ namespace piper {
 				total_distance += distance;
 			}
 			// Getting original circumference by decreasing by scaling factor
-			total_distance = total_distance / pskeleton->SCALING_FACTOR;
+			total_distance = total_distance / (pskeleton->SCALING_FACTOR * 10);
 			return total_distance;
 		}
 

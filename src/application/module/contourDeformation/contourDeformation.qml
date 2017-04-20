@@ -7,65 +7,67 @@ import Piper 1.0
 import piper.ContourDeformation 1.0
 import VtkQuick 1.0
 
-ModuleLayout
-{
+ModuleLayout {
     objectName: "ContourDeformationModuleRoot"
     id: root
     anchors.fill: parent
-    ContourDeformation
-    {
+    ContourDeformation {
         id: myContourDeformation
     }
-    Component.onCompleted:
-    {
-        visible = true;
+    Component.onCompleted: {
+        visible = true
     }
-    content: DefaultVtkViewer { }
-    toolbar:
-    ColumnLayout
-    {
-        ModuleToolWindowButton
-        {
-            text:"\&Positioning"
+    content: DefaultVtkViewer {
+    }
+    toolbar: ColumnLayout {
+        ModuleToolWindowButton {
+            text: "\&Positioning"
             toolWindow: repositioningWindow
             shortcutChar: "Q"
         }
-        ModuleToolWindowButton
-        {
-            text:"\& Edit ContourCL "
+        ModuleToolWindowButton {
+            text: "\& Edit ContourCL "
             //enabled : false
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }
-        ModuleToolWindowButton
-        {
-            text:"\&Personalize"
+        ModuleToolWindowButton {
+            text: "\&Personalize"
             toolWindow: personalizationWindow
             shortcutChar: "P"
         }
-        ModuleToolWindowButton
-        {
-            text:"\&Help"
+        Button {
+            Layout.fillWidth: true
+            action: startContourPersonalization
+        }
+        ModuleToolWindowButton {
+            text: "\&Help"
             toolWindow: contourDeformationHelpWindow
             shortcutChar: "H"
-        }        
-        VtkViewerCommonTools
-        {
+        }
+        VtkViewerCommonTools {
             anchors.bottom: parent.bottom
         }
-        RepositioningWindow
-        {
+        RepositioningWindow {
             id: repositioningWindow
         }
-        PersonalizationWindow
-        {
+        PersonalizationWindow {
             id: personalizationWindow
         }
-        ContourCLWindow{
-            id:contourCLWindow
+        Action {
+            id: startContourPersonalization
+            text: "Contour Personalization"
+            tooltip: "Contour Based Personalization Module"
+            iconSource: "qrc:/icon/arrow-right.png"
+            onTriggered: {
+                contourPersonalizationAction.trigger()
+            }
         }
-        ContourDeformationHelp{
-            id:contourDeformationHelpWindow
+        ContourCLWindow {
+            id: contourCLWindow
+        }
+        ContourDeformationHelp {
+            id: contourDeformationHelpWindow
         }
     }
 }
