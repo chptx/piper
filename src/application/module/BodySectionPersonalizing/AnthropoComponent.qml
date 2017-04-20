@@ -168,8 +168,8 @@ ModuleToolWindow
                     valueComponent: compGroupParent.value_position
                     onValueFinalized: {
                         if (_myBodySectionPersonalizing !== null) {
-                            compGroupParent.value_position = positionComp.valueComponent
-                            _myBodySectionPersonalizing.currentComponentPosition = positionComp.valueComponent
+                            compGroupParent.value_position = value
+                            _myBodySectionPersonalizing.currentComponentPosition = value
                         }
                     }
                 }
@@ -210,8 +210,8 @@ ModuleToolWindow
                     updateValueWhileDragging: true
                     valueComponent: _used_Bone
                     onValueFinalized: {
-                        _used_Bone = valueComponent
-                        _myBodySectionPersonalizing.setUseBone( valueComponent)
+                        _used_Bone = value
+                        _myBodySectionPersonalizing.setUseBone( value)
                     }
                 }
                 SpinSliderComponent {
@@ -226,8 +226,8 @@ ModuleToolWindow
                     valueComponent: _used_Skin
                     updateValueWhileDragging: true
                     onValueFinalized: {
-                        _used_Skin = valueComponent
-                        _myBodySectionPersonalizing.setUseSkin( valueComponent)
+                        _used_Skin = value
+                        _myBodySectionPersonalizing.setUseSkin( value)
                     }
                 }
             }
@@ -284,7 +284,7 @@ ModuleToolWindow
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
-        height += 290
+        height += 260
         width += 140
         setCurrentWindowSizeFixed()
     }

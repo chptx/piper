@@ -51,8 +51,8 @@ Item {
             decimals: 1
             valueComponent: sectionProp.value_axialrot
             onValueFinalized: {
-                sectionProp.value_axialrot = valueComponent
-                _myBodySectionPersonalizing.setAnglerotationaxe( valueComponent)
+                sectionProp.value_axialrot = value
+                _myBodySectionPersonalizing.setAnglerotationaxe( value)
             }
 //            Connections {
 //                target: _myBodySectionPersonalizing
@@ -69,8 +69,8 @@ Item {
             decimals: 1
             valueComponent: sectionProp.value_tilt
             onValueFinalized: {
-                sectionProp.value_tilt = valueComponent
-                _myBodySectionPersonalizing.setAngletilt( valueComponent)
+                sectionProp.value_tilt = value
+                _myBodySectionPersonalizing.setAngletilt( value)
             }
 //            Connections {
 //                target: _myBodySectionPersonalizing
