@@ -58,7 +58,7 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode(double used_skin, d
     , m_isTargetComputed(false)
     , parent(nullptr)
     , m_position(0.0)
-    , m_cp_onparent(true)
+    , m_cp_onparent(false)
     , m_centerParent(false)
     , m_fromParent(false)
     , m_used_bones(used_bone)

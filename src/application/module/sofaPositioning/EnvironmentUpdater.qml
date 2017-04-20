@@ -7,9 +7,14 @@ QtObject {
             sofaScene.sofaPythonInteractor.call("displayInteractor", "updateEnvironment");
     }
 
+    function onSceneReseted() {
+        if (sofaScene.ready)
+            sofaScene.sofaPythonInteractor.call("displayInteractor", "updateAllEnvironmentPosition");
+    }
+
     function onEnvTranslated(name, x, y, z) {
         if (sofaScene.ready) {
-            sofaScene.sofaPythonInteractor.call("displayInteractor", "setEnvironmentPosition", name, x, y, z);
+            sofaScene.sofaPythonInteractor.call("displayInteractor", "setEnvironmentTranslation", name, x, y, z);
             sofaScene.step(); // TODO should not be required
         }
     }

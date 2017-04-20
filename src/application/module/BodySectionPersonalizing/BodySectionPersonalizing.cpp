@@ -294,20 +294,6 @@ namespace piper {
             , m_valueTarget(valuetarget)
         {}
         
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value)
-            : m_nameDimension(QString::fromStdString(dimName))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(value)
-        {}
-
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value, double valuetarget)
-            : m_nameDimension(QString::fromStdString(dimName))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(valuetarget)
-        {}
-        
         int BodyDimensionSourceTargetTable::columnCount(const QModelIndex &parent) const {
 			Q_UNUSED(parent);
 			return noOfColumns;
@@ -419,6 +405,7 @@ namespace piper {
             , m_anthroDisplay(std::make_shared<AnthropoModelDisplay>())
             , m_assBodycomponentSection(new ModelAssBodySection())
             , m_assBodycomponentSegment(new ModelAssBodySection())
+            , m_option(OPTION_SCALING::NONE)
         {
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
@@ -445,10 +432,8 @@ namespace piper {
 
             connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateCurrentSelection);
 
-            connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
             m_anthropoModel.setModel(&Context::instance().project().model());
-            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
             m_anthropoModel.setKrigingInterface(m_kriging.getKrigingInterface());
 
             connect(&m_kriging, &piper::kriging::Kriging::willPerformKriging, this, &BodySectionPersonalizing::updateControlPoints,
@@ -728,7 +713,7 @@ namespace piper {
                 }
                 else msgdim = " No body Dimension defined.";
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
-                m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+
                 pInfo() << DONE;
                 m_anthropoModel.resetSources();
             }
@@ -844,7 +829,7 @@ namespace piper {
         void BodySectionPersonalizing::updateHBMHeight()
         {
             // updaye anthropo height if necessary
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE)
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined())
                 Context::instance().project().model().metadata().anthropometry().height.setValue(m_anthropoModel.getTargetHeight());
         }
 
@@ -1119,25 +1104,6 @@ namespace piper {
                 emit this->anthropoModelChanged();
                 //emit this->currentComponentChanged();
             }
-        }
-
-        bool BodySectionPersonalizing::optionScaleSkeleton() const {
-            return m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE;
-        }
-
-        void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
-            if ((m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) == value.toBool())
-                return;
-            if (value.toBool())
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::CONTROLPOINT_SET);
-            else
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::NONE);
-            // option can not be set to true because of missing metdata, msg to the log
-            if (value.toBool() && (m_anthropoModel.getOptionScaleSkeleton() == OptionScaleSkeleton::NONE)) {
-                pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
-            }
-            emit this->optionScaleSkeletonChanged();
-            emit this->anthropoModelChanged();
         }
 
         bool BodySectionPersonalizing::isDefinedFromParent() const  {
@@ -1497,7 +1463,7 @@ namespace piper {
             }
 
             // create targets height
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined()) {
                 if (Context::instance().project().target().height.size() == 0) {
                     hbm::HeightTarget newheighttarget;
                     newheighttarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
@@ -1627,7 +1593,6 @@ namespace piper {
             emit this->currentComponentChanged();
 
  
-            emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
         }
 

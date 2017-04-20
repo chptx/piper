@@ -215,5 +215,6 @@
         <file>qml/Piper/ModuleButton.qml</file>
         <file>icon/module_background.png</file>
         <file>qml/Piper/BetaLabel.qml</file>
+        <file>module/child/Child.qml</file>
     </qresource>
 </RCC>

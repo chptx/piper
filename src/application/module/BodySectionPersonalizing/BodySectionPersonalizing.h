@@ -14,7 +14,12 @@ namespace piper {
 
     namespace anthropoPersonalizing {
 
-
+        enum class OPTION_SCALING {
+            ISOTROPIC = 0,     ///< 
+            PARAMETRIC,     ///< 
+            FIXBONES,
+            NONE,     ///< 
+        };
        
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}
@@ -164,7 +169,7 @@ namespace piper {
             Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
             Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
             Q_INVOKABLE double getTargetValue(const int &index) const { return items[index]->m_valueTarget; }
-			int rowCount(const QModelIndex &parent) const;
+            int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
 			QHash<int, QByteArray> roleNames() const;
 			enum Roles {
@@ -187,15 +192,6 @@ namespace piper {
 		protected:
 			int noOfColumns; // the number of columns in the table
 		};
-
-        struct ModelBodyLengthSourceTargetItem {
-            ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& compName, double value);
-            ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& compName, double value, double valuetarget);
-            QString m_nameDimension;
-            QString m_nameComp;
-            double m_valueSource;
-            double m_valueTarget;
-        };
 
         class ListModel : public QObject {
 			Q_OBJECT
@@ -316,11 +312,6 @@ namespace piper {
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
                 
                 /*!
-                *  \brief boolean to indicate if a global scaling of the skeleton is required to reach the target height
-                *
-                */
-                Q_PROPERTY(bool optionScaleSkeleton READ optionScaleSkeleton WRITE setOptionScaleSkeleton NOTIFY optionScaleSkeletonChanged)
-                /*!
                 *  \brief double property for target height
                 *
                 */
@@ -411,7 +402,6 @@ namespace piper {
 
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySectionSourceTarget();
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySegmentSourceTarget();
-            Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
             Q_INVOKABLE static bool isSegmentDimensionType(QString const& type);
 
 
@@ -451,7 +441,6 @@ namespace piper {
             bool centerScaleOnParent() const;
             double anglerotationaxe() const;
             double angletilt() const;
-            bool optionScaleSkeleton() const;
             QString targetHeight() const;
             anthropometricmodel::AnthropoModelDisplay *anthroDisplay();    
             void updateCurrentSelection();
@@ -484,24 +473,24 @@ namespace piper {
             // TARGETS
             void bodySectionSourceTargetChanged();
             void bodySegmentSourceTargetChanged();
-            void optionScaleSkeletonChanged();
             void targetHeightChanged() const;
 
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             std::shared_ptr<anthropometricmodel::AnthropoModelDisplay> m_anthroDisplay;
+            OPTION_SCALING m_option;
             piper::kriging::Kriging m_kriging;
 
-			//member model PROPERTY RELATED TO HBM in CONTEXT
-			ListModel* m_hbmlandmarks;
-			ListModel* m_hbmentities;
+            //member model PROPERTY RELATED TO HBM in CONTEXT
+            ListModel* m_hbmlandmarks;
+            ListModel* m_hbmentities;
             ListModel* m_hbmcontrolpoints;
 
             AnthropoTree* m_antrhopoTree;
             AnthropoTreeProxy* m_antrhopoTreeProxy;
             std::string m_currentComponent;
             ListModel* m_listBodySegment;
-			ListModel* m_listBodysection;			
+            ListModel* m_listBodysection;
             ModelTable* m_entity;
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;

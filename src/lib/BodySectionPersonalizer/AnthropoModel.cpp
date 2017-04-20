@@ -18,7 +18,6 @@ namespace piper
         AnthropoModel::AnthropoModel(piper::hbm::HumanBodyModel* hbmref, std::shared_ptr<IntermediateTargetsInterface> krigInterface)
             : m_hbm(hbmref)
             , m_krigingInterface(krigInterface)
-            , m_optionscaling(OptionScaleSkeleton::NONE)
             , m_targetHeight(0.0)
             , m_controlpointset("")
         {
@@ -350,18 +349,6 @@ namespace piper
             if (type_str.substr(0, 7) == "SECTION")
                 return false;
             return true;
-        }
-
-        void AnthropoModel::setOptionScaleSkeleton(OptionScaleSkeleton const& option) {
-            m_optionscaling = option;
-            //check again to see if height metadata is defined
-            if (m_optionscaling != OptionScaleSkeleton::NONE)
-            if (m_hbm->metadata().anthropometry().height.value() == 0.0)
-                m_optionscaling = OptionScaleSkeleton::NONE;
-        }
-
-        OptionScaleSkeleton const& AnthropoModel::getOptionScaleSkeleton() const {
-            return m_optionscaling;
         }
 
         void AnthropoModel::setTargetHeight(double const& value) {

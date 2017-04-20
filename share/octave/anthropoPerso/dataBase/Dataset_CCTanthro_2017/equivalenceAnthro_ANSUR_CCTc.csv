@@ -1,0 +1,32 @@
+Anthro_CCTc,Unit_CCTc,Anthro_ANSUR,Unit_ANSUR,Report_ANSUR
+Sexe,,GENDER,,
+Age,year,AGE-ANSUR88,year,
+Taille,cm,STATURE,mm,99
+Poids,kg,WEIGHT,kg,124
+o Largeur bassin,cm,,,
+*Distance bitrochantérienne,cm,HIP_BRTH,mm,65
+*Périmètre hanches,cm,WAIST_CIRC-OMPHALION,mm,114
+Périmètre tête,cm,HEAD_CIRC,mm,61
+Diamètre transverse tête,cm,HEAD_BRTH,mm,60
+Diamètre ant-post tête,cm,HEAD_LNTH,mm,62
+Hauteur vertex siège,cm,SITTING_HT,mm,93
+Hauteur acromion siège,cm,ACR_HT-SIT,mm,3
+**Diam ant-post thorax (aisselles),cm,CHEST_DEPTH,mm,36
+**Diam trans thorax (aisselles),cm,INTERSCYE I,mm,69
+Péri thorax (aisselles),cm,CHEST_CIRC_AT_SCYE,mm,34
+* Diam ant post thorax (ap xiph),cm,CHEST_DEPTH,mm,36
+Diam trans thorax (ap xiph),cm,CHEST_BRTH,mm,32
+Péri thorax (ap xiph),cm,CHEST_CIRC-BELOW_BUST_,mm,35
+Longueur bras,cm,SHOULDER_ELBOW_LNTH,mm,91
+o Longueur av-bras,cm,,,
+Longueur av-bras + main,cm,FOREARM-HAND_LENTH,mm,54
+** Longueur cuisse,cm,TROCHANTERION_HT minus PATELLA-MID_HT,mm,"107, 72"
+Longueur jambe,cm,KNEE_HT_-_SITTING,mm,73
+* Largeur épaules,cm,BIDELTOID_BRTH,mm,12
+o Hauteur tête cou,cm,SITTING_HT minus ACR_HT-SIT,mm,"93,3"
+o Longueur main,cm,,,
+o Longueur membre sup,cm,SHOULDER_ELBOW_LNTH plus FOREARM-HAND_LENTH,mm,"91,54"
+,,,,
+,,,,
+,,,,
+,In bold = no definition in pdf file,,,

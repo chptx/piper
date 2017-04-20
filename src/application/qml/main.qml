@@ -473,18 +473,17 @@ ApplicationWindow {
 
         function updateRecentScriptMenu() {
             menuScripting.clear();
-
             var item = menuScripting.addItem(runScriptAction.text);
             item.action = runScriptAction;
             item = menuScripting.addItem(runMostRecentScriptAction.text);
             item.action = runMostRecentScriptAction;
-
             menuScripting.addSeparator();
 
             for (var i=0; i<recentScriptsArgs.length; i++) {
                 if (recentScriptsArgs[i].length === 0)
                     continue;
                 var scriptPath = recentScriptsArgs[i][0];
+				
                 if (scriptPath.length > maxRecentScriptStringSize)
                     scriptPath = scriptPath.substring(scriptPath.length-maxRecentScriptStringSize, scriptPath.length);
                 item = menuScripting.addItem(i+": "+scriptPath);
@@ -578,6 +577,17 @@ ApplicationWindow {
             moduleSource: "qrc:///module/check/Check.qml"
             onTriggered: defaultLoadModule(checkAction);
         }
+		ModuleAction {
+            id: childAction
+            checkable: true
+            text: "Child"
+            letter: "C"
+            color: "magenta"
+            //shortcut: "Ctrl+Alt+C"
+            tooltip: "Perform custom scaling on child model"
+            moduleSource: "qrc:///module/child/Child.qml"
+            onTriggered: defaultLoadModule(childAction);
+        }
         ModuleAction {
             id: anthroPersoAction
             checkable: true
@@ -628,7 +638,7 @@ ApplicationWindow {
             checkable: true
             text: "Param"
 			letter: "P"
-			color: "deepskyblue"
+			color: "limegreen"
             tooltip: "Scaling Parameter"
             moduleSource: "qrc:///module/scalingParameter/scalingParameter.qml"
             onTriggered : defaultLoadModule(scalingParameterAction)
@@ -774,9 +784,11 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: krigingAction }
             MenuItem { action: contourDeformationAction }
+			MenuItem { action: scalingParameterAction }
             MenuSeparator { }
             MenuItem { action: meshoptimizingAction }
-            MenuItem { action: scalingParameterAction }
+			MenuSeparator { }
+			MenuItem { action: childAction }
         }
         Menu {
             id: menuScripting
@@ -888,6 +900,10 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     action: contourDeformationAction
                 }
+				ModuleButton {
+                    Layout.fillWidth: true
+                    action: scalingParameterAction
+                }
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
@@ -896,9 +912,13 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     action: meshoptimizingAction
                 }
-                ModuleButton {
+				Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
                     Layout.fillWidth: true
-                    action: scalingParameterAction
+                    property string labelText: "Custom" }
+				ModuleButton {
+                    Layout.fillWidth: true
+                    action: childAction
                 }
             }
 

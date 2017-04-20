@@ -113,6 +113,7 @@ set(QML_FILES
     qml/Piper/BetaLabel.qml
     qml/Piper/qmldir
     module/check/Check.qml
+	module/child/Child.qml
 #    module/check/SetOctaveFilesWindow.qml
 #
 # physics positioning
