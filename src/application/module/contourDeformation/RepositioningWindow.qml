@@ -116,7 +116,8 @@ ModuleToolWindow {
                                     chooseTargetType.visible = false
 
                                     targetListing.visible = false
-                                    processLandmarkTargets.visible = true
+                                    //processLandmarkTargets.visible = true
+                                    startPositioningUsingTargets.visible = true
                                     generateFullBodyContours.enabled = false
                                     root.setReposJointLabel(0)
                                     root.setReposSideLabel(0)
@@ -137,7 +138,7 @@ ModuleToolWindow {
                                     deformContoursButton.enabled = false
                                     root.enableReposParameters(true)
                                     processLandmarkTargets.visible = false
-
+                                    startPositioningUsingTargets.visible = false
 
                                 }
                             }
@@ -296,8 +297,33 @@ ModuleToolWindow {
                          root.functionTag = 1
                          myContourDeformation.useLandmarkTargetBusyIndicator();
                          processLandmarkTargets.visible = false
+                         startPositioningUsingTargets.visible = false
                          generateFullBodyContours.enabled = true
                          continueProcessingLandmarkTargets.visible = true
+                         processNextTarget.visible = true
+                         useTargetSwitch.enabled = false
+                    }else{
+                        messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
+                        messageDialog.visible = true
+                    }
+
+                }
+            }
+
+            Button{
+                id: startPositioningUsingTargets
+                visible: false
+                text:"Start Positioning Using Targets"
+                onClicked: {
+                    if(root.checkIfLandmarkTargetsArePresent()){
+                         root.functionTag = 11
+                         myContourDeformation.ui_initializeTargetsBusyIndicator();
+                         processLandmarkTargets.visible = false
+                         startPositioningUsingTargets.visible = false
+                         generateFullBodyContours.enabled = true
+                         continueProcessingLandmarkTargets.visible = true
+                         processNextTarget.visible = true
+                         processNextTarget.enabled = true
                          useTargetSwitch.enabled = false
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
@@ -477,6 +503,30 @@ ModuleToolWindow {
                                     myContourDeformation.setResultinHistory(string)
                                     root.functionTag = -1
                                 }
+                                // for ui_initializeTargetsBusyIndicator
+                                if(root.functionTag === 11 ) {
+                                    var reposFunc, reposType, reposSide, possibleAngle, computedAngle, angleLimit
+                                    var vals = myContourDeformation.ui_getReposParameters()
+                                    reposFunc  = parseInt(vals[0])
+                                    reposType  = parseInt(vals[1])
+                                    reposSide  = parseInt(vals[2])
+                                    possibleAngle = parseFloat(vals[3])
+                                    computedAngle = parseFloat(vals[4])
+                                    angleLimit = parseFloat(vals[5])
+                                    if(reposFunc!== -1){
+                                        console.log(" Positioning parameters : "+ reposFunc +reposType + reposSide + possibleAngle + computedAngle + angleLimit)
+                                    }else{
+                                        messageDialog.text = " Positioning complete !"
+                                        messageDialog.visible = true
+                                        generateFullBodyContours.enabled = false
+                                        useTargetSwitch.enabled = true
+                                        root.setReposJointLabel(0)
+                                        root.setReposSideLabel(0)
+                                        root.setReposTypeLabel(0)
+                                        root.setReposAngleLabel(0)
+                                    }
+                                    root.functionTag = -1
+                                }
                                 // for useLandmarkTargetBusyIndicator()
                                 if(root.functionTag === 1 ) {
                                     var joint, type, side=0, angle
@@ -536,8 +586,10 @@ ModuleToolWindow {
                                 useTargetSwitch.checked = true
                                 processLandmarkTargets.enabled = true
                                 processLandmarkTargets.visible = true
+                                startPositioningUsingTargets.visible = true
                                 useTargetSwitch.enabled = true
                                 continueProcessingLandmarkTargets.visible = false
+                                processNextTarget.visible = false
                                 generateFullBodyContours.enabled = false
                                 deformContoursButton.enabled = false
                                 reposButton.enabled = false
@@ -551,8 +603,11 @@ ModuleToolWindow {
                                 useTargetSwitch.enabled = true
                                 processLandmarkTargets.enabled = true
                                 processLandmarkTargets.visible = false
+                                startPositioningUsingTargets.visible = false
                                 continueProcessingLandmarkTargets.visible = false
                                 continueProcessingLandmarkTargets.enabled = false
+                                processNextTarget.visible = false
+                                processNextTarget.enabled = false
                                 useTargetSwitch.checked = false
                                 root.enableReposParameters(true)
                                 generateFullBodyContours.enabled = true
@@ -652,6 +707,7 @@ ModuleToolWindow {
                                 root.setReposTypeLabel(0)
                                 root.setReposAngleLabel(0)
                                 continueProcessingLandmarkTargets.enabled = true
+                                processNextTarget.enabled = true
                             }
 
                         }
@@ -675,7 +731,22 @@ ModuleToolWindow {
 
                         }
                     }
+                    Button{
+                        id: processNextTarget
+                        Layout.fillWidth: true
+                        enabled: false
+                        visible: false
+                        text:"Process Next Target"
+                        onClicked: {
+                                 root.functionTag = 11
+                                 myContourDeformation.ui_processNextTargetBusyIndicator()
+                                 generateFullBodyContours.enabled = true
+                                 //processNextTarget.enabled = false
+                                 if(useTargetSwitch.checked===false)
+                                    useTargetSwitch.enabled = false
 
+                        }
+                    }
                 }
             }
         }
@@ -872,6 +943,12 @@ ModuleToolWindow {
         GroupBox{
             height:parent.height;
             ColumnLayout{
+                    Button{
+                        text: "Create current target file ";
+                        onClicked: {
+                            myContourDeformation.createLandmarkTargetFile()
+                        }
+                    }
                     RowLayout{
                         Label{text:"CL element : "}
                         SpinBox {
