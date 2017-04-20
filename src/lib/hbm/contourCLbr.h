@@ -19,7 +19,7 @@ namespace piper {
 		* @brief A class which defines the basic datastructure of Contour based Body Regions in HumanBody.
 		* Each body region is associated with a vector of Children Joints.
 		*
-		* @author Aditya Chhabra @date 2016 
+		* @author Aditya Chhabra @date 2016
 		*/
 
 		class ContourCLj;
@@ -29,18 +29,19 @@ namespace piper {
 
 			ContourCLbr();
 			~ContourCLbr();
-            
-      
+
+
 			std::string name;
 			std::vector<std::string> cplandmarks;
 			std::vector<Eigen::Vector3d> ctrlpts;
 			std::vector<ContourCLj*> childrenjts;
 			std::string circumf;
 			std::vector<std::string> circumfvec;
+			std::map<std::string, std::map<std::string, std::string>> dimensions;
 			std::vector<Contour*> brcont;
-            bool flexible;
-            std::string skingenericmetadata;
-            std::string fleshgenericmetadata;
+			bool flexible;
+			std::string skingenericmetadata;
+			std::string fleshgenericmetadata;
 			std::string description;
 			std::vector<std::string> cplandmarks_info;
 			std::vector<std::string> circumfvec_info;
@@ -58,7 +59,7 @@ namespace piper {
 			std::vector<std::string> dof3_info;
 			std::vector<std::string> reference_landmark;
 			std::vector<std::string> reference_landmark_info;
-            bool Isprocessed;
+			bool Isprocessed;
 			double brangle;
 
 			std::string display_name;
@@ -82,7 +83,7 @@ namespace piper {
 			double dof3_limit_max;
 			double dof3_limit_min;
 
-        public:
+		public:
 			void setName(std::string name);
 			void setBodyRegionLandmarks(std::vector<std::string>);
 			void addChildJoint(ContourCLj*);

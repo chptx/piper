@@ -26,11 +26,20 @@ ModuleLayout {
             toolWindow: contourCLWindow
             shortcutChar: "C"
         }
+        ModuleToolWindowButton
+        {
+            text:"\&Target Personalization"
+            toolWindow: targetsWindow
+            shortcutChar: "T"
+        }
         VtkViewerCommonTools {
             anchors.bottom: parent.bottom
         }
     }
     ContourCLWindow{
         id:contourCLWindow
+    }
+    TargetsWindow{
+        id:targetsWindow
     }
 }

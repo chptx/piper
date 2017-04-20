@@ -51,6 +51,7 @@ namespace piper {
 				if (pskeleton->ReadContourCL(file) == true)
 				{
 					pskeleton->ComputeSkeleton();
+					getDimensions();
 				}
 				else
 					pCritical() << "file parsing error";
@@ -91,26 +92,26 @@ namespace piper {
 
 		void ContourPersonalization::scaleBRContours(float scale_value, QString name){
 			resetContours(); // Reset contours before scaling
-
 			std::string contour_name = name.toStdString();
-			std::string br = getContourBR(contour_name);
-			std::vector<std::string> contours = getBRContours(br);
-			ptrdiff_t pos = std::find(contours.begin(), contours.end(), contour_name) - contours.begin();
+			std::string br_name = getContourBR(contour_name);
+			changeContourBRCircumference(scale_value, br_name, contour_name);
+		}
 
-			float factor = (scale_value - 1) / pos;
-			float max_factor = (scale_value - 1) / (contours.size() - pos - 1);
-
-			int i = 0;
-			for (auto const& value : contours) {
-				if (i <= pos){
-					float scl = 1 + (factor * i);
-					scaleContour(scl, QString::fromStdString(value));
+		void ContourPersonalization::scaleTargetContourBR(){
+			resetContours(); // Reset contours before scaling
+			if (!Context::instance().project().model().empty()) {
+				if (contourBRCircumferenceAnsurValues.size() > 0){
+					for (auto const& dim : contourBRCircumferenceAnsurValues) {
+						double br_circum = getContourBRCircumference(dim.first);
+						if (br_circum > 0){
+							double target_circum = dim.second;
+							if (target_circum){
+								double scale = target_circum / br_circum;
+								changeContourBRCircumference(scale, dim.first);
+							}
+						}
+					}
 				}
-				else{
-					float scl = 1 + (max_factor * (contours.size() - i - 1));
-					scaleContour(scl, QString::fromStdString(value));
-				}
-				i++;
 			}
 		}
 
@@ -196,6 +197,72 @@ namespace piper {
 				}
 				vec_point.clear();
 
+				refreshDisplay();
+			}
+		}
+
+		void ContourPersonalization::personalizeTargetsBusyIndicator()
+		{
+			if (!Context::instance().project().model().empty()) {
+				Context::instance().performAsynchronousOperation(std::bind(&ContourPersonalization::personalizeTargets, this), false, false, false, false, false);
+			}
+		}
+
+		void ContourPersonalization::personalizeTargets(){
+			if (!Context::instance().project().model().empty()) {
+
+				bool is_br_name = false;
+				for (auto const& dim : contourBRCircumferenceAnsur) {
+					auto contours = getBRContours(dim.first);
+					if (contours.size() >= 2){
+						QString name = QString::fromStdString(contours.at(0));
+						saveBRContours(name, is_br_name);
+
+						std::string br_name;
+						if (!is_br_name){
+							br_name = getContourBR(name.toStdString());
+						}
+						else{
+							br_name = name.toStdString();
+						}
+
+						std::string file_name = "perso_file";
+						repo.write_delaunay_input_file_3(file_name + "_initial.k", true, initial_contour_data[getContourBR(name.toStdString())]);
+						repo.write_delaunay_input_file_3(file_name + "_final.k", true, final_contour_data[getContourBR(name.toStdString())]);
+
+						std::vector<NodePtr> nodes_vector;
+						std::vector<std::string> contour_names = getBRContours(br_name);
+
+						int i = 0;
+						for (auto const& contour : contour_names) {
+							if (i > 2 && i <= contour_names.size()){
+								getNodesWithinBounds(contour_names.at(i - 1), contour_names.at(i), &nodes_vector);
+							}
+							i++;
+						}
+
+						//Remove duplicate nodes
+						set<NodePtr> s(nodes_vector.begin(), nodes_vector.end());
+						nodes_vector.assign(s.begin(), s.end());
+
+						// Translation of all child body regions
+						if (is_br_name){
+							translateContourBRChildren(br_name);
+						}
+
+						std::vector<point> vec_point;
+						vec_point = dmp.call_delaunay(file_name + "_initial.node", file_name + "_final.node", nodes_vector);
+
+						for (int i = 0; i < vec_point.size(); i++){
+							NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
+							double x = vec_point.at(i).p_x;
+							double y = vec_point.at(i).p_y;
+							double z = vec_point.at(i).p_z;
+							p->setCoord(x, y, z);
+						}
+						vec_point.clear();
+					}
+				}
 				refreshDisplay();
 			}
 		}
@@ -298,9 +365,36 @@ namespace piper {
 
 		void ContourPersonalization::loadTargets() {
 			pInfo() << START << "Load anthropometricDimension targets";
-			for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
-				cout << bodysectiondimtarget.name() << std::endl;
+			// Fill data
+			contourBRCircumferenceAnsurValues.clear();
+			contourBRLengthAnsurValues.clear();
+			//Fill Circumference
+			for (auto const& dim : contourBRCircumferenceAnsur) {
+				bool flag = false;
+				for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
+					if (bodysectiondimtarget.name() == dim.second){
+						contourBRCircumferenceAnsurValues[dim.first] = bodysectiondimtarget.value();
+						flag = true;
+					}
+				}
+				if (!flag){
+					contourBRCircumferenceAnsurValues[dim.first] = 0;
+				}
 			}
+			//Fill Length
+			for (auto const& dim : contourBRLengthAnsur) {
+				bool flag = false;
+				for (hbm::AnthropometricDimensionTarget const& bodysectiondimtarget : Context::instance().project().target().anthropometricDimension) {
+					if (bodysectiondimtarget.name() == dim.second){
+						contourBRLengthAnsurValues[dim.first] = bodysectiondimtarget.value();
+						flag = true;
+					}
+				}
+				if (!flag){
+					contourBRLengthAnsurValues[dim.first] = 0;
+				}
+			}
+			emit Context::instance().metadataChanged();
 			pInfo() << DONE;
 		}
 #pragma endregion
@@ -332,14 +426,6 @@ namespace piper {
 		}
 
 		/// <summary>
-		/// Fill Contour Circumferences QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Contour Circumferences</returns>
-		QList<double> ContourPersonalization::getContourCircumferenceList(){
-			return contourCircumferenceList;
-		}
-
-		/// <summary>
 		/// Fill ContouBR QML List
 		/// </summary>
 		/// <returns>QList of QStings containing ContouBR Names</returns>
@@ -352,6 +438,132 @@ namespace piper {
 				QList<QString> datalist;
 				return datalist;
 			}
+		}
+
+		/// <summary>
+		/// Fill Contour Circumferences QML List
+		/// </summary>
+		/// <returns>QList of QStings containing Contour Circumferences</returns>
+		QList<double> ContourPersonalization::getContourCircumferenceList(){
+			return contourCircumferenceList;
+		}
+
+		/// <summary>
+		/// Fill ContourBR Circumferences QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContourBR Circumferences</returns>
+		QList<double> ContourPersonalization::getContourBRCircumferenceList()
+		{
+			QList<double> datalist;
+			if (!Context::instance().project().model().empty()) {
+				for (auto const& dim : contourBRCircumferenceAnsur) {
+					datalist.append(getContourBRCircumference(dim.first));
+				}
+			}
+			return datalist;
+		}
+
+		/// <summary>
+		/// Fill ContourBR Circumference Target Name QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContourBR Circumference Target Names</returns>
+		QList<QString> ContourPersonalization::getContourBRCircumferenceTargetList(bool get_name)
+		{
+			QList<QString> datalist;
+			if (!Context::instance().project().model().empty()) {
+				for (auto const& dim : contourBRCircumferenceAnsur) {
+					std::string val;
+					if (get_name){
+						val = dim.first;
+					}
+					else{
+						val = dim.second;
+					}
+					datalist.append(QString::fromStdString(val));
+				}
+			}
+			return datalist;
+		}
+
+		/// <summary>
+		/// Fill ContourBR Circumferenc Target Value QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContourBR Circumference Target Values</returns>
+		QList<double> ContourPersonalization::getContourBRCircumferenceTargetValueList()
+		{
+			QList<double> datalist;
+			if (!Context::instance().project().model().empty()) {
+				if (contourBRCircumferenceAnsurValues.size() > 0){
+					for (auto const& dim : contourBRCircumferenceAnsurValues) {
+						datalist.append(dim.second);
+					}
+				}
+				else{
+					for (auto const& dim : contourBRCircumferenceAnsur) {
+						datalist.append(0);
+					}
+				}
+			}
+			return datalist;
+		}
+
+		/// <summary>
+		/// Fill ContourBR Lengths QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContourBR Lengths</returns>
+		QList<double> ContourPersonalization::getContourBRLengthList()
+		{
+			QList<double> datalist;
+			if (!Context::instance().project().model().empty()) {
+				for (auto const& dim : contourBRLengthAnsur) {
+					datalist.append(getContourBRLength(dim.first));
+				}
+			}
+			return datalist;
+		}
+
+		/// <summary>
+		/// Fill ContourBR Length Target Name QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContourBR Length Target Names</returns>
+		QList<QString> ContourPersonalization::getContourBRLengthTargetList(bool get_name)
+		{
+			QList<QString> datalist;
+			if (!Context::instance().project().model().empty()) {
+				for (auto const& dim : contourBRLengthAnsur) {
+					std::string val;
+					if (get_name){
+						val = dim.first;
+					}
+					else{
+						val = dim.second;
+					}
+					datalist.append(QString::fromStdString(val));
+				}
+			}
+			return datalist;
+		}
+
+		/// <summary>
+		/// Fill ContourBR Length Target Value QML List
+		/// </summary>
+		/// <returns>QList of QStings containing ContourBR Length Target Values</returns>
+		QList<double> ContourPersonalization::getContourBRLengthTargetValueList()
+		{
+			QList<double> datalist;
+			if (!Context::instance().project().model().empty()) {
+				if (contourBRLengthAnsurValues.size() > 0){
+					for (auto const& dim : contourBRLengthAnsurValues) {
+						datalist.append(dim.second);
+					}
+				}
+				else{
+					for (auto const& dim : contourBRLengthAnsur) {
+						datalist.append(0);
+					}
+				}
+			}
+			return datalist;
 		}
 #pragma endregion
 #pragma region Functions
@@ -625,9 +837,10 @@ namespace piper {
 			vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 			points = getContourActorPoints(contour_name);
 			int NumPts = points->GetNumberOfPoints();
-			double p1[3], p2[3], total_distance = 0;
+			double total_distance = 0;
 			for (int i = 0; i < NumPts; i++)
 			{
+				double p1[3], p2[3];
 				if (i == NumPts - 1){
 					points->GetPoint(i, p1);
 					points->GetPoint(0, p2);
@@ -647,13 +860,108 @@ namespace piper {
 			return total_distance;
 		}
 
+		double ContourPersonalization::getContourBRCircumference(std::string br_name){
+			auto br_contours = getBRContours(br_name);
+			double circum = 0;
+			if (br_contours.size() >= 2){
+				circum = getContourCircumference(br_contours.at(std::floor(br_contours.size() / 2)));
+			}
+			return circum;
+		}
+
+		double ContourPersonalization::getContourBRLength(std::string br_name){
+			auto contours = getBRContours(br_name);
+			string contour1, contour2;
+			contour1 = contours.at(0);
+			contour2 = contours.at(contours.size() - 1);
+
+			double length = distance2BetweenContourActors(contour1, contour2);
+			return length;
+		}
+
 		void ContourPersonalization::doLoadTargetsFromFile(std::string const& targetFile)
 		{
 			Context::instance().project().loadTarget(targetFile);
 			loadTargets();
 		}
-#pragma endregion
 
+		void ContourPersonalization::getDimensions()
+		{
+			contourBRDimensions.clear();
+
+			std::queue<ContourCLbr*> local;
+			local.push(m_meta.ctrl_line.root);
+
+			while (local.size() != 0)
+			{
+				ContourCLbr* current_br = local.front();
+				local.pop();
+				contourBRDimensions[current_br->name] = current_br->dimensions;
+				//Push Next skeleton element
+				for (int i = 0; i < current_br->childrenjts.size(); i++)
+				{
+					local.push(current_br->childrenjts.at(i)->childbodyregion);
+				}
+			}
+
+			// Filling respective maps
+			contourBRCircumferenceAnsur.clear();
+			contourBRCircumferenceGebod.clear();
+			contourBRLengthAnsur.clear();
+			contourBRLengthGebod.clear();
+			for (auto const& br : contourBRDimensions) {
+				for (auto const& dim : br.second) {
+					if (dim.first == "CIRCUMFERENCE"){
+						for (auto const& src : dim.second) {
+							if (src.first == "ANSUR"){
+								contourBRCircumferenceAnsur[br.first] = src.second;
+							}
+							else if (src.first == "GEBOD"){
+								contourBRCircumferenceGebod[br.first] = src.second;
+							}
+						}
+					}
+					else if (dim.first == "LENGTH"){
+						for (auto const& src : dim.second) {
+							if (src.first == "ANSUR"){
+								contourBRLengthAnsur[br.first] = src.second;
+							}
+							else if (src.first == "GEBOD"){
+								contourBRLengthGebod[br.first] = src.second;
+							}
+						}
+					}
+				}
+			}
+			emit Context::instance().metadataChanged();
+		}
+
+		void ContourPersonalization::changeContourBRCircumference(double scale_value, std::string br_name, std::string contour_name){
+			std::vector<std::string> contours = getBRContours(br_name);
+			if (contours.size() >= 2){
+				if (contour_name == ""){
+					contour_name = contours.at(std::floor(contours.size() / 2));
+				}
+				ptrdiff_t pos = std::find(contours.begin(), contours.end(), contour_name) - contours.begin();
+
+				float factor = (scale_value - 1) / pos;
+				float max_factor = (scale_value - 1) / (contours.size() - pos - 1);
+
+				int i = 0;
+				for (auto const& value : contours) {
+					if (i <= pos){
+						float scl = 1 + (factor * i);
+						scaleContour(scl, QString::fromStdString(value));
+					}
+					else{
+						float scl = 1 + (max_factor * (contours.size() - i - 1));
+						scaleContour(scl, QString::fromStdString(value));
+					}
+					i++;
+				}
+			}
+		}
+#pragma endregion
 	}
 }
 

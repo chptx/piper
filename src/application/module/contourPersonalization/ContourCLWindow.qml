@@ -83,18 +83,6 @@ ModuleToolWindow {
                     }
                 }
             }
-            RowLayout{
-                Button {
-                    id: loadtargetButton
-                    Layout.fillWidth : true
-                    action: loadtargetAction
-                }
-                Button {
-                    id: importtargetButton
-                    Layout.fillWidth : true
-                    action: importTargetAction
-                }
-            }
         }
 
         RowLayout {

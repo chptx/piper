@@ -43,18 +43,29 @@ namespace piper {
 			void contourDisplay(int visible);
 
 			void scaleBRContours(float scale_value, QString name);
+			void scaleTargetContourBR();
 			void resetContours();
 			void saveBRContours(QString contour_name, bool is_br_name = false);
 			void personalizeBusyIndicator(QString name, bool is_br_name = false);
 			void personalize(QString contour_name, bool is_br_name = false);
+			void personalizeTargetsBusyIndicator();
+			void personalizeTargets();
 			double contourBRLength(QString br_name);
 			void changeContourBRLength(QString br_name, double length, bool forward_direction = true);
 			void scaleContourBRLength(float scale, QString br_name);
 
 			//Tables
 			QList<QString> getContourActorList();
-			QList<double> getContourCircumferenceList();
 			QList<QString> getContourBRList();
+			QList<double> getContourCircumferenceList();
+
+			QList<double> getContourBRCircumferenceList();
+			QList<QString> getContourBRCircumferenceTargetList(bool get_name = false);
+			QList<double> getContourBRCircumferenceTargetValueList();
+
+			QList<double> getContourBRLengthList();
+			QList<QString> getContourBRLengthTargetList(bool get_name = false);
+			QList<double> getContourBRLengthTargetValueList();
 
 			// TARGETS
 			Q_INVOKABLE void loadTargets();
@@ -79,6 +90,10 @@ namespace piper {
 			void translateContourBRChildren(std::string br_name);
 			std::vector<std::string> getContourBRChildren(std::string br_name);
 			double getContourCircumference(std::string contour_name);
+			double getContourBRCircumference(std::string br_name);
+			double getContourBRLength(std::string br_name);
+			void getDimensions();
+			void changeContourBRCircumference(double scale_value, std::string br_name, std::string contour_name = "");
 
 			//TARGETS
 			void doLoadTargetsFromFile(std::string const& targetFile);
@@ -108,6 +123,14 @@ namespace piper {
 			QList<QString> contourBRList;
 
 			double total_translation[3];
+
+			std::map<std::string, std::map<std::string, std::map<std::string, std::string>>> contourBRDimensions;
+			std::map<std::string, std::string> contourBRCircumferenceAnsur;
+			std::map<std::string, double> contourBRCircumferenceAnsurValues;
+			std::map<std::string, std::string> contourBRCircumferenceGebod;
+			std::map<std::string, std::string> contourBRLengthAnsur;
+			std::map<std::string, double> contourBRLengthAnsurValues;
+			std::map<std::string, std::string> contourBRLengthGebod;
 		};
 	}
 }

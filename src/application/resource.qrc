@@ -145,6 +145,7 @@
         <file>module/contourDeformation/PersonalizationHelp.qml</file>
 		<file>module/contourPersonalization/ContourPersonalization.qml</file>
 		<file>module/contourPersonalization/ContourCLWindow.qml</file>
+		<file>module/contourPersonalization/TargetsWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>module/check/SetOctaveFilesWindow.qml</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
