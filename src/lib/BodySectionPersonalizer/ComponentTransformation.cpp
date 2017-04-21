@@ -33,10 +33,6 @@ Eigen::Matrix3Xd ComponentTransformation::apply(Eigen::Matrix3Xd const& points, 
 }
 
 void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local) {
-    set(offset, scalefactors, local, local);
-}
-
-void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local, Transf const& localtarget) {
     //
     setIdentity();
     m_type = TransformationType::SCALING;
@@ -58,6 +54,32 @@ void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::
     translate.translation() = parenttransf * local.translation();
     translate2.translation() = local.translation();
     m_scalingTransf = translate * rotate * translate2.inverse();
+    m_scalingTransf = m_scalingTransf * local * tmp * local.inverse();
+}
+
+void ComponentTransformation::set(ComponentTransformation const& offset, Eigen::Vector3d const& scalefactors, Transf const& local, Transf const& localtarget) {
+    // don't care of history scaling transformation, it is broken by setting landmarks
+    setIdentity();
+    m_type = TransformationType::SCALING;
+    // scaling
+    Eigen::Vector3d sc;
+    Transf tmp;
+    tmp.setIdentity();
+    sc[0] = ((scalefactors[0] == 0.0) ? 1.0 : scalefactors[0]);
+    sc[1] = ((scalefactors[1] == 0.0) ? 1.0 : scalefactors[1]);
+    sc[2] = ((scalefactors[2] == 0.0) ? 1.0 : scalefactors[2]);
+    tmp = tmp * sc.asDiagonal();
+    // apply offset 
+    //Transf rotate, translate, translate2, parenttransf;
+    //parenttransf = offset.m_scalingTransf;
+    //rotate.setIdentity();
+    //translate.setIdentity();
+    //translate2.setIdentity();
+    //rotate.linear() = parenttransf.rotation();
+    //translate.translation() = parenttransf * local.translation();
+    //translate2.translation() = local.translation();
+    //m_scalingTransf = translate * rotate * translate2.inverse();
+    m_scalingTransf.setIdentity();
     m_scalingTransf = m_scalingTransf * localtarget * tmp * local.inverse();
 }
 
