@@ -158,6 +158,7 @@ TEST(anthropomodel_test, test_landmarktargets) {
     anthropomodel.setLandmarksTarget(taretlist.landmark);
     EXPECT_TRUE(anthropomodel.getFreeLandmarksSource().size()== 4);
     EXPECT_TRUE(anthropomodel.getFreeLandmarksTargets().size() == 4);
+    EXPECT_TRUE(anthropomodel.getSegmentLandmarksTargets().size() == 2);
     EXPECT_TRUE(anthropomodel.getFreeLandmarksTargets().at("end_seg2").use_bone == 0.321);
     EXPECT_TRUE(anthropomodel.getFreeLandmarksTargets().at("end_seg2").use_skin == 0.123);
     EXPECT_TRUE(anthropomodel.getFreeLandmarksTargets().at("point_inf").use_bone == 0.5);
