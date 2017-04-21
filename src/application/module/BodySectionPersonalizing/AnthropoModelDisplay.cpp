@@ -17,7 +17,6 @@ namespace piper {
             m_display->SetDisplayMode(DISPLAY_MODE::ENTITIES);
             m_display->ActivateDisplayMode(DISPLAY_MODE::AXES);
             m_display->ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
-            m_display->Refresh();
         }
 
         AnthropoModelDisplay::~AnthropoModelDisplay() {
