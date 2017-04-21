@@ -131,6 +131,7 @@ public:
 class HBM_EXPORT LandmarkTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
 
+    LandmarkTarget();
     /** the key of the map is the coordinate index, it must be in [0,2]
      * {0:"x"},{1:"y"},{2:"z"}
      */
@@ -158,10 +159,15 @@ public:
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
+    double const& getKrigingUseBone() const;
+    void setKrigingUseBone(double const& value);
+
+
 protected:
     /// the coordinate
     ValueType m_value;
     virtual void doConvertToUnit(units::Length targetLengthUnit);
+    double m_kriging_use_bone;
 };
 
 /** A generic class to represent a transformation target.
