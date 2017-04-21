@@ -649,6 +649,15 @@ ApplicationWindow {
             moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
             onTriggered: defaultLoadModule(contourDeformationAction)
         }
+        ModuleAction {
+            id: contourPersonalizationAction
+            checkable: true
+            text: qsTr("Contour")
+            tooltip: qsTr("Contour")
+            iconSource: "qrc:///icon/module_contour_deformation.png"
+            moduleSource: "qrc:///module/contourPersonalization/ContourPersonalization.qml"
+            onTriggered: defaultLoadModule(contourPersonalizationAction)
+        }
     }
 
             

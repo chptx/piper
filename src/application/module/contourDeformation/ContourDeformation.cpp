@@ -3678,7 +3678,7 @@ namespace piper {
 				m_tsynth.updateElementStatus(currentElementIndex+1, 0);
 			}
 			// Checking if the calculated angle is less than the threshold, if yes then moving on to the next repositioning 
-			double threshold_angle = 2.0;
+			double threshold_angle = 3.0;
 			double angleCalculated = fabs(m_tsynth.reposParameters.at(3));
 			if (angleCalculated < threshold_angle)
 				processNextTarget();

@@ -120,10 +120,10 @@ ModuleToolWindow {
                                     processNextTarget.enabled = false
                                     generateFullBodyContours.enabled = false
                                     root.enableReposParameters(false)
-                                    //root.setReposJointLabel(0)
-                                    //root.setReposSideLabel(0)
-                                    //root.setReposTypeLabel(0)
-                                    //root.setReposAngleLabel(0)
+                                    root.setReposJointLabel(0)
+                                    root.setReposSideLabel(0)
+                                    root.setReposTypeLabel(0)
+                                    root.setReposAngleLabel(0)
                                 }else{
                                     generateFullBodyContours.enabled = true
                                     root.setReposJointLabel(-1)
@@ -155,40 +155,33 @@ ModuleToolWindow {
                             height:parent.height;
                         ColumnLayout{
                                 RowLayout{
-                                Label{text:"Model Opacity : "}
-                                SpinBox {
-                                    id: fullModelOpacity;
-                                    decimals: 2
-                                    minimumValue: 0.00
-                                    maximumValue: 1.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                        myContourDeformation.setOpacity(fullModelOpacity.value);
+                                    Label{text:"Model Opacity : "}
+                                    SpinBox {
+                                        id: fullModelOpacity;
+                                        decimals: 2
+                                        minimumValue: 0.00
+                                        maximumValue: 1.00
+                                        stepSize: 0.10
+                                        value: 1.00
+                                        onValueChanged: {
+                                            myContourDeformation.setOpacity(fullModelOpacity.value);
+                                        }
                                     }
                                 }
-                            }
-
-                        }
-                    }
-                    GroupBox{
-                            height:parent.height;
-                        ColumnLayout{
                                 RowLayout{
-                                Label{text:"ContourCL Opacity : "}
-                                SpinBox {
-                                    id: clOpacity;
-                                    decimals: 2
-                                    minimumValue: 0.00
-                                    maximumValue: 1.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                        myContourDeformation.setCLOpacity(clOpacity.value);
+                                    Label{text:"ContourCL Opacity : "}
+                                    SpinBox {
+                                        id: clOpacity;
+                                        decimals: 2
+                                        minimumValue: 0.00
+                                        maximumValue: 1.00
+                                        stepSize: 0.10
+                                        value: 1.00
+                                        onValueChanged: {
+                                            myContourDeformation.setCLOpacity(clOpacity.value);
+                                        }
                                     }
                                 }
-                            }
-
                         }
                     }
                 }
@@ -516,14 +509,15 @@ ModuleToolWindow {
                                     }else if(possibleAngle > 1 || possibleAngle <-1 ){
                                         reposJointLabel.text = "Joint : "+jointComboBox.model[reposFunc-1]
                                         reposTypeLabel.text = "Type : "+typeComboBox.model[reposType]
-                                        reposSideLabel = "Side : "+sideComboBox.model[reposSide]
+                                        setReposSideLabel(reposSide+1)
                                         setReposAngleLabel(possibleAngle)
                                         console.log(" Positioning parameters : reposFunc = "+ reposFunc+" reposType = "+reposType+" reposSide = "+ reposSide+" possibleAngle = "+ possibleAngle+" computedAngle = "+computedAngle+" angleLimit = "+angleLimit)
                                         messageDialog.text =   " Joint to be positioned : "+jointComboBox.model[reposFunc-1]
                                         messageDialog.text += "\n Type of movement       : "+typeComboBox.model[reposType]
                                         messageDialog.text += "\n Angle computed         : "+angle.value
                                         messageDialog.visible = true
-                                    }else if( !(possibleAngle < 1 && possibleAngle>-1 )){
+                                    }else if( possibleAngle < 1 && possibleAngle>-1 ){
+                                        console.log(" Positioning Complete")
                                         messageDialog.text = " Positioning complete !"
                                         messageDialog.visible = true
                                         generateFullBodyContours.enabled = false
@@ -950,7 +944,7 @@ ModuleToolWindow {
             }
         }
         GroupBox{
-            visible: false
+            //visible: false
             height:parent.height;
             ColumnLayout{
                     Button{
@@ -1236,8 +1230,9 @@ ModuleToolWindow {
             angle.visible = false
             if(angleValue==0)
                 angleLabel.text = "Angle : "
-            else
-                angleLabel.text = "Angle : "+angleValue
+            else{
+                angleLabel.text = "Angle : "+angleValue.toFixed(2)
+            }
         }
     }
 

@@ -11,25 +11,25 @@ using namespace piper::hbm;
 namespace piper {
 	namespace contours {
 
-        ParseContourCL::ParseContourCL() {
+		ParseContourCL::ParseContourCL() {
 		}
 
-        ParseContourCL::~ParseContourCL()
+		ParseContourCL::~ParseContourCL()
 		{
 		}
 
 
 		bool  ParseContourCL::skeleParse(tinyxml2::XMLElement* element, ContourCLj* temprj, hbm::Metadata& c_meta){
-			
+
 			cout << "internal func starts" << endl;
 
 			ContourCLbr* tempbr = new ContourCLbr;
-			
+
 			ContourCLj* tempj = new  ContourCLj;
 			string bname;
 			string jtname;
 			vector<string> landmarknames;
-			
+
 			bname = element->Attribute("name");
 			cout << endl << "bname  " << bname << endl;
 			tempbr->setName(bname);
@@ -63,7 +63,7 @@ namespace piper {
 			while (element1 != nullptr){
 				cout << element1->Attribute("name");
 				jtname = element1->Attribute("name");
-				cout << "jtname:  " << jtname  << endl;
+				cout << "jtname:  " << jtname << endl;
 				tempj->setName(jtname);
 
 				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
@@ -107,43 +107,43 @@ namespace piper {
 				}
 				//cout << "1uo" << endl;
 				cout << element1->GetText() << endl;
-/*				cout << "1";
-				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
-				if (element1 == NULL){
-				}
-				*/
-/*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
-				if (element2 == NULL){
-				}
-				cout << element2->GetText() << endl;
-				while (element2 != NULL){
-					string ctrlpointlandmark = element2->GetText();
-					landmarknames.push_back(ctrlpointlandmark);
-					cout << ctrlpointlandmark << endl;
- 					element2 = element2->NextSiblingElement("ctrlpointlandmark");
-				}
-				tempbr->setBodyRegionLandmarks(landmarknames);
-				landmarknames.clear();
-				while (element != NULL){
-					element = element->FirstChildElement("joint");
-					jtname = element->Attribute("name");
-					cout << jtname;
-					tempj->setName(jtname);
-					if (skele.root == NULL){
-						skele.root = tempbr;
-					}
-					tempbr = parseSkeleInfo(element);
-					
-					tempbr->addChildJoint(tempj);
-					element = element->NextSiblingElement("joint");
-				} */
-//				element = element->NextSiblingElement("joint");
-			} 
+				/*				cout << "1";
+								tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
+								if (element1 == NULL){
+								}
+								*/
+				/*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
+								if (element2 == NULL){
+								}
+								cout << element2->GetText() << endl;
+								while (element2 != NULL){
+								string ctrlpointlandmark = element2->GetText();
+								landmarknames.push_back(ctrlpointlandmark);
+								cout << ctrlpointlandmark << endl;
+								element2 = element2->NextSiblingElement("ctrlpointlandmark");
+								}
+								tempbr->setBodyRegionLandmarks(landmarknames);
+								landmarknames.clear();
+								while (element != NULL){
+								element = element->FirstChildElement("joint");
+								jtname = element->Attribute("name");
+								cout << jtname;
+								tempj->setName(jtname);
+								if (skele.root == NULL){
+								skele.root = tempbr;
+								}
+								tempbr = parseSkeleInfo(element);
+
+								tempbr->addChildJoint(tempj);
+								element = element->NextSiblingElement("joint");
+								} */
+				//				element = element->NextSiblingElement("joint");
+			}
 			return tempbr;
 		}
 
 
-		
+
 
 		bool ParseContourCL::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
 
@@ -176,7 +176,7 @@ namespace piper {
 		}
 
 		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
-			
+
 			ContourCLbr* tempbr = new ContourCLbr;
 			if (tj != NULL){
 				tj->childbodyregion = tempbr;
@@ -207,8 +207,8 @@ namespace piper {
 			string joint_type;
 			std::vector<string> taxis_info;
 
-			 
-			
+			std::map<std::string, std::map<std::string, std::string>> dimensions;
+
 
 			bname = element->Attribute("name");
 			std::cout << "\n Parsing = " << bname;
@@ -268,11 +268,11 @@ namespace piper {
 					values.push_back(ctrlpointlandmark_info);
 					c_meta.ctrl_line.undefinedCLElements[ctrlpointlandmark] = values;
 				}
-				
+
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
 
-            tempbr->Isprocessed = false;
+			tempbr->Isprocessed = false;
 			tempbr->cplandmarks = landmarknames;
 			tempbr->cplandmarks_info = landmarknames_info;
 			landmarknames.clear();
@@ -308,7 +308,7 @@ namespace piper {
 
 #ifdef DEBUGGING
 			for (size_t i = 0; i < tempbr->vecskinentity.size(); i++){
-				std::cout << tempbr->vecskinentity.at(i) << " : " <<   std::endl;;
+				std::cout << tempbr->vecskinentity.at(i) << " : " << std::endl;;
 
 			}
 #endif
@@ -349,7 +349,32 @@ namespace piper {
 			tempbr->circumfvec_info = circumferences_info;
 			circumferences.clear();
 			circumferences_info.clear();
-#pragma endregion			
+#pragma endregion
+
+
+#pragma region DIMENSIONS
+			element1 = element->FirstChildElement("dimensions");
+			if (element1 != NULL){
+				std::map<std::string, std::map<std::string, std::string>> dimensions;
+				tinyxml2::XMLElement* ele = element1->FirstChildElement("dimension");
+				while (ele != nullptr){
+					if (ele->Attribute("type")){
+						string type = ele->Attribute("type");
+						tinyxml2::XMLElement* src = ele->FirstChildElement("source");
+						while (src != nullptr){
+							if (src->Attribute("name")){
+								string src_name = src->Attribute("name");
+								string val = src->GetText();
+								dimensions[type][src_name] = val;
+							}
+							src = src->NextSiblingElement("source");
+						}
+					}
+					ele = ele->NextSiblingElement("dimension");
+				}
+				tempbr->dimensions = dimensions;
+			}
+#pragma endregion
 
 
 #pragma region reflandmark
@@ -915,7 +940,7 @@ namespace piper {
 					element2 = element2->NextSiblingElement("circumference");
 				}
 
-				
+
 				element2 = element1->FirstChildElement("flexionaxis");
 				while (element2 != nullptr){
 					string flex = element2->GetText();
@@ -939,7 +964,7 @@ namespace piper {
 
 
 				tempj->flexionaxeslandmarks = flexionaxes;
-				
+
 #pragma region TWISTAXES
 				element2 = element1->FirstChildElement("twistaxis");
 				while (element2 != nullptr){
@@ -960,10 +985,10 @@ namespace piper {
 					}
 
 					element2 = element2->NextSiblingElement("twistaxis");
-					
+
 				}
 				tempj->twistaxeslandmarks = twistaxes;
-				tempj->twistaxeslandmarks_info= taxis_info;
+				tempj->twistaxeslandmarks_info = taxis_info;
 
 #pragma endregion
 
@@ -1464,23 +1489,23 @@ namespace piper {
 					}
 				}
 				//ABSOLUTE ANGLE
-/*				std::vector<std::string> landmarkvec;
-				if (tempj->flexionaxeslandmarks.size() == 2){
-					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
-					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
-					std::cout << "joint angle computation" << std::endl;
-					double angle = comptargets.computeJointAngle(c_meta, c_fem, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
-					tempj->jointangle = angle;
-				}
-				*/				
-				//std::cout << "\n 6";
-;				element2 = element1->FirstChildElement("bodyregion");
+				/*				std::vector<std::string> landmarkvec;
+								if (tempj->flexionaxeslandmarks.size() == 2){
+								landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
+								landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
+								std::cout << "joint angle computation" << std::endl;
+								double angle = comptargets.computeJointAngle(c_meta, c_fem, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
+								tempj->jointangle = angle;
+								}
+								*/
+				element2 = element1->FirstChildElement("bodyregion");
+
 				if (element2 == nullptr){
 					return XML_ERROR_PARSING_ELEMENT;
 				}
 				//std::cout << "\n 7";
 				tempbr->addChildJoint(tempj);
-				
+
 				if (c_meta.ctrl_line.root == NULL){
 					c_meta.ctrl_line.root = tempbr;
 				}
@@ -1496,19 +1521,19 @@ namespace piper {
 			}
 
 
-			return true; 
+			return true;
 		}
 
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
-            c_meta.ctrl_line.root = nullptr;
+			c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
 				return false;
 			}
-			 
+
 			XMLNode * pRoot = xmldoc.FirstChild();
 			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;
