@@ -112,6 +112,7 @@ set(QML_FILES
     qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
     qml/Piper/BetaLabel.qml
+    qml/Piper/ConfidenceLabel.qml
     qml/Piper/qmldir
 #
 # PiperSofa qml module
