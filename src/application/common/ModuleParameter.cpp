@@ -19,7 +19,7 @@ void ModuleParameter::setDefault()
     init("PhysPosi", "scaleVoxelSize", false);
     init("PhysPosi", "scaleVoxelSizeRefHeight", static_cast<double>(1.75));
     init("PhysPosi", "boneCollisionOffset", static_cast<double>(0.));
-    init("PhysPosi", "boneCollisionNbVertex", static_cast<unsigned int>(50));
+    init("PhysPosi", "boneCollisionNbVertex", static_cast<unsigned int>(100));
     init("PhysPosi", "nbAffinePerCapsule", static_cast<unsigned int>(4));
     init("PhysPosi","tibiaPatellaConstraintEnabled", false);
     init("PhysPosi", "softJointStiffness", static_cast<double>(1e4));
