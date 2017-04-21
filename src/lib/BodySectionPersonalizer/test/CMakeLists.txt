@@ -20,7 +20,7 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 endif()
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} hbm AnthropoModel gtest_main)
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} hbm AnthropoModel gtest_main vtkSurfaceDistance)
 add_definitions(-DSQLITE_DIR="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 
 if(MSVC_IDE)
