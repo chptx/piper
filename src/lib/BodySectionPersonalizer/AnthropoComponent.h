@@ -71,6 +71,7 @@ namespace piper {
         };
 
         struct Landmarkconstraint {
+            Landmarkconstraint() {};
             Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone = 0.5, double const& use_skin = 0.5);
             std::string name;
             double use_bone, use_skin;

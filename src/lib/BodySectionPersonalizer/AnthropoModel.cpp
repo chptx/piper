@@ -581,15 +581,15 @@ std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSo
     return freeland_source;
 }
 
-std::map<std::string, std::pair<double, piper::hbm::Coord>>const& AnthropoModel::getFreeLandmarksTargets() const {
+std::map<std::string, Landmarkconstraint>const& AnthropoModel::getFreeLandmarksTargets() const {
     return freeland_target;
 }
 
-std::map<std::string, std::pair<double, piper::hbm::Coord>>const& AnthropoModel::getSegmentLandmarksTargets() const {
+std::map<std::string, Landmarkconstraint>const& AnthropoModel::getSegmentLandmarksTargets() const {
     return m_segment_landmarks;
 }
 
-Landmarkconstraint::Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone = 0.5, double const& use_skin = 0.5)
+Landmarkconstraint::Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone, double const& use_skin)
     : name(name)
     , coord(coord)
     , use_bone(use_bone)
