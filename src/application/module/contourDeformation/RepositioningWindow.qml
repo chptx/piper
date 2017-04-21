@@ -14,7 +14,7 @@ ModuleToolWindow {
 
     property  bool targetParametersGiven : false
     property bool contoursLoaded : false
-    property int functionTag: 0
+    property int functionTag: -1
     property int lastJointMoved : -1
 
     ListModel {
@@ -112,23 +112,20 @@ ModuleToolWindow {
                             id: useTargetSwitch
                             checked :false
                             onCheckedChanged: {
-                                if(checked == true){
-                                    chooseTargetType.visible = false
-
-                                    targetListing.visible = false
-                                    processLandmarkTargets.visible = true
+                                if(checked == true){                             
+                                    //processLandmarkTargets.visible = true
+                                    startPositioningUsingTargets.visible = true
+                                    startPositioningUsingTargets.enabled = true
+                                    processNextTarget.visible = true
+                                    processNextTarget.enabled = false
                                     generateFullBodyContours.enabled = false
+                                    root.enableReposParameters(false)
                                     root.setReposJointLabel(0)
                                     root.setReposSideLabel(0)
                                     root.setReposTypeLabel(0)
                                     root.setReposAngleLabel(0)
-
                                 }else{
-                                        chooseTargetType.visible = false
-                                        targetComboBox.currentIndex = -1
-
                                     generateFullBodyContours.enabled = true
-                                    targetListing.visible  = false
                                     root.setReposJointLabel(-1)
                                     root.setReposSideLabel(-1)
                                     root.setReposTypeLabel(-1)
@@ -137,7 +134,8 @@ ModuleToolWindow {
                                     deformContoursButton.enabled = false
                                     root.enableReposParameters(true)
                                     processLandmarkTargets.visible = false
-
+                                    startPositioningUsingTargets.visible = false
+                                    processNextTarget.visible = false
 
                                 }
                             }
@@ -157,40 +155,33 @@ ModuleToolWindow {
                             height:parent.height;
                         ColumnLayout{
                                 RowLayout{
-                                Label{text:"Model Opacity : "}
-                                SpinBox {
-                                    id: fullModelOpacity;
-                                    decimals: 2
-                                    minimumValue: 0.00
-                                    maximumValue: 1.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                        myContourDeformation.setOpacity(fullModelOpacity.value);
+                                    Label{text:"Model Opacity : "}
+                                    SpinBox {
+                                        id: fullModelOpacity;
+                                        decimals: 2
+                                        minimumValue: 0.00
+                                        maximumValue: 1.00
+                                        stepSize: 0.10
+                                        value: 1.00
+                                        onValueChanged: {
+                                            myContourDeformation.setOpacity(fullModelOpacity.value);
+                                        }
                                     }
                                 }
-                            }
-
-                        }
-                    }
-                    GroupBox{
-                            height:parent.height;
-                        ColumnLayout{
                                 RowLayout{
-                                Label{text:"ContourCL Opacity : "}
-                                SpinBox {
-                                    id: clOpacity;
-                                    decimals: 2
-                                    minimumValue: 0.00
-                                    maximumValue: 1.00
-                                    stepSize: 0.10
-                                    value: 1.00
-                                    onValueChanged: {
-                                        myContourDeformation.setCLOpacity(clOpacity.value);
+                                    Label{text:"ContourCL Opacity : "}
+                                    SpinBox {
+                                        id: clOpacity;
+                                        decimals: 2
+                                        minimumValue: 0.00
+                                        maximumValue: 1.00
+                                        stepSize: 0.10
+                                        value: 1.00
+                                        onValueChanged: {
+                                            myContourDeformation.setCLOpacity(clOpacity.value);
+                                        }
                                     }
                                 }
-                            }
-
                         }
                     }
                 }
@@ -256,28 +247,6 @@ ModuleToolWindow {
             id: myReposTabContent;
             //enabled: false;
 
-            GroupBox{
-                id: targetListing
-                visible: false
-                anchors.top : parent.top
-                ColumnLayout{
-
-                    RowLayout{
-                        id: chooseTargetType
-                        visible: false
-                        Label{
-                            text : "Select type of target: "
-                        }
-                        ComboBox{
-                            id : targetComboBox
-                            model: [ "Select type" , "Landmark Target" ]
-                            onCurrentIndexChanged:{
-
-                            }
-                        }
-                    }
-            }
-        }
 
         GroupBox{
             id:repositioningParametersGroupBox
@@ -293,12 +262,37 @@ ModuleToolWindow {
                 text:"Process landmark targets"
                 onClicked: {
                     if(root.checkIfLandmarkTargetsArePresent()){
-                         root.functionTag = 1
-                         myContourDeformation.useLandmarkTargetBusyIndicator();
-                         processLandmarkTargets.visible = false
+//                         root.functionTag = 1
+//                         myContourDeformation.useLandmarkTargetBusyIndicator();
+//                         processLandmarkTargets.visible = false
+//                         startPositioningUsingTargets.visible = false
+//                         generateFullBodyContours.enabled = true
+//                         //continueProcessingLandmarkTargets.visible = true
+//                         processNextTarget.visible = true
+//                         useTargetSwitch.enabled = false
+                    }else{
+                        messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
+                        messageDialog.visible = true
+                    }
+
+                }
+            }
+
+            Button{
+                id: startPositioningUsingTargets
+                visible: false
+                text:"Start Positioning Using Targets"
+                onClicked: {
+                    if(root.checkIfLandmarkTargetsArePresent()){
+                         root.functionTag = 11
+                         myContourDeformation.ui_initializeTargetsBusyIndicator();
+                         //startPositioningUsingTargets.visible = false
+                         startPositioningUsingTargets.enabled = false
                          generateFullBodyContours.enabled = true
-                         continueProcessingLandmarkTargets.visible = true
+                         processNextTarget.visible = true
+                         processNextTarget.enabled = true
                          useTargetSwitch.enabled = false
+                         processNextTarget.enabled = false
                     }else{
                         messageDialog.text = "No landmark targets found !\nPlease import a landmark target file from the \"Target\" tab in the menu"
                         messageDialog.visible = true
@@ -311,7 +305,7 @@ ModuleToolWindow {
                 id:selectReposFunc
                 Label{
                     id: reposJointLabel
-                    text : "Select joint : "
+                    text : "Joint : "
 
 
                 }
@@ -370,7 +364,7 @@ ModuleToolWindow {
                     enabled: false
                     Label{
                         id: reposSideLabel
-                        text : "Select side  : "
+                        text : "Side  : "
                     }
                     ComboBox {
                         id:sideComboBox
@@ -391,7 +385,7 @@ ModuleToolWindow {
                     enabled: false
                     Label{
                         id : reposTypeLabel
-                        text : "Select type : "
+                        text : "Type : "
                     }
                     ComboBox {
                         id:typeComboBox
@@ -468,6 +462,11 @@ ModuleToolWindow {
                             target: context
 
                             onOperationFinished:  {
+                                // Check if targets are present when opening the model, if they are present switching to target based positioing UI directly
+                                if(root.functionTag === 0 && root.checkIfLandmarkTargetsArePresent()===true && useTargetSwitch.checked === false){
+                                    useTargetSwitch.checked = true
+                                    root.functionTag = -1
+                                }
                                 //  for reposBusyIndicator()
                                 if(root.functionTag === 4){
                                     var timeString = new Date().toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
@@ -477,13 +476,66 @@ ModuleToolWindow {
                                     myContourDeformation.setResultinHistory(string)
                                     root.functionTag = -1
                                 }
+                                // for ui_initializeTargetsBusyIndicator and processNextTarget()
+                                if(root.functionTag === 11 ) {
+                                    var reposFunc, reposType, reposSide, possibleAngle, computedAngle, angleLimit,currentAbsoulteAngle
+                                    var vals = myContourDeformation.ui_getReposParameters()
+                                    root.enableReposParameters(false)
+                                    reposFunc  = parseInt(vals[0])
+                                    jointComboBox.currentIndex = reposFunc-1
+                                    myContourDeformation.ui_setReposFunc(reposFunc);
+                                    reposType  = parseInt(vals[1])
+                                    typeComboBox.currentIndex = reposType
+                                    myContourDeformation.ui_setReposType(reposType)
+                                    reposSide  = parseInt(vals[2])
+                                    sideComboBox.currentIndex = reposSide
+                                    myContourDeformation.ui_setReposSide(reposSide);
+                                    possibleAngle = parseFloat(vals[3])
+                                    angle.value = possibleAngle
+                                    myContourDeformation.ui_setReposAngle(possibleAngle);
+                                    computedAngle = parseFloat(vals[4])
+                                    currentAbsoulteAngle = parseFloat(vals[5])
+                                    angleLimit = parseFloat(vals[6])
+                                    if(computedAngle !== possibleAngle){
+                                        messageDialog.text = " Current angle of the joint = "+currentAbsoulteAngle
+                                        if(angleLimit!==-999)
+                                            if(angleLimit < currentAbsoulteAngle)
+                                                messageDialog.text += "\n Minimum possible angle = "+angleLimit
+                                            else
+                                                messageDialog.text += "\n Minimum possible angle = "+angleLimit
+                                        messageDialog.text += "\n Angle computed from target = "+computedAngle
+                                        messageDialog.text += "\n Continuing positioning by angle "+possibleAngle
+                                        messageDialog.visible = true
+                                    }else if(possibleAngle > 1 || possibleAngle <-1 ){
+                                        reposJointLabel.text = "Joint : "+jointComboBox.model[reposFunc-1]
+                                        reposTypeLabel.text = "Type : "+typeComboBox.model[reposType]
+                                        setReposSideLabel(reposSide+1)
+                                        setReposAngleLabel(possibleAngle)
+                                        console.log(" Positioning parameters : reposFunc = "+ reposFunc+" reposType = "+reposType+" reposSide = "+ reposSide+" possibleAngle = "+ possibleAngle+" computedAngle = "+computedAngle+" angleLimit = "+angleLimit)
+                                        messageDialog.text =   " Joint to be positioned : "+jointComboBox.model[reposFunc-1]
+                                        messageDialog.text += "\n Type of movement       : "+typeComboBox.model[reposType]
+                                        messageDialog.text += "\n Angle computed         : "+angle.value
+                                        messageDialog.visible = true
+                                    }else if( possibleAngle < 1 && possibleAngle>-1 ){
+                                        console.log(" Positioning Complete")
+                                        messageDialog.text = " Positioning complete !"
+                                        messageDialog.visible = true
+                                        generateFullBodyContours.enabled = false
+                                        useTargetSwitch.enabled = true
+                                        root.setReposJointLabel(0)
+                                        root.setReposSideLabel(0)
+                                        root.setReposTypeLabel(0)
+                                        root.setReposAngleLabel(0)
+                                    }
+                                    root.functionTag = -1
+                                }
                                 // for useLandmarkTargetBusyIndicator()
                                 if(root.functionTag === 1 ) {
-                                    var joint, type, side=0, angle
+                                    var joint, type, side=0, angl
                                     var vals = myContourDeformation.ui_GetBRandAngleForLandmarkTarget()
                                     type  = parseInt(vals[1])
-                                    angle = parseFloat(vals[2])
-                                    if(angle!==0){
+                                    angl = parseFloat(vals[2])
+                                    if(angl!==0){
                                         console.log("ui_GetBRandAngleForLandmarkTarget called : "+vals[0]+"\t"+vals[2])
                                         if( vals[0] === "kneel" || vals[0] === "kneer" )
                                             joint = 1
@@ -507,15 +559,15 @@ ModuleToolWindow {
                                         root.setReposJointLabel(joint)
                                         root.setReposTypeLabel(type+1)
                                         root.setReposSideLabel(side+1)
-                                        root.setReposAngleLabel(angle)
+                                        root.setReposAngleLabel(angl)
                                         myContourDeformation.ui_setReposFunc(joint)
                                         myContourDeformation.ui_setReposSide(side)
                                         myContourDeformation.ui_setReposType(type)
-                                        myContourDeformation.ui_setReposAngle(angle)
+                                        myContourDeformation.ui_setReposAngle(angl)
                                         angleInfoButton.joint = joint
                                         angleInfoButton.type = type
                                         angleInfoButton.side = side
-                                        angleInfoButton.angleComputed = angle
+                                        angleInfoButton.angleComputed = angl
                                         root.functionTag = -1
 
                                     }
@@ -534,10 +586,12 @@ ModuleToolWindow {
                             onTargetChanged: {
                                 console.log("New targets loaded.\nPlease click on the \"Process Landmark Targets\" button again.")
                                 useTargetSwitch.checked = true
-                                processLandmarkTargets.enabled = true
-                                processLandmarkTargets.visible = true
+                                //processLandmarkTargets.enabled = true
+                               // processLandmarkTargets.visible = true
+                                startPositioningUsingTargets.visible = true
                                 useTargetSwitch.enabled = true
-                                continueProcessingLandmarkTargets.visible = false
+                                //continueProcessingLandmarkTargets.visible = false
+                                processNextTarget.visible = false
                                 generateFullBodyContours.enabled = false
                                 deformContoursButton.enabled = false
                                 reposButton.enabled = false
@@ -549,10 +603,13 @@ ModuleToolWindow {
                                 console.log("New model loaded")
                                 repositioningParametersGroupBox.enabled = false
                                 useTargetSwitch.enabled = true
-                                processLandmarkTargets.enabled = true
-                                processLandmarkTargets.visible = false
-                                continueProcessingLandmarkTargets.visible = false
+                                //processLandmarkTargets.enabled = true
+                                //processLandmarkTargets.visible = false
+                                startPositioningUsingTargets.visible = false
+                                //continueProcessingLandmarkTargets.visible = false
                                 continueProcessingLandmarkTargets.enabled = false
+                                processNextTarget.visible = false
+                                processNextTarget.enabled = false
                                 useTargetSwitch.checked = false
                                 root.enableReposParameters(true)
                                 generateFullBodyContours.enabled = true
@@ -652,6 +709,7 @@ ModuleToolWindow {
                                 root.setReposTypeLabel(0)
                                 root.setReposAngleLabel(0)
                                 continueProcessingLandmarkTargets.enabled = true
+                                processNextTarget.enabled = true
                             }
 
                         }
@@ -667,7 +725,7 @@ ModuleToolWindow {
 
                                  root.functionTag = 1
                                  myContourDeformation.useLandmarkTargetBusyIndicator()
-                                 processLandmarkTargets.enabled = false
+                                 //processLandmarkTargets.enabled = false
                                  generateFullBodyContours.enabled = true
                                  continueProcessingLandmarkTargets.enabled = false
                                  if(useTargetSwitch.checked===false)
@@ -675,7 +733,23 @@ ModuleToolWindow {
 
                         }
                     }
+                    Button{
+                        id: processNextTarget
+                        Layout.fillWidth: true
+                        enabled: false
+                        visible: false
+                        text:"Process Next Target"
+                        onClicked: {
+                                 root.functionTag = 11
+                                 myContourDeformation.ui_processNextTargetBusyIndicator()
+                                 generateFullBodyContours.enabled = true
+                                 //processNextTarget.enabled = false
+                                 if(useTargetSwitch.checked===false)
+                                    useTargetSwitch.enabled = false
+                                 processNextTarget.enabled = false
 
+                        }
+                    }
                 }
             }
         }
@@ -869,7 +943,48 @@ ModuleToolWindow {
 
             }
         }
-
+        GroupBox{
+            //visible: false
+            height:parent.height;
+            ColumnLayout{
+                    Button{
+                        text: "Create current target file ";
+                        onClicked: {
+                            myContourDeformation.createLandmarkTargetFile()
+                        }
+                    }
+                    RowLayout{
+                        Label{text:"CL element : "}
+                        SpinBox {
+                            id: currentCLelement;
+                            decimals: 0
+                            minimumValue: 0
+                            maximumValue: 15
+                            stepSize: 1
+                            value: 0
+                        }
+                    }
+                    RowLayout{
+                        Label{text:"DOF : "}
+                        SpinBox {
+                            id: currentDOF
+                            decimals: 0
+                            minimumValue: 0
+                            maximumValue: 15
+                            stepSize: 1
+                            value: 0
+                        }
+                    }
+                    Button{
+                        text : "Calculate Target Angle"
+                        Layout.fillWidth: true
+                        onClicked: {
+                            console.log("Calling ui_TestTargetAngleComputation for CL Element NO -"+currentCLelement.value+" DOF - "+currentDOF.value  )
+                            myContourDeformation.ui_TestTargetAngleComputation(currentCLelement.value, currentDOF.value)
+                        }
+                    }
+            }
+        }
     }
 
     MessageDialog {
@@ -999,26 +1114,31 @@ ModuleToolWindow {
                 case 1:
                     reposJointLabel.text = str+"Knee"
                     break
-
                 case 2:
                     reposJointLabel.text = str+"Ankle"
                     break
-
                 case 3:
                     reposJointLabel.text = str+"Hip"
                     break
-
                 case 4:
                     reposJointLabel.text = str+"Neck"
                     break
-
                 case 5:
                     reposJointLabel.text = str+"Elbow"
                     break
-
                 case 6:
                     reposJointLabel.text = str+"Wrist"
                     break
+                case 7:
+                    reposJointLabel.text = str+"Lumbar"
+                    break
+                case 6:
+                    reposJointLabel.text = str+"Thorax"
+                    break
+                case 6:
+                    reposJointLabel.text = str+"Shoulder"
+                    break
+
 
             }
         }
@@ -1035,30 +1155,43 @@ ModuleToolWindow {
                 typeComboBox.visible = false
                 reposTypeLabel.font.bold = true
                 var str = "Type : "
-                switch(type){
+                var typeList= []
+                switch(jointComboBox.currentIndex){
                     case 0:
-                        reposTypeLabel.text = str
-                        break
+                        typeComboBox.model = [ "Flexion/Extension" ]
+                        break;
                     case 1:
-                        reposTypeLabel.text = str+"Flexion/Extension"
-                        break
-
+                        typeList = [ "Flexion/Extension", "Inversion/Aversion" ]
+                        break;
                     case 2:
-                        reposTypeLabel.text = str+"Abduction/Adduction"
-                        break
-
+                        typeList = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
+                        break;
                     case 3:
-                        reposTypeLabel.text = str+"Twisting"
-                        break
-
+                        typeListl = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
+                        break;
                     case 4:
-                        reposTypeLabel.text = str+"Lateral Flexion"
-                        break
-
-
-                }
-            }
-
+                        typeList = [ "Flexion/Extension", "Pronation/Supination" ]
+                        break;
+                    case 5:
+                        typeList = [ "Flexion/Extension" ]
+                        break;
+                    case 6:
+                        typeList = [ "Flexion/Extension", "Lateral Flexion"]
+                        break;
+                    case 7:
+                        typeList = [ "Flexion/Extension", "Lateral Flexion", "Twisting" ]
+                        break;
+                    case 8:
+                        typeList = [ "Flexion/Extension", "Abduction/Adduction", "Twisting" ]
+                        break;
+              }
+              if(type===0)
+                  reposTypeLabel.text = str
+              else{
+                  type -= 1
+                  reposTypeLabel.text = str+typeList[type]
+              }
+          }
     }
 
     function setReposSideLabel(side){
@@ -1097,8 +1230,9 @@ ModuleToolWindow {
             angle.visible = false
             if(angleValue==0)
                 angleLabel.text = "Angle : "
-            else
-                angleLabel.text = "Angle : "+angleValue
+            else{
+                angleLabel.text = "Angle : "+angleValue.toFixed(2)
+            }
         }
     }
 

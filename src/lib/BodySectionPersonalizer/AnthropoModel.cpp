@@ -491,7 +491,7 @@ void AnthropoModel::initDeformation(double nugget) {
 std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
     std::list<std::string> missingland;
     // replace landname by metadata landname
-    std::map<std::string, piper::hbm::Coord> landtarget;
+    std::map<std::string, Landmarkconstraint> landtarget;
     for (auto const& cur : landtargets) {
         hbm::LandmarkTarget::ValueType coordval = cur.value();
         if (coordval.size() != 3) {
@@ -511,7 +511,8 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
         bool spy=false;
         for (auto const& cursyn : syn) {
             if (m_hbm->metadata().hasLandmark(cursyn)) {
-                landtarget[cursyn] = coord;
+                Landmarkconstraint landconstraint(cursyn, coord, cur.getKrigingUseBone(), cur.getKrigingUseSkin());
+                landtarget[cursyn] = landconstraint;
                 spy = true;
                 break;
             }
@@ -529,6 +530,10 @@ std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::Landmark
             return missingland;
         }
     }
+    for (auto const& cur : used_landmarks) {
+        m_segment_landmarks[cur] = landtarget[cur];
+    }
+
 
     // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
     freeland_source.clear();
@@ -572,10 +577,24 @@ void AnthropoModel::clearTargetsValue() {
     freeland_target.clear();
 }
 
-std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() {
+std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() const {
     return freeland_source;
 }
 
-std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksTargets() {
+std::map<std::string, Landmarkconstraint>const& AnthropoModel::getFreeLandmarksTargets() const {
     return freeland_target;
 }
+
+std::map<std::string, Landmarkconstraint>const& AnthropoModel::getSegmentLandmarksTargets() const {
+    return m_segment_landmarks;
+}
+
+Landmarkconstraint::Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone, double const& use_skin)
+    : name(name)
+    , coord(coord)
+    , use_bone(use_bone)
+    , use_skin(use_skin)
+{}
+
+
+

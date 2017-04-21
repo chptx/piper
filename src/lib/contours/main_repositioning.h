@@ -358,6 +358,14 @@ namespace piper {
 			void LumbarTwist(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
 			void shoulderFlexion(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+			void rightShoulderFlexion(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+			
+			void shoulderTwist(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+			void shoulderLateralFlexion(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+
+			void rightShoulderTwist(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+			void rightShoulderLateralFlexion(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+
 
 			void ThoraxLateral(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 

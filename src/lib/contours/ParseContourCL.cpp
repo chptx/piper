@@ -11,25 +11,25 @@ using namespace piper::hbm;
 namespace piper {
 	namespace contours {
 
-        ParseContourCL::ParseContourCL() {
+		ParseContourCL::ParseContourCL() {
 		}
 
-        ParseContourCL::~ParseContourCL()
+		ParseContourCL::~ParseContourCL()
 		{
 		}
 
 
 		bool  ParseContourCL::skeleParse(tinyxml2::XMLElement* element, ContourCLj* temprj, hbm::Metadata& c_meta){
-			
+
 			cout << "internal func starts" << endl;
 
 			ContourCLbr* tempbr = new ContourCLbr;
-			
+
 			ContourCLj* tempj = new  ContourCLj;
 			string bname;
 			string jtname;
 			vector<string> landmarknames;
-			
+
 			bname = element->Attribute("name");
 			cout << endl << "bname  " << bname << endl;
 			tempbr->setName(bname);
@@ -63,7 +63,7 @@ namespace piper {
 			while (element1 != nullptr){
 				cout << element1->Attribute("name");
 				jtname = element1->Attribute("name");
-				cout << "jtname:  " << jtname  << endl;
+				cout << "jtname:  " << jtname << endl;
 				tempj->setName(jtname);
 
 				tinyxml2::XMLElement* element2 = element1->FirstChildElement("bodyregion");
@@ -107,43 +107,43 @@ namespace piper {
 				}
 				//cout << "1uo" << endl;
 				cout << element1->GetText() << endl;
-/*				cout << "1";
-				tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
-				if (element1 == NULL){
-				}
-				*/
-/*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
-				if (element2 == NULL){
-				}
-				cout << element2->GetText() << endl;
-				while (element2 != NULL){
-					string ctrlpointlandmark = element2->GetText();
-					landmarknames.push_back(ctrlpointlandmark);
-					cout << ctrlpointlandmark << endl;
- 					element2 = element2->NextSiblingElement("ctrlpointlandmark");
-				}
-				tempbr->setBodyRegionLandmarks(landmarknames);
-				landmarknames.clear();
-				while (element != NULL){
-					element = element->FirstChildElement("joint");
-					jtname = element->Attribute("name");
-					cout << jtname;
-					tempj->setName(jtname);
-					if (skele.root == NULL){
-						skele.root = tempbr;
-					}
-					tempbr = parseSkeleInfo(element);
-					
-					tempbr->addChildJoint(tempj);
-					element = element->NextSiblingElement("joint");
-				} */
-//				element = element->NextSiblingElement("joint");
-			} 
+				/*				cout << "1";
+								tinyxml2::XMLElement* element1 = element->FirstChildElement("ctrlpoint");
+								if (element1 == NULL){
+								}
+								*/
+				/*				tinyxml2::XMLElement* element2 = element1->FirstChildElement("ctrlpointlandmark");
+								if (element2 == NULL){
+								}
+								cout << element2->GetText() << endl;
+								while (element2 != NULL){
+								string ctrlpointlandmark = element2->GetText();
+								landmarknames.push_back(ctrlpointlandmark);
+								cout << ctrlpointlandmark << endl;
+								element2 = element2->NextSiblingElement("ctrlpointlandmark");
+								}
+								tempbr->setBodyRegionLandmarks(landmarknames);
+								landmarknames.clear();
+								while (element != NULL){
+								element = element->FirstChildElement("joint");
+								jtname = element->Attribute("name");
+								cout << jtname;
+								tempj->setName(jtname);
+								if (skele.root == NULL){
+								skele.root = tempbr;
+								}
+								tempbr = parseSkeleInfo(element);
+
+								tempbr->addChildJoint(tempj);
+								element = element->NextSiblingElement("joint");
+								} */
+				//				element = element->NextSiblingElement("joint");
+			}
 			return tempbr;
 		}
 
 
-		
+
 
 		bool ParseContourCL::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
 
@@ -176,7 +176,7 @@ namespace piper {
 		}
 
 		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
-			
+
 			ContourCLbr* tempbr = new ContourCLbr;
 			if (tj != NULL){
 				tj->childbodyregion = tempbr;
@@ -207,10 +207,11 @@ namespace piper {
 			string joint_type;
 			std::vector<string> taxis_info;
 
-			 
-			
+			std::map<std::string, std::map<std::string, std::string>> dimensions;
+
 
 			bname = element->Attribute("name");
+			std::cout << "\n Parsing = " << bname;
 			tempbr->name = bname;
 #define DEBUGGING
 
@@ -229,6 +230,17 @@ namespace piper {
 				tempbr->brtype = bname_type;
 #ifdef DEBUGGING
 				std::cout << tempbr->brtype << std::endl;
+#endif
+			}
+#pragma endregion
+
+#pragma region BR_DOF
+			///br type
+			if (element->Attribute("dof")){
+				int dof = int(stof(element->Attribute("dof")));
+				tempbr->degreesOfFreedom = dof;
+#ifdef DEBUGGING
+				std::cout << tempbr->name << " : " << tempbr->degreesOfFreedom << std::endl;
 #endif
 			}
 #pragma endregion
@@ -256,11 +268,11 @@ namespace piper {
 					values.push_back(ctrlpointlandmark_info);
 					c_meta.ctrl_line.undefinedCLElements[ctrlpointlandmark] = values;
 				}
-				
+
 				element1 = element1->NextSiblingElement("ctrlpointlandmark");
 			}
 
-            tempbr->Isprocessed = false;
+			tempbr->Isprocessed = false;
 			tempbr->cplandmarks = landmarknames;
 			tempbr->cplandmarks_info = landmarknames_info;
 			landmarknames.clear();
@@ -275,7 +287,7 @@ namespace piper {
 				tempbr->skingenericmetadata = element1->GetText();
 				if (element1->Attribute("info")){
 					skingm_info = element1->Attribute("info");
-					//circumferences_info.push_back(circumfi_info);
+					
 				}
 				if (!c_meta.hasEntity(tempbr->skingenericmetadata)){
 					std::vector<std::string> values;
@@ -296,7 +308,7 @@ namespace piper {
 
 #ifdef DEBUGGING
 			for (size_t i = 0; i < tempbr->vecskinentity.size(); i++){
-				std::cout << tempbr->vecskinentity.at(i) << " : " <<   std::endl;;
+				std::cout << tempbr->vecskinentity.at(i) << " : " << std::endl;;
 
 			}
 #endif
@@ -337,7 +349,32 @@ namespace piper {
 			tempbr->circumfvec_info = circumferences_info;
 			circumferences.clear();
 			circumferences_info.clear();
-#pragma endregion			
+#pragma endregion
+
+
+#pragma region DIMENSIONS
+			element1 = element->FirstChildElement("dimensions");
+			if (element1 != NULL){
+				std::map<std::string, std::map<std::string, std::string>> dimensions;
+				tinyxml2::XMLElement* ele = element1->FirstChildElement("dimension");
+				while (ele != nullptr){
+					if (ele->Attribute("type")){
+						string type = ele->Attribute("type");
+						tinyxml2::XMLElement* src = ele->FirstChildElement("source");
+						while (src != nullptr){
+							if (src->Attribute("name")){
+								string src_name = src->Attribute("name");
+								string val = src->GetText();
+								dimensions[type][src_name] = val;
+							}
+							src = src->NextSiblingElement("source");
+						}
+					}
+					ele = ele->NextSiblingElement("dimension");
+				}
+				tempbr->dimensions = dimensions;
+			}
+#pragma endregion
 
 
 #pragma region reflandmark
@@ -392,6 +429,395 @@ namespace piper {
 			for (size_t i = 0; i < tempbr->dof1.size(); i++){
 				std::cout << tempbr->dof1.at(i) << " : " << tempbr->dof1_info.at(i) << std::endl;
 			}
+#endif
+
+#pragma region POSSIBLE_DOF
+			///The no of different degrees of freedom possible for the body region
+			element1 = element->FirstChildElement("possible_dof");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				int limit = int(stof(dof_limit));
+				tempbr->degreesOfFreedom = limit;
+				element1 = element1->NextSiblingElement("possible_dof");
+				//std::cout << "Yo Found dof3_limit_max - " << limit << " for " << tempbr->name;
+			}
+
+#ifdef DEBUGGING
+			std::cout << tempbr->name << " possible_dof: " << tempbr->degreesOfFreedom << std::endl;
+#endif
+
+#pragma endregion
+
+
+#pragma region DOF1_REF
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof1_reference");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof1_reference");
+			}
+			
+			tempbr->dof1_ref = dofa;
+			tempbr->dof1_ref_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof1_ref.size(); i++){
+				std::cout << tempbr->name << " dof1_ref: " << tempbr->dof1_ref.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_TARGET
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof1_target");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof1_target - " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof1_target");
+			}
+			
+			tempbr->dof1_target = dofa;
+			tempbr->dof1_target_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof1_target.size(); i++){
+				std::cout << tempbr->name << " dof1_target: " << tempbr->dof1_target.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_NORMAL
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof1_normal");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof1_normal- " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof1_normal");
+			}
+			
+			tempbr->dof1_normal = dofa;
+			tempbr->dof1_normal_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof1_normal.size(); i++){
+				std::cout << tempbr->name << " dof1_normal: " << tempbr->dof1_normal.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_LIMIT_MIN
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof1_limit_min");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				float limit = stof(dof_limit);
+				tempbr->dof1_limit_min = limit;
+				element1 = element1->NextSiblingElement("dof1_limit_min");
+				//std::cout << "Yo Found dof1_limit_min - " << limit << " for " << tempbr->name << std::endl;
+			}
+
+
+#ifdef DEBUGGING
+			if (tempbr->dof1_limit_min != 0 || tempbr->dof1_limit_max != 0)
+				std::cout << tempbr->name << " dof1_limit_min: " << tempbr->dof1_limit_min << std::endl;
+			
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_LIMIT_MAX
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof1_limit_max");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				float limit = stof(dof_limit);
+				tempbr->dof1_limit_min = limit;
+				element1 = element1->NextSiblingElement("dof1_limit_max");
+				//std::cout << "Yo Found dof1_limit_max - " << limit << " for " << tempbr->name;
+			}
+
+#ifdef DEBUGGING
+			if (tempbr->dof1_limit_min != 0 || tempbr->dof1_limit_max != 0)
+				std::cout << tempbr->name << " dof1_limit_max: " << tempbr->dof1_limit_max << std::endl;
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_REF
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof2_reference");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof2_reference");
+			}
+
+			tempbr->dof2_ref = dofa;
+			tempbr->dof2_ref_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof2_ref.size(); i++){
+				std::cout << tempbr->name << " dof1_ref: " << tempbr->dof2_ref.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_TARGET
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof2_target");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof2_target - " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof2_target");
+			}
+
+			tempbr->dof2_target = dofa;
+			tempbr->dof2_target_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof2_target.size(); i++){
+				std::cout << tempbr->name << " dof2_target: " << tempbr->dof2_target.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_NORMAL
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof2_normal");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof2_normal- " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof2_normal");
+			}
+
+			tempbr->dof2_normal = dofa;
+			tempbr->dof2_normal_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof2_normal.size(); i++){
+				std::cout << tempbr->name << " dof2_normal: " << tempbr->dof2_normal.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_LIMIT_MIN
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof2_limit_min");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				float limit = stof(dof_limit);
+				tempbr->dof2_limit_min = limit;
+				element1 = element1->NextSiblingElement("dof2_limit_min");
+				//std::cout << "Yo Found dof2_limit_min - " << limit << " for " << tempbr->name << std::endl;
+			}
+
+
+#ifdef DEBUGGING
+			if (tempbr->dof2_limit_min != 0 || tempbr->dof2_limit_max != 0)
+				std::cout << tempbr->name << " dof2_limit_min: " << tempbr->dof2_limit_min << std::endl;
+
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_LIMIT_MAX
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof2_limit_max");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				float limit = stof(dof_limit);
+				tempbr->dof2_limit_min = limit;
+				element1 = element1->NextSiblingElement("dof2_limit_max");
+				//std::cout << "Yo Found dof2_limit_max - " << limit << " for " << tempbr->name;
+			}
+
+#ifdef DEBUGGING
+			if (tempbr->dof2_limit_min != 0 || tempbr->dof2_limit_max != 0)
+				std::cout << tempbr->name << " dof2_limit_max: " << tempbr->dof2_limit_max << std::endl;
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_REF
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof3_reference");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof3_reference");
+			}
+
+			tempbr->dof3_ref = dofa;
+			tempbr->dof3_ref_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof3_ref.size(); i++){
+				std::cout << tempbr->name << " dof1_ref: " << tempbr->dof3_ref.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_TARGET
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof3_target");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof3_target - " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof3_target");
+			}
+
+			tempbr->dof3_target = dofa;
+			tempbr->dof3_target_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof3_target.size(); i++){
+				std::cout << tempbr->name << " dof3_target: " << tempbr->dof3_target.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_NORMAL
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof3_normal");
+
+			while (element1 != nullptr){
+				string axis1 = element1->GetText();
+				if (element1->Attribute("info")){
+					string axis1_info = element1->Attribute("info");
+					dofa_info.push_back(axis1_info);
+				}
+				dofa.push_back(axis1);
+				//std::cout << "Yo Found dof3_normal- " << axis1 << " for " << tempbr->name << std::endl;
+				element1 = element1->NextSiblingElement("dof3_normal");
+			}
+
+			tempbr->dof3_normal = dofa;
+			tempbr->dof3_normal_info = dofa_info;
+			dofa.clear();
+			dofa_info.clear();
+
+#ifdef DEBUGGING
+			for (size_t i = 0; i < tempbr->dof3_normal.size(); i++){
+				std::cout << tempbr->name << " dof3_normal: " << tempbr->dof3_normal.at(i) << std::endl;
+			}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_LIMIT_MIN
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof3_limit_min");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				float limit = stof(dof_limit);
+				tempbr->dof3_limit_min = limit;
+				element1 = element1->NextSiblingElement("dof3_limit_min");
+				//std::cout << "Yo Found dof3_limit_min - " << limit << " for " << tempbr->name << std::endl;
+			}
+
+
+#ifdef DEBUGGING
+			if (tempbr->dof3_limit_min != 0 || tempbr->dof3_limit_max != 0)
+				std::cout << tempbr->name << " dof3_limit_min: " << tempbr->dof3_limit_min << std::endl;
+
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_LIMIT_MAX
+			///degree of freedom 1
+			element1 = element->FirstChildElement("dof3_limit_max");
+
+			while (element1 != nullptr){
+				string dof_limit = element1->GetText();
+				float limit = stof(dof_limit);
+				tempbr->dof3_limit_min = limit;
+				element1 = element1->NextSiblingElement("dof3_limit_max");
+				//std::cout << "Yo Found dof3_limit_max - " << limit << " for " << tempbr->name;
+			}
+
+#ifdef DEBUGGING
+			if (tempbr->dof3_limit_min != 0 || tempbr->dof3_limit_max != 0)
+				std::cout << tempbr->name << " dof3_limit_max: " << tempbr->dof3_limit_max << std::endl;
 #endif
 
 #pragma endregion
@@ -458,6 +884,7 @@ namespace piper {
 			/// name attribute
 			while (element1 != nullptr){
 				jtname = element1->Attribute("name");
+				std::cout << " Parsing " << jtname;
 				ContourCLj* tempj = new  ContourCLj;
 				tempj->name = jtname;
 
@@ -468,6 +895,18 @@ namespace piper {
 					tempj->j_type = joint_type;
 #ifdef DEBUGGING
 					std::cout << tempj->j_type << std::endl;
+#endif
+				}
+#pragma endregion
+
+#pragma region J_DOF
+				///br type
+				std::cout << "\n For dof\t";
+				if (element1->Attribute("dof")){
+					int dof = int(stof(element->Attribute("dof")));
+					tempj->degreesOfFreedom = dof;
+#ifdef DEBUGGING
+					std::cout << tempj->name << " : " << tempj->degreesOfFreedom << std::endl;
 #endif
 				}
 #pragma endregion
@@ -501,7 +940,7 @@ namespace piper {
 					element2 = element2->NextSiblingElement("circumference");
 				}
 
-				
+
 				element2 = element1->FirstChildElement("flexionaxis");
 				while (element2 != nullptr){
 					string flex = element2->GetText();
@@ -525,7 +964,7 @@ namespace piper {
 
 
 				tempj->flexionaxeslandmarks = flexionaxes;
-				
+
 #pragma region TWISTAXES
 				element2 = element1->FirstChildElement("twistaxis");
 				while (element2 != nullptr){
@@ -546,14 +985,382 @@ namespace piper {
 					}
 
 					element2 = element2->NextSiblingElement("twistaxis");
-					
+
 				}
 				tempj->twistaxeslandmarks = twistaxes;
-				tempj->twistaxeslandmarks_info= taxis_info;
+				tempj->twistaxeslandmarks_info = taxis_info;
 
 #pragma endregion
-				
 
+#pragma region DOF1_REF
+				///degree of freedom 1
+				element2 = element1->FirstChildElement("dof1_reference");
+				//std::cout << "\n 1 ";
+				while (element2 != nullptr){
+					std::string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						std::string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof1_reference");
+				}
+
+				tempj->dof1_ref = dofa;
+				tempj->dof1_ref_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof1_ref.size(); i++){
+					std::cout << tempj->name << " dof1_ref: " << tempj->dof1_ref.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_TARGET
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof1_target");
+				//std::cout << "\n 2 ";
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof1_target - " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof1_target");
+				}
+
+				tempj->dof1_target = dofa;
+				tempj->dof1_target_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof1_target.size(); i++){
+					std::cout << tempj->name << " dof1_target: " << tempj->dof1_target.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_NORMAL
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof1_normal");
+				//std::cout << "\n 3 ";
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof1_normal- " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof1_normal");
+				}
+
+				tempj->dof1_normal = dofa;
+				tempj->dof1_normal_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof1_normal.size(); i++){
+					std::cout << tempj->name << " dof1_normal: " << tempj->dof1_normal.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_LIMIT_MIN
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof1_limit_min");
+				//std::cout << "\n 4 ";
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
+					float limit = stof(dof_limit);
+					tempj->dof1_limit_min = limit;
+					element2 = element2->NextSiblingElement("dof1_limit_min");
+					//std::cout << "Yo Found dof1_limit_min - " << limit << " for " << tempj->name << std::endl;
+				}
+
+
+#ifdef DEBUGGING
+				if (tempj->dof1_limit_min != 0 || tempj->dof1_limit_max != 0)
+					std::cout << tempj->name << " dof1_limit_min: " << tempj->dof1_limit_min << std::endl;
+
+#endif
+
+#pragma endregion
+
+#pragma region DOF1_LIMIT_MAX
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof1_limit_max");
+				//std::cout << "\n 5 ";
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
+					float limit = stof(dof_limit);
+					tempj->dof1_limit_min = limit;
+					element2 = element2->NextSiblingElement("dof1_limit_max");
+					//std::cout << "Yo Found dof1_limit_max - " << limit << " for " << tempj->name;
+				}
+
+#ifdef DEBUGGING
+				if (tempj->dof1_limit_min != 0 || tempj->dof1_limit_max != 0)
+					std::cout << tempj->name << " dof1_limit_max: " << tempj->dof1_limit_max << std::endl;
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_REF
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof2_reference");
+
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof2_reference");
+				}
+
+				tempj->dof2_ref = dofa;
+				tempj->dof2_ref_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof2_ref.size(); i++){
+					std::cout << tempj->name << " dof1_ref: " << tempj->dof2_ref.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_TARGET
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof2_target");
+
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof2_target - " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof2_target");
+				}
+
+				tempj->dof2_target = dofa;
+				tempj->dof2_target_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof2_target.size(); i++){
+					std::cout << tempj->name << " dof2_target: " << tempj->dof2_target.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_NORMAL
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof2_normal");
+
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof2_normal- " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof2_normal");
+				}
+
+				tempj->dof2_normal = dofa;
+				tempj->dof2_normal_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof2_normal.size(); i++){
+					std::cout << tempj->name << " dof2_normal: " << tempj->dof2_normal.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_LIMIT_MIN
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof2_limit_min");
+
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
+					float limit = stof(dof_limit);
+					tempj->dof2_limit_min = limit;
+					element2 = element2->NextSiblingElement("dof2_limit_min");
+					//std::cout << "Yo Found dof2_limit_min - " << limit << " for " << tempj->name << std::endl;
+				}
+
+
+#ifdef DEBUGGING
+				if (tempj->dof2_limit_min != 0 || tempj->dof2_limit_max != 0)
+					std::cout << tempj->name << " dof2_limit_min: " << tempj->dof2_limit_min << std::endl;
+
+#endif
+
+#pragma endregion
+
+#pragma region DOF2_LIMIT_MAX
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof2_limit_max");
+
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
+					float limit = stof(dof_limit);
+					tempj->dof2_limit_min = limit;
+					element2 = element2->NextSiblingElement("dof2_limit_max");
+					//std::cout << "Yo Found dof2_limit_max - " << limit << " for " << tempj->name;
+				}
+
+#ifdef DEBUGGING
+				if (tempj->dof2_limit_min != 0 || tempj->dof2_limit_max != 0)
+					std::cout << tempj->name << " dof2_limit_max: " << tempj->dof2_limit_max << std::endl;
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_REF
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof3_reference");
+
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof1_ref - " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof3_reference");
+				}
+
+				tempj->dof3_ref = dofa;
+				tempj->dof3_ref_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof3_ref.size(); i++){
+					std::cout << tempj->name << " dof1_ref: " << tempj->dof3_ref.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_TARGET
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof3_target");
+
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof3_target - " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof3_target");
+				}
+
+				tempj->dof3_target = dofa;
+				tempj->dof3_target_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof3_target.size(); i++){
+					std::cout << tempj->name << " dof3_target: " << tempj->dof3_target.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_NORMAL
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof3_normal");
+
+				while (element2 != nullptr){
+					string axis1 = element2->GetText();
+					if (element2->Attribute("info")){
+						string axis1_info = element2->Attribute("info");
+						dofa_info.push_back(axis1_info);
+					}
+					dofa.push_back(axis1);
+					//std::cout << "Yo Found dof3_normal- " << axis1 << " for " << tempj->name << std::endl;
+					element2 = element2->NextSiblingElement("dof3_normal");
+				}
+
+				tempj->dof3_normal = dofa;
+				tempj->dof3_normal_info = dofa_info;
+				dofa.clear();
+				dofa_info.clear();
+
+#ifdef DEBUGGING
+				for (size_t i = 0; i < tempj->dof3_normal.size(); i++){
+					std::cout << tempj->name << " dof3_normal: " << tempj->dof3_normal.at(i) << std::endl;
+				}
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_LIMIT_MIN
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof3_limit_min");
+
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
+					float limit = stof(dof_limit);
+					tempj->dof3_limit_min = limit;
+					element2 = element2->NextSiblingElement("dof3_limit_min");
+					//std::cout << "Yo Found dof3_limit_min - " << limit << " for " << tempj->name << std::endl;
+				}
+
+
+#ifdef DEBUGGING
+				if (tempj->dof3_limit_min != 0 || tempj->dof3_limit_max != 0)
+					std::cout << tempj->name << " dof3_limit_min: " << tempj->dof3_limit_min << std::endl;
+
+#endif
+
+#pragma endregion
+
+#pragma region DOF3_LIMIT_MAX
+				///degree of freedom 1
+				element2 =element1->FirstChildElement("dof3_limit_max");
+				//std::cout << "\n Last";
+				while (element2 != nullptr){
+					string dof_limit = element2->GetText();
+					float limit = stof(dof_limit);
+					tempj->dof3_limit_min = limit;
+					element2 = element2->NextSiblingElement("dof3_limit_max");
+					//std::cout << "Yo Found dof3_limit_max - " << limit << " for " << tempj->name;
+				}
+
+#ifdef DEBUGGING
+				if (tempj->dof3_limit_min != 0 || tempj->dof3_limit_max != 0)
+					std::cout << tempj->name << " dof3_limit_max: " << tempj->dof3_limit_max << std::endl;
+#endif
 
 #pragma region Tangent Magnitude
 				element2 = element1->FirstChildElement("tan_mag");
@@ -568,6 +1375,8 @@ namespace piper {
 #pragma endregion
 
 
+
+				//std::cout << "\n a";
 				tempj->joint_circum_vec = j_circumferences;
 				tempj->joint_circum_vec_info = j_circumferences_info;
 
@@ -591,7 +1400,7 @@ namespace piper {
 						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark1] = values;
 					}
 				}
-
+				//std::cout << "\n b";
 				int hjkl1 = 0;
 				element2 = element1->FirstChildElement("special_landmark2");
 				if (element2 != NULL){
@@ -612,7 +1421,7 @@ namespace piper {
 						c_meta.ctrl_line.undefinedCLElements[tempj->special_landmark2] = values;
 					}
 				}
-
+				//std::cout << "\n d";
 				element2 = element1->FirstChildElement("spline");
 				if (element2 != NULL){
 					tempj->sp = true;
@@ -680,49 +1489,51 @@ namespace piper {
 					}
 				}
 				//ABSOLUTE ANGLE
-/*				std::vector<std::string> landmarkvec;
-				if (tempj->flexionaxeslandmarks.size() == 2){
-					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
-					landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
-					std::cout << "joint angle computation" << std::endl;
-					double angle = comptargets.computeJointAngle(c_meta, c_fem, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
-					tempj->jointangle = angle;
-				}
-*/
+				/*				std::vector<std::string> landmarkvec;
+								if (tempj->flexionaxeslandmarks.size() == 2){
+								landmarkvec.push_back(tempj->flexionaxeslandmarks.at(0));
+								landmarkvec.push_back(tempj->flexionaxeslandmarks.at(1));
+								std::cout << "joint angle computation" << std::endl;
+								double angle = comptargets.computeJointAngle(c_meta, c_fem, landmarkvec, tempj->joint_splinet1, tempj->joint_splinet2);
+								tempj->jointangle = angle;
+								}
+								*/
 				element2 = element1->FirstChildElement("bodyregion");
+
 				if (element2 == nullptr){
 					return XML_ERROR_PARSING_ELEMENT;
 				}
-
+				//std::cout << "\n 7";
 				tempbr->addChildJoint(tempj);
-				
+
 				if (c_meta.ctrl_line.root == NULL){
 					c_meta.ctrl_line.root = tempbr;
 				}
-
+				//std::cout << "\n 8";
 
 
 				bool k = populateInfo(element2, c_meta, c_fem, tempj);
 				if (k != true){
 					return false;
 				}
+				//std::cout << "\n 9";
 				element1 = element1->NextSiblingElement("joint");
 			}
 
 
-			return true; 
+			return true;
 		}
 
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
-            c_meta.ctrl_line.root = nullptr;
+			c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
 				return false;
 			}
-			 
+
 			XMLNode * pRoot = xmldoc.FirstChild();
 			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;

@@ -143,6 +143,9 @@
         <file>module/contourDeformation/ContourDeformationHelp.qml</file>
         <file>module/contourDeformation/ReposHelp.qml</file>
         <file>module/contourDeformation/PersonalizationHelp.qml</file>
+		<file>module/contourPersonalization/ContourPersonalization.qml</file>
+		<file>module/contourPersonalization/ContourCLWindow.qml</file>
+		<file>module/contourPersonalization/TargetsWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>

@@ -27,6 +27,16 @@
             <value dof="y">0.</value>
             <landmark>Tip_of_the_nose</landmark>
         </target>
+        <target type="Landmark">
+            <name>LandmarkKrigingParam</name>
+            <value dof="x">50</value>
+            <value dof="y">0.</value>
+            <krigingParameter>
+                <use_bone>0.321</use_bone>
+                <use_skin>0.123</use_skin>
+            </krigingParameter>
+            <landmark>LandmarkKrigingParam</landmark>
+        </target>
         <target type="Joint">
             <name>Left_hip</name>
             <units length="cm" />

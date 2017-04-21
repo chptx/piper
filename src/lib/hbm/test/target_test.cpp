@@ -19,7 +19,7 @@ protected:
 
     void checkSize()
     {
-        EXPECT_EQ(14,targetList.size());
+        EXPECT_EQ(15,targetList.size());
     }
 
     //void checkAnthropometricLengthTarget()
@@ -41,7 +41,7 @@ protected:
 
     void checkLandmarkTarget()
     {
-        EXPECT_EQ(1, targetList.landmark.size());
+        EXPECT_EQ(2, targetList.landmark.size());
         LandmarkTarget const& target = targetList.landmark.front();
         EXPECT_EQ("Tip_of_the_nose", target.name());
         EXPECT_EQ(units::Length::m, target.unit());
@@ -53,6 +53,15 @@ protected:
         EXPECT_DOUBLE_EQ(0, target.value().at(1));
         EXPECT_TRUE(target.value().find(2)==target.value().end());
         EXPECT_EQ(LandmarkTarget::MaskType({true,true,false}), target.mask());
+        // check paramter for kriging
+        EXPECT_EQ(0.5, target.getKrigingUseBone());
+        EXPECT_EQ(0.5, target.getKrigingUseBone());
+        LandmarkTarget const& targetlast = targetList.landmark.back();
+        EXPECT_EQ("LandmarkKrigingParam", targetlast.name());
+        EXPECT_EQ(0.321, targetlast.getKrigingUseBone());
+        EXPECT_EQ(0.123, targetlast.getKrigingUseSkin());
+
+
     }
 
     void checkJointTarget()

@@ -1441,17 +1441,19 @@ namespace piper {
                 }
             }
             // save free landmarks targets
-            std::map<std::string, piper::hbm::Coord>const& freelandtargets = m_anthropoModel.getFreeLandmarksTargets();
+            std::map<std::string, Landmarkconstraint>const& freelandtargets = m_anthropoModel.getFreeLandmarksTargets();
             for (auto land : freelandtargets) {
                 if (listland.find(land.first) == listland.end()) { //don't add twice
                     hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
                     newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
                     newtarget.setName(land.first);
                     hbm::LandmarkTarget::ValueType targetcoord;
-                    targetcoord[0] = land.second[0];
-                    targetcoord[1] = land.second[1];
-                    targetcoord[2] = land.second[2];
+                    targetcoord[0] = land.second.coord[0];
+                    targetcoord[1] = land.second.coord[1];
+                    targetcoord[2] = land.second.coord[2];
                     newtarget.setValue(targetcoord);
+                    newtarget.setKrigingUseBone(land.second.use_bone);
+                    newtarget.setKrigingUseBone(land.second.use_skin);
                     newtarget.landmark = land.first;
                     target.add(newtarget);
                     count++;

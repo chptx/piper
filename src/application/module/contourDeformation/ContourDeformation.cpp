@@ -16,6 +16,7 @@
 #define LEFT_ELBOW_FLEXION_MAX
 #define RIGHT_ELBOW_FLEXION_MIN
 #define RIGHT_ELBOW_FLEXION_MAX
+
 using namespace std;
 using namespace piper::contourdeformation;
 namespace piper {
@@ -674,10 +675,51 @@ namespace piper {
 			//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(name.toStdString());
-			if (joint->special_landmark1.size() != 0)
-				list.append(QString::fromStdString(joint->special_landmark1));
-			if (joint->special_landmark2.size() != 0)
-				list.append(QString::fromStdString(joint->special_landmark2));
+			if (joint){
+				for (unsigned int i = 0; i < joint->dof1_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof1_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof1_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_normal.at(i)));
+
+				for (unsigned int i = 0; i < joint->dof2_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof2_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof2_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_normal.at(i)));
+				
+				for (unsigned int i = 0; i < joint->dof3_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof3_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof3_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_normal.at(i)));
+			}
+			ContourCLbr* br = getBodyRegion(name.toStdString());
+			if (br){
+				for (unsigned int i = 0; i < br->dof1_target.size(); i++)
+					list.append(QString::fromStdString(br->dof1_target.at(i)));
+				for (unsigned int i = 0; i < br->dof1_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof1_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof1_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof1_normal.at(i)));
+
+				for (unsigned int i = 0; i < br->dof2_target.size(); i++)
+					list.append(QString::fromStdString(br->dof2_target.at(i)));
+				for (unsigned int i = 0; i < br->dof2_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof2_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof2_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof2_normal.at(i)));
+
+				for (unsigned int i = 0; i < br->dof3_target.size(); i++)
+					list.append(QString::fromStdString(br->dof3_target.at(i)));
+				for (unsigned int i = 0; i < br->dof3_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof3_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof3_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof3_normal.at(i)));
+			}
 			return list;
 		}
 
@@ -1163,7 +1205,8 @@ namespace piper {
 					   switch (reposSide){
 						   // Left
 					   case 0:{
-								  pInfo() << "Left knee " << endl;
+								  pInfo() << "Left knee" << endl;
+								  ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
 
 								  if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
 								  {
@@ -1217,8 +1260,7 @@ namespace piper {
 									  main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 
-                                      ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
-									  
+                                     									  
 									  std::vector<std::string> landmarkvec;
 									  if (knee->flexionaxeslandmarks.size() == 2){
 										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
@@ -1929,12 +1971,6 @@ namespace piper {
 								  {
 									  pCritical() << "Missing First_thoracic_vertebra entity";
 								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-								  }
 								  else{
 
 									  /*						std::vector<std::string> landmarkvec;
@@ -1984,30 +2020,6 @@ namespace piper {
 									  //						std::cout << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1_info.at(0);
 
 
-									  std::vector<std::string> landmarkvec;
-									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0));
-
-									  landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1));
-									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->dof1.at(1);
-									  pInfo() << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0) << "   " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1);
-									  double angle = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(0), m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->reference_landmark.at(1));
-									  pInfo() << "current angle between the center of the inferior plate of T1 and C2 about Left and Right point of inferior plate of T1 is :" << angle << " The max and min angle can be 35 and 20 degree respectively.";
-									  pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-									  pInfo() << "Absolute angle" << angle;
-
-
-									  double angle_limit = angle + flexion_angle;
-
-
-									  if (angle_limit > 35){
-										  flexion_angle = 35 - angle;
-										  pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at cervical joint. The max angle limit is 35 degree so the maximum extension which can occur from the current position is " << flexion_angle;
-									  }
-									  else if (angle_limit < -20){
-										  flexion_angle = -20 - angle;
-										  pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at cervical joint. The min angle limit is -20.00 degree angle between so the maximum flexion which can occur from the current position is " << flexion_angle;
-									  }
 
 									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 									  vector<NodePtr > cstore;  /// contains centroids of vertebrae
@@ -2067,12 +2079,6 @@ namespace piper {
 								  {
 									  pCritical() << "Missing First_thoracic_vertebra entity";
 								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-								  }
 								  else{
 
 									  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
@@ -2121,12 +2127,6 @@ namespace piper {
 								  else if (!m_meta.hasEntity("First_thoracic_vertebra"))
 								  {
 									  pCritical() << "Missing First_thoracic_vertebra entity";
-								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-								  }
-								  else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata)){
-									  pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
 								  }
 								  else{
 									  pInfo() << "enters the func";
@@ -2195,34 +2195,13 @@ namespace piper {
 								  case 0:{
 											 pInfo() << "Left " << endl;
 
-											 if (!m_meta.hasEntity("Left_radius"))
-											 {
-												 pCritical() << "Missing Left_radius entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_ulna"))
-											 {
-												 pCritical() << "Missing Left_ulna entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_hand_skeleton"))
-											 {
-												 pCritical() << "Missing Left_hand_skeleton entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_humerus"))
-											 {
-												 pCritical() << "Missing Left_humerus entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
 											 {
 												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
 											 }
 											 else{
 												 pInfo() << "Left Elbow Flexion of Contours starts";
 												 std::vector<std::string> landmarkvec;
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
 												 /*
 												 pInfo() << "current angle between femur axis and axis passing through center of saccrum and cuccyx is :" << angle << " The max and min angle between the axes can be 180 and 100 degree respectively.";
@@ -2247,22 +2226,6 @@ namespace piper {
 
 												 */
 
-												 double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarml_proximal", "forearml_distal");
-												 pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
-												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-												 pInfo() << "Absolute angle" << angle1;
-												 //							flexion_angle = 58.328 - flexion_angle;
-												 double angle_limit = angle1 + flexion_angle;
-
-												 if (angle_limit > 135){
-													 flexion_angle = 135 - angle1;
-													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 150 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-												 }
-												 else if (angle_limit < 75){
-													 flexion_angle = 75 - angle1;
-													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-												 }
 												 double angle = flexion_angle;
 												 pInfo() << "Flexion angle" << angle;
 												 reposAngle = flexion_angle;
@@ -2275,51 +2238,12 @@ namespace piper {
 									  //Right
 								  case 1:{
 											 pInfo() << "Right " << endl;
-											 if (!m_meta.hasEntity("Right_radius"))
-											 {
-												 pCritical() << "Missing Right_radius entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_ulna"))
-											 {
-												 pCritical() << "Missing Right_ulna entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_hand_skeleton"))
-											 {
-												 pCritical() << "Missing Right_hand_skeleton entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_humerus"))
-											 {
-												 pCritical() << "Missing Right_humerus entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
 											 {
 												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
 											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at neck or head region";
-											 }
 											 else{
-												 std::vector<std::string> landmarkvec;
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(0));
-												 landmarkvec.push_back(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->childrenjts.at(0)->flexionaxeslandmarks.at(1));
 
-												 double angle1 = comptargets.computeJointAngle(m_meta, fem1, landmarkvec, "upperarmr_proximal", "forearmr_distal");
-												 pInfo() << "current angle between humerus axis and radius axis is :" << angle1 << " The max and min angle between the axes can be 160 and 85 degree respectively.";
-												 pInfo() << "User needs to input the amount of flexion or extension which he wants with respect to current position.";
-
-												 pInfo() << "Absolute angle" << angle1;
-												 //							flexion_angle = 58.328 - flexion_angle;
-												 double angle_limit = angle1 + flexion_angle;
-
-												 if (angle_limit > 135){
-													 flexion_angle = 135 - angle1;
-													 pInfo() << "But as it exceeds the max angle limit by which one can do the flexion at elbow joint. The max angle limit is 160 degree so the maximum flexion which can occur from the current position is " << flexion_angle;
-												 }
-												 else if (angle_limit < 75){
-													 flexion_angle = 75 - angle1;
-													 pInfo() << "But as it exceeds the min angle limit by which one can do the flexion at elbow joint. The min angle limit is 85 degree angle between so the minimum flexion which can occur from the current position is " << flexion_angle;
-												 }
-												 reposAngle = flexion_angle;
 												 double angle = flexion_angle;
 												 pInfo() << "Flexion angle" << angle;
 												 main_repo.RightElbowBoneRepos(angle, fem1, fem, m_meta);   /// Bone Repositioning
@@ -2343,34 +2267,13 @@ namespace piper {
 								  switch (reposSide){
 									  //Left
 								  case 0:{
-											 pInfo() << "Left " << endl;
-											 if (!m_meta.hasEntity("Left_radius"))
-											 {
-												 pCritical() << "Missing Left_radius entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_ulna"))
-											 {
-												 pCritical() << "Missing Left_ulna entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_hand_skeleton"))
-											 {
-												 pCritical() << "Missing Left_hand_skeleton entity";
-											 }
-											 else if (!m_meta.hasEntity("Left_humerus"))
-											 {
-												 pCritical() << "Missing Left_humerus entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
+											 if (!m_meta.hasGenericmetadata("Left_arm_Flesh"))
 											 {
 												 pCritical() << "Missing Left_arm_Flesh genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
 											 }
 											 else{
 												 double angle = flexion_angle;
 												 main_repo.LeftElbowTwist(angle, fem, fem1, m_meta);
-
 												 main_repo.LeftElbowTwistContourCL(angle, fem1, m_meta, tmpPath);
 												 enableReposButton = true;
 											 }
@@ -2379,29 +2282,9 @@ namespace piper {
 									  //right
 								  case 1:{
 
-											 pInfo() << "Left " << endl;
-											 if (!m_meta.hasEntity("Right_radius"))
-											 {
-												 pCritical() << "Missing Right_radius entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_ulna"))
-											 {
-												 pCritical() << "Missing Right_ulna entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_hand_skeleton"))
-											 {
-												 pCritical() << "Missing Right_hand_skeleton entity";
-											 }
-											 else if (!m_meta.hasEntity("Right_humerus"))
-											 {
-												 pCritical() << "Missing Right_humerus entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
+											 if (!m_meta.hasGenericmetadata("Right_arm_Flesh"))
 											 {
 												 pCritical() << "Missing Right_arm_Flesh genericmetadata";
-											 }
-											 else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-												 pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 											 }
 											 else{
 
@@ -2428,20 +2311,8 @@ namespace piper {
 						case 0:{
 								   pInfo() << "Left " << endl;
 
-								   if (!m_meta.hasEntity("Left_hand_skeleton")){
-									   pInfo() << ERRORMSG << "Missing Left_hand_skeleton entity" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_a_left")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_left landmark" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_b_left")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_left landmark" << endl;
-								   }
-								   else if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
+								   if (!m_meta.hasGenericmetadata("Left_hand_flesh")){
 									   pInfo() << ERRORMSG << "Missing Left_hand_flesh genericmetadata" << endl;
-								   }
-								   else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata)){
-									   pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb region";
 								   }
 								   else{
 									   double angle = flexion_angle;
@@ -2458,20 +2329,8 @@ namespace piper {
 						}
 						case 1:{
 								   pInfo() << "Right " << endl;
-								   if (!m_meta.hasEntity("Right_hand_skeleton")){
-									   pInfo() << ERRORMSG << "Missing Right_hand_skeleton entity" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_a_right")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_a_right landmark" << endl;
-								   }
-								   else if (!m_meta.hasLandmark("wrist_flexion_axis_b_right")){
-									   pInfo() << ERRORMSG << "Missing wrist_flexion_axis_b_right landmark" << endl;
-								   }
-								   else if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
+								   if (!m_meta.hasGenericmetadata("Right_hand_flesh")){
 									   pInfo() << ERRORMSG << "Missing Right_hand_flesh genericmetadata" << endl;
-								   }
-								   else if (!m_meta.hasEntity(m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata)){
-									   pCritical() << "Missing " << m_meta.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(2)->childbodyregion->skingenericmetadata << " so contours can't be created at free_upper_limb_region region";
 								   }
 								   else{
 									   double angle = flexion_angle;
@@ -2590,6 +2449,14 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.rightShoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
+
 											  break;
 								  }
 								  }
@@ -2602,10 +2469,25 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+										  double angle = flexion_angle;
+
+											std::cout << "shoulder flexionj starts:" << std::endl;
+											  main_repo.shoulderLateralFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+											  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+											enableReposButton = true;
+
+									  
 											 break;
 								  }
 								  case 1: {
 											  // Right
+
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.rightShoulderLateralFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
 											  break;
 								  }
 								  }
@@ -2619,10 +2501,23 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.shoulderTwist(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
+									  //}
 											 break;
 								  }
 								  case 1: {
 											  // Right
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.rightShoulderTwist(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
 											  break;
 								  }
 								  }
@@ -3212,6 +3107,7 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+									  main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 											 break;
 								  }
 								  case 1: {
@@ -3229,6 +3125,8 @@ namespace piper {
 								  switch (reposSide){
 								  case 0:{
 											 // Left 
+											  main_repo.Delaunay_Shoulder(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 											 break;
 								  }
 								  case 1: {
@@ -3466,7 +3364,9 @@ namespace piper {
 			else{
 				pCritical() << "file does not exist";
 			}
-			createSkinHeadNeck();
+
+			if (m_meta.hasEntity("Skin_of_neck") && m_meta.hasEntity("Skin_of_head"))
+				createSkinHeadNeck();
 
 
 		}
@@ -3732,7 +3632,7 @@ namespace piper {
 		
 		void ContourDeformation::initializeTargets(){
 			m_tsynth.init();
-			m_tsynth.calculateReposParameters();
+			processNextTarget();
 		}
 		
 		void ContourDeformation::ui_processNextTargetBusyIndicator(){
@@ -3740,37 +3640,29 @@ namespace piper {
 		}
 
 		void ContourDeformation::processNextTarget(){
-
 			int currentElementIndex = m_tsynth.currentElementStatus.first;
-			int currentDofIndex = m_tsynth.currentElementStatus.second;
+			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
+			// Checking if all the available joints/body regions have been processed
 			if (currentElementIndex >= m_tsynth.CLElementVector.size()){
-				m_tsynth.reposParameters = {-1,-1,-1,-1};
+				m_tsynth.reposParameters = { -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 };
 				return;
 			}
-			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
-			if (m_meta.ctrl_line.getBodyRegion(currentElement) != NULL){
-				ContourCLbr* br = m_meta.ctrl_line.getBodyRegion(currentElement);
-				if (currentDofIndex < br->degreesOfFreedom)
-					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
-				else
-					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
-			}
-			else if (m_meta.ctrl_line.getJoint(currentElement) != NULL){
-				ContourCLj* joint = m_meta.ctrl_line.getJoint(currentElement);
-				if (currentDofIndex < joint->degreesOfFreedom)
-					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
-				else
-					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
-			}
-
+			// Calculating next set of repositioning parameters
 			m_tsynth.calculateReposParameters();
-			std::vector<double> reposParams = m_tsynth.getReposParameters();
-			std::cout << "\nParameters calculated : reposFunc = " << reposParams.at(0) << "\treposType =" << reposParams.at(1) << "\treposSide =" << reposParams.at(2) << "\treposAngle =" << reposParams.at(3);
-			// Angle threshold of 2 degrees 
-			double angle = reposParams.at(3);
-			while (angle < 2 && angle > -2){	
-				processNextTarget();
+			// Updating the status of next repositioning to be processed
+			int currentDofIndex = m_tsynth.reposOrder[currentElement].at(m_tsynth.currentElementStatus.second);
+			if (currentDofIndex+1 < m_tsynth.reposOrder[currentElement].size())
+				m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex+1);
+			else{
+				m_tsynth.updateElementStatus(currentElementIndex+1, 0);
 			}
+			// Checking if the calculated angle is less than the threshold, if yes then moving on to the next repositioning 
+			double threshold_angle = 3.0;
+			double angleCalculated = fabs(m_tsynth.reposParameters.at(3));
+			if (angleCalculated < threshold_angle)
+				processNextTarget();
+			else
+				reposAngle = m_tsynth.reposParameters.at(3);
 		}
 
 		QList<double> ContourDeformation::ui_getReposParameters(){
@@ -3781,49 +3673,19 @@ namespace piper {
 			return list;
 		}
 
-		QList<QString> ContourDeformation::runDFSonCLTree(){
-			Metadata& m_meta = Context::instance().project().model().metadata();
-			QList<QString> list, childBr;
-			ContourCLbr* br;
-			if (m_meta.ctrl_line.root)
-				br = m_meta.ctrl_line.root;
-			stack<ContourCLbr*> bodyRegions;
-			std::map<std::string, std::vector<std::string>> tree;
-			bodyRegions.push(br);
-			bodyRegions.pop();
+		void ContourDeformation::ui_TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
+			//std::cout << "\n ui_TestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::TestTargetAngleComputation, this, currentElementIndex, currentDofIndex), false, false, false, false, false);
 
-			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-				//	childBr.clear();
-				//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-				//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-				//	map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-				//}
-				//map.insert(QString::fromStdString(br->name), QVariant(list));
-
-				////std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				//while (!bodyRegions.empty()){
-				//	br = bodyRegions.top();
-				//	bodyRegions.pop();
-				//	//std::cout << "\nBody reigion : \""+br->name+"\" ";
-				//	list.clear();
-				//	for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-				//		list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-				//		//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
-				//		childBr.clear();
-				//		if (br->childrenjts.at(i)->childbodyregion){
-				//			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-				//			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-				//			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-				//		}
-				//	}
-				//	map.insert(QString::fromStdString(br->name), QVariant(list));
-				//}
-
-				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				return list;
-			}
 		}
+		
+		void ContourDeformation::TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
+			//std::cout << "\nTestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			m_tsynth.hardcodingStuff();
+			m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex );
+			m_tsynth.calculateReposParameters();
+        }
+
 
 		void ContourDeformation::createSkinHeadNeck(){
 			std::cout << "\n Creating the Skin_head_neck entity";
@@ -3862,6 +3724,35 @@ namespace piper {
 			metaEditor.addEntity("Skin_head_neck", vid1D, vid2D, vid3D, 0);
 			std::cout << 4;
 		}
+
+		void ContourDeformation::createLandmarkTargetFile(){
+			if (!Context::instance().project().model().empty()) {
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				string name;
+				ofstream file;
+				file.open("new_target_file.ptt");
+				file << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+				file << "<piper-target version=\"0.6\">\n";
+				file << "\t<targetList>\n";
+				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+					std::string name = it->second.name();
+					Coord coorda = m_meta.landmark(it->second.name()).position(m_fem);
+					file << "\t\t<target type=\"Landmark\">\n";
+					file << "\t\t\t<name>" << name << "</name>\n";
+					file << "\t\t\t<units length=\"mm\"/>\n";
+					file << "\t\t\t<value dof=\"x\">"<< coorda[0] <<"</value>\n";
+					file << "\t\t\t<value dof=\"y\">" << coorda[1] << "</value>\n";
+					file << "\t\t\t<value dof=\"z\">" << coorda[2] << "</value>\n";
+					file << "\t\t\t<landmark>" << name << "</landmark>\n";
+					file << "\t\t</target>\n";
+				}
+				file << "\t</targetList>\n";
+				file << "</piper-target>";
+				file.close();
+			}
+		}
+
 	}
 }
 

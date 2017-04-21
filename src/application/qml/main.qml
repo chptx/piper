@@ -801,12 +801,12 @@ ApplicationWindow {
             MenuItem { action: physPositioningInteractiveAction }
             MenuItem { action: physPositioningDeformationAction }
             MenuSeparator { }
+            MenuItem { action: meshoptimizingAction }
+			MenuSeparator { }
             MenuItem { action: krigingAction }
             MenuItem { action: contourDeformationAction }
             MenuItem { action: physScalingAction }
 			MenuItem { action: scalingParameterAction }
-            MenuSeparator { }
-            MenuItem { action: meshoptimizingAction }
 			MenuSeparator { }
 			MenuItem { action: childAction }
         }
@@ -911,6 +911,14 @@ ApplicationWindow {
                 Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2
                     Layout.fillWidth: true
+                    property string labelText: "Post-Process" }
+                ModuleButton {
+                    Layout.fillWidth: true
+                    action: meshoptimizingAction
+                }
+				Loader { sourceComponent: moduleCategoryLabel
+                    Layout.columnSpan: 2
+                    Layout.fillWidth: true
                     property string labelText: "Tools" }
                 ModuleButton {
                     Layout.fillWidth: true
@@ -928,14 +936,6 @@ ApplicationWindow {
 				ModuleButton {
                     Layout.fillWidth: true
                     action: scalingParameterAction
-                }
-                Loader { sourceComponent: moduleCategoryLabel
-                    Layout.columnSpan: 2
-                    Layout.fillWidth: true
-                    property string labelText: "Post-Process" }
-                ModuleButton {
-                    Layout.fillWidth: true
-                    action: meshoptimizingAction
                 }
 				Loader { sourceComponent: moduleCategoryLabel
                     Layout.columnSpan: 2

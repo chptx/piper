@@ -88,6 +88,29 @@ void FixedBoneTarget::serializeXml(tinyxml2::XMLElement* element) const
 /*
  * Landmark
  */
+LandmarkTarget::LandmarkTarget()
+    : m_kriging_use_bone(0.5)
+    , m_kriging_use_skin(0.5)
+
+{}
+
+
+double const& LandmarkTarget::getKrigingUseBone() const { 
+    return m_kriging_use_bone; 
+}
+
+void LandmarkTarget::setKrigingUseBone(double const& value) {
+    m_kriging_use_bone = value;
+}
+
+
+double const& LandmarkTarget::getKrigingUseSkin() const {
+    return m_kriging_use_skin;
+}
+
+void LandmarkTarget::setKrigingUseSkin(double const& value) {
+    m_kriging_use_skin = value;
+}
 
 void LandmarkTarget::setValue(const ValueType &value)
 {
@@ -123,6 +146,14 @@ void LandmarkTarget::parseXml(const tinyxml2::XMLElement* element)
         elValue = elValue->NextSiblingElement("value");
     }
     setValue(value);
+
+    const tinyxml2::XMLElement* elParam = element->FirstChildElement("krigingParameter");
+    if (elParam != nullptr && elParam->FirstChildElement("use_bone") != nullptr) {
+        std::stringstream ss(elParam->FirstChildElement("use_bone")->GetText());
+        ss >> m_kriging_use_bone;
+        std::stringstream ss2(elParam->FirstChildElement("use_skin")->GetText());
+        ss2 >> m_kriging_use_skin;
+    }
 }
 
 void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
@@ -137,6 +168,17 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
         xmlValue->SetText(ss.str().c_str());
         element->InsertEndChild(xmlValue);
     }
+
+    tinyxml2::XMLElement* xmlParam = element->GetDocument()->NewElement("krigingParameter");
+    element->InsertEndChild(xmlParam);
+    tinyxml2::XMLElement* xmlParamValue = element->GetDocument()->NewElement("use_bone");
+    xmlParam->InsertEndChild(xmlParamValue);
+    std::stringstream ss; ss << m_kriging_use_bone;
+    xmlParamValue->SetText(ss.str().c_str());
+    tinyxml2::XMLElement* xmlParamValue2 = element->GetDocument()->NewElement("use_skin");
+    xmlParam->InsertEndChild(xmlParamValue2);
+    std::stringstream ss2; ss2 << m_kriging_use_skin;
+    xmlParamValue2->SetText(ss2.str().c_str());
 
     tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
     xmlLandmark->SetText(landmark.c_str());
