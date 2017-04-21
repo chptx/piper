@@ -127,6 +127,7 @@ ModuleLayout {
 
     function initGui() {
         controlToolWindow.init();
+        displayToolWindow.init();
 //        skinNodeToolWindow.init();
     }
 

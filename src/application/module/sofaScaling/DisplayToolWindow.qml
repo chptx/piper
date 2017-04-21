@@ -13,7 +13,11 @@ ModuleToolWindow {
     title: "Display"
 
     function init() {
-        sofaScene.sofaPythonInteractor.call("displayInteractor", "setSkinOpacity", skinOpacity.value);
+        sofaScene.sofaPythonInteractor.call("displayController", "setSkinOpacity", skinOpacity.value);
+    }
+
+    function setPointHandlesVisible(visible) {
+        pointHandlesCheckBox.checked = visible;
     }
 
     Component.onCompleted: {
@@ -41,7 +45,7 @@ ModuleToolWindow {
                     text: "Bones"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
-                    onClicked: {
+                    onCheckedStateChanged: {
                         sofaScene.sofaPythonInteractor.call("displayController", "setShowBones", checkedState)
                     }
                     ToolTip {
@@ -53,7 +57,7 @@ ModuleToolWindow {
                     text: "Skin"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
-                    onClicked: {
+                    onCheckedStateChanged: {
                         sofaScene.sofaPythonInteractor.call("displayController", "setShowSkin", checkedState);
                     }
                     ToolTip {
@@ -86,9 +90,10 @@ ModuleToolWindow {
             GridLayout {
                 columns: 2
                 CheckBox {
+                    id: pointHandlesCheckBox
                     text: "Point handles"
                     checked: false
-                    onClicked: {
+                    onCheckedChanged: {
                         sofaScene.sofaPythonInteractor.call("displayController", "setShowPointHandles", checked)
                     }
                     ToolTip {
