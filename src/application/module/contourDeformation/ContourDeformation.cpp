@@ -2449,6 +2449,14 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.rightShoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
+
 											  break;
 								  }
 								  }
@@ -2473,6 +2481,13 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.rightShoulderLateralFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
 											  break;
 								  }
 								  }
@@ -2497,6 +2512,12 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+									  double angle = flexion_angle;
+
+									  std::cout << "shoulder flexionj starts:" << std::endl;
+									  main_repo.rightShoulderTwist(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+									  enableReposButton = true;
 											  break;
 								  }
 								  }

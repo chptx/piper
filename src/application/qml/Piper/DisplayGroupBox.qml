@@ -107,12 +107,9 @@ GroupBox
         /*
         ModuleToolWindowButton
         {
-<<<<<<< HEAD
             visible: false
             Layout.row: 2
             Layout.column : 1
-=======
->>>>>>> 85bb5f9d1dc10dd4cc1a949153d35579e7dab4cd
             iconSource: "qrc:///icon/display-target.png"
             tooltip: "Target"
             toolWindow: displayTargetWindow
