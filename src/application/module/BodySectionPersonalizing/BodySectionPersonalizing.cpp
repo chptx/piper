@@ -932,7 +932,7 @@ namespace piper {
                 m_assBodycomponentSegment->clear();
             }
             emit this->anthropoModelCleared();
-            emit this->anthropoModelChanged(); m_antrhopoTree->clear();
+            emit this->anthropoModelChanged();
         }
 
         bool BodySectionPersonalizing::newComponent(QString const& name, QString const& type) {
