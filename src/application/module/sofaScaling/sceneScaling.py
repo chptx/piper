@@ -72,6 +72,8 @@ def createSceneAndController(rootNode):
     pointDof.showObjectScale = SofaPython.units.length_from_SI(0.005)
     pointDof.showColor="1 0 0 1"
     pointDof.drawMode = 1
+
+    lsDof.affineNode.createObject("FixedConstraint", name="fixedConstraint")
     lsDof.pointNode.createObject("UniformMass", name="mass", totalmass=10) # TODO compute the mass based on the volume of the skin
 
     sf = LinearSubspace.API.ShapeFunction(sfMesh, lsDof)
