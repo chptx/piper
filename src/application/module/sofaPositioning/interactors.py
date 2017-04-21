@@ -721,12 +721,12 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
         self.polyline.node = self.pelvicSkeletonRigid.node.createChild("spinePredictorPolyline")
         self.polyline.model = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
-        self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=True)
+        self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=False)
         self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=5e-3, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
-        self.contact.closestPoints.drawMode = 1
+        self.contact.closestPoints.drawMode = 0
 
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         differenceNode = self.contact.node.getChild("difference")
@@ -813,8 +813,6 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         TL5current[0:3,3] = self.L5Current[0:3]
         TL5current[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Current[3:])
 
-        self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
-        self.addController()
         polyline = []
         edges = []
         T = TL5current.dot(TL5targetInv) # global transformation to apply
@@ -824,13 +822,16 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
             for i,pointData in enumerate(polylineFile):
                 coordH[:3] = map(float, pointData.split(','))
                 coordH = T.dot(coordH)
-                polyline += coordH[:3].tolist()
+                polyline.append(coordH[:3].tolist())
                 if i>0:
-                    edges += [i-1,i]
+                    edges.append([i-1,i])
         self.mapping.initialPoints=""
-        self.polyline.model.position = SofaPython.Tools.listToStr(polyline)
+        self.polyline.model.resize(len(polyline))
+        self.polyline.model.position = SofaPython.Tools.listListToStr(polyline)
         self.mapping.reinit()
-        self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
+        self.polyline.topology.edges = SofaPython.Tools.listListToStr(edges)
+        self.polyline.topology.drawEdges = True
+        self.contact.closestPoints.drawMode = 1
 
     def getL5Target(self, CSFilePath):
         with open(CSFilePath, 'r') as CSFile:

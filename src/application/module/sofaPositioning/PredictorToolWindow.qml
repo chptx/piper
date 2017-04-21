@@ -33,7 +33,6 @@ ModuleToolWindow {
     }
 
     function removePelvicOrientationController() {
-        // TODO remove spine shape controller only once here
         if (null !== pelvicOrientationController) {
             pelvicOrientationController.remove();
             pelvicOrientationController = null;
@@ -62,7 +61,7 @@ ModuleToolWindow {
             onCheckedChanged: {
                 if (null === frameToolWindow) return;
                 if (checked) {
-                    // TODO add spine shape controller only once here
+                    sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "addController");
                     if (alignOnGravity.checked)
                         addPelvicOrientationController();
                 }
