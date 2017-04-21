@@ -248,13 +248,10 @@ namespace piper {
 			}
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
-                if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
-                    paramBool.find(SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
+                if (paramBool.find(SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
-                    paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
-                    paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_INTERNALP) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_BONES) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_SKIN) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP) == paramDouble.end() ||
@@ -305,9 +302,7 @@ namespace piper {
                 ctrlPtWeight.resize(wholeMesh->GetNumberOfPoints());
                 // if either skin or flesh nodes are to have nuggets based on distance, we need to compute the distances
                 if (controlNodesCandidatesBones.size() > 0 &&
-                    (paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE] ||
-                    (paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE] && controlNodesCandidatesSkin.size() > 0))
-                    )
+                    paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE] && controlNodesCandidatesSkin.size() > 0)
                 {
                     // create a point locator for bone control points - we will set nuggets based on distance to them
                     vtkSmartPointer<vtkPoints> controlPoints = vtkSmartPointer<vtkPoints>::New();
@@ -323,25 +318,10 @@ namespace piper {
                     ctrlPointsHolder->SetPoints(controlPoints);
                     ctrlPointsLocator->SetDataSet(ctrlPointsHolder);
                     ctrlPointsLocator->BuildLocator();
-                    // set the nuggets for all points as if they were internal flesh. set it equal to the squared distance to the closest control point
-                    if (paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE])
-                    {
-                        for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-                            ctrlPtWeight[i] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(i),
-                                ctrlPointsHolder->GetPoint(ctrlPointsLocator->FindClosestPoint(referencePoints->GetPoint(i)))));
-                    }
-                    // set the nuggets of skin control points equal to the distance if that was selected
-                    if (paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE])
-                    {                        
-                        for (Id skinId : controlNodesCandidatesSkin)
-                            ctrlPtWeight[skinId] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(skinId),
-                                ctrlPointsHolder->GetPoint(ctrlPointsLocator->FindClosestPoint(referencePoints->GetPoint(skinId)))));
-                    }
-                }
-                else if (!paramBool[SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE]) // if internal flesh is to be set by absolute number, set it to all nodes (will be later rewritten for bones and skin)
-                {
-                    for (int i = 0; i < wholeMesh->GetNumberOfPoints(); i++)
-                        ctrlPtWeight[i] = paramDouble[SMOOTH_OPT_KRIG_NUGGET_INTERNALP];
+                    // set the nuggets of skin control points equal to the distance if that was selected                   
+                    for (Id skinId : controlNodesCandidatesSkin)
+                        ctrlPtWeight[skinId] = -1 * sqrt(vtkMath::Distance2BetweenPoints(referencePoints->GetPoint(skinId),
+                            ctrlPointsHolder->GetPoint(ctrlPointsLocator->FindClosestPoint(referencePoints->GetPoint(skinId)))));
                 }
                 if (!paramBool[SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE]) // if skin nuggets are set by number, set it
                 {
@@ -362,7 +342,7 @@ namespace piper {
                 // ==== perform the actual kriging ====
                 KrigingPiperInterface k;
                 k.applyDeformationInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
-                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
+                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
                 if (spy) hbm->fem().setMeshDef_NID();
@@ -371,9 +351,7 @@ namespace piper {
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
             {
             /*    bool spy = hbm->fem().setMeshDef_INDEX();
-                if (paramBool.find(SMOOTH_OPT_KRIG_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
-                    paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
-                    paramBool.find(SMOOTH_OPT_KRIG_DECIMATE_CP) == paramBool.end() ||
+                if (paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_INTERNALP) == paramDouble.end() ||
@@ -465,7 +443,7 @@ namespace piper {
 					ctrlPtWeight[*it] = 0;
 
                 doKrigingInABox(wholeMesh, referencePoints, boneNodes, ctrlPtWeight, OBBs,
-                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramBool[SMOOTH_OPT_KRIG_DECIMATE_CP], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
+                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
                 if (spy) hbm->fem().setMeshDef_NID();*/

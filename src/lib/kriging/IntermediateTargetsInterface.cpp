@@ -712,7 +712,7 @@ namespace piper
         OBBNodes.push_back(OBB);
         std::cout << "computing final kriging system" << std::endl;
         m_krigingEuclidBones.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
-            ctrlPtWeight, OBBNodes, true, false, boxSplitCP, boxSplitAll, 0);
+            ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, 0);
         std::cout << "computed" << std::endl;
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();

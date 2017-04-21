@@ -46,7 +46,7 @@ void ModuleParameter::setDefault()
     init(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT, static_cast<double>(0.));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP, static_cast<unsigned int>(4000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP, static_cast<unsigned int>(30000));
-    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION, static_cast<double>(100));
 
     // Physics scaling

@@ -121,8 +121,6 @@ namespace piper
         /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
         /// Progressive handling = position computed in one box will be used as the target for the next box.
         /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
-        /// <param name="decimateControlPoints"> If set to <c>true</c>, the number of control points will be reduces by removing those points
-        /// that have another control point as a direct neighbour, i.e. there is an edge between them.</param>
         /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be splitted if it has more).</param>
         /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be splitted if it has more).</param>
         /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are splitted,
@@ -131,7 +129,7 @@ namespace piper
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             hbm::VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-            bool useProgressiveKriging, bool decimateControlPoints, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap);
+            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);
 

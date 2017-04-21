@@ -790,7 +790,7 @@ namespace piper
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
         VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-        bool useProgressiveKriging, bool decimateControlPoints, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap)
+        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
         // selected points will be kriged - obtain the sel_prim array
@@ -847,10 +847,12 @@ namespace piper
             for (; i < control_nodes->GetNumberOfTuples(); i++)
                 control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
+            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
+     /*    
+            // THIS IS NOT USED ANYMORE RIGHT NOW, ASSUMES NUGGETS ARE SET TO ALL NODES BEFORE THIS -> IF EVER THIS GETS RE-INTRODUCED, FILL THE NUGGETS
             // select nodes on the boundary of the box as control points
             // do it by checking if they have a neighbour outside the box
-            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
-     /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+            for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
             {
                 if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
                     && control_nodes->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)// ...and is not a control node already, it is a candidate to be a control node
@@ -1125,7 +1127,7 @@ namespace piper
                             }
                         }
                     }
-                }*/
+                }
                 if (decimateControlPoints)
                 {
                     // decimate control points
@@ -1145,7 +1147,7 @@ namespace piper
                             }
                         }
                     }
-                }
+                }*/
                 // de-select fixed nodes
                 for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
