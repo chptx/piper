@@ -10,7 +10,7 @@ ModuleToolWindow {
     id: root
     title: "Target Based Personalization"
     minimumHeight: 400
-    minimumWidth: 600
+    minimumWidth: 810
     property int nb: 0
 
     MessageDialog {
@@ -45,6 +45,12 @@ ModuleToolWindow {
                         myContourPersonalization.generateContBusyIndicator(1)
                         targetImport.enabled = true
                     }
+                }
+                Button {
+                    id: targetImport
+                    enabled: false
+                    Layout.fillWidth: true
+                    action: importTargetAction
                 }
                 FileDialog {
                     id: openContourCLXMLDialog
@@ -84,50 +90,6 @@ ModuleToolWindow {
                     }
                 }
             }
-            RowLayout {
-                id: targetImport
-                enabled: false
-                Button {
-                    id: loadtargetButton
-                    Layout.fillWidth: true
-                    action: loadtargetAction
-                }
-                Button {
-                    id: importtargetButton
-                    Layout.fillWidth: true
-                    action: importTargetAction
-                }
-            }
-        }
-
-        RowLayout {
-            ExclusiveGroup {
-                id: tabPositionGroup
-            }
-            RadioButton {
-                text: "Circumference"
-                checked: true
-                exclusiveGroup: tabPositionGroup
-                onCheckedChanged: {
-                    if (checked === true) {
-                        circumferenceSection.visible = true
-                    } else {
-                        circumferenceSection.visible = false
-                    }
-                }
-            }
-            RadioButton {
-                text: "Length"
-                exclusiveGroup: tabPositionGroup
-                onCheckedChanged: {
-                    if (checked === true) {
-                        lengthSection.visible = true
-                        lengthTableView.getList()
-                    } else {
-                        lengthSection.visible = false
-                    }
-                }
-            }
         }
 
         ColumnLayout {
@@ -135,8 +97,6 @@ ModuleToolWindow {
             enabled: false
 
             ColumnLayout {
-                id: circumferenceSection
-
                 ListModel {
                     id: listModel
                 }
@@ -152,23 +112,43 @@ ModuleToolWindow {
                     model: listModel
                     property variant values
                     property variant targets
-                    property variant circums
+                    property variant dims
                     property variant names
                     function getList() {
                         listModel.clear()
+
+                        //Lengths
                         nb = 0
-                        names = myContourPersonalization.getContourBRCircumferenceTargetList(
+                        names = myContourPersonalization.getContourBRLengthTargetList(
                                     true)
-                        circums = myContourPersonalization.getContourBRCircumferenceList()
+                        dims = myContourPersonalization.getContourBRLengthList()
+                        targets = myContourPersonalization.getContourBRLengthTargetList()
+                        values = myContourPersonalization.getContourBRLengthTargetValueList()
+                        for (var i = 0; i < names.length; i++) {
+                            listModel.append({
+                                                       name: names[i],
+                                                       type: "LENGTH",
+                                                       dim: dims[i],
+                                                       target: targets[i],
+                                                       val: values[i]
+                                                   })
+                            nb++
+                        }
+
+                        //Circumferences
+                        nb = 0
+                        names = myContourPersonalization.getContourBRCircumferenceTargetList(true)
+                        dims = myContourPersonalization.getContourBRCircumferenceList()
                         targets = myContourPersonalization.getContourBRCircumferenceTargetList()
                         values = myContourPersonalization.getContourBRCircumferenceTargetValueList()
                         for (var i = 0; i < names.length; i++) {
                             listModel.append({
-                                                 name: names[i],
-                                                 circum: circums[i],
-                                                 target: targets[i],
-                                                 val: values[i]
-                                             })
+                                                       name: names[i],
+                                                       type: "CIRCUMFERENCE",
+                                                       dim: dims[i],
+                                                       target: targets[i],
+                                                       val: values[i]
+                                                   })
                             nb++
                         }
                     }
@@ -177,8 +157,12 @@ ModuleToolWindow {
                         title: "Body Regions"
                     }
                     TableViewColumn {
-                        role: "circum"
-                        title: "Circumference"
+                        role: "type"
+                        title: "Type"
+                    }
+                    TableViewColumn {
+                        role: "dim"
+                        title: "Dimensions"
                     }
                     TableViewColumn {
                         role: "target"
@@ -191,7 +175,7 @@ ModuleToolWindow {
                     Connections {
                         target: tableView.selection
                         onSelectionChanged: {
-                            scaleContourGroupBox.enabled = true
+                            toolsGroupBox.enabled = true
                         }
                     }
                     Component.onCompleted: {
@@ -208,7 +192,7 @@ ModuleToolWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     GroupBox {
-                        id: scaleContourGroupBox
+                        id: toolsGroupBox
                         Layout.fillWidth: true
                         ColumnLayout {
                             RowLayout {
@@ -216,7 +200,10 @@ ModuleToolWindow {
                                     text: "Preview"
                                     Layout.fillWidth: true
                                     onClicked: {
+                                        myContourPersonalization.resetContours()
                                         myContourPersonalization.scaleTargetContourBR()
+                                        myContourPersonalization.scaleTargetContourBRLength()
+                                        personalizeButton.enabled = true
                                     }
                                 }
                                 Button {
@@ -224,119 +211,16 @@ ModuleToolWindow {
                                     Layout.fillWidth: true
                                     onClicked: {
                                         myContourPersonalization.resetContours()
+                                        personalizeButton.enabled = false
                                     }
                                 }
                                 Button {
+                                    id: personalizeButton
+                                    enabled: false
                                     text: "Personalize"
                                     Layout.fillWidth: true
                                     onClicked: {
                                         myContourPersonalization.personalizeTargetsBusyIndicator()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            ColumnLayout {
-                id: lengthSection
-                visible: false
-                ListModel {
-                    id: lengthListModel
-                }
-                TableView {
-                    id: lengthTableView
-                    Layout.minimumHeight: 100
-                    Layout.fillHeight: true
-                    Layout.fillWidth: true
-                    clip: true
-                    focus: false
-                    headerVisible: true
-                    selectionMode: SelectionMode.SingleSelection
-                    model: lengthListModel
-                    property variant values
-                    property variant targets
-                    property variant dims
-                    property variant names
-                    function getList() {
-                        lengthListModel.clear()
-                        nb = 0
-                        names = myContourPersonalization.getContourBRLengthTargetList(
-                                    true)
-                        dims = myContourPersonalization.getContourBRLengthList()
-                        targets = myContourPersonalization.getContourBRLengthTargetList()
-                        values = myContourPersonalization.getContourBRLengthTargetValueList()
-                        for (var i = 0; i < names.length; i++) {
-                            lengthListModel.append({
-                                                       name: names[i],
-                                                       dim: dims[i],
-                                                       target: targets[i],
-                                                       val: values[i]
-                                                   })
-                            nb++
-                        }
-                    }
-                    TableViewColumn {
-                        role: "name"
-                        title: "Body Regions"
-                    }
-                    TableViewColumn {
-                        role: "dim"
-                        title: "Lengths"
-                    }
-                    TableViewColumn {
-                        role: "target"
-                        title: "Targets"
-                    }
-                    TableViewColumn {
-                        role: "val"
-                        title: "Values"
-                    }
-                    Connections {
-                        target: lengthTableView.selection
-                        onSelectionChanged: {
-                            lengthToolsGroupBox.enabled = true
-                        }
-                    }
-                    Component.onCompleted: {
-                        getList()
-                    }
-                    Connections {
-                        target: context
-                        onMetadataChanged: {
-                            lengthTableView.getList()
-                            tools.enabled = true
-                        }
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    GroupBox {
-                        id: lengthToolsGroupBox
-                        Layout.fillWidth: true
-                        ColumnLayout {
-                            RowLayout {
-                                Button {
-                                    text: "Preview"
-                                    Layout.fillWidth: true
-                                    onClicked: {
-                                        myContourPersonalization.scaleTargetContourBRLength()
-                                    }
-                                }
-                                Button {
-                                    text: "Reset Contours"
-                                    Layout.fillWidth: true
-                                    onClicked: {
-                                        myContourPersonalization.resetContours()
-                                    }
-                                }
-                                Button {
-                                    text: "Personalize"
-                                    Layout.fillWidth: true
-                                    onClicked: {
-                                        myContourPersonalization.personalizeTargetsBusyIndicator(
-                                                    true)
                                     }
                                 }
                             }
@@ -410,13 +294,6 @@ ModuleToolWindow {
                 }
             }
         }
-    }
-    Action {
-        id: loadtargetAction
-        enabled: context.hasModel
-        text: qsTr("Use current targets")
-        tooltip: qsTr("Use targets that are currently loaded within the internal target list")
-        onTriggered: myContourPersonalization.loadTargets()
     }
     Action {
         id: importTargetAction

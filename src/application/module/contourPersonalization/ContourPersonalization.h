@@ -46,10 +46,10 @@ namespace piper {
 			void scaleTargetContourBR();
 			void resetContours();
 			void saveBRContours(QString contour_name, bool is_br_name = false);
-			void personalizeBusyIndicator(QString name, bool is_br_name = false);
-			void personalize(QString contour_name, bool is_br_name = false);
-			void personalizeTargetsBusyIndicator(bool is_translate = false);
-			void personalizeTargets(bool is_translate = false);
+			void personalizeBusyIndicator(QString name, bool is_br_name = false, bool is_translate = false, bool refresh = true);
+			void personalize(QString contour_name, bool is_br_name = false, bool is_translate = false, bool refresh = true);
+			void personalizeTargetsBusyIndicator();
+			void personalizeTargets();
 			double contourBRLength(QString br_name);
 			void scaleContourBRLength(float scale, QString br_name, bool reset = true);
 			void scaleTargetContourBRLength();

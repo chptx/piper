@@ -104,6 +104,7 @@ GroupBox
                 }
             }
         }
+        /*
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-target.png"
@@ -119,7 +120,7 @@ GroupBox
                     contextMetaManager.setDisplayModeActive(32, false); // turn off point display
                 }
             }
-        }
+        }*/
 //        ModuleToolWindowButton
 //        {
 //            Layout.row: 2
