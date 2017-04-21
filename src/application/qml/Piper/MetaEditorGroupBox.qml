@@ -53,7 +53,7 @@ GroupBox {
                 }
             }
         }
-        ModuleToolWindowButton {
+   /*     ModuleToolWindowButton {
             iconSource: "qrc:///icon/editor-control-point.png"
             tooltip: "Control Point Editor"
             toolWindow: editorControlPointWindow
@@ -67,7 +67,7 @@ GroupBox {
                     contextMetaManager.setDisplayModeActive(32, false); // turn off point display
                 }
             }
-        }
+        }*/
         ModuleToolWindowButton {
             visible: false
             Layout.row: 0
@@ -92,7 +92,7 @@ GroupBox {
     EditorJointWindow {
         id: editorJointWindow
     }
-    EditorControlPointWindow {
-        id: editorControlPointWindow
-    }
+ //   EditorControlPointWindow {
+   //     id: editorControlPointWindow
+    //}
 }

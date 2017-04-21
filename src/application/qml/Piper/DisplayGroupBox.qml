@@ -88,7 +88,7 @@ GroupBox
             toolWindow: displayContourWindow
             visible : false
         }
-        ModuleToolWindowButton
+  /*      ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-control-point.png"
             tooltip: "Control Points"
@@ -103,7 +103,7 @@ GroupBox
                     contextMetaManager.setDisplayModeActive(32, false); // turn off point display
                 }
             }
-        }
+        }*/
         /*
         ModuleToolWindowButton
         {
@@ -169,10 +169,10 @@ GroupBox
 	{
 		id: displayContourWindow
 	}
-	DisplayControlPointWindow
-	{
-		id: displayControlPointWindow
-	}
+//	DisplayControlPointWindow
+	//{
+		//id: displayControlPointWindow
+	//}
 	DisplayTargetWindow
 	{
 		id: displayTargetWindow
