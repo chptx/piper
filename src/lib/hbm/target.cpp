@@ -162,7 +162,7 @@ void LandmarkTarget::serializeXml(tinyxml2::XMLElement* element) const
     tinyxml2::XMLElement* xmlParamValue = element->GetDocument()->NewElement("use_bone");
     xmlParam->InsertEndChild(xmlParamValue);
     std::stringstream ss; ss << m_kriging_use_bone;
-    xmlParamValue->SetText(landmark.c_str());
+    xmlParamValue->SetText(ss.str().c_str());
 
     tinyxml2::XMLElement* xmlLandmark = element->GetDocument()->NewElement("landmark");
     xmlLandmark->SetText(landmark.c_str());
