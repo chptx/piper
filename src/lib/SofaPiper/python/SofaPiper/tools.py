@@ -5,11 +5,14 @@ import piper.sofa
 def meshLoader(parentNode, filename, name=None, **args):
     """ designed to replace SofaPython.Tools.meshLoader
     """
+    entityNames = filename
     if name is None:
-        _name="loader_"+filename
+        _name="loader_"+entityNames.replace(" ", "_")
     else:
         _name=name
-    return parentNode.createObject('PiperMeshLoader', entityName=filename, name=_name, envelopOnly=True, **args) # no where else to put the envelopOnly=True option
+    if len(_name)>30:
+        _name = _name[:30]
+    return parentNode.createObject('PiperMeshLoader', entityNames=entityNames, name=_name, envelopOnly=True, **args) # no where else to put the envelopOnly=True option
 
 def getFirstVertex(mesh):
     """ designed to replace Anatomy.Tools.getFirstVertex

@@ -26,6 +26,7 @@ QUrl PythonScript::pathUrl() const
 void PythonScript::setPathUrl(QUrl scriptPath)
 {
     setPath(scriptPath.toLocalFile());
+    m_args.clear();
 }
 
 QString PythonScript::description() const

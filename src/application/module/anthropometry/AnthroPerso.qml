@@ -822,14 +822,9 @@ ModuleToolWindow
 											maximumValue:
 											{
 												if(selectedDatasetName === "ANSUR")
-													minimumValue: 50
+													minimumValue: maxAgeRangeVal.value-1
 												if(selectedDatasetName === "SNYDER")
-													minimumValue: 18
-											}
-											onValueChanged: 
-											{
-												if(minAgeRangeVal.value >= maxAgeRangeVal.value)
-													minAgeRangeVal.value = maxAgeRangeVal.value-1
+													minimumValue: maxAgeRangeVal.value-1
 											}
 										}
 										SpinBox 
@@ -843,9 +838,9 @@ ModuleToolWindow
 											minimumValue:
 											{
 												if(selectedDatasetName === "ANSUR")
-													minimumValue: 18
+													minimumValue: minAgeRangeVal.value+1
 												if(selectedDatasetName === "SNYDER")
-													minimumValue: 2
+													minimumValue: minAgeRangeVal.value+1
 											}
 											maximumValue:
 											{
@@ -853,11 +848,6 @@ ModuleToolWindow
 													maximumValue: 51
 												if(selectedDatasetName === "SNYDER")
 													maximumValue: 19
-											}
-											onValueChanged: 
-											{
-												if(maxAgeRangeVal.value <= minAgeRangeVal.value)
-													maxAgeRangeVal.value = minAgeRangeVal.value+1
 											}
 										}
 									}
@@ -1904,6 +1894,7 @@ ModuleToolWindow
 				if(selectedDatasetName === "SNYDER")
 				{
 					checkIfAddSnyderGroup1Variables()
+					/*
 					if(addSnyderGroup1Variables === true)
 					{
 						for(var i=1; i<snyderListOfListOfVarByGroups[0].length; ++i)
@@ -1911,11 +1902,11 @@ ModuleToolWindow
 							userInputArray[nbLines++] = "RegressionInformation,Predictor,"+snyderListOfListOfVarByGroups[0][i]+",Internal,,,,,,,,"
 						}
 					}
+					*/
 					for(var i=0; i<selectedPredictorItemsList.length; ++i)
 					{
 						userInputArray[nbLines++] = "RegressionInformation,Predictor,"+selectedPredictorItemsList[i]+",,,,,,,,,"
 					}
-					
 				}
 			}
 			else if(sampleInputTypeCombo.currentIndex === 1)

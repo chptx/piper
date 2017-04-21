@@ -19,7 +19,7 @@ void ModuleParameter::setDefault()
     init("PhysPosi", "scaleVoxelSize", false);
     init("PhysPosi", "scaleVoxelSizeRefHeight", static_cast<double>(1.75));
     init("PhysPosi", "boneCollisionOffset", static_cast<double>(0.));
-    init("PhysPosi", "boneCollisionNbVertex", static_cast<unsigned int>(50));
+    init("PhysPosi", "boneCollisionNbVertex", static_cast<unsigned int>(100));
     init("PhysPosi", "nbAffinePerCapsule", static_cast<unsigned int>(4));
     init("PhysPosi","tibiaPatellaConstraintEnabled", false);
     init("PhysPosi", "softJointStiffness", static_cast<double>(1e4));
@@ -48,6 +48,11 @@ void ModuleParameter::setDefault()
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP, static_cast<unsigned int>(30000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0.1));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION, static_cast<double>(100));
+
+    // Physics scaling
+    init("PhysScale", "nbPointHandles", static_cast<unsigned int>(500));
+    init("PhysScale", "targetDefaultStiffness", static_cast<double>(1e5));
+    init("PhysScale", "skinYoungModulus", static_cast<double>(100));
 }
 
 bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)

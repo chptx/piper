@@ -85,12 +85,19 @@ ApplicationWindow {
             if (0 === sofaSceneUpToDate.moduleName.length)
                 return;
             var paramKey;
-            if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
-                paramKey = "PhysPosiInter"
-            else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
-                paramKey = "PhysPosiDefo"
-            if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
-                sofaSceneUpToDate.reset();
+            if (physScalingAction.text === sofaSceneUpToDate.moduleName) {
+                paramKey = "PhysScale"
+                if (-1 !== key.indexOf(paramKey))
+                    sofaSceneUpToDate.reset();
+            }
+            else {
+                if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
+                    paramKey = "PhysPosiInter"
+                else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
+                    paramKey = "PhysPosiDefo"
+                if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
+                    sofaSceneUpToDate.reset();
+            }
         }
     }
 
@@ -674,6 +681,18 @@ ApplicationWindow {
             moduleSource: "qrc:///module/contourDeformation/contourDeformation.qml"
             onTriggered: defaultLoadModule(contourDeformationAction)
         }
+        ModuleAction {
+            id: physScalingAction
+            checkable: true
+            text: "Shape"
+            letter: "S"
+            tooltip: "Physics based Interactive Shaping/Scaling"
+            color: "limegreen"
+            moduleSource: "qrc:///module/sofaScaling/sofaScaling.qml"
+            onTriggered: {
+                sofaLoadModule(physScalingAction);
+            }
+        }
     }
 
             
@@ -784,6 +803,7 @@ ApplicationWindow {
             MenuSeparator { }
             MenuItem { action: krigingAction }
             MenuItem { action: contourDeformationAction }
+            MenuItem { action: physScalingAction }
 			MenuItem { action: scalingParameterAction }
             MenuSeparator { }
             MenuItem { action: meshoptimizingAction }
@@ -899,6 +919,11 @@ ApplicationWindow {
                 ModuleButton {
                     Layout.fillWidth: true
                     action: contourDeformationAction
+                }
+                ModuleButton {
+                    Layout.fillWidth: true
+                    action: physScalingAction
+                    BetaLabel { }
                 }
 				ModuleButton {
                     Layout.fillWidth: true
@@ -1094,7 +1119,7 @@ ApplicationWindow {
                                      importExportMetadataDialog.metadataType.genericmeta,
                                      importExportMetadataDialog.metadataType.contacts,
                                      importExportMetadataDialog.metadataType.joints,
-                                     importExportMetadataDialog.metadataType.controlpoint,
+                                     importExportMetadataDialog.metadataType.point,
                                      importExportMetadataDialog.metadataType.hbmParameter)
             else
                 context.saveMetadata(importExportMetadataDialog.metadataFilePath,

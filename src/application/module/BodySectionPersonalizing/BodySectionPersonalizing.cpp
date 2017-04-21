@@ -254,7 +254,7 @@ namespace piper {
             items.clear();
             this->beginResetModel();
             this->endResetModel();
-        }
+        }     
                 
         void ListModel::init(const std::vector<std::string>& values) {
 			m_data.clear();
@@ -263,11 +263,8 @@ namespace piper {
                 for (auto const& cur : values)
                     m_data.append(QString::fromStdString(cur));
             }
-            if (m_data.indexOf("Add") == 0) {
-                m_data.removeAll("Add");
-                m_data.sort();
-                m_data.insert(0, "Add");
-            }  
+            m_data.sort();
+            m_data.prepend("Add");
 			//emit dataChanged();
 		}
 
@@ -489,7 +486,7 @@ namespace piper {
             // segment, section list
             std::vector<std::string> vlistseg, vlistsec;
             vlistseg.push_back("Select");
-            std::set<std::string> const& vbodysegment = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> const vbodysegment = m_anthropoModel.listAnthropoBodySegment();
             vlistseg.insert(vlistseg.end(), vbodysegment.begin(), vbodysegment.end());
             m_listBodySegment->init(vlistseg);
             emit this->listBodySegmentChanged();
@@ -786,8 +783,9 @@ namespace piper {
                 QSet<QString> setdiff = list.toSet().subtract(list_child.toSet());
                 list = setdiff.toList();
             }
-            list.prepend("none");
             list.removeDuplicates();
+            list.sort();
+            list.prepend("none");
             return list;
         }
 

@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import QtQuick.Controls 1.2
+import QtQml 2.2
 
 import SofaBasics 1.0
 import SofaScene 1.0
@@ -99,7 +100,8 @@ ModuleToolWindow {
             checked: false
             enabled: !sofaScene.animate
             onCheckedChanged: {
-                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
             }
         }
         Connections {
@@ -135,14 +137,17 @@ ModuleToolWindow {
         }
         SpinBox {
             id: collisionNbVertex
-            minimumValue: 1
+            minimumValue: 0
             maximumValue: 10000
             decimals: 0
             stepSize: 1
             onValueChanged: {
                 if (sofaScene.ready)
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setCollisionNbVertex", value);
-            }            
+            }
+            ToolTip {
+                text: "Number of vertices considered for each collision (0 to keep them all)"
+            }
         }
         Label {
             Layout.alignment: Qt.AlignRight

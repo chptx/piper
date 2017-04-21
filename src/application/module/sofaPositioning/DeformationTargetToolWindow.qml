@@ -107,7 +107,7 @@ ModuleToolWindow {
                 }
                 ToolTip {
                     visible: "N/A" === errorValue.text
-                    text: "Value available only with "
+                    text: "Value available only with loaded targets"
                 }
                 Connections {
                     target: sofaScene

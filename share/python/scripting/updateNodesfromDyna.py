@@ -1,9 +1,5 @@
-#
-# This script updates the HBM nodes with an obj file vertices coordinates
-# It reads also a json file which stores correspondance between obj vertices and piper nodes id
-# as written by the exportSelectedGeometryToObj.py script
-#
-# TODO: make it more robust to invalid data
+# This script updates the HBM nodes with node coordinadate stored in a dyna .k file 
+# To be used together with the exportSelectedGeometryToDyna.py script
 #
 # arguments:
 #  /path/to/mesh.k [history name]

@@ -1,9 +1,12 @@
 Change Log     {#pageChangelog}
 ==========
 
-v0.9.0 - 0x/2017
+
+
+v0.99.0 - 04/2017
 ----------------
 
+- [phys-shape] new module to shape HBM skin (beta quality)
 - [phys-posi-inter] spine predictor have two lateral flexion angles
 - [phys-posi] voxel size can be scaled with HBM height
 - [phys-posi] custom affine frames can be defined in the metadata

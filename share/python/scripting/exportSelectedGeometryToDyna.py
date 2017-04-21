@@ -1,6 +1,6 @@
 ﻿# This script exports the current selected geometry (nodes + triangles)
-# It also writes a json file which stores correspondances between obj vertices and piper nodes id
-# for further update with updateNodesFromObj.py script
+# for further update with updateNodesFromDna.py script
+#
 # arguments:
 #  /path/to/mesh.k
 
