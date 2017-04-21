@@ -100,7 +100,8 @@ ModuleToolWindow {
             checked: false
             enabled: !sofaScene.animate
             onCheckedChanged: {
-                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
             }
         }
         Connections {
