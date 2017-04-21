@@ -947,7 +947,7 @@ namespace piper {
                 std::vector<double> &as_skin = ctrlPointSet->getAssociationSkin();
                 if (vid.size() > 0 && as_skin.size() != vid.size())
                     as_skin.insert(as_skin.begin(), vid.size(), 0); // if no association is defined, set it associated to bone for all points
-                else if (as_skin.size() != pt.size())
+                else if (vid.size() == 0 && as_skin.size() != pt.size())
                     as_skin.insert(as_skin.begin(), pt.size(), 0);
 
                 if (vid.size() > 0) {
