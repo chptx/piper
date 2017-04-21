@@ -8,7 +8,7 @@ import Piper 1.0
 
 ModuleToolWindow {
     id: root
-    title: "Contour CL"
+    title: "Custom Personalization"
     minimumHeight: 400
     minimumWidth: 450
     property int nb: 0
@@ -337,7 +337,7 @@ ModuleToolWindow {
                                                         i)) {
                                                 myContourPersonalization.personalizeBusyIndicator(
                                                             lengthListModel.get(
-                                                                i).name, true)
+                                                                i).name, true, true)
                                             }
                                         }
                                     }
