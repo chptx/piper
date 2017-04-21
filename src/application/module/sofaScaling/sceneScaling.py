@@ -16,7 +16,8 @@ SofaPython.Tools.meshLoader = SofaPiper.tools.meshLoader
 
 skinColor = [1.,0.75,0.75,1.0]
 defaultTargetStiffness = 1e5
-defaultYoungModulus = 100
+defaultYoungModulus = 1e5
+skinThickness = 0.002 # m
 
 def createSceneAndController(rootNode):
     global lsDof, skinCollisionNode, skinVisualNode, boneVisualNode, allNodesNode
@@ -74,7 +75,6 @@ def createSceneAndController(rootNode):
     pointDof.drawMode = 1
 
     lsDof.affineNode.createObject("FixedConstraint", name="fixedConstraint")
-    lsDof.pointNode.createObject("UniformMass", name="mass", totalmass=10) # TODO compute the mass based on the volume of the skin
 
     sf = LinearSubspace.API.ShapeFunction(sfMesh, lsDof)
     sf.addJaconsonShapeFunction(perform_tests=False)
@@ -82,7 +82,8 @@ def createSceneAndController(rootNode):
     skinCollisionNode = lsDof.createChild("skinCollision")
     skinCollisionNode.createObject("MeshTopology", name="topology", src="@"+skinMeshLoader.getPathName())
     skinCollisionNode.createObject("MechanicalObject", template="Vec3", name="dof", position="@"+skinMeshLoader.getPathName()+".position")
-    skinCollisionNode.createObject("TriangleFEMForceField", name="ff", youngModulus=defaultYoungModulus)
+    skinCollisionNode.createObject("TriangleFEMForceField", name="ff", thickness = SofaPython.units.length_from_SI(skinThickness), youngModulus=SofaPython.units.elasticity_from_SI(defaultYoungModulus))
+    skinCollisionNode.createObject("UniformMass", name="mass", totalmass=10) # TODO compute the mass based on the volume of the skin
     lsDof.insertLSMapping(skinCollisionNode, isMechanical=True)
 
     skinVisualNode = skinCollisionNode.createChild("skinVisual")
@@ -132,7 +133,7 @@ class SimulationController(Sofa.PythonScriptController) :
 
     def setSkinYoungModulus(self, youngModulus):
         ff = skinCollisionNode.getObject("ff")
-        ff.youngModulus = youngModulus
+        ff.youngModulus = SofaPython.units.elasticity_from_SI(youngModulus)
         ff.reinit()
 
 class DisplayController(Sofa.PythonScriptController) :
