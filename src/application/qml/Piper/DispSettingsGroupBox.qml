@@ -7,15 +7,19 @@ GroupBox {
     flat: true
     GridLayout {
         anchors.centerIn: parent
-        columns: 7
+        columns: 4
         Button {
+            Layout.row: 0
+            Layout.column : 0
             iconSource: "qrc:///icon/reset-camera.png"
             tooltip: "Reset Camera"
             onClicked: {
                 contextVtkDisplay.ResetCamera()
             }
         }
-        Button {
+        Button{ 
+            Layout.row: 0
+            Layout.column : 1
             id: buttonUseParallel
             iconSource: "qrc:///icon/parallel-projection.png"
             tooltip: "Toggle use parallel projection"
@@ -29,6 +33,8 @@ GroupBox {
             }
         }
         Button {
+            Layout.row: 0
+            Layout.column : 2
             id: buttonPickCenter
             tooltip: "Click on a surface of a mesh to set the clicked point as camera rotation center"
             checkable: true
@@ -47,6 +53,8 @@ GroupBox {
             }
         }
         Button {
+            Layout.row: 0
+            Layout.column : 3
             id: buttonRenderEdges
             iconSource: "qrc:///icon/element-edges.png"
             tooltip: "Toggle see element edges"
@@ -59,6 +67,8 @@ GroupBox {
             }
         }
         Button {
+            Layout.row: 1
+            Layout.column : 0
             id: buttonRenderNormals
             iconSource: "qrc:///icon/element-normal.png"
             tooltip: "Toggle see element normals"
@@ -73,6 +83,8 @@ GroupBox {
             }
         }
         Button {
+            Layout.row: 1
+            Layout.column : 1
             id: buttonDisplayOriginAxis
             iconSource: "qrc:///icon/origin-axis.png"
             tooltip: "Toggle see origin axis"
@@ -88,12 +100,16 @@ GroupBox {
 
             Component.onCompleted: checked = contextVtkDisplay.renderEdges
         }
-        ModuleToolWindowButton {
+        ModuleToolWindowButton{
+            Layout.row: 1
+            Layout.column : 2
             iconSource: "qrc:///icon/clip.png"
             tooltip: "Clipping Plane"
             toolWindow: clippingPlaneWindow
         }
-        Button {
+        Button{
+            Layout.row: 2
+            Layout.column : 0
             iconSource: "qrc:///icon/reset-camera-x.png"
             tooltip: "Set Camera in X Direction"
             onClicked: {
@@ -101,6 +117,8 @@ GroupBox {
             }
         }
         Button {
+            Layout.row: 2
+            Layout.column : 1
             iconSource: "qrc:///icon/reset-camera-y.png"
             tooltip: "Set Camera in Y Direction"
             onClicked: {
@@ -108,6 +126,8 @@ GroupBox {
             }
         }
         Button {
+            Layout.row: 2
+            Layout.column : 2
             iconSource: "qrc:///icon/reset-camera-z.png"
             tooltip: "Set Camera in Z Direction"
             onClicked: {

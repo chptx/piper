@@ -9,6 +9,7 @@ GroupBox
 {
     title: "Viewer Tools"
     Layout.fillWidth: true
+    Layout.fillHeight: true
 
     ColumnLayout 
     {
