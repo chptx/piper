@@ -39,16 +39,6 @@ ModuleToolWindow {
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
-                // try to catch a skin handle
-                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["skin"]);
-                if(selectableParticle && selectableParticle.sofaComponent) {
-                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
-                    if (-1 === controlledHandlesList.indexOf(selectableParticle.particleIndex))
-                        addController(selectableParticle.particleIndex);
-                    else
-                        removeController(selectableParticle.particleIndex);
-                }
-
                 // try to catch a manipulator
                 var selectableManipulator = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
                 if(selectableManipulator && selectableManipulator.manipulator) {
@@ -57,6 +47,17 @@ ModuleToolWindow {
                         sofaScene.selectedManipulator.mousePressed(mouse, sofaViewer);
                     if(sofaScene.selectedManipulator.mouseMoved)
                         setMouseMovedMapping(sofaScene.selectedManipulator.mouseMoved);
+                    return;
+                }
+
+                // try to catch a skin handle
+                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["skin"]);
+                if(selectableParticle && selectableParticle.sofaComponent) {
+                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
+                    if (-1 === controlledHandlesList.indexOf(selectableParticle.particleIndex))
+                        addController(selectableParticle.particleIndex);
+                    else
+                        removeController(selectableParticle.particleIndex);
                     return;
                 }
             });
