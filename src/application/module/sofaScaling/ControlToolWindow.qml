@@ -23,7 +23,7 @@ ModuleToolWindow {
     }
 
     function init() {
-        fixedBonesSwitch.checked = true;
+//        fixedBonesSwitch.checked = true;
         handleStiffness.setValue(moduleParameter.PhysScale_targetDefaultStiffness);
         skinYoungModulus.setValue(moduleParameter.PhysScale_skinYoungModulus);
     }
@@ -64,18 +64,18 @@ ModuleToolWindow {
                     sofaScene.reset();
             }
         }
-        Label {
-            text: "Fixed bones"
-        }
-        Switch {
-            id: fixedBonesSwitch
-            Layout.columnSpan: 2
-            checked: false
-            enabled: !sofaScene.animate
-            onCheckedChanged: {
-                sofaScene.sofaPythonInteractor.call("simulationController", "setBonesFixed", checked);
-            }
-        }
+//        Label {
+//            text: "Fixed bones"
+//        }
+//        Switch {
+//            id: fixedBonesSwitch
+//            Layout.columnSpan: 2
+//            checked: false
+//            enabled: !sofaScene.animate
+//            onCheckedChanged: {
+//                sofaScene.sofaPythonInteractor.call("simulationController", "setBonesFixed", checked);
+//            }
+//        }
         Label {
             Layout.alignment: Qt.AlignRight
             text: "Handle stiffness:"
