@@ -9849,7 +9849,7 @@ namespace piper {
 			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowr")->jointcont;
 			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Right_forearm")->brcont;
 			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Right_hand")->brcont;
-
+			std::reverse(elbow.begin(), elbow.end());
 
 			for (int i = 0; i<upperhand.size(); i++)
 			{
@@ -9972,9 +9972,18 @@ namespace piper {
 
 
 			std::vector<hbm::Contour*> upperhand = meta_ent.ctrl_line.getBodyRegion("Left_arm")->brcont;
+
 			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
 			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
 			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
+
+//			std::reverse(upperhand.begin(), upperhand.end());
+
+			std::reverse(elbow.begin(), elbow.end());
+
+//			std::reverse(forearm.begin(), forearm.end());
+
+//			std::reverse(forehand.begin(), forehand.end());
 
 
 			for (int i = 0; i<upperhand.size(); i++)
@@ -10089,7 +10098,7 @@ namespace piper {
 			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowr")->jointcont;
 			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Right_forearm")->brcont;
 			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Right_hand")->brcont;
-
+			std::reverse(elbow.begin(), elbow.end());
 
 			std::string radius_axis_a = "radius_axis_a_right";
 			std::string radius_axis_b = "radius_axis_b_right";
@@ -10245,7 +10254,7 @@ namespace piper {
 			std::vector<hbm::Contour*> elbow = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
 			std::vector<hbm::Contour*> forearm = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
 			std::vector<hbm::Contour*> forehand = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
-
+			std::reverse(elbow.begin(), elbow.end());
 
 			int count = 0;
 			size_t totsize = forearm.size() + 3;  /// elbow.size() - 3 -1
@@ -21441,7 +21450,7 @@ namespace piper {
 			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Left_leg")->brcont;
 			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Left_foot")->brcont;
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("anklel")->jointcont;
-
+			std::reverse(ankle.begin(), ankle.end());
 
 
 
@@ -21746,7 +21755,7 @@ namespace piper {
 			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Left_leg")->brcont;
 			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Left_foot")->brcont;
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("anklel")->jointcont;
-			
+			std::reverse(ankle.begin(), ankle.end());
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfl_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -22034,7 +22043,7 @@ namespace piper {
 			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Right_leg")->brcont;
 			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Right_foot")->brcont;
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("ankler")->jointcont;
-
+			std::reverse(ankle.begin(), ankle.end());
 
 			nid_content = repo.getLandmarks(fem, meta_ent, "ankletocalfr_distal");
 			coord = fem.get<Node>(*nid_content.begin())->get();
@@ -22341,7 +22350,7 @@ namespace piper {
 			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Right_foot")->brcont;
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("ankler")->jointcont;
 
-
+			std::reverse(ankle.begin(), ankle.end());
 			
 
 
@@ -27788,32 +27797,10 @@ namespace piper {
 				bone.push_back(fem1.get<Node>(*it));
 			}
 			std::cout << "*****************************" << std::endl;
-			std::vector<hbm::Contour*> shoulderlcont;
-			ContourCLj* shoulderl = meta_ent.ctrl_line.getJoint("shoulderl");
-			shoulderlcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "shouldercont: " << shoulderlcont.size() << "   " << shoulderl->name << std::endl;
-
-			std::vector<hbm::Contour*> upperhandcont;
-			ContourCLbr* upperhand = shoulderl->childbodyregion;
-			upperhandcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "upperhandcont: " << upperhandcont.size() << "   " << upperhand->name << std::endl;
-
-			std::vector<hbm::Contour*> elbowcont;
-			ContourCLj* elbow = upperhand->childrenjts.at(0);
-			elbowcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << "elbowcont: " << elbowcont.size() << "   " << elbow->name << std::endl;
-
-			std::vector<hbm::Contour*> forearmcont;
-			//ContourCLbr* forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			forearmcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-
-//			std::cout << "forearmcont: " << forearmcont.size() << "   " << forearm->name << std::endl;
-
-			std::vector<hbm::Contour*> forehandcont;
-			//ContourCLbr* forehand = forearm->childrenjts.at(0)->childbodyregion;
-			forehandcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-		//	std::cout << "forehandcont: " << forehandcont.size() << "   " << forehand->name << std::endl;
-
+			std::vector<hbm::Contour*> upperhandcont = meta_ent.ctrl_line.getBodyRegion("Left_arm")->brcont;
+			std::vector<hbm::Contour*> elbowcont = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
+			std::vector<hbm::Contour*> forearmcont = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
+			std::vector<hbm::Contour*> forehandcont = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
 
 			Coord gleno_center(-199.99707, -152.75676, -412.056122), gleno_c_flexion(-199.99707, -142.75676, -412.056122);
 			//gleno_center = meta_ent.landmark("glenohumeral_rotation_c").position(fem);
@@ -27844,11 +27831,11 @@ namespace piper {
 				bone.at(i) = repo.perform_rotation(bone.at(i), angle, flexion_axis_a, flexion_axis_b);
 				all_bones_final.push_back(*(bone.at(i)));
 			}
-			for (int i = 0; i<shoulderlcont.size(); i++)
+			for (int i = 0; i<upperhandcont.size(); i++)
 			{
-				vector<NodePtr> cur_contour = shoulderlcont.at(i)->contour_points;
+				vector<NodePtr> cur_contour = upperhandcont.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					shoulderlcont.at(i)->initial_contour_points.push_back(**it);
+					upperhandcont.at(i)->initial_contour_points.push_back(**it);
 				}
 				int size = i + 1;
 				std::cout << cur_contour.size() << "  current i\n";
@@ -27860,7 +27847,7 @@ namespace piper {
 
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexion_axis_a, flexion_axis_b);
-				rotated_contour = repo.rotate_this_contour(&rotated_contour, angle*double( size) / shoulderlcont.size(), vectors(cent(rotated_contour)),
+				rotated_contour = repo.rotate_this_contour(&rotated_contour, angle*double(size) / upperhandcont.size(), vectors(cent(rotated_contour)),
 					vectors(cent(rotated_contour)).operator+(flexion_axis_b.operator-(flexion_axis_a)));
 
 				for (int j = 0; j<cur_contour.size(); j++)
@@ -27871,7 +27858,7 @@ namespace piper {
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
-					shoulderlcont.at(i)->final_contour_points.push_back(**it);
+					upperhandcont.at(i)->final_contour_points.push_back(**it);
 				}
 			}
 
@@ -27954,32 +27941,17 @@ namespace piper {
 				bone.push_back(fem1.get<Node>(*it));
 			}
 			std::cout << "*****************************" << std::endl;
-			std::vector<hbm::Contour*> shoulderlcont;
-			ContourCLj* shoulderl = meta_ent.ctrl_line.getJoint("shoulderl");
-			shoulderlcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "shouldercont: " << shoulderlcont.size() << "   " << shoulderl->name << std::endl;
+//			shoulderlcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
+//			std::cout << "shouldercont: " << shoulderlcont.size() << "   " << shoulderl->name << std::endl;
 
-			std::vector<hbm::Contour*> upperhandcont;
-			ContourCLbr* upperhand = shoulderl->childbodyregion;
-			upperhandcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "upperhandcont: " << upperhandcont.size() << "   " << upperhand->name << std::endl;
 
-			std::vector<hbm::Contour*> elbowcont;
-			ContourCLj* elbow = upperhand->childrenjts.at(0);
-			elbowcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << "elbowcont: " << elbowcont.size() << "   " << elbow->name << std::endl;
+			std::vector<hbm::Contour*> upperhandcont = meta_ent.ctrl_line.getBodyRegion("Left_arm")->brcont;
+			std::vector<hbm::Contour*> elbowcont = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
+			std::vector<hbm::Contour*> forearmcont = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
+			std::vector<hbm::Contour*> forehandcont = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
 
-			std::vector<hbm::Contour*> forearmcont;
-			//ContourCLbr* forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			forearmcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
 
-			//			std::cout << "forearmcont: " << forearmcont.size() << "   " << forearm->name << std::endl;
-
-			std::vector<hbm::Contour*> forehandcont;
-			//ContourCLbr* forehand = forearm->childrenjts.at(0)->childbodyregion;
-			forehandcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			//	std::cout << "forehandcont: " << forehandcont.size() << "   " << forehand->name << std::endl;
-
+			
 			// need proper axes for twisting
 			Coord gleno_center(-199.99707, -152.75676, -412.056122), gleno_c_flexion(-199.99707, -142.75676, -412.056122);
 			//gleno_center = meta_ent.landmark("glenohumeral_rotation_c").position(fem);
@@ -27987,6 +27959,9 @@ namespace piper {
 			//gleno_c_flexion = meta_ent.landmark("glenohumeral_rotation_flexion").position(fem);
 			std::cout << "flexion axis_a: " << gleno_center[0] << "  " << gleno_center[1] << "  " << gleno_center[2] << std::endl;
 			std::cout << "flexion axis_b: " << gleno_c_flexion[0] << "  " << gleno_c_flexion[1] << "  " << gleno_c_flexion[2] << std::endl;
+
+
+
 
 			vectors flexion_axis_a(gleno_center[0], gleno_center[1], gleno_center[2]);
 			vectors flexion_axis_b(gleno_c_flexion[0], gleno_c_flexion[1], gleno_c_flexion[2]);
@@ -28010,11 +27985,11 @@ namespace piper {
 				bone.at(i) = repo.perform_rotation(bone.at(i), angle, flexion_axis_a, flexion_axis_b);
 				all_bones_final.push_back(*(bone.at(i)));
 			}
-			for (int i = 0; i<shoulderlcont.size(); i++)
+			for (int i = 0; i<upperhandcont.size(); i++)
 			{
-				vector<NodePtr> cur_contour = shoulderlcont.at(i)->contour_points;
+				vector<NodePtr> cur_contour = upperhandcont.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					shoulderlcont.at(i)->initial_contour_points.push_back(**it);
+					upperhandcont.at(i)->initial_contour_points.push_back(**it);
 				}
 				int size = i + 1;
 				std::cout << cur_contour.size() << "  current i\n";
@@ -28026,7 +28001,7 @@ namespace piper {
 
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexion_axis_a, flexion_axis_b);
-				rotated_contour = repo.rotate_this_contour(&rotated_contour, -1.0*angle*double(size) / shoulderlcont.size(), flexion_axis_a, flexion_axis_b);
+				rotated_contour = repo.rotate_this_contour(&rotated_contour, -1.0*angle*double(size) / upperhandcont.size(), flexion_axis_a, flexion_axis_b);
 
 				for (int j = 0; j<cur_contour.size(); j++)
 				{
@@ -28036,7 +28011,7 @@ namespace piper {
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
-					shoulderlcont.at(i)->final_contour_points.push_back(**it);
+					upperhandcont.at(i)->final_contour_points.push_back(**it);
 				}
 			}
 
@@ -28121,32 +28096,10 @@ namespace piper {
 				bone.push_back(fem1.get<Node>(*it));
 			}
 			std::cout << "*****************************" << std::endl;
-			std::vector<hbm::Contour*> shoulderlcont;
-			ContourCLj* shoulderl = meta_ent.ctrl_line.getJoint("shoulderl");
-			shoulderlcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "shouldercont: " << shoulderlcont.size() << "   " << shoulderl->name << std::endl;
-
-			std::vector<hbm::Contour*> upperhandcont;
-			ContourCLbr* upperhand = shoulderl->childbodyregion;
-			upperhandcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->brcont;
-			std::cout << "upperhandcont: " << upperhandcont.size() << "   " << upperhand->name << std::endl;
-
-			std::vector<hbm::Contour*> elbowcont;
-			ContourCLj* elbow = upperhand->childrenjts.at(0);
-			elbowcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->jointcont;
-			std::cout << "elbowcont: " << elbowcont.size() << "   " << elbow->name << std::endl;
-
-			std::vector<hbm::Contour*> forearmcont;
-			//ContourCLbr* forearm = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			forearmcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-
-			//			std::cout << "forearmcont: " << forearmcont.size() << "   " << forearm->name << std::endl;
-
-			std::vector<hbm::Contour*> forehandcont;
-			//ContourCLbr* forehand = forearm->childrenjts.at(0)->childbodyregion;
-			forehandcont = meta_ent.ctrl_line.root->childrenjts.at(0)->childbodyregion->childrenjts.at(1)->childbodyregion->childrenjts.at(0)->childbodyregion->childrenjts.at(0)->childbodyregion->brcont;
-			//	std::cout << "forehandcont: " << forehandcont.size() << "   " << forehand->name << std::endl;
-
+			std::vector<hbm::Contour*> upperhandcont = meta_ent.ctrl_line.getBodyRegion("Left_arm")->brcont;
+			std::vector<hbm::Contour*> elbowcont = meta_ent.ctrl_line.getJoint("elbowl")->jointcont;
+			std::vector<hbm::Contour*> forearmcont = meta_ent.ctrl_line.getBodyRegion("Left_forearm")->brcont;
+			std::vector<hbm::Contour*> forehandcont = meta_ent.ctrl_line.getBodyRegion("Left_hand")->brcont;
 
 			Coord gleno_center(-199.99707, -152.75676, -412.056122), gleno_c_flexion(-189.99707, -152.75676, -412.056122);
 			//gleno_center = meta_ent.landmark("glenohumeral_rotation_c").position(fem);
@@ -28177,11 +28130,11 @@ namespace piper {
 				bone.at(i) = repo.perform_rotation(bone.at(i), angle, flexion_axis_a, flexion_axis_b);
 				all_bones_final.push_back(*(bone.at(i)));
 			}
-			for (int i = 0; i<shoulderlcont.size(); i++)
+			for (int i = 0; i<upperhandcont.size(); i++)
 			{
-				vector<NodePtr> cur_contour = shoulderlcont.at(i)->contour_points;
+				vector<NodePtr> cur_contour = upperhandcont.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
-					shoulderlcont.at(i)->initial_contour_points.push_back(**it);
+					upperhandcont.at(i)->initial_contour_points.push_back(**it);
 				}
 				int size = i + 1;
 				std::cout << cur_contour.size() << "  current i\n";
@@ -28214,7 +28167,7 @@ namespace piper {
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, flexion_axis_a, flexion_axis_b);
 				//rotated_contour = repo.rotate_this_contour(&rotated_contour, angle*double( size) /double(shoulderlcont.size()), vectors(cent(rotated_contour)),
 				//	vectors(cent(rotated_contour)).operator+(n1.operator-(n0)));
-				rotated_contour = repo.rotate_this_contour(&rotated_contour, angle*double(size) / double(shoulderlcont.size()), vectors(cent(rotated_contour)),
+				rotated_contour = repo.rotate_this_contour(&rotated_contour, angle*double(size) / double(upperhandcont.size()), vectors(cent(rotated_contour)),
 					vectors(cent(rotated_contour)).operator+(flexion_axis_a.operator-(flexion_axis_b)));
 				std::cout << "pass complete\n";
 
@@ -28226,7 +28179,7 @@ namespace piper {
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
-					shoulderlcont.at(i)->final_contour_points.push_back(**it);
+					upperhandcont.at(i)->final_contour_points.push_back(**it);
 				}
 			}
 

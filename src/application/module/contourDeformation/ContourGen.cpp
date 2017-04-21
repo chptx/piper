@@ -775,7 +775,7 @@ namespace piper {
 								}
 
 							}
-
+							
 							if (current_br->name == "thorax"){
 								pDebug() << "i of cont for thorax" << number_of_contours;
 							}
