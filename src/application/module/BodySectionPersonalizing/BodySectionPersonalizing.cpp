@@ -277,8 +277,7 @@ namespace piper {
             items.clear();
             this->beginResetModel();
             this->endResetModel();
-        }
-        
+        }     
         
         
         
@@ -290,11 +289,8 @@ namespace piper {
                 for (auto const& cur : values)
                     m_data.append(QString::fromStdString(cur));
             }
-            if (m_data.indexOf("Add") == 0) {
-                m_data.removeAll("Add");
-                m_data.sort();
-                m_data.insert(0, "Add");
-            }  
+            m_data.sort();
+            m_data.prepend("Add");
 			//emit dataChanged();
 		}
 
@@ -316,20 +312,6 @@ namespace piper {
         ModelBodySectionSourceTargetItem::ModelBodySectionSourceTargetItem(std::string const& dimName, AnthropoDimensionType const& dimType, std::string const& nameComp, double value, double valuetarget)
             : m_nameDimension(QString::fromStdString(dimName))
             , m_typeDimension(QString::fromStdString(AnthropoDimensionType_str[(unsigned int)dimType]))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(valuetarget)
-        {}
-        
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value)
-            : m_nameDimension(QString::fromStdString(dimName))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(value)
-        {}
-
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value, double valuetarget)
-            : m_nameDimension(QString::fromStdString(dimName))
             , m_nameComp(QString::fromStdString(nameComp))
             , m_valueSource(value)
             , m_valueTarget(valuetarget)
@@ -445,6 +427,7 @@ namespace piper {
             , m_currentComponent("")
             , m_assBodycomponentSection(new ModelAssBodySection())
             , m_assBodycomponentSegment(new ModelAssBodySection())
+            , m_option(OPTION_SCALING::NONE)
         {
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
@@ -470,10 +453,8 @@ namespace piper {
 
             connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateCurrentSelection);
 
-            connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
             m_anthropoModel.setModel(&Context::instance().project().model());
-            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
         }
 
         void BodySectionPersonalizing::updateCurrentSelection() {
@@ -518,7 +499,7 @@ namespace piper {
             // segment, section list
             std::vector<std::string> vlistseg, vlistsec;
             vlistseg.push_back("Select");
-            std::set<std::string> const& vbodysegment = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> const vbodysegment = m_anthropoModel.listAnthropoBodySegment();
             vlistseg.insert(vlistseg.end(), vbodysegment.begin(), vbodysegment.end());
             m_listBodySegment->init(vlistseg);
             emit this->listBodySegmentChanged();
@@ -734,7 +715,7 @@ namespace piper {
                 }
                 else msgdim = " No body Dimension defined.";
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
-                m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+
                 pInfo() << DONE;
             }
             catch (std::exception const& e) {
@@ -800,8 +781,9 @@ namespace piper {
                 QSet<QString> setdiff = list.toSet().subtract(list_child.toSet());
                 list = setdiff.toList();
             }
-            list.prepend("none");
             list.removeDuplicates();
+            list.sort();
+            list.prepend("none");
             return list;
         }
 
@@ -1119,25 +1101,6 @@ namespace piper {
                 emit this->anthropoModelChanged();
                 //emit this->currentComponentChanged();
             }
-        }
-
-        bool BodySectionPersonalizing::optionScaleSkeleton() const {
-            return m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE;
-        }
-
-        void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
-            if ((m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) == value.toBool())
-                return;
-            if (value.toBool())
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::CONTROLPOINT_SET);
-            else
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::NONE);
-            // option can not be set to true because of missing metdata, msg to the log
-            if (value.toBool() && (m_anthropoModel.getOptionScaleSkeleton() == OptionScaleSkeleton::NONE)) {
-                pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
-            }
-            emit this->optionScaleSkeletonChanged();
-            emit this->anthropoModelChanged();
         }
 
         bool BodySectionPersonalizing::isDefinedFromParent() const  {
@@ -1497,7 +1460,7 @@ namespace piper {
             }
 
             // create targets height
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined()) {
                 if (Context::instance().project().target().height.size() == 0) {
                     hbm::HeightTarget newheighttarget;
                     newheighttarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
@@ -1632,7 +1595,6 @@ namespace piper {
             emit this->currentComponentChanged();
 
  
-            emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
 
         }
@@ -1672,7 +1634,7 @@ namespace piper {
             femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
             // updaye anthropo height if necessary
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE)
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined())
                 Context::instance().project().model().metadata().anthropometry().height.setValue(m_anthropoModel.getTargetHeight());
             std::string curmodel = Context::instance().currentModel().toStdString();
             //Context::instance().project().setCurrentModel(curmodel);

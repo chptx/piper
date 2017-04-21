@@ -29,13 +29,14 @@ ModuleToolWindow
                 id: loadtargetButton
                 Layout.fillWidth : true
                 action: loadtargetAction
-                tooltip: "Use current list of anthropometric and landmarks targets "
+                enabled: _myBodySectionPersonalizing.isAnthropoModelLoaded
+                tooltip: "Use current list of anthropometric and landmarks targets. Required to have an Anthropometric modelloaded."
             }
             Button {
                 id: importtargetButton
                 Layout.fillWidth : true
                 action: importTargetAction
-                tooltip: "Import list of anthropometric and landmarks targets for a target file (*.ptt)."
+                tooltip: "Import list of anthropometric and landmarks targets for a target file (*.ptt).\n All targets already defined are deleted. Required to have an Anthropometric modelloaded."
             }
         }
         ModuleToolWindowButton
@@ -44,6 +45,7 @@ ModuleToolWindow
             toolWindow: anthroPerso
             shortcutChar: "A"
             checkable: true
+            enabled: _myBodySectionPersonalizing.isAnthropoModelLoaded
             tooltip: "Create a  list of anthropometric targets using anthropometry prediction tool."
 
         }
@@ -68,10 +70,6 @@ ModuleToolWindow
                 Connections {
                     target: context
                     onModelChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
-                }
-                Connections {
-                    target: _myBodySectionPersonalizing
-                    onOptionScaleSkeletonChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
                 }
             }
 

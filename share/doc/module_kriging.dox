@@ -2,10 +2,22 @@
 
 \section secKrigingOverview Overview
 
-The kriging module allows to deform the PIPER model according to a set of source and associated target control points.
+The kriging module allows to deform the PIPER model or the full FE based to a set of source and associated target control points. More generally Kriging is an interpolation method commonly used to deform geometrical models (along with Radial Basis Function, RBF and Moving Least Square MLS, Jolivet et al., Stapp 2015). Kriging has a lots of similarities with RBF (cost, ability to relax the transformation, etc) and with specific parameters, the formulations are equivalent. 
 
 The deformation proposed is based on Dual Krigging formulation with generalized covariance (3D Euclidian distance) as detailed by Trochu (F. Trochu, “A contouring program based on Dual Kriging interpolation”, Engineering With Computers, Vol. 9, pp. 160-177, 1993).
 
+The implementation that is proposed aims to help a number of issues related to Kriging:
+- size of the problem: Kriging typically becomes challenging in terms of computing costs  when the number of control points becomes large (e.g. over 20000, size of the square matrix to invert). The implementation uses an automatic moving box strategy allowing to use arbitrary numbers of control points (e.g. up to 300000 tested) without noticeable effect on the results
+- cost: several approaches are used to reduce the computing cost. First, the process is parallelized then a sampling strategy is used to select and remove control points which affect the least the interpolation (hereby reducing the computing time without affecting widely the result). The downsampling parameters are accessible by the user
+- distance formulation: the interpolation can use a surface distance instead of an euclidian distance to drive the scaling. This is especially relevant for regions that are close in the euclidian space (e.g. arm and torso) but far away on the skin surface (and anatomically independent). It is based on an approximation of the geodesic distance on a surface and can be used to improve the realism of the skin
+- flexibility and control: various strategies are accessible to the user: 
+       - to scale independently the skin, the bones, and then use their surfaces to scale the whole model (called dense scaling in the application)
+	   - change as estimate the relaxation parameter (called nugget) globally or depending on the variability of the interpolation field in a zone and the relative motion of the bones and skin.
+
+Combined, this provides the user a flexibility and adaptability not typically found in existing "morphing" approaches (publications are in preparation). The same approaches are also used to smooth the transformation field.
+
+
+\section secKrigingDesc Description
 
 - \b Parameters: None
 - \b Metadata: 

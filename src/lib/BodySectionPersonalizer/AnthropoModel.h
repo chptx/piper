@@ -29,14 +29,6 @@ namespace piper {
         typedef std::set<std::string> ComponentList;
         typedef std::map<std::string, std::shared_ptr<AnthropoBodyDimension>> AnthropoBodyDimensionCont;
 
-        enum class OptionScaleSkeleton {
-            CONTROLPOINT_SET = 0,     ///< 
-            CONTROLPOINT_SEGMENT,     ///< 
-            NONE,     ///< 
-        };
-
-        static const std::array<std::string, 3> OptionScaleSkeleton_str = { { "controlpoint_set", "controlpoint_segment", "none" } };
-
         class ANTHROPOMODEL_EXPORT AnthropoModel {
         public:
             AnthropoModel() : m_hbm(nullptr) {};
@@ -77,18 +69,6 @@ namespace piper {
             * \return true: if at least one dimension
             */
             bool isDefined() { return (m_bodysegment.size() > 0 || m_bodysection.size() > 0); }
-            /*!
-            *  \brief set option to scale the skeleton
-            *
-            * \param type: the AnthropoDimensionType
-            */
-            void setOptionScaleSkeleton(OptionScaleSkeleton const& option);
-            /*!
-            *  \brief get the type of the anthropometric dimension
-            *
-            * \return: the OptionScaleSkeleton
-            */
-            OptionScaleSkeleton const& getOptionScaleSkeleton() const;
             /*!
             *  \brief set target height
             *
@@ -150,7 +130,6 @@ namespace piper {
             AnthropoBodyDimensionCont m_bodydimension;
             mutable std::set<std::string> m_roots;
             //height scaling
-            OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;
             std::string m_controlpointset;
             KrigingPiperInterface m_kriging;

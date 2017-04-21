@@ -193,7 +193,8 @@ ModuleToolWindow
                     _myBodySectionPersonalizing.currentBodyDim = ""
             }
             onModelChanged: {
-                currentRow = -1
+                if (currentRow >= model.rowCount())
+                    currentRow = -1
             }
             onVisibleChanged: currentRow = -1
         }
@@ -246,7 +247,8 @@ ModuleToolWindow
                     _myBodySectionPersonalizing.currentBodyDim = ""
             }
             onModelChanged: {
-                currentRow = -1
+                if (currentRow >= model.rowCount())
+                    currentRow = -1
             }
             onVisibleChanged: currentRow = -1
         }

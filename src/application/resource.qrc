@@ -222,5 +222,6 @@
         <file>qml/Piper/BetaLabel.qml</file>
         <file>module/sofaScaling/DisplayToolWindow.qml</file>
         <file>module/sofaScaling/UpdateModel.qml</file>
+        <file>module/child/Child.qml</file>
     </qresource>
 </RCC>

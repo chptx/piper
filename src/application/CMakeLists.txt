@@ -120,6 +120,7 @@ set(QML_FILES
     qml/PiperSofa/qmldir
 
     module/check/Check.qml
+	module/child/Child.qml
 #    module/check/SetOctaveFilesWindow.qml
 #
 # physics positioning
