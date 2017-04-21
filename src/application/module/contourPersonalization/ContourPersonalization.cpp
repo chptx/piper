@@ -52,6 +52,7 @@ namespace piper {
 				{
 					pskeleton->ComputeSkeleton();
 					getDimensions();
+					loadTargets();
 				}
 				else
 					pCritical() << "file parsing error";

@@ -46,6 +46,12 @@ ModuleToolWindow {
                         targetImport.enabled = true
                     }
                 }
+                Button {
+                    id: targetImport
+                    enabled: false
+                    Layout.fillWidth: true
+                    action: importTargetAction
+                }
                 FileDialog {
                     id: openContourCLXMLDialog
                     title: qsTr("Open ContourCL xml File...")
@@ -82,20 +88,6 @@ ModuleToolWindow {
                             messageDialog.visible = true
                         }
                     }
-                }
-            }
-            RowLayout {
-                id: targetImport
-                enabled: false
-                Button {
-                    id: loadtargetButton
-                    Layout.fillWidth: true
-                    action: loadtargetAction
-                }
-                Button {
-                    id: importtargetButton
-                    Layout.fillWidth: true
-                    action: importTargetAction
                 }
             }
         }
@@ -302,13 +294,6 @@ ModuleToolWindow {
                 }
             }
         }
-    }
-    Action {
-        id: loadtargetAction
-        enabled: context.hasModel
-        text: qsTr("Use current targets")
-        tooltip: qsTr("Use targets that are currently loaded within the internal target list")
-        onTriggered: myContourPersonalization.loadTargets()
     }
     Action {
         id: importTargetAction
