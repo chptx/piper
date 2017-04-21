@@ -61,44 +61,7 @@ ModuleLayout
             shortcutChar: 'P'
             toolWindow: krigingdeformation
         }
-        GroupBox
-        {
-            id: geodesicTest
-            anchors.margins: itemMargin
-            Layout.fillWidth: true
-            title: qsTr("GeodesicTest")
-            anchors.top: krigingdeformationButton.bottom
-
-            ColumnLayout {
-                anchors.fill: parent
-                Layout.fillWidth: true
-                Button
-                {
-                    id: geodesicButton
-                    action: geodesicAction
-                    Layout.fillWidth: true
-                }
-                Button
-                {
-                    id: geodesicAllButton
-                    action: geodesicAllAction
-                    Layout.fillWidth: true
-                }
-            }
-        }
-
-        Action {
-            id: geodesicAction
-            text: "Geodesic on selected point"
-            onTriggered: krigingmodule.computeGeodesicSelectedPoint()
-        }
-
-        Action {
-            id: geodesicAllAction
-            text: "Compute all geodesic, show selected"
-            onTriggered: krigingmodule.computeAllGeodesicShowSelected()
-        }
-
+        
         TargetPoints
         {
             id: targetPoints

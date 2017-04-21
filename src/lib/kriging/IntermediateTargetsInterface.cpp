@@ -262,10 +262,7 @@ namespace piper
             m_skinTransformed.clear();
             m_skinTransformed.makeCopy(m_skinSource);
             if (m_useGeodesicSkin)
-            {
-                m_krigingGeodesic.krigingDeformer->modelDebug = m_hbm->fem().getFEModelVTK()->getVTKMesh();
                 m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
-            }
             else
                 m_krigingEuclidSkin.applyDeformation(m_skinSource, &m_skinTransformed);
             m_skinTransValid = true;

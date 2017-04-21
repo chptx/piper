@@ -119,12 +119,7 @@ namespace kriging {
     public:
         KrigingModule();
         ~KrigingModule();
-
-        // just for testing - remove if I forgot about it
-        Q_INVOKABLE void computeGeodesicSelectedPoint();
-        Q_INVOKABLE void computeAllGeodesicShowSelected();
-        std::map<std::string, std::shared_ptr<Eigen::MatrixXd>> computedGeodesics;
-
+        
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
         Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
         Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);

@@ -7,15 +7,8 @@
 #include "common/XMLValidationProcess.h"
 
 #include "hbm/Helper.h"
-#include "hbm/types.h"
 
 #include "anatomyDB/query.h"
-
-#include <vtkPolyDataMapper.h>
-#include <vtkProperty.h>
-#include <vtkPointData.h>
-
-#include <vtkColorTransferFunction.h>
 
 namespace piper {
     using namespace hbm;

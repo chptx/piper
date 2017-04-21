@@ -6,8 +6,6 @@
 
 #include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 
-#include <vtkUnstructuredGrid.h> // for debug only
-
 #ifdef _OPENMP
 #include "omp.h"
 #endif
@@ -91,8 +89,6 @@ public :
 
     std::shared_ptr<const MatrixXd> GetSystemMatrix();
     std::shared_ptr<const MatrixXd> GetSolutionMatrix();
-
-    vtkSmartPointer<vtkUnstructuredGrid> modelDebug;
 protected:
     bool initCtrlPt();
     bool verifyCtrlPtAreDistinct();

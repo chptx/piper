@@ -1,11 +1,6 @@
 #include "VtkDisplay.h"
 #include "logging.h"
 
-//#include <QTextStream>
-
-#include <QObject>
-#include <QQmlContext>
-
 #include <vtkIdTypeArray.h>
 
 #include <vtkSphereSource.h>
@@ -17,7 +12,6 @@
 #include <vtkPointData.h>
 #include <vtkProperty.h>
 #include <vtkPolyDataMapper.h>
-#include <vtkBitArray.h>
 #include <vtkMergePoints.h>
 #include <vtkGlyph3DMapper.h>
 

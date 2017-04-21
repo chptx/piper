@@ -138,7 +138,6 @@ namespace piper
         double getReprojectionRelativeError();
 
         static const double krigingDuplPointLimit;
-        std::unique_ptr<KrigingDeformation> krigingDeformer;
 
 #if PIPER_KRIGING_PROFILING
         time_t krigMatrixTime;
@@ -214,6 +213,7 @@ namespace piper
         std::shared_ptr<ArrayXd> ctrlPtWeight;
         std::shared_ptr<MatrixXd> srcMesh;
         std::shared_ptr<MatrixXd> destMesh;
+        std::unique_ptr<KrigingDeformation> krigingDeformer;
         // geodesic kriging
         vtkSmartPointer<vtkPolyData> _surfaceGeodesicMesh; // used when geodesic distance is supposed to be used for the kriging
         std::map<vtkIdType, size_t> srcCtrlMap; // for i-th chosen point in the mesh returns its index in the piperCtrlPtSrc array
