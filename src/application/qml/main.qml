@@ -85,12 +85,19 @@ ApplicationWindow {
             if (0 === sofaSceneUpToDate.moduleName.length)
                 return;
             var paramKey;
-            if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
-                paramKey = "PhysPosiInter"
-            else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
-                paramKey = "PhysPosiDefo"
-            if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
-                sofaSceneUpToDate.reset();
+            if (physScalingAction.text === sofaSceneUpToDate.moduleName) {
+                paramKey = "PhysScale"
+                if (-1 !== key.indexOf(paramKey))
+                    sofaSceneUpToDate.reset();
+            }
+            else {
+                if (physPositioningInteractiveAction.text === sofaSceneUpToDate.moduleName)
+                    paramKey = "PhysPosiInter"
+                else if (physPositioningDeformationAction.text === sofaSceneUpToDate.moduleName)
+                    paramKey = "PhysPosiDefo"
+                if (-1 !== key.indexOf(paramKey) || -1 !== key.indexOf("PhysPosi_"))
+                    sofaSceneUpToDate.reset();
+            }
         }
     }
 
