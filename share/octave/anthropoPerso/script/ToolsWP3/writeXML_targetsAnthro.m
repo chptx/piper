@@ -119,10 +119,10 @@ elseif (strcmp(RefCode,'AGE-ANSUR88')&&strcmp(originalDatabase,'ANSUR'))...
 else
 % Default anthropometric type...
 % Note that there was a change in the generic measurement type from
-%    AnthropometricSectionDimensions to AnthropometricBodySection
+%    AnthropometricSectionDimensions to AnthropometricDimension
 % tgt_node=xml_assignAttribute(tgt_node,'type','"AnthropometricSectionDimensions"');
     tgt_node=xml_assignAttribute(tgt_node,'type',...
-                          '"AnthropometricBodySection"');
+                          '"AnthropometricDimension"');
 end
 %
 tgt_node=xml_assignChild(tgt_node,'name',RefCode);
@@ -154,7 +154,7 @@ if strfind(unit,'kg/m^2')
 elseif strfind(unit,'g')
     unitType='mass';
 elseif strfind(unit,'y')
-    unitType='time';
+    unitType='age';
 elseif strfind(unit,'l')
     error('unsupported volume unit');
 elseif strfind(unit,'s')
