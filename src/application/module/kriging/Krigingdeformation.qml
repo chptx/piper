@@ -199,7 +199,7 @@ ModuleToolWindow
                         Button
                         {
                             action: decimateCtrlPointsAction
-                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
+                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time. Note - this will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
                             Layout.fillWidth: true
                         }
                     }

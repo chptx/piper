@@ -158,7 +158,7 @@ namespace piper
         /// Computes the nuggets for kriging automatically.
         /// Based on the displacements of skin and bones nodes around each node it detects areas of potential problems (large shear, penetration...) and assigns high nugget to them.
         /// </summary>
-        void computeNuggetsSmartKriging();
+        void computeNuggetsInterm();
 
         /// <summary>
         /// Scales the hbm set as the referenced model using the "dense control points kriging with intermediate targets",

@@ -135,7 +135,7 @@ namespace kriging {
         /// Calls the scaleBones of anthropomodel and adds the result as a preview to the associated anthropo display.
         /// </summary>
         void transformBones();
-        void doComputeSmartNuggets();
+        void doComputeIntermediatesNuggets();
         void doDecimateCtrlPoints();
     };
 

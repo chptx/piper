@@ -143,10 +143,12 @@ namespace piper {
 
         void Kriging::transformSkin()
         {
+            pInfo() << START << "Creating intermediate target - skin";
             emit willPerformKriging();
             m_kriging->scaleSkin();
             m_krigingdisplay->SetSkinPreview(m_kriging->getScaledSkin());
             m_krigingdisplay->visibleSkinPreview(true, true, false);
+            pInfo() << DONE;
         }
 
         void Kriging::toggleBonePreview(bool visible)
@@ -171,10 +173,12 @@ namespace piper {
 
         void Kriging::transformBones()
         {
+            pInfo() << START << "Creating intermediate target - bones";
             emit willPerformKriging();
             m_kriging->scaleBones();
             m_krigingdisplay->SetBonePreview(m_kriging->getScaledBones());
             m_krigingdisplay->visibleBonePreview(true, true, false);
+            pInfo() << DONE;
         }
         
         void Kriging::setIntermediateKrigingTarget(bool useSkin, bool useBones)
@@ -300,8 +304,10 @@ namespace piper {
 
         void Kriging::doDecimateCtrlPoints()
         {
+            pInfo() << START << "Decimating control points of intermediate targets";
             m_kriging->decimateCtrlPoints();
             visualizeNuggetsOffInterm(true, true);
+            pInfo() << DONE;
         }
 
         void Kriging::computeIntermNuggets()
@@ -312,13 +318,15 @@ namespace piper {
                 void(piper::kriging::Kriging::*)() >;
 
             Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
-                this, &piper::kriging::Kriging::doComputeSmartNuggets),
+                this, &piper::kriging::Kriging::doComputeIntermediatesNuggets),
                 false, false, false, false, false);
         }
 
-        void Kriging::doComputeSmartNuggets()
+        void Kriging::doComputeIntermediatesNuggets()
         {
-            m_kriging->computeNuggetsSmartKriging();
+            pInfo() << START << "Computing nuggets on intermediate targets";
+            m_kriging->computeNuggetsInterm();
+            pInfo() << DONE;
         }
 
         void Kriging::visualizeNuggetsOffInterm(bool skin, bool bones)

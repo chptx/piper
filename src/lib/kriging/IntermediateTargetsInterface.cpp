@@ -526,7 +526,7 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::computeNuggetsSmartKriging()
+    void IntermediateTargetsInterface::computeNuggetsInterm()
     {
         if (!m_nuggetsValid && !m_useDefaultNugget)
         {
@@ -607,7 +607,7 @@ namespace piper
         unsigned int boxSplitCP, unsigned int boxSplitAll, double globalNugget)
     {
         decimateCtrlPoints();
-        computeNuggetsSmartKriging();
+        computeNuggetsInterm();
         // now use the obtained out-points as control points and deform everything
         vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
         vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
