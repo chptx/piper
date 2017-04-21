@@ -23,7 +23,7 @@ def createSceneAndController(rootNode):
     piper.app.logStart("Loading physics Scaling...")
 
     SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
-    model = SofaPiper.sml.Model(doAddJoint=False, doAddContact=False)
+    model = SofaPiper.sml.Model(doAddJoint=False, doAddContact=False, doAddCapsule=False, doAddLigament=False)
 
     rootNode.createObject("RequiredPlugin", name="SofaPiper")
     rootNode.createObject("RequiredPlugin", name="Flexible")

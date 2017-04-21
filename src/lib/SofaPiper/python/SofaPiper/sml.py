@@ -24,7 +24,7 @@ class Model(SofaPython.sml.Model):
         "Left_thigh":  ["Skin_of_body_proper", "Skin_of_left_free_lower_limb"],
         "Right_thigh": ["Skin_of_body_proper", "Skin_of_right_free_lower_limb"] }
 
-    def __init__(self, doPaintBoneCapsule=False, doAddJoint=True, doAddContact=True):
+    def __init__(self, doPaintBoneCapsule=False, doAddJoint=True, doAddContact=True, doAddCapsule=True, doAddLigament=True):
         SofaPython.sml.Model.__init__(self)
         self.name="piper"
         hbmModel = piper.sofa.project().model()
@@ -87,11 +87,15 @@ class Model(SofaPython.sml.Model):
 #                            piper.app.logDebug("group {0} size {1} on bone {2}".format(groupId, len(group), solid.name)) # TODO once sofa updated
                             piper.app.logDebug("group {0} on bone {1}".format(groupId, solid.name))
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Articular_capsule"):
+                if not doAddCapsule:
+                    continue
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in articular capsule "+entity.name()+" - ignored")
                 else:
                     solid.tags.add("capsule")
             elif piper.anatomyDB.isEntitySubClassOf(entity.name(),"Ligament"):
+                if not doAddLigament:
+                    continue
                 if not len(entity.get_groupElement2D())+len(entity.get_groupElement3D())>0 :
                     piper.app.logWarning("no 2D or 3D element in ligament "+entity.name()+" - ignored")
                 else:
@@ -451,7 +455,6 @@ class Model(SofaPython.sml.Model):
                 jointBonesPartOf = ()
                 for boneName in jointBones:
                     jointBonesPartOf += piper.anatomyDB.getPartOfSubClassList(boneName, "Bone", True)
-                print type(jointBones), type(jointBonesPartOf)
                 jointBones += jointBonesPartOf
                 for boneName in jointBones:
                     if not boneName in self.solids:
