@@ -20,14 +20,15 @@ ModuleToolWindow {
         checkable: true
         checked: false
         iconSource: "qrc:/icon/cursor.png"
-        text: "N"
-        tooltip: "Node interactor"
-        property string leftButtonHelp: "click on a skin node to add a constraint, click on a target to move it by dragging the arrows"
+        text: "P"
+        tooltip: "Point handle interactor"
+        property string leftButtonHelp: "click on a point handle (red) to add a constraint, click again to remove it, click on a target to move it by dragging the arrows"
         property string middleButtonHelp: cameraInteractor.middleButtonHelp
         property string rightButtonHelp: cameraInteractor.rightButtonHelp
         onToggled: {
             if (checked)
                 SofaApplication.interactorComponent = skinNodeInteractor;
+            displayToolWindow.setPointHandlesVisible(checked);
         }
     }
 
@@ -38,6 +39,16 @@ ModuleToolWindow {
             moveCamera_init();
 
             addMousePressedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
+                // try to catch a skin handle
+                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["skin"]);
+                if(selectableParticle && selectableParticle.sofaComponent) {
+                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
+                    if (-1 === controlledHandlesList.indexOf(selectableParticle.particleIndex))
+                        addController(selectableParticle.particleIndex);
+                    else
+                        removeController(selectableParticle.particleIndex);
+                }
+
                 // try to catch a manipulator
                 var selectableManipulator = sofaViewer.pickObjectWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["manipulator"]);
                 if(selectableManipulator && selectableManipulator.manipulator) {
@@ -48,27 +59,6 @@ ModuleToolWindow {
                         setMouseMovedMapping(sofaScene.selectedManipulator.mouseMoved);
                     return;
                 }
-
-                // try to catch a skin handle
-                var selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["skin"]);
-                if(selectableParticle && selectableParticle.sofaComponent) {
-                    sofaScene.selectedComponent = selectableParticle.sofaComponent;
-                    if (-1 === controlledHandlesList.indexOf(selectableParticle.particleIndex))
-                        addController(selectableParticle.particleIndex);
-                    else
-                        removeController(selectableParticle.particleIndex);
-                }
-//                else {
-//                    sofaScene.selectedComponent = null;
-//                    sofaScene.selectedManipulator = null;
-//                    root.currentLandmarkCtrlpName = "";
-//                    // try to catch a landmark to select it in the landmark controller window
-//                    selectableParticle = sofaViewer.pickParticleWithTags(Qt.point(mouse.x + 0.5, mouse.y + 0.5), ["landmark"]);
-//                    if(selectableParticle && selectableParticle.sofaComponent) {
-//                        var pathNameSplit = selectableParticle.sofaComponent.getPathName().split("/");
-//                        root.selectLandmark(pathNameSplit[pathNameSplit.length-2]);
-//                    }
-//                }
             });
 
             addMouseReleasedMapping(Qt.LeftButton, function(mouse, sofaViewer) {
