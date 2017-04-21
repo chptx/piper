@@ -51,7 +51,7 @@ ModuleToolWindow {
                     text: "Bones"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
-                    onClicked: {
+                    onCheckedStateChanged: {
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checkedState)
                     }
                     ToolTip {
@@ -63,7 +63,7 @@ ModuleToolWindow {
                     text: "Capsule"
                     partiallyCheckedEnabled: true
                     checkedState:  Qt.Checked
-                    onCheckedChanged: {
+                    onCheckedStateChanged: {
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "capsule", checkedState);
                     }
                     ToolTip {
@@ -74,7 +74,7 @@ ModuleToolWindow {
                     text: "Ligament"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
-                    onClicked: {
+                    onCheckedStateChanged: {
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "ligament", checkedState);
                     }
                     ToolTip {
@@ -84,7 +84,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Environment"
                     checked: true
-                    onClicked: sofaScene.setDataValue("@/environment.activated", checked);
+                    onCheckedChanged: sofaScene.setDataValue("@/environment.activated", checked);
                     ToolTip {
                         text: "Show/Hide environment mesh"
                     }
@@ -93,7 +93,7 @@ ModuleToolWindow {
                     text: "Skin"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
-                    onClicked: {
+                    onCheckedStateChanged: {
                         sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "skin", checkedState);
                     }
                     ToolTip {
