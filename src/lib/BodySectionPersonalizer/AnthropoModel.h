@@ -169,20 +169,6 @@ namespace piper {
             /// </summary>
             /// <param name="nugget">The nugget.</param>
             void setGlobalNugget(double nugget);
-            
-            /// <summary>
-            /// Sets the threshold of the use_bone parameter - components with values higher or equal to this threshold will be considered associated with bones
-            /// and hence used as control points when transforming bones.
-            /// </summary>
-            /// <param name="minThresholdBone">The minimum threshold for use_bone.</param>
-            void setUseBonesMinThreshold(double minThresholdBone){ this->m_minThresholdBones = minThresholdBone; }
-            
-            /// <summary>
-            /// Sets the threshold of the use_skin parameter - components with values higher or equal to this threshold will be considered associated with skin
-            /// and hence used as control points when transforming skin.
-            /// </summary>
-            /// <param name="minThresholdSkin">The minimum threshold for use_skin.</param>
-            void setUseSkinMinThreshold(double minThresholdSkin){ this->m_minThresholdSkin = minThresholdSkin; }
 
                         
         private:
@@ -198,7 +184,6 @@ namespace piper {
             bool m_sourceCPsValid = false, m_targetCPsValid = false;
             std::map<std::string, piper::hbm::Coord> freeland_source, freeland_target;
             double m_globalNugget = 0;
-            double m_minThresholdBones = 0.5, m_minThresholdSkin = 0.5;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);

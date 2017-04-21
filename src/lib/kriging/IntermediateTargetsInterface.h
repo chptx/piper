@@ -31,25 +31,19 @@ namespace piper
 
         /// <summary>
         /// Sets the control points for this kriging. Internally, all the points are divided into two groups, 
-        /// skin and bones, based on the value of <c>as_bones</c> and <c>as_skin</c> parameters.
+        /// skin and bones, based on the value of UseBonesThreshold and UseSkinTreshold parameters (see setUseSkin/BonesThreshold).
         /// Nuggets are also read from the subsets (on source) and stored.
         /// Calling this always resets the whole interface (calls <c>sourceReset</c>).
         /// </summary>
         /// <param name="cpsSource">The set of source control points to use for kriging.</param>
         /// <param name="cpsTarget">The set of target control points to use for kriging. Subsets must match (name, number of points) with the cpsSource's subsets.</param>
-        /// <param name="minThresholdBone">CPs with as_bones higher or equal to this threshold will be associated with bones. This value is checked on the source set,
-        /// it is assumed that it is the same on target set.</param>
-        /// <param name="minThresholdSkin">CPs with as_skin higher or equal to this threshold will be associated with skin. This value is checked on the source set,
-        /// it is assumed that it is the same on target set.</param>
-        void setControlPoints(hbm::InteractionControlPoint &cpsSource, hbm::InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin);
+        void setControlPoints(hbm::InteractionControlPoint &cpsSource, hbm::InteractionControlPoint &cpsTarget);
         
         /// <summary>
         /// Sets only the target control points. This assumes that setControlPoints was called before and provided the matching source control points.
         /// </summary>
         /// <param name="cpsTarget">The target points for kriging.</param>
-        /// <param name="minThresholdBone">CPs with as_bones higher or equal to this threshold will be associated with bones.</param>
-        /// <param name="minThresholdSkin">CPs with as_skin higher or equal to this threshold will be associated with skin.</param>
-        void setTargetControlPoints(hbm::InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin);
+        void setTargetControlPoints(hbm::InteractionControlPoint &cpsTarget);
 
         void resetKrigingInterface();
         // should be called when source points of the model changed (components added/removed/modified)
@@ -60,6 +54,29 @@ namespace piper
         bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
 
         double getNuggetBoneWeight();
+        
+        /// <summary>
+        /// Only control points with use_skin higher than this threshold will be used for creating the skin intermediate target.
+        /// </summary>
+        /// <returns>Used skin threshold.</returns>
+        double getUseSkinThreshold();
+        /// <summary>
+        /// Only control points with use_skin higher than this threshold will be used for creating the skin intermediate target.
+        /// </summary>
+        /// <param name="threshold">Used skin threshold.</param>
+        void setUseSkinThreshold(double threshold);
+
+        /// <summary>
+        /// Only control points with use_bones higher than this threshold will be used for creating the bone intermediate target.
+        /// </summary>
+        /// <returns>Used bone threshold.</returns>
+        double getUseBonesThreshold();
+
+        /// <summary>
+        /// Only control points with use_bones higher than this threshold will be used for creating the bones intermediate target.
+        /// </summary>
+        /// <param name="threshold">Used bones threshold.</param>
+        void setUseBonesThreshold(double threshold);
 
         /// <summary>
         /// Sets the decimation radius.
@@ -235,6 +252,7 @@ namespace piper
         double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50;
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
+        double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
 
         /// <summary>
         /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the smart kriging.

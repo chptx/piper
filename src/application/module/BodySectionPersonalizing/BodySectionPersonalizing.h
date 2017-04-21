@@ -447,6 +447,7 @@ namespace piper {
             kriging::Kriging *kriging();
             void resetKrigingTargets();
             void resetKrigingSources();
+            void resetAnthropoSources();
             void updateHBMHeight();
 
         signals:

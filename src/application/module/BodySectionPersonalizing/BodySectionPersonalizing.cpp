@@ -438,6 +438,7 @@ namespace piper {
 
             connect(&m_kriging, &piper::kriging::Kriging::willPerformKriging, this, &BodySectionPersonalizing::updateControlPoints,
                 Qt::ConnectionType::DirectConnection); // emitted just before kriging
+            connect(&m_kriging, &piper::kriging::Kriging::sourcesReset, this, &BodySectionPersonalizing::resetAnthropoSources);
             connect(&Context::instance(), &Context::historyListChanged, this, &BodySectionPersonalizing::anthropoModelChanged); // emitted after kriging finished
             connect(&Context::instance(), &Context::historyListChanged, this, &BodySectionPersonalizing::updateHBMHeight);
 
@@ -570,6 +571,11 @@ namespace piper {
         void BodySectionPersonalizing::resetKrigingSources()
         {
             m_kriging.resetKrigingSources();
+            m_anthropoModel.resetSources();
+        }
+
+        void BodySectionPersonalizing::resetAnthropoSources()
+        {
             m_anthropoModel.resetSources();
         }
 

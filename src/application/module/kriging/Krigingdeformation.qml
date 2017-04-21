@@ -50,6 +50,20 @@ ModuleToolWindow
                                     _kriging.toggleSkinPreview(skinPreviewCheckbox.checked)
                             }
                         }
+                        SpinSliderComponent {
+                            id: usedSkinComp
+                            title: "Used for skin threshold"
+                            Layout.fillWidth : true
+                            incValue: 0.1
+                            maxValue: 1.0
+                            minValue: 0.0
+                            decimals: 1
+                            updateValueWhileDragging: true
+                            valueComponent: 0.5
+                            onValueFinalized: {
+                                _kriging.setUseSkinThreshold( value)
+                            }
+                        }  
                         CheckBox
                         {
                             Layout.columnSpan: 2
@@ -64,7 +78,7 @@ ModuleToolWindow
                             Connections
                             {
                                 target: _kriging
-                                onKrigingReset: skinPreviewCheckbox.checked = false
+                                onTargetsReset: skinPreviewCheckbox.checked = false
                             }
                         }
                     }
@@ -76,7 +90,21 @@ ModuleToolWindow
                     title : qsTr("Intermediate bones target")
                     GridLayout
                     {
-                        columns: 2                        
+                        columns: 2
+                        SpinSliderComponent {
+                            id: usedBoneComp
+                            title: "Used for Bone threshold"
+                            Layout.fillWidth : true
+                            incValue: 0.1
+                            maxValue: 1.0
+                            minValue: 0.0
+                            decimals: 1
+                            updateValueWhileDragging: true
+                            valueComponent: 0.5
+                            onValueFinalized: {
+                                _kriging.setUseBonesThreshold( value)
+                            }
+                        }                   
                         CheckBox
                         {
                             Layout.columnSpan: 2
@@ -91,7 +119,7 @@ ModuleToolWindow
                             Connections
                             {
                                 target: _kriging
-                                onKrigingReset: bonePreviewCheckbox.checked = false
+                                onTargetsReset: bonePreviewCheckbox.checked = false
                             }
                         }
                     }
@@ -282,7 +310,7 @@ ModuleToolWindow
                             Connections
                             {
                                 target: _kriging
-                                onKrigingReset: visNuggetCheckbox.enabled = false
+                                onTargetsReset: visNuggetCheckbox.enabled = false
                             }
                         }
                     }

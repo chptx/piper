@@ -52,12 +52,14 @@ namespace piper {
             m_kriging->resetKrigingInterface();
             m_krigingdisplay->setBonePreviewValid(false);
             m_krigingdisplay->setSkinPreviewValid(false);
-            emit krigingReset();
+            emit targetsReset();
         }
 
         void Kriging::resetKrigingSources()
         {
             m_kriging->sourcesReset();
+            resetKrigingTargets();
+            emit sourcesReset();
         }
 
         void Kriging::doSetResultinHistory(std::string const& historyName) {
@@ -264,6 +266,24 @@ namespace piper {
         void Kriging::setUseGeodesicSkin(bool usegeodesic)
         {
             m_kriging->setUseGeodesicSkin(usegeodesic);
+        }
+
+        void Kriging::setUseSkinThreshold(double threshold)
+        {
+            if (m_kriging->getUseSkinThreshold() != threshold)
+            {
+                m_kriging->setUseSkinThreshold(threshold);
+                resetKrigingSources();
+            }
+        }
+
+        void Kriging::setUseBonesThreshold(double threshold)
+        {
+            if (m_kriging->getUseBonesThreshold() != threshold)
+            {
+                m_kriging->setUseBonesThreshold(threshold);
+                resetKrigingSources();
+            }
         }
 
         void Kriging::decimateCtrlPoints()

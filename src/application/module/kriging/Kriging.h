@@ -79,6 +79,8 @@ namespace kriging {
         Q_INVOKABLE void computeIntermNuggets();
         Q_INVOKABLE void decimateCtrlPoints();
         Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
+        Q_INVOKABLE void setUseSkinThreshold(double threshold);
+        Q_INVOKABLE void setUseBonesThreshold(double threshold);
                 
         /// <summary>
         /// Returns the IntermediateTargetsInterface that is responsible of all kriging transformations.
@@ -114,7 +116,8 @@ namespace kriging {
         void useDefaultNuggetChanged();
         void nuggetScaleSkinChanged();
         void nuggetScaleBonesChanged();
-        void krigingReset();
+        void targetsReset();
+        void sourcesReset();
     private:
         std::shared_ptr<IntermediateTargetsInterface> m_kriging;
         piper::hbm::Nodes m_nodes;

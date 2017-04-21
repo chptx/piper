@@ -51,8 +51,7 @@ namespace piper
         resetKrigingInterface();
     }
 
-    void IntermediateTargetsInterface::setControlPoints(InteractionControlPoint &cpsSource,
-        InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin)
+    void IntermediateTargetsInterface::setControlPoints(InteractionControlPoint &cpsSource, InteractionControlPoint &cpsTarget)
     {
         sourcesReset();
         if (cpsSource.getNbControlPt() == cpsTarget.getNbControlPt())
@@ -66,7 +65,7 @@ namespace piper
             double globalNugget = cpsSource.getGlobalWeight();
             for (size_t i = 0; i < coordsSource.size(); i++)
             {
-                if (as_bones[i] >= minThresholdBone)
+                if (as_bones[i] >= m_UseBonesThreshold)
                 {
                     m_cpBonesSource.push_back(coordsSource[i]);
                     m_cpBonesTarget.push_back(coordsTarget[i]);
@@ -79,7 +78,7 @@ namespace piper
                         m_bonesNugget.push_back(0);
 
                 }
-                if (as_skin[i] >= minThresholdSkin)
+                if (as_skin[i] >= m_UseSkinThreshold)
                 {
                     m_cpSkinSource.push_back(coordsSource[i]);
                     m_cpSkinTarget.push_back(coordsTarget[i]);
@@ -95,7 +94,7 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::setTargetControlPoints(InteractionControlPoint &cpsTarget, double minThresholdBone, double minThresholdSkin)
+    void IntermediateTargetsInterface::setTargetControlPoints(InteractionControlPoint &cpsTarget)
     {
         resetKrigingInterface();
         m_cpBonesTarget.clear();
@@ -106,10 +105,10 @@ namespace piper
         cpsTarget.getCoordControlPoint(m_hbm->fem(), coordsTarget);
         for (size_t i = 0; i < coordsTarget.size(); i++)
         {
-            if (as_bones[i] >= minThresholdBone)
+            if (as_bones[i] >= m_UseBonesThreshold)
                 m_cpBonesTarget.push_back(coordsTarget[i]);
 
-            if (as_skin[i] >= minThresholdSkin)
+            if (as_skin[i] >= m_UseSkinThreshold)
                 m_cpSkinTarget.push_back(coordsTarget[i]);
         }
     }
@@ -218,6 +217,26 @@ namespace piper
     double IntermediateTargetsInterface::getGeoDistancePrecision()
     {
         return m_geodesicPrecision;
+    }
+
+    double IntermediateTargetsInterface::getUseSkinThreshold()
+    {
+        return m_UseSkinThreshold;
+    }
+
+    double IntermediateTargetsInterface::getUseBonesThreshold()
+    {
+        return m_UseBonesThreshold;
+    }
+
+    void IntermediateTargetsInterface::setUseBonesThreshold(double threshold)
+    {
+        m_UseBonesThreshold = threshold;
+    }
+
+    void IntermediateTargetsInterface::setUseSkinThreshold(double threshold)
+    {
+        m_UseSkinThreshold = threshold;
     }
 
     void IntermediateTargetsInterface::scaleSkin()

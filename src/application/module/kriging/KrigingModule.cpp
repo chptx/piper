@@ -835,7 +835,7 @@ namespace piper {
             InteractionControlPoint sources, targets;
             collectControlPoints(sources, targets);
 
-            m_kriging.getKrigingInterface()->setControlPoints(sources, targets, 0.5, 0.5);
+            m_kriging.getKrigingInterface()->setControlPoints(sources, targets);
         }
 
         void KrigingModule::collectControlPoints(InteractionControlPoint& source, InteractionControlPoint& target) const {

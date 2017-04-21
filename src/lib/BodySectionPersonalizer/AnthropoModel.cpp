@@ -622,9 +622,9 @@ namespace piper
                 getControlPoints(controlPointsSource, controlPointsTarget);
 
                 if (!m_sourceCPsValid)
-                    m_krigingInterface->setControlPoints(controlPointsSource, controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
+                    m_krigingInterface->setControlPoints(controlPointsSource, controlPointsTarget);
                 else // only targets are invalid, set only those
-                    m_krigingInterface->setTargetControlPoints(controlPointsTarget, m_minThresholdBones, m_minThresholdSkin);
+                    m_krigingInterface->setTargetControlPoints(controlPointsTarget);
 
                 m_sourceCPsValid = true;
                 m_targetCPsValid = true;
