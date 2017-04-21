@@ -345,18 +345,8 @@ ModuleToolWindow
         {
             id: applyKrigingButton
             action: applyKrigingAction
-            tooltip: qsTr("Apply Kriging transformation without using any intermediate targets - the transformation field is dervied directly from the control points of the body section and segments")
+            tooltip: qsTr("Apply Kriging transformation without using any intermediate targets - the transformation field is dervied directly from the control points you see on the screen")
             Layout.fillWidth: true
-        }
-
-        Button {
-            id: applydeformationButton
-            anchors.left: parent.left
-            anchors.right: parent.right
-            iconSource: "qrc:///icon/arrow-right.png"
-            text: "Go to Kriging Module"
-            onClicked: krigingAction.trigger();
-
         }
     }
 
