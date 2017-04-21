@@ -88,18 +88,18 @@ ModuleToolWindow
                 }
                 onValueFinalized: 
 				{
-					myAnthroChildScaling.setTargetAge(ageTarget.valueComponent)
+                    myAnthroChildScaling.setTargetAge(value)
 					
-					if(ageTarget.valueComponent>=18 && ageTarget.valueComponent<36)
-						heightTarget.valueComponent= (((ageTarget.valueComponent-18)*146)/18)+806
+                    if(value>=18 && value<36)
+                        heightTarget.valueComponent= (((value-18)*146)/18)+806
 					if(overrideAgeLimit.checked)
 					{
-						if(ageTarget.valueComponent>=36 && ageTarget.valueComponent<=216)
-						heightTarget.valueComponent= (((ageTarget.valueComponent-36)*840)/180)+952
+                        if(value>=36 && value<=216)
+                        heightTarget.valueComponent= (((value-36)*840)/180)+952
 					}else
 					{
-						if(ageTarget.valueComponent>=36 && ageTarget.valueComponent<=126)
-							heightTarget.valueComponent= (((ageTarget.valueComponent-36)*438)/90)+952
+                        if(value>=36 && value<=126)
+                            heightTarget.valueComponent= (((value-36)*438)/90)+952
 					}
 				}	
             }
@@ -122,16 +122,16 @@ ModuleToolWindow
                 }
 				onValueFinalized:
 				{
-					if(heightTarget.valueComponent>=806 && heightTarget.valueComponent<952)
-							ageTarget.valueComponent= (((heightTarget.valueComponent-806)*18)/146)+18
+                    if(value>=806 && value<952)
+                            ageTarget.valueComponent= (((value-806)*18)/146)+18
 					if(overrideAgeLimit.checked)
 					{
- 						if(heightTarget.valueComponent>=952.1 && heightTarget.valueComponent<=1792)
-							ageTarget.valueComponent= (((heightTarget.valueComponent-952)*180)/840)+36
+                        if(value>=952.1 && value<=1792)
+                            ageTarget.valueComponent= (((value-952)*180)/840)+36
 					}else
 					{
-						if(heightTarget.valueComponent>=952.1 && heightTarget.valueComponent<=1390)
-							ageTarget.valueComponent= (((heightTarget.valueComponent-952)*90)/438)+36
+                        if(value>=952.1 && value<=1390)
+                            ageTarget.valueComponent= (((value-952)*90)/438)+36
 					}
 						
 				}
@@ -190,7 +190,7 @@ ModuleToolWindow
                 id:materialScalingScript
                 Layout.fillWidth : true
                 checked: false
-                text: qsTr("Material Scaling")
+                text: qsTr("Material Scaling (Experimental)")
                 onCheckedChanged : {
                    myAnthroChildScaling.displayPreview(previewButton.checked, true)
                 }
@@ -207,10 +207,12 @@ ModuleToolWindow
 					if(materialScalingScript.checked)
 					{	
 						var args = [myAnthroChildScaling.getModelAge(),ageTarget.valueComponent]
-						scripting.runScript("file:///D:/mear/piper/share/example/scripting/materialScaling.py", args)
+						pythonScript.setPathUrl("file:///"+context.shareDirPath()+"/octave/ChildScaling/materialScaling.py")
+						pythonScript.setArgs(args);
+						scripting.runScript()
 					}
 					else
-						applyKrigingAction
+						applyKrigingAction						
 				}	
             }
             Button {

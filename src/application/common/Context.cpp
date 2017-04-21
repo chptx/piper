@@ -8,6 +8,7 @@
 #include <QtConcurrent/QtConcurrent>
 #include <QUrl>
 #include <QDesktopServices>
+#include <QStandardPaths>
 
 #include <vtkMath.h>
 
@@ -254,13 +255,22 @@ namespace piper {
         return piper::shareFolderPath();
     }
 
+    QString Context::userHomeDirPath() const
+    {
+        QStringList home = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
+        if (home.size()>0)
+            return home[0];
+        else
+            return "";
+
+    }
+
 	void Context::clearProject()
 	{
 		m_project.clear();
 		m_display.RemoveAllActors();
 		loadedModelActors.clear();
 		setProjectFile(QUrl());
-		emit projectFileChanged();
 		emit modelChanged();
 		emit envChanged();
 		emit targetChanged();
@@ -390,12 +400,16 @@ namespace piper {
 		return QString::fromStdString(m_project.model().history().getValidHistoryName(historyName.toStdString()));
 	}
 
+    void Context::addNewHistory(std::string const& historyName) {
+        m_project.model().history().addNewHistory(
+            m_project.model().history().getValidHistoryName(historyName)
+            );
+        emit historyListChanged();
+    }
+
 	void Context::addNewHistory(QString const& historyName)
 	{
-		m_project.model().history().addNewHistory(
-			m_project.model().history().getValidHistoryName(historyName.toStdString())
-			);
-		emit historyListChanged();
+        addNewHistory(historyName.toStdString());
 	}
 
 	void Context::renameCurrentModel(QString const& proposal) {
@@ -676,6 +690,7 @@ namespace piper {
 			vtkUnstructuredEntityMesh->setMeshAsEntities(m_hbm->metadata().entities(), fem, false);
 		auto map = vtkUnstructuredEntityMesh->getVTKEntityMesh();
 		// for each entity, create its actor
+        vtkMath::RandomSeed(7);
 		for (auto it = map->begin(); it != map->end(); it++)
 		{
 			m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::ENTITIES);
@@ -707,7 +722,7 @@ namespace piper {
 
 	void Context::createGenericMetadataActorsFromHBM()
 	{
-        pInfo() << START << QStringLiteral("Loading genericMetadata of the FE model to visualize...");
+        pInfo() << START << "Loading named metadata of the FE model to visualize...";
         // Get the fem model and intilize the VTK Unstructured grid
         HumanBodyModel* m_hbm = &m_project.model();
 
@@ -717,6 +732,7 @@ namespace piper {
             vtkUnstructuredGenericMetadataMesh->setMeshAsGenericMetadatas(m_hbm->metadata().genericmetadatas(), fem, false);
         auto map = vtkUnstructuredGenericMetadataMesh->getVTKGenericMetadataMesh();
         // for each genericMetadata, create its actor
+        vtkMath::RandomSeed(7);
         for (auto it = map->begin(); it != map->end(); it++)
         {
             m_display.AddVtkPointSet(it->second, it->first, true, DISPLAY_MODE::GENERICMETADATA); // if at least one adding fails, stop the process

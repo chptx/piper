@@ -73,7 +73,7 @@ namespace piper {
                 displaySourceSection(false, false);
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
-                        displaySourceComponent(cur, visible, false);
+                        displaySourceComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -93,7 +93,7 @@ namespace piper {
                 displaySourceSegment(false, false);
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
-                        displaySourceComponent(cur, visible, false);
+                        displaySourceComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -124,6 +124,47 @@ namespace piper {
                 m_display.Refresh();
             }
         }
+
+        void AnthropoModelDisplay::displayFreeLandmarksControlPoints(bool const& source, bool const& target, bool refreshDisplay) {
+            std::map<std::string, piper::hbm::Coord> const& sourceland = m_anthropomodel.getFreeLandmarksSource();
+            std::map<std::string, std::pair<double, piper::hbm::Coord>> const& targetland = m_anthropomodel.getFreeLandmarksTargets();
+
+            if (!source) {
+                m_display.RemoveActor(COMPONENT_FREECP + "_source");
+            }
+            if (!target) {
+                m_display.RemoveActor(COMPONENT_FREECP + "_target");
+            }
+            if (target || source) {
+                displayFreeLandmarksControlPoints(false, false, false);
+                if (source && sourceland.size() > 0) {
+                    Eigen::Matrix3Xd vcoord;
+                    vcoord.resize(3, sourceland.size());
+                    size_t n = 0;
+                    for (auto const& cur : sourceland) {
+                        vcoord.col(n) = cur.second;
+                        n++;
+                    }
+                    AddGroupOfPoints(vcoord, COMPONENT_FREECP + "_source");
+                }
+                if (target && targetland.size() > 0) {
+                    Eigen::Matrix3Xd vcoord;
+                    vcoord.resize(3, targetland.size());
+                    size_t n = 0;
+                    for (auto const& cur : targetland) {
+                        vcoord.col(n) = cur.second.second;
+                        n++;
+                    }
+                    AddGroupOfPoints(vcoord, COMPONENT_FREECP + "_target");
+                    m_display.SetObjectColor(COMPONENT_FREECP + "_target", ANTHROPO_COLOR_TARGET_UNSELECTED);
+                }
+            }
+            if (refreshDisplay) {
+                updateHighlight();
+                m_display.Refresh();
+            }
+        }
+
 
         void AnthropoModelDisplay::displaySourceControlPointsSection(bool const& visible, bool refreshDisplay) {
             std::set<std::string> const listBodysections = m_anthropomodel.listAnthropoBodySection();
@@ -177,7 +218,7 @@ namespace piper {
                 displayTargetSegment(false, false);
                 if (listBodysegment.size() > 0) {
                     for (auto const& cur : listBodysegment) {
-                        displayTargetComponent(cur, visible, false);
+                        displayTargetComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -197,7 +238,7 @@ namespace piper {
                 displayTargetSection(false, false);
                 if (listBodysections.size() > 0) {
                     for (auto const& cur : listBodysections) {
-                        displayTargetComponent(cur, visible, false);
+                        displayTargetComponent(QString::fromStdString(cur), visible, false);
                     }
                 }
             }
@@ -388,12 +429,16 @@ namespace piper {
                 m_visibleLandmarks.clear();
             }
             //draw landmark
-            std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
             QVariantList landvisibility;
-            //for (auto const& curset : landmarks) {
-            for (auto const& curland : landmarks[n]) {
-                m_visibleLandmarks.append(QString::fromStdString(curland));
-                landvisibility.append(true);
+            if (n > -1) {
+                std::vector<std::set<std::string>> const& landmarks = m_anthropomodel.getAnthropoBodySegment(name)->getLandmarks();
+                //for (auto const& curset : landmarks) {
+                if (landmarks[n].size() > 0) {
+                    for (auto const& curland : landmarks[n]) {
+                        m_visibleLandmarks.append(QString::fromStdString(curland));
+                        landvisibility.append(true);
+                    }
+                }
             }
             //}
             Context::instance().metaManager().landmarkDisplayList(m_visibleLandmarks, landvisibility, false);
@@ -579,18 +624,23 @@ namespace piper {
 
         }
 
-        void AnthropoModelDisplay::updateHighlight() {
+        void AnthropoModelDisplay::updateHighlight(bool refreshDisplay) {
             clearHighlight();
             if (highlightcomp.size() > 0) {
                 if (m_anthropomodel.hasAnthropoBodySection(highlightcomp))
-                    highlightSourceSection(highlightcomp, false);
+                    highlightSourceSection(highlightcomp, true);
                 else if (m_anthropomodel.hasAnthropoBodySegment(highlightcomp))
-                    highlightSourceSegment(highlightcomp, false);
+                    highlightSourceSegment(highlightcomp, true);
                 else
-                    highlightDimension(highlightcomp, false);
+                    highlightDimension(highlightcomp, true);
             }
-            highlightSourceSegmentLandmark(highlightLandmark, false);
-            highlightDimensionComponent(highlightDimensionComp, false);
+            if (m_visibleLandmarks.size() > 0) {
+                highlightSourceSegmentLandmark(highlightLandmark, true);
+            }
+            if (highlightDimensionComp.size() > 0)
+                highlightDimensionComponent(highlightDimensionComp, true);
+            if (refreshDisplay)
+                m_display.Refresh();
         }
 
         void AnthropoModelDisplay::clearHighlight() {

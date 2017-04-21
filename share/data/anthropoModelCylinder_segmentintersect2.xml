@@ -14,7 +14,7 @@
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>middleSection</name>
-            <parentPosition cp_defined="1">0.40000000000000002</parentPosition>
+            <parentPosition cp_defined="1">0.4</parentPosition>
             <centerPosition onParent="0"/>
             <entity>Skin_of_body_proper </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>

@@ -3,21 +3,13 @@
     <anthropometricModel>
         <anthropoComponent type="SEGMENT">
             <name>compSegment</name>
+            <controlParameters used_bone="1" used_skin="0"/>
             <viapoint cp_viapoint="1" cp_landmark="0">point_sup </viapoint>
             <viapoint cp_viapoint="1" cp_landmark="0">point_inf </viapoint>
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>upperSection</name>
-            <parentPosition cp_defined="1">0.90000000000000002</parentPosition>
-            <centerPosition onParent="0"/>
-            <entity>Skin_of_body_proper </entity>
-            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
-            <orient>0</orient>
-            <rotaxis>0</rotaxis>
-        </anthropoComponent>
-        <anthropoComponent type="SECTION">
-            <name>middleSection</name>
-            <parentPosition cp_defined="1">0.40000000000000002</parentPosition>
+            <parentPosition cp_defined="1">0.9</parentPosition>
             <centerPosition onParent="0"/>
             <entity>Skin_of_body_proper </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
@@ -26,8 +18,17 @@
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>lowerSection</name>
-            <parentPosition cp_defined="1">0.150000000000000002</parentPosition>
-            <centerPosition onParent="0"/>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="1">0.150</parentPosition>
+            <entity>Skin_of_body_proper </entity>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>middleSection</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="1">0.400</parentPosition>
             <entity>Skin_of_body_proper </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
             <orient>0</orient>
@@ -103,13 +104,13 @@
             <node>
                 <name>compSegment</name>
                 <node>
+                    <name>lowerSection</name>
+                </node>
+                <node>
                     <name>upperSection</name>
                 </node>
                 <node>
                     <name>middleSection</name>
-                </node>
-                <node>
-                    <name>lowerSection</name>
                 </node>
             </node>
         </anthropoTree>

@@ -12,10 +12,15 @@ ColumnLayout {
     property string title
     property alias updateValueWhileDragging: mySlider.updateValueWhileDragging
 
-    property alias valueComponent: mySpin.value
     property double internal_value
+    property double valueComponent
 
-    signal valueFinalized();
+    onValueComponentChanged: {
+        mySpinSlider.internal_value = valueComponent
+    }
+
+
+    signal valueFinalized(real value);
 
     Layout.fillWidth : true
 
@@ -38,10 +43,11 @@ ColumnLayout {
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
             decimals: mySpinSlider.decimals
+            value: mySpinSlider.internal_value
             onValueChanged: {
                 mySpinSlider.internal_value = mySpin.value;
                 if (!mySlider.pressed) // send this signal only if user is not currently dragging the slider
-                    mySpinSlider.valueFinalized()
+                    mySpinSlider.valueFinalized(mySpinSlider.internal_value)
             }
 
         }
@@ -57,14 +63,14 @@ ColumnLayout {
 
             value: mySpinSlider.internal_value
             Binding {
-                target: mySpin
-                property: "value"
+                target: mySpinSlider
+                property: "internal_value"
                 value: mySlider.value
                 when: mySlider.pressed
             }
             onPressedChanged: {
                 if (!mySlider.pressed) // send this signal only if user is not currently dragging the slider
-                    mySpinSlider.valueFinalized()
+                    mySpinSlider.valueFinalized(mySpinSlider.internal_value)
             }
             MouseArea {
                 anchors.fill: parent

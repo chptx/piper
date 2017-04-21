@@ -64,7 +64,11 @@ set(QML_FILES
     qml/LengthUnitChooser.qml
     qml/RunScriptDialog.qml
     qml/ModuleAction.qml
+#
+# Piper qml module
+#
     qml/Piper/ModelHistoryNameDialog.qml
+    qml/Piper/ModuleButton.qml
     qml/Piper/ModuleLayout.qml
     qml/Piper/ModuleToolWindow.qml
     qml/Piper/ModuleToolWindowButton.qml
@@ -81,36 +85,44 @@ set(QML_FILES
     qml/Piper/DisplayLandmarkWindow.qml
     qml/Piper/DisplayJointWindow.qml
     qml/Piper/DisplayTargetWindow.qml
-	qml/Piper/DisplayConfigurationsWindow.qml
-	qml/Piper/DisplayControlPointWindow.qml
-	qml/Piper/EditorContourWindow.qml
+    qml/Piper/DisplayConfigurationsWindow.qml
+    qml/Piper/DisplayControlPointWindow.qml
+    qml/Piper/EditorContourWindow.qml
     qml/Piper/EditorEntityWindow.qml
     qml/Piper/EditorFrameWindow.qml
     qml/Piper/EditorGenericMetadataWindow.qml
     qml/Piper/EditorLandmarkWindow.qml
-	qml/Piper/EditorJointWindow.qml
-	qml/Piper/ExportMetadataWindow.qml
-	qml/Piper/ContourCLWindow.qml
-	qml/Piper/ExportMetadataWindow.qml
-	qml/Piper/CompleteContourCLWindow.qml
-	qml/Piper/ColorPicker.qml
+    qml/Piper/EditorJointWindow.qml
+    qml/Piper/ExportMetadataWindow.qml
+    qml/Piper/ContourCLWindow.qml
+    qml/Piper/ExportMetadataWindow.qml
+    qml/Piper/CompleteContourCLWindow.qml
+    qml/Piper/ColorPicker.qml
     qml/Piper/QualityColorationWindow.qml
     qml/Piper/EntityTreeBrowser.qml
     qml/Piper/LandmarkTreeBrowser.qml
     qml/Piper/OctaveScriptChooser.qml
     qml/Piper/DispSettingsGroupBox.qml
     qml/Piper/VtkViewerCommonTools.qml
-	qml/Piper/VtkViewerCommonToolsWindow.qml
-	qml/Piper/DetachableVtkViewerCommonTools.qml
+    qml/Piper/VtkViewerCommonToolsWindow.qml
+    qml/Piper/DetachableVtkViewerCommonTools.qml
     qml/Piper/SpinSliderComponent.qml
     qml/Piper/StiffnessInput.qml
     qml/Piper/ToolTip.qml
     qml/Piper/TargetInfo.qml
     qml/Piper/MouseToolSelection.qml
-	qml/Piper/ClippingPlaneWindow.qml
+    qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
+    qml/Piper/BetaLabel.qml
     qml/Piper/qmldir
+#
+# PiperSofa qml module
+#
+    qml/PiperSofa/ReloadButton.qml
+    qml/PiperSofa/qmldir
+
     module/check/Check.qml
+	module/child/Child.qml
 #    module/check/SetOctaveFilesWindow.qml
 #
 # physics positioning
@@ -135,10 +147,18 @@ set(QML_FILES
     module/sofaPositioning/PredictorToolWindow.qml
     module/sofaPositioning/EnvironmentUpdater.qml
     module/sofaPositioning/ReloadButton.qml
+#
+# Physics scaling
+#
+    module/sofaScaling/sofaScaling.qml
+    module/sofaScaling/SkinNodeToolWindow.qml
+    module/sofaScaling/ControlToolWindow.qml
+    module/sofaScaling/DisplayToolWindow.qml
+    module/sofaScaling/UpdateModel.qml
 
     module/kriging/Kriging.qml
     module/scalingParameter/scalingParameter.qml
-	module/scalingParameter/ValuesTable.qml
+    module/scalingParameter/ValuesTable.qml
     module/meshOptimizing/meshOptimizing.qml
     module/bodyDimTargetGen/BodyDimTargetGenDialog.qml
     qml/ImportEnvModelDialog.qml
@@ -156,10 +176,10 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
     module/BodySectionPersonalizing/BodySegment.qml
-	module/contourDeformation/contourDeformation.qml	
-	module/contourDeformation/PersonalizationWindow.qml
-	module/contourDeformation/RepositioningWindow.qml
-	module/contourPersonalization/ContourPersonalization.qml
+    module/contourDeformation/contourDeformation.qml	
+    module/contourDeformation/PersonalizationWindow.qml
+    module/contourDeformation/RepositioningWindow.qml
+    module/contourPersonalization/ContourPersonalization.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
@@ -178,8 +198,8 @@ set(SOFA_SCENES
 #    module/sofaPositioning/scenePositioningFEM.py
     module/sofaPositioning/interactors.py
     module/sofaPositioning/sceneCommon.py
-#    module/sofaDisplay/DisplayTools.py
     module/empty.scn
+    module/sofaScaling/sceneScaling.py
 )
 
 set(QRC_FILES

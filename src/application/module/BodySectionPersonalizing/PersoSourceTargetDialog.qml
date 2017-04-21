@@ -28,10 +28,12 @@ ModuleToolWindow
 
 
     function initSegment() {
+//        dimensionSegmentTabItem.model = _myBodySectionPersonalizing.BodySegmentSourceTarget
         dimensionSegmentTabItem.currentRow=-1
         dimensionSegmentTabItem.selection.clear()
     }
     function initSection() {
+//        dimensionSectionTabItem.model = _myBodySectionPersonalizing.BodySectionSourceTarget
         dimensionSectionTabItem.currentRow=-1
         dimensionSectionTabItem.selection.clear()
     }
@@ -44,47 +46,51 @@ ModuleToolWindow
         dimensionSegmentTabItem.selection.clear()
         dimensionSectionTabItem.selection.clear()
         dimensionSectionTabItem.currentRow=-1
+        initSection()
+        initSegment()
     }
 
-
-    Component {
-        id: editableDelegateSection
-        Item {
-            Text {
-                width: parent.width
-                anchors.margins: 4
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                elide: styleData.elideMode
-                text: styleData.value !== undefined ? styleData.value : ""
-                color: styleData.textColor
-                visible: !styleData.selected
-            }
-            Loader {
-                id: loaderEditorTargetSection
-                anchors.fill: parent
-                anchors.margins: 4
-                Connections {
-                    target: loaderEditorTargetSection.item
-                    onEditingFinished: {
-                        if (styleData.role === "ValueTargetRole") {
-                            dimensionSectionTabItem.model.setData(styleData.row, styleData.column, loaderEditorTargetSection.item.text)
-                            _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), loaderEditorTargetSection.item.text)
+    Item {
+        Component {
+            id: editableDelegateSection
+            Item {
+                Text {
+                    width: parent.width
+                    anchors.margins: 4
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: styleData.elideMode
+                    text: styleData.value !== undefined ? styleData.value : ""
+                    color: styleData.textColor
+                    visible: !styleData.selected
+                }
+                Loader {
+                    id: loaderEditorTargetSection
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    Connections {
+                        target: loaderEditorTargetSection.item
+                        onEditingFinished: {
+                            if (styleData.role === "ValueTargetRole") {
+                                dimensionSectionTabItem.model.setData(styleData.row, styleData.column, loaderEditorTargetSection.item.text)
+                                _myBodySectionPersonalizing.setNewTargetValue(dimensionSectionTabItem.model.getDimName(styleData.row), dimensionSectionTabItem.model.getTargetValue(styleData.row))
+                                dimensionSectionTabItem.model.currentRow = -1
+                            }
                         }
                     }
-                }
-                sourceComponent: styleData.selected ? editorTargetSection : null
-                Component {
-                    id: editorTargetSection
-                    TextInput {
-                        id: textinput
-                        color: styleData.textColor
-                        text: styleData.value
-                        MouseArea {
-                            id: mouseArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: textinput.forceActiveFocus()
+                    sourceComponent: styleData.selected ? editorTargetSection : null
+                    Component {
+                        id: editorTargetSection
+                        TextInput {
+                            id: textinput
+                            color: styleData.textColor
+                            text: styleData.value
+                            MouseArea {
+                                id: mouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: textinput.forceActiveFocus()
+                            }
                         }
                     }
                 }
@@ -92,56 +98,57 @@ ModuleToolWindow
         }
     }
 
-    Component {
-        id: editableDelegate
-        Item {
-            Text {
-                width: parent.width
-                anchors.margins: 4
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                elide: styleData.elideMode
-                text: styleData.value !== undefined ? styleData.value : ""
-                color: styleData.textColor
-                visible: !styleData.selected
-            }
-            Loader {
-                id: loaderEditor
-                anchors.fill: parent
-                anchors.margins: 4
-                Connections {
-                    target: loaderEditor.item
-                    onEditingFinished: {
-                        if (styleData.role === "ValueTargetRole") {
-                            dimensionSegmentTabItem.model.setData(styleData.row, styleData.column, loaderEditor.item.text)
-                            _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), loaderEditor.item.text)
+    Item {
+        Component {
+            id: editableDelegate
+            Item {
+                Text {
+                    width: parent.width
+                    anchors.margins: 4
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: styleData.elideMode
+                    text: styleData.value !== undefined ? styleData.value : ""
+                    color: styleData.textColor
+                    visible: !styleData.selected
+                }
+                Loader {
+                    id: loaderEditor
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    Connections {
+                        target: loaderEditor.item
+                        onEditingFinished: {
+                            if (styleData.role === "ValueTargetRole") {
+                                dimensionSegmentTabItem.model.setData(styleData.row, styleData.column, loaderEditor.item.text)
+                                _myBodySectionPersonalizing.setNewTargetValue(dimensionSegmentTabItem.model.getDimName(styleData.row), dimensionSegmentTabItem.model.getTargetValue(styleData.row))
+                                dimensionSegmentTabItem.model.currentRow = -1
+                            }
                         }
                     }
-                }
-                sourceComponent: styleData.selected ? editor : null
-                Component {
-                    id: editor
-                    TextInput {
-                        id: textinput
-                        color: styleData.textColor
-                        text: styleData.value
-                        MouseArea {
-                            id: mouseArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: textinput.forceActiveFocus()
+                    sourceComponent: styleData.selected ? editor : null
+                    Component {
+                        id: editor
+                        TextInput {
+                            id: textinput
+                            color: styleData.textColor
+                            text: styleData.value
+                            MouseArea {
+                                id: mouseArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: textinput.forceActiveFocus()
+                            }
                         }
                     }
                 }
             }
         }
     }
-
     Component {
         id: dimensionSectionComp
         TableView {
             id: bodysectionTable
-            property BodySectionPersonalizing _myBodySectionPersonalizing:window._myBodySectionPersonalizing
             Layout.fillWidth: true
             model: _myBodySectionPersonalizing.bodySectionSourceTarget
             headerVisible: true
@@ -182,15 +189,20 @@ ModuleToolWindow
                 if (currentRow>-1) {
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
                 }
+                else
+                    _myBodySectionPersonalizing.currentBodyDim = ""
             }
-
+            onModelChanged: {
+                if (currentRow >= model.rowCount())
+                    currentRow = -1
+            }
+            onVisibleChanged: currentRow = -1
         }
     }
     Component {
         id: dimensionSegmentComp
         TableView {
             id: bodylengthTable
-            property BodySectionPersonalizing _myBodySectionPersonalizing:window._myBodySectionPersonalizing
             Layout.fillWidth: true
             model: _myBodySectionPersonalizing.bodySegmentSourceTarget
             headerVisible: true
@@ -228,9 +240,17 @@ ModuleToolWindow
                 movable: false
             }
             onCurrentRowChanged: {
-                if (currentRow>-1)
+                if (currentRow>-1) {
                     _myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
+                }
+                else
+                    _myBodySectionPersonalizing.currentBodyDim = ""
             }
+            onModelChanged: {
+                if (currentRow >= model.rowCount())
+                    currentRow = -1
+            }
+            onVisibleChanged: currentRow = -1
         }
     }
     ColumnLayout {
@@ -253,6 +273,7 @@ ModuleToolWindow
                         item.selection.clear()
                     }
                 }
+                sourceComponent:dimensionSegmentComp
             }
             Tab {
                 id: tabsegment
@@ -268,14 +289,23 @@ ModuleToolWindow
                         item.selection.clear()
                     }
                 }
+                sourceComponent:dimensionSectionComp
             }
+            //            Connections {
+            //                target: _myBodySectionPersonalizing
+            //                onCurrentBodyDimChanged: {
+            //                    if (isSegmentDimensionType(_myBodySectionPersonalizing.currentBodyDim)) {
+            //                        dimTabView.getTab(dimTabView.currentIndex).item.bodylengthTable.model = dimTabView.getTab(dimTabView.currentIndex).item.modelDimension.get(_myBodySectionPersonalizing.currentComponent)
+            //                    }
+            //                }
+            //            }
         }
         Button {
             id: closeButton
             Layout.fillWidth: true
             text: "Close"
             onClicked: {
-                 _myBodySectionPersonalizing.currentBodyDim = ""
+                _myBodySectionPersonalizing.currentBodyDim = ""
                 window.close()
             }
         }
@@ -284,7 +314,7 @@ ModuleToolWindow
     Component.onCompleted: {
         adjustWindowSizeToContent();
         height += 300;
-        width += 500;
+        width += 780;
     }
 
 }

@@ -51,8 +51,8 @@ Item {
             decimals: 1
             valueComponent: sectionProp.value_axialrot
             onValueFinalized: {
-                sectionProp.value_axialrot = valueComponent
-                _myBodySectionPersonalizing.setAnglerotationaxe( valueComponent)
+                sectionProp.value_axialrot = value
+                _myBodySectionPersonalizing.setAnglerotationaxe( value)
             }
 //            Connections {
 //                target: _myBodySectionPersonalizing
@@ -69,8 +69,8 @@ Item {
             decimals: 1
             valueComponent: sectionProp.value_tilt
             onValueFinalized: {
-                sectionProp.value_tilt = valueComponent
-                _myBodySectionPersonalizing.setAngletilt( valueComponent)
+                sectionProp.value_tilt = value
+                _myBodySectionPersonalizing.setAngletilt( value)
             }
 //            Connections {
 //                target: _myBodySectionPersonalizing
@@ -87,13 +87,13 @@ Item {
                 Label {
                     id: angularpositionTitle
                     Layout.fillWidth : true
-                    text: "angular Positions (°)"
+                    text: "angular Positions (°)\n between -180° and 180° "
                     horizontalAlignment: TextInput.AlignHCenter
                 }
                 TextField {
                     id: angularpositionText
                     Layout.fillWidth : true
-                    placeholderText:qsTr("values separated by ;")
+                    placeholderText:qsTr("values between -180° and 180° separated by ;")
                     onEditingFinished: {
                         _myBodySectionPersonalizing.optionAngularPosition = text
                     }

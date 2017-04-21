@@ -3,7 +3,8 @@
     <anthropometricModel>
         <anthropoComponent type="SEGMENT">
             <name>shoulder_elbow</name>
-            <viapoint cp_viapoint="false" cp_landmark="true">Tip_Left_acromion</viapoint>
+             <controlParameters used_bone="0.3" used_skin="0.6" />
+           <viapoint cp_viapoint="false" cp_landmark="true">Tip_Left_acromion</viapoint>
             <viapoint cp_viapoint="false" cp_landmark="true">Ulna_UOA_L Medial_epicondyle_of_left_humerus Lateral_epicondyle_of_left_humerus</viapoint>
         </anthropoComponent>
         <anthropoComponent type="SEGMENT">
@@ -14,7 +15,8 @@
         </anthropoComponent>
         <anthropoComponent type="SECTION">
             <name>section_1</name>
-            <parentPosition>0.69999999999999996</parentPosition>
+            <controlParameters used_bone="0.241" used_skin="0.87459"/>
+            <parentPosition>0.7</parentPosition>
             <centerPosition onParent="true"/>
             <entity>Skin_of_left_free_upper_limb </entity>
             <controlPoint center="1" minmaxWidth="1" minmaxDepth="1"></controlPoint>

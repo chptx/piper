@@ -35,6 +35,9 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
 #                contact.node.activated = SimulationControlInteractor.boneCollisionActivated
 #            SimulationControlInteractor.doUpdateBoneCollisionActivation = False
 
+    def createGraph(self, node):
+        self.node = node
+
     def setCollision(self, activated):
         for contact in sceneCommon.scene.collisionContacts.values():
             contact.node.activated = activated
@@ -95,6 +98,11 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
         for node in sceneCommon.allNodesList:
             node.activated = activated
 
+    def isAllNodesActivated(self):
+        if 0 == len(sceneCommon.allNodesList):
+            return False
+        return sceneCommon.allNodesList[0].activated
+
     def setAutoStop(self, autoStop):
         self.autoStop = autoStop
 
@@ -141,6 +149,10 @@ class SimulationControlInteractor(Sofa.PythonScriptController) :
             self._stopSimulation()
             return
 
+    def updateModelNodes(self):
+        self.node.sendGUIEvent("","exportFullModel","");
+        self.node.sendGUIEvent("","exportEntities","");
+
 class DisplayQmlInteractor(Sofa.PythonScriptController) :
 
     # Qt GUI enum constant
@@ -153,6 +165,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def createGraph(self,node):
         self.rootNode = node
         self.envNode = None
+        self.envTransformation = dict() # workaround a strange behavior of the sofa reset()
 
     def initGraph(self,node):
         self.updateEnvironment()
@@ -230,8 +243,10 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def updateEnvironment(self):
         if not self.envNode is None:
             self.envNode.detachFromGraph()
+        self.envTransformation.clear()
         self.envNode = self.rootNode.createChild("environment")
         for envName in piper.sofa.project().environment().getListNames():
+            self.envTransformation[envName] = dict()
             myEnvNode = self.envNode.createChild(envName)
             myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
             myEnvNode.createObject("MechanicalObject", name="dofs", src="@loader")
@@ -240,14 +255,28 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
             mappingNode.createObject("IdentityMapping", name="mapping")
         self.envNode.init()
 
-    def setEnvironmentPosition(self, name, x, y, z):
+    def updateAllEnvironmentPosition(self):
+        for envName, envTrans in self.envTransformation.iteritems():
+            if "translation" in envTrans:
+                t = envTrans["translation"]
+                self.setEnvironmentTranslation(envName, t[0], t[1], t[2])
+            if "rotation" in envTrans:
+                r = envTrans["rotation"]
+                self.setEnvironmentRotation(envName, r[0], r[1], r[2])
+            if "scale" in envTrans:
+                s = envTrans["scale"]
+                self.setEnvironmentScale(envName, s[0], s[1], s[2])
+
+    def setEnvironmentTranslation(self, name, x, y, z):
         loader = self.envNode.getObject(name+"/loader")
+        self.envTransformation[name]["translation"] = [x,y,z]
         if not loader is None:
             loader.translation = [x,y,z]
             loader.reinit()
 
     def setEnvironmentRotation(self, name, rx, ry, rz):
         loader = self.envNode.getObject(name+"/loader")
+        self.envTransformation[name]["rotation"] = [rx,ry,rz]
         if not loader is None:
             loader.rotation = [rx,ry,rz]
             loader.reinit()
@@ -255,6 +284,7 @@ class DisplayQmlInteractor(Sofa.PythonScriptController) :
     def setEnvironmentScale(self, name, sx, sy, sz):
         if sx==0 or sy==0 or sz==0: # it leads to invalid transformation matrix
             return
+        self.envTransformation[name]["scale"] = [sx,sy,sz]
         loader = self.envNode.getObject(name+"/loader")
         if not loader is None:
             loader.scale3d = [sx,sy,sz]
@@ -336,6 +366,9 @@ class JointControllersQmlInteractor(Sofa.PythonScriptController) :
         for jointName in sceneCommon.jointControllers.keys():
             self.removeController(jointName)
 
+    def getControllerNames(self):
+        return sceneCommon.jointControllers.keys()
+
     def getTarget(self, jointName):
         return sceneCommon.jointControllers[jointName].progressiveTarget.target
 
@@ -406,12 +439,18 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         del self.landmarkCtrlp[name]
         return True
 
+    def getControllerNames(self):
+        return sceneCommon.landmarkControllers.keys()
+
     def removeAllControllers(self):
         for name in sceneCommon.landmarkControllers.keys():
             self.removeController(name)
 
     def getCurrentPosition(self, name):
         return sceneCommon.landmarkControllers[name].node.getParents()[0].getObject("dofs").position[0]
+
+    def getMask(self, name):
+        return sceneCommon.landmarkControllers[name].mask
 
     def getTarget(self, name):
         return sceneCommon.landmarkControllers[name].getTarget()
@@ -479,7 +518,7 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         controller = Anatomy.Constraint.RigidRigidTransformation(
                        name, sceneCommon.controllableFrames[frame1],
                        sceneCommon.controllableFrames[frame2], mask,
-                       compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=isRelative)
+                       compliance=userTargetCompliance, isCompliance=False, progressive=True, isRelative=bool(isRelative))
         if controller.isRelative: # init dynamically created nodes
             for frame in [controller.frame1, controller.frame2]:
                 frame.showCount = 0
@@ -514,8 +553,14 @@ class FrameControllersQmlInteractor(Sofa.PythonScriptController) :
         for name in sceneCommon.frameControllers.keys():
             self.removeController(name)
 
+    def getControllerNames(self):
+        return sceneCommon.frameControllers.keys()
+
     def getCurrentPosition(self, name):
         return sceneCommon.frameControllers[name].getCurrentPosition()
+
+    def getMask(self, name):
+        return sceneCommon.frameControllers[name].mask
 
     def getTarget(self, name):
         return list(sceneCommon.frameControllers[name].getTarget())

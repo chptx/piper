@@ -13,5 +13,6 @@ ToolButton {
         horizontalAlignment: Text.AlighLeft
         verticalAlignment: Text.AlignBottom
         text: parent.text
+        font.pixelSize: 10
     }
 }

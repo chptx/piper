@@ -197,8 +197,6 @@ namespace piper {
 			QList<double> ui_getReposParameters();
 			//QList<QString> ui_getCurrentJointAndDOF();
 
-			void runDFSonCLTree();
-
 			void ui_TestTargetAngleComputation(int currentElement, int currentDof);
 			void TestTargetAngleComputation(int currentElement, int currentDof);
 

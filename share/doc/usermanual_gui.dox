@@ -162,23 +162,23 @@ The following figure shows an exemplar workflow for model exploration using blan
 
 \subsubsection secDisplay3DVtkMetadataEditor Metadata Editing Tools
 In this group of buttons, there is one button for each type of metadata for editing the respective type of metadata (left to right, top to bottom): Entity Editor, Landmark Editor, Named Metadata Editor, Joint Editor, Control Point Editor.
-.
+
 <b>Entity Editor</b>
 \anchor guiIV \image html 3dDisplayVtkEntityEditor.png "Entity Editor" 
 \image latex 3dDisplayVtkEntityEditor.png "Entity Editor" width=0.2\textwidth
-.
+
 <b>Landmark Editor</b>
 \anchor guiV \image html 3dDisplayVtkLandmarkEditor.png "Landmark Editor" 
 \image latex 3dDisplayVtkLandmarkEditor.png "Landmark Editor" width=0.2\textwidth
-.
+
 <b>Named Metadata Editor</b>
 \anchor guiVI \image html 3dDisplayVtkNamedMetadataEditor.png "Named Metadata Editor" 
 \image latex 3dDisplayVtkNamedMetadataEditor.png "Named Metadata Editor" width=0.2\textwidth
-.
+
 <b>Joint Editor</b>
 \anchor guiVII \image html 3dDisplayVtkJointEditor.png "Joint Editor" 
 \image latex 3dDisplayVtkJointEditor.png "Joint Editor" width=0.2\textwidth
-.
+
 <b>Control Point Editor</b>
 \anchor guiVIII \image html 3dDisplayVtkControlPointEditor.png "Control Point Editor" 
 \image latex 3dDisplayVtkControlPointEditor.png "Control Point Editor" width=0.2\textwidth

@@ -63,7 +63,7 @@ def init(moduleName) :
         except BaseException, e:
             piper.app.logDebug(str(e)+" - ignored")
     global model
-    model = SofaPiper.sml.Model(moduleName)
+    model = SofaPiper.sml.Model(doPaintBoneCapsule = piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"))
     if piper.sofa.project().moduleParameter().getBool(currentModule, "capsuleEnabled"):
         model.addSoftTissueContact({"capsule"}, doCollision="all")
         model.addSoftTissueContact({"ligament"}, doCollision="insert")
@@ -235,20 +235,32 @@ def setupCollisions():
         if "symmetric" in c.tags:
             scene.collisionContacts[c.id+"_inverted"].ignoreInitialPenetratedVertex()
 
-def addExtraFrames():
+def addCustomAffines():
     hbmModel = piper.sofa.project().model()
     for name, metadata in hbmModel.metadata().genericmetadatas().iteritems() :
         nameList = name.split("__")
-        if len(nameList) == 2 and "extra_frames" == nameList[0]:
+        if len(nameList) == 2 and "custom_affine" == nameList[0]:
             if not piper.anatomyDB.exists(nameList[1]):
-                piper.app.logWarning("Unknown entity {0} - extra_frames metadata ignored".format(nameList[1]))
+                piper.app.logWarning("Unknown entity {0} - custom_affine metadata ignored".format(nameList[1]))
                 continue
             entityRefName = piper.anatomyDB.getReferenceName(nameList[1])
             if not entityRefName in model.solids:
-                piper.app.logWarning("Entity {0} not in model - extra_frames metadata ignored".format(nameList[1]))
+                piper.app.logWarning("Entity {0} not in model - custom_affine metadata ignored".format(nameList[1]))
                 continue
             coordList = []
             for nodeId in metadata.getNodeIdVec(hbmModel.fem()):
                 coord = hbmModel.fem().getNode(nodeId).get().flatten()
                 coordList.append(coord)
             scene.param.samplingAdditionalPosition[entityRefName] = coordList
+
+def getVoxelSize():
+    voxelSize = piper.sofa.project().moduleParameter().getDouble("PhysPosi","voxelSize")
+    if piper.sofa.project().moduleParameter().getBool("PhysPosi", "scaleVoxelSize"):
+        anthropoHeight = piper.sofa.project().model().metadata().anthropometry().height
+        if not anthropoHeight.isDefined():
+            piper.app.logWarning("Scaled voxel size requested, but HBM height is not defined, using unscaled voxel size")
+            return voxelSize
+        scale = SofaPython.units.length_to_SI(anthropoHeight.value()) / piper.sofa.project().moduleParameter().getDouble("PhysPosi","scaleVoxelSizeRefHeight")
+        return scale * voxelSize
+    else:
+        return voxelSize

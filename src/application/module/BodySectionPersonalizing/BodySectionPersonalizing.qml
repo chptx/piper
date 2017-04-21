@@ -27,39 +27,19 @@ ModuleLayout
 
         GroupBox
         {
-            id: inputmodule
-            title: qsTr("Module Input")
+            id: targettmodule
+            title: qsTr("Targets")
             anchors.top: parent.top
             Layout.fillWidth: true
             ColumnLayout {
                 anchors.fill: parent
-                Button {
-                    id: loadButton
-                    Layout.fillWidth: true
-                    action: importAnthropoModel
-                }
                 ModuleToolWindowButton {
                     id: targetDimensionButton
                     text:"\&Target Dimensions"
                     shortcutChar: 'T'
                     toolWindow: targetDimension
                     exclusiveGroup: moduletoolsGroup
-                }
-            }
-        }
-
-        GroupBox
-        {
-            id: outputmodule
-            title: qsTr("Module Output")
-            anchors.top: inputmodule.bottom
-            Layout.fillWidth: true
-            ColumnLayout {
-                anchors.fill: parent
-                Button {
-                    id: exportButton
-                    Layout.fillWidth: true
-                    action: exportAction
+                    tooltip: "Define Anthropoometric dimension target values."
                 }
                 Button {
                     id: savetargetButton
@@ -73,7 +53,7 @@ ModuleLayout
         {
             id: moduletools
             title: qsTr("Module Tools")
-            anchors.top: outputmodule.bottom
+            anchors.top: targettmodule.bottom
             Layout.fillWidth: true
             ColumnLayout {
                 anchors.fill: parent
@@ -84,6 +64,7 @@ ModuleLayout
                     shortcutChar: 'M'
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to create, edit, import Anthropoometric model (.xml)."
                 }
                 ModuleToolWindowButton {
                     id: dimensionButton
@@ -91,6 +72,7 @@ ModuleLayout
                     shortcutChar: 'L'
                     toolWindow: bodyDimension
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to create, edit anthropometric dimensions on model."
                 }
                 ModuleToolWindowButton {
                     id: targetbodydimButton
@@ -98,6 +80,7 @@ ModuleLayout
                     shortcutChar: 'T'
                     toolWindow: persoSourceTargetDialog
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to edit current anthropometric dimension values on model and target values."
                 }
                 ModuleToolWindowButton {
                     id: krigingdeformationButton
@@ -105,18 +88,19 @@ ModuleLayout
                     shortcutChar: 'P'
                     toolWindow: krigingdeformation
                     exclusiveGroup: moduletoolsGroup
+                    tooltip: "Tool to apply, save the transformation."
                 }
 
             }
         }
         AnthropoModelDisplayGUI {
+			anchors.top: moduletools.bottom
             id: myAnthropoModelDisplayGUI
             Connections {
                 target: myBodySectionPersonalizing
                 onAnthropoModelChanged: {
                     if (visible) {
                         myAnthropoModelDisplayGUI.refresh()
-//                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightComponent(myBodySectionPersonalizing.currentComponent,true)
                     }
                 }
             }
@@ -159,15 +143,18 @@ ModuleLayout
                 target: myBodySectionPersonalizing
                 onCurrentBodyDimChanged: {
                     if (visible)
-                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,false)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,true)
                 }
             }
         }
+		ColumnLayout
+		{
+			DetachableVtkViewerCommonTools
+			{
+				id: detachableVtkViewerCommonTools
+			}
+		}
 
-        VtkViewerCommonTools
-        {
-
-        }
         AnthropoModelTree {
             id: anthropoModelTree
         }
@@ -181,57 +168,16 @@ ModuleLayout
             id: krigingdeformation
         }
         Action {
-            id: importAnthropoModel
-            text: qsTr("Import Anthropo. Model")
-            tooltip: qsTr("Import Anthropometric Model")
-            onTriggered: {
-                openBodySectionDialog.open()
-            }
-        }
-        FileDialog {
-            id: openBodySectionDialog
-            title: qsTr("Import Body Section file")
-            nameFilters: [ "xml files (*.xml)" ]
-            onAccepted:{
-				myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
-				settings.recentAnthroModelImportFolder = folder
-			}
-			onVisibleChanged:
-			{
-				if(visible)
-					if(context.doFolderExist(settings.recentAnthroModelImportFolder))
-						folder = settings.recentAnthroModelImportFolder
-			}
-		}
-        Action {
-            id: exportAction
-            text: qsTr("Export Body Section")
-            onTriggered: exportBodySectionDialog.open()
-        }
-        Action {
             id: savetargetAction
             text: qsTr("Save Target")
             onTriggered: myBodySectionPersonalizing.saveTargets()
+            tooltip: "Save current target values for anthropometric dimensions in a new list of anthropometric targets (deleting previous one)."
         }
 
-        FileDialog {
-            id: exportBodySectionDialog
-            title: qsTr("export Body Section file")
-            selectExisting: false
-            nameFilters: [ "xml files (*.xml)" ]
-            onAccepted: myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
-        }
         PersoSourceTargetDialog {
             id: persoSourceTargetDialog
             showtarget: true
         }
-
-		Settings 
-		{
-			id: settings
-			category: "application"
-			property url recentAnthroModelImportFolder
-		}
 
         MessageDialog {
             id: warningDialog

@@ -10,82 +10,137 @@ import Piper 1.0
 Dialog {
     id: root
     title: "Run a python script"
-    standardButtons: StandardButton.Ok | StandardButton.Cancel
+    standardButtons: StandardButton.Open | StandardButton.Cancel
     visible: false
 
-    Component.onCompleted: {width=500;}
+    Component.onCompleted: {width=500;height=500}
 
     FolderListModel {
         id: standardScriptsModel
-        folder: "file://"+context.shareDirPath()+"/python/scripting"
+        folder: Qt.resolvedUrl("file:"+context.shareDirPath()+"/python/scripting")
         nameFilters: [ "*.py" ]
         showDirs: false
+        showFiles: true
+        sortField : FolderListModel.Time
+    }
+
+    FolderListModel {
+        id: customScriptsModel
+        folder: settings.customScriptFolder
+        nameFilters: [ "*.py" ]
+        showDirs: false
+        showFiles: true
+        sortField : FolderListModel.Time
+    }
+
+    Component {
+        id: scriptTableView
+
+        TableView {
+            id: root
+            anchors.fill: parent
+            model: scriptModel
+            headerVisible : false
+            alternatingRowColors : true
+            selectionMode : SelectionMode.SingleSelection
+
+            TableViewColumn {
+                role: "fileName"
+            }
+
+            Connections {
+                target: selection
+                onSelectionChanged : root.scriptSelectionChanged(selection)
+            }
+//            Label {
+//                anchors.centerIn: parent
+//                text: "No script available"
+//                visible: (0 === root.model.count) // [TL] do not know why, it does not update
+//            }
+
+            signal scriptSelectionChanged(var selection);
+        }
     }
 
     GridLayout {
         anchors.fill: parent
 //        anchors.right: parent.right
         columns: 3
+
+        // standard scripts
         Label {
             Layout.alignment: Qt.AlignRight | Qt.AlignTop
-            text: "Script:"
+            text: "Standard:"
         }
-        Rectangle {
-            color: "white"
+        Loader {
+            id: standardScriptTableViewLoader
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 50
-            ListView {
-                id: standardScriptListView
-                anchors.fill: parent
-                model: standardScriptsModel
-                delegate: standardScriptDelegate
-                currentIndex: -1
+            Layout.columnSpan: 2
 
-                Component {
-                    id: standardScriptDelegate
-                    Rectangle {
-                        width: standardScriptListView.width
-                        height: scriptLabel.height
-                        color: ListView.isCurrentItem ? "steelblue" : "transparent"
-                        Label {
-                            id: scriptLabel
-                            text: fileName
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: standardScriptListView.currentIndex = index
-                        }
-                    }
-                }
-                onCurrentIndexChanged: {
-                    if (-1 === currentIndex)
-                        return;
-                    pythonScript.setPathUrl(standardScriptsModel.get(currentIndex, "fileURL"));
-                    root.update();
-                }
-            }
+            property var scriptModel: standardScriptsModel
+            sourceComponent: scriptTableView
             ToolTip {
-                text: "Select a supported python script"
+                text: "Select a standard python script"
+            }
+        }
+        Connections {
+            target: standardScriptTableViewLoader.item
+            onScriptSelectionChanged: {
+                if (0 === selection.count)
+                    return
+                customScriptTableViewLoader.item.selection.clear();
+                selection.forEach( function(rowIndex) {
+                    pythonScript.setPathUrl(standardScriptsModel.get(rowIndex, "fileURL"));
+                    root.update();
+                } );
             }
         }
 
-        Button {
-            tooltip: "Select your custom python script"
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectScriptDialog.open()
-        }
-
+        // custom scripts
         Label {
             Layout.alignment: Qt.AlignRight
-            text: "Path:"
+            text: "Custom:"
         }
         TextField {
-            id: pythonScriptFileText
-            readOnly: true
-            Layout.columnSpan: 2
             Layout.fillWidth: true
-            placeholderText: "Select python script"
+            readOnly: true
+            text: settings.customScriptFolder
+            ToolTip {
+                text: "Custom script folder"
+            }
+        }
+        Button {
+            Layout.alignment: Qt.AlignTop | Qt.AlignRight
+            tooltip: "Select your custom python script folder"
+            iconSource: "qrc:///icon/document-open.png"
+            onClicked: selectCustomScriptFolderDialog.open()
+        }
+        Loader {
+            id: customScriptTableViewLoader
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.row: 2
+            Layout.column: 1
+            Layout.columnSpan: 2
+
+            property var scriptModel: customScriptsModel
+            sourceComponent: scriptTableView
+            ToolTip {
+                text: "Select a custom python script"
+            }
+        }
+        Connections {
+            target: customScriptTableViewLoader.item
+            onScriptSelectionChanged: {
+                if (0 === selection.count)
+                    return
+                standardScriptTableViewLoader.item.selection.clear();
+                selection.forEach( function(rowIndex) {
+                    pythonScript.setPathUrl(customScriptsModel.get(rowIndex, "fileURL"));
+                    root.update();
+                } );
+            }
         }
         Label {
             Layout.alignment: Qt.AlignRight | Qt.AlignTop
@@ -96,7 +151,7 @@ Dialog {
             Layout.fillWidth: true
             Layout.columnSpan: 2
             Layout.fillHeight: true
-            Layout.minimumHeight: 30
+            Layout.minimumHeight: 40
             readOnly: true
             function update() {
                 text = pythonScript.description();
@@ -117,7 +172,6 @@ Dialog {
     }
 
     function update() {
-        pythonScriptFileText.text = pythonScript.pathUrl();
         pythonScriptDescriptionText.update();
         pythonScriptArgsText.text = pythonScript.args().join(" ");
     }
@@ -140,21 +194,21 @@ Dialog {
         id: settings
         category: "application"
         property url recentScriptFolder
+        property url customScriptFolder: Qt.resolvedUrl("file:"+context.userHomeDirPath())
     }
 
     FileDialog {
-        id: selectScriptDialog
-        title: qsTr("Select a python script...")
-        nameFilters: ["Python files (*.py)"]
+        id: selectCustomScriptFolderDialog
+        title: qsTr("Select a folder containing python scripts...")
+        selectFolder: true
+
         onVisibleChanged: {
             if (visible)
-                folder = settings.recentScriptFolder
+                folder = settings.customScriptFolder
         }
         onAccepted: {
-            standardScriptListView.currentIndex = -1;
-            settings.recentScriptFolder = folder;
-            pythonScript.setPathUrl(selectScriptDialog.fileUrl);
-            root.update();
+            settings.customScriptFolder = folder;
+            customScriptsModel.folder = folder;
         }
     }
 }

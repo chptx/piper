@@ -1,6 +1,7 @@
-/*! \page modulePhysPosiInter Physics-based Interactive Pre-Position Module
+/*! \page modulePhysPosiInter Pre-Positioning Module
 
-This module implements a lightweight physics simulation which enables the user to interactively position the Human Body Model. Its main focus is to define the target bones position of the HBM. The final deformation should be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
+This module implements a physics simulation with a reduced number of degrees of freedom. Hence the user can \e interactively position the Human Body Model. The main focus of this module is to define the target bones position of the HBM. The final deformation can be obtained with the \ref modulePhysPosiDeform or the \ref moduleContourDeformation.
+Please refer to \ref secModulePositioningIntro for a general introduction.
 
 - \b Metadata: The skin and skeleton must be defined by \ref secFrameworkMetadataEntity, the kinematics of the HBM is constructed from \ref secFrameworkMetadataJoint and \ref secFrameworkMetadataContact. More details are given in the \ref secModulePhysPosiInterMetadata section.
 
@@ -10,28 +11,38 @@ This module implements a lightweight physics simulation which enables the user t
   - the current user defined targets
   - all bones inertia frame position (world frame to inertia frame targets), to work with the \ref modulePhysPosiDeform
   - all landmarks position
-- <b>Output</b>: \ref secModulePhysPosiInterUpdate
+- <b>Output</b>: 
+  - \ref secModulePhysPosiInterUpdate
+  - \ref secModulePhysPosiInterScripting
+
+\author Thomas Lemaire - INRIA
 
 \section secModulePhysPosiInterMetadata Metadata
 - \ref secFrameworkMetadataEntity
-  - <b>[REQUIRED]</b> Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
-  - Articular capsule, ligaments TODO
-  - For constraints such that bone, capsule, ligament collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
+  - <b>[REQUIRED]</b> \e Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
+  - <em>Articular capsules</em> can be defined to make the flesh slide on the bone around a joint. This prevents flesh 3d elements close to the joints to suffer large deformation and quality degradation when the joint moves. Normals at the capsule surface must point outwards the flesh, hence toward the joint center. In conjunction with capsules, the corresponding bony regions included in the capsule must be defined (see below)
+  - \e Ligaments must be defined when a capsule is defined, to prevent them from penetrating into the bones.
+  - For constraints such that bone, and ligament collision or sliding contacts, the normals of the meshes must be properly defined pointing outside.
 - \ref secFrameworkMetadataJoint, \ref secFrameworkMetadataAnatJoint and \ref secFrameworkMetadataContact are used to create the kinematics model for the positioning.
 - \ref secFrameworkMetadataLandmark
   - Some landmarks are required for the \ref secModulePhysPosiInterPredictorsSpine
   - Based on available landmarks, the ISB Bone Coordinate System (BCS) and Joint Coordinate System (JCS) will be available in the frame controller (\ref pageAppendixFrame)
   - The landmarks can also be controlled with the \ref secPhysPosiInterLandmark
+- \ref secFrameworkMetadataNamedMetadata
+  - \e custom_affine named metadata define positions where custom affine frames can be added to a deformable entity like skin, capsule or ligament, the naming scheme is \e custom_affine__Name_of_entity - example: \e custom_affine__Skin_of_left_arm
+  - \e bone_region named metadata define the bone region which is included in a given capsule, the naming scheme is \e bone_region__Name_of_bone__Name_of_capsule - example: \e bone_region__Left_femur__Articular_capsule_of_left_knee_joint
 
 \section secModulePhysPosiInterSimu Simulation model
 
 The simulation model is built using the geometry defined in the PIPER model, the metadata information is used as follow :
-- \e bones \ref secFrameworkMetadataEntity are simulated as rigid bodies
+- \e bones \ref secFrameworkMetadataEntity are simulated as rigid bodies, collision constraints are created with consecutive bones (can be disabled)
 - the material inside the \e skin \ref secFrameworkMetadataEntity is simulated as a uniform elastic material
 - the \ref secFrameworkMetadataJoint and \ref secFrameworkMetadataAnatJoint are added as cinematic constrained
 - the \ref secFrameworkMetadataContact defined between bones are also simulated, the distance between the two contact surfaces tries to be maintained
+- capsules and ligaments are simulated and collision constraints are created with related bones (can be disabled)
 
-This simulation is run in the <a href="https://www.sofa-framework.org/">SOFA Framework</a>.
+The time needed to build the simulation is typically between less than 1 minute and a few minutes depending on the size of the HBM and the speed of your machine.
+The simulation is then run in the <a href="https://www.sofa-framework.org/">SOFA Framework</a>.
 
 \section secModulePhysPosiInterParam Parameters
 
@@ -157,6 +168,15 @@ The \e Deformation button sends you directly to the \ref modulePhysPosiDeform ex
 -# the \ref modulePhysPosiDeform is started
 -# the previously saved targets are loaded in the Deformation module
 
+\section secModulePhysPosiInterScripting Scripting
+
+The module supports specific scripting functions to access intermediate states during the positioning process and export any data that could drive an external simulation to achieve the full HBM positioning.
+
+\subsection secModulePhysPosiInterScriptingSpecific Specific python objects
+
+TODO
+
+
 \section secModulePhysPosiInterHowTo How to...
 
 \subsection secModulePhysPosiInterHowToRelativeFixBones How to fix one bone with respect to an other one ?
@@ -169,9 +189,9 @@ You can concentrate on positioning a sub part of the HBM, then fix the correspon
 \subsection secModulePhysPosiInterHowToSkin The skin of the arm looks attached to the body, how to fix it ?
 
 Depending of the initial position of your HBM, the rasterization process used to set up the simulation might \e attach close parts of the skin.
-To get ride of this kindd of problems you can split your skin entity in several entities, at least close skin parts should be put in seperate entities.
+To get rid of this kind of problems you can split your skin entity in several entities, at least close skin parts should be put in separate entities.
 
-\subsection secModulePhysPosiInterHowToUnstable The simulation is unstable even whith no target
+\subsection secModulePhysPosiInterHowToUnstable The simulation is unstable even with no target
 
 If you have bone collision enabled try to disable it in the \ref secGuimoduleParam, if this fixes the problem it is likely that you have wrongly defined normals for some bone meshes. You can check the normals using the \ref secModulePhysPosiInterDisplay in this module, or the \ref secDisplay3DVtk in the \ref modulecheck, and fix them in your favorite preprocessor software.
 

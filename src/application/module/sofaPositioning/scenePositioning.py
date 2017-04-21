@@ -78,7 +78,7 @@ def createSceneAndController(rootNode):
     param.showLandmarkColor = [0.7,0.7,0.,1.]
     param.showLandmarkScale = 0.01
 
-    param.color["skin"]=[1.,0.75,0.75,0.7]
+    param.color["skin"]=[1.,0.75,0.75,0.3]
 
     param.collisionCompliance = 1e-10
     param.collisionOffset = piper.sofa.project().moduleParameter().getDouble("PhysPosi", "boneCollisionOffset")
@@ -86,15 +86,17 @@ def createSceneAndController(rootNode):
 
     sceneCommon.scene.createScene()
 
-    rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor")
+    global simulationController, jointController, landmarkController, frameController
+    simulationController = rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor").instance()
     rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
 
     # user target controllers
     rootNode.createObject('PythonScriptController', name="fixedBonesInteractor", filename="interactors.py", classname="FixedBonesQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="landmarkControllerInteractor", filename="interactors.py", classname="LandmarkControllersQmlInteractor")
-    rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor")
+    # make those controllers available globally in the python interpreter, usefull for scripting
+    jointController = rootNode.createObject('PythonScriptController', name="jointControllerInteractor", filename="interactors.py", classname="JointControllersQmlInteractor").instance()
+    landmarkController = rootNode.createObject('PythonScriptController', name="landmarkControllerInteractor", filename="interactors.py", classname="LandmarkControllersQmlInteractor").instance()
+    frameController = rootNode.createObject('PythonScriptController', name="frameControllerInteractor", filename="interactors.py", classname="FrameControllersQmlInteractor").instance()
     rootNode.createObject('PythonScriptController', name="spineControllerInteractor", filename="interactors.py", classname="SpineControllerQmlInteractor")
 
     # predictors
@@ -140,7 +142,7 @@ def createSceneAndController(rootNode):
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
                 entityNode = allNodesNode.createChild(piperEntityName+"_allNodes")
-                entityNode.createObject('PiperMeshLoader', name="loader", entityName=piperEntityName)
+                entityNode.createObject('PiperMeshLoader', name="loader", entityNames=piperEntityName)
                 allNodesMO = entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
                     src=sceneCommon.scene.labelImage.getImagePath(),
@@ -155,7 +157,7 @@ def createSceneAndController(rootNode):
                 piperEntityName = mesh.name
                 entityNode = rigidNode.createChild(piperEntityName+"_allNodes")
                 sceneCommon.allNodesList.append(entityNode)
-                entityNode.createObject("PiperMeshLoader", name="loader", entityName=piperEntityName)
+                entityNode.createObject("PiperMeshLoader", name="loader", entityNames=piperEntityName)
                 entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("RigidMapping", name="mapping", globalToLocalCoords=True, mapForces=False, mapConstraints=False, mapMasses=False)
                 entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+mesh.name, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
@@ -258,7 +260,7 @@ class TargetQmlInteractor(Sofa.PythonScriptController) :
             target = piper.hbm.FrameToFrameTarget()
             target.setUnit(piper.sofa.project().model().metadata().lengthUnit())
             target.setName(frameToFrameName)
-            target.isRelative = not controller.relativeFrame2 is None
+            target.isRelative = controller.isRelative
             target.frameSource = controller.frame1Name
             target.frameTarget = controller.frame2Name
             dofValue = dict()

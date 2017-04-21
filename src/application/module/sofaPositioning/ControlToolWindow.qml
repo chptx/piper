@@ -1,6 +1,7 @@
 import QtQuick 2.0
 import QtQuick.Layouts 1.0
 import QtQuick.Controls 1.2
+import QtQml 2.2
 
 import SofaBasics 1.0
 import SofaScene 1.0
@@ -11,6 +12,7 @@ ModuleToolWindow {
     title: "Control"
 
     property var timeStepValues: [1.,0.1,0.01,0.003,0.001]
+    property alias autoRunScript: runScriptSwitch.checked
 
     property Action sofaSceneAnimateAction : Action {
         text: "Positioning"
@@ -94,13 +96,14 @@ ModuleToolWindow {
         }
         Switch {
             id: positioningAutoStop
+            Layout.columnSpan: 2
             checked: false
             enabled: !sofaScene.animate
             onCheckedChanged: {
-                sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
+                if (sofaScene.ready)
+                    sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setAutoStop", checked);
             }
         }
-        Label { } // Just an Item { } does not fill the grid cell
         Connections {
             target: sofaScene
             onAnimateChanged: {
@@ -134,15 +137,49 @@ ModuleToolWindow {
         }
         SpinBox {
             id: collisionNbVertex
-            minimumValue: 1
+            minimumValue: 0
             maximumValue: 10000
             decimals: 0
             stepSize: 1
             onValueChanged: {
                 if (sofaScene.ready)
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setCollisionNbVertex", value);
-            }            
+            }
+            ToolTip {
+                text: "Number of vertices considered for each collision (0 to keep them all)"
+            }
         }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Run script"
+        }
+        Switch {
+            id: runScriptSwitch
+            Layout.columnSpan: 2
+            function callMostRecentScript() {
+                if (!scripting.recentScriptsArgs.length > 0) {
+                    context.logError("No recent script to be run at each simulation step");
+                    return;
+                }
+                var scriptArgs = scripting.recentScriptsArgs[0];
+                pythonScript.setPathUrl(scriptArgs[0]);
+                pythonScript.setArgs( (scriptArgs.length>1 ? scriptArgs.slice(1,scriptArgs.length) : []) );
+                pythonScript.run();
+            }
+
+            onCheckedChanged: {
+                if (checked) {
+                    sofaScene.stepEnd.connect(callMostRecentScript);
+                }
+                else {
+                    sofaScene.stepEnd.disconnect(callMostRecentScript);
+                }
+            }
+            ToolTip {
+                text: "Run most recent python script after each simulation step"
+            }
+        }
+
         Button {
             id: collisionInfo
             checkable: true
@@ -159,6 +196,10 @@ ModuleToolWindow {
                     sofaScene.stepEnd.connect(callCheck);
                 }
                 else
+                    sofaScene.stepEnd.disconnect(callCheck);
+            }
+            Component.onDestruction: {
+                if (checked)
                     sofaScene.stepEnd.disconnect(callCheck);
             }
         }

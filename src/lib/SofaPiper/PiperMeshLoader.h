@@ -87,7 +87,7 @@ public:
     Data<bool> d_loadAllNodes;
 
     /// name of the entity to be loaded
-    Data<std::string> d_entityName;
+    Data< helper::vector<std::string> > d_entityNames;
 
     /// name of environment to be loaded
     Data<std::string> d_environmentName;

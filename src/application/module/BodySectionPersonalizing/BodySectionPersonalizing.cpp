@@ -259,11 +259,10 @@ namespace piper {
 
         void ModelAssBodySection::construct(const std::map<anthropometricmodel::AbstractAnthropoComponentNode*, double>& assbodysection) {
             items.clear();
-            //this->beginResetModel();
+            this->beginResetModel();
             for (auto const& cur : assbodysection) {
                 items.append(new ModelAssBodySectionItem(QString::fromStdString(cur.first->name()), cur.second));
             }
-            this->beginResetModel();
             this->endResetModel();
         }
 
@@ -278,8 +277,7 @@ namespace piper {
             items.clear();
             this->beginResetModel();
             this->endResetModel();
-        }
-        
+        }     
         
         
         
@@ -291,11 +289,8 @@ namespace piper {
                 for (auto const& cur : values)
                     m_data.append(QString::fromStdString(cur));
             }
-            if (m_data.indexOf("Add") == 0) {
-                m_data.removeAll("Add");
-                m_data.sort();
-                m_data.insert(0, "Add");
-            }  
+            m_data.sort();
+            m_data.prepend("Add");
 			//emit dataChanged();
 		}
 
@@ -317,20 +312,6 @@ namespace piper {
         ModelBodySectionSourceTargetItem::ModelBodySectionSourceTargetItem(std::string const& dimName, AnthropoDimensionType const& dimType, std::string const& nameComp, double value, double valuetarget)
             : m_nameDimension(QString::fromStdString(dimName))
             , m_typeDimension(QString::fromStdString(AnthropoDimensionType_str[(unsigned int)dimType]))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(valuetarget)
-        {}
-        
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value)
-            : m_nameDimension(QString::fromStdString(dimName))
-            , m_nameComp(QString::fromStdString(nameComp))
-            , m_valueSource(value)
-            , m_valueTarget(value)
-        {}
-
-        ModelBodyLengthSourceTargetItem::ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& nameComp, double value, double valuetarget)
-            : m_nameDimension(QString::fromStdString(dimName))
             , m_nameComp(QString::fromStdString(nameComp))
             , m_valueSource(value)
             , m_valueTarget(valuetarget)
@@ -444,7 +425,9 @@ namespace piper {
             , m_BodyLengthSourceTarget(new BodyDimensionSourceTargetTable())
             , m_viapoint(new ModelviaPoint())
             , m_currentComponent("")
-            , m_currentBodydim("")
+            , m_assBodycomponentSection(new ModelAssBodySection())
+            , m_assBodycomponentSegment(new ModelAssBodySection())
+            , m_option(OPTION_SCALING::NONE)
         {
             m_antrhopoTree->update();
             m_antrhopoTreeProxy->setSourceModel(m_antrhopoTree);
@@ -454,30 +437,80 @@ namespace piper {
 			//signals related to hbm/model status
             connect(&Context::instance(), &Context::visDataLoaded, this, &BodySectionPersonalizing::InitModuleData);
             connect(&Context::instance(), &Context::modelChanged, this, &BodySectionPersonalizing::InitModuleData);
-            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::anthropoModelChanged);
+            connect(&Context::instance(), &Context::modelUpdated, this, &BodySectionPersonalizing::InitModuleData);
 
             //coonect model signals to properties changed signals
 			connect(this->m_hbmlandmarks, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmlandmarksChanged);
 			connect(this->m_hbmentities, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmentitiesChanged);
             connect(this->m_hbmcontrolpoints, &ListModel::dataChanged, this, &BodySectionPersonalizing::hbmcontrolpointsChanged);
-			
-            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::currentComponentChanged);
+            connect(this->m_BodySectionSourceTarget, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::bodySectionSourceTargetChanged);
+            connect(this->m_BodyLengthSourceTarget, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged);
+            connect(this->m_modelDimensionSegment, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::modelDimensionSegmentChanged);
+            connect(this->m_modelDimensionSection, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::modelDimensionSectionChanged);
+            connect(this->m_assBodycomponentSection, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::modelDimensionCompSectionChanged);
+            connect(this->m_assBodycomponentSegment, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::modelDimensionCompSegmentChanged);
+           
 
-            connect(this, &BodySectionPersonalizing::modelDimensionSectionChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
-            connect(this, &BodySectionPersonalizing::modelDimensionSegmentChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
-            connect(this, &BodySectionPersonalizing::modelDimensionSectionChanged, this, &BodySectionPersonalizing::bodySectionSourceTargetChanged);
-            connect(this, &BodySectionPersonalizing::modelDimensionSegmentChanged, this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged);
-            connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::anthropoModelChanged);
-            connect(this, &BodySectionPersonalizing::bodySectionSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
-            connect(this, &BodySectionPersonalizing::bodySegmentSourceTargetChanged, this, &BodySectionPersonalizing::currentBodyDimChanged);
+            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateCurrentSelection);
 
-            // connection signal to update GUI
-
-            
-            connect(this, &BodySectionPersonalizing::optionScaleSkeletonChanged, this, &BodySectionPersonalizing::targetHeightChanged);
 
             m_anthropoModel.setModel(&Context::instance().project().model());
-            m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+        }
+
+        void BodySectionPersonalizing::updateCurrentSelection() {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
+                emit this->currentComponentChanged();
+            else if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent)) {
+                //update ass model between dimension and model components
+                if (m_currentComponent.size() > 0) {
+                    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                }
+                else {
+                    m_assBodycomponentSection->clear();
+                    m_assBodycomponentSegment->clear();
+                }
+                emit this->currentBodyDimChanged();
+            }
+            m_BodyLengthSourceTarget->construct(m_anthropoModel, "segment");
+            //emit this->bodySegmentSourceTarget();
+
+            m_BodySectionSourceTarget->construct(m_anthropoModel, "section");
+            //emit this->bodySectionSourceTarget();
+
+            m_modelDimensionSegment->clear();
+            std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
+            std::vector< std::string> selected_dim;
+            for (auto const& cur : list) {
+                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur)->getType())) {
+                    selected_dim.push_back(cur);
+                }
+            }
+            m_modelDimensionSegment->construct(m_anthropoModel, selected_dim);
+
+            m_modelDimensionSection->clear();
+            selected_dim.clear();
+            for (auto const& cur : list) {
+                if (!isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur)->getType())) {
+                    selected_dim.push_back(cur);
+                }
+            }
+            m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
+            // segment, section list
+            std::vector<std::string> vlistseg, vlistsec;
+            vlistseg.push_back("Select");
+            std::set<std::string> const vbodysegment = m_anthropoModel.listAnthropoBodySegment();
+            vlistseg.insert(vlistseg.end(), vbodysegment.begin(), vbodysegment.end());
+            m_listBodySegment->init(vlistseg);
+            emit this->listBodySegmentChanged();
+            m_listBodysection->clear();
+            vlistsec.push_back("Select");
+            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySection();
+            vlistsec.insert(vlistsec.end(), vbodysection.begin(), vbodysection.end());
+            m_listBodysection->init(vlistsec);
+            emit this->listBodysectionChanged();
+
+
         }
 
         BodySectionPersonalizing::~BodySectionPersonalizing() {
@@ -501,21 +534,43 @@ namespace piper {
             if (m_modelDimensionSegment != nullptr) {
                 m_modelDimensionSegment->clear();
                 delete m_modelDimensionSegment;
-            }           
+            }
             if (m_modelDimensionSection != nullptr) {
                 m_modelDimensionSection->clear();
                 delete m_modelDimensionSection;
+            }
+            if (m_BodySectionSourceTarget != nullptr) {
+                m_BodySectionSourceTarget->clear();
+                delete m_BodySectionSourceTarget;
+            }
+            if (m_BodyLengthSourceTarget != nullptr) {
+                m_BodyLengthSourceTarget->clear();
+                delete m_BodyLengthSourceTarget;
             }
             if (m_viapoint != nullptr) {
                 m_viapoint->clear();
                 delete m_viapoint;
             }
+            if (m_assBodycomponentSection != nullptr) {
+                m_assBodycomponentSection->clear();
+                delete m_assBodycomponentSection;
+            }
+            if (m_assBodycomponentSegment != nullptr) {
+                m_assBodycomponentSegment->clear();
+                delete m_assBodycomponentSegment;
+            }
+
             //kriging
             if (m_hbmcontrolpoints != nullptr) {
                 m_hbmcontrolpoints->clear();
                 delete m_hbmcontrolpoints;
             }
-		}
+            //if (m_antrhopoTreeProxy != nullptr)
+            //    delete m_antrhopoTreeProxy;
+            //if (m_antrhopoTree != nullptr) {
+            //    delete m_antrhopoTree;
+            //}
+        }
 
 
 
@@ -546,11 +601,10 @@ namespace piper {
                 m_hbmentities->clear();
                 m_hbmcontrolpoints->clear();
                 m_currentComponent = "";
-                m_currentBodydim = "";
+                emit this->currentComponentChanged();
                 // clean model
-                m_modelDimensionSegment->clear();
-                m_modelDimensionSection->clear();
                 m_viapoint->clear();
+
                 //
                 //
                 updateModuleGUI();
@@ -591,7 +645,6 @@ namespace piper {
             m_hbmcontrolpoints->init(listcontrolpoints);
             // init current
             m_currentComponent = "";
-            m_currentBodydim = "";
             // clean model
             //
             m_anthropoModel.clearTargetsValue();
@@ -662,7 +715,7 @@ namespace piper {
                 }
                 else msgdim = " No body Dimension defined.";
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
-                m_anthropoModel.setOptionScaleSkeleton(anthropometricmodel::OptionScaleSkeleton::CONTROLPOINT_SET);
+
                 pInfo() << DONE;
             }
             catch (std::exception const& e) {
@@ -684,38 +737,19 @@ namespace piper {
         }
 
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSegment() {
-            m_modelDimensionSegment->clear();
-            std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
-            std::vector< std::string> selected_dim;
-            for (auto const& cur : list) {
-                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur)->getType())) {
-                    selected_dim.push_back(cur);
-                }
-            }
-            m_modelDimensionSegment->construct(m_anthropoModel, selected_dim);
             return m_modelDimensionSegment;
         }
-        
+
         ModelTableCombo* BodySectionPersonalizing::modelDimensionSection() {
-            m_modelDimensionSection->clear();
-            std::set< std::string> const& list = m_anthropoModel.listAnthropoBodyDimension();
-            std::vector< std::string> selected_dim;
-            for (auto const& cur : list) {
-                if (!isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(cur)->getType())) {
-                    selected_dim.push_back(cur);
-                }
-            }
-            m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
             return m_modelDimensionSection;
         }
 
-        ModelAssBodySection* BodySectionPersonalizing::modelAnthropoComp(QString const& dimname) const {
-            ModelAssBodySection* m_modelAnthropoComp = new ModelAssBodySection();
-            m_modelAnthropoComp->clear();
-            if (dimname.size() > 0) {
-                m_modelAnthropoComp->construct(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getAnthropoComponent());
-            }
-            return m_modelAnthropoComp;
+        ModelAssBodySection* BodySectionPersonalizing::modelDimensionCompSegment() {
+            return m_assBodycomponentSegment;
+        }
+
+        ModelAssBodySection* BodySectionPersonalizing::modelDimensionCompSection() {
+            return m_assBodycomponentSection;
         }
 
         ModelviaPoint* BodySectionPersonalizing::viapoint() const{
@@ -726,22 +760,10 @@ namespace piper {
         }
         
         QStringList BodySectionPersonalizing::listBodysection() {
-            m_listBodysection->clear();
-            std::vector<std::string> vlist;
-            vlist.push_back("Select");
-            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySection();
-            vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
-            m_listBodysection->init(vlist);
             return m_listBodysection->data();
         }
 
         QStringList BodySectionPersonalizing::listBodySegment() {
-            m_listBodySegment->clear();
-            std::vector<std::string> vlist;
-            vlist.push_back("Select");
-            std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySegment();
-            vlist.insert(vlist.end(), vbodysection.begin(), vbodysection.end());
-            m_listBodySegment->init(vlist);
             return m_listBodySegment->data();
         }
 
@@ -759,13 +781,26 @@ namespace piper {
                 QSet<QString> setdiff = list.toSet().subtract(list_child.toSet());
                 list = setdiff.toList();
             }
-            list.prepend("none");
             list.removeDuplicates();
+            list.sort();
+            list.prepend("none");
             return list;
         }
 
         QString BodySectionPersonalizing::currentComponent() const {
-            return QString::fromStdString(m_currentComponent);
+            QString ret;
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
+                ret =  QString::fromStdString(m_currentComponent);
+            else ret = "";
+            return ret;
+        }
+
+        QString BodySectionPersonalizing::currentBodyDim() const {
+            QString ret;
+            if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent))
+                ret = QString::fromStdString(m_currentComponent);
+            else ret = "";
+            return ret;
         }
 
         bool BodySectionPersonalizing::isCurrentSegment() const {
@@ -795,9 +830,11 @@ namespace piper {
 
         void BodySectionPersonalizing::setCurrentComponent(QString const& componentname) {
             if (m_currentComponent != componentname.toStdString()) {
-                m_currentComponent = componentname.toStdString();
-                emit listComponentsChanged();
-                emit currentComponentChanged();
+                if (componentname.toStdString().size() == 0 || m_anthropoModel.hasAnthropoComponent(componentname.toStdString())) {
+                    m_currentComponent = componentname.toStdString();
+                    emit listComponentsChanged();
+                    emit currentComponentChanged();
+                }
             }
         }
 
@@ -842,12 +879,17 @@ namespace piper {
         bool BodySectionPersonalizing::renameBodydim(QString const& oldname, QString const& newname) {
             if (oldname != newname && m_anthropoModel.hasAnthropoBodyDimension(oldname.toStdString()) && !m_anthropoModel.hasAnthropoBodyDimension(newname.toStdString())) {
                 m_anthropoModel.renameAnthropoComponent(AnthropoComponentType::DIMENSION, oldname.toStdString(), newname.toStdString());
-                m_currentBodydim = newname.toStdString();
-                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
-                    emit this->modelDimensionSegmentChanged();
-                else
-                    emit this->modelDimensionSectionChanged();
-                //emit this->modelBodydimChanged();
+                m_currentComponent = newname.toStdString();
+                if (m_currentComponent.size() > 0) {
+                    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                }
+                else {
+                    m_assBodycomponentSection->clear();
+                    m_assBodycomponentSegment->clear();
+                }
+                emit this->anthropoModelCleared();
+                emit this->anthropoModelChanged();
                 return true;
             }
             else return false;
@@ -882,16 +924,18 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::deleteBodydim(QString const& sectionname) {
-            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType())) {
-                m_currentBodydim = "";
-                m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
-                emit this->modelDimensionSegmentChanged();
+            m_currentComponent = "";
+            m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
+            if (m_currentComponent.size() > 0) {
+                m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
             }
             else {
-                m_currentBodydim = "";
-                m_anthropoModel.deleteAnthropoComponent(AnthropoComponentType::DIMENSION, sectionname.toStdString());
-                emit this->modelDimensionSectionChanged();
+                m_assBodycomponentSection->clear();
+                m_assBodycomponentSegment->clear();
             }
+            emit this->anthropoModelCleared();
+            emit this->anthropoModelChanged(); m_antrhopoTree->clear();
         }
 
         bool BodySectionPersonalizing::newComponent(QString const& name, QString const& type) {
@@ -899,6 +943,14 @@ namespace piper {
                 return false;
             m_anthropoModel.newAnthropoComponent(AbstractAnthropoComponent::AnthropoComponentTypefromString(type.toStdString()), name.toStdString());
             m_currentComponent = name.toStdString();
+            //if (m_currentComponent.size() > 0) {
+            //    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            //    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+            //}
+            //else {
+            //    m_assBodycomponentSection->clear();
+            //    m_assBodycomponentSegment->clear();
+            //}
             emit this->listComponentsChanged();
             emit this->anthropoModelChanged();
             return true;
@@ -909,19 +961,26 @@ namespace piper {
                 m_anthropoModel.newAnthropoComponent(AnthropoComponentType::DIMENSION, dimname.toStdString());
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setType(type.toStdString());
                 setCurrentComponent(dimname);
-                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
-                    emit this->modelDimensionSegmentChanged();
-                else
-                    emit this->modelDimensionSectionChanged();
+                emit this->anthropoModelChanged();
                 return true;
             }
             else return false;
         }
 
 		void BodySectionPersonalizing::setCurrentBodyDim(QString const& dimname) {
-            if (m_currentBodydim != dimname.toStdString()) {
-                m_currentBodydim = dimname.toStdString();
-                emit this->currentBodyDimChanged();
+            if (m_currentComponent != dimname.toStdString()) {
+                if (dimname.toStdString().size() == 0 || m_anthropoModel.hasAnthropoBodyDimension(dimname.toStdString())) {
+                    m_currentComponent = dimname.toStdString();
+                    if (m_currentComponent.size() > 0) {
+                        m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                        m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    }
+                    else {
+                        m_assBodycomponentSection->clear();
+                        m_assBodycomponentSegment->clear();
+                    }
+                    emit currentBodyDimChanged();
+                }
             }
         }
 
@@ -931,10 +990,7 @@ namespace piper {
                 pInfo() << WARNING << "The type of dimension " << dimname.toStdString() << " was not modified.It will overconstrained at least one component in the model.";
                 return;
             }
-            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
-                emit this->modelDimensionSegmentChanged();
-            else
-                emit this->modelDimensionSectionChanged();
+            emit this->anthropoModelChanged();
             return;
         }
 
@@ -947,12 +1003,7 @@ namespace piper {
                     return false;
 
                 }
-                if (m_anthropoModel.hasAnthropoBodySegment(dimref.toStdString())) {
-                    emit this->modelDimensionSegmentChanged();
-                }
-                else {
-                    emit this->modelDimensionSectionChanged();
-                }
+                emit this->anthropoModelChanged();
                 return true;
             }
             return false;
@@ -961,10 +1012,6 @@ namespace piper {
         void BodySectionPersonalizing::setBodydimRelative(QString const& dimname, bool const& truefalse) {
             if (m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->isScalingRelative() != truefalse) {
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setScalingRelative(truefalse);
-                if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->getType()))
-                    emit this->modelDimensionSegmentChanged();
-                else
-                    emit this->modelDimensionSectionChanged();
                 emit this->anthropoModelChanged();
             }
         }
@@ -1056,25 +1103,6 @@ namespace piper {
             }
         }
 
-        bool BodySectionPersonalizing::optionScaleSkeleton() const {
-            return m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE;
-        }
-
-        void BodySectionPersonalizing::setOptionScaleSkeleton(const QVariant &value) {
-            if ((m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) == value.toBool())
-                return;
-            if (value.toBool())
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::CONTROLPOINT_SET);
-            else
-                m_anthropoModel.setOptionScaleSkeleton(OptionScaleSkeleton::NONE);
-            // option can not be set to true because of missing metdata, msg to the log
-            if (value.toBool() && (m_anthropoModel.getOptionScaleSkeleton() == OptionScaleSkeleton::NONE)) {
-                pCritical() << "Can not scale the skeleton because anthropometry metadata height is not defined in the model";
-            }
-            emit this->optionScaleSkeletonChanged();
-            emit this->anthropoModelChanged();
-        }
-
         bool BodySectionPersonalizing::isDefinedFromParent() const  {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent) && m_anthropoModel.getAnthropoComponent(m_currentComponent)->hasParent()) {
                 return m_anthropoModel.getAnthropoComponent(m_currentComponent)->isDefinedFromParent();
@@ -1117,6 +1145,40 @@ namespace piper {
             }
         }
 
+        double BodySectionPersonalizing::useBone() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->getControlPointParameter(anthropometricmodel::AnthropoComponentParam::USE_BONE);
+            }
+            else return 0.0;
+        }
+
+        void BodySectionPersonalizing::setUseBone(const double &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                if (node->getControlPointParameter(AnthropoComponentParam::USE_BONE) != value) {
+                    node->setControlPointParameter(AnthropoComponentParam::USE_BONE, value);
+                    emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
+                }
+            }
+        }
+        double BodySectionPersonalizing::useSkin() const {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                return m_anthropoModel.getAnthropoComponent(m_currentComponent)->getControlPointParameter(anthropometricmodel::AnthropoComponentParam::USE_SKIN);
+            }
+            else return 0.0;
+        }
+
+        void BodySectionPersonalizing::setUseSkin(const double &value) {
+            if (m_anthropoModel.hasAnthropoComponent(m_currentComponent)) {
+                AbstractAnthropoComponentNode* node = m_anthropoModel.getAnthropoComponent(m_currentComponent);
+                if (node->getControlPointParameter(AnthropoComponentParam::USE_SKIN) != value) {
+                    node->setControlPointParameter(AnthropoComponentParam::USE_SKIN, value);
+                    emit this->anthropoModelChanged();
+                    //emit this->currentComponentChanged();
+                }
+            }
+        }
         bool BodySectionPersonalizing::centerScaleOnParent() const {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
                 return m_anthropoModel.getAnthropoComponent(m_currentComponent)->centerOnParent();
@@ -1202,11 +1264,12 @@ namespace piper {
         bool BodySectionPersonalizing::addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight) {
             AbstractAnthropoComponentNode* componentptr = m_anthropoModel.getAnthropoComponent(compname.toStdString());
             if (m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setAnthropoComponent(componentptr, weight.toDouble())) {
-                //  
-                if (m_anthropoModel.hasAnthropoBodySegment(compname.toStdString()))
-                    emit this->modelDimensionSegmentChanged();
-                else
-                    emit this->modelDimensionSectionChanged();
+                // 
+                emit anthropoModelChanged();
+                //if (m_anthropoModel.hasAnthropoBodySegment(compname.toStdString()))
+                //    emit this->modelDimensionSegmentChanged();
+                //else
+                //    emit this->modelDimensionSectionChanged();
                 return true;
             }
             else {
@@ -1217,10 +1280,7 @@ namespace piper {
 
         void BodySectionPersonalizing::removeAnthropoComp(QString const& nameBodydim, QString const& compname) {
             m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->removeAnthropoComponent(compname.toStdString());
-            if (isSegmentDimensionType(m_anthropoModel.getAnthropoBodyDimension(m_currentBodydim)->getType()))
-                emit this->modelDimensionSegmentChanged();
-            else
-                emit this->modelDimensionSectionChanged();
+            emit this->anthropoModelChanged();
 		}
 
         void BodySectionPersonalizing::setEntity(QString const& nameBodysection, QString const& nameentity) {
@@ -1236,14 +1296,10 @@ namespace piper {
         }
 
 		BodyDimensionSourceTargetTable* BodySectionPersonalizing::bodySectionSourceTarget() {
-            m_BodySectionSourceTarget->clear();
-            m_BodySectionSourceTarget->construct(m_anthropoModel, "section");
             return m_BodySectionSourceTarget;
-		}
+        }
 
         BodyDimensionSourceTargetTable* BodySectionPersonalizing::bodySegmentSourceTarget() {
-            m_BodyLengthSourceTarget->clear();
-            m_BodyLengthSourceTarget->construct(m_anthropoModel, "segment");
             return m_BodyLengthSourceTarget;
         }
         		
@@ -1280,7 +1336,7 @@ namespace piper {
                         warnmsg += curdim;
                         warnmsg += " ";
                     }
-                    pInfo() << WARNING << warnmsg;
+                    pInfo() << INFO << warnmsg;
                 }
                 if (inconsistent_rel.size() > 0) {
                     std::string warnmsg;
@@ -1302,16 +1358,24 @@ namespace piper {
                 }
                 // ladnmark target
                 if (Context::instance().project().target().landmark.size() > 0) {// add a option in GUI to say yes orno i want to use such lmandmark targets for anthropomodel target definition
-                    m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    std::list<std::string> missingland = m_anthropoModel.setLandmarksTarget(Context::instance().project().target().landmark);
+                    if (missingland.size() > 0) {
+                        std::string warnmsg;
+                        warnmsg += "Following landmark target doesn't not have equivalent landmarks on current model: ";
+                        for (auto const& curland : missingland) {
+                            warnmsg += curland;
+                            warnmsg += " ";
+                        }
+                        pInfo() << WARNING << warnmsg;
+                    }
                 }
+
                 // load target height
                 if (Context::instance().project().target().height.size() != 0) {
                     m_anthropoModel.setTargetHeight(Context::instance().project().target().height.begin()->value());
                     emit this->targetHeightChanged();
                 }
                 pInfo() << DONE;
-                emit this->bodySectionSourceTargetChanged();
-                emit this->bodySegmentSourceTargetChanged();
                 emit this->anthropoModelChanged();
             }
             catch (std::exception const& e) {
@@ -1340,9 +1404,10 @@ namespace piper {
             //shortcut
             pInfo() << START << "Save anthropometricDimension targets";
             hbm::TargetList& target = Context::instance().project().target();
-            std::set<std::string> const listdim = m_anthropoModel.listAnthropoBodyDimension();
+            std::set<std::string> listdim = m_anthropoModel.listAnthropoBodyDimension();
             target.anthropometricDimension.clear(); //workaround until we can manage several targetlists
             int count = 0;
+            //Dimension targets
             for (auto const& cur : listdim) {
                 if (m_anthropoModel.getAnthropoBodyDimension(cur)->isTargetValueDefined()) {
                     hbm::AnthropometricDimensionTarget newtarget = hbm::AnthropometricDimensionTarget();
@@ -1353,8 +1418,50 @@ namespace piper {
                     count++;
                 }
             }
+            // landmarks targets
+            std::set<std::string> const& listcomp = m_anthropoModel.listAnthropoBodySegment();
+            std::set<std::string> listland;
+            target.landmark.clear(); //workaround until we can manage several targetlists
+            for (auto comp : listcomp) {
+                for (auto const& land : m_anthropoModel.getAnthropoComponent(comp)->getLandmarksTarget()) {
+                    if (listland.find(land.first) == listland.end()) { //don't add twice
+                        hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                        newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                        newtarget.setName(land.first);
+                        hbm::LandmarkTarget::ValueType targetcoord;
+                        targetcoord[0] = land.second[0];
+                        targetcoord[1] = land.second[1];
+                        targetcoord[2] = land.second[2];
+                        newtarget.setValue(targetcoord);
+                        newtarget.landmark = land.first;
+                        target.add(newtarget);
+                        count++;
+                        listland.insert(land.first);
+                    }
+                }
+            }
+            // save free landmarks targets
+            std::map<std::string, std::pair<double,piper::hbm::Coord>>const& freelandtargets = m_anthropoModel.getFreeLandmarksTargets();
+            for (auto land : freelandtargets) {
+                if (listland.find(land.first) == listland.end()) { //don't add twice
+                    hbm::LandmarkTarget newtarget = hbm::LandmarkTarget();
+                    newtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                    newtarget.setName(land.first);
+                    hbm::LandmarkTarget::ValueType targetcoord;
+                    targetcoord[0] = land.second.second[0];
+                    targetcoord[1] = land.second.second[1];
+                    targetcoord[2] = land.second.second[2];
+                    newtarget.setValue(targetcoord);
+                    newtarget.setKrigingUseBone(land.second.first);
+                    newtarget.landmark = land.first;
+                    target.add(newtarget);
+                    count++;
+                    listland.insert(land.first);
+                }
+            }
+
             // create targets height
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE) {
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined()) {
                 if (Context::instance().project().target().height.size() == 0) {
                     hbm::HeightTarget newheighttarget;
                     newheighttarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
@@ -1367,7 +1474,7 @@ namespace piper {
                 }
             }
 
-            pInfo() << DONE << "saved " << count << " anthropometric targets";
+            pInfo() << DONE << "saved " << count << " anthropometric dimensions and landmarks targets";
 
         }
 
@@ -1382,20 +1489,16 @@ namespace piper {
         }
 
         void BodySectionPersonalizing::setNewTargetValue(QString const& nameBodydim, const QVariant &value) {
-            m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setTargetValue(value.toDouble());
-            emit currentBodyDimChanged();
+            if (m_anthropoModel.hasAnthropoBodyDimension(nameBodydim.toStdString())) {
+                if (m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->getTargetValue(&Context::instance().project().model()) != value.toDouble()) {
+                    m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setScalingRelative(false);
+                    m_anthropoModel.getAnthropoBodyDimension(nameBodydim.toStdString())->setTargetValue(value.toDouble());
+                    emit this->anthropoModelChanged();
+                }
+            }
         }
+        
 
-
-        void BodySectionPersonalizing::setHeightcontrolPoints(const QString &value) {
-            if (value.toStdString() == m_anthropoModel.getHeightcontrolPointSet())
-                return;
-            m_anthropoModel.setHeightcontrolPoints(value.toStdString());
-        }
-
-        QString BodySectionPersonalizing::heightcontrolPoints() const {
-            return QString::fromStdString(m_anthropoModel.getHeightcontrolPointSet());
-        }
 
         QString BodySectionPersonalizing::getHbmHeight() const {
             std::string valuestr = std::to_string(Context::instance().project().model().metadata().anthropometry().height.value());
@@ -1489,21 +1592,15 @@ namespace piper {
             emit this->hbmlandmarksChanged();
             emit this->hbmentitiesChanged();
             emit this->hbmcontrolpointsChanged();
-
-            emit this->modelDimensionSegmentChanged();
-            emit this->modelDimensionSectionChanged();
+            emit this->anthropoModelChanged();
             emit this->currentComponentChanged();
 
  
-            emit m_hbmcontrolpoints->dataChanged();
-            emit this->optionScaleSkeletonChanged();
             emit this->targetHeightChanged();
 
         }
 
-        QString BodySectionPersonalizing::currentBodyDim() const {
-            return QString::fromStdString(m_currentBodydim);
-        }
+
 
         void BodySectionPersonalizing::krige() {
             setOperationSignals(false,false);
@@ -1538,7 +1635,7 @@ namespace piper {
             femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
             // updaye anthropo height if necessary
-            if (m_anthropoModel.getOptionScaleSkeleton() != OptionScaleSkeleton::NONE)
+            if (m_option == OPTION_SCALING::ISOTROPIC && Context::instance().project().model().metadata().anthropometry().height.isDefined())
                 Context::instance().project().model().metadata().anthropometry().height.setValue(m_anthropoModel.getTargetHeight());
             std::string curmodel = Context::instance().currentModel().toStdString();
             //Context::instance().project().setCurrentModel(curmodel);

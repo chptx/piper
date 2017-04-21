@@ -20,7 +20,15 @@ namespace piper {
 
         AnthropoTree::~AnthropoTree()
         {
+            clear();
             delete rootItem;
+        }
+
+        void AnthropoTree::clear() {
+            if (rootItem != nullptr)
+                delete rootItem;
+            this->beginResetModel();
+            this->endResetModel();
         }
 
         int AnthropoTree::columnCount(const QModelIndex &parent) const

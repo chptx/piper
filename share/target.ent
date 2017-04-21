@@ -2,7 +2,7 @@
 
 <!ELEMENT target (name,units?,value*,
        ((bone) |
-        (landmark) |
+        (krigingParameter?,landmark) |
         (joint) |
         (isRelative?,frameSource,frameTarget) |
         (hbmparameter) |
@@ -21,12 +21,14 @@
 <!ATTLIST units mass (kg|hg|g|dg|cg|mg) #IMPLIED>
 <!ELEMENT value (#PCDATA)>
 <!ATTLIST value dof (x|y|z|rx|ry|rz) #IMPLIED>
-<!ATTLIST value scale (true|false) #IMPLIED>
+<!ATTLIST value scale (yes|no) #IMPLIED>
 <!-- target type FixedBone -->
 <!ELEMENT bone (#PCDATA)>
 
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
+<!ELEMENT krigingParameter (use_bone)>
+<!ELEMENT use_bone (#PCDATA)>
 
 <!-- target type joint -->
 <!ELEMENT joint (#PCDATA)>

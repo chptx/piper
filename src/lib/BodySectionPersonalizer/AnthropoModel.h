@@ -29,14 +29,6 @@ namespace piper {
         typedef std::set<std::string> ComponentList;
         typedef std::map<std::string, std::shared_ptr<AnthropoBodyDimension>> AnthropoBodyDimensionCont;
 
-        enum class OptionScaleSkeleton {
-            CONTROLPOINT_SET = 0,     ///< 
-            CONTROLPOINT_SEGMENT,     ///< 
-            NONE,     ///< 
-        };
-
-        static const std::array<std::string, 3> OptionScaleSkeleton_str = { { "controlpoint_set", "controlpoint_segment", "none" } };
-
         class ANTHROPOMODEL_EXPORT AnthropoModel {
         public:
             AnthropoModel() : m_hbm(nullptr) {};
@@ -78,18 +70,6 @@ namespace piper {
             */
             bool isDefined() { return (m_bodysegment.size() > 0 || m_bodysection.size() > 0); }
             /*!
-            *  \brief set option to scale the skeleton
-            *
-            * \param type: the AnthropoDimensionType
-            */
-            void setOptionScaleSkeleton(OptionScaleSkeleton const& option);
-            /*!
-            *  \brief get the type of the anthropometric dimension
-            *
-            * \return: the OptionScaleSkeleton
-            */
-            OptionScaleSkeleton const& getOptionScaleSkeleton() const;
-            /*!
             *  \brief set target height
             *
             * \param value: the target height
@@ -123,19 +103,6 @@ namespace piper {
             */
             void renameAnthropoComponent(AnthropoComponentType const& comptype, std::string const& oldname, std::string const& newname);
             /*!
-            *  \brief get control point set for height scaling
-            *
-            * \return: name of the set
-            */
-            std::string const& getHeightcontrolPointSet() const;
-            /*!
-            *  \brief set control point set for height scaling
-            *
-            * \param name: name of the set
-            */
-            void setHeightcontrolPoints(std::string const& name);
-
-            /*!
             *  \brief set the type of scaling for all dimensions of the model
             *
             * \param type: boolean equal to false if the dimension defines an absolute value and true for a relative scale value
@@ -143,19 +110,22 @@ namespace piper {
 
             void setScalingRelative(bool const& truefalse);
 
-            void setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
+            std::list<std::string> setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
             std::set<std::string> getRootComponentName() const;
 
-            std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
-                return m_controlpointsHeight_source;
-            };
-            std::vector<piper::hbm::Coord> const& controlpointsHeight_target() const {
-                return m_controlpointsHeight_target;
-            };
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
             void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
             void initDeformation(double nugget = 0.0);
             void clearTargetsValue();
+
+            // get source free landmarks  coordinates on current hbm
+            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksSource() const;
+            // get freee landmarks target 
+            std::map<std::string, std::pair<double, piper::hbm::Coord>>const& getFreeLandmarksTargets() const;
+
+            // get segment landmarks target 
+            std::map<std::string, std::pair<double, piper::hbm::Coord>>const& getSegmentLandmarksTargets() const;
+
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
@@ -163,11 +133,11 @@ namespace piper {
             AnthropoBodyDimensionCont m_bodydimension;
             mutable std::set<std::string> m_roots;
             //height scaling
-            OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;
             std::string m_controlpointset;
-            std::vector<piper::hbm::Coord> m_controlpointsHeight_source, m_controlpointsHeight_target;
             KrigingPiperInterface m_kriging;
+            std::map<std::string, piper::hbm::Coord> freeland_source;
+            std::map<std::string, std::pair<double, piper::hbm::Coord>> freeland_target, m_segment_landmarks;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);
@@ -181,7 +151,6 @@ namespace piper {
                 xmlAnthropoModel->InsertEndChild(xmlComponent);
             }
 
-            void defineHeightcontrolPoints();
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);
 
             

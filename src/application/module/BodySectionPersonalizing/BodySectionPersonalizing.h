@@ -15,7 +15,12 @@ namespace piper {
 
     namespace anthropoPersonalizing {
 
-
+        enum class OPTION_SCALING {
+            ISOTROPIC = 0,     ///< 
+            PARAMETRIC,     ///< 
+            FIXBONES,
+            NONE,     ///< 
+        };
        
 		struct ModeItem {
 			ModeItem(QString name) : m_name(name) {}
@@ -164,7 +169,8 @@ namespace piper {
 			QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
             Q_INVOKABLE QString getSectionName(const int &index) const { return items[index]->m_nameComp; }
             Q_INVOKABLE QString getDimName(const int &index) const { return items[index]->m_nameDimension; }
-			int rowCount(const QModelIndex &parent) const;
+            Q_INVOKABLE double getTargetValue(const int &index) const { return items[index]->m_valueTarget; }
+            int rowCount(const QModelIndex &parent) const;
 			int columnCount(const QModelIndex &parent) const;
 			QHash<int, QByteArray> roleNames() const;
 			enum Roles {
@@ -187,15 +193,6 @@ namespace piper {
 		protected:
 			int noOfColumns; // the number of columns in the table
 		};
-
-        struct ModelBodyLengthSourceTargetItem {
-            ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& compName, double value);
-            ModelBodyLengthSourceTargetItem(std::string const& dimName, std::string const& compName, double value, double valuetarget);
-            QString m_nameDimension;
-            QString m_nameComp;
-            double m_valueSource;
-            double m_valueTarget;
-        };
 
         class ListModel : public QObject {
 			Q_OBJECT
@@ -284,6 +281,8 @@ namespace piper {
                 Q_PROPERTY(bool controlPointOnParent READ controlPointOnParent WRITE setControlPointOnParent NOTIFY currentComponentChanged)
                 Q_PROPERTY(bool centerScaleOnParent READ centerScaleOnParent WRITE setCenterScaleOnParent NOTIFY currentComponentChanged)
                 Q_PROPERTY(bool isDefinedFromParent READ isDefinedFromParent WRITE setIsDefinedFromParent NOTIFY currentComponentChanged)
+                Q_PROPERTY(double useBone READ useBone WRITE setUseBone NOTIFY currentComponentChanged)
+                Q_PROPERTY(double useSkin READ useSkin WRITE setUseSkin NOTIFY currentComponentChanged)
 
                 // BODY SEGMENT
                 Q_PROPERTY(QStringList listBodySegment READ listBodySegment NOTIFY listBodySegmentChanged)
@@ -302,22 +301,14 @@ namespace piper {
                 // BODY DIMENSION
                 Q_PROPERTY(ModelTableCombo* modelDimensionSegment READ modelDimensionSegment NOTIFY modelDimensionSegmentChanged)
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
-                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentBodyDimChanged)
+                Q_PROPERTY(ModelAssBodySection* modelDimensionCompSection READ modelDimensionCompSection NOTIFY modelDimensionCompSectionChanged)
+                Q_PROPERTY(ModelAssBodySection* modelDimensionCompSegment READ modelDimensionCompSegment NOTIFY modelDimensionCompSegmentChanged)
+                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentComponentChanged)
 
 				//source target
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
                 
-                /*!
-                *  \brief boolean to indicate if a global scaling of the skeleton is required to reach the target height
-                *
-                */
-                Q_PROPERTY(bool optionScaleSkeleton READ optionScaleSkeleton WRITE setOptionScaleSkeleton NOTIFY optionScaleSkeletonChanged)
-                /*!
-                *  \brief string to identify the set of control points to drive the skeleton height
-                *
-                */
-                Q_PROPERTY(QString heightcontrolPoints READ heightcontrolPoints WRITE setHeightcontrolPoints NOTIFY heightcontrolPointsChanged)
                 /*!
                 *  \brief double property for target height
                 *
@@ -349,7 +340,9 @@ namespace piper {
             Q_INVOKABLE void setCurrentComponentType(QString const& componenttype);
             Q_INVOKABLE void setCurrentComponentParent(QString const& componentparent);
             Q_INVOKABLE void setPosition(const double &value);
-            Q_INVOKABLE void setControlPointOnParent(const bool &value); 
+            Q_INVOKABLE void setControlPointOnParent(const bool &value);
+            Q_INVOKABLE void setUseBone(const double &value);
+            Q_INVOKABLE void setUseSkin(const double &value);
             Q_INVOKABLE void setCenterScaleOnParent(const bool &value);
             Q_INVOKABLE void deleteComponent(QString const& sectionname);
             Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
@@ -389,7 +382,8 @@ namespace piper {
             //Q_INVOKABLE ModelTableCombo* modelBodydim();
             Q_INVOKABLE ModelTableCombo* modelDimensionSegment();
             Q_INVOKABLE ModelTableCombo* modelDimensionSection();
-            Q_INVOKABLE ModelAssBodySection* modelAnthropoComp(QString const& dimname) const;
+            Q_INVOKABLE ModelAssBodySection* modelDimensionCompSegment();
+            Q_INVOKABLE ModelAssBodySection* modelDimensionCompSection();
 			Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
             Q_INVOKABLE bool setBodydimRef(QString const& dimname, QString const& dimref);
@@ -408,7 +402,6 @@ namespace piper {
 
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySectionSourceTarget();
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySegmentSourceTarget();
-            Q_INVOKABLE void setOptionScaleSkeleton(const QVariant &value);
             Q_INVOKABLE static bool isSegmentDimensionType(QString const& type);
 
 
@@ -420,7 +413,6 @@ namespace piper {
             Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile);
             Q_INVOKABLE void saveTargets() const;
             Q_INVOKABLE void setNewTargetValue(QString const& nameBodysection, const QVariant &value);
-            Q_INVOKABLE void setHeightcontrolPoints(const QString &value);
             Q_INVOKABLE void setTargetHeight(const QString &value);            
             Q_INVOKABLE QString getHbmHeight() const;
             Q_INVOKABLE QString getValidControlPointName() const;
@@ -442,12 +434,13 @@ namespace piper {
             QString optionAngularPosition() const;
 			double position() const;
             bool controlPointOnParent() const;
+            double useBone() const;
+            double useSkin() const;
             bool centerScaleOnParent() const;
             double anglerotationaxe() const;
             double angletilt() const;
-            bool optionScaleSkeleton() const;
-            QString heightcontrolPoints() const;
             QString targetHeight() const;
+            void updateCurrentSelection();
 
         signals:
             void deformed();
@@ -468,16 +461,17 @@ namespace piper {
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
+            void modelDimensionCompSectionChanged();
+            void modelDimensionCompSegmentChanged();
             // TARGETS
             void bodySectionSourceTargetChanged();
             void bodySegmentSourceTargetChanged();
-            void optionScaleSkeletonChanged();
-            void heightcontrolPointsChanged();
             void targetHeightChanged() const;
 
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
             piper::hbm::Nodes m_nodes;
+            OPTION_SCALING m_option;
 			//member model PROPERTY RELATED TO HBM in CONTEXT
 			ListModel* m_hbmlandmarks;
 			ListModel* m_hbmentities;
@@ -492,7 +486,9 @@ private:
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
             ModelviaPoint* m_viapoint;
-            std::string m_currentBodydim;
+            ModelAssBodySection* m_assBodycomponentSection;
+            ModelAssBodySection* m_assBodycomponentSegment;
+            //std::string m_currentBodydim;
             BodyDimensionSourceTargetTable* m_BodySectionSourceTarget;
             BodyDimensionSourceTargetTable* m_BodyLengthSourceTarget;
             bool m_showtarget;

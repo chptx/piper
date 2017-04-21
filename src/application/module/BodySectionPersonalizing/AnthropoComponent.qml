@@ -21,8 +21,10 @@ ModuleToolWindow
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
-    property double _windowheight
+    property double _used_Bone
+    property double _used_Skin
 
+    property string currentsegment: ""
 
     Component {
         id: bodysectionProperties
@@ -80,12 +82,12 @@ ModuleToolWindow
             Layout.fillWidth : true
             model: [ "SECTION", "SEGMENT" ]
             enabled: false
-//            currentIndex: {
-//                if (_myBodySectionPersonalizing!==null)
-//                    find(_myBodySectionPersonalizing.currentComponentType)
-//                else
-//                    -1
-//            }
+            //            currentIndex: {
+            //                if (_myBodySectionPersonalizing!==null)
+            //                    find(_myBodySectionPersonalizing.currentComponentType)
+            //                else
+            //                    -1
+            //            }
             onModelChanged:  {
                 if (_myBodySectionPersonalizing != null)
                     comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
@@ -148,9 +150,10 @@ ModuleToolWindow
                 if (_myBodySectionPersonalizing !== null)
                     checked = _myBodySectionPersonalizing.isDefinedFromParent
             }
+            enabled: compparent.currentIndex > 0
             GridLayout {
                 anchors.fill: parent
-                anchors.margins : itemMargin
+//                anchors.margins : itemMargin
                 columns: 2
                 enabled: compGroupParent.checked
                 SpinSliderComponent {
@@ -165,8 +168,8 @@ ModuleToolWindow
                     valueComponent: compGroupParent.value_position
                     onValueFinalized: {
                         if (_myBodySectionPersonalizing !== null) {
-                            compGroupParent.value_position = positionComp.valueComponent
-                            _myBodySectionPersonalizing.currentComponentPosition = positionComp.valueComponent
+                            compGroupParent.value_position = value
+                            _myBodySectionPersonalizing.currentComponentPosition = value
                         }
                     }
                 }
@@ -189,6 +192,46 @@ ModuleToolWindow
             }
         }
 
+        GroupBox {
+            id: paramCPParent
+            Layout.columnSpan: 2
+            Layout.fillWidth : true
+            ColumnLayout {
+                anchors.fill: parent
+                SpinSliderComponent {
+                    id: usedBoneComp
+                    title: "Used for Bone"
+                    Layout.fillWidth : true
+//                    Layout.columnSpan: 2
+                    incValue: 0.1
+                    maxValue: 1.0
+                    minValue: 0.0
+                    decimals: 1
+                    updateValueWhileDragging: true
+                    valueComponent: _used_Bone
+                    onValueFinalized: {
+                        _used_Bone = value
+                        _myBodySectionPersonalizing.setUseBone( value)
+                    }
+                }
+                SpinSliderComponent {
+                    id: usedSkinComp
+                    title: "Used for skin"
+                    Layout.fillWidth : true
+//                    Layout.columsnSpan: 2
+                    incValue: 0.1
+                    maxValue: 1.0
+                    minValue: 0.0
+                    decimals: 1
+                    valueComponent: _used_Skin
+                    updateValueWhileDragging: true
+                    onValueFinalized: {
+                        _used_Skin = value
+                        _myBodySectionPersonalizing.setUseSkin( value)
+                    }
+                }
+            }
+        }
 
         GroupBox {
             title: "Component Properties"
@@ -197,7 +240,7 @@ ModuleToolWindow
             Layout.fillWidth : true
             Layout.fillHeight : true
             width: compGroupProp.width
-            anchors.margins: itemMargin
+//            anchors.margins: itemMargin
             Loader {
                 id: compGroupProp
                 sourceComponent: bodysegmentProperties
@@ -218,11 +261,17 @@ ModuleToolWindow
                 compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
                 compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
-                if (_myBodySectionPersonalizing.isCurrentSegment()) {
-                    compGroupProp.sourceComponent = bodysegmentProperties
-                }
-                else {
-                    compGroupProp.sourceComponent = bodysectionProperties
+                _used_Bone = _myBodySectionPersonalizing.useBone
+                _used_Skin = _myBodySectionPersonalizing.useSkin
+                if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
+                    currentsegment = _myBodySectionPersonalizing.currentComponent
+                    if (_myBodySectionPersonalizing.isCurrentSegment()) {
+                        compGroupProp.sourceComponent = bodysegmentProperties
+                    }
+                    else {
+                        compGroupProp.sourceComponent = bodysectionProperties
+                    }
+
                 }
             }
         }
@@ -235,9 +284,8 @@ ModuleToolWindow
 
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
-        _windowheight = height + 260
-        height = _windowheight
-        width += 180;
+        height += 260
+        width += 140
         setCurrentWindowSizeFixed()
     }
 

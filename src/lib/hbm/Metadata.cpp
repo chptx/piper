@@ -520,15 +520,70 @@ void Metadata::importMetadata(std::string const& file, FEModel& fem, bool anthro
 }
 
 void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool controlpoint, bool HbmParameter) {
+    // compute new source and mesh, update modelPath
+    boost::filesystem::path filePath(file);
+    boost::filesystem::path sourcePath(this->sourcePath());
+    boost::filesystem::path rulePath(this->rulePath());
+    boost::filesystem::path formatrulePath(this->sourceFormat());
+    std::string file_source = relativePath(sourcePath, filePath.parent_path()).string();
+    std::string file_sourceFormat = relativePath(formatrulePath, filePath.parent_path()).string();
+
     // build tinyxml document
     tinyxml2::XMLDocument metadata;
-    //tinyxml2::XMLElement* element;
+    tinyxml2::XMLElement* element;
 
     metadata.InsertEndChild(metadata.NewDeclaration());
     metadata.InsertEndChild(metadata.NewUnknown("DOCTYPE piper SYSTEM \"ModelRules.dtd\""));
 
     tinyxml2::XMLElement* xmlMetadata = metadata.NewElement("model_description");
     metadata.InsertEndChild(xmlMetadata);
+
+    // units
+    element = metadata.NewElement("units");
+    element->SetAttribute(units::LengthUnit::type().c_str(), units::LengthUnit::unitToStr(m_lengthUnit).c_str());
+    element->SetAttribute(units::MassUnit::type().c_str(), units::MassUnit::unitToStr(m_massUnit).c_str());
+    element->SetAttribute(units::AgeUnit::type().c_str(), units::AgeUnit::unitToStr(m_ageUnit).c_str());
+    xmlMetadata->InsertEndChild(element);
+
+    // source
+    element = metadata.NewElement("source");
+    //element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
+    element->SetText(file_source.c_str());
+    xmlMetadata->InsertEndChild(element);
+
+    //formatrules
+    element = metadata.NewElement("format_rules");
+    element->SetText(file_sourceFormat.c_str());
+    element->SetAttribute("format", m_nameFormat.c_str());
+    xmlMetadata->InsertEndChild(element);
+
+    if (isGravityDefined()) {
+        element = metadata.NewElement("gravity");
+        serializeCoord(element, m_gravity);
+        xmlMetadata->InsertEndChild(element);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (anthropometry)
         m_anthropometry.getActive()->serializePmr(xmlMetadata);

@@ -133,7 +133,7 @@ namespace piper {
             bool getControlPointtLandmark(size_t n) const;
 
             virtual bool checkComponentDimensions() const;
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets);
+            virtual bool setLandmarksTarget(std::map<std::string, std::pair<double, piper::hbm::Coord>> const& landtargets, std::set<std::string>& used);
 
         private:
             typedef std::set<std::string> listlandmark;

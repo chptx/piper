@@ -3652,52 +3652,6 @@ namespace piper {
 			return list;
 		}
 
-		void ContourDeformation::runDFSonCLTree(){
-			/*Metadata& m_meta = Context::instance().project().model().metadata();
-			QList<QString> list, childBr;
-			if (!m_meta.ctrl_line.root)
-				std::cout << "No contourCL loaded / Invalid contour CL file";
-				return;
-			}
-			ContourCLbr* br = m_meta.ctrl_line.root;
-			stack<ContourCLbr*> bodyRegions;
-			bodyRegions.push(br);
-			bodyRegions.pop();*/
-
-			/*for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-				list.append(QString::fromStdString(br->childrenjts.at(i)->name));*/
-				//	childBr.clear();
-				//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-				//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-				//	map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-				//}
-				//map.insert(QString::fromStdString(br->name), QVariant(list));
-
-				////std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				//while (!bodyRegions.empty()){
-				//	br = bodyRegions.top();
-				//	bodyRegions.pop();
-				//	//std::cout << "\nBody reigion : \""+br->name+"\" ";
-				//	list.clear();
-				//	for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-				//		list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-				//		//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
-				//		childBr.clear();
-				//		if (br->childrenjts.at(i)->childbodyregion){
-				//			childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
-				//			bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
-				//			map.insert(QString::fromStdString(br->childrenjts.at(i)->name), QVariant(childBr));
-				//		}
-				//	}
-				//	map.insert(QString::fromStdString(br->name), QVariant(list));
-				//}
-
-				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				
-			
-		}
-
-
 		void ContourDeformation::ui_TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
 			//std::cout << "\n ui_TestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
 			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::TestTargetAngleComputation, this, currentElementIndex, currentDofIndex), false, false, false, false, false);
@@ -3709,7 +3663,8 @@ namespace piper {
 			m_tsynth.hardcodingStuff();
 			m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex );
 			m_tsynth.calculateReposParameters();
-		}
+        }
+
 
 		void ContourDeformation::createSkinHeadNeck(){
 			std::cout << "\n Creating the Skin_head_neck entity";

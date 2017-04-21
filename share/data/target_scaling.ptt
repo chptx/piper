@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-target version="0.9.0">
+    <targetList>
+        <target type="Landmark">
+            <name>seg_1_prox</name>
+            <units length="mm"/>
+            <value dof="x">16.1803</value>
+            <value dof="y">-11.0468</value>
+            <value dof="z">-24.0207</value>
+            <landmark>seg_1_prox</landmark>
+        </target>
+        <target type="Landmark">
+            <name>seg_2_dist</name>
+            <units length="mm"/>
+            <value dof="x">16.18</value>
+            <value dof="y">-15.2488</value>
+            <value dof="z">109.949</value>
+            <landmark>seg_2_dist</landmark>
+        </target>
+        <target type="Landmark">
+            <name>end_seg2</name>
+            <units length="mm"/>
+            <value dof="x">-19.0211</value>
+            <value dof="y">-19.8439</value>
+            <value dof="z">72.5907</value>
+            <landmark>end_seg2</landmark>
+             <krigingParameter>
+                <use_bone>0.321</use_bone>
+            </krigingParameter>
+        </target>
+        <target type="Landmark">
+            <name>point_inf</name>
+            <units length="mm"/>
+            <value dof="x">11.7557</value>
+            <value dof="y">15.2045</value>
+            <value dof="z">5.534</value>
+            <landmark>point_inf</landmark>
+        </target>
+        <target type="Landmark">
+            <name>seg_1_dist</name>
+            <units length="mm"/>
+            <value dof="x">-11.7557</value>
+            <value dof="y">-32.3055</value>
+            <value dof="z">41.4506</value>
+            <landmark>seg_1_dist</landmark>
+        </target>
+        <target type="Landmark">
+            <name>start_seg2</name>
+            <units length="mm"/>
+            <value dof="x">19.0211</value>
+            <value dof="y">-10.0829</value>
+            <value dof="z">9.63236</value>
+            <landmark>start_seg2</landmark>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>dim_2</name>
+            <units length="mm"/>
+            <value>50</value>
+        </target>
+    </targetList>
+</piper-target>

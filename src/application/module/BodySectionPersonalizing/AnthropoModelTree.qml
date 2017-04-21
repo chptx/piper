@@ -42,10 +42,12 @@ ModuleToolWindow
         }
     }
 
+
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            window.currentComponent = _myBodySectionPersonalizing.currentComponent
+            if (visible)
+                window.currentComponent = _myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
@@ -59,9 +61,9 @@ ModuleToolWindow
     }
 
     onVisibleChanged: {
-        window.currentComponent = ""
         if (!visible) {
             anthropoComponent.close()
+            window.currentComponent = ""
         }
     }
 
@@ -70,9 +72,6 @@ ModuleToolWindow
     }
 
     Menu { id: contextMenuTreeView
-        MenuItem {
-            action: newComponent
-        }
         MenuItem {
             action: editComponent
         }
@@ -83,80 +82,106 @@ ModuleToolWindow
             action: deleteComponentAndChild
         }
     }
-
-    TreeView {
-        id: mytree
+    ColumnLayout {
         anchors.fill: parent
         anchors.margins : itemMargin
-        TableViewColumn {
-            title: "Name"
-            role: "name"
-            width: 200
+        Button {
+            id: loadButton
+            Layout.fillWidth : true
+            action: importAnthropoModel
         }
-        TableViewColumn {
-            title: "Type"
-            role: "type"
-            width: 100
+        Button {
+            id: exportButton
+            Layout.fillWidth : true
+            action: exportAction
         }
-        model: _myBodySectionPersonalizing.anthropoTree
-        onModelChanged: {
-            window.currentComponent = _myBodySectionPersonalizing.currentComponent
-            expandAll()
-            if (window.currentComponent!=="") {
-                mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+        Button {
+            id: newCompButton
+            Layout.fillWidth : true
+            action: newComponent
+        }
+
+        TreeView {
+            id: mytree
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.top: newCompButton.bottom
+            Layout.fillWidth : true
+            Layout.fillHeight: true
+//            height: 320
+
+//            anchors.margins : itemMargin
+            TableViewColumn {
+                title: "Name"
+                role: "name"
+                width: 200
             }
-            else {
-                mytree.selection.clearCurrentIndex()
-            }        }
-        selectionMode: SelectionMode.SingleSelection
-        selection: ItemSelectionModel {
-            model: mytree.model
-            onCurrentChanged: {
-                if (currentIndex.valid) {
-                    window.currentComponent = model.get(currentIndex).name
-                }
-                else {
-                    window.currentComponent = ""
+            TableViewColumn {
+                title: "Type"
+                role: "type"
+                width: 100
+            }
+            model: _myBodySectionPersonalizing.anthropoTree
+            onModelChanged: {
+                    expandAll()
+                    if (_myBodySectionPersonalizing.currentComponent!=="") {
+                        window.currentComponent = _myBodySectionPersonalizing.currentComponent
+                        mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+                    }
+                    else {
+                        mytree.selection.clearCurrentIndex()
+                    }
+            }
+            selectionMode: SelectionMode.SingleSelection
+            selection: ItemSelectionModel {
+                model: mytree.model
+                onCurrentChanged: {
+                        if (currentIndex.valid) {
+                            window.currentComponent = model.get(currentIndex).name
+                        }
+                        else {
+                            window.currentComponent = ""
+                        }
                 }
             }
-        }
-        onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
-        itemDelegate: Item {
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                color: {
-                    mytree.model.get(styleData.index).defined ? "black" : "red"
+            onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
+            itemDelegate: Item {
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: {
+                        mytree.model.get(styleData.index).defined ? "black" : "red"
+                    }
+                    text: styleData.value
                 }
-                text: styleData.value
             }
-        }
-        rowDelegate: Item {
-            Rectangle {
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    verticalCenter: parent.verticalCenter
-                }
-                height: parent.height
-                color: styleData.selected ? 'lightblue' : 'white'
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.RightButton
-                    propagateComposedEvents: true
-                    onReleased: {
-                        if (styleData.selected) {
-                            if (mouse.button === Qt.RightButton) {
-                                contextMenuTreeView.popup()
+            rowDelegate: Item {
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                    }
+                    height: parent.height
+                    color: styleData.selected ? 'lightblue' : 'white'
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        propagateComposedEvents: true
+                        onReleased: {
+                            if (styleData.selected) {
+                                if (mouse.button === Qt.RightButton) {
+                                    contextMenuTreeView.popup()
+                                }//if
                             }//if
-                        }//if
-                        mouse.accepted = false
-                    }//onReleased
-                }//MouseArea
-            }//Rectangle
-        }//rowDelegate
+                            mouse.accepted = false
+                        }//onReleased
+                    }//MouseArea
+                }//Rectangle
+            }//rowDelegate
+        }
+
     }
-
-
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
         height += 240;
@@ -171,23 +196,24 @@ ModuleToolWindow
         text: qsTr("New Component")
         onTriggered:
             nameComponentDialog.open()
+        tooltip: "Define a new component (segment or section)."
     }
     Action {
         id: editComponent
-        text: qsTr("Edit Component")
+        text: qsTr("Edit selected component")
         onTriggered:
             anthropoComponent.show()
     }
     Action {
         id: deleteComponent
-        text: qsTr("Delete Component")
+        text: qsTr("Delete selected component")
         onTriggered: {
             _myBodySectionPersonalizing.deleteComponent(window.currentComponent)
         }
     }
     Action {
         id: deleteComponentAndChild
-        text: qsTr("Delete Component and Child")
+        text: qsTr("Delete component and child")
         onTriggered:
             _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
@@ -230,6 +256,61 @@ ModuleToolWindow
             newname.text=""
             newtypeCombo.currentIndex=0
         }
+    }
+
+
+    Action {
+        id: importAnthropoModel
+        text: qsTr("Import Anthropo. Model")
+        tooltip: qsTr("Import Anthropometric model for a xml file.\n If one is alreday loaded, it will be deleted.")
+        onTriggered: {
+            openBodySectionDialog.open()
+        }
+    }
+    FileDialog {
+        id: openBodySectionDialog
+        title: qsTr("Import Anthropometric Model")
+        nameFilters: [ "xml files (*.xml)" ]
+        onAccepted:{
+            myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
+            settings.recentAnthroModelImportFolder = folder
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentAnthroModelImportFolder))
+                    folder = settings.recentAnthroModelImportFolder
+        }
+    }
+    Action {
+        id: exportAction
+        text: qsTr("Export Anthropo. Model")
+        tooltip: qsTr("Export Anthropometric Model in a xml file.")
+        onTriggered: exportBodySectionDialog.open()
+    }
+
+    FileDialog {
+        id: exportBodySectionDialog
+        title: qsTr("Export Anthropometric Model")
+        selectExisting: false
+        nameFilters: [ "xml files (*.xml)" ]
+        onAccepted:{
+            settings.recentAnthroModelImportFolder = folder
+            myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentAnthroModelImportFolder))
+                    folder = settings.recentAnthroModelImportFolder
+        }
+    }
+
+    Settings
+    {
+        id: settings
+        category: "application"
+        property url recentAnthroModelImportFolder
     }
 
 }

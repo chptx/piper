@@ -16,6 +16,7 @@ const unsigned int ANTHROPO_COLOR_TARGET_SELECTED_2 = 0xFF33FF99;
 
 const std::string COMPONENT = "component";
 const std::string COMPONENT_TARGET = "componentTarget";
+const std::string COMPONENT_FREECP = "freecontrolpoints";
 const std::string COMPONENT_CP = "controlpoints";
 const std::string COMPONENT_CP_TARGET = "controlpointsTarget";
 const std::string COMPONENT_CP_HIGHLIGHT = "controlpointshighlight";
@@ -55,6 +56,8 @@ namespace piper {
             Q_INVOKABLE void displayTargetControlPointsSection(bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void displayTargetControlPointsComponent(QString const& name, bool const& visible, bool refreshDisplay, std::string const& trame = COMPONENT_CP_TARGET);
 
+            Q_INVOKABLE void displayFreeLandmarksControlPoints(bool const& source, bool const& target, bool refreshDisplay);
+
             Q_INVOKABLE void highlightComponent(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSegment(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSegmentViaPoint(QString const& name, int const& n, bool const& visible, bool refreshDisplay);
@@ -63,6 +66,7 @@ namespace piper {
             Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay, bool forcereset=false);
             //
             //           
+            Q_INVOKABLE void updateHighlight(bool refreshDisplay=false);
             Q_INVOKABLE void highlightDimension(QString const& name, bool const& refreshDisplay);
             Q_INVOKABLE void highlightDimensionComponent(QString const& name, bool const& refreshDisplay);
             //
@@ -79,7 +83,6 @@ namespace piper {
             void highlightSourceSegment(std::string const& name, bool const& refreshDisplay, bool const& subcompo = true);
             void highlightDimension(std::string const& name, bool const& refreshDisplay);
 
-            void updateHighlight();
         private:
             AnthropoModel& m_anthropomodel;
             VtkDisplay& m_display;

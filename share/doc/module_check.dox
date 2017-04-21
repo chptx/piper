@@ -2,7 +2,7 @@
 
 \section secCheckOverview Overview
 
-The application starts with this module which checks several elements of the model and outputs a \ref secCheckDiagnostic, it also offer to explore the model in a \ref secCheck3dView.
+The application starts with this module which checks several elements of the model and outputs a \ref secCheckDiagnostic, it also offer to explore the model in a 3D view.
 
 - \b Parameters: None
 - \b Metadata: 
@@ -10,8 +10,8 @@ The application starts with this module which checks several elements of the mod
   - Optional: Any
 - \b Target Input: Any
 - \b Target Output: None
-- \b Outputs:
-  - a flat \c .txt file which contains landmarks name and coordinates in a simple format
+  
+\author Thomas Lemaire - INRIA
 
 \section secCheckDiagnostic Diagnostic
   
@@ -23,14 +23,15 @@ In this mode various information on the model and its metadata are displayed.
 - <b>search:</b> highlight a word in the diagnostic text
 - <b>Anatomical frame:</b> check for anatomical frames availability (these frames are defined in \ref pageAppendixFrame)
 - <b>Verbose:</b> print even more information
-- <b>Refresh button:</b> click to run the check again and update output information.
-- <b>Landmarks:</b> export the coordinates of the landmarks defined on the model in a simple text file
+
+
+\section secCheckHints Hints
+If you see warning regarding landmarks, joints, etc, it may be that the name of the entity is not present in the anatomy database (misspelling of other).
+
 
 \section secCheck3dView 3D View
 
-In this mode the user can explore the model and its metadata in a 3D.
-
-TODO
+In this mode the user can explore the model and its metadata using the \ref secDisplay3DVtk.
 
 
 */

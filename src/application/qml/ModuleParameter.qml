@@ -11,39 +11,8 @@ Dialog {
     standardButtons: StandardButton.Close | StandardButton.RestoreDefaults | StandardButton.Help
     visible: false
 
-    property var help_param_PhysPosi : [
-        "Maximum number of simulation iterations (auto stop mode)",
-        "Stop simulation when velocity is less than (auto stop mode)",
-        "Voxel size for geometry rasterization in the 3D grid",
-        "Number of vertices considered for each collision",
-        "Add an offset to collision computation (bone, capsule, ligament)",
-        "Number of affine frames sampled per articular capsule",
-        "Enable the distance constraints between the patella and the tibial tuberosity",
-        "default stiffness value" ]
-
-    property var help_param_PhysPosiInter : [
-        "Enable bones collisions",
-        "Enable frames and collisions for articular capsules and ligaments",
-        "Reduce the number of voxels by merging them in <i>k</i> by <i>k</i> coarse voxel",
-        "Density of affine spread uniformely in the flesh",
-        "Must be on to be able to update HBM nodes position",
-        "Default target stiffness",
-        "Default spine target stiffness"
-    ]
-
-    property var help_param_PhysPosiDefo : [
-        "Enable bones collisions",
-        "Enable frames and collisions for articular capsules and ligaments",
-        "Density of affine spread uniformely in the flesh",
-        "Default target stiffness"
-    ]
-
-    property var help_param_Kriging : [
-        "",
-        "Maximum amount of control points per box (box will be splitted if it has more)",
-        "Maximum amount of all points per box (box will be splitted if it has more)",
-        "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)"
-    ]
+    height: 750
+    width: 400
 
     property int helpLabelWidth : 300
     property var allHelpLabels: []
@@ -58,404 +27,579 @@ Dialog {
         }
     }
 
-    function initParameterHelp(layoutId, helpList) {
-        for (var i=0; i<helpList.length; ++i) {
-            var labelItem = helpLabel.createObject(layoutId, {"text": helpList[i], "Layout.row":i});
+    function initParameterHelp(layoutId, helpList, indexOffset) {
+        var i=0;
+        for (; i<helpList.length; ++i) {
+            var labelItem = helpLabel.createObject(layoutId, {"text": helpList[i], "Layout.row":indexOffset+i});
             allHelpLabels.push(labelItem);
         }
-    }
-
-    function initParameterValue() {
-        param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
-        param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
-        param_PhysPosi_voxelSize.value = moduleParameter.PhysPosi_voxelSize;
-        param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
-        param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
-        param_PhysPosi_nbAffinePerCapsule.value = moduleParameter.PhysPosi_nbAffinePerCapsule
-        param_PhysPosi_tibiaPatellaConstraintEnabled.checked = moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled;
-        param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
-
-        param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
-        param_PhysPosiInter_capsuleEnabled.checked = moduleParameter.PhysPosiInter_capsuleEnabled
-        param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
-        param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
-        param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
-        param_PhysPosiInter_targetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_targetDefaultStiffness);
-        param_PhysPosiInter_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
-
-        param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
-        param_PhysPosiDefo_capsuleEnabled.checked = moduleParameter.PhysPosiDefo_capsuleEnabled
-        param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
-        param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
-
-        param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
-        param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
-        param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
-        param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
-
-    }
-
-    onVisibleChanged: {
-        if (visible) initParameterValue();
+        return i+indexOffset;
     }
 
     onReset: {
         context.setDefaultModuleParameter();
-        initParameterValue();
+        tabPosition.item.initParameterValue();
+        tabKriging.item.initParameterValue();
     }
 
     onHelp: {
-        var marginWidth = root.width - rootLayout.width;
-        var marginHeight = root.height - rootLayout.height;
         for (var i=0; i<allHelpLabels.length;  ++i) {
             allHelpLabels[i].visible = !allHelpLabels[i].visible;
         }
-        root.width = rootLayout.width + marginWidth;
-        root.height = rootLayout.height + marginHeight;
     }
-
-    Component.onCompleted: {
-        initParameterHelp(layout_param_PhysPosi, help_param_PhysPosi);
-        initParameterHelp(layout_param_PhysPosiInter, help_param_PhysPosiInter);
-        initParameterHelp(layout_param_PhysPosiDefo, help_param_PhysPosiDefo);
-        initParameterHelp(layout_param_Kriging, help_param_Kriging);
-    }
-
 
     // TODO: present data to the user in a more convenient unit
-    ColumnLayout {
+    TabView {
         id: rootLayout
-        Layout.fillWidth: true
-        GroupBox {
-            Layout.fillWidth: true
-            title: "Physics based Positioning - Common"
-            GridLayout {
-                id: layout_param_PhysPosi
-                columns: 3
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 0
-                    text: "Max iterations:"
+        anchors.fill: parent
+
+        Tab {
+            id: tabPosition
+            title: "Position"
+            active: true
+
+            property var help_param_PhysPosi : [
+                "Maximum number of simulation iterations (auto stop mode)",
+                "Stop simulation when velocity is less than (auto stop mode)",
+                "Voxel size for geometry rasterization in the 3D grid",
+                "Enable voxel size scaling with HBM height",
+                "HBM reference height to scale the voxel size",
+                "Number of vertices considered for each collision (0 to keep them all)",
+                "Add an offset to collision computation (bone, capsule, ligament)",
+                "Number of affine frames sampled per articular capsule",
+                "Enable the distance constraints between the patella and the tibial tuberosity",
+                "Stiffness value for the fixed degrees of freedom of the <i>soft</i> robotic joints" ]
+
+            property var help_param_PhysPosiInter : [
+                "Enable bones collisions",
+                "Enable frames and collisions for articular capsules and ligaments",
+                "Reduce the number of voxels by merging them in <i>k</i> by <i>k</i> coarse voxel",
+                "Density of affine frames spread uniformely in the flesh",
+                "Enable custom affine frames defined in metadata",
+                "Must be on to be able to update HBM nodes position",
+                "Default target stiffness, can be set for each constraint",
+                "Default spine target stiffness, can be changed in the module"
+            ]
+
+            property var help_param_PhysPosiDefo : [
+                "Enable bones collisions",
+                "Enable frames and collisions for articular capsules and ligaments",
+                "Density of affine frames spread uniformely in the flesh",
+                "Enable custom affine frames defined in metadata",
+                "Default target stiffness, can be changed in the module"
+            ]
+
+            ScrollView {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 5
+                function initParameterValue() {
+                    param_PhysPosi_autoStopNbIterationMax.value = moduleParameter.PhysPosi_autoStopNbIterationMax;
+                    param_PhysPosi_autoStopVelocity.text = moduleParameter.PhysPosi_autoStopVelocity.toExponential();
+                    param_PhysPosi_voxelSize.value = moduleParameter.PhysPosi_voxelSize;
+                    param_PhysPosi_scaleVoxelSize.checked = moduleParameter.PhysPosi_scaleVoxelSize;
+                    param_PhysPosi_scaleVoxelSizeRefHeight.text = moduleParameter.PhysPosi_scaleVoxelSizeRefHeight;
+
+                    param_PhysPosi_boneCollisionNbVertex.value = moduleParameter.PhysPosi_boneCollisionNbVertex;
+                    param_PhysPosi_boneCollisionOffset.text = moduleParameter.PhysPosi_boneCollisionOffset.toExponential();
+                    param_PhysPosi_nbAffinePerCapsule.value = moduleParameter.PhysPosi_nbAffinePerCapsule
+                    param_PhysPosi_tibiaPatellaConstraintEnabled.checked = moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled;
+                    param_PhysPosi_softJointStiffness.text = moduleParameter.PhysPosi_softJointStiffness.toExponential();
+
+                    param_PhysPosiInter_boneCollisionEnabled.checked = moduleParameter.PhysPosiInter_boneCollisionEnabled;
+                    param_PhysPosiInter_capsuleEnabled.checked = moduleParameter.PhysPosiInter_capsuleEnabled
+                    param_PhysPosiInter_voxelCoarsening.value = moduleParameter.PhysPosiInter_voxelCoarsening;
+                    param_PhysPosiInter_affineDensity.value = moduleParameter.PhysPosiInter_affineDensity;
+                    param_PhysPosiInter_customAffine.checked = moduleParameter.PhysPosiInter_customAffine;
+                    param_PhysPosiInter_modelUpdateEnabled.checked = moduleParameter.PhysPosiInter_modelUpdateEnabled;
+                    param_PhysPosiInter_targetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_targetDefaultStiffness);
+                    param_PhysPosiInter_spineTargetDefaultStiffness.setValue(moduleParameter.PhysPosiInter_spineTargetDefaultStiffness);
+
+                    param_PhysPosiDefo_boneCollisionEnabled.checked = moduleParameter.PhysPosiDefo_boneCollisionEnabled;
+                    param_PhysPosiDefo_capsuleEnabled.checked = moduleParameter.PhysPosiDefo_capsuleEnabled
+                    param_PhysPosiDefo_affineDensity.value = moduleParameter.PhysPosiDefo_affineDensity;
+                    param_PhysPosiDefo_customAffine.checked = moduleParameter.PhysPosiDefo_customAffine;
+                    param_PhysPosiDefo_targetDefaultStiffness.setValue(moduleParameter.PhysPosiDefo_targetDefaultStiffness);
                 }
-                SpinBox {
-                    id: param_PhysPosi_autoStopNbIterationMax
-                    minimumValue: 0
-                    maximumValue: 10000
-                    decimals: 0
-                    stepSize: 10
-                    onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 1
-                    text: "Stop Velocity (m/s):"
-                }
-                TextField {
-                    id: param_PhysPosi_autoStopVelocity
-                    implicitWidth: 50
-                    readOnly: false
-                    validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
-                    onTextChanged: {
-                        if (acceptableInput)
-                            moduleParameter.PhysPosi_autoStopVelocity = parseFloat(text);
+                GridLayout {
+                    id: layout_param_position
+                    columns: 3
+                    Label {
+                        Layout.alignment: Qt.AlignLeft
+                        Layout.row: 0
+                        Layout.columnSpan: 3
+                        font.bold: true
+                        text: "Common"
                     }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 2
-                    text: "Voxel size:"
-                }
-                SpinBox {
-                    id: param_PhysPosi_voxelSize
-                    minimumValue: 0
-                    maximumValue: 0.1
-                    decimals: 3
-                    stepSize: 0.001 // 1 mm
-                    suffix: "m"
-                    onValueChanged: { moduleParameter.PhysPosi_voxelSize=value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
-                    text: "Collision vertices:"
-                }
-                SpinBox {
-                    id: param_PhysPosi_boneCollisionNbVertex
-                    minimumValue: 1
-                    maximumValue: 10000
-                    decimals: 0
-                    stepSize: 1
-                    value: moduleParameter.PhysPosi_boneCollisionNbVertex
-                    onValueChanged: { moduleParameter.PhysPosi_boneCollisionNbVertex = parseInt(value); }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
-                    text: "Collision offset (m):"
-                }
-                TextField {
-                    id: param_PhysPosi_boneCollisionOffset
-                    implicitWidth: 50
-                    readOnly: false
-                    validator: DoubleValidator {bottom: 0; top: 1; notation: DoubleValidator.ScientificNotation}
-                    onTextChanged: {
-                        if (acceptableInput)
-                            moduleParameter.PhysPosi_boneCollisionOffset = parseFloat(text);
+                    Label {
+                        Layout.alignment: Qt.AlignRight
+                        Layout.row: 1
+                        text: "Max iterations:"
                     }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 5
-                    text: "Frames per capsule:"
-                }
-                SpinBox {
-                    id: param_PhysPosi_nbAffinePerCapsule
-                    minimumValue: 1
-                    maximumValue: 100
-                    decimals: 0
-                    stepSize: 1
-                    value: moduleParameter.PhysPosi_nbAffinePerCapsule
-                    onValueChanged: { moduleParameter.PhysPosi_nbAffinePerCapsule = parseInt(value); }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 6
-                    text: "Tibia/Patella constraint:"
-                }
-                Switch {
-                    id: param_PhysPosi_tibiaPatellaConstraintEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 7
-                    text: "Soft joint stiffness:"
-                }
-                StiffnessInput {
-                    id: param_PhysPosi_softJointStiffness
-                    onValueChanged: {
-                        moduleParameter.PhysPosi_softJointStiffness = value;
+                    SpinBox {
+                        id: param_PhysPosi_autoStopNbIterationMax
+                        minimumValue: 0
+                        maximumValue: 10000
+                        decimals: 0
+                        stepSize: 10
+                        onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 2
+                         text: "Stop Velocity (m/s):"
+                     }
+                     TextField {
+                         id: param_PhysPosi_autoStopVelocity
+                         implicitWidth: 50
+                         readOnly: false
+                         validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
+                         onTextChanged: {
+                             if (acceptableInput)
+                                 moduleParameter.PhysPosi_autoStopVelocity = parseFloat(text);
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 3
+                         text: "Voxel size:"
+                     }
+                     SpinBox {
+                         id: param_PhysPosi_voxelSize
+                         minimumValue: 0
+                         maximumValue: 0.1
+                         decimals: 3
+                         stepSize: 0.001 // 1 mm
+                         suffix: "m"
+                         onValueChanged: { moduleParameter.PhysPosi_voxelSize=value; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 4
+                         text: "Scale voxel:"
+                     }
+                     Switch {
+                        id: param_PhysPosi_scaleVoxelSize
+                        onCheckedChanged: { moduleParameter.PhysPosi_scaleVoxelSize = checked; }
+                     }
+                     Label {
+                         enabled: param_PhysPosi_scaleVoxelSize.checked
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 5
+                         text: "Scale reference (m):"
+                     }
+                     TextField {
+                         id: param_PhysPosi_scaleVoxelSizeRefHeight
+                         enabled: param_PhysPosi_scaleVoxelSize.checked
+                         implicitWidth: 50
+                         readOnly: false
+                         validator: DoubleValidator {bottom: 0; top:3; notation:DoubleValidator.StandardNotation}
+                         onTextChanged: {
+                             if (acceptableInput)
+                                 moduleParameter.PhysPosi_scaleVoxelSizeRefHeight = parseFloat(text);
+                         }
+                     }
+
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 6
+                         text: "Collision vertices:"
+                     }
+                     SpinBox {
+                         id: param_PhysPosi_boneCollisionNbVertex
+                         minimumValue: 0
+                         maximumValue: 10000
+                         decimals: 0
+                         stepSize: 1
+                         value: moduleParameter.PhysPosi_boneCollisionNbVertex
+                         onValueChanged: { moduleParameter.PhysPosi_boneCollisionNbVertex = parseInt(value); }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 7
+                         text: "Collision offset (m):"
+                     }
+                     TextField {
+                         id: param_PhysPosi_boneCollisionOffset
+                         implicitWidth: 50
+                         readOnly: false
+                         validator: DoubleValidator {bottom: 0; top: 1; notation: DoubleValidator.ScientificNotation}
+                         onTextChanged: {
+                             if (acceptableInput)
+                                 moduleParameter.PhysPosi_boneCollisionOffset = parseFloat(text);
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 8
+                         text: "Frames per capsule:"
+                     }
+                     SpinBox {
+                         id: param_PhysPosi_nbAffinePerCapsule
+                         minimumValue: 1
+                         maximumValue: 100
+                         decimals: 0
+                         stepSize: 1
+                         value: moduleParameter.PhysPosi_nbAffinePerCapsule
+                         onValueChanged: { moduleParameter.PhysPosi_nbAffinePerCapsule = parseInt(value); }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 9
+                         text: "Tibia/Patella constraint:"
+                     }
+                     Switch {
+                         id: param_PhysPosi_tibiaPatellaConstraintEnabled
+                         onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 10
+                         text: "Soft joint stiffness:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysPosi_softJointStiffness
+                         onValueChanged: {
+                             moduleParameter.PhysPosi_softJointStiffness = value;
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignLeft
+                         Layout.row: 11
+                         Layout.columnSpan: 3
+                         font.bold: true
+                         text: "Pre-Position"
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 12
+                         text: "Bone collision:"
+                     }
+                     Switch {
+                         id: param_PhysPosiInter_boneCollisionEnabled
+                         onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 13
+                         text: "Articular capsule:"
+                     }
+                     Switch {
+                         id: param_PhysPosiInter_capsuleEnabled
+                         onCheckedChanged: { moduleParameter.PhysPosiInter_capsuleEnabled = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 14
+                         text: "Voxel coarsening:"
+                     }
+                     SpinBox {
+                         id: param_PhysPosiInter_voxelCoarsening
+                         minimumValue: 1
+                         maximumValue: 10
+                         decimals: 0
+                         stepSize: 1
+                         value:1
+                         onValueChanged: { moduleParameter.PhysPosiInter_voxelCoarsening=value; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 15
+                         text: "Affine density:"
+                     }
+                     SpinBox {
+                         id: param_PhysPosiInter_affineDensity
+                         minimumValue: 0
+                         maximumValue: 10000
+                         stepSize: 100
+                         suffix: "/m3"
+                         onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 16
+                         text: "Custom affine:"
+                     }
+                     Switch {
+                         id: param_PhysPosiInter_customAffine
+                         onCheckedChanged: { moduleParameter.PhysPosiInter_customAffine = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 17
+                         text: "Nodes update:"
+                     }
+                     Switch {
+                         id: param_PhysPosiInter_modelUpdateEnabled
+                         onCheckedChanged: { moduleParameter.PhysPosiInter_modelUpdateEnabled = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 18
+                         text: "Target stiffness:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysPosiInter_targetDefaultStiffness
+                         onValueChanged: {
+                             moduleParameter.PhysPosiInter_targetDefaultStiffness = value;
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 19
+                         text: "Spine stiffness:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysPosiInter_spineTargetDefaultStiffness
+                         onValueChanged: {
+                             moduleParameter.PhysPosiInter_spineTargetDefaultStiffness = value;
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignLeft
+                         Layout.row: 20
+                         Layout.columnSpan: 3
+                         font.bold: true
+                         text: "Fine-Position"
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 21
+                         text: "Bone collision:"
+                     }
+                     Switch {
+                         id: param_PhysPosiDefo_boneCollisionEnabled
+                         onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 22
+                         text: "Articular capsule:"
+                     }
+                     Switch {
+                         id: param_PhysPosiDefo_capsuleEnabled
+                         onCheckedChanged: { moduleParameter.PhysPosiDefo_capsuleEnabled = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 23
+                         text: "Affine density:"
+                     }
+                     SpinBox {
+                         id: param_PhysPosiDefo_affineDensity
+                         minimumValue: 0
+                         maximumValue: 10000
+                         stepSize: 100
+                         suffix: "/m3"
+                         onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 24
+                         text: "Custom affine:"
+                     }
+                     Switch {
+                         id: param_PhysPosiDefo_customAffine
+                         onCheckedChanged: { moduleParameter.PhysPosiDefo_customAffine = checked; }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 25
+                         text: "Target stiffness:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysPosiDefo_targetDefaultStiffness
+                         onValueChanged: {
+                             moduleParameter.PhysPosiDefo_targetDefaultStiffness = value;
+                         }
+                     }
+                     Item {
+                         Layout.row: 26
+                         Layout.fillHeight: true
+                     }
+                     Component.onCompleted: {
+                         var paramLayoutIndex = 1;
+                         paramLayoutIndex = initParameterHelp(layout_param_position, help_param_PhysPosi, paramLayoutIndex);
+                         paramLayoutIndex += 1;
+                         paramLayoutIndex = initParameterHelp(layout_param_position, help_param_PhysPosiInter, paramLayoutIndex);
+                         paramLayoutIndex += 1;
+                         paramLayoutIndex = initParameterHelp(layout_param_position, help_param_PhysPosiDefo, paramLayoutIndex);
+                     }
                 }
             }
         }
 
-        GroupBox {
-            Layout.fillWidth: true
-            title: "Pre-Position"
-            GridLayout {
-                id: layout_param_PhysPosiInter
-                columns: 3
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 0
-                    text: "Bone collision:"
-                }
-                Switch {
-                    id: param_PhysPosiInter_boneCollisionEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 1
-                    text: "Articular capsule:"
-                }
-                Switch {
-                    id: param_PhysPosiInter_capsuleEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosiInter_capsuleEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 2
-                    text: "Voxel coarsening:"
-                }
-                SpinBox {
-                    id: param_PhysPosiInter_voxelCoarsening
-                    minimumValue: 1
-                    maximumValue: 10
-                    decimals: 0
-                    stepSize: 1
-                    value:1
-                    onValueChanged: { moduleParameter.PhysPosiInter_voxelCoarsening=value; }
-                }
-
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
-                    text: "Affine density:"
-                }
-                SpinBox {
-                    id: param_PhysPosiInter_affineDensity
-                    minimumValue: 0
-                    maximumValue: 10000
-                    stepSize: 100
-                    suffix: "/m3"
-                    onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
-                }
-
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 4
-                    text: "Nodes update:"
-                }
-                Switch {
-                    id: param_PhysPosiInter_modelUpdateEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosiInter_modelUpdateEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 5
-                    text: "Target stiffness:"
-                }
-                StiffnessInput {
-                    id: param_PhysPosiInter_targetDefaultStiffness
-                    onValueChanged: {
-                        moduleParameter.PhysPosiInter_targetDefaultStiffness = value;
-                    }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 6
-                    text: "Spine stiffness:"
-                }
-                StiffnessInput {
-                    id: param_PhysPosiInter_spineTargetDefaultStiffness
-                    onValueChanged: {
-                        moduleParameter.PhysPosiInter_spineTargetDefaultStiffness = value;
-                    }
-                }
-            }
-        }
-
-        GroupBox {
-            Layout.fillWidth: true
-            title: "Fine-Position"
-            GridLayout {
-                id: layout_param_PhysPosiDefo
-                columns: 2
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 0
-                    text: "Bone collision:"
-                }
-                Switch {
-                    id: param_PhysPosiDefo_boneCollisionEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 1
-                    text: "Articular capsule:"
-                }
-                Switch {
-                    id: param_PhysPosiDefo_capsuleEnabled
-                    onCheckedChanged: { moduleParameter.PhysPosiDefo_capsuleEnabled = checked; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 2
-                    text: "Affine density:"
-                }
-                SpinBox {
-                    id: param_PhysPosiDefo_affineDensity
-                    minimumValue: 0
-                    maximumValue: 10000
-                    stepSize: 100
-                    suffix: "/m3"
-                    onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
-                }
-                Label {
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
-                    text: "Target stiffness:"
-                }
-                StiffnessInput {
-                    id: param_PhysPosiDefo_targetDefaultStiffness
-                    onValueChanged: {
-                        moduleParameter.PhysPosiDefo_targetDefaultStiffness = value;
-                    }
-                }
-            }
-        }
-
-        GroupBox
-        {            
-            Layout.fillWidth: true
+        Tab {
+            id: tabKriging
             title: "Kriging"
-            GridLayout 
-			{
-				id: layout_param_Kriging
-                columns: 3
-                Label
-				{
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 0
-                    text : qsTr("Default nugget:")
-                    horizontalAlignment : Text.AlignRight
-    	        }
-                TextField 
-				{
-    		        id: param_Kriging_defaultNugget
-                    horizontalAlignment : Text.AlignLeft
-                    textColor: acceptableInput ? "black" : "red"
-                    validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
-                    onTextChanged: 
-					{
-                        if (acceptableInput)
-                            moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
-                    }
-    	        }
-                Label
-				{
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 1
-                    text : "Maximum points per box:"
-				}
-				TextField
-				{
-                    id: param_Kriging_splitThresholdCP
-					horizontalAlignment : Text.AlignRight
-					validator: IntValidator {bottom: 0; }
-                    onTextChanged: 
-					{
-                        if (acceptableInput)
-                            moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
-                    }
-				}
-                Label
-				{
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 2
-                    text : "Maximum total points:"
-				}
-				TextField
-				{
-                    id: param_Kriging_splitThresholdAP
-					validator: IntValidator {bottom: 0; }
-                    horizontalAlignment : Text.AlignRight			
-                    onTextChanged :
-                    {
-                        if (acceptableInput)
-                            moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
-                    }
-				}
-				LabeledSlider
-				{
-                    id : param_Kriging_splitBoxOverlap
-                    Layout.alignment: Qt.AlignRight
-                    Layout.row: 3
-					Layout.columnSpan : 2
-					sliderMaxValue: 0.49
-					sliderMinValue: 0.0
-					sliderStep: 0.01
-                    sliderText: "Overlap of splitted boxes:"
-                    sliderValue:  moduleParameter.Kriging_splitBoxOverlap
-                    onSliderValueModified:
-                    {
-                        moduleParameter.Kriging_splitBoxOverlap = sliderValue
-                    }
-				}
+            active: true
+
+            property var help_param_Kriging : [
+                "",
+                "Maximum amount of control points per box (box will be splitted if it has more)",
+                "Maximum amount of all points per box (box will be splitted if it has more)",
+                "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)"
+            ]
+
+            ScrollView {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 5
+                function initParameterValue() {
+                    param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
+                    param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
+                    param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
+                    param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
+                }
+                GridLayout
+                {
+                    id: layout_param_kriging
+                     columns: 3
+                     Label
+                     {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 0
+                         text : qsTr("Default nugget:")
+                         horizontalAlignment : Text.AlignRight
+                     }
+                     TextField
+                     {
+                         id: param_Kriging_defaultNugget
+                         horizontalAlignment : Text.AlignLeft
+                         textColor: acceptableInput ? "black" : "red"
+                         validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                         onTextChanged:
+                         {
+                             if (acceptableInput)
+                                 moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
+                         }
+                     }
+                     Label
+                     {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 1
+                         text : "Maximum points per box:"
+                     }
+                     TextField
+                     {
+                         id: param_Kriging_splitThresholdCP
+                         horizontalAlignment : Text.AlignRight
+                         validator: IntValidator {bottom: 0; }
+                         onTextChanged:
+                         {
+                             if (acceptableInput)
+                                 moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
+                         }
+                     }
+                     Label
+                     {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 2
+                         text : "Maximum total points:"
+                     }
+                     TextField
+                     {
+                         id: param_Kriging_splitThresholdAP
+                         validator: IntValidator {bottom: 0; }
+                         horizontalAlignment : Text.AlignRight
+                         onTextChanged :
+                         {
+                             if (acceptableInput)
+                                 moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
+                         }
+                     }
+                     LabeledSlider
+                     {
+                         id : param_Kriging_splitBoxOverlap
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 3
+                         Layout.columnSpan : 2
+                         sliderMaxValue: 0.49
+                         sliderMinValue: 0.0
+                         sliderStep: 0.01
+                         sliderText: "Overlap of splitted boxes:"
+                         sliderValue:  moduleParameter.Kriging_splitBoxOverlap
+                         onSliderValueModified:
+                         {
+                             moduleParameter.Kriging_splitBoxOverlap = sliderValue
+                         }
+                     }
+                     Item {
+                         Layout.row: 4
+                         Layout.fillHeight: true
+                     }
+                     Component.onCompleted: {
+                         initParameterHelp(layout_param_kriging, help_param_Kriging, 0);
+                     }
+                }
             }
+        }
+
+        Tab {
+            id: tabShape
+            title: "Shape"
+            active: true
+
+            ScrollView {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 5
+
+                function initParameterValue() {
+                    param_PhysScale_nbPointHandles.value = moduleParameter.PhysScale_nbPointHandles;
+                    param_PhysScale_targetDefaultStiffness.setValue(moduleParameter.PhysScale_targetDefaultStiffness);
+                    param_PhysScale_skinYoungModulus.setValue(moduleParameter.PhysScale_skinYoungModulus);
+                }
+
+                GridLayout
+                {
+                    id: layout_param_shape
+                     columns: 3
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 0
+                         text : "Points handle:"
+                     }
+                     SpinBox {
+                         id: param_PhysScale_nbPointHandles
+                         minimumValue: 10
+                         maximumValue: 10000
+                         decimals: 0
+                         stepSize: 100
+                         value: moduleParameter.PhysScale_nbPointHandles
+                         onValueChanged: { moduleParameter.PhysScale_nbPointHandles = parseInt(value); }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 1
+                         text : "Default target stiffness:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysScale_targetDefaultStiffness
+                         onValueChanged: {
+                             moduleParameter.PhysScale_targetDefaultStiffness = value;
+                         }
+                     }
+                     Label {
+                         Layout.alignment: Qt.AlignRight
+                         Layout.row: 2
+                         text : "Skin young modulus:"
+                     }
+                     StiffnessInput {
+                         id: param_PhysScale_skinYoungModulus
+                         onValueChanged: {
+                             moduleParameter.PhysScale_skinYoungModulus = value;
+                         }
+                     }
+                }
+            }
+        }
+    }
+    onVisibleChanged: {
+        if (visible) {
+            tabPosition.item.initParameterValue();
+            tabKriging.item.initParameterValue();
+            tabShape.item.initParameterValue();
         }
     }
 }

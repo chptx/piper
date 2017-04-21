@@ -11,6 +11,8 @@
 #	define ANTHROPOMODEL_EXPORT
 #endif
 
+#include "ComponentTransformation.h"
+
 #include "hbm/types.h"
 #include "hbm/target.h"
 
@@ -63,6 +65,11 @@ namespace piper {
         */
         static const std::array<std::string, 3> AnthropoComponentType_str = { { "SEGMENT", "SECTION", "DIMENSION" } };
         
+        enum class AnthropoComponentParam {
+            USE_BONE = 0,     ///< 
+            USE_SKIN,     ///< 
+        };
+
         /** Base class for classes which anthropometric component (body section & body segment &  body dimension).
         *
         * A anthropometric component classe should define
@@ -124,7 +131,7 @@ namespace piper {
         */
         class ANTHROPOMODEL_EXPORT AbstractAnthropoComponentNode: public AbstractAnthropoComponent {
         public:
-            AbstractAnthropoComponentNode();
+            AbstractAnthropoComponentNode(double used_skin, double used_bone);
             /// parse this target from \a element
             virtual void parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel);
 
@@ -137,28 +144,28 @@ namespace piper {
             /// add xml representation of this target to \a element
             virtual void serializeXmlNode(tinyxml2::XMLElement* element) const;
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get components points
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
             */
             virtual Eigen::Matrix3Xd const& getComponentCoord(piper::hbm::HumanBodyModel *const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get control points sources
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
             */
             virtual Eigen::Matrix3Xd const& getComponentControlPoints(piper::hbm::HumanBodyModel *const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get target components points
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
             */
             virtual Eigen::Matrix3Xd const& getComponentCoordTarget(piper::hbm::HumanBodyModel *const model);
             /*!
-            *  \brief get vector of segment extremity (proximal to distal)
+            *  \brief get control points target
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
@@ -253,22 +260,30 @@ namespace piper {
             std::set<AbstractAnthropoComponentNode*>const&  getChildren() const;
             std::list<std::string> getRecursiveChildrenList() const;
 
-            virtual AnthropoFrame getTransformationTarget(piper::hbm::HumanBodyModel *const model);
+            virtual ComponentTransformation const& getTransformationTarget(piper::hbm::HumanBodyModel *const model);
 
             virtual bool checkComponentDimensions() const = 0;
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) = 0;
+            std::map<std::string, piper::hbm::Coord> const& getLandmarksTarget() const { return m_landtargets; };
+            virtual bool setLandmarksTarget(std::map<std::string, std::pair<double, piper::hbm::Coord>> const& landtargets, std::set<std::string>& used) = 0;
             virtual void clearLandmarksTarget();
+
+            double const& getControlPointParameter(AnthropoComponentParam const& paramtype) const;
+            void setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value);
+
+            virtual void resetComponent();
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
             bool m_fromParent;
             Eigen::Matrix3Xd m_controlpoints, m_component;
             Eigen::Matrix3Xd m_controlpointsTarget, m_componentTarget;
-            AnthropoFrame m_sectionentity, m_TargetTransf;
+            AnthropoFrame m_sectionentity;
             double m_position;
             bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
             std::map<std::string, piper::hbm::Coord> m_landtargets;
+            double m_used_bones, m_used_skin;
+            ComponentTransformation m_transf;
 
             virtual bool const& isComputed() const;
             virtual bool compute(piper::hbm::HumanBodyModel *const model);
@@ -279,12 +294,10 @@ namespace piper {
             virtual void computeTarget(piper::hbm::HumanBodyModel *const model);
             virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model)=0;
 
-            bool doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling);
             virtual bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values) = 0;
 
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
-
 
 
         };
@@ -445,7 +458,9 @@ namespace piper {
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
-            virtual bool setLandmarksTarget(std::map<std::string, piper::hbm::Coord> const& landtargets) { return true; };
+            virtual bool setLandmarksTarget(std::map<std::string, std::pair<double, piper::hbm::Coord>> const& /*landtargets*/, std::set<std::string>& /*used*/) { return true; }
+
+            virtual void resetComponent();
 
         private:
             std::set<std::string> m_entities;

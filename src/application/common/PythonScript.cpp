@@ -26,6 +26,7 @@ QUrl PythonScript::pathUrl() const
 void PythonScript::setPathUrl(QUrl scriptPath)
 {
     setPath(scriptPath.toLocalFile());
+    m_args.clear();
 }
 
 QString PythonScript::description() const
@@ -37,7 +38,7 @@ QString PythonScript::description() const
     if (!file.atEnd())
         line = file.readLine().trimmed();
     while (line.size() > 0 && line.startsWith('#')) {
-        description.append(line.midRef(1).trimmed());
+        description.append(line.midRef(1));
         description.append("\n");
         if (file.atEnd()) break;
         line = file.readLine().trimmed();

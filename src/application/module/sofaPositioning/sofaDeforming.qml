@@ -48,6 +48,10 @@ ModuleLayout {
         onEnvScaled: envUpdater.onEnvScaled(name, x, y, z)
         onEnvOpacityChanged: envUpdater.onEnvOpacityChanged(currentOpacity);
     }
+    Connections {
+        target: sofaScene
+        onReseted: envUpdater.onSceneReseted()
+    }
 
     function loadSimulation() {
         if (!context.hasModel) {

@@ -51,21 +51,29 @@ AnthropoComponentType AbstractAnthropoComponent::AnthropoComponentTypefromString
 
 }
 
-AbstractAnthropoComponentNode::AbstractAnthropoComponentNode()
+AbstractAnthropoComponentNode::AbstractAnthropoComponentNode(double used_skin, double used_bone)
     : AbstractAnthropoComponent()
     , m_isComputed(false)
     , m_isTargetComputed(false)
     , parent(nullptr)
     , m_position(0.0)
-    , m_cp_onparent(true)
+    , m_cp_onparent(false)
     , m_centerParent(false)
-    , m_fromParent(false) {
+    , m_fromParent(false)
+    , m_used_bones(used_bone)
+    , m_used_skin(used_skin )
+{
     m_sectionentity.setIdentity();
 }
 
 void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element, AnthropoModel& anthropomodel)
 {
     AbstractAnthropoComponent::parseXml(element, anthropomodel);
+    if (element->FirstChildElement("controlParameters") != nullptr) {
+        element->FirstChildElement("controlParameters")->QueryDoubleAttribute("used_bone", &m_used_bones);
+        element->FirstChildElement("controlParameters")->QueryDoubleAttribute("used_skin", &m_used_skin);
+    }
+
     //position on parent
     if (element->FirstChildElement("parentPosition") != nullptr) {
         std::stringstream elemValue(element->FirstChildElement("parentPosition")->GetText());
@@ -81,10 +89,17 @@ void AbstractAnthropoComponentNode::parseXml(const tinyxml2::XMLElement* element
 void AbstractAnthropoComponentNode::serializeXml(tinyxml2::XMLElement* element) const
 {
     AbstractAnthropoComponent::serializeXml(element);
+    // control points paremeters
+    tinyxml2::XMLElement* xmlParam = element->GetDocument()->NewElement("controlParameters");
+    element->InsertEndChild(xmlParam);
+    xmlParam->SetAttribute("used_bone", m_used_bones);
+    xmlParam->SetAttribute("used_skin", m_used_skin);
     //position on parent
     if (m_fromParent) {
+        std::stringstream ss;
         tinyxml2::XMLElement* xmlseg = element->GetDocument()->NewElement("parentPosition");
-        xmlseg->SetText(m_position);
+        ss << std::fixed << std::setprecision(3) << m_position;
+        xmlseg->SetText(ss.str().c_str());
         xmlseg->SetAttribute("cp_defined", m_cp_onparent);
         element->InsertEndChild(xmlseg);
     }
@@ -280,64 +295,35 @@ bool AbstractAnthropoComponentNode::compute(piper::hbm::HumanBodyModel *const mo
     return true;
 }
 
-AnthropoFrame AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm::HumanBodyModel *const model) {
+ComponentTransformation const& AbstractAnthropoComponentNode::getTransformationTarget(piper::hbm::HumanBodyModel *const model) {
     computeTarget(model);
-    return m_TargetTransf;
+    return m_transf;
 }
 
 void AbstractAnthropoComponentNode::computeTarget(piper::hbm::HumanBodyModel *const model) {
     compute(model);
     if (isComputed() && !m_isTargetComputed) {
-        m_TargetTransf.setIdentity();
-        AnthropoFrame parenttransf;
-        parenttransf.setIdentity();
-        //apply parent transformation
-        if (parent != nullptr) {
-             parenttransf = parent->getTransformationTarget(model);
-        }
-        if (m_landtargets.size() == 0) {
-            m_componentTarget = m_component;
-            m_controlpointsTarget = m_controlpoints;
-
-            //determine transformation
-            AnthropoFrame scaling, rotate, translate, translate2;
-            scaling.setIdentity();
-            rotate.setIdentity();
-            translate.setIdentity();
-            translate2.setIdentity();
-            doComputeScaleTransformation(model, scaling);
-            rotate.linear() = parenttransf.rotation();
-            translate.translation() = parenttransf * m_sectionentity.translation();
-            translate2.translation() = m_sectionentity.translation();
-            m_TargetTransf = translate * rotate * translate2.inverse();
-            m_TargetTransf = m_TargetTransf * m_sectionentity * scaling * m_sectionentity.inverse();
+        if (m_landtargets.size() == 0) { // component is driven from target dimension value
+            // get weighted scaled factor for each dimension associate with the segment
+            Eigen::Vector3d scales(0, 0, 0);
+            // compute scaling factors 
+            doComputeScaleValue(model, scales);
+            //define transformation + parent offset
+            ComponentTransformation offsetparent;
+            offsetparent.setIdentity();
+            if (hasParent()) {
+                offsetparent = parent->getTransformationTarget(model);
+            }
+            m_transf.set(offsetparent, scales, m_sectionentity);
             //apply transformation
-            m_componentTarget = m_TargetTransf * m_componentTarget;
-            m_controlpointsTarget = m_TargetTransf * m_controlpointsTarget;
+            m_componentTarget = m_transf.apply(m_component, m_sectionentity);
+            m_controlpointsTarget = m_transf.apply(m_controlpoints, m_sectionentity);
         }
-        else
+        else // component is driven from target landmarks position
             doComputeTarget(model);
         setTargetComputed(true);
     }
 }
-
-
-bool AbstractAnthropoComponentNode::doComputeScaleTransformation(piper::hbm::HumanBodyModel *const model, AnthropoFrame& scaling) {
-    if (m_dim.size() == 0)
-        return false;
-    // get weighted scaled factor for each dimension associate with the segment
-    Eigen::Vector3d scales(0,0,0);
-
-
-    bool spy = doComputeScaleValue(model, scales);
-    //
-    scales[0] = ((scales[0] == 0.0) ? 1.0 : scales[0]);
-    scales[1] = ((scales[1] == 0.0) ? 1.0 : scales[1]);
-    scales[2] = ((scales[2] == 0.0) ? 1.0 : scales[2]);
-    ScalingMatrix scalingmatrix = scales.asDiagonal();
-    scaling = scalingmatrix * scaling;
-    return spy;
- }
 
 double const* AbstractAnthropoComponentNode::getLocalFrameMatrix(piper::hbm::HumanBodyModel *const model) {
     compute(model);
@@ -367,11 +353,30 @@ void AbstractAnthropoComponentNode::clearLandmarksTarget() {
     setTargetComputed(false);
 }
 
+double const& AbstractAnthropoComponentNode::getControlPointParameter(AnthropoComponentParam const& paramtype) const {
+    if (paramtype == AnthropoComponentParam::USE_BONE)
+        return m_used_bones;
+    else return m_used_skin;
+}
+
+void AbstractAnthropoComponentNode::setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value) {
+    if (value < 0.0 || value > 1.0)
+        throw std::runtime_error("Control point parameters must between 0.0 and 1.0");
+    if (paramtype == AnthropoComponentParam::USE_BONE)
+        m_used_bones = value;
+    else m_used_skin = value;
+}
+
+void AbstractAnthropoComponentNode::resetComponent() {
+    setTargetComputed(false);
+    setComputed(false);
+}
+
 
 #pragma region AnthropoBodySection
 
 AnthropoBodySection::AnthropoBodySection()
-    : AbstractAnthropoComponentNode()
+    : AbstractAnthropoComponentNode(1.0, 0.0)
     , m_minmaxWidth(false)
     , m_minmaxDepth(false)
     , m_center(false)
@@ -382,6 +387,7 @@ AnthropoBodySection::AnthropoBodySection()
     m_envVTK->Allocate();
     vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
     m_envVTK->SetPoints(points);
+    m_fromParent = true;
 }
 
 void AnthropoBodySection::serializeXml(tinyxml2::XMLElement* element) const {
@@ -594,28 +600,24 @@ double AnthropoBodySection::getValueTarget(piper::hbm::HumanBodyModel *const mod
     computeTarget(model);    
     if (!m_isTargetComputed)
         return value;
-    Eigen::Isometry3d b;
-    b.translation() = m_TargetTransf.translation();
-    b.linear() = m_TargetTransf.rotation();
-    b = b * m_sectionentity.matrix();
-    m_componentTarget = b.inverse() * m_componentTarget;
+
+    Eigen::Matrix3Xd m_componentTargetLocal = m_transf.TargetintoLocal(m_componentTarget, m_sectionentity);
     switch (type) {
     case AnthropoDimensionType::SECTION_CIRC: {
-        value = computeSectionCircumference(m_componentTarget);
+        value = computeSectionCircumference(m_componentTargetLocal);
         break;
     }
     case AnthropoDimensionType::SECTION_DEPTH: {
-        value = computeSectionDetph(m_componentTarget);
+        value = computeSectionDetph(m_componentTargetLocal);
         break;
     }
     case AnthropoDimensionType::SECTION_WIDTH: {
-        value = computeSectionWidth(m_componentTarget);
+        value = computeSectionWidth(m_componentTargetLocal);
         break;
     }
     default:
         throw std::runtime_error("Unknown dimensions type for a body section");
     }
-    m_componentTarget = b * m_componentTarget;
     return value;
 }
 
@@ -830,6 +832,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     // define contour
     //AnthropoFrame sectionentityInv = m_sectionentity.inverse();
     // get points from cutter
+    Coord parentCenterTranslation(0, 0, 0);
     if (bodycutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
         vtkSmartPointer<vtkPoints> points = bodycutter->GetOutput()->GetPoints();
         int nb = points->GetNumberOfPoints();
@@ -842,8 +845,8 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_component.col(i)[2] = coord[2];
             //m_component.col(i) = sectionentityInv * m_component.col(i);
         }
-        if (!m_centerParent)
-            m_sectionentity.translation() = m_component.rowwise().mean();
+        parentCenterTranslation = m_sectionentity.translation();
+        m_sectionentity.translation() = m_component.rowwise().mean();
         AnthropoFrame sectionentityInv = m_sectionentity.inverse();
         m_component = sectionentityInv * m_component;
         // order Pt_inter
@@ -878,8 +881,8 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
             m_controlpoints.resize(3, n);
             int count = 0;
             if (m_cp_onparent) {
-                AnthropoFrame tmp = parent->getPointatPosition(model, m_position);
-                m_controlpoints.col(count) = tmp.translation();
+                //AnthropoFrame tmp = parent->getPointatPosition(model, m_position);
+                m_controlpoints.col(count) = parentCenterTranslation;
                 count++;
             }
 
@@ -912,11 +915,11 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
                 radius.resize(m_component.cols());
                 angle.resize(m_component.cols());
                 for (int n = 0; n < m_component.cols(); ++n) {
-                    angle(n) = std::atan2(m_component.col(n)(1), m_component.col(n)(0)) * 180 / M_PI;
+                    angle(n) = std::atan2(m_component.col(n)(1), m_component.col(n)(0));
                     radius(n) = std::sqrt((std::pow(m_component.col(n)(1), 2) + std::pow(m_component.col(n)(0), 2)));
                 }
                 for (auto const& cur : m_pos_controlpoints) {
-                    double curangle = cur;
+                    double curangle = cur * M_PI / 180;
                     double weight, weight2;
                     int index, index2, index_first, index_second;
                     (angle.array() - curangle).abs().matrix().minCoeff(&index);
@@ -936,11 +939,11 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
                     weight = fabs(angulardistance(angle(index2), curangle) / angulardistance(angle(index), angle(index2)));
                     weight2 = fabs(angulardistance(angle(index), curangle) / angulardistance(angle(index), angle(index2)));
                     hbm::Coord new_pos1, new_pos2;
-                    new_pos1(0) = radius(index) * std::cos(angle(index) * M_PI / 180.0);
-                    new_pos1(1) = radius(index) * std::sin(angle(index) * M_PI / 180.0);
+                    new_pos1(0) = radius(index) * std::cos(angle(index));
+                    new_pos1(1) = radius(index) * std::sin(angle(index));
                     new_pos1(2) = 0.0;
-                    new_pos2(0) = radius(index2) * std::cos(angle(index2) * M_PI / 180.0);
-                    new_pos2(1) = radius(index2) * std::sin(angle(index2) * M_PI / 180.0);
+                    new_pos2(0) = radius(index2) * std::cos(angle(index2));
+                    new_pos2(1) = radius(index2) * std::sin(angle(index2));
                     new_pos2(2) = 0.0;
 
                     hbm::Coord new_pos = new_pos1 * weight + new_pos2 * weight2;
@@ -955,6 +958,8 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
         m_component.resize(0, 0);
     }
     m_component = m_sectionentity * m_component;
+    if (m_centerParent)
+        m_sectionentity.translation() = parentCenterTranslation;
     setComputed(true);
 }
 
@@ -969,7 +974,13 @@ bool AnthropoBodySection::isDefined() const {
 
 }
 
-
+void AnthropoBodySection::resetComponent() {
+    AbstractAnthropoComponentNode::resetComponent();
+    m_envVTK = vtkSmartPointer<vtkUnstructuredGrid>::New();
+    m_envVTK->Allocate();
+    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+    m_envVTK->SetPoints(points);
+}
 
 #pragma endregion AnthropoBodySection
 
@@ -1008,8 +1019,10 @@ void AnthropoBodyDimension::serializeXml(tinyxml2::XMLElement* element) const {
             tinyxml2::XMLElement* xmlcompname = element->GetDocument()->NewElement("name");
             xmlcompname->SetText(comp.first->name().c_str());
             xmlcomp->InsertEndChild(xmlcompname);
+            std::stringstream ss;            
             tinyxml2::XMLElement* xmlcompweight = element->GetDocument()->NewElement("weight");
-            xmlcompweight->SetText(comp.second);
+            ss << std::fixed << std::setprecision(3) << comp.second;
+            xmlcompweight->SetText(ss.str().c_str());
             xmlcomp->InsertEndChild(xmlcompweight);
             element->InsertEndChild(xmlcomp);
         }
@@ -1026,8 +1039,9 @@ void AnthropoBodyDimension::parseXml(const tinyxml2::XMLElement* element, Anthro
     if (element->FirstChildElement("componentReference") != nullptr) {
         std::string componentname = element->FirstChildElement("componentReference")->Attribute("name");
         if ((anthropomodel.hasAnthropoBodySegment(componentname) && isSegmentDimensionType(m_type)) ||
-            (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type)))
+            (anthropomodel.hasAnthropoBodySection(componentname) && !isSegmentDimensionType(m_type))) {
             m_componentReference = anthropomodel.getAnthropoComponent(componentname);
+        }
         else {
             std::stringstream str;
             str << "[FAILED] Definition of Body dimension: " << std::endl;
@@ -1062,7 +1076,7 @@ double AnthropoBodyDimension::getTargetValue(piper::hbm::HumanBodyModel *const m
     if (!m_relativescaling)
         return m_targetvalue;
     else
-        return m_targetvalue * this->getValue(model);
+        return std::abs(m_targetvalue) * this->getValue(model);
 }
 
 std::map<AbstractAnthropoComponentNode*, double> const& AnthropoBodyDimension::getAnthropoComponent() const {
@@ -1142,6 +1156,11 @@ void AnthropoBodyDimension::removeReferenceAnthropoComponent() {
 
 bool AnthropoBodyDimension::setTargetValue(double const& value) {
     m_targetvalue = value;
+    if (value != -1) {
+        m_componentReference->clearLandmarksTarget();
+        for (auto & comp : m_component)
+            comp.first->clearLandmarksTarget();
+    }
     for (auto & cur : m_component)
         cur.first->setTargetComputed(false);
     return true;

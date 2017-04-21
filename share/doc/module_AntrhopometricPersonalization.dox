@@ -1,8 +1,18 @@
-/*! \page moduleAnthropometricPersonalization Anthropometric personalization Module 
+/*! \page moduleAnthropometricPersonalization Anthropometric Prediction Module 
 
-<b>OVERVIEW</b>
+\section anthrointro Introduction
 
-The Anthropometric Personalization module allows to generate personalized anthropometric targets based on data from an anthropometric dataset.  
+For Human Body Model (HBM) scaling, example of scenarios include users that would like to generate the most likely subject matching a few characteristics:
+- a given height and weight (e.g. average female)
+- one of the height, seating height and shoulder width specified in the EC Regulation R129 for child restraint systems
+- the few measurements available on a PMHS in a published validation study
+- ...
+
+Alone, such characteristics may be insufficient to drive the scaling of a HBM. However, they could be completed by using statistical relationships (<i>a priori</i> knowledge) linking these known characteristics (called predictors) to outputs such as anthropometric dimensions or shapes. The anthropometric dimensions can then be used in other modules such as the \ref modulebodysection to scale a model.
+The current module focuses on the prediction of anthropometric dimensions based on a limited but arbitrary set of predictors. 
+
+\section anthrodesc Description / methodology
+The Anthropometric Prediction module can be used to generate anthropometric targets (in the sense of the \ref pageFramework) based on a set of predictors and anthropometric datasets. The underlying statistical process is based on Parkinson and Reed 2010 (see \ref anthroref). It is fully automated.
 
 A regression between selected predictors, such as weight, is first evaluated for a chosen population.  A set of targets is then sampled from this regression measurements that can be used in other modules to personalize a model.
 
@@ -10,50 +20,53 @@ Targets can be sampled from the regression by including the regression error or 
 
 Populations are constructed by upsampling through the definition of some bins or subsets of population they consist of.  Each bin is defined by a set of criteria.  For example, a population could contain a single bin consisting of female subjects between the ages of 20 and 35, or it could consist of two bins of female subjects respectively between the ages of 18 and 35, and the ages of 36 and 65. Please note that you have to define the same amount of criterias in each bins.
 
+The module can deal with multiple datasets. Three publicly released datasets are provided with the release and named as follows:
+- ANSUR: public dataset with anthropometric measurements on military personnel (almost 4000 subjects, ages: 17-51. See \ref anthroref)
+- CCTANTHRO: dataset released under a CC-BY 4.0 Licence with anthropometric measurements on Post Mortem Human Subjects (105 subjects, ages: 55-94. See \ref anthroref)
+- SNYDER: public data corresponds to anthropometric measurements performed on children (about 3900 subjects, ages: 1-19, not all measurements available for all subjects. See \ref anthroref)
+
+\remarks Warning: while the process is automated, it is critical to remember the principles of the underlying process. The plausibility of the predicted target is widely dependent on the relationship between the set of predictors and the dataset (how far is the set of predictor from actual data present in the dataset). Depending on the selection of predictors and their value, the predicted target may be based on unrealistic extrapolations. More feedback about this will be added in the future.
+
+\section anthroparam Parameters and Options
+
 - <b>Parameters :</b>\n
     Optional: none\n
     \n
 - <b>Inputs :</b>\n
-    The purpose of this module is for the user to enter his data in the GUI subparts. The set of targets for a personalized model are then generated and saved in the results directory  by clicking on the "generate" button.\n
+    Interactive menus (opening on the right of the window) help the user selecting the inputs. The set of anthropometric targets are then generated and saved in the results directory  by clicking on the "Generate Targets" button. The target can be generated when all indicators are in green (all inputs ok)\n
     \n
 - <b>Parameters :</b> \n
-     Select the folders where the regression and targets you generated will be saved. A default folder has been assigned in PIPER to host these results.\n
+     Select if you want to generate a New Regression of reuse one that was previously generated and saved.\n
      \n
-- <b>Population Criteria: </b> \n
-    Determine  the population you want to base the target generation on.  First we need to determine how many bins/subsets of population we want to work with.
-    Once you have defined the number of bins, each bin can be defined with this optional set of criterias: % of population, gender, race, age \n
-    \n
-    - <b>% of population :</b> \n 
-        Set the percentage of the population described by this bin.\n
-    - <b>Gender :</b> \n 
-        Set the gender of this bin of population. \n
-    - <b>Race :</b> \n 
-        Set the race of this bin of population. \n
-    - <b>Age :</b> \n 
-        Set the age range of this bin of population. \n
+- <b>Dataset options: </b> \n
+        - Select the dataset (see \ref anthrodesc)
+        - Select the variables that will be generate (=target or measure of interest) and predictors. For SNYDER: not all measurements are available for all subjects. For ANSUR: all measurements are generated.
+        - Select the population characteristics: this is the population you want to base the target generation on.  First we need to determine how many bins/subsets of population we want to work with. Once you have defined the number of bins, each bin can be defined with this optional set of criteria: % of population, gender, ethnicity, age
+			- <b>% of population :</b> Set the percentage of the population described by this bin.
+			- <b>Gender :</b> Set the gender of this bin of population.
+			- <b>Ethnicity :</b> Set the ethnicity of this bin of population.
+			- <b>Age :</b> Set the age range of this bin of population (pre-filled with the maximum range)
 \n
-- <b>Regression Infomation :</b> \n
-    Here, the user can select an anthropometric dataset, and choose which anthropometric measurements (predictors) the target generation will be based upon.\n
-\n
-    - <b>Anthropometric dataset :</b> \n Select the dataset you want to work with. Only the ANSUR Database is availlable for now.
-    - <b>Predictor :</b> \n Select the predictors you want the personalization to be based upon
-    - <b>Regression mat file :</b> \n Define the *.mat file where the regression data is stored\n
-\n
-- <b>Sample Information</b>\n
-    - <b>Sample Type: </b> \n Here you can select if you want the sample type to be meanOnly type, sampledOutput type or both.If you desire mean values of the anthropometric measurements for specific values of the predictors, choose 'meanOnly' and set the filename for the meanOnly sample file in the textbox that appeared. Otherwise, samples will be drawn among the subjects that share the same predictor values and you will select "Normal" for "sample output type", to indicate that the samples use normal distribution.  Depending on the sample type you have chosen, you will have to define the name of the target files for sampledOutput and/or meanOnly. \n
-\n
-    - <b>Sample input type: </b> \n Here you decide if the values of the predictors you previsously selected in the regression definition, will be sampled or fixed predictor.\n
-    \n
-        - <b>Fixed Predictor</b> \n The choice of Fixed Predicators allow you to determine an exact value for each one of the predictors you selected from the predictor list. If you chose "sampledOutput" as sample type, you will have to determine the number of samples of sets of targets you desire.\n
-        \n
-        
-        - <b>Sampled Predictor</b> \n
+- <b>Target information</b>\n
+    - <b>Sample Type: </b> \n Here you can select if you want the sample type to be meanOnly type, sampledOutput type or both. If you desire mean values of the anthropometric measurements for specific values of the predictors, choose 'meanOnly'. Otherwise, samples will be drawn among the subjects that share the same predictor values and you will select "Normal" for "sample output type", to indicate that the samples use normal distribution.
+    - <b>Sample input type: </b> \n Here you decide if the values of the predictors you previsously selected in the regression definition, will be sampled or fixed predictor.
+        - <b>Fixed Predictor</b> \n The choice of Fixed Predicators allow you to determine an exact value for each one of the predictors you selected from the predictor list. If you chose "sampledOutput" as sample type, you will have to determine the number of samples of sets of targets you desire.
+        - <b>Sampled Predictor</b>
             - <b>Sample input type</b> Select the type of sample input, only "normal" available 
             - <b>Number of samples</b> Define the number of sampled predictors that will be used for the target generation
             - <b>sample Input reference population Mat file</b> Define the input reference population mat file that may be used when the statistical distribution is estimated from a population different from the one used in the current regression (upsampled populations are saved in the regression *.mat files together with the regression information). \n
+	- <b>Sample Output type</b> Select the type of sample output, only "normal" available\n
 \n
-
-- <b>Sample Output type</b> \n
-     Select the type of sample output, only "normal" available\n
+- <b>Output options</b>\n
+	- Select where and under which name the target files will be saved. The files will be numbered automatically when there are several
+	- (optional) Select where the regression will be saved if you would like to re-use it later.
+	 
+\remarks The functionalities are implemented into a set of Octave scripts called by a GUI in the PIPER application. Some  parameters are not implemented in the GUI and are available in the code.
+	 
+\section anthroref References
+- ANSUR: Gordon CC, Bradtmiller B, Churchill T, Clauser CE, McConille JT, Tebbetts I, Walker RA. 1988 anthropometric survey of U.S. army personnel: methods and summary statistics. Technical Report NATICK TR-89 044. Natick, MA: U.S. Army Natick Research, Development, and Engineering Center. 1989. Data downloaded from http://mreed.umtri.umich.edu/mreed/ 
+- CCTantrho: database released under CC-BY-4.0 by CEESAR in 2017 and distributed by PIPER. Publication pending.
+- Parkinson, M. and Reed, M.P. Creating virtual user populations by analysis of anthropometric data. International Journal of Industrial Ergonomics, 2010, 40, 106–111 
+- SNYDER: Snyder, R, L Schneider, C Owings, H Reynolds, D Golomb, M Sckork. (1977) Anthropometry of infants, children, and youths to age 18 for product safety design. UM-HSRI-77-17, CPSC, Bethesda, MD. Data downloaded from http://mreed.umtri.umich.edu/mreed/ 
 
 */

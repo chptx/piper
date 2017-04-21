@@ -32,15 +32,15 @@ def createSceneAndController(rootNode):
     sceneCommon.scene = Anatomy.sml.rigidAffine.ScenePrepare(rootNode, sceneCommon.model, tmpDir) # the prepare scene is just a local variable
 
     param = sceneCommon.scene.param # shortcut
-    sceneCommon.scene.param.voxelSize=piper.sofa.project().moduleParameter().getDouble("PhysPosi","voxelSize") # m
+    sceneCommon.scene.param.voxelSize = sceneCommon.getVoxelSize() # m
     sceneCommon.scene.param.coarseningFactor = 1
     param.nodeDensity["default"] = piper.sofa.project().moduleParameter().getUInt("PhysPosiInter","affineDensity") # m^-3
     param.numberOfNodes["capsule"] = piper.sofa.project().moduleParameter().getUInt("PhysPosi","nbAffinePerCapsule")
 
     sceneCommon.scene.param.autoConnectSkin = not sceneCommon.model.isSkinMultiEntities # specific connections are set in the model
 
-#    if piper.sofa.project().moduleParameter().getDouble("PhysPosiDefo","capsuleEnabled"):
-#        sceneCommon.addExtraFrames()
+    if piper.sofa.project().moduleParameter().getBool(sceneCommon.currentModule, "customAffine"):
+        sceneCommon.addCustomAffines()
 
     param.softTissueTags={"skin"}
     param.mappedObjectTags=set()

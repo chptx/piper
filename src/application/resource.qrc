@@ -119,7 +119,7 @@
         <file>module/BodySectionPersonalizing/AnthropoModelTree.qml</file>
         <file>qml/Piper/AnthropoModelDisplayGUI.qml</file>
         <file>qml/Piper/ContourCLWindow.qml</file>
-		 <file>qml/Piper/EditorControlPointWindow.qml</file>
+        <file>qml/Piper/EditorControlPointWindow.qml</file>
         <file>qml/Piper/CompleteContourCLWindow.qml</file>
         <file>qml/Piper/ExportMetadataWindow.qml</file>
         <file>module/BodySectionPersonalizing/ComboTableComponent.qml</file>
@@ -179,7 +179,7 @@
         <file>qml/Piper/DisplayControlPointWindow.qml</file>
         <file>qml/Piper/DisplayTargetWindow.qml</file>
         <file>qml/Piper/DispSettingsGroupBox.qml</file>
-		<file>qml/Piper/ClippingPlaneWindow.qml</file>
+        <file>qml/Piper/ClippingPlaneWindow.qml</file>
         <file>qml/Piper/EntityTreeBrowser.qml</file>
         <file>qml/Piper/LandmarkTreeBrowser.qml</file>
         <file>qml/Piper/DisplayConfigurationsWindow.qml</file>
@@ -205,7 +205,7 @@
         <file>qml/Piper/ToolTip.qml</file>
         <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
-		<file>icon/clip.png</file>
+        <file>icon/clip.png</file>
         <file>icon/redCircle.png</file>
         <file>module/sofaPositioning/ReloadButton.qml</file>
         <file>qml/Piper/TargetInfo.qml</file>
@@ -215,5 +215,16 @@
         <file>icon/text-x-python.png</file>
         <file>icon/pinIcon_detached.png</file>
         <file>icon/pinIcon_atached.png</file>
+        <file>qml/Piper/ModuleButton.qml</file>
+        <file>icon/module_background.png</file>
+        <file>module/sofaScaling/sofaScaling.qml</file>
+        <file>qml/PiperSofa/qmldir</file>
+        <file>qml/PiperSofa/ReloadButton.qml</file>
+        <file>module/sofaScaling/SkinNodeToolWindow.qml</file>
+        <file>module/sofaScaling/ControlToolWindow.qml</file>
+        <file>qml/Piper/BetaLabel.qml</file>
+        <file>module/sofaScaling/DisplayToolWindow.qml</file>
+        <file>module/sofaScaling/UpdateModel.qml</file>
+        <file>module/child/Child.qml</file>
     </qresource>
 </RCC>

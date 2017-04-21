@@ -43,7 +43,8 @@ namespace piper {
 	/** Context of the application. It makes the glue between the GUI and the application core.
 	*
 	* \todo move the Context class away from the pipercommon lib when the logging system will not depend on it anymore
-	* @author Thomas Lemaire @date 2014
+    * \author Thomas Lemaire \date 2014
+    * \todo store the current module name
 	*/
 	class PIPERCOMMON_EXPORT Context : public QObject
 	{
@@ -109,6 +110,8 @@ namespace piper {
 
         Q_INVOKABLE QString shareDirPath() const;
 
+        Q_INVOKABLE QString userHomeDirPath() const;
+
 		Q_INVOKABLE QString versionDate() { return PIPER_VERSION_DATE; }
 		Q_INVOKABLE QString versionGitHash() { return PIPER_VERSION_GIT_HASH; }
 
@@ -127,6 +130,7 @@ namespace piper {
 		// without assigning it as a dataModel for some qml component, use this method instead of the historyList property
 		Q_INVOKABLE QStringList getHistoryList();
 		Q_INVOKABLE QString getValidHistoryName(QString const& historyName);
+        void addNewHistory(std::string const& historyName);
 		Q_INVOKABLE void addNewHistory(QString const& historyName);
 		Q_INVOKABLE void renameCurrentModel(QString const& proposal);
 		// updates the VTK representation of the current project's FE model
