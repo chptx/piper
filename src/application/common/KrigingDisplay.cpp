@@ -38,12 +38,18 @@ namespace piper {
             m_display->RemoveActor(previewSkinName);
             for (auto &cur : m_bonePreview)
                 m_display->RemoveActor(cur.first);
+            m_bonePreview.clear();
+
+            for (auto &cur : drawnControlPointsSource)
+                m_display->RemoveActor(cur);
             drawnControlPointsSource.clear();
+
+            for (auto &cur : drawnControlPointsTarget)
+                m_display->RemoveActor(cur);
             drawnControlPointsTarget.clear();
             m_TargetAssoMesh.clear();
             m_skinPreviewValid = false;
             m_bonePreviewValid = false;
-            m_bonePreview.clear();
         }
 
         void KrigingDisplay::displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay) {
