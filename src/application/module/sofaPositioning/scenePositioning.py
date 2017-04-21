@@ -142,7 +142,7 @@ def createSceneAndController(rootNode):
             for mesh in solid.mesh:
                 piperEntityName = mesh.name
                 entityNode = allNodesNode.createChild(piperEntityName+"_allNodes")
-                entityNode.createObject('PiperMeshLoader', name="loader", entityName=piperEntityName)
+                entityNode.createObject('PiperMeshLoader', name="loader", entityNames=piperEntityName)
                 allNodesMO = entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("BranchingCellOffsetsFromPositions", template="BranchingImageUC", name="cell", position ="@allNodes.position",
                     src=sceneCommon.scene.labelImage.getImagePath(),
@@ -157,7 +157,7 @@ def createSceneAndController(rootNode):
                 piperEntityName = mesh.name
                 entityNode = rigidNode.createChild(piperEntityName+"_allNodes")
                 sceneCommon.allNodesList.append(entityNode)
-                entityNode.createObject("PiperMeshLoader", name="loader", entityName=piperEntityName)
+                entityNode.createObject("PiperMeshLoader", name="loader", entityNames=piperEntityName)
                 entityNode.createObject("MechanicalObject", name="allNodes", src="@loader", showObject=True)
                 entityNode.createObject("RigidMapping", name="mapping", globalToLocalCoords=True, mapForces=False, mapConstraints=False, mapMasses=False)
                 entityNode.createObject("PiperExporter", template="Vec3", name="exporter_"+mesh.name, guiEventName="exportEntities", positions="@allNodes.position", positionsId="@loader.positionId")
