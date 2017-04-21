@@ -98,24 +98,30 @@ Dialog {
         }
 
         // custom scripts
-        ColumnLayout {
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Custom:"
+        }
+        TextField {
             Layout.fillWidth: true
+            readOnly: true
+            text: settings.customScriptFolder
+            ToolTip {
+                text: "Custom script folder"
+            }
+        }
+        Button {
             Layout.alignment: Qt.AlignTop | Qt.AlignRight
-            Label {
-                Layout.alignment: Qt.AlignRight
-                text: "Custom:"
-            }
-            Button {
-                Layout.alignment: Qt.AlignRight
-                tooltip: "Select your custom python script"
-                iconSource: "qrc:///icon/document-open.png"
-                onClicked: selectCustomScriptFolderDialog.open()
-            }
+            tooltip: "Select your custom python script folder"
+            iconSource: "qrc:///icon/document-open.png"
+            onClicked: selectCustomScriptFolderDialog.open()
         }
         Loader {
             id: customScriptTableViewLoader
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.row: 2
+            Layout.column: 1
             Layout.columnSpan: 2
 
             property var scriptModel: customScriptsModel
@@ -136,23 +142,6 @@ Dialog {
                 } );
             }
         }
-
-        Label {
-            Layout.alignment: Qt.AlignRight
-            text: "Path:"
-        }
-        TextField {
-            id: pythonScriptFileText
-            readOnly: true
-            Layout.fillWidth: true
-            placeholderText: "Select python script"
-        }
-        Button {
-            tooltip: "Select your custom python script folder"
-            iconSource: "qrc:///icon/document-open.png"
-            onClicked: selectCustomScriptDialog.open()
-        }
-
         Label {
             Layout.alignment: Qt.AlignRight | Qt.AlignTop
             text: "Description:"
@@ -183,7 +172,6 @@ Dialog {
     }
 
     function update() {
-        pythonScriptFileText.text = pythonScript.pathUrl();
         pythonScriptDescriptionText.update();
         pythonScriptArgsText.text = pythonScript.args().join(" ");
     }
@@ -221,23 +209,6 @@ Dialog {
         onAccepted: {
             settings.customScriptFolder = folder;
             customScriptsModel.folder = folder;
-        }
-    }
-
-    FileDialog {
-        id: selectCustomScriptDialog
-        title: qsTr("Select a python script...")
-        nameFilters: ["Python files (*.py)"]
-        onVisibleChanged: {
-            if (visible)
-                folder = settings.recentScriptFolder
-        }
-        onAccepted: {
-            standardScriptTableViewLoader.item.selection.clear();
-            customScriptTableViewLoader.item.selection.clear();
-            settings.recentScriptFolder = folder;
-            pythonScript.setPathUrl(selectCustomScriptDialog.fileUrl);
-            root.update();
         }
     }
 }
