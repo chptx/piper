@@ -55,9 +55,11 @@ protected:
         EXPECT_EQ(LandmarkTarget::MaskType({true,true,false}), target.mask());
         // check paramter for kriging
         EXPECT_EQ(0.5, target.getKrigingUseBone());
+        EXPECT_EQ(0.5, target.getKrigingUseBone());
         LandmarkTarget const& targetlast = targetList.landmark.back();
         EXPECT_EQ("LandmarkKrigingParam", targetlast.name());
         EXPECT_EQ(0.321, targetlast.getKrigingUseBone());
+        EXPECT_EQ(0.123, targetlast.getKrigingUseSkin());
 
 
     }

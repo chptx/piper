@@ -162,12 +162,15 @@ public:
     double const& getKrigingUseBone() const;
     void setKrigingUseBone(double const& value);
 
+    double const& getKrigingUseSkin() const;
+    void setKrigingUseSkin(double const& value);
+
 
 protected:
     /// the coordinate
     ValueType m_value;
     virtual void doConvertToUnit(units::Length targetLengthUnit);
-    double m_kriging_use_bone;
+    double m_kriging_use_bone, m_kriging_use_skin;
 };
 
 /** A generic class to represent a transformation target.

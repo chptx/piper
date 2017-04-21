@@ -26,6 +26,7 @@
             <value dof="z">120</value>
             <krigingParameter>
                 <use_bone>0.321</use_bone>
+                <use_skin>0.123</use_skin>
             </krigingParameter>
             <landmark>seg_2_dist</landmark>
         </target>

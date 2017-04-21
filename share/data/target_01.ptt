@@ -33,6 +33,7 @@
             <value dof="y">0.</value>
             <krigingParameter>
                 <use_bone>0.321</use_bone>
+                <use_skin>0.123</use_skin>
             </krigingParameter>
             <landmark>LandmarkKrigingParam</landmark>
         </target>

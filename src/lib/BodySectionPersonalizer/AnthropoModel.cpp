@@ -540,7 +540,7 @@ namespace piper
         std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
             std::list<std::string> missingland;
             // replace landname by metadata landname
-            std::map<std::string, std::pair<double, piper::hbm::Coord>> landtarget;
+            std::map<std::string, Landmarkconstraint> landtarget;
             for (auto const& cur : landtargets) {
                 hbm::LandmarkTarget::ValueType coordval = cur.value();
                 if (coordval.size() != 3) {
@@ -559,7 +559,8 @@ namespace piper
                  bool spy=false;
                 for (auto const& cursyn : syn) {
                     if (m_hbm->metadata().hasLandmark(cursyn)) {
-                        landtarget[cursyn] = std::make_pair(cur.getKrigingUseBone(),coord);
+                Landmarkconstraint landconstraint(cursyn, coord, cur.getKrigingUseBone(), cur.getKrigingUseSkin());
+                landtarget[cursyn] = landconstraint;
                 spy = true;
                         break;
                     }
@@ -674,13 +675,21 @@ namespace piper
             return freeland_source;
         }
 
-        std::map<std::string, std::pair<double, piper::hbm::Coord>>const& AnthropoModel::getFreeLandmarksTargets() const {
+        std::map<std::string, Landmarkconstraint>const& AnthropoModel::getFreeLandmarksTargets() const {
             return freeland_target;
         }
 
-        std::map<std::string, std::pair<double, piper::hbm::Coord>>const& AnthropoModel::getSegmentLandmarksTargets() const {
+        std::map<std::string, Landmarkconstraint>const& AnthropoModel::getSegmentLandmarksTargets() const {
             return m_segment_landmarks;
         }
+
+    Landmarkconstraint::Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone, double const& use_skin)
+        : name(name)
+        , coord(coord)
+        , use_bone(use_bone)
+        , use_skin(use_skin)
+    {}
+    
     }
 }
 
