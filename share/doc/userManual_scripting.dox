@@ -9,7 +9,7 @@ The \e scripting capabilities of the PIPER application let the user insert custo
 
 \section secScriptingRun Running a script
 
-From the \e Scripting menu any python script can be run at any time. If the script expects parameters, they can be specified in a space separated list.
+From the \e Scripting menu any python script can be run at any time. If the script expects parameters, they can be specified in a space separated list. A list of standard script is provided with the application (they are located in \c share/python/scripting). Additionnaly the user can set a custom script folder from which the python scripts are listed.
 
 \image html scripting_01.png "Running a python script with arguments"
 \image latex  scripting_01.png "Running a python script with arguments" width=0.3\textwidth

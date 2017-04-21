@@ -54,15 +54,17 @@ namespace piper {
 			// This vector holds the order of BR/joints that need to be repositioned 
 			std::vector<std::string> CLElementVector;
 
-			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
+			// This vector holds the currently calculated values of reposFunc, reposType, reposSide, computedAngle , reposAngle and angleLimit for the current Cl element repositioning
 			std::vector<double> reposParameters;
 
+			//std::pair<std::string, std::string> currentJointAndDOF;
+			
 			// This function calculates 
 			void calculateReposParameters();
 
 			// this function initializes values of currentElementStatus, CLElementVector, degreeOfFreedomForElement
 			void init();
-
+			void hardcodingStuff();
 			void initializeCLElementVector();
 
 			// this functions return the reposFunc, reposType, reposSide, computedAngle and reposAngle for the current Cl element repositioning
@@ -72,8 +74,13 @@ namespace piper {
 			std::map<std::string, int> reposFuncMap;
 			std::map<std::string, int> reposSideMap;
 
+			std::map<std::string, std::vector<int>> reposOrder;
+
 			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
-			std::vector<double> getLandmarkTargetCoordinates(std::string target);
+			hbm::Coord getLandmarkTargetCoordinates(std::string target);
+
+			
+			double calculateAngle(std::vector<hbm::Coord> vector1pts, std::vector<hbm::Coord> vector2pts, std::vector<hbm::Coord> normalpts);
 
         private:
 
@@ -123,7 +130,7 @@ namespace piper {
            Eigen::Quaterniond QuaternionRot(Eigen::Vector3d x1, Eigen::Vector3d y1, Eigen::Vector3d z1,
                                       Eigen::Vector3d x2, Eigen::Vector3d y2, Eigen::Vector3d z2);
 
-		   void hardcodingStuff();
+		   
 
 
         private:

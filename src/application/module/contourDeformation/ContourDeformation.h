@@ -16,6 +16,7 @@
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
 #include "common/MetaEditor.h"
+#include <fstream>
 
 namespace piper {
 	namespace contourdeformation {
@@ -194,10 +195,15 @@ namespace piper {
 			void initializeTargets();
 			void processNextTarget();
 			QList<double> ui_getReposParameters();
+			//QList<QString> ui_getCurrentJointAndDOF();
 
-			QList<QString> runDFSonCLTree();
+			void ui_TestTargetAngleComputation(int currentElement, int currentDof);
+			void TestTargetAngleComputation(int currentElement, int currentDof);
+
 
 			void createSkinHeadNeck();
+
+			void createLandmarkTargetFile();
 
 		signals:
 			void displayChanged();

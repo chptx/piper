@@ -12,16 +12,13 @@ GroupBox {
 	flat: true
     GridLayout {
         anchors.centerIn: parent
+        columns: 7
         ModuleToolWindowButton {
-            Layout.row: 0
-            Layout.column: 0
             iconSource: "qrc:///icon/editor-entity.png"
             tooltip: "Entity Editor"
             toolWindow: editorEntityWindow
         }
         ModuleToolWindowButton {
-            Layout.row: 0
-            Layout.column: 1
             iconSource: "qrc:///icon/editor-landmark.png"
             tooltip: "Landmark Editor"
             toolWindow: editorLandmarkWindow
@@ -36,8 +33,6 @@ GroupBox {
             }
         }
         ModuleToolWindowButton {
-            Layout.row: 0
-            Layout.column: 2
             iconSource: "qrc:///icon/editor-namedmetadata.png"
             tooltip: "NamedMetadata Editor"
             toolWindow: editorGenericMetadataWindow
@@ -59,8 +54,6 @@ GroupBox {
             }
         }
         ModuleToolWindowButton {
-            Layout.row: 1
-            Layout.column: 1
             iconSource: "qrc:///icon/editor-control-point.png"
             tooltip: "Control Point Editor"
             toolWindow: editorControlPointWindow

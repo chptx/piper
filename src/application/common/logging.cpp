@@ -159,8 +159,22 @@ void logPanelMessageHandler(QtMsgType type, const QMessageLogContext &context, c
         Context::instance().importantMessageReceived();
         break;
     }
-//    Context::instance().logMessageChanged();
-    Context::instance().newLogMessage(message);
+    static const int chunkSize = 2048;
+
+    if (message.size() < chunkSize)
+        Context::instance().newLogMessage(message);
+    else {
+        int current_index = 0;
+        while (current_index < message.size()) {
+            int next_index = message.indexOf(",", current_index+chunkSize);
+            if (-1 == next_index)
+                next_index = current_index+chunkSize;
+            else
+                next_index += 1; // infoAppend appends on a new line, to keep the ',' on the same line
+            Context::instance().newLogMessage(message.mid(current_index, next_index-current_index));
+            current_index=next_index;
+        }
+    }
 }
 
 void consoleMessageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)

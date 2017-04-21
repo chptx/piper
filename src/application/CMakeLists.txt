@@ -35,6 +35,7 @@ set(HEADER_FILES
     module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
+    module/contourPersonalization/ContourPersonalization.h
 )
 
 set(SOURCE_FILES
@@ -42,7 +43,7 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/anthropometry/AnthropometryModule.cpp
     module/kriging/Kriging.cpp
-	module/kriging/KrigingModule.cpp
+    module/kriging/KrigingModule.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
     module/bodyDimTargetGen/BodyDimTargetGen.cpp
@@ -55,6 +56,7 @@ set(SOURCE_FILES
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
+	module/contourPersonalization/ContourPersonalization.cpp
 )
 
 set(QML_FILES
@@ -114,6 +116,7 @@ set(QML_FILES
     qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
     qml/Piper/BetaLabel.qml
+    qml/Piper/ConfidenceLabel.qml
     qml/Piper/qmldir
 #
 # PiperSofa qml module
@@ -182,9 +185,10 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
     module/BodySectionPersonalizing/BodySegment.qml
-    module/contourDeformation/contourDeformation.qml
+    module/contourDeformation/contourDeformation.qml	
     module/contourDeformation/PersonalizationWindow.qml
     module/contourDeformation/RepositioningWindow.qml
+    module/contourPersonalization/ContourPersonalization.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml

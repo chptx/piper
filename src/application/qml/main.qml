@@ -693,6 +693,16 @@ ApplicationWindow {
                 sofaLoadModule(physScalingAction);
             }
         }
+        ModuleAction {
+            id: contourPersonalizationAction
+            checkable: true
+            text: "Perso"
+            letter: "P"
+            color: "limegreen"
+            tooltip: "Contour Personalization"
+            moduleSource: "qrc:///module/contourPersonalization/ContourPersonalization.qml"
+            onTriggered: defaultLoadModule(contourPersonalizationAction)
+        }
     }
 
             

@@ -17,6 +17,8 @@ Please refer to \ref secModulePositioningIntro for a general introduction.
 
 \author Thomas Lemaire - INRIA
 
+\tableofcontents
+
 \section secModulePhysPosiInterMetadata Metadata
 - \ref secFrameworkMetadataEntity
   - <b>[REQUIRED]</b> \e Bones and a single \e Skin or a set of skin entities including <em>Skin_of_head, Skin_of_body_proper, Skin_of_{left,right}_free_upper_limb and Skin_of_{left,right}_free_lower_limb</em> (see the \ref secModulePhysPosiInterHowTo).
@@ -129,12 +131,31 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
 \subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
 - \b Metadata: 
   - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+  - the \e Pelvic_skeleton entity is required
   - the \e gravity vector
+- <b>Intended use</b>: 
+  - The spine predictor is to be used as a quick and easy physiological pre-positioning tool for the spine segment.
+  - A possible workflow may be e.g. to use the spine predictor to predict a flexed forward posture and to any other option (e.g. direct Joint angle definition or frame controller control followed by positioning) to modify the orientation of the head or cervical spine (e.g. to ensure horizontal vision), or to adapt the spinal shape locally (e.g. to a given seat).
 
-The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture. Additionnaly the posture can be \e aligned on the vertical by a rotation of the pelvis. In that case a \ref secPhysPosiInterFrame is added to constrain the pelvis absolute orientation. The vertical is taken as the \e gravity vector, and if not defined, the world \e z vector is considered.
+The spine predictor computes a likely shape of the spine, in a sagittal plane defined by the pelvis, specified by a <em>posture value</em> (<em>Target posture</em> cursor in the range [-0.2 1.2]) between two known physiological source and target postures. As these postures global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
+
+Alternatively, the spine resulting from the posture value can be aligned to the initial L5 vertebra (<em>align on gravity</em> option \e off). In this case, the resulting posture is not ‘likely’ in the sense that the spinal shape is not associated with a likely global orientation of the pelvis. Nevertheless, it remains a physiologically acceptable solution among others, thus allowing to define a range of possible spinal postures while keeping the pelvis in its initial orientation.
 
 \image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
 \image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
+
+Lateral flexion is controlled independently by entering angles in the \e thoraco-lumbar and \e cervical fields. Max. values for these angles are constrained by the physiological lateral Range of Motion (RoM) of the spine. Thoraco-lumbar and cervical curvature prediction are based on published kinematic coordination laws for the spine in lateral flexion. However results of this prediction (including when used in combination with the above presented interpolation in the sagittal plane) are not considered to be more ‘likely’ than others as they do not rely on reference postural knowledge.
+
+Additionally, a visual cue (colored circle) and text information is provided to the user as an indicative level of confidence for the prediction, as follows:
+- Green circle / ‘high’: this is the case when the transformation is applied in the sagittal plane, within the [0 1] interval for <em>Target posture</em> interpolation.
+- Orange circle / ‘medium’: this is the case if:
+  - The transformation is applied in the sagittal plane within the [-0.1 0] or [1 1.1] intervals for <em>Target posture</em> interpolation,
+  - OR The transformation is applied outside of the sagittal plane within the following lateral flexion RoM limits: +/- 7.4° for the cervical angle and +/- 27.7° for the TL angle.
+- Red circle / ‘low’: this is the case if:
+  - The transformation is applied in the sagittal plane within the [-0.2 -0.1[ or ]1.1 1.2] intervals for <em>Target posture</em> interpolation,
+  - OR Any other combination.
+If the <em>align on gravity</em> option is \e off, these levels of confidence concern only the resulting curvature of the spine and the fact that those are within measured RoMs. If it is \e on, they will also give an indication on the likeliness of the posture (i.e. including spinal curvatures and rotation of the pelvis) based on the source and target end-postures.
+
 
 \section secModulePhysPosiInterDisplay Display settings
 
