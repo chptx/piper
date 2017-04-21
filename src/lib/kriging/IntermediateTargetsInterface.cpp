@@ -402,12 +402,19 @@ namespace piper
         if (!m_bonesTransValid)
         {
             initDeformation(false);
-            VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
             if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
             {
-                m_bonesSource.clear();
+                VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
+                std::map<Id, bool> boneNodesMap;
                 for (Id id : boneNodeIds)
-                    m_bonesSource.setEntity(m_hbm->fem().getNodes().getEntity(id));
+                    boneNodesMap[id] = true;
+                m_bonesSource.clear();
+                Nodes n = m_hbm->fem().getNodes();
+                for (NodePtr node : n)
+                {
+                    if (boneNodesMap[node->getId()])
+                        m_bonesSource.setEntity(node);
+                }
             }
             m_bonesTransformed.clear();
             m_bonesTransformed.makeCopy(m_bonesSource);
