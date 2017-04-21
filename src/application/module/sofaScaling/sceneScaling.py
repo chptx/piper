@@ -50,7 +50,8 @@ def createSceneAndController(rootNode):
         for mesh in solid.mesh:
             skinEntities.append(mesh.name)
     skinMeshLoader = SofaPython.Tools.meshLoader(dataNode, listToStr(skinEntities))
-    sfMesh.addEnvelop(solid.id, skinMeshLoader)
+    skinMeshClosing = dataNode.createObject("MeshClosingEngine", name="closing", inputPosition="@"+skinMeshLoader.getPathName()+".position", inputTriangles="@"+skinMeshLoader.getPathName()+".triangles", inputQuads="@"+skinMeshLoader.getPathName()+".quads")
+    sfMesh.addEnvelop(solid.id, skinMeshClosing)
     for solid in model.getSolidsByTags({"bone"}):
         for mesh in solid.mesh:
             sfMesh.addInnerPoints(solid.id, SofaPython.Tools.meshLoader(dataNode, mesh.name))
@@ -60,7 +61,7 @@ def createSceneAndController(rootNode):
 
     lsDof = LinearSubspace.API.LSDof(sfMesh)
     # add all bone nodes to a single affine
-    boneIndices = lsDof.node.createObject("GenerateIndicesRangeEngine", template="Vec3", name="boneIndices", startIndexAsVectorSize="@"+skinMeshLoader.getPathName()+".position", sizeAsVectorSize = "@"+sfMesh.mergeInnerPoints.getPathName()+".position")
+    boneIndices = lsDof.node.createObject("GenerateIndicesRangeEngine", template="Vec3", name="boneIndices", startIndexAsVectorSize="@"+skinMeshClosing.getPathName()+".position", sizeAsVectorSize = "@"+sfMesh.mergeInnerPoints.getPathName()+".position")
     lsDof.addAffineFromExternalRoi(boneIndices.getPathName()+".indices")
     lsDof.addPointFromEnvelopSampler( piper.sofa.project().moduleParameter().getUInt("PhysScale", "nbPointHandles") )
     lsDof.addMechanicalObjects()
