@@ -10,7 +10,7 @@ ModuleToolWindow {
     id: root
     title: "Target Based Personalization"
     minimumHeight: 400
-    minimumWidth: 600
+    minimumWidth: 810
     property int nb: 0
 
     MessageDialog {

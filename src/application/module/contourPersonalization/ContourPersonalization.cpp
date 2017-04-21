@@ -212,26 +212,24 @@ namespace piper {
 		void ContourPersonalization::personalizeTargets(){
 			pInfo() << START << "Personalization Started";
 			if (!Context::instance().project().model().empty()) {
-				// Personalizing Circumference Targets
-				resetContours();
-				scaleTargetContourBR();
+				std::vector<std::string> updatedContourBR;
+				std::vector<std::string> translatedContourBR;
 				for (auto const& dim : contourBRCircumferenceAnsur) {
-					auto contours = getBRContours(dim.first);
-					if (contours.size() >= 2){
-						QString name = QString::fromStdString(contours.at(0));
-						personalize(name, false, false, false);
-					}
+					updatedContourBR.push_back(dim.first);
 				}
-				refreshDisplay();
-				// Personalizing Length Targets
-				resetContours();
-				scaleTargetContourBRLength();
 				for (auto const& dim : contourBRLengthAnsur) {
-					auto contours = getBRContours(dim.first);
-					if (contours.size() >= 2){
-						QString name = QString::fromStdString(contours.at(0));
-						personalize(name, false, true, false);
-					}
+					updatedContourBR.push_back(dim.first);
+					translatedContourBR.push_back(dim.first);
+				}
+
+				//Removing Duplicates
+				set<std::string> s(updatedContourBR.begin(), updatedContourBR.end());
+				updatedContourBR.assign(s.begin(), s.end());
+
+				// Personalize
+				for (auto const& br_name : updatedContourBR) {
+					bool translate = std::find(translatedContourBR.begin(), translatedContourBR.end(), br_name) != translatedContourBR.end();
+					personalize(QString::fromStdString(br_name), true, translate, false);
 				}
 				refreshDisplay();
 			}
