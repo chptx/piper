@@ -31,9 +31,10 @@ set(HEADER_FILES
     module/BodySectionPersonalizing/AnthropoModelDisplay.h
     module/BodySectionPersonalizing/AnthropoTree.h
     module/BodySectionPersonalizing/AnthropoTreeItem.h
-	module/contourDeformation/ContourDeformation.h
+	module/contourDeformation/ContourDeformation.h	
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
+	module/contourPersonalization/ContourPersonalization.h
 )
 
 set(SOURCE_FILES
@@ -53,6 +54,7 @@ set(SOURCE_FILES
     module/contourDeformation/ContourDeformation.cpp
     module/contourDeformation/ContourGen.cpp
     module/contourDeformation/TargetSynth.cpp
+	module/contourPersonalization/ContourPersonalization.cpp
 )
 
 set(QML_FILES
@@ -152,9 +154,10 @@ set(QML_FILES
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
     module/BodySectionPersonalizing/BodySegment.qml
-	module/contourDeformation/contourDeformation.qml
+	module/contourDeformation/contourDeformation.qml	
 	module/contourDeformation/PersonalizationWindow.qml
-	module/contourDeformation/RepositioningWindow.qml	
+	module/contourDeformation/RepositioningWindow.qml
+	module/contourPersonalization/ContourPersonalization.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml

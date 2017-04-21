@@ -11,16 +11,13 @@ GroupBox {
     title: "Metadata Editor"
     GridLayout {
         anchors.centerIn: parent
+        columns: 7
         ModuleToolWindowButton {
-            Layout.row: 0
-            Layout.column: 0
             iconSource: "qrc:///icon/editor-entity.png"
             tooltip: "Entity Editor"
             toolWindow: editorEntityWindow
         }
         ModuleToolWindowButton {
-            Layout.row: 0
-            Layout.column: 1
             iconSource: "qrc:///icon/editor-landmark.png"
             tooltip: "Landmark Editor"
             toolWindow: editorLandmarkWindow
@@ -35,15 +32,11 @@ GroupBox {
             }
         }
         ModuleToolWindowButton {
-            Layout.row: 0
-            Layout.column: 2
             iconSource: "qrc:///icon/editor-namedmetadata.png"
             tooltip: "NamedMetadata Editor"
             toolWindow: editorGenericMetadataWindow
         }
         ModuleToolWindowButton {
-            Layout.row: 1
-            Layout.column: 0
             iconSource: "qrc:///icon/editor-joint.png"
             tooltip: "Joint Editor"
             toolWindow: editorJointWindow
@@ -58,8 +51,6 @@ GroupBox {
             }
         }
         ModuleToolWindowButton {
-            Layout.row: 1
-            Layout.column: 1
             iconSource: "qrc:///icon/editor-control-point.png"
             tooltip: "Control Point Editor"
             toolWindow: editorControlPointWindow
@@ -76,8 +67,6 @@ GroupBox {
         }
         ModuleToolWindowButton {
             visible: false
-            Layout.row: 1
-            Layout.column: 1
             iconSource: "qrc:///icon/editor-frame.png"
             tooltip: "Frame Editor"
             toolWindow: editorFrameWindow

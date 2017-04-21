@@ -8,7 +8,7 @@ GroupBox
     GridLayout
     {
         anchors.centerIn: parent
-        columns: 3
+        columns: 7
         ModuleToolWindowButton
         {
             iconSource: "qrc:///icon/display-entity.png"
@@ -88,8 +88,6 @@ GroupBox
         }
         ModuleToolWindowButton
         {
-            Layout.row: 2
-            Layout.column : 0
             iconSource: "qrc:///icon/display-control-point.png"
             tooltip: "Control Points"
             toolWindow: displayControlPointWindow
@@ -104,11 +102,15 @@ GroupBox
                 }
             }
         }
+        /*
         ModuleToolWindowButton
         {
+<<<<<<< HEAD
             visible: false
             Layout.row: 2
             Layout.column : 1
+=======
+>>>>>>> 85bb5f9d1dc10dd4cc1a949153d35579e7dab4cd
             iconSource: "qrc:///icon/display-target.png"
             tooltip: "Target"
             toolWindow: displayTargetWindow
@@ -122,7 +124,7 @@ GroupBox
                     contextMetaManager.setDisplayModeActive(32, false); // turn off point display
                 }
             }
-        }
+        }*/
 //        ModuleToolWindowButton
 //        {
 //            Layout.row: 2
