@@ -265,7 +265,7 @@ namespace piper
 
     void IntermediateTargetsInterface::createNuggetMapSkin(vtkSmartPointer<vtkPolyData> skinMesh)
     {
-        if ((vtkIdType)smartNuggets.size() >= skinMesh->GetNumberOfPoints() && m_smartUseSkin)
+        if ((vtkIdType)smartNuggets.size() >= skinMesh->GetNumberOfPoints() && m_intermUseSkin)
         {
             vtkSmartPointer<vtkDoubleArray> nuggetMap = vtkSmartPointer<vtkDoubleArray>::New();
             nuggetMap->SetNumberOfTuples(skinMesh->GetNumberOfPoints());
@@ -285,7 +285,7 @@ namespace piper
 
     void IntermediateTargetsInterface::createDecimationMapSkin(vtkSmartPointer<vtkPolyData> skinMesh)
     {
-        if (m_smartUseSkin && m_decimationValid)
+        if (m_intermUseSkin && m_decimationValid)
         {
             vtkSmartPointer<vtkBitArray> deciMap = vtkSmartPointer<vtkBitArray>::New();
             deciMap->SetNumberOfTuples(skinMesh->GetNumberOfPoints());
@@ -305,7 +305,7 @@ namespace piper
 
     vtkSmartPointer<vtkDoubleArray> IntermediateTargetsInterface::createNuggetMapBones()
     {
-        if (m_smartUseBones && !smartNuggets.empty() && !m_useDefaultNugget)
+        if (m_intermUseBones && !smartNuggets.empty() && !m_useDefaultNugget)
         {
             vtkSmartPointer<vtkDoubleArray> nuggetMap = vtkSmartPointer<vtkDoubleArray>::New();
             vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
@@ -331,7 +331,7 @@ namespace piper
 
     vtkSmartPointer<vtkBitArray> IntermediateTargetsInterface::createDecimationMapBones()
     {
-        if (m_smartUseBones && m_decimationValid)
+        if (m_intermUseBones && m_decimationValid)
         {
             vtkSmartPointer<vtkBitArray> deciMap = vtkSmartPointer<vtkBitArray>::New();
             vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
@@ -404,14 +404,14 @@ namespace piper
     {
         if (m_skinAndBonesPointsSrc == NULL || m_skinAndBonesTargetPoints == NULL)
         {
-            if (m_smartUseSkin)
+            if (m_intermUseSkin)
                 scaleSkin();
             else
             {
                 m_skinSource.clear();
                 m_skinTransformed.clear();
             }
-            if (m_smartUseBones)
+            if (m_intermUseBones)
                 scaleBones();
             else
             {

@@ -36,27 +36,6 @@ ModuleToolWindow
                     GridLayout
                     {                 
                         columns: 2
-                        Label
-				        {
-                            Layout.row: 0
-                            Layout.column : 0
-					        text : qsTr("Scale factor (multiplies the nugget): ")
-				        }
-				        TextField
-				        {
-                            Layout.row: 0
-                            Layout.column : 1
-					        id: param_Kriging_nuggetScaleSkin
-                            validator : DoubleValidator{ bottom: 0; }
-					        font.pointSize : 9
-                            horizontalAlignment : Text.AlignRight
-                            text: qsTr("1")
-                            onTextChanged :
-                            {
-                                if (acceptableInput && _kriging)
-                                    _kriging.nuggetScaleSkin = parseFloat(text);
-                            }
-				        }
                         CheckBox
                         {
                             Layout.columnSpan: 2
@@ -97,28 +76,7 @@ ModuleToolWindow
                     title : qsTr("Intermediate bones target")
                     GridLayout
                     {
-                        columns: 2
-                        Label
-				        {
-                            Layout.row: 0
-                            Layout.column : 0
-					        text : qsTr("Scale factor (multiplies the nugget): ")
-				        }
-				        TextField
-				        {
-                            Layout.row: 0
-                            Layout.column : 1
-					        id: param_Kriging_nuggetScaleBones
-                            validator : DoubleValidator{ bottom: 0; }
-					        font.pointSize : 9
-                            horizontalAlignment : Text.AlignRight
-                            text: qsTr("1")
-                            onTextChanged :
-                            {
-                                if (acceptableInput && _kriging)
-                                    _kriging.nuggetScaleBones = parseFloat(text);
-                            }
-				        }
+                        columns: 2                        
                         CheckBox
                         {
                             Layout.columnSpan: 2
@@ -232,14 +190,56 @@ ModuleToolWindow
                     id: nuggetGroupBox
                     Layout.fillWidth: true
                     title: qsTr("Nugget")                    
-                    ColumnLayout
+                    GridLayout
                     {
-                        Layout.fillWidth: true
+                        columns: 2
+                        Label
+				        {
+                            Layout.row: 0
+                            Layout.column : 0
+					        text : qsTr("Skin scale (multiplies the nugget on skin points): ")
+				        }
+				        TextField
+				        {
+                            Layout.row: 0
+                            Layout.column : 1
+					        id: param_Kriging_nuggetScaleSkin
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("1")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _kriging)
+                                    _kriging.nuggetScaleSkin = parseFloat(text);
+                            }
+				        }
+                        Label
+				        {
+                            Layout.row: 1
+                            Layout.column : 0
+					        text : qsTr("Bones scale (multiplies the nugget on bones points): ")
+				        }
+				        TextField
+				        {
+                            Layout.row: 1
+                            Layout.column : 1
+					        id: param_Kriging_nuggetScaleBones
+                            validator : DoubleValidator{ bottom: 0; }
+					        font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("1")
+                            onTextChanged :
+                            {
+                                if (acceptableInput && _kriging)
+                                    _kriging.nuggetScaleBones = parseFloat(text);
+                            }
+				        }
                         LabeledSlider
                         {
                             //tooltip: qsTr("The importance of bone/skin, i.e. which should be respected more. At 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.")
                             id : param_Kriging_nuggetBoneWeight
-                            Layout.alignment: Qt.AlignRight
+                            Layout.row: 2
 					        sliderMaxValue: 1
 					        sliderMinValue: 0.0
 					        sliderStep: 0.05
@@ -253,12 +253,14 @@ ModuleToolWindow
                         }
                         Button
                         {
+                            Layout.row: 3
                             action: computeNuggetsAction
                             tooltip: qsTr("Computes nuggets on control points of intermediate targets based on deviation from (local) mean of displacement - points with large deviation will be assigned high nugget (red color), small deviation low nugget (blue). White color is used for points that are not control points (were decimated).")
                             Layout.fillWidth: true
                         }
                         CheckBox
                         {
+                            Layout.row: 4
                             id: visNuggetCheckbox
                             enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")

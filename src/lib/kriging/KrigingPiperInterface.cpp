@@ -1368,6 +1368,97 @@ namespace piper
 
     }
 
+    void KrigingPiperInterface::applyDeformation(hbm::VCoord& srcNodes, hbm::VCoord* outputNodes)
+    {
+        if (srcNodes.size() == 0 || krigingDeformer == nullptr)
+            throw std::runtime_error("Error, srcNodes matrix is empty or compute was not performed");
+
+        try{
+            srcMesh->resize(srcNodes.size(), 3);
+            destMesh->resize(srcNodes.size(), 3);
+        }
+        catch (std::bad_alloc e)
+        {
+            std::string msg("Bad Alloc creating srcMesh destMesh in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            throw std::runtime_error(msg.c_str());
+        }
+
+#ifndef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+        int max_threads = omp_get_max_threads();
+        std::vector<std::tuple<hbm::VCoord::iterator, hbm::VCoord::iterator, int> > chunks;
+        chunks.reserve(max_threads);
+        int chunk_size = (int)(srcNodes.size() / max_threads); // chunk size cant be over the size of int anyway
+        auto cur_iter = srcNodes.begin();
+        for (int i = 0; i < max_threads - 1; ++i)
+        {
+            auto last_iter = cur_iter;
+            std::advance(cur_iter, chunk_size);
+            chunks.push_back(std::make_tuple(last_iter, cur_iter, i*chunk_size));
+        }
+        chunks.push_back(std::make_tuple(cur_iter, srcNodes.end(), (max_threads - 1)*chunk_size));
+
+#pragma omp parallel shared(chunks)
+        {
+#pragma omp for
+            for (int i = 0; i < max_threads; ++i){
+                int j = std::get<2>(chunks[i]);
+                for (auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it, ++j){
+                    (*srcMesh)(j, 0) = (*it)(0);
+                    (*srcMesh)(j, 1) = (*it)(1);
+                    (*srcMesh)(j, 2) = (*it)(2);
+                }
+            }
+        }
+#else
+        int i = 0;
+        for (hbm::VCoord::iterator it = srcNodes.begin(); it != srcNodes.end(); ++it, ++i){
+            (*srcMesh)(i, 0) = (*it)(0);
+            (*srcMesh)(i, 1) = (*it)(1);
+            (*srcMesh)(i, 2) = (*it)(2);
+        }
+#endif
+
+        if (!krigingDeformer->ApplyDeformationDense(srcMesh, destMesh))
+            throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
+
+
+#ifndef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+        chunks.clear();
+        chunks.reserve(max_threads);
+        chunk_size = (int)(outputNodes->size() / max_threads);
+        cur_iter = outputNodes->begin();
+        for (int i = 0; i < max_threads - 1; ++i)
+        {
+            auto last_iter = cur_iter;
+            std::advance(cur_iter, chunk_size);
+            chunks.push_back(std::make_tuple(last_iter, cur_iter, i*chunk_size));
+        }
+        chunks.push_back(std::make_tuple(cur_iter, outputNodes->end(), (max_threads - 1)*chunk_size));
+
+#pragma omp parallel shared(chunks)
+        {
+#pragma omp for
+            for (int i = 0; i < max_threads; ++i){
+                int j = std::get<2>(chunks[i]);
+                for (auto it = std::get<0>(chunks[i]); it != std::get<1>(chunks[i]); ++it, ++j)
+                {
+                    (*it)(0) = (*destMesh)(j, 0);
+                    (*it)(1) = (*destMesh)(j, 1);
+                    (*it)(2) = (*destMesh)(j, 2);
+                }
+            }
+        }
+#else
+        i = 0;
+        for (hbm::VCoord::iterator it = outputNodes->begin(); it != outputNodes->end(); ++it, ++i){
+            (*it)(0) = (*destMesh)(i, 0);
+            (*it)(1) = (*destMesh)(i, 1);
+            (*it)(2) = (*destMesh)(i, 2);
+        }
+#endif
+
+    }
+
     double KrigingPiperInterface::getReprojectionRelativeError(){
         if (srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size() == 0 || krigingDeformer == nullptr)
             throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");

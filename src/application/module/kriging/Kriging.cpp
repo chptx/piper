@@ -179,13 +179,13 @@ namespace piper {
         {
             if (useBones == useSkin)
             {
-                m_kriging->setUseSmartKrigingBones(true);
-                m_kriging->setUseSmartKrigingSkin(true);
+                m_kriging->setUseIntermediateBones(true);
+                m_kriging->setUseIntermediateSkin(true);
             }
             else
             {
-                m_kriging->setUseSmartKrigingBones(useBones);
-                m_kriging->setUseSmartKrigingSkin(useSkin);
+                m_kriging->setUseIntermediateBones(useBones);
+                m_kriging->setUseIntermediateSkin(useSkin);
             }
             resetKrigingTargets();
         }

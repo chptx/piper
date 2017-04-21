@@ -97,6 +97,7 @@ namespace piper
         void clearSystemMatrix();
 
         void applyDeformation(hbm::Nodes& srcNodes, hbm::Nodes* outputNodes);
+        void applyDeformation(hbm::VCoord& srcNodes, hbm::VCoord* outputNodes);
 
         /// <summary>
         /// Performs kriging in a box over the specified boxes. The result (i.e. new node positions) is written directly

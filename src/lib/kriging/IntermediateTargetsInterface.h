@@ -181,13 +181,20 @@ namespace piper
         KrigingPiperInterface *getKrigingInterfaceEuclidBones() { return &m_krigingEuclidBones; }
         KrigingPiperInterface *getKrigingInterfaceGeodesic() { return &m_krigingGeodesic; }
 
-        // sets whether bones should be used as a target for doing smart kriging or not.
-        // Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
-        void setUseSmartKrigingBones(bool flag) { this->m_smartUseBones = flag; }
+        /// <summary>
+        /// Sets whether bones should be used as an intermediate target.
+        /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
+        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; }
+        
+        /// <summary>
+        /// Sets whether skin should be used as an intermediate target.
+        /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
+        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; }
 
-        // sets whether skin should be used as a target for doing smart kriging or not.
-        // Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
-        void setUseSmartKrigingSkin(bool flag) { this->m_smartUseSkin = flag; }
 
         /// <summary>
         /// Creates a scalar pointData vtkDoubleArray _PIPER_NUGGET_MAP for the provided skin mesh containing the computed nuggets.
@@ -218,7 +225,7 @@ namespace piper
         KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
-        bool m_smartUseBones = true, m_smartUseSkin = true;
+        bool m_intermUseBones = true, m_intermUseSkin = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false;
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
