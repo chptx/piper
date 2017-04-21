@@ -540,7 +540,7 @@ namespace piper
         std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
             std::list<std::string> missingland;
             // replace landname by metadata landname
-            std::map<std::string, piper::hbm::Coord> landtarget;
+            std::map<std::string, std::pair<double, piper::hbm::Coord>> landtarget;
             for (auto const& cur : landtargets) {
                 hbm::LandmarkTarget::ValueType coordval = cur.value();
                 if (coordval.size() != 3) {
@@ -559,7 +559,7 @@ namespace piper
                  bool spy=false;
                 for (auto const& cursyn : syn) {
                     if (m_hbm->metadata().hasLandmark(cursyn)) {
-                        landtarget[cursyn] = coord;
+                        landtarget[cursyn] = std::make_pair(cur.getKrigingUseBone(),coord);
                 spy = true;
                         break;
                     }
@@ -576,6 +576,10 @@ namespace piper
                     throw std::runtime_error(str.str().c_str());
                 }
             }
+    for (auto const& cur : used_landmarks) {
+        m_segment_landmarks[cur] = landtarget[cur];
+    }
+
             // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
             freeland_source.clear();
             freeland_target.clear();
@@ -666,12 +670,19 @@ namespace piper
             m_krigingInterface->sourcesReset();
         }
 
-        std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() {
+        std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() const {
             return freeland_source;
         }
 
-        std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksTargets() {
+        std::map<std::string, std::pair<double, piper::hbm::Coord>>const& AnthropoModel::getFreeLandmarksTargets() const {
             return freeland_target;
+        }
+
+        std::map<std::string, std::pair<double, piper::hbm::Coord>>const& AnthropoModel::getSegmentLandmarksTargets() const {
+            return m_segment_landmarks;
         }
     }
 }
+
+
+

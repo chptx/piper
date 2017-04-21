@@ -2,7 +2,7 @@
 
 <!ELEMENT target (name,units?,value*,
        ((bone) |
-        (landmark) |
+        (krigingParameter?,landmark) |
         (joint) |
         (isRelative?,frameSource,frameTarget) |
         (hbmparameter) |
@@ -27,6 +27,8 @@
 
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
+<!ELEMENT krigingParameter (use_bone)>
+<!ELEMENT use_bone (#PCDATA)>
 
 <!-- target type joint -->
 <!ELEMENT joint (#PCDATA)>

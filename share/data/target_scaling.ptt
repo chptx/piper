@@ -24,6 +24,9 @@
             <value dof="y">-19.8439</value>
             <value dof="z">72.5907</value>
             <landmark>end_seg2</landmark>
+             <krigingParameter>
+                <use_bone>0.321</use_bone>
+            </krigingParameter>
         </target>
         <target type="Landmark">
             <name>point_inf</name>

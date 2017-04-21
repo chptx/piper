@@ -149,10 +149,13 @@ namespace piper {
 
             void clearTargetsValue();
 
-            // get freee landmarks  coordinates on current hbm
-            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksSource();
+            // get source free landmarks  coordinates on current hbm
+            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksSource() const;
             // get freee landmarks target 
-            std::map<std::string, piper::hbm::Coord>const& getFreeLandmarksTargets();
+            std::map<std::string, std::pair<double, piper::hbm::Coord>>const& getFreeLandmarksTargets() const;
+
+            // get segment landmarks target 
+            std::map<std::string, std::pair<double, piper::hbm::Coord>>const& getSegmentLandmarksTargets() const;
 
             
             /// <summary>
@@ -182,7 +185,8 @@ namespace piper {
             std::string m_controlpointset;
             std::shared_ptr<IntermediateTargetsInterface> m_krigingInterface;
             bool m_sourceCPsValid = false, m_targetCPsValid = false;
-            std::map<std::string, piper::hbm::Coord> freeland_source, freeland_target;
+            std::map<std::string, piper::hbm::Coord> freeland_source;
+            std::map<std::string, std::pair<double, piper::hbm::Coord>> freeland_target, m_segment_landmarks;
             double m_globalNugget = 0;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
