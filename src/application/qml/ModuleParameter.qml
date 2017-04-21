@@ -64,7 +64,7 @@ Dialog {
                 "Voxel size for geometry rasterization in the 3D grid",
                 "Enable voxel size scaling with HBM height",
                 "HBM reference height to scale the voxel size",
-                "Number of vertices considered for each collision",
+                "Number of vertices considered for each collision (0 to keep them all)",
                 "Add an offset to collision computation (bone, capsule, ligament)",
                 "Number of affine frames sampled per articular capsule",
                 "Enable the distance constraints between the patella and the tibial tuberosity",
@@ -207,7 +207,7 @@ Dialog {
                      }
                      SpinBox {
                          id: param_PhysPosi_boneCollisionNbVertex
-                         minimumValue: 1
+                         minimumValue: 0
                          maximumValue: 10000
                          decimals: 0
                          stepSize: 1

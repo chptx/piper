@@ -137,14 +137,17 @@ ModuleToolWindow {
         }
         SpinBox {
             id: collisionNbVertex
-            minimumValue: 1
+            minimumValue: 0
             maximumValue: 10000
             decimals: 0
             stepSize: 1
             onValueChanged: {
                 if (sofaScene.ready)
                     sofaScene.sofaPythonInteractor.call("simulationControlInteractor", "setCollisionNbVertex", value);
-            }            
+            }
+            ToolTip {
+                text: "Number of vertices considered for each collision (0 to keep them all)"
+            }
         }
         Label {
             Layout.alignment: Qt.AlignRight
