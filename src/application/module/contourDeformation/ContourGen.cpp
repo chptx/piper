@@ -6,7 +6,7 @@
 #define FOOT_CONTOUR_COUNT 20
 #define SKIP_CONTOUR 4
 #define THORAX_CONTOUR_COUNT 12
-#define NECK_CONTOUR_COUNT 5
+#define NECK_CONTOUR_COUNT 7
 using namespace std;
 
 
