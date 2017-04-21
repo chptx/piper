@@ -3821,8 +3821,8 @@ namespace piper {
 				//}
 
 				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				return list;
-			}
+            }
+            return list;
 		}
 
 		void ContourDeformation::createSkinHeadNeck(){
