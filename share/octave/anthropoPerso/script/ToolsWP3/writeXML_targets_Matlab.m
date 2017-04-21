@@ -75,7 +75,7 @@ end
 function [tgtList_node,docNode]=add_tgt_node(RefCodeANSUR,valueTarget,unitTarget,postureTarget,tgtList_node,docNode)
 
 tgt_node = docNode.createElement('target');
-tgt_node.setAttribute('type','AnthropometricSectionDimensions');
+tgt_node.setAttribute('type','AnthropometricDimension');
 tgtname_node = docNode.createElement('name');
 tgtname_node.appendChild(docNode.createTextNode(RefCodeANSUR));
 tgtunits_node = docNode.createElement('units');
