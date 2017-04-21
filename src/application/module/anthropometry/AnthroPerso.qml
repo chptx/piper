@@ -1409,7 +1409,7 @@ ModuleToolWindow
 		}
 		if(setPredictorvalues_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false){
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && openExistingRegFile_radio.checked === false){
 				warningSelectDataset_label.visible = true
 			}
 			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (selectedPredictorItemsList.length ===0 || selectedMeasureOfInterestItemsList.length  ===0 )))
