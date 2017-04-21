@@ -478,13 +478,13 @@ namespace piper {
             m_modelDimensionSection->construct(m_anthropoModel, selected_dim);
             // segment, section list
             std::vector<std::string> vlistseg, vlistsec;
-            vlistseg.push_back("Select");
+            //vlistseg.push_back("Select");
             std::set<std::string> const vbodysegment = m_anthropoModel.listAnthropoBodySegment();
             vlistseg.insert(vlistseg.end(), vbodysegment.begin(), vbodysegment.end());
             m_listBodySegment->init(vlistseg);
             emit this->listBodySegmentChanged();
             m_listBodysection->clear();
-            vlistsec.push_back("Select");
+            //vlistsec.push_back("Select");
             std::set<std::string> const& vbodysection = m_anthropoModel.listAnthropoBodySection();
             vlistsec.insert(vlistsec.end(), vbodysection.begin(), vbodysection.end());
             m_listBodysection->init(vlistsec);
