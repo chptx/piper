@@ -268,33 +268,85 @@ ModuleToolWindow {
                         }
                     }
                 }
-                Button {
-                    Layout.columnSpan: 2
+
+                Label {
                     Layout.alignment: Qt.AlignRight
-                    text: "Update"
-                    tooltip: "Update the target spine posture"
-                    enabled: sourcePosture.currentIndex !== targetPosture.currentIndex && latFlexC.acceptableInput && latFlexTL.acceptableInput
-                    onClicked: {
-                        var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
-                        var inputGravityFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_gravity.dat";
-                        if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
-                            && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
-                            // context.octaveProcessPtr(),
-                            spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, parseFloat(latFlexTL.text), parseFloat(latFlexC.text), context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                    text:"Target display:"
+                }
+                RowLayout {
+                    ExclusiveGroup { id: targetDisplayType }
+                    RadioButton {
+                        text: "Absolute spline"
+                        checked: true
+                        exclusiveGroup: targetDisplayType
+                        onCheckedChanged: {
+                            if (checked)
+                                sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setShowTarget", "absolute");
+                        }
+                        ToolTip {
+                            text: "Absolute target spline as computed by the predictor"
                         }
                     }
-                    Connections {
-                        target: spinePredictor
-                        onComputeFinished: {
-                            sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
-                                                                context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
-                                                                context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
-                            distanceItem.updateDistance();
-                            if (null !== pelvicOrientationController) {
-                                var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
-                                for (var i=0; i<3; ++i)
-                                    pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
-                                context.logInfo("Pelvic orientation target updated");
+                    RadioButton {
+                        text: "Simulation spline"
+                        exclusiveGroup: targetDisplayType
+                        onCheckedChanged: {
+                            if (checked)
+                                sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setShowTarget", "simulation");
+                        }
+                        ToolTip {
+                            text: "Simulation target spline attached to the pelvis as used by the simulation"
+                        }
+                    }
+                }
+                Item {
+                    Layout.columnSpan: 2
+                    width: 10
+                    height: 10
+                }
+
+                RowLayout {
+                    Layout.columnSpan: 2
+
+                    ConfidenceLabel {
+                        id: confidenceLabel
+                        highConfidenceText: "High confidence prediction"
+                        mediumConfidenceText: "Medium confidence prediction"
+                        lowConfidenceText: "Low confidence prediction"
+                        Layout.alignment: Qt.AlignLeft
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        Layout.alignment: Qt.AlignRight
+                        text: "Update"
+                        tooltip: "Update the target spine posture"
+                        enabled: sourcePosture.currentIndex !== targetPosture.currentIndex && latFlexC.acceptableInput && latFlexTL.acceptableInput
+                        onClicked: {
+                            var inputCSFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_CS.dat";
+                            var inputGravityFilePath = context.tempDirectoryPath("PhysPosiInter")+"/input_gravity.dat";
+                            if (sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateCSFile", inputCSFilePath)
+                                    && sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "generateGravityFile", inputGravityFilePath) ) {
+                                // context.octaveProcessPtr(),
+                                spinePredictor.startCompute(inputCSFilePath, inputGravityFilePath, sourcePosture.currentIndex, targetPosture.currentIndex, postureValue.value, parseFloat(latFlexTL.text), parseFloat(latFlexC.text), context.tempDirectoryPath("PhysPosiInter")+"/", alignOnGravity.checked);
+                            }
+                        }
+                        Connections {
+                            target: spinePredictor
+                            onComputeFinished: {
+                                sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "setPolyline",
+                                                                    context.tempDirectoryPath("PhysPosiInter")+"/CS.dat",
+                                                                    context.tempDirectoryPath("PhysPosiInter")+"/splinePoints.dat");
+                                distanceItem.updateDistance();
+                                confidenceLabel.confidence = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getConfidenceValue",
+                                                                                                 context.tempDirectoryPath("PhysPosiInter")+"/sp_reliability.dat");
+                                if (null !== pelvicOrientationController) {
+                                    var pelvisRotVec = sofaScene.sofaPythonInteractor.call("spinePredictorQmlInteractor", "getPelvisOrientation", context.tempDirectoryPath("PhysPosiInter")+"/CS.dat");
+                                    for (var i=0; i<3; ++i)
+                                        pelvicOrientationController.setValue(i+3, pelvisRotVec[i]);
+                                    context.logInfo("Pelvic orientation target updated");
+                                }
                             }
                         }
                     }
