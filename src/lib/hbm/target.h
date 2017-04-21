@@ -236,6 +236,7 @@ public:
 
     std::vector<double> const& value() const { return m_value; }
     void setValue(std::vector<double> const& value) { m_value = value; }
+    void setValue(double const& value) { m_value.push_back(value); }
 
     void parseXml(const tinyxml2::XMLElement* element);
 	virtual void serializeXml(tinyxml2::XMLElement* element) const;
@@ -249,11 +250,20 @@ protected:
 */
 class HBM_EXPORT AnthropometricDimensionTarget : public AbstractTarget, public TargetUnit<units::Length> {
 public:
+    AnthropometricDimensionTarget();
+
     /// @return a string representation of the target type
     static std::string type() { return "AnthropometricDimension"; }
 
+    /// set the absolute target value for the dimension
     double value() const { return m_value; }
     void setValue(double value);
+    bool hasAbsoluteValue() const { return m_value != -1; }
+
+    /// set the scale factor for the dimension
+    double scale() const { return m_scale; }
+    void setScale(double scale);
+    bool hasScaleValue() const { return m_scale != -1; }
 
     std::string const& posture() const { return m_posture; }
     void setPosture(std::string const& posture);
@@ -263,6 +273,7 @@ public:
 
 protected:
     double m_value;
+    double m_scale;
     std::string m_posture;
     virtual void doConvertToUnit(units::Length targetLengthUnit);
 };

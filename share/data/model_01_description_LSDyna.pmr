@@ -178,6 +178,11 @@
 			<id>7000015 7000011</id>
 		</keyword>
 	</hbm_parameter>
+	<hbm_parameter name="test_MATID" source="materialID">
+         <keyword kw="*PART">
+             <id>7000033</id>
+         </keyword>
+    </hbm_parameter>
 	<hbm_parameter name="YoungModulus_1" source="YoungModulus">
 		<keyword kw="*MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE">
 			<id>7000014</id>

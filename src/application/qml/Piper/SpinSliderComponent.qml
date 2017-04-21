@@ -17,8 +17,8 @@ ColumnLayout {
 
     signal valueFinalized();
 
-    width: parent.width
-    height: parent.height
+    Layout.fillWidth : true
+
 
     Label {
         id: myTitle
@@ -33,9 +33,7 @@ ColumnLayout {
             id: mySpin
             Layout.fillWidth : true
             Layout.fillHeight : true
-            Layout.minimumWidth: mySpinSlider.width*0.25
-            Layout.preferredWidth: mySpinSlider.width*0.25
-            Layout.maximumWidth: mySpinSlider.width*0.25
+            width: mySpinSlider.width*0.25
             stepSize: mySpinSlider.incValue
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue
@@ -51,9 +49,7 @@ ColumnLayout {
             id: mySlider
             Layout.fillWidth : true
             Layout.fillHeight : true
-            Layout.minimumWidth: mySpinSlider.width*0.65
-            Layout.preferredWidth: mySpinSlider.width*0.65
-            Layout.maximumWidth: mySpinSlider.width*0.65
+            width: mySpinSlider.width*0.25
             stepSize: mySpinSlider.incValue
             maximumValue: mySpinSlider.maxValue
             minimumValue: mySpinSlider.minValue

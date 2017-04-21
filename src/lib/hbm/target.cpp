@@ -291,11 +291,24 @@ void FrameToFrameTarget::serializeXml(tinyxml2::XMLElement* element) const
 * AnthropometricDimensionTarget
 */
 
+AnthropometricDimensionTarget::AnthropometricDimensionTarget()
+    : m_value(-1)
+    , m_scale(-1) {}
+
+
+
 void AnthropometricDimensionTarget::setValue(double value)
 {
     if (value < 0)
         throw std::runtime_error("AnthropometricDimensionTarget::setValue: negative value");
     m_value = value;
+}
+
+void AnthropometricDimensionTarget::setScale(double scale)
+{
+    if (scale < 0)
+        throw std::runtime_error("AnthropometricDimensionTarget::setScale: negative value");
+    m_scale = scale;
 }
 
 void AnthropometricDimensionTarget::setPosture(std::string const& posture) {
@@ -308,12 +321,21 @@ void AnthropometricDimensionTarget::parseXml(const tinyxml2::XMLElement* element
     AbstractTarget::parseXml(element);
     TargetUnit::parseXml(element);
 
-    double value;
-    if (element->FirstChildElement("value") != nullptr && element->FirstChildElement("value")->GetText() != nullptr){
-        std::stringstream ss(element->FirstChildElement("value")->GetText());
-        ss >> value;
-        setValue(value);
+    const tinyxml2::XMLElement* elValue = element->FirstChildElement("value");
+    while (elValue != nullptr) {
+        double val;
+        std::stringstream ss(elValue->GetText());
+        if (elValue->Attribute("scale", "yes")) {
+            ss >> val;
+            setScale(val);
+        }
+        else {
+            ss >> val;
+            setValue(val);
+        }
+        elValue = elValue->NextSiblingElement("value");
     }
+
     if (element->FirstChildElement("posture") != nullptr && element->FirstChildElement("posture")->Attribute("type") != nullptr)
         m_posture = element->FirstChildElement("posture")->Attribute("type");
 }
@@ -323,9 +345,18 @@ void AnthropometricDimensionTarget::serializeXml(tinyxml2::XMLElement* element) 
     AbstractTarget::serializeXml(element);
     TargetUnit::serializeXml(element);
 
-    tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
-    xmlValue->SetText(value());
-    element->InsertEndChild(xmlValue);
+
+    if (hasAbsoluteValue()) {
+        tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+        xmlValue->SetText(value());
+        element->InsertEndChild(xmlValue);
+    }
+    if (hasScaleValue()) {
+        tinyxml2::XMLElement* xmlValue = element->GetDocument()->NewElement("value");
+        xmlValue->SetAttribute("scale", "yes");
+        xmlValue->SetText(scale());
+        element->InsertEndChild(xmlValue);
+    }
 
     if (m_posture.size() > 0) {
         tinyxml2::XMLElement* xmlPosture = element->GetDocument()->NewElement("posture");

@@ -257,7 +257,7 @@ protected:
 		EXPECT_EQ(0, femodel.getParameters().listId()[0]);
 		if ((strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_separator", 16)==0) || 
             (strncmp(TestWithParam<const char*>::GetParam(), "LSDyna_fixed", 12) == 0)) {
-            EXPECT_EQ(19, femodel.getNbParameters());
+            EXPECT_EQ(24, femodel.getNbParameters());
             EXPECT_EQ(0.6, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YoungModulus")[0]);
             EXPECT_EQ(0.007, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("YeldStress")[0]);
             EXPECT_EQ(1.1e-006, femodel.get<FEModelParameter>("*MAT_PLASTIC_KINEMATIC_TITLE", 7000015)->get("Density")[0]);
@@ -272,9 +272,9 @@ protected:
             EXPECT_EQ(0.15, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkModulus")[0]);
             EXPECT_EQ(1.22000E-6, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("Density")[0]);
             EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus").size());
-            EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant").size());
+            EXPECT_EQ(3, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkRelaxationModulus").size());
             EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("ShearModulus")[0]);
-            EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("DecayConstant")[0]);
+            EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_GENERAL_VISCOELASTIC_TITLE", 1506)->get("BulkRelaxationModulus")[0]);
             EXPECT_EQ(0.1234, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusA")[0]);
             EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusB")[0]);
             EXPECT_EQ(0, femodel.get<FEModelParameter>("*MAT_FABRIC_TITLE", 1508)->get("YoungModulusC")[0]);
@@ -563,7 +563,7 @@ TEST(FEModel_test, parse_meshonly) {
     EXPECT_EQ(2, femodel.getNbGroupElements3D());
     EXPECT_EQ(0, femodel.getNbGroupGroups());
     EXPECT_EQ(0, femodel.getNbFrames());
-    EXPECT_EQ(19, femodel.getNbParameters());
+    EXPECT_EQ(4, femodel.getNbParameters());
     femodel.clear();
 }
 
@@ -579,10 +579,8 @@ TEST(FEModel_test, checkClosedSurface) {
     bool hasInvertedElements = false;
     for (auto it_e2D = surface_ok.getElements2D().begin(); it_e2D != surface_ok.getElements2D().end(); ++it_e2D)
         e2D.push_back(it_e2D->get()->get());
-    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, hasInvertedElements);
     EXPECT_TRUE(isEnvelopValid);
-    EXPECT_TRUE(numberClosePositiveSurface == 1.0);
-    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
     EXPECT_FALSE(hasInvertedElements);
 
     surface_invertedelem.parse(p, "hbm_cube_entity_inverted.dyn");
@@ -593,10 +591,8 @@ TEST(FEModel_test, checkClosedSurface) {
     hasInvertedElements = false;
     for (auto it_e2D = surface_invertedelem.getElements2D().begin(); it_e2D != surface_invertedelem.getElements2D().end(); ++it_e2D)
         e2D.push_back(it_e2D->get()->get());
-    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, numberClosePositiveSurface, numberCloseNegativeSurface, hasInvertedElements);
+    isEnvelopValid = Element2D::checkClosedSurface(e2D, surface_ok, hasInvertedElements);
     EXPECT_FALSE(isEnvelopValid);
-    EXPECT_TRUE(numberClosePositiveSurface == 0.0);
-    EXPECT_TRUE(numberCloseNegativeSurface == 0.0);
     EXPECT_TRUE(hasInvertedElements);
 
 

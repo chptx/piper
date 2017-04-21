@@ -83,7 +83,7 @@ double ModuleParameter::getDouble(std::string const& moduleName, std::string con
     if (!value.canConvert(QMetaType::Double))
         throw std::runtime_error("ModuleParameter: cannot get parameter as double - module: "+moduleName+" parameter: "+parameterName);
     double valueConv = value.toDouble();
-    if (isnan(valueConv))
+    if (std::isnan(valueConv))
         throw std::runtime_error("ModuleParameter: cannot get parameter as double (NaN) - module: "+moduleName+" parameter: "+parameterName);
     return valueConv;
 }

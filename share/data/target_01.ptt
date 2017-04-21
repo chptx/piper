@@ -70,7 +70,8 @@
         <target type="AnthropometricDimension">
             <name>Left_femur_length</name>
             <units length="m" />
-            <value>300</value>
+            <value scale="no">300</value>
+            <value scale="yes">0.3</value>
         </target>
         <target type="ControlPoint">
             <name>ControlPointTarget_0</name>

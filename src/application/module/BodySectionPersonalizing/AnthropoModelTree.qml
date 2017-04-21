@@ -8,6 +8,7 @@ import QtQml.Models 2.2
 
 import Piper 1.0
 import piper.BodySectionPersonalizing 1.0
+import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
@@ -18,6 +19,9 @@ ModuleToolWindow
     property string currentComponent :""
 
     property BodySectionPersonalizing _myBodySectionPersonalizing
+    property AnthropoModelDisplay _myAnthropoModelDisplay
+    property MessageDialog _warningDialog
+
 
 
     function getIndexFromName(name) {
@@ -41,12 +45,10 @@ ModuleToolWindow
     Connections {
         target: _myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            //            console.log("_myBodySectionPersonalizing.currentComponent " + _myBodySectionPersonalizing.currentComponent)
             window.currentComponent = _myBodySectionPersonalizing.currentComponent
         }
     }
     onCurrentComponentChanged: {
-        //        console.log("onCurrentComponentChanged " + window.currentComponent + " - " + getIndexFromName(window.currentComponent))
         _myBodySectionPersonalizing.setCurrentComponent(window.currentComponent)
         if (window.currentComponent!=="") {
             mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
@@ -56,11 +58,17 @@ ModuleToolWindow
         }
     }
 
-    onVisibleChanged: window.currentComponent = ""
+    onVisibleChanged: {
+        window.currentComponent = ""
+        if (!visible) {
+            anthropoComponent.close()
+        }
+    }
 
     AnthropoComponent {
         id: anthropoComponent
     }
+
     Menu { id: contextMenuTreeView
         MenuItem {
             action: newComponent
@@ -93,9 +101,13 @@ ModuleToolWindow
         model: _myBodySectionPersonalizing.anthropoTree
         onModelChanged: {
             window.currentComponent = _myBodySectionPersonalizing.currentComponent
-            //            console.log("onModelChanged " + currentIndex +/ " - " + window.currentComponent)
             expandAll()
-        }
+            if (window.currentComponent!=="") {
+                mytree.selection.setCurrentIndex(getIndexFromName(window.currentComponent), ItemSelectionModel.ClearAndSelect)
+            }
+            else {
+                mytree.selection.clearCurrentIndex()
+            }        }
         selectionMode: SelectionMode.SingleSelection
         selection: ItemSelectionModel {
             model: mytree.model
@@ -106,7 +118,6 @@ ModuleToolWindow
                 else {
                     window.currentComponent = ""
                 }
-                //                console.log("onCurrentChanged " + currentIndex + " - " + window.currentComponent + " - " + model.get(currentIndex).name)
             }
         }
         onDoubleClicked: isExpanded(index) ? collapse(index) : expand(index)
@@ -114,36 +125,35 @@ ModuleToolWindow
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 color: {
-                    //console.log(styleData.value + " - " + mytree.model.get(styleData.index).defined)
                     mytree.model.get(styleData.index).defined ? "black" : "red"
                 }
                 text: styleData.value
             }
         }
-//        rowDelegate: Item {
-//            Rectangle {
-//                anchors {
-//                    left: parent.left
-//                    right: parent.right
-//                    verticalCenter: parent.verticalCenter
-//                }
-//                height: parent.height
-//                color: styleData.selected ? 'lightblue' : 'white'
-//                MouseArea {
-//                    anchors.fill: parent
-//                    acceptedButtons: Qt.RightButton
-//                    propagateComposedEvents: true
-//                    onReleased: {
-//                        if (styleData.selected) {
-//                            if (mouse.button === Qt.RightButton) {
-//                                contextMenuTreeView.popup()
-//                            }//if
-//                        }//if
-//                        mouse.accepted = false
-//                    }//onReleased
-//                }//MouseArea
-//            }//Rectangle
-//        }//rowDelegate
+        rowDelegate: Item {
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                }
+                height: parent.height
+                color: styleData.selected ? 'lightblue' : 'white'
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    propagateComposedEvents: true
+                    onReleased: {
+                        if (styleData.selected) {
+                            if (mouse.button === Qt.RightButton) {
+                                contextMenuTreeView.popup()
+                            }//if
+                        }//if
+                        mouse.accepted = false
+                    }//onReleased
+                }//MouseArea
+            }//Rectangle
+        }//rowDelegate
     }
 
 
@@ -152,13 +162,15 @@ ModuleToolWindow
         height += 240;
         width += 200;
         anthropoComponent._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        anthropoComponent._myAnthropoModelDisplay = _myAnthropoModelDisplay
+        anthropoComponent._warningDialog = _warningDialog
     }
 
     Action {
         id: newComponent
         text: qsTr("New Component")
         onTriggered:
-            nameBodySegmentDialog.open()
+            nameComponentDialog.open()
     }
     Action {
         id: editComponent
@@ -177,8 +189,49 @@ ModuleToolWindow
         id: deleteComponentAndChild
         text: qsTr("Delete Component and Child")
         onTriggered:
-            nameBodySegmentDialog.open()
+            _myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
+
+    Dialog {
+        id: nameComponentDialog
+        title: qsTr("Name of the new Component")
+        standardButtons: StandardButton.Ok | StandardButton.Cancel
+        property bool spy
+        onAccepted: {
+            if (newname.text.length > 0) {
+                spy = _myBodySectionPersonalizing.newComponent(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                if (!spy)
+                    _warningDialog.open()
+            }
+        }
+        onVisibleChanged: {
+            if (visible == true) {
+                newname.text=""
+            }
+        }
+        RowLayout {
+            width: parent.width
+            TextField {
+                id: newname
+                Layout.fillWidth: true
+                focus: true
+                text: ""
+            }
+            ComboBox {
+                id: newtypeCombo
+                Layout.fillWidth: true
+                model: [ "SEGMENT", "SECTION" ]
+                Component.onCompleted: width=120
+            }
+
+        }
+        Component.onCompleted: {
+            width=500;
+            newname.text=""
+            newtypeCombo.currentIndex=0
+        }
+    }
+
 }
 
 

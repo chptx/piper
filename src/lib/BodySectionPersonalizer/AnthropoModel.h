@@ -50,6 +50,7 @@ namespace piper {
             void check();
             void clearAnthropoModel();
 
+            std::list<std::string> listComponents() const;
             bool hasAnthropoComponent(std::string const& name) const;
             AbstractAnthropoComponentNode* getAnthropoComponent(std::string const& compname);
             AbstractAnthropoComponentNode const*const getAnthropoComponent(std::string const& compname) const;
@@ -113,7 +114,7 @@ namespace piper {
             * \param comptype: the component type
             * \param compname: the component name
             */
-            void deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname);
+            void deleteAnthropoComponent(AnthropoComponentType const& comptype, std::string const& compname, bool const& children=false);
             /*!
             *  \brief rename a anthropometric component
             *
@@ -134,14 +135,17 @@ namespace piper {
             */
             void setHeightcontrolPoints(std::string const& name);
 
-            std::set<std::string> const& getRootComponentName() const {
-                return m_roots;
-            }
+            /*!
+            *  \brief set the type of scaling for all dimensions of the model
+            *
+            * \param type: boolean equal to false if the dimension defines an absolute value and true for a relative scale value
+            */
 
-            void clear() {};
-            void updateTargets() {};
-            void addTarget(std::string const& targetname, double const& value) {};
-            void computeControlPoints() {};           
+            void setScalingRelative(bool const& truefalse);
+
+            void setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
+            std::set<std::string> getRootComponentName() const;
+
             std::vector<piper::hbm::Coord> const& controlpointsHeight_source() const { 
                 return m_controlpointsHeight_source;
             };
@@ -151,12 +155,13 @@ namespace piper {
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
             void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
             void initDeformation(double nugget = 0.0);
+            void clearTargetsValue();
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
             AnthropoComponentCont m_components;
             AnthropoBodyDimensionCont m_bodydimension;
-            std::set<std::string> m_roots;
+            mutable std::set<std::string> m_roots;
             //height scaling
             OptionScaleSkeleton m_optionscaling;
             double m_targetHeight;

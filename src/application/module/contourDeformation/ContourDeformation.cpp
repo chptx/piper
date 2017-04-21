@@ -16,6 +16,7 @@
 #define LEFT_ELBOW_FLEXION_MAX
 #define RIGHT_ELBOW_FLEXION_MIN
 #define RIGHT_ELBOW_FLEXION_MAX
+
 using namespace std;
 using namespace piper::contourdeformation;
 namespace piper {
@@ -674,10 +675,51 @@ namespace piper {
 			//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
 			QList<QString> list;
 			ContourCLj* joint = getJoint(name.toStdString());
-			if (joint->special_landmark1.size() != 0)
-				list.append(QString::fromStdString(joint->special_landmark1));
-			if (joint->special_landmark2.size() != 0)
-				list.append(QString::fromStdString(joint->special_landmark2));
+			if (joint){
+				for (unsigned int i = 0; i < joint->dof1_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof1_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof1_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof1_normal.at(i)));
+
+				for (unsigned int i = 0; i < joint->dof2_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof2_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof2_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof2_normal.at(i)));
+				
+				for (unsigned int i = 0; i < joint->dof3_target.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_target.at(i)));
+				for (unsigned int i = 0; i < joint->dof3_ref.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_ref.at(i)));
+				for (unsigned int i = 0; i < joint->dof3_normal.size(); i++)
+					list.append(QString::fromStdString(joint->dof3_normal.at(i)));
+			}
+			ContourCLbr* br = getBodyRegion(name.toStdString());
+			if (br){
+				for (unsigned int i = 0; i < br->dof1_target.size(); i++)
+					list.append(QString::fromStdString(br->dof1_target.at(i)));
+				for (unsigned int i = 0; i < br->dof1_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof1_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof1_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof1_normal.at(i)));
+
+				for (unsigned int i = 0; i < br->dof2_target.size(); i++)
+					list.append(QString::fromStdString(br->dof2_target.at(i)));
+				for (unsigned int i = 0; i < br->dof2_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof2_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof2_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof2_normal.at(i)));
+
+				for (unsigned int i = 0; i < br->dof3_target.size(); i++)
+					list.append(QString::fromStdString(br->dof3_target.at(i)));
+				for (unsigned int i = 0; i < br->dof3_ref.size(); i++)
+					list.append(QString::fromStdString(br->dof3_ref.at(i)));
+				for (unsigned int i = 0; i < br->dof3_normal.size(); i++)
+					list.append(QString::fromStdString(br->dof3_normal.at(i)));
+			}
 			return list;
 		}
 
@@ -1163,7 +1205,8 @@ namespace piper {
 					   switch (reposSide){
 						   // Left
 					   case 0:{
-								  pInfo() << "Left knee " << endl;
+								  pInfo() << "Left knee" << endl;
+								  ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
 
 								  if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
 								  {
@@ -1217,8 +1260,7 @@ namespace piper {
 									  main_repo.Left_Knee_Spline_Repositioning(flexion_angle, fem1, m_meta);
 #endif
 
-                                      ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
-									  
+                                     									  
 									  std::vector<std::string> landmarkvec;
 									  if (knee->flexionaxeslandmarks.size() == 2){
 										  landmarkvec.push_back(knee->flexionaxeslandmarks.at(0));
@@ -3569,7 +3611,7 @@ namespace piper {
 		
 		void ContourDeformation::initializeTargets(){
 			m_tsynth.init();
-			m_tsynth.calculateReposParameters();
+			processNextTarget();
 		}
 		
 		void ContourDeformation::ui_processNextTargetBusyIndicator(){
@@ -3577,37 +3619,29 @@ namespace piper {
 		}
 
 		void ContourDeformation::processNextTarget(){
-
 			int currentElementIndex = m_tsynth.currentElementStatus.first;
-			int currentDofIndex = m_tsynth.currentElementStatus.second;
+			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
+			// Checking if all the available joints/body regions have been processed
 			if (currentElementIndex >= m_tsynth.CLElementVector.size()){
-				m_tsynth.reposParameters = {-1,-1,-1,-1};
+				m_tsynth.reposParameters = { -1.0, -1.0, -1.0, -1.0, -1.0, -1.0 };
 				return;
 			}
-			std::string currentElement = m_tsynth.CLElementVector.at(currentElementIndex);
-			if (m_meta.ctrl_line.getBodyRegion(currentElement) != NULL){
-				ContourCLbr* br = m_meta.ctrl_line.getBodyRegion(currentElement);
-				if (currentDofIndex < br->degreesOfFreedom)
-					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
-				else
-					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
-			}
-			else if (m_meta.ctrl_line.getJoint(currentElement) != NULL){
-				ContourCLj* joint = m_meta.ctrl_line.getJoint(currentElement);
-				if (currentDofIndex < joint->degreesOfFreedom)
-					m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex + 1);
-				else
-					m_tsynth.updateElementStatus(currentElementIndex + 1, 0);
-			}
-
+			// Calculating next set of repositioning parameters
 			m_tsynth.calculateReposParameters();
-			std::vector<double> reposParams = m_tsynth.getReposParameters();
-			std::cout << "\nParameters calculated : reposFunc = " << reposParams.at(0) << "\treposType =" << reposParams.at(1) << "\treposSide =" << reposParams.at(2) << "\treposAngle =" << reposParams.at(3);
-			// Angle threshold of 2 degrees 
-			double angle = reposParams.at(3);
-			while (angle < 2 && angle > -2){	
-				processNextTarget();
+			// Updating the status of next repositioning to be processed
+			int currentDofIndex = m_tsynth.reposOrder[currentElement].at(m_tsynth.currentElementStatus.second);
+			if (currentDofIndex+1 < m_tsynth.reposOrder[currentElement].size())
+				m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex+1);
+			else{
+				m_tsynth.updateElementStatus(currentElementIndex+1, 0);
 			}
+			// Checking if the calculated angle is less than the threshold, if yes then moving on to the next repositioning 
+			double threshold_angle = 3.0;
+			double angleCalculated = fabs(m_tsynth.reposParameters.at(3));
+			if (angleCalculated < threshold_angle)
+				processNextTarget();
+			else
+				reposAngle = m_tsynth.reposParameters.at(3);
 		}
 
 		QList<double> ContourDeformation::ui_getReposParameters(){
@@ -3618,19 +3652,20 @@ namespace piper {
 			return list;
 		}
 
-		QList<QString> ContourDeformation::runDFSonCLTree(){
-			Metadata& m_meta = Context::instance().project().model().metadata();
+		void ContourDeformation::runDFSonCLTree(){
+			/*Metadata& m_meta = Context::instance().project().model().metadata();
 			QList<QString> list, childBr;
-			ContourCLbr* br;
-			if (m_meta.ctrl_line.root)
-				br = m_meta.ctrl_line.root;
+			if (!m_meta.ctrl_line.root)
+				std::cout << "No contourCL loaded / Invalid contour CL file";
+				return;
+			}
+			ContourCLbr* br = m_meta.ctrl_line.root;
 			stack<ContourCLbr*> bodyRegions;
-			std::map<std::string, std::vector<std::string>> tree;
 			bodyRegions.push(br);
-			bodyRegions.pop();
+			bodyRegions.pop();*/
 
-			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
-				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
+			/*for (unsigned int i = 0; i < br->childrenjts.size(); i++){
+				list.append(QString::fromStdString(br->childrenjts.at(i)->name));*/
 				//	childBr.clear();
 				//	childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
 				//	bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
@@ -3658,8 +3693,22 @@ namespace piper {
 				//}
 
 				//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
-				return list;
-			}
+				
+			
+		}
+
+
+		void ContourDeformation::ui_TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
+			//std::cout << "\n ui_TestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			Context::instance().performAsynchronousOperation(std::bind(&ContourDeformation::TestTargetAngleComputation, this, currentElementIndex, currentDofIndex), false, false, false, false, false);
+
+		}
+		
+		void ContourDeformation::TestTargetAngleComputation(int currentElementIndex, int currentDofIndex){
+			//std::cout << "\nTestTargetAngleComputation called !" << currentElementIndex << "\t" << currentDofIndex;
+			m_tsynth.hardcodingStuff();
+			m_tsynth.updateElementStatus(currentElementIndex, currentDofIndex );
+			m_tsynth.calculateReposParameters();
 		}
 
 		void ContourDeformation::createSkinHeadNeck(){
@@ -3699,6 +3748,35 @@ namespace piper {
 			metaEditor.addEntity("Skin_head_neck", vid1D, vid2D, vid3D, 0);
 			std::cout << 4;
 		}
+
+		void ContourDeformation::createLandmarkTargetFile(){
+			if (!Context::instance().project().model().empty()) {
+				FEModel& m_fem = Context::instance().project().model().fem();
+				Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
+				string name;
+				ofstream file;
+				file.open("new_target_file.ptt");
+				file << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+				file << "<piper-target version=\"0.6\">\n";
+				file << "\t<targetList>\n";
+				for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
+					std::string name = it->second.name();
+					Coord coorda = m_meta.landmark(it->second.name()).position(m_fem);
+					file << "\t\t<target type=\"Landmark\">\n";
+					file << "\t\t\t<name>" << name << "</name>\n";
+					file << "\t\t\t<units length=\"mm\"/>\n";
+					file << "\t\t\t<value dof=\"x\">"<< coorda[0] <<"</value>\n";
+					file << "\t\t\t<value dof=\"y\">" << coorda[1] << "</value>\n";
+					file << "\t\t\t<value dof=\"z\">" << coorda[2] << "</value>\n";
+					file << "\t\t\t<landmark>" << name << "</landmark>\n";
+					file << "\t\t</target>\n";
+				}
+				file << "\t</targetList>\n";
+				file << "</piper-target>";
+				file.close();
+			}
+		}
+
 	}
 }
 

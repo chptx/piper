@@ -38,6 +38,7 @@ Rectangle {
         bodydimTableView.selection.clear()
         bodydimsectionass.enabled=false
         bodydimsectionTableView.clear()
+        bodydimTableView.currentRow=-1
     }
 
     color: "lightgray"
@@ -81,7 +82,8 @@ Rectangle {
                         anchors.fill:parent
                         model: tab.dimensionType
                         Component.onCompleted: {
-                            currentIndex= find(bodydimTableView.model.getType(styleData.row))
+                            if (styleData.row>-1)
+                                currentIndex= find(bodydimTableView.model.getType(styleData.row))
                         }
                         onActivated: {
                             if (bodydimTableView.currentRow > -1) {
@@ -96,7 +98,7 @@ Rectangle {
                 id: col_ref
                 role:"RefRole"
                 title: "Ref Anthropo Comp"
-                resizable: false
+                resizable: true
                 movable: false
                 width: 140
                 delegate: Item {
@@ -107,7 +109,14 @@ Rectangle {
                         property bool spy
                         model: tab.componentList
                         Component.onCompleted: {
+                            enabled= bodydimTableView.currentRow === styleData.row && !bodydimTableView.model.getIsRelative(styleData.row)
                             currentIndex= find(bodydimTableView.model.getRef(styleData.row))
+                        }
+                        onModelChanged: {
+                            if (styleData.row > -1) {
+                                currentIndex= find(bodydimTableView.model.getRef(styleData.row))
+//                                enabled= bodydimTableView.currentRow === styleData.row && !bodydimTableView.model.get(styleData.row).RelativeRole
+                            }
                         }
                         onActivated: {
                             if (bodydimTableView.currentRow > -1 && index > 0) {
@@ -125,9 +134,50 @@ Rectangle {
                                 _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
                             }
                         }
+                        Connections {
+                            target: bodydimTableView
+                            onCurrentRowChanged: {
+                                if (bodydimTableView.currentRow === styleData.row)
+                                    enabled= !bodydimTableView.model.getIsRelative(styleData.row)
+                                else
+                                    enabled = false
+                            }
+                        }
+                        Connections {
+                            target: bodydimTableView
+                            onModelChanged: {
+                                if (bodydimTableView.currentRow === styleData.row)
+                                    enabled= !bodydimTableView.model.getIsRelative(styleData.row)
+                                else
+                                    enabled = false
+                            }
+                        }
                     }
                 }
             }
+
+            TableViewColumn {
+                id: col_relative
+                role:"RelativeRole"
+                title: "Relative Dim"
+                resizable: true
+                movable: false
+                width: 140
+                delegate: Item {
+                    CheckBox {
+                        id: checkRelative
+                        enabled: bodydimTableView.currentRow === styleData.row
+                        anchors.fill:parent
+                        Component.onCompleted: {
+                            checked= bodydimTableView.model.getIsRelative(styleData.row)
+                        }
+                        onClicked: _myBodySectionPersonalizing.setBodydimRelative(bodydimTableView.model.getName(bodydimTableView.currentRow), checked)
+                    }
+                }
+            }
+
+
+
 
             onCurrentRowChanged: {
                 if (currentRow > -1) {
@@ -200,9 +250,10 @@ Rectangle {
                     internalTableModel: tab.dimensionComponent
                     onAddInTable: {
                         if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)
-                            bodydimsectionTableView.setCurrent( comboItem)
-                            _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
+                            if (_myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)) {
+                                bodydimsectionTableView.setCurrent( comboItem)
+                                _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
+                            }
                         }
                     }
                     onSetCurrentItem: {

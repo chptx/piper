@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-anthropometricModel version="0.9.0">
+    <anthropometricModel>
+        <anthropoComponent type="SEGMENT">
+            <name>compSegment</name>
+            <viapoint cp_viapoint="1" cp_landmark="0">point_sup </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">point_inf </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>upperSection</name>
+            <parentPosition cp_defined="1">0.90000000000000002</parentPosition>
+            <centerPosition onParent="0"/>
+            <entity>Skin_of_body_proper </entity>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>middleSection</name>
+            <parentPosition cp_defined="1">0.40000000000000002</parentPosition>
+            <centerPosition onParent="0"/>
+            <entity>Skin_of_body_proper </entity>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>lowerSection</name>
+            <parentPosition cp_defined="1">0.150000000000000002</parentPosition>
+            <centerPosition onParent="0"/>
+            <entity>Skin_of_body_proper </entity>
+            <controlPoint center="1" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_segment</name>
+            <type>SEGMENT_LENGTH</type>
+            <scaling relative="0"/>
+            <componentReference name="compSegment"/>
+            <component>
+                <name>compSegment</name>
+                <weight>1.0</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_lower_Circ</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="lowerSection"/>
+            <component>
+                <name>lowerSection</name>
+                <weight>1.0</weight>
+            </component>
+            <component>
+                <name>middleSection</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_upper_Circ</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="upperSection"/>
+            <component>
+                <name>upperSection</name>
+                <weight>1.0</weight>
+            </component>
+            <component>
+                <name>middleSection</name>
+                <weight>0.3</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_lower_Width</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="lowerSection"/>
+            <component>
+                <name>lowerSection</name>
+                <weight>1.0</weight>
+            </component>
+            <component>
+                <name>middleSection</name>
+                <weight>0.7</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Dim_upper_Width</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="upperSection"/>
+            <component>
+                <name>upperSection</name>
+                <weight>1.0</weight>
+            </component>
+            <component>
+                <name>middleSection</name>
+                <weight>0.3</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoTree>
+            <node>
+                <name>compSegment</name>
+                <node>
+                    <name>upperSection</name>
+                </node>
+                <node>
+                    <name>middleSection</name>
+                </node>
+                <node>
+                    <name>lowerSection</name>
+                </node>
+            </node>
+        </anthropoTree>
+    </anthropometricModel>
+</piper-anthropometricModel>

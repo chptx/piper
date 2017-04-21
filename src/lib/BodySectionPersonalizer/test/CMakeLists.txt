@@ -12,6 +12,7 @@ endif()
 
 set(SOURCE_FILES
 	bodysectionpersonalizer_test.cpp
+    anthropomodel_test.cpp
 )
 
 if (MSVC AND MSVC_VERSION EQUAL 1700)
@@ -20,6 +21,7 @@ endif()
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} hbm AnthropoModel gtest_main)
+add_definitions(-DSQLITE_DIR="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 
 if(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})
@@ -44,7 +46,15 @@ IF(WIN32)
         set_tests_properties(${PROJECT_NAME}_${CONFIGURATION} PROPERTIES ENVIRONMENT  "PATH=${PATH_WINDOWS}")
     endforeach()    
     IF(MSVC_IDE)
-        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/;QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/;QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms;QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/;SOFA_ROOT=${SOFA_ROOT};PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/;PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/;PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+        SET(USERFILE_ENVIRONMENT "PATH=${PATH_WINDOWS}/
+		QML_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+		QML2_IMPORT_PATH=${_qt5Core_install_prefix}/qml/
+		QT_QPA_PLATFORM_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/platforms
+		QT_PLUGIN_PATH=${_qt5Core_install_prefix}/plugins/
+		SOFA_ROOT=${SOFA_ROOT}
+		PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/
+		PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/
+		PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
         
         SET(USERFILE_WORKINGDIR "${PIPER_DATA_PATH}")
 

@@ -57,7 +57,7 @@ namespace piper {
 				for (int i = 0; i < temp1->childrenjts.size(); i++){
 					joint = temp1->childrenjts.at(i);
 					if (joint->name == name){
-						std::cout << std::endl << "found the name: " << joint->name;
+						//std::cout << std::endl << "found the name: " << joint->name;
 						std::reverse(joint->jointcont.begin(), joint->jointcont.end());
 						//std::cout << std::endl << joint->flexionaxeslandmarks.at(0);
 						//std::cout << std::endl << joint->flexionaxeslandmarks.at(1);
@@ -65,7 +65,7 @@ namespace piper {
 					}
 					if (temp1->childrenjts.at(i)->childbodyregion->name == name){
 						joint = temp1->childrenjts.at(i);
-						std::cout << std::endl << "found the name: " << joint->name;
+						//std::cout << std::endl << "found the name: " << joint->name;
 						std::reverse(joint->jointcont.begin(), joint->jointcont.end());
 						//std::cout << std::endl << joint->flexionaxeslandmarks.at(0);
 						//std::cout << std::endl << joint->flexionaxeslandmarks.at(1);

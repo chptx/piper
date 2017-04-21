@@ -1544,30 +1544,29 @@ namespace piper {
 	{
 		double landmark[3];
 		Coord prox;
-		//Get Proximal Landmark
-		std::cout << std::endl << "{{{{{{{{{{{1";
-		if (!current_br->cplandmarks.at(0).empty())
-		{
+        //Get Proximal Landmark
+		//std::cout << std::endl << "{{{{{{{{{{{1";
+        if ( !current_br->cplandmarks.at(0).empty())
+        {
 			if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
 				prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
 			else
 				std::cout << std::endl << current_br->cplandmarks.at(0) << " landmark not present!\n";
-			std::cout << std::endl << "{{{{{{{{{{{2";
-			landmark[0] = prox(0);
-			landmark[1] = prox(1);
-			landmark[2] = prox(2);
+			//std::cout << std::endl << "{{{{{{{{{{{2";
+            landmark[0] = prox(0);
+            landmark[1] = prox(1);
+            landmark[2] = prox(2);
 
-			std::stringstream endname;
-			endname << current_br->name;
-			std::cout << std::endl << "{{{{{{{{{{{3";
-			AddEndPointSphere(landmark, endname.str());
-			std::cout << std::endl << "{{{{{{{{{{{4";
+            std::stringstream endname;
+            endname << current_br->name;
+			//std::cout << std::endl << "{{{{{{{{{{{3";
+            AddEndPointSphere(landmark,endname.str());
+			//std::cout << std::endl << "{{{{{{{{{{{4";
 			CLActors.push_back(endname.str());
-			std::cout << std::endl << "{{{{{{{{{{{5";
-			endname.str(std::string());
-			endname.clear();
-		}
-
+			//std::cout << std::endl << "{{{{{{{{{{{5";
+            endname.str( std::string() );
+            endname.clear();
+        }
 		std::stringstream endname;
 		endname << current_br->name;
 		//AddEndPointSphere(landmark,endname.str());
@@ -1666,160 +1665,162 @@ namespace piper {
 	}
 
 
-	void ContourGen::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
-	{
-		std::cout << "\n-------------PopulateVTKConstructs  called !!";
-		std::queue<ContourCLbr*> local;
-		local.push(m_meta.ctrl_line.root);
-		while (local.size() != 0){
-			ContourCLbr* current_br = local.front();
-			local.pop();
-			std::cout << std::endl << "\n---------Body Region: " << current_br->name;
-			std::cout << std::endl << "--------------1";
-			if (current_br->cplandmarks.size() == 1)
-				CreateSphereForBR(m_fem, m_meta, current_br);
-			std::cout << std::endl << "<<<<<<<<1.1";
-			if (current_br->cplandmarks.size() == 2)
-				ComputeLinearElement(m_fem, m_meta, current_br);
-			std::cout << std::endl << "<<<<<<<<1.2";
-			if (current_br->cplandmarks.size() == 3)
-				cout << std::endl << "Unsupported Landmark size ! ";
-			if (current_br->cplandmarks.size() >= 4)
-				CreateSplineForBR(m_fem, m_meta, current_br);
-			std::cout << std::endl << "<<<<<<<<1.3";
-			std::cout << std::endl << "--------------2";
-			for (int i = 0; i < current_br->childrenjts.size(); i++){
 
-				MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
-				std::cout << std::endl << "--------------3";
-				//Init the Bezier Curve
-				ComputeBezierCurve(spline_matrix);
-				std::cout << std::endl << "--------------4";
-				//Get the spline type joint skeleton
-				std::string name(current_br->childrenjts.at(i)->name);
-				if (!current_br->childrenjts.at(i)->joint_splinep0.empty())
-					ComputeJointSkeleton(name);
-				std::cout << std::endl << "--------------5";
-				//                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
-
-
-				//                  GebodFrames(m_fem, m_meta, current_br, i);
-
-				//Get and Display the Gebod Circumelements
-				//                    GebodCircumElements(m_fem, m_meta, current_br,i);
-
-				local.push(current_br->childrenjts.at(i)->childbodyregion);
-			}
-		}
-
-	}
-
-	void ContourGen::DisplayAxes(FEModel& m_fem, Metadata& m_meta, ContourCLj* p_joint)
-	{
-		double fL1[3], fL2[3];
-		double tL1[3], tL2[3];
-
-		if (!(p_joint->flexionaxeslandmarks.empty()))
-		{
-			//Two landmarks define a flexion axes
-			if (!p_joint->flexionaxeslandmarks.at(0).empty() &&
-				!p_joint->flexionaxeslandmarks.at(1).empty())
-			{
-				Coord l1, l2;
-				if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(0)))
-					l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
-				else
-					std::cout << std::endl << "landmark not found !!!!!";
+    void ContourGen::PopulateVTKConstructs(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
+    {
+		   std::cout << "\n-------------PopulateVTKConstructs  called !!";
+			std::queue<ContourCLbr*> local;
+            local.push(m_meta.ctrl_line.root);
+			while (local.size() != 0){
+                ContourCLbr* current_br = local.front();
+                local.pop();
+                std::cout <<std::endl << "\n---------Body Region: " << current_br->name ;
+				//std::cout <<std::endl << "--------------1";
+                if(current_br->cplandmarks.size() == 1)
+                    CreateSphereForBR(m_fem, m_meta, current_br);
+				//std::cout << std::endl << "<<<<<<<<1.1";
+				if(current_br->cplandmarks.size() == 2)
+                    ComputeLinearElement(m_fem, m_meta, current_br);
+				//std::cout << std::endl << "<<<<<<<<1.2";
+				if(current_br->cplandmarks.size() == 3)
+					cout <<std::endl << "Unsupported Landmark size ! ";
+                if(current_br->cplandmarks.size() >= 4)
+                    CreateSplineForBR(m_fem, m_meta, current_br);
+				//std::cout << std::endl << "<<<<<<<<1.3";
+				//std::cout << std::endl << "--------------2";
+				for (int i = 0; i < current_br->childrenjts.size(); i++){
+                    
+					MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
+					//std::cout << std::endl << "--------------3";
+                    //Init the Bezier Curve
+                    ComputeBezierCurve(spline_matrix);
+					//std::cout << std::endl << "--------------4";
+                    //Get the spline type joint skeleton
+                    std::string name(current_br->childrenjts.at(i)->name);
+					if (!current_br->childrenjts.at(i)->joint_splinep0.empty())
+						ComputeJointSkeleton(name);
+					//std::cout << std::endl << "--------------5";
+//                    DisplayAxes(m_fem, m_meta, current_br->childrenjts.at(i));
 
 
-				if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(1)))
-					l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
-				else
-					std::cout << std::endl << "landmark not found !!!!!";
+  //                  GebodFrames(m_fem, m_meta, current_br, i);
 
+                    //Get and Display the Gebod Circumelements
+//                    GebodCircumElements(m_fem, m_meta, current_br,i);
 
-				fL1[0] = l1(0);
-				fL1[1] = l1(1);
-				fL1[2] = l1(2);
+                    local.push(current_br->childrenjts.at(i)->childbodyregion);
+                }
+            }
 
-				fL2[0] = l2(0);
-				fL2[1] = l2(1);
-				fL2[2] = l2(2);
+    }
 
-				std::stringstream endname;
-				endname << p_joint->name << "_fl1";
-				AddEndPointSphere(fL1, endname.str());
-				CLActors.push_back(endname.str());
-				endname.str(std::string());
-				endname.clear();
-				endname << p_joint->name << "_fl2";
-				AddEndPointSphere(fL2, endname.str());
-				CLActors.push_back(endname.str());
-				AddLinearSkeletonElement(fL1, fL2, p_joint->name);
-			}
+    void ContourGen::DisplayAxes(FEModel& m_fem, Metadata& m_meta,ContourCLj* p_joint)
+    {
+        double fL1[3],fL2[3];
+        double tL1[3],tL2[3];
 
-		}
+         if(!(p_joint->flexionaxeslandmarks.empty()))
+         {
+             //Two landmarks define a flexion axes
+             if ( !p_joint->flexionaxeslandmarks.at(0).empty() &&
+                 !p_joint->flexionaxeslandmarks.at(1).empty())
+             {
+				 Coord l1, l2;
+				 if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(0)))
+					 l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
+				 else
+					 std::cout << std::endl << "landmark not found !!!!!";
+				 
 
-		if (!(p_joint->twistaxeslandmarks.empty()))
-		{
-			Coord l1, l2;
-			if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(0)))
-				l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
-			else
-				std::cout << std::endl << "landmark not found !!!!!";
+				 if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(1)))
+					 l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
+				 else
+					 std::cout << std::endl << "landmark not found !!!!!";
+                 
 
-			if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(1)))
-				l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
-			else
-				std::cout << std::endl << "landmark not found !!!!!";
+                 fL1[0] = l1(0);
+                 fL1[1] = l1(1);
+                 fL1[2] = l1(2);
 
+                 fL2[0] = l2(0);
+                 fL2[1] = l2(1);
+                 fL2[2] = l2(2);
 
+                 std::stringstream endname;
+                 endname << p_joint->name << "_fl1";
+                 AddEndPointSphere(fL1,endname.str());
+                 CLActors.push_back(endname.str());
+                 endname.str( std::string() );
+                 endname.clear();
+                 endname << p_joint->name << "_fl2";
+                 AddEndPointSphere(fL2,endname.str());
+                 CLActors.push_back(endname.str());
+                 AddLinearSkeletonElement(fL1,fL2,p_joint->name);
+             }
 
-			tL1[0] = l1(0);
-			tL1[1] = l1(1);
-			tL1[2] = l1(2);
+         }
 
-			tL2[0] = l2(0);
-			tL2[1] = l2(1);
-			tL2[2] = l2(2);
+         if(!(p_joint->twistaxeslandmarks.empty()))
+         {
+			 Coord l1, l2;
+			 if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(0)))
+				 l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
+			 else
+				 std::cout << std::endl << "landmark not found !!!!!";
+             
+			 if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(1)))
+				 l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
+			 else
+				 std::cout << std::endl << "landmark not found !!!!!";
 
-			std::stringstream endname;
-			endname << p_joint->name << "_tl1";
-			AddEndPointSphere(tL1, endname.str());
-			CLActors.push_back(endname.str());
-			endname.str(std::string());
-			endname.clear();
-			endname << p_joint->name << "_tl2";
-			AddEndPointSphere(tL2, endname.str());
-			CLActors.push_back(endname.str());
-			AddLinearSkeletonElement(tL1, tL2, p_joint->name);
+             
 
-		}
+             tL1[0] = l1(0);
+             tL1[1] = l1(1);
+             tL1[2] = l1(2);
 
-	}
+             tL2[0] = l2(0);
+             tL2[1] = l2(1);
+             tL2[2] = l2(2);
 
-	void ContourGen::CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
-	{
-		std::queue<ContourCLbr*> local;
-		local.push(m_meta.ctrl_line.root);
+             std::stringstream endname;
+             endname << p_joint->name << "_tl1";
+             AddEndPointSphere(tL1,endname.str());
+             CLActors.push_back(endname.str());
+             endname.str( std::string() );
+             endname.clear();
+             endname << p_joint->name << "_tl2";
+             AddEndPointSphere(tL2,endname.str());
+             CLActors.push_back(endname.str());
+             AddLinearSkeletonElement(tL1,tL2,p_joint->name);
 
-		while (local.size() != 0)
-		{
-			ContourCLbr* current_br = local.front();
-			local.pop();
-			//Get and Display get contour
-			CreateContoursListForBR(m_fem, m_meta, current_br);
-			for (int i = 0; i < current_br->childrenjts.size(); i++)
-			{
+         }
 
-				MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
+    }
 
-				//Init the Bezier Curve
-				ComputeBezierCurve(spline_matrix);
+    void ContourGen::CreateContoursFromSkeleton(hbm::FEModel& m_fem, hbm::Metadata& m_meta)
+    {
+        std::queue<ContourCLbr*> local;
+        local.push(m_meta.ctrl_line.root);
 
-				ComputeContourForJoint(current_br, i);
+        while (local.size() != 0)
+        {
+            ContourCLbr* current_br = local.front();
+            local.pop();
+            //Get and Display get contour
+            CreateContoursListForBR(m_fem, m_meta, current_br);
+            for (int i = 0; i < current_br->childrenjts.size(); i++)
+            {
 
-				local.push(current_br->childrenjts.at(i)->childbodyregion);
+                MatrixXd spline_matrix = GetHermiteSpline(m_fem, m_meta, current_br, i);
+
+                //Init the Bezier Curve
+                ComputeBezierCurve(spline_matrix);
+
+                ComputeContourForJoint(current_br,i);
+
+                local.push(current_br->childrenjts.at(i)->childbodyregion);
+
 
 			}
 		}

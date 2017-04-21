@@ -24,7 +24,10 @@ ModuleToolWindow
     property alias dimensionSectionTabItem: tabsection.item
 
     onVisibleChanged: {
-         _myBodySectionPersonalizing.currentBodyDim=""
+         _myBodySectionPersonalizing.setCurrentBodyDim("");
+        dimTabView.getTab(dimTabView.currentIndex).item.currentDimension =  ""
+        dimTabView.getTab(dimTabView.currentIndex).item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp("")
+        dimTabView.getTab(dimTabView.currentIndex).item.deselectAllBodyDim()
     }
 
     Connections {
@@ -73,14 +76,22 @@ ModuleToolWindow
         }
     }
     function initSegment() {
-        dimensionSegmentTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
-        dimensionSegmentTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+        if (dimensionSectionTabItem !== null)
+            dimensionSectionTabItem._myBodySectionPersonalizing.setCurrentBodyDim("")
         dimensionSegmentTabItem._myAnthropoModelDisplay = window._myAnthropoModelDisplay
+        dimensionSegmentTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
+        dimensionSegmentTabItem.dimensionType = dimensionTypeSegment
+        dimensionSegmentTabItem.deselectAllBodyDim()
+        dimensionSegmentTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
     function initSection() {
-        dimensionSectionTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
-        dimensionSectionTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+        if (dimensionSegmentTabItem !== null)
+            dimensionSegmentTabItem._myBodySectionPersonalizing.setCurrentBodyDim("")
         dimensionSectionTabItem._myAnthropoModelDisplay = window._myAnthropoModelDisplay
+        dimensionSectionTabItem._myBodySectionPersonalizing = window._myBodySectionPersonalizing
+        dimensionSectionTabItem.dimensionType = dimensionTypeSection
+        dimensionSectionTabItem.deselectAllBodyDim()
+        dimensionSectionTabItem.dimensionComponent=_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
     }
 
     ColumnLayout {
@@ -103,8 +114,8 @@ ModuleToolWindow
                 onFocusChanged: {
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
-                        tabsegment.item.currentDimension=-1
                         tabsegment.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                        tabsegment.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSegmentComp
@@ -120,8 +131,8 @@ ModuleToolWindow
                 onFocusChanged: {
                     if (!focus) {
                         _myBodySectionPersonalizing.currentBodyDim=""
-                        tabsection.item.currentDimension=-1
                         tabsection.item.dimensionComponent =_myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                        tabsection.item.deselectAllBodyDim()
                     }
                 }
                 sourceComponent:dimensionSectionComp
@@ -160,6 +171,10 @@ ModuleToolWindow
     Component.onCompleted: {
         persoSourceNoTargetDialog._myBodySectionPersonalizing = _myBodySectionPersonalizing
         persoSourceNoTargetDialog._myAnthropoModelDisplay = _myAnthropoModelDisplay
+        dimensionSegmentTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
+        dimensionSegmentTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
+//        dimensionSectionTabItem._myBodySectionPersonalizing = _myBodySectionPersonalizing
+//        dimensionSectionTabItem._myAnthropoModelDisplay = _myAnthropoModelDisplay
         adjustWindowSizeToContent();
         height += 240;
         width += 350;

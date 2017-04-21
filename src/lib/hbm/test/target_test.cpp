@@ -119,6 +119,15 @@ protected:
         EXPECT_NEAR(checkvalue, target.value(), 1e-4);
         std::string checkposture = "standingANSUR88";
         EXPECT_EQ(checkposture, target.posture());
+        EXPECT_TRUE(target.hasAbsoluteValue());
+        EXPECT_FALSE(target.hasScaleValue());
+        auto it = targetList.anthropometricDimension.end();
+        AnthropometricDimensionTarget const& targetlast = *(--it);
+        EXPECT_EQ("Left_femur_length", targetlast.name());
+        EXPECT_TRUE(targetlast.hasAbsoluteValue());
+        EXPECT_TRUE(targetlast.hasScaleValue());
+        EXPECT_EQ(300, targetlast.value());
+        EXPECT_EQ(0.3, targetlast.scale());
     }
 
     void checkAgeWeightHeighttarget()

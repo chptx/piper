@@ -2,6 +2,8 @@ import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
 
+
+
 GroupBox
 {
     title: "Display"
@@ -143,44 +145,45 @@ GroupBox
 //                }
 //            }
 //        }
-    } 
+	} 
 
-    //DISPLAY OPTIONS
-    DisplayEntityWindow
-    {
-        id: displayEntityWindow
-    }
-    DisplayLandmarkWindow
-    {
-        id: displayLandmarkWindow
-    }
-    DisplayGenericMetadataWindow
-    {
-        id: displayGenericMetadataWindow
-    }
-    DisplayFrameWindow
-    {
-        id: displayFrameWindow
-    }
-    DisplayJointWindow
-    {
-        id: displayJointWindow
-    }
-    DisplayContourWindow
-    {
-        id: displayContourWindow
-    }
-    DisplayControlPointWindow
-    {
-        id: displayControlPointWindow
-    }
-    DisplayTargetWindow
-    {
-        id: displayTargetWindow
-    }
-    DisplayConfigurationsWindow
-    {
-        id: displayConfigurationsWindow
-    }
+	//DISPLAY OPTIONS
+	DisplayEntityWindow
+	{
+		id: displayEntityWindow
+	}
+	DisplayLandmarkWindow
+	{
+		id: displayLandmarkWindow
+	}
+	DisplayGenericMetadataWindow
+	{
+		id: displayGenericMetadataWindow
+	}
+	DisplayFrameWindow
+	{
+		id: displayFrameWindow
+	}
+	DisplayJointWindow
+	{
+		id: displayJointWindow
+	}
+	DisplayContourWindow
+	{
+		id: displayContourWindow
+	}
+	DisplayControlPointWindow
+	{
+		id: displayControlPointWindow
+	}
+	DisplayTargetWindow
+	{
+		id: displayTargetWindow
+	}
+	DisplayConfigurationsWindow
+	{
+		id: displayConfigurationsWindow
+	}
 }
+
 
