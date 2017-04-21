@@ -27,6 +27,7 @@ namespace kriging {
             Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
             Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
             Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
+            Q_PROPERTY(bool fixBones READ fixBones WRITE setFixBones NOTIFY fixBonesChanged)
 
     public:
         Kriging();        
@@ -81,6 +82,7 @@ namespace kriging {
         Q_INVOKABLE void setNuggetBoneWeight(const double &weight);
         Q_INVOKABLE void setUseSkinThreshold(double threshold);
         Q_INVOKABLE void setUseBonesThreshold(double threshold);
+        Q_INVOKABLE void setFixBones(bool fix);
                 
         /// <summary>
         /// Returns the IntermediateTargetsInterface that is responsible of all kriging transformations.
@@ -96,6 +98,7 @@ namespace kriging {
         double nuggetScaleSkin();
         double nuggetScaleBones();
         bool useDefaultNugget();
+        bool fixBones();
         // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
         void resetKrigingTargets();
         // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
@@ -116,6 +119,7 @@ namespace kriging {
         void useDefaultNuggetChanged();
         void nuggetScaleSkinChanged();
         void nuggetScaleBonesChanged();
+        void fixBonesChanged();
         void targetsReset();
         void sourcesReset();
     private:

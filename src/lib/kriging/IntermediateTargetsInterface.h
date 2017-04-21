@@ -194,6 +194,9 @@ namespace piper
 
         bool getIsBonesValid() { return m_bonesTransValid; }
 
+        void setFixBones(bool fix);
+        bool getFixBones();
+
         KrigingPiperInterface *getKrigingInterfaceEuclidSkin() { return &m_krigingEuclidSkin; }
         KrigingPiperInterface *getKrigingInterfaceEuclidBones() { return &m_krigingEuclidBones; }
         KrigingPiperInterface *getKrigingInterfaceGeodesic() { return &m_krigingGeodesic; }
@@ -244,7 +247,7 @@ namespace piper
 
         bool m_intermUseBones = true, m_intermUseSkin = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
-        bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false;
+        bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false, m_fixBones = false;
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes

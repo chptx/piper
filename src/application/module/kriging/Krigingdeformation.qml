@@ -104,7 +104,18 @@ ModuleToolWindow
                             onValueFinalized: {
                                 _kriging.setUseBonesThreshold( value)
                             }
-                        }                   
+                        }                  
+                        CheckBox
+                        {
+                            Layout.columnSpan: 2
+                            checked: false
+                            text: qsTr("Fix bones")
+                            Layout.fillWidth: true
+                            onCheckedChanged :
+                            {
+                                _kriging.fixBones = checked
+                            }
+                        }
                         CheckBox
                         {
                             Layout.columnSpan: 2

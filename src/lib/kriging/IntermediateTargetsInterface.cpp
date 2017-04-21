@@ -239,6 +239,20 @@ namespace piper
         m_UseSkinThreshold = threshold;
     }
 
+    void IntermediateTargetsInterface::setFixBones(bool fix)
+    {
+        if (fix != m_fixBones)
+        {
+            m_fixBones = fix;
+            m_bonesTransValid = false;
+        }
+    }
+
+    bool IntermediateTargetsInterface::getFixBones()
+    {
+        return m_fixBones;
+    }
+
     void IntermediateTargetsInterface::scaleSkin()
     {
         if (!m_skinTransValid)
@@ -401,7 +415,6 @@ namespace piper
     {
         if (!m_bonesTransValid)
         {
-            initDeformation(false);
             if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
             {
                 VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
@@ -418,7 +431,11 @@ namespace piper
             }
             m_bonesTransformed.clear();
             m_bonesTransformed.makeCopy(m_bonesSource);
-            m_krigingEuclidBones.applyDeformation(m_bonesSource, &m_bonesTransformed);
+            if (!m_fixBones)
+            {
+                initDeformation(false);
+                m_krigingEuclidBones.applyDeformation(m_bonesSource, &m_bonesTransformed);
+            }
             m_bonesTransValid = true;
         }
     }

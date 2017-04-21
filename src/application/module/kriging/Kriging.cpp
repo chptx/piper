@@ -243,6 +243,22 @@ namespace piper {
             return m_kriging->getUseDefaultNugget();
         }
 
+        bool Kriging::fixBones()
+        {
+            return m_kriging->getFixBones();
+        }
+
+        void Kriging::setFixBones(bool fix)
+        {
+            if (m_kriging->getFixBones() != fix)
+            {
+                m_kriging->setFixBones(fix);
+                visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+                visualizeCtrlPointsOffInterm(true, true);
+                toggleBonePreview(false);
+            }
+        }
+
         void Kriging::setUseDefaultNugget(bool useDefault)
         {
             m_kriging->setUseDefaultNugget(useDefault);
