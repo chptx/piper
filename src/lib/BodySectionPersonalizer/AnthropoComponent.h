@@ -70,6 +70,15 @@ namespace piper {
             USE_SKIN,     ///< 
         };
 
+        struct Landmarkconstraint {
+            Landmarkconstraint() {};
+            Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone = 0.5, double const& use_skin = 0.5);
+            std::string name;
+            double use_bone, use_skin;
+            Coord coord;
+        };
+
+
         /** Base class for classes which anthropometric component (body section & body segment &  body dimension).
         *
         * A anthropometric component classe should define
@@ -264,7 +273,7 @@ namespace piper {
 
             virtual bool checkComponentDimensions() const = 0;
             std::map<std::string, piper::hbm::Coord> const& getLandmarksTarget() const { return m_landtargets; };
-            virtual bool setLandmarksTarget(std::map<std::string, std::pair<double, piper::hbm::Coord>> const& landtargets, std::set<std::string>& used) = 0;
+            virtual bool setLandmarksTarget(std::map<std::string, Landmarkconstraint> const& landtargets, std::set<std::string>& used) = 0;
             virtual void clearLandmarksTarget();
 
             double const& getControlPointParameter(AnthropoComponentParam const& paramtype) const;
@@ -458,7 +467,7 @@ namespace piper {
             static double computeSectionDetph(Eigen::Matrix3Xd const& component);
             static double computeSectionWidth(Eigen::Matrix3Xd const& component);
 
-            virtual bool setLandmarksTarget(std::map<std::string, std::pair<double, piper::hbm::Coord>> const& /*landtargets*/, std::set<std::string>& /*used*/) { return true; }
+            virtual bool setLandmarksTarget(std::map<std::string, Landmarkconstraint> const& /*landtargets*/, std::set<std::string>& /*used*/) { return true; }
 
             virtual void resetComponent();
 

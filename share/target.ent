@@ -27,8 +27,9 @@
 
 <!-- target type Landmark -->
 <!ELEMENT landmark (#PCDATA)>
-<!ELEMENT krigingParameter (use_bone)>
+<!ELEMENT krigingParameter (use_bone,use_skin)>
 <!ELEMENT use_bone (#PCDATA)>
+<!ELEMENT use_skin (#PCDATA)>
 
 <!-- target type joint -->
 <!ELEMENT joint (#PCDATA)>

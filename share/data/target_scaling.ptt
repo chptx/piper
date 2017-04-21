@@ -26,6 +26,7 @@
             <landmark>end_seg2</landmark>
              <krigingParameter>
                 <use_bone>0.321</use_bone>
+                <use_skin>0.123</use_skin>
             </krigingParameter>
         </target>
         <target type="Landmark">
