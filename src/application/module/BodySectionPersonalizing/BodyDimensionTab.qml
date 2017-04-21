@@ -69,7 +69,7 @@ Rectangle {
                             currentIndex= find(bodydimTableView.model.getType(styleData.row))
                         }
                         onActivated: {
-                            _myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(styleData.row),  typeCombo.textAt(index))
+                            myBodySectionPersonalizing.setBodydimType(bodydimTableView.model.getName(styleData.row),  typeCombo.textAt(index))
                         }
                     }
                 }
@@ -98,7 +98,7 @@ Rectangle {
                         }
                         onActivated: {
                             if (bodydimTableView.currentRow > -1 && index > 0) {
-                                spy = _myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getName(styleData.row),  typeComboRef.textAt(index))
+                                spy = myBodySectionPersonalizing.setBodydimRef(bodydimTableView.model.getName(styleData.row),  typeComboRef.textAt(index))
                                 if (spy) {
                                     bodydimsectionTableView.setCurrent( typeComboRef.textAt(index))
                                     _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
@@ -108,7 +108,7 @@ Rectangle {
                                 }
                             }
                             else if (bodydimTableView.currentRow > -1 && index == 0) {
-                                _myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getName(styleData.row),  typeComboRef.textAt(index))
+                                myBodySectionPersonalizing.removeBodydimRef(bodydimTableView.model.getName(styleData.row),  typeComboRef.textAt(index))
                                 _myAnthropoModelDisplay.highlightDimensionComponent( typeComboRef.textAt(index), true)
                             }
                         }
@@ -132,7 +132,7 @@ Rectangle {
                             checked= bodydimTableView.model.getIsRelative(styleData.row)
                         }
                         onClicked: {
-                            _myBodySectionPersonalizing.setBodydimRelative(bodydimTableView.model.getName(styleData.row), checked)
+                            myBodySectionPersonalizing.setBodydimRelative(bodydimTableView.model.getName(styleData.row), checked)
                         }
                     }
                 }
@@ -143,10 +143,10 @@ Rectangle {
 
             onCurrentRowChanged: {
                 if (currentRow > -1) {
-                    _myBodySectionPersonalizing.currentBodyDim = model.getName(currentRow)
+                    myBodySectionPersonalizing.currentBodyDim = model.getName(currentRow)
                 }
                 else
-                    _myBodySectionPersonalizing.currentBodyDim = ""
+                    myBodySectionPersonalizing.currentBodyDim = ""
             }
             Menu { id: contextMenuBodyDim
                 MenuItem {
@@ -206,10 +206,10 @@ Rectangle {
                     internalTableModel: tab.dimensionComponent
                     onAddInTable: {
                         if (bodydimTableView.currentRow > -1) {
-                            if (_myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)) {
+                            if (myBodySectionPersonalizing.addAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), comboItem)) {
                                 bodydimsectionTableView.setCurrent( comboItem)
                                 _myAnthropoModelDisplay.highlightDimensionComponent( comboItem, true)
-//                                dimensionComponent = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+//                                dimensionComponent = myBodySectionPersonalizing.modelAnthropoComp(myBodySectionPersonalizing.currentBodyDim)
                             }
                         }
                     }
@@ -220,14 +220,14 @@ Rectangle {
                     }
                     onRemoveCurrentItem: {
                         if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
-//                            dimensionComponent = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                            myBodySectionPersonalizing.removeAnthropoComp(bodydimTableView.model.getName(bodydimTableView.currentRow), tableItem)
+//                            dimensionComponent = myBodySectionPersonalizing.modelAnthropoComp(myBodySectionPersonalizing.currentBodyDim)
                         }
                     }
                     onSetWeight: {
                         if (bodydimTableView.currentRow > -1) {
-                            _myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), tab.dimensionComponent.getName(tableItem), weight)
-//                            dimensionComponent = _myBodySectionPersonalizing.modelAnthropoComp(_myBodySectionPersonalizing.currentBodyDim)
+                            myBodySectionPersonalizing.setAnthropoCompWeight(bodydimTableView.model.getName(bodydimTableView.currentRow), tab.dimensionComponent.getName(tableItem), weight)
+//                            dimensionComponent = myBodySectionPersonalizing.modelAnthropoComp(myBodySectionPersonalizing.currentBodyDim)
                         }
                     }
                 }
@@ -245,7 +245,7 @@ Rectangle {
             id: deleteBodydimAction
             text: qsTr("Delete")
             onTriggered: {
-                _myBodySectionPersonalizing.deleteBodydim(bodydimTableView.model.getName( bodydimTableView.currentRow))
+                myBodySectionPersonalizing.deleteBodydim(bodydimTableView.model.getName( bodydimTableView.currentRow))
                 bodydimTableView.currentRow=-1
             }
         }
@@ -263,7 +263,7 @@ Rectangle {
             property bool spy
             onAccepted: {
                 if (newname.text.length > 0) {
-                    spy = _myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                    spy = myBodySectionPersonalizing.newBodydim(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
                     if (!spy)
                         _warningDialog.open()
                 }
@@ -301,7 +301,7 @@ Rectangle {
             standardButtons: StandardButton.Ok | StandardButton.Cancel
             property bool spy
             onAccepted: {
-                spy = _myBodySectionPersonalizing.renameBodydim(bodydimTableView.model.getName( bodydimTableView.currentRow), modelrenamedim.text)
+                spy = myBodySectionPersonalizing.renameBodydim(bodydimTableView.model.getName( bodydimTableView.currentRow), modelrenamedim.text)
                 if (!(spy))
                     _warningDialog.open()
             }
