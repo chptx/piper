@@ -145,7 +145,7 @@ namespace piper {
             /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
             /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
             /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
-            void AnthropoModel::getControlPoints(hbm::InteractionControlPoint& controlPointsSource, hbm::InteractionControlPoint& controlPointsTarget,
+            void getControlPoints(hbm::InteractionControlPoint& controlPointsSource, hbm::InteractionControlPoint& controlPointsTarget,
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
 
             void clearTargetsValue();
