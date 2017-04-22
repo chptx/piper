@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
 #This script writes LS-Dyna inputs for positionning a FE model.
+#Controllers have to be activated (windows opens). OPtion "Nodes updated" has to be activated
+#Arguments: directory of export (ex: Y://my_dir//);
+#name of model (ex: import_model);
+#name of controllers (ex: ['Left_knee','gebod_stylion_right_xyz','Pelvis_right_hip_frame_to_B_Right_femur_rx_ry_rz']);
+#DOF for each controller (ex:[['nan',-75,'nan'],['nan','nan',200],['nan','nan',-45]]);
+#number of positions (ex: 4)
 #This file (Author: UCBL-Ifsttar) is licensed under a Creative Commons 
 #Attribution 4.0 International License. (https://creativecommons.org/licenses/by/4.0/)
 #
@@ -9,11 +15,6 @@
 #
 #See the PIPER documentation for more info.
 #
-#Arguments: directory of export (ex: Y://my_dir//);
-#name of model (ex: import_model);
-#name of controllers (ex: ['Left_knee','gebod_stylion_right_xyz','Pelvis_right_hip_frame_to_B_Right_femur_rx_ry_rz']);
-#DOF for each controller (ex:[['nan',-75,'nan'],['nan','nan',200],['nan','nan',-45]]);
-#number of positions (ex: 4)
 
 
 
