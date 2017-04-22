@@ -1,6 +1,8 @@
 #include "KrigingPiperInterface.h"
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
+#include <memory>
+
 #include <vtkPointData.h>
 #include <vtkMath.h>
 
@@ -12,6 +14,22 @@
 #define __func__ __FUNCTION__
 #endif
 #endif
+
+// from http://www.cplusplus.com/forum/beginner/154004/
+namespace util
+{
+    #if __cplusplus >= 201402L // C++14
+
+        using std::make_unique ;
+
+    #else // C++11
+
+        template < typename T, typename... CONSTRUCTOR_ARGS >
+        std::unique_ptr<T> make_unique( CONSTRUCTOR_ARGS&&... constructor_args )
+        { return std::unique_ptr<T>( new T( std::forward<CONSTRUCTOR_ARGS>(constructor_args)... ) ); }
+
+    #endif // __cplusplus == 201402L
+}
 
 using namespace piper::hbm;
 using namespace Eigen;
@@ -58,7 +76,7 @@ namespace piper
             std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt / srcMesh in function " + std::string(__func__) + " in " + std::string(__FILE__));
             throw std::runtime_error(msg.c_str());
         }
-        krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt);
+        krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt);
         compute();
     }
 
@@ -122,9 +140,9 @@ namespace piper
                     }
                 }
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
         }
         catch (std::bad_alloc e)
@@ -165,7 +183,7 @@ namespace piper
                 }
             }
             _surfaceGeodesicMesh = NULL;
-            krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+            krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
         }
         catch (std::bad_alloc e)
         {
@@ -255,9 +273,9 @@ namespace piper
                     }
                 }
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
         }
         catch (std::bad_alloc e)
@@ -361,9 +379,9 @@ namespace piper
                     }
                 }
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer = std::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
             }
 
         }
