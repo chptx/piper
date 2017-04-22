@@ -10,7 +10,7 @@
 #include "vtkPointData.h"
 #include "vtkCell.h"
 #include "FEModel.h"
-#include "anatomyDB\query.h"
+#include "anatomyDB/query.h"
 
 #include <vtkSignedCharArray.h>
 #include <vtkDoubleArray.h>
