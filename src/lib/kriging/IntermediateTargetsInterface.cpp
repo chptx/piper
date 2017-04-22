@@ -72,7 +72,7 @@ namespace piper
 
                     if (nuggets.size() == coordsSource.size())
                         m_bonesNugget.push_back(nuggets[i]);
-                    else if (!isnan(globalNugget))
+                    else if (!std::isnan(globalNugget))
                         m_bonesNugget.push_back(globalNugget);
                     else
                         m_bonesNugget.push_back(0);
@@ -85,7 +85,7 @@ namespace piper
 
                     if (nuggets.size() == coordsSource.size())
                         m_skinNugget.push_back(nuggets[i]);
-                    else if (!isnan(globalNugget))
+                    else if (!std::isnan(globalNugget))
                         m_skinNugget.push_back(globalNugget);
                     else
                         m_skinNugget.push_back(0);
