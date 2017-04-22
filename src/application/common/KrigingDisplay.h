@@ -73,7 +73,7 @@ namespace piper {
             /// by using the KrigingPiperInterface provided on initialization.
             /// </summary>
             /// <param name="bonesPreview">The bones preview, mapped by the name of the bone for each one.</param>
-            void SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> &bonesPreview);
+            void SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> const& bonesPreview);
 
             boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *GetBonePreview();
 

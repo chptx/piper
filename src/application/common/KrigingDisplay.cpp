@@ -149,7 +149,7 @@ namespace piper {
             return m_skinPreview;
         }
 
-        void KrigingDisplay::SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> &bonesPreview)
+        void KrigingDisplay::SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> const& bonesPreview)
         {
             m_bonePreview.clear();
             for (auto &bone : bonesPreview)
