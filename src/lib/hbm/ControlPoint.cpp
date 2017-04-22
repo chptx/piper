@@ -257,7 +257,7 @@ void GenericControlPoint::clear(FEModel& fem) {
             element->InsertEndChild(xmlSkin);
         }
 
-        if (!isnan(globalWeight))
+        if (!std::isnan(globalWeight))
             element->SetAttribute("weight",globalWeight);
     }
 
@@ -285,7 +285,7 @@ void GenericControlPoint::clear(FEModel& fem) {
            serializeValueCont(xmlSkin, as_bones);
            element->InsertEndChild(xmlSkin);
        }*/
-        if (!isnan(globalWeight))
+        if (!std::isnan(globalWeight))
             element->SetAttribute("weight", globalWeight);
     }
 

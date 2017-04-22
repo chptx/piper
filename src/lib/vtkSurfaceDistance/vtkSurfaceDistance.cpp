@@ -618,7 +618,7 @@ Eigen::VectorXd vtkSurfaceDistance::solveGeodesicByHeat(Eigen::VectorXd& isSourc
             double potPotential1 = potential[id1] - (e2DotX - e0DotX);
             double potPotential2 = potential[id2] - (e0DotX - e1DotX);
 
-            if (isnan(potPotential0) || isnan(potPotential1) || isnan(potPotential2))
+            if (std::isnan(potPotential0) || std::isnan(potPotential1) || std::isnan(potPotential2))
                 continue;
 
             potential[id0] = potPotential0;
