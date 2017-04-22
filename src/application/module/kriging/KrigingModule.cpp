@@ -40,7 +40,7 @@ namespace piper {
             default:
                 return items[index.row()]->m_name;
             case NbRole:
-                return items[index.row()]->m_nb;
+                return (unsigned int)items[index.row()]->m_nb;
             }
         }
 
@@ -116,7 +116,7 @@ namespace piper {
             default:
                 return items[index.row()]->m_name;
             case NbRole:
-                return items[index.row()]->m_nb;
+                return (unsigned int)items[index.row()]->m_nb;
             case AssocRole:
                 return items[index.row()]->m_assoc;
             }
@@ -750,7 +750,7 @@ namespace piper {
                                 std::vector<double> const& n = set->getWeight();
                                 if (n.size() == s.size())
                                     nuggets.insert(nuggets.end(), n.begin(), n.end());
-                                else if (isnan(set->getGlobalWeight()))
+                                else if (std::isnan(set->getGlobalWeight()))
                                     nuggets.insert(nuggets.end(), s.size(), 
                                         Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
                                 else

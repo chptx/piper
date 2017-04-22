@@ -393,7 +393,7 @@ void Check::doCheck(bool anatomicalFrameOption, bool verbose)
                 QString::fromStdString(it->second.name()) << ", role: " <<
                 QString(it->second.getControlPointRoleStr().c_str()) << ", total number of control points: "
                 << it->second.getNbControlPt() << ", ";
-            if (!isnan(it->second.getGlobalWeight()))
+            if (!std::isnan(it->second.getGlobalWeight()))
                 out << "global weight " << it->second.getGlobalWeight() << " set;";
             else if (it->second.getWeight().size() > 0)
                 out << " individual weights set; ";
