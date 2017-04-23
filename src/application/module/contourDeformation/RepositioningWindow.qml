@@ -944,7 +944,7 @@ ModuleToolWindow {
             }
         }
         GroupBox{
-            //visible: false
+            visible: false
             height:parent.height;
             ColumnLayout{
                     Button{
@@ -1167,7 +1167,7 @@ ModuleToolWindow {
                         typeList = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
                         break;
                     case 3:
-                        typeListl = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
+                        typeList = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
                         break;
                     case 4:
                         typeList = [ "Flexion/Extension", "Pronation/Supination" ]
