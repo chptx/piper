@@ -883,6 +883,8 @@ namespace piper {
                     m_assBodycomponentSection->clear();
                     m_assBodycomponentSegment->clear();
                 }
+                emit this->bodySectionSourceTargetChanged();
+                emit this->bodySegmentSourceTargetChanged();
                 emit this->anthropoModelCleared();
                 emit this->anthropoModelChanged();
                 return true;
@@ -966,14 +968,6 @@ namespace piper {
             if (m_currentComponent != dimname.toStdString()) {
                 if (dimname.toStdString().size() == 0 || m_anthropoModel.hasAnthropoBodyDimension(dimname.toStdString())) {
                     m_currentComponent = dimname.toStdString();
-                    if (m_currentComponent.size() > 0) {
-                        m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-                        m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-                    }
-                    else {
-                        m_assBodycomponentSection->clear();
-                        m_assBodycomponentSegment->clear();
-                    }
                     emit currentBodyDimChanged();
                 }
             }
@@ -985,6 +979,8 @@ namespace piper {
                 pInfo() << WARNING << "The type of dimension " << dimname.toStdString() << " was not modified.It will overconstrained at least one component in the model.";
                 return;
             }
+            emit this->bodySectionSourceTargetChanged();
+            emit this->bodySegmentSourceTargetChanged();
             emit this->anthropoModelChanged();
             return;
         }
@@ -998,6 +994,8 @@ namespace piper {
                     return false;
 
                 }
+                emit this->bodySectionSourceTargetChanged();
+                emit this->bodySegmentSourceTargetChanged();
                 emit this->anthropoModelChanged();
                 return true;
             }
@@ -1007,12 +1005,16 @@ namespace piper {
         void BodySectionPersonalizing::setBodydimRelative(QString const& dimname, bool const& truefalse) {
             if (m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->isScalingRelative() != truefalse) {
                 m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->setScalingRelative(truefalse);
+                emit this->bodySectionSourceTargetChanged();
+                emit this->bodySegmentSourceTargetChanged();
                 emit this->anthropoModelChanged();
             }
         }
 
         void BodySectionPersonalizing::removeBodydimRef(QString const& dimname) {
             m_anthropoModel.getAnthropoBodyDimension(dimname.toStdString())->removeReferenceAnthropoComponent();
+            emit this->bodySectionSourceTargetChanged();
+            emit this->bodySegmentSourceTargetChanged();
             emit this->anthropoModelChanged();
         }
 

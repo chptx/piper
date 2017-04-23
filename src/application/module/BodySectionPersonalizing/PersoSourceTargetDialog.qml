@@ -39,15 +39,13 @@ ModuleToolWindow
     }
 
     onVisibleChanged: {
-        myBodySectionPersonalizing.currentBodyDim=""
+//        myBodySectionPersonalizing.currentBodyDim=""
         tabsegment.sourceComponent=dimensionSegmentComp
         tabsection.sourceComponent=dimensionSectionComp
         dimensionSegmentTabItem.currentRow=-1
         dimensionSegmentTabItem.selection.clear()
         dimensionSectionTabItem.selection.clear()
         dimensionSectionTabItem.currentRow=-1
-        initSection()
-        initSegment()
     }
 
     Item {
@@ -187,6 +185,7 @@ ModuleToolWindow
                 movable: false
             }
             onCurrentRowChanged: {
+                console.log("onCurrentRowChanged" + currentRow)
                 if (currentRow>-1) {
                     myBodySectionPersonalizing.currentBodyDim = model.getDimName(currentRow)
                 }
