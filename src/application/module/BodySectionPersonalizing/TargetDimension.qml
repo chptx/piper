@@ -49,63 +49,63 @@ ModuleToolWindow
             toolWindow: anthroPerso
             shortcutChar: "A"
             checkable: true
-            enabled: myBodySectionPersonalizing.isAnthropoModelLoaded
+            //enabled: myBodySectionPersonalizing.isAnthropoModelLoaded
             tooltip: "Create a  list of anthropometric targets using anthropometry prediction tool."
 
         }
-        GridLayout {
-            Layout.fillWidth : true
-            columns: 2
-            Label {
-                id: currentHeightLabel
-                Layout.fillWidth : true
-                text: "Current (" + context.modelLengthUnit + ")"
-                horizontalAlignment: TextInput.AlignLeft
-            }
-            Text {
-                id: currentHeightText
-                Layout.fillWidth : true
-                text: myBodySectionPersonalizing.getHbmHeight()
-                horizontalAlignment: TextInput.AlignLeft
-                Connections {
-                    target: context
-                    onMetadataChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
-                }
-                Connections {
-                    target: context
-                    onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
-                }
-            }
+//        GridLayout {
+//            Layout.fillWidth : true
+//            columns: 2
+//            Label {
+//                id: currentHeightLabel
+//                Layout.fillWidth : true
+//                text: "Current (" + context.modelLengthUnit + ")"
+//                horizontalAlignment: TextInput.AlignLeft
+//            }
+//            Text {
+//                id: currentHeightText
+//                Layout.fillWidth : true
+//                text: myBodySectionPersonalizing.getHbmHeight()
+//                horizontalAlignment: TextInput.AlignLeft
+//                Connections {
+//                    target: context
+//                    onMetadataChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+//                }
+//                Connections {
+//                    target: context
+//                    onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+//                }
+//            }
 
-            Label {
-                id: targetHeightLabel
-                Layout.fillWidth : true
-                text: "Target height (" + context.modelLengthUnit + ")"
-                horizontalAlignment: TextInput.AlignLeft
-            }
-            TextField {
-                id: targetHeightText
-                Layout.fillWidth : true
-                placeholderText:qsTr("Target height")
-                text: myBodySectionPersonalizing.targetHeight
-                onEditingFinished: {
-                    myBodySectionPersonalizing.targetHeight = text
-                }
-                Connections {
-                    target: myBodySectionPersonalizing
-                    onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
-                }
-            }
-        }
-        CheckBox {
-            id: heightscalingCheckBox
-            Layout.fillWidth : true
-            text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
-            onClicked: myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
-            Component.onCompleted: {
-                checked = (myBodySectionPersonalizing.optionScaleSkeleton !== true)
-            }
-        }
+//            Label {
+//                id: targetHeightLabel
+//                Layout.fillWidth : true
+//                text: "Target height (" + context.modelLengthUnit + ")"
+//                horizontalAlignment: TextInput.AlignLeft
+//            }
+//            TextField {
+//                id: targetHeightText
+//                Layout.fillWidth : true
+//                placeholderText:qsTr("Target height")
+//                text: myBodySectionPersonalizing.targetHeight
+//                onEditingFinished: {
+//                    myBodySectionPersonalizing.targetHeight = text
+//                }
+//                Connections {
+//                    target: myBodySectionPersonalizing
+//                    onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
+//                }
+//            }
+//        }
+//        CheckBox {
+//            id: heightscalingCheckBox
+//            Layout.fillWidth : true
+//            text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
+//            onClicked: myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
+//            Component.onCompleted: {
+//                checked = (myBodySectionPersonalizing.optionScaleSkeleton !== true)
+//            }
+//        }
     }
     AnthroPerso
     {
