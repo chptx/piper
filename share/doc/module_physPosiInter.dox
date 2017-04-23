@@ -144,7 +144,7 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
   - the \e gravity vector
 - <b>Intended use</b>: 
   - The spine predictor is to be used as a quick and easy physiological pre-positioning tool for the spine segment.
-  - A possible workflow may be e.g. to use the spine predictor to predict a flexed forward posture and to any other option (e.g. direct Joint angle definition or frame controller control followed by positioning) to modify the orientation of the head or cervical spine (e.g. to ensure horizontal vision), or to adapt the spinal shape locally (e.g. to a given seat).
+  - A possible workflow may be e.g. to use the spine predictor to predict a flexed forward posture and to use any other option (e.g. direct Joint angle definition or frame controller control followed by positioning) to modify the orientation of the head or cervical spine (e.g. to ensure horizontal vision), or to adapt the spinal shape locally (e.g. to a given seat).
 
 The spine predictor computes a likely shape of the spine, in a sagittal plane defined by the pelvis, specified by a <em>posture value</em> (<em>Target posture</em> cursor in the range [-0.2 1.2]) between two known physiological source and target postures. As these postures global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
 
@@ -163,6 +163,7 @@ Additionally, a visual cue (colored circle) and text information is provided to 
 - Red circle / ‘low’: this is the case if:
   - The transformation is applied in the sagittal plane within the [-0.2 -0.1[ or ]1.1 1.2] intervals for <em>Target posture</em> interpolation,
   - OR Any other combination.
+
 If the <em>align on gravity</em> option is \e off, these levels of confidence concern only the resulting curvature of the spine and the fact that those are within measured RoMs. If it is \e on, they will also give an indication on the likeliness of the posture (i.e. including spinal curvatures and rotation of the pelvis) based on the source and target end-postures.
 
 
