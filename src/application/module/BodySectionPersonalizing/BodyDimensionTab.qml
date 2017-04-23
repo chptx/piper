@@ -65,6 +65,7 @@ Rectangle {
                         id: typeCombo
                         anchors.fill:parent
                         model: tab.dimensionType
+                        enabled: bodydimTableView.currentRow === styleData.row
                         Component.onCompleted: {
                             currentIndex= find(bodydimTableView.model.getType(styleData.row))
                         }
@@ -88,6 +89,7 @@ Rectangle {
                         anchors.fill:parent
                         property bool spy
                         model: tab.componentList
+                        enabled: bodydimTableView.currentRow === styleData.row
                         Component.onCompleted: {
                             currentIndex= find(bodydimTableView.model.getRef(styleData.row))
                         }
@@ -126,7 +128,7 @@ Rectangle {
                 delegate: Item {
                     CheckBox {
                         id: checkRelative
-//                        enabled: bodydimTableView.currentRow === styleData.row
+                        enabled: bodydimTableView.currentRow === styleData.row
                         anchors.fill:parent
                         Component.onCompleted: {
                             checked= bodydimTableView.model.getIsRelative(styleData.row)
