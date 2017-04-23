@@ -57,6 +57,13 @@ ModuleToolWindow {
                             openContourCLXMLDialog.open()
                         }
                     }
+                    Button {
+                        text :"Load Spline Info"
+                        onClicked: {
+                            openContourDialog.open()
+                        }
+                    }
+
 
                     FileDialog {
                         id: openContourCLXMLDialog
@@ -99,6 +106,21 @@ ModuleToolWindow {
                                    messageDialog.text = "Invalid contourCL xml file!"
                                    messageDialog.visible = true
                             }
+                        }
+                    }
+                    FileDialog {
+                        id: openContourDialog
+                        title: qsTr("Open Contour File...")
+                        nameFilters: ["Contour files (*.txt *.xml)"]
+                        onAccepted: {
+                            if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
+                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                root.contoursLoaded = true
+                            }else{
+                                messageDialog.text = "Invalid hip Contours File";
+                                messageDialog.visible = true;
+                            }
+
                         }
                     }
 
@@ -188,58 +210,6 @@ ModuleToolWindow {
             }
 
 
-        }
-
-        Rectangle{
-            height:groupBox.height; width: 75
-            color: "transparent"
-            GroupBox{
-                title: "Load Contours(for hip positioning)"
-                height:parent.height;
-                RowLayout {
-                    id: buttonsColumn
-                    width:childrenRect.width
-                    Action {
-                        id: openContourAction
-                        text: qsTr("Open Contour file")
-                        tooltip: qsTr("Open contour file")
-                        iconSource: "qrc:///icon/document-open.png"
-                        onTriggered: openContourDialog.open()
-                    }
-                    ToolButton { action: openContourAction }
-                    FileDialog {
-                        id: openContourDialog
-                        title: qsTr("Open Contour File...")
-                        nameFilters: ["Contour files (*.txt *.xml)"]
-                        onAccepted: {
-                            if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                root.contoursLoaded = true
-                            }else{
-                                messageDialog.text = "Invalid hip Contours File";
-                                messageDialog.visible = true;
-                            }
-
-                        }
-                    }
-                    Action {
-                        id: saveConotourAction
-                        text: qsTr("Save Contour as")
-                        iconSource: "qrc:///icon/document-save.png"
-                        onTriggered: saveAsDialog.open()
-                    }
-                    ToolButton { visible: false; action: saveConotourAction }
-                    FileDialog {
-                        id: saveAsDialog
-                        title: qsTr("Save contour as...")
-                        selectExisting: false
-                        nameFilters: ["Contour files (*.xml)"]
-                        onAccepted: {
-                            myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
-                        }
-                    }
-                }
-            }
         }
 
 
