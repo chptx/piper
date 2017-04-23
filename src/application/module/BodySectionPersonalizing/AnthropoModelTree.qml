@@ -181,6 +181,54 @@ ModuleToolWindow
             }//rowDelegate
         }
 
+        Action {
+            id: newComponent
+            text: qsTr("New Component")
+            onTriggered:
+                nameComponentDialog.open()
+            tooltip: "Define a new component (segment or section)."
+        }
+
+        Dialog {
+            id: nameComponentDialog
+            title: qsTr("Name of the new Component")
+            standardButtons: StandardButton.Ok | StandardButton.Cancel
+            property bool spy
+            onAccepted: {
+                if (newname.text.length > 0) {
+                    spy = myBodySectionPersonalizing.newComponent(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
+                    if (!spy)
+                        _warningDialog.open()
+                }
+            }
+            onVisibleChanged: {
+                if (visible == true) {
+                    newname.text=""
+                }
+            }
+            RowLayout {
+                width: parent.width
+                TextField {
+                    id: newname
+                    Layout.fillWidth: true
+                    focus: true
+                    text: ""
+                }
+                ComboBox {
+                    id: newtypeCombo
+                    Layout.fillWidth: true
+                    model: [ "SEGMENT", "SECTION" ]
+                    Component.onCompleted: width=120
+                }
+
+            }
+            Component.onCompleted: {
+                width=500;
+                newname.text=""
+                newtypeCombo.currentIndex=0
+            }
+        }
+
     }
     Component.onCompleted: {
         adjustWindowSizeToContent(20, 20)
@@ -191,13 +239,7 @@ ModuleToolWindow
         anthropoComponent._warningDialog = _warningDialog
     }
 
-    Action {
-        id: newComponent
-        text: qsTr("New Component")
-        onTriggered:
-            nameComponentDialog.open()
-        tooltip: "Define a new component (segment or section)."
-    }
+
     Action {
         id: editComponent
         text: qsTr("Edit selected component")
@@ -218,45 +260,7 @@ ModuleToolWindow
             myBodySectionPersonalizing.deleteComponentAndChild(window.currentComponent)
     }
 
-    Dialog {
-        id: nameComponentDialog
-        title: qsTr("Name of the new Component")
-        standardButtons: StandardButton.Ok | StandardButton.Cancel
-        property bool spy
-        onAccepted: {
-            if (newname.text.length > 0) {
-                spy = myBodySectionPersonalizing.newComponent(newname.text, newtypeCombo.textAt(newtypeCombo.currentIndex))
-                if (!spy)
-                    _warningDialog.open()
-            }
-        }
-        onVisibleChanged: {
-            if (visible == true) {
-                newname.text=""
-            }
-        }
-        RowLayout {
-            width: parent.width
-            TextField {
-                id: newname
-                Layout.fillWidth: true
-                focus: true
-                text: ""
-            }
-            ComboBox {
-                id: newtypeCombo
-                Layout.fillWidth: true
-                model: [ "SEGMENT", "SECTION" ]
-                Component.onCompleted: width=120
-            }
 
-        }
-        Component.onCompleted: {
-            width=500;
-            newname.text=""
-            newtypeCombo.currentIndex=0
-        }
-    }
 
 
     Action {
