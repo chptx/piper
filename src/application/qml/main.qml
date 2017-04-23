@@ -663,11 +663,11 @@ ApplicationWindow {
         ModuleAction {
             id: bodysectionModuleAction
             checkable: true
-            text: "Section"
-			letter: "S"
+            text: "Scal. Const."
+            letter: "S"
 			color: "gold"
 			shortcut: "Ctrl+Alt+S"
-            tooltip: "Body Section"
+            tooltip: "Scaling constraints on HBM"
             moduleSource: "qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml"
             onTriggered: defaultLoadModule(bodysectionModuleAction);
         }
