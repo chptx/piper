@@ -48,8 +48,6 @@ The selected part of the mesh that you extracted and modified in an other 3d app
 \image html exportToObjWorkflow4.png "Smoothing part reimported on Piper"
 \image latex exportToObjWorkflow4.png "Smoothing part reimported on Piper" width=0.8\textwidth
 
-If you wish you can apply a 3D mesh smoothing algorithm on the model currently displayed in the Piper application. To do that you can read the folowing workflow:
-
-<td>\subpage workflowPositioningSmoothing </td> 
+If you wish you can apply a 3D mesh smoothing algorithm on the model currently displayed in the Piper application. To do that you can read the folowing workflow: \ref workflowPositioningSmoothing
 
 */
