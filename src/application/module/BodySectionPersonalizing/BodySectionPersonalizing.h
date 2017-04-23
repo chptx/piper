@@ -305,12 +305,13 @@ namespace piper {
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
                 Q_PROPERTY(ModelAssBodySection* modelDimensionCompSection READ modelDimensionCompSection NOTIFY modelDimensionCompSectionChanged)
                 Q_PROPERTY(ModelAssBodySection* modelDimensionCompSegment READ modelDimensionCompSegment NOTIFY modelDimensionCompSegmentChanged)
-                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentComponentChanged)
+                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentBodyDimChanged)
 
 				//source target
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
-                
+                Q_PROPERTY(QString currentBodyDimTarget READ currentBodyDimTarget WRITE setCurrentBodyDimTarget NOTIFY currentBodyDimTargetChanged)
+
                 /*!
                 *  \brief double property for target height
                 *
@@ -384,7 +385,8 @@ namespace piper {
             Q_INVOKABLE ModelTableCombo* modelDimensionSection();
             Q_INVOKABLE ModelAssBodySection* modelDimensionCompSegment();
             Q_INVOKABLE ModelAssBodySection* modelDimensionCompSection();
-			Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
+            Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
+            Q_INVOKABLE void setCurrentBodyDimTarget(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
             Q_INVOKABLE bool setBodydimRef(QString const& dimname, QString const& dimref);
             Q_INVOKABLE void removeBodydimRef(QString const& dimname);
@@ -398,6 +400,7 @@ namespace piper {
             Q_INVOKABLE bool addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
             Q_INVOKABLE void removeAnthropoComp(QString const& nameBodydim, QString const& compname);
             Q_INVOKABLE QString currentBodyDim() const;
+            Q_INVOKABLE QString currentBodyDimTarget() const;
             
 
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySectionSourceTarget();
@@ -469,6 +472,7 @@ namespace piper {
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
+            void currentBodyDimTargetChanged();
             void modelDimensionCompSectionChanged();
             void modelDimensionCompSegmentChanged();
             // TARGETS

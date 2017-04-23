@@ -142,6 +142,13 @@ ModuleLayout
                         myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,true)
                 }
             }
+            Connections {
+                target: myBodySectionPersonalizing
+                onCurrentBodyDimTargetChanged: {
+                    if (visible)
+                        myAnthropoModelDisplayGUI.anthropoModelDisplay.highlightDimension(myBodySectionPersonalizing.currentBodyDim,true)
+                }
+            }
         }
 		ColumnLayout
 		{

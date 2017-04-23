@@ -441,15 +441,6 @@ namespace piper {
             if (m_anthropoModel.hasAnthropoComponent(m_currentComponent))
                 emit this->currentComponentChanged();
             else if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent)) {
-                //update ass model between dimension and model components
-                if (m_currentComponent.size() > 0) {
-                    m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-                    m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
-                }
-                else {
-                    m_assBodycomponentSection->clear();
-                    m_assBodycomponentSegment->clear();
-                }
                 emit this->currentBodyDimChanged();
             }
             m_BodyLengthSourceTarget->construct(m_anthropoModel, "segment");
@@ -792,6 +783,12 @@ namespace piper {
             else return "";
         }
 
+        QString BodySectionPersonalizing::currentBodyDimTarget() const {
+            if (m_anthropoModel.hasAnthropoBodyDimension(m_currentComponent))
+                return QString::fromStdString(m_currentComponent);
+            else return "";
+        }
+
         bool BodySectionPersonalizing::isCurrentSegment() const {
             return m_anthropoModel.hasAnthropoBodySegment(m_currentComponent);
         }
@@ -968,7 +965,25 @@ namespace piper {
             if (m_currentComponent != dimname.toStdString()) {
                 if (dimname.toStdString().size() == 0 || m_anthropoModel.hasAnthropoBodyDimension(dimname.toStdString())) {
                     m_currentComponent = dimname.toStdString();
-                    emit currentBodyDimChanged();
+                    //update ass model between dimension and model components
+                    if (m_currentComponent.size() > 0) {
+                        m_assBodycomponentSection->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                        m_assBodycomponentSegment->construct(m_anthropoModel.getAnthropoBodyDimension(m_currentComponent)->getAnthropoComponent());
+                    }
+                    else {
+                        m_assBodycomponentSection->clear();
+                        m_assBodycomponentSegment->clear();
+                    }
+                    emit anthropoModelChanged();
+                }
+            }
+        }
+
+        void BodySectionPersonalizing::setCurrentBodyDimTarget(QString const& dimname) {
+            if (m_currentComponent != dimname.toStdString()) {
+                if (dimname.toStdString().size() == 0 || m_anthropoModel.hasAnthropoBodyDimension(dimname.toStdString())) {
+                    m_currentComponent = dimname.toStdString();
+                    emit currentBodyDimTargetChanged();
                 }
             }
         }
