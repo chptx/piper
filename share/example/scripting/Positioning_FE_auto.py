@@ -258,9 +258,9 @@ else:
                 ELEM[x+tp]=ELEM_temp[x]
             curvx=[0];curvy=[0];curvz=[0]
             for i in range(no_pos_interm):
-                curvx.append(x_temp[i+1][j]-x_temp[i][j])
-                curvy.append(y_temp[i+1][j]-y_temp[i][j])
-                curvz.append(z_temp[i+1][j]-z_temp[i][j])
+                curvx.append(x_temp[i+1][j]-x_temp[0][j])
+                curvy.append(y_temp[i+1][j]-y_temp[0][j])
+                curvz.append(z_temp[i+1][j]-z_temp[0][j])
             tps=[0];
             for i in range(no_pos_interm):
                 tps.append((i+1)*200/no_pos_interm)
