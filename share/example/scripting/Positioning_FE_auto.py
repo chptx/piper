@@ -1,11 +1,5 @@
 # -*- coding: utf-8 -*-
 #This script writes LS-Dyna inputs for positionning a FE model.
-#Controllers have to be activated (windows opens). OPtion "Nodes updated" has to be activated
-#Arguments: directory of export (ex: Y://my_dir//);
-#name of model (ex: import_model);
-#name of controllers (ex: ['Left_knee','gebod_stylion_right_xyz','Pelvis_right_hip_frame_to_B_Right_femur_rx_ry_rz']);
-#DOF for each controller (ex:[['nan',-75,'nan'],['nan','nan',200],['nan','nan',-45]]);
-#number of positions (ex: 4)
 #This file (Author: UCBL-Ifsttar) is licensed under a Creative Commons 
 #Attribution 4.0 International License. (https://creativecommons.org/licenses/by/4.0/)
 #
@@ -15,6 +9,11 @@
 #
 #See the PIPER documentation for more info.
 #
+#Arguments: directory of export (ex: Y://my_dir//);
+#name of model (ex: import_model);
+#name of controllers (ex: ['Left_knee','gebod_stylion_right_xyz','Pelvis_right_hip_frame_to_B_Right_femur_rx_ry_rz']);
+#DOF for each controller (ex:[['nan',-75,'nan'],['nan','nan',200],['nan','nan',-45]]);
+#number of positions (ex: 4)
 
 
 
@@ -209,8 +208,8 @@ else:
             piper.app.Context.instance().addNewHistory(historyName)
             simulationController.updateModelNodes()
             start_time=time.time()
-            cpt+=1
-            
+            cpt+=1   
+
     if cpt==no_pos_interm:
         model.history().setCurrentModel(name_model)
         metadata = piper.app.Context.instance().project().model().metadata()
@@ -265,9 +264,9 @@ else:
             tps=[0];
             for i in range(no_pos_interm):
                 tps.append((i+1)*200/no_pos_interm)
-            CURVE_X=fonc_define_CURVE_py(a,[0,200],curvx,'dispx')
-            CURVE_Y=fonc_define_CURVE_py(b,[0,200],curvy,'dispy')
-            CURVE_Z=fonc_define_CURVE_py(c,[0,200],curvz,'dispz')
+            CURVE_X=fonc_define_CURVE_py(a,tps,curvx,'dispx')
+            CURVE_Y=fonc_define_CURVE_py(b,tps,curvy,'dispy')
+            CURVE_Z=fonc_define_CURVE_py(c,tps,curvz,'dispz')
             mot_x=fonc_define_boundary_pre_mot_py(k+1,1,2,a)
             mot_y=fonc_define_boundary_pre_mot_py(k+1,2,2,b)
             mot_z=fonc_define_boundary_pre_mot_py(k+1,3,2,c)
