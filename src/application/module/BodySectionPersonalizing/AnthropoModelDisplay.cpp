@@ -48,7 +48,7 @@ namespace piper {
                     for (Eigen::Matrix3Xd::Index n = 0; n < segcoord.cols(); n++)
                         points->SetPoint(n, segcoord(0, n), segcoord(1, n), segcoord(2, n));
                     std::string nameactor = trame + name;
-                    m_display->AddActor(drawer.polyLine(points), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
+                    m_display->AddActor(drawer.polyLine(points), nameactor, false, DISPLAY_MODE::LANDMARKS); // maybe need a different display mode for contours
                 }
             }
             if (refreshDisplay)
@@ -258,7 +258,7 @@ namespace piper {
                     for (Eigen::Matrix3Xd::Index n = 0; n < segcoord.cols(); n++)
                         points->SetPoint(n, segcoord(0, n), segcoord(1, n), segcoord(2, n));
                     std::string nameactor = trame + name;
-                    m_display->AddActor(drawer.polyLine(points), nameactor, false, DISPLAY_MODE::ALL); // maybe need a different display mode for contours
+                    m_display->AddActor(drawer.polyLine(points), nameactor, false, DISPLAY_MODE::LANDMARKS); // maybe need a different display mode for contours
                     m_display->SetObjectColor(nameactor, ANTHROPO_COLOR_TARGET_UNSELECTED);
                 }
             }
@@ -523,7 +523,7 @@ namespace piper {
                 controlPointMesh->SetPoints(controlPointPoints);
                 for (auto const& cur : vcoord)
                     controlPointMesh->GetPoints()->InsertNextPoint(cur[0], cur[1], cur[2]);
-                m_display->AddGroupOfPoints(controlPointMesh, nameactor, false, m_display->POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::ALL, false, false);
+                m_display->AddGroupOfPoints(controlPointMesh, nameactor, false, m_display->POINTHIGHLIGHT_RADIUS, "", DISPLAY_MODE::LANDMARKS, false, false);
             }
 
         }

@@ -619,13 +619,11 @@ namespace piper {
             setOperationSignals(true, true);
             hbm::Metadata::LandmarkCont const& landmarks = Context::instance().project().model().metadata().landmarks();
             std::vector<std::string> listlandmarks;
-			listlandmarks.push_back("Add");
 			for (auto const& cur : landmarks)
 				listlandmarks.push_back(cur.first);
 			m_hbmlandmarks->init(listlandmarks);
 			// init skin entities from hbm
             std::vector<std::string> listentities;
-            listentities.push_back("Add");
             hbm::Metadata::EntityCont const& entities = Context::instance().project().model().metadata().entities();
 			for (auto const& cur : entities) {
                 listentities.push_back(cur.first);
