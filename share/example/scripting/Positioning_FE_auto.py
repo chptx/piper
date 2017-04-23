@@ -261,9 +261,13 @@ else:
                 curvx.append(x_temp[i+1][j]-x_temp[0][j])
                 curvy.append(y_temp[i+1][j]-y_temp[0][j])
                 curvz.append(z_temp[i+1][j]-z_temp[0][j])
+            curvx.append(x_temp[i+1][j]-x_temp[0][j])
+            curvy.append(y_temp[i+1][j]-y_temp[0][j])
+            curvz.append(z_temp[i+1][j]-z_temp[0][j])
             tps=[0];
             for i in range(no_pos_interm):
                 tps.append((i+1)*200/no_pos_interm)
+            tps.append(250)
             CURVE_X=fonc_define_CURVE_py(a,tps,curvx,'dispx')
             CURVE_Y=fonc_define_CURVE_py(b,tps,curvy,'dispy')
             CURVE_Z=fonc_define_CURVE_py(c,tps,curvz,'dispz')
