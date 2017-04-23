@@ -50,16 +50,24 @@ The simulation is then run in the <a href="https://www.sofa-framework.org/">SOFA
 
 the Pre-Position module can be controlled by parameters, they have reasonable default values and can be defined in the \ref secGuimoduleParam dialog. These parameters let degrade the precision of the deformation field, which is not of first interest in this module, in favor of loading time and interactivity.
 
-\subsection secModulePhysPosiInterParamBoneColEnabled Bone collision
+\subsection secModulePhysPosiInterParamBoneColEnabled bone collision
 Enable/disable bone collision
+\subsection secModulePhysPosiInterParamCapsuleEnabled articular capsule
+Enable/disable articular capsule simulation, which includes : adding <em>affine frames</em> to the capsule to better deform them, the same for ligaments entities, and lastly enable collisions between the capsule surface, the ligaments and the bones involved in that articular joint.
 \subsection secModulePhysPosiInterParamBoneColNbVertex Number of collision vertices
-Default number of closest vertices considered to avoid bone collision, if this number is too low bones can \e oscillate between two collisions. The value can also be changed during the positioning in \ref secPhysPosiInterControl
+Default number of closest vertices considered in bone, capsule and ligaments collision, if this number is too low bones can \e oscillate between two collisions. The value can also be changed during the positioning in \ref secPhysPosiInterControl. A value of 0 means all vertices are considered.
+\subsection secModulePhysPosiInterParamCapsuleNbFrames Frames per capsule
+Set the number of <em>affine frames</em> sampled for each capsule, increase this number if you think the capsules do not have enough degrees of freedom to react to collisions.
+\subsection secModulePhysPosiInterParamCustomAffine custom affine
+Enable/disable additionnal affines define in \ref secModulePhysPosiInterMetadata
 \subsection secModulePhysPosiInterParamVoxelSize voxel size
 The input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
 \subsection secModulePhysPosiInterParamVoxelCoarsening voxel coarsening
 After the rasterization, various computations can be run on a coarser grid to speed up even ore the module loading. A value of n means 2^n times less voxels, so 1 means no coarsening.
 \subsection secModulePhysPosiInterParamAffineDensity affine density
 This parameter controls the density of \e affine (deformable) degrees of freedom in the flesh. For this Interactive module it can be kept to 0.
+\subsection secModulePhysPosiInterParamTibiaPatella tibia/patella constraint
+Enable/disable a distance constraint between the patella (center of gravity) and the tibial tuberosity landmark (which then must be defined in the metadata)
 
 \section secModulePhysPosiInterGUI User interface
 
@@ -76,6 +84,7 @@ This module UI is composed of a \ref secDisplay3D and several toolbox windows wh
 - The simulation time step can be adjusted, increase it if you are in a hurry, reduce it when the simulation gets unstable
 - The \ref secModulePhysPosiInterParamBoneColNbVertex can be changed,
 - If \ref secModulePhysPosiInterParamBoneColEnabled are enabled, they can be turn on and off on the fly, to increase simulation frame rate.
+- The <em>Run script</em> switch triggers the execution of the lastly run python script after each simulation step (see \ref secModulePhysPosiInterScripting).
 
 \image html modulePhysPosi_simulationController.png "Positioning controller"
 \image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.4\textwidth
@@ -195,8 +204,13 @@ The module supports specific scripting functions to access intermediate states d
 
 \subsection secModulePhysPosiInterScriptingSpecific Specific python objects
 
-TODO
+In addition to the regular PIPER scripting (see \ref pageScripting), a script run along with this module can access the currently defined controllers with these 3 python objects: <tt>jointController, landmarkController, frameController</tt>.
 
+\include scripting/pre_position_controller_info.py
+
+Also the current position of the HBM can be saved in the \ref secFrameworkHistory using the \c simulationController
+
+\include scripting/pre_position_update_model.py
 
 \section secModulePhysPosiInterHowTo How to...
 
