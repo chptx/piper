@@ -18,7 +18,10 @@ The following modules are available in the application:
 
 Several modules are typically used (chained) to perform a transformation.
 An overview of the articulation of the modules and functionalities for positioning and scaling is provided below.
-A few examples of workflows are also provided in the \ref pageWorkflow .
+A few examples of workflows are also provided in the \ref pageWorkflow.
+
+\image html modules_overview.png "Overview of the articulation of the modules"
+\image latex modules_overview.png "Overview of the articulation of the modules" width=0.8\textwidth
 
 \section secModuleScalingIntro Scaling in PIPER: overview
 HBM Scaling approaches seem more widespread in the literature than positioning approaches.
