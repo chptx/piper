@@ -512,7 +512,7 @@ Dialog {
                         id : param_Kriging_splitBoxOverlap
                         Layout.alignment: Qt.AlignRight
                         Layout.row: 3
-                        Layout.columnSpan : 3
+                        Layout.columnSpan : 2
                         sliderMaxValue: 0.49
                         sliderMinValue: 0.0
                         sliderStep: 0.01
