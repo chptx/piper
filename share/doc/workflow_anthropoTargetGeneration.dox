@@ -4,7 +4,7 @@
 
 This workflow will show you how to generate target files of coherent anthropometric dimensions by using the \ref moduleAnthropometricPersonalization and use them to scale a Human Body Model.\n
 
-///Warning: the following workflow is currently specific to the GHBM model. In order to apply it to another model, that model has to have a set of control points for height scaling defined in its metadata and also the "Anthropometric model" file has to be created for it. To define the "Anthropometric model", follow the example set by the file used by the GHBMC model. To define the heigh scaling control points, add \ref controlpoints named to the rules file. The name of this set then has to be referenced in the "Anthropometric model" file by the <i>controlpoint</i> tag. 
+///Warning: the following workflow is currently specific to the GHBM model. In order to apply it to another model, that model has to have a set of control points for height scaling defined in its metadata and also the "Anthropometric model" file has to be created for it. To define the "Anthropometric model", follow the example set by the file used by the GHBMC model. To define the heigh scaling control points, add \ref secFrameworkMetadataInteractiveControlPoint named to the rules file. The name of this set then has to be referenced in the "Anthropometric model" file by the <i>controlpoint</i> tag. 
 
 \section wrkfl_anthroPersoCreateTargets Create target file
 \subsection wrkfl_anthroPersoSetUpAnthroModule Set up the anthropometry module
