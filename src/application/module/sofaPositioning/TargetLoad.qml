@@ -11,6 +11,8 @@ import piper.QTargetLoader 1.0
 GroupBox {
     title: "Load"
 
+    Layout.minimumWidth: 300
+
     property QTargetLoader targetLoader
 
     GridLayout {
