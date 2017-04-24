@@ -18,8 +18,8 @@ under their own licenses. See Acknowledgement for the list.
 Documentation
 =============
 
-* pdf version: share/doc/piper/refman.pdf
-* html version: share/doc/piper/html/index.html
+* pdf version: share/doc/refman.pdf
+* html version: share/doc/html/index.html
 * html online: http://piper.gforge.inria.fr/doc/
 
 Installation
