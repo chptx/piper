@@ -242,17 +242,17 @@ if(DOXYGEN_FOUND)
 
     find_package(Qt5 COMPONENTS Core)
     find_program(QCOLLECTIONGENERATOR_EXECUTABLE NAMES qcollectiongenerator HINTS "${Qt5_DIR}/../../../bin" DOC "path to qcollectiongenerator, part of the QtHelp tools")
-    if (QCOLLECTIONGENERATOR_EXECUTABLE)
-        add_custom_target(user-guide-qthelp
-            COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
-            COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
-            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc
-            COMMENT "Generating user QtHelp documentation")
-        add_dependencies(user-guide-qthelp user-guide)
-        install(FILES ${PIPER_BUILD_SHARE_DIR}/doc/piper.qhc DESTINATION share/doc)
-    else()
-        message(WARNING "Without QCOLLECTIONGENERATOR the integrated help cannot be generated")
-    endif()
+#    if (QCOLLECTIONGENERATOR_EXECUTABLE)
+#        add_custom_target(user-guide-qthelp
+#            COMMAND ${CMAKE_COMMAND} -E copy ${PIPER_SHARE_DIR}/doc/piper.qhcp .
+#            COMMAND ${QCOLLECTIONGENERATOR_EXECUTABLE} piper.qhcp -o piper.qhc
+#            WORKING_DIRECTORY ${PIPER_BUILD_SHARE_DIR}/doc
+#            COMMENT "Generating user QtHelp documentation")
+#        add_dependencies(user-guide-qthelp user-guide)
+#        install(FILES ${PIPER_BUILD_SHARE_DIR}/doc/piper.qhc DESTINATION share/doc)
+#    else()
+#        message(WARNING "Without QCOLLECTIONGENERATOR the integrated help cannot be generated")
+#    endif()
 
     find_program(QASSISTANT_EXECUTABLE NAMES assistant HINTS "${Qt5_DIR}/../../../bin" DOC "path to assistant, part of the QtHelp tools")
     if (QASSISTANT_EXECUTABLE)
