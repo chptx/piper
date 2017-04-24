@@ -12,6 +12,14 @@
 
 #include <boost/math/tools/minima.hpp>
 
+
+#ifdef _MSC_VER
+    #define _USE_MATH_DEFINES
+    #include <math.h>
+#else
+    #include <cmath>
+#endif
+
 using namespace piper::anthropometricmodel;
 using namespace piper::hbm;
 
