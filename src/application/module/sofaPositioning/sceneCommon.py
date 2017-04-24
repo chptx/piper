@@ -47,6 +47,11 @@ def dofToTargetIndex(dofIndex, mask):
     return None
 
 def init(moduleName) :
+    global simulationController, jointController, landmarkController, frameController
+    simulationController=None
+    jointController=None
+    landmarkController=None
+    frameController = None
     global currentModule
     currentModule = moduleName
     jointControllers.clear()
