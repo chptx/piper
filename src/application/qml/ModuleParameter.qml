@@ -555,6 +555,12 @@ Dialog {
             title: "Shape"
             active: true
 
+            property var help_param_Shape : [
+                "Controls the number of points degrees of freedom sampled on the skin.",
+                "Default stiffness for the point handles target.",
+                "Skin triangular FEM Young Modulus."
+            ]
+
             ScrollView {
                 anchors.top: parent.top
                 anchors.left: parent.left
@@ -606,6 +612,9 @@ Dialog {
                              moduleParameter.PhysScale_skinYoungModulus = value;
                          }
                      }
+                }
+                Component.onCompleted: {
+                    initParameterHelp(layout_param_shape, help_param_Shape, 0);
                 }
             }
         }
