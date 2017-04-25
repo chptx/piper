@@ -20,7 +20,7 @@ defaultYoungModulus = 1e5
 skinThickness = 0.002 # m
 
 def createSceneAndController(rootNode):
-    global lsDof, skinCollisionNode, skinVisualNode, boneVisualNode, allNodesNode
+    global sfMesh, lsDof, skinCollisionNode, skinVisualNode, boneVisualNode, allNodesNode
     piper.app.logStart("Loading physics Scaling...")
 
     SofaPython.units.setLocalUnits(length = piper.hbm.unitToStr(piper.sofa.project().model().metadata().lengthUnit()))
@@ -164,6 +164,9 @@ class DisplayController(Sofa.PythonScriptController) :
 
     def setShowPointHandles(self, show):
         lsDof.pointNode.getObject("dof").showObject = show
+
+    def setShowTetrahedron(self, show):
+        sfMesh.topology.drawTetrahedra = show
 
 class SkinNodeController(Sofa.PythonScriptController) :
     def initGraph(self,node):

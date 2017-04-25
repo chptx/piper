@@ -100,6 +100,16 @@ ModuleToolWindow {
                         text: "Show/Hide simulation point degrees of freedom"
                     }
                 }
+                CheckBox {
+                    text: "Tetrahedron"
+                    checked: false
+                    onCheckedChanged: {
+                        sofaScene.sofaPythonInteractor.call("displayController", "setShowTetrahedron", checked)
+                    }
+                    ToolTip {
+                        text: "Show/Hide generated tetrahedron used to compute skinning weights"
+                    }
+                }
             }
 
         }
