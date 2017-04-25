@@ -1,7 +1,13 @@
 Change Log     {#pageChangelog}
 ==========
 
+v1.0.0 - 05/2017
+----------------
 
+- [pre-posi] some gui enhancement (landmark visibility, reload button always active)
+- [pre-posi] fix controllers were not destroyed on reload
+- [fine-posi] fix bad affine density value used
+- [shape] fix skin young modules value was not set properly from the gui
 
 v0.99.0 - 04/2017
 -----------------
