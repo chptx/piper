@@ -9,7 +9,7 @@ function [code,message]=initParamPerso(variable,value)
 % The list of parameters expected can be found by list=initParamPerso()
 %
 % Example:
-%   initParamPerso('databaseDir', 'C:\local\Piper_Database');
+%   initParamPerso('databaseDir', 'C:/local/Piper_Database');
 %
 % Christophe Lecomte, Aug.2016
 % Work funded by the EU FP7 PIPER project

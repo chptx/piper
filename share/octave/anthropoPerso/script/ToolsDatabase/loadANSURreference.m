@@ -35,7 +35,7 @@ if nargin<1
    ANSURdir=paramPerso('ANSURdir');
 end
 %
-strrep(ANSURdir,'\',filesep);
+strrep(ANSURdir,'/',filesep);
 %
 if nargin<2
     withBMI=1;

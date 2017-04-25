@@ -99,7 +99,7 @@ end
 %
 function row=checkAlpha(row,alphaBnd,separator)
 %
-separator=strrep(separator,'\','');
+separator=strrep(separator,'/','');
 %
 j=1;
 while j<length(row)
