@@ -31,6 +31,7 @@ def createSceneAndController(rootNode):
     rootNode.createObject("RequiredPlugin", name="Compliant")
     rootNode.createObject("RequiredPlugin", name="LinearSubspace")
     rootNode.createObject("RequiredPlugin", name="SofaTetGen")
+    rootNode.createObject('ClipPlane', name="clipPlane", normal="1 0 0", position="0 0 0", active=False)
     rootNode.gravity= [0, 0, 0]
 
     rootNode.createObject("PythonScriptController", name="simulationController", filename=__file__, classname="SimulationController")

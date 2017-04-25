@@ -111,7 +111,13 @@ ModuleToolWindow {
                     }
                 }
             }
-
+        }
+        ClipPlane {
+            property var unitValue: {"m":1., "dm":0.1, "cm":0.01, "mm": 0.001} // TODO make s.t. reusable and derived from c++
+            property var unitValueNbDecimal: {"m":3, "dm":2, "cm":1, "mm": 0} // TODO check available units
+            clipPlaneComponentPath: "/clipPlane"
+            distanceMinMax: 2./unitValue[context.modelLengthUnit]
+            distanceNbDecimals: unitValueNbDecimal[context.modelLengthUnit]
         }
     }
 }
