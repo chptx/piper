@@ -182,6 +182,9 @@ def addAnatomicalFrames():
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
 
+#
+# TODO: better way to define spine, using joint centers (or ISB JCS if available ?) instead of vertebrae centers
+#
 def addSpineReferencePoints():
     global spine
     spine = None
