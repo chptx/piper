@@ -4,20 +4,20 @@ Change Log     {#pageChangelog}
 
 
 v0.99.0 - 04/2017
-----------------
+-----------------
 
-- [phys-shape] new module to shape HBM skin (beta quality)
-- [phys-posi-inter] spine predictor have two lateral flexion angles
-- [phys-posi] voxel size can be scaled with HBM height
-- [phys-posi] custom affine frames can be defined in the metadata
-- [phys-posi] add simulation of articular capsules, ligaments, cartilage, when appropriate entities are defined
-- [phys-posi] add a distance constraint between tibia and patella
-- [phys-posi] add relative motion in the frame controller
-- [phys-posi] bone and capsule collisions can be enabled/disabled directly in the module, disabling it speeds up the simulation
+- [shape] new module to shape HBM skin (beta quality)
+- [pre-posi] spine predictor have two lateral flexion angles
+- [pre-posi] voxel size can be scaled with HBM height
+- [pre-posi] custom affine frames can be defined in the metadata
+- [pre-posi] add simulation of articular capsules, ligaments, cartilage, when appropriate entities are defined
+- [pre-posi] add a distance constraint between tibia and patella
+- [pre-posi] add relative motion in the frame controller
+- [pre-posi] bone and capsule collisions can be enabled/disabled directly in the module, disabling it speeds up the simulation
 - [application] ability to interrupt lengthy process (like Position modules loading)
 - [anatomyDB] add some articular capsules, ligaments and meniscus
-- [phys-posi] FIX wrong bone collision in rare cases
-- [phys-posi] FIX update of some nodes in bone entities
+- [pre-posi] FIX wrong bone collision in rare cases
+- [pre-posi] FIX update of some nodes in bone entities
 - [application] Environment can now be visualized and transformed (scale, translation and rotation)
 - [framework] metadata can be exported and imported.
 - [framework] only pmr file is now required to imported HBM from FE file or graphic mesh format (obj).
@@ -27,10 +27,10 @@ v0.99.0 - 04/2017
 
 v0.8.0 - 01/2017
 ----------------
-- [phys-posi] improve stability of the spine controller and the spine predictor
-- [phys-posi] add control on the user target stiffness
-- [phys-posi] add a clipping plane to inspect the 3D model
-- [phys-posi] fix flesh attachment bug
+- [pre-posi] improve stability of the spine controller and the spine predictor
+- [pre-posi] add control on the user target stiffness
+- [pre-posi] add a clipping plane to inspect the 3D model
+- [pre-posi] fix flesh attachment bug
 - [framework] add generic tooltip
 - [framework] the application remembers your last used folders
 - [framework] python scripts can be run at any time in the workflow
@@ -38,10 +38,10 @@ v0.8.0 - 01/2017
 v0.7.0 - 11/2016
 ----------------
 - [application] add landmarks and nodes exporter to simple ascii files
-- [phys-posi-inter] lazy simulation loading, do not reload simulation if it is already ready
-- [phys-posi-inter] updated spine predictor, with or without pelvis orientation
-- [phys-posi-inter] spine target is reached progressively to improve simulation stability
-- [phys-posi-inter] let the user control more simulation parameters (timestep, number of vertices for bone collision)
+- [pre-posi] lazy simulation loading, do not reload simulation if it is already ready
+- [pre-posi] updated spine predictor, with or without pelvis orientation
+- [pre-posi] spine target is reached progressively to improve simulation stability
+- [pre-posi] let the user control more simulation parameters (timestep, number of vertices for bone collision)
 - [smoothing] allowed selecting multiple entities as targets for optimization by all smoothing techniques
 - [3D viewer] Element blanking to allow exploration of inside of the model
 - [3D viewer] Display settings: setting camera focal point, resetting camera, switching projection type
@@ -51,15 +51,15 @@ v0.7.0 - 11/2016
 
 v0.6 - 10/2016 - alpha version
 ------------------------------
-- [phys-posi-inter] new limited mouse interaction with the model
-- [phys-posi-inter] new spine predictor
-- [phys-posi-inter] new spine controller
-- [phys-posi-inter] new anatomical landmark controllers
-- [phys-posi-deform] slightly better affine frame spreading in the model
-- [phys-posi] soft and hard joint simulation
-- [phys-posi-inter] loading of targets
-- [phys-posi] bone collision
-- [phys-posi] automatic stop of the positioning process
+- [pre-posi] new limited mouse interaction with the model
+- [pre-posi] new spine predictor
+- [pre-posi] new spine controller
+- [pre-posi] new anatomical landmark controllers
+- [fine-posi] slightly better affine frame spreading in the model
+- [pre-posi] soft and hard joint simulation
+- [pre-posi] loading of targets
+- [pre-posi] bone collision
+- [pre-posi] automatic stop of the positioning process
 - [app] model-modifying actions now create a history of node coordinates to which the user can roll-back
 - [bodysection] new module for scaling the model based on body section dimension targets
 - [anthropo-perso] new module for generating anthropometric measurement targets based on statistical regression analysis of a specified database
@@ -75,9 +75,9 @@ v0.6 - 10/2016 - alpha version
 v0.5 - 12/2015
 --------------
 - [smoothing] new smoothing module based on the Mesquite library
-- [phys-posi-deform] new physics based module for positioned module deformation, it is based on the [phys-posi-inter]
-- [phys-posi-inter] control over frame orientation, ability to remove controllers
-- [phys-posi-inter] save some targets
+- [fine-posi] new physics based module for positioned module deformation, it is based on the [pre-posi]
+- [pre-posi] control over frame orientation, ability to remove controllers
+- [pre-posi] save some targets
 - [laplacian-smoothing] this module is removed
 - [app] modules can have parameters
 - [framework] target data structure as an input/output for modules, can be saved/loaded to/from an xml file
@@ -89,8 +89,8 @@ v0.5 - 12/2015
 v0.4 - 09/2015
 --------------
 
-- [phys-posi-inter] positioning of the frames, more display options
-- [phys-posi-inter] support contact
+- [pre-posi] positioning of the frames, more display options
+- [pre-posi] support contact
 - [libhbm] support contact
 - [libhbm] split parser files in a format specific file and a model specific file
 
