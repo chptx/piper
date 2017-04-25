@@ -15,6 +15,8 @@ Please refer to \ref secModulePositioningIntro for a general introduction.
   - \ref secModulePhysPosiInterUpdate
   - \ref secModulePhysPosiInterScripting
 
+- \b Bibliography: "Stable Constrained Dynamics", Maxime Tournier, Matthieu Nesme, Benjamin Gilles, François Faure, ACM Transactions on Graphics, Proceedings of SIGGRAPH, 2015
+
 \author Thomas Lemaire - INRIA
 
 \tableofcontents
