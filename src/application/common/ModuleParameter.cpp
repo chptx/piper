@@ -51,8 +51,8 @@ void ModuleParameter::setDefault()
 
     // Physics scaling
     init("PhysScale", "nbPointHandles", static_cast<unsigned int>(500));
-    init("PhysScale", "targetDefaultStiffness", static_cast<double>(1e5));
-    init("PhysScale", "skinYoungModulus", static_cast<double>(100));
+    init("PhysScale", "targetDefaultStiffness", static_cast<double>(1e8));
+    init("PhysScale", "skinYoungModulus", static_cast<double>(1e5));
 }
 
 bool ModuleParameter::getBool(std::string const& moduleName, std::string const& parameterName)
