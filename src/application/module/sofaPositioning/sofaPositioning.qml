@@ -9,6 +9,7 @@ import SofaScene 1.0
 import SofaApplication 1.0
 
 import Piper 1.0
+import PiperSofa 1.0
 
 ModuleLayout {
 
