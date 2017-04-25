@@ -564,11 +564,12 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
-            sofaModuleLoader.setSource(moduleAction.moduleSource);
-        }
-        else
-            context.logInfo("Simulation already loaded")
+        sofaModuleLoader.setSource(moduleAction.moduleSource);
+//        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
+//            sofaModuleLoader.setSource(moduleAction.moduleSource);
+//        }
+//        else
+//            context.logInfo("Simulation already loaded")
     }
 
     ExclusiveGroup {
