@@ -108,11 +108,6 @@ ApplicationWindow {
     // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
 
-//    Connections {
-//        target: context
-//        onModelChanged: sofaScene.reload()
-//    }
-
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
         context.projectFileChanged.connect(recentProjects.onProjectOpened);
