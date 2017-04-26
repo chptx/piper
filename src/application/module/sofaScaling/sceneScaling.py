@@ -56,7 +56,7 @@ def createSceneAndController(rootNode):
     skinMeshLoader = SofaPython.Tools.meshLoader(dataNode, listToStr(skinEntities))
     skinMeshClosing = dataNode.createObject("MeshClosingEngine", name="closing", inputPosition="@"+skinMeshLoader.getPathName()+".position", inputTriangles="@"+skinMeshLoader.getPathName()+".triangles", inputQuads="@"+skinMeshLoader.getPathName()+".quads")
     visualNode = dataNode.createChild("visual")
-    visualNode.createObject("VisualModel", name="skinBase", src="@closing", color="0 1 0 0.3")
+    visualNode.createObject("VisualModel", name="skinBase", src="@../closing", color="0 1 0 0.3")
     sfMesh.addEnvelop(solid.id, skinMeshClosing)
     for solid in model.getSolidsByTags({"bone"}):
         for mesh in solid.mesh:
