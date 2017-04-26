@@ -10,6 +10,7 @@ import VtkQuick 1.0
 import Piper 1.0
 import Qt.labs.settings 1.0
 
+import Piper 1.0
 import piper.AnthropometryModule 1.0
 
 ModuleToolWindow
@@ -187,21 +188,11 @@ ModuleToolWindow
 									height:20
 								}
 
-								Rectangle
+                                GroupBoxNoTitle
 								{
-									id: newRegressionOptions_Rectangle
-									border.width: 1
-									border.color: "gainsboro"
-									color: "transparent"
-									radius: 3
-									width:180
-									height:80
 									ColumnLayout
 									{	
-										anchors.left: newRegressionOptions_Rectangle.left
-										anchors.leftMargin: 8		
-										anchors.top: newRegressionOptions_Rectangle.top
-										anchors.topMargin: 8	
+                                        anchors.centerIn: parent
 										RowLayout
 										{
 											Layout.row: 0
@@ -297,21 +288,11 @@ ModuleToolWindow
 									width:25
 									height:20
 								}														
-								Rectangle
+                                GroupBoxNoTitle
 								{
-									id: targetOptions_groupBox		
-									border.width: 1
-									border.color: "gainsboro"
-									color: "transparent"
-									radius: 3
-									width:180
-									height:30
 									ColumnLayout
 									{	
-										anchors.left: targetOptions_groupBox.left
-										anchors.leftMargin: 8		
-										anchors.top: targetOptions_groupBox.top
-										anchors.topMargin: 8	
+                                        anchors.centerIn: parent
 										RowLayout
 										{
 											Image 
@@ -382,21 +363,11 @@ ModuleToolWindow
 									width:25
 									height:20
 								}
-								Rectangle
+                                GroupBoxNoTitle
 								{
-									id: outputOtions_Rectangle
-									border.width: 1
-									border.color: "gainsboro"
-									color: "transparent"
-									radius: 3
-									width:180
-									height:52
 									ColumnLayout
 									{	
-										anchors.left: outputOtions_Rectangle.left
-										anchors.leftMargin: 8		
-										anchors.top: outputOtions_Rectangle.top
-										anchors.topMargin: 8	
+                                        anchors.centerIn: parent
 										RowLayout
 										{	
 											Image 
