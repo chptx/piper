@@ -146,4 +146,44 @@ ModuleToolWindow {
                 }
             }
         }
+//        Label {
+//            Layout.alignment: Qt.AlignRight
+//            text: "Scale skeleton:"
+//        }
+//        RowLayout {
+//            id: scaleSkeleton
+//            Layout.columnSpan: 2
+//            function setSkeletonScale() {
+//                sofaScene.sofaPythonInteractor.call("simulationController", "setSkeletonScale", sx.value, sy.value, sz.value);
+//            }
+//            SpinBox {
+//                id: sx
+//                minimumValue: 0.1
+//                maximumValue: 10
+//                decimals: 2
+//                stepSize: 0.1
+//                value: 1
+//                onValueChanged: scaleSkeleton.setSkeletonScale()
+//            }
+//            SpinBox {
+//                id: sy
+//                minimumValue: 0.1
+//                maximumValue: 10
+//                decimals: 2
+//                stepSize: 0.1
+//                value: 1
+//                onValueChanged: scaleSkeleton.setSkeletonScale()
+//            }
+//            SpinBox {
+//                id: sz
+//                minimumValue: 0.1
+//                maximumValue: 10
+//                decimals: 2
+//                stepSize: 0.1
+//                value: 1
+//                onValueChanged: scaleSkeleton.setSkeletonScale()
+//            }
+
+//        }
+    }
 }

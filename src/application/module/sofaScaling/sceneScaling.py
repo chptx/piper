@@ -137,6 +137,15 @@ class SimulationController(Sofa.PythonScriptController) :
         ff.youngModulus = SofaPython.units.elasticity_from_SI(youngModulus)
         ff.reinit()
 
+    def setSkeletonScale(self, sx, sy, sz):
+        piper.app.logDebug("scale skeleton {0} {1} {2}".format(sx, sy, sz))
+        affineDof = lsDof.affineNode.getObject("dof")
+        pos = affineDof.position
+        pos[0][3] = sx
+        pos[0][7] = sy
+        pos[0][11] = sz
+        affineDof.position = pos
+
 class DisplayController(Sofa.PythonScriptController) :
 
     # Qt GUI enum constant
