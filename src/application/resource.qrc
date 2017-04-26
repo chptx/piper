@@ -226,5 +226,6 @@
         <file>module/child/Child.qml</file>
         <file>qml/Piper/ConfidenceLabel.qml</file>
         <file>qml/PiperSofa/EnvironmentUpdater.qml</file>
+        <file>qml/Piper/GroupBoxNoTitle.qml</file>
     </qresource>
 </RCC>
