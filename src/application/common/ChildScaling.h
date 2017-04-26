@@ -40,12 +40,13 @@ namespace piper {
         * \param inputCPFile input file with coordinates of control point source
         * \param outputCPFile outpuput file with coordinates of control point target
         *
+        * \returns False if the script did not finish succesfully, true otherwise
         * \see OctaveProcess
         * \todo better interface without duplicated parameters gravityVector / alignOnGravity
         */
-        Q_INVOKABLE void compute(piper::OctaveProcess* op, double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile);
+        Q_INVOKABLE bool compute(piper::OctaveProcess* op, double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile);
 
-        Q_INVOKABLE void compute(double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile);
+        Q_INVOKABLE bool compute(double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile);
     };
 
 }

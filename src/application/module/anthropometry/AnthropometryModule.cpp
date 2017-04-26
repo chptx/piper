@@ -799,20 +799,15 @@ namespace piper {
             QString outputFilePath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsTarget.txt");
             QFileInfo infofiletarget(outputFilePath);
             QFile filetarget(outputFilePath);
-            if (infofiletarget.exists())
-                filetarget.remove();
             // lanuch octave scripth
             ChildScaling myChildScaling;
-
-            // load result
-            myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath);
-
+            
             // read target in outputfile and make association
-            if (!infofiletarget.exists()) {
-                pCritical() << "Target control point file is not created: can not be loaded!";
+            if (!myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath) || !infofiletarget.exists()) {
+                pCritical() << "Target control point file is not created, cannot be loaded!";
                 return;
             }
-            pInfo() << START << "Generate Preview";
+            pInfo() << START << "Generating Preview";
 
             doLoadTargetPoint(outputFilePath.toStdString(), m_setname);
 
@@ -859,12 +854,21 @@ namespace piper {
         }
         //pInfo() << START << "Load target points (" << name << "): " << filename;
 
-        kriging::CtrlPtLoader myLoader(filename);
+        std::vector<double>::iterator scriptResults;
+        try
+        {
+            kriging::CtrlPtLoader myLoader(filename);
+            //store data in a ctrlptset
+            scriptResults = myLoader.getData().begin();
+        }
+        catch (std::exception e)
+        {
+            pCritical() << "Error while loading child scaling script results: " << e.what() << "\nCheck that you are using a correct set of control points.";
+            return;
+        }
         HumanBodyModel& hbmref = Context::instance().project().model();
         Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
-        //store data in a ctrlptset
-        auto scriptResults = myLoader.getData().begin();
         hbm::Coord tempCoord;
         coord_target_skin.clear();
         coord_target_inner.clear();
