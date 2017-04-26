@@ -45,9 +45,11 @@ ColumnLayout {
             decimals: mySpinSlider.decimals
             value: mySpinSlider.internal_value
             onValueChanged: {
-                mySpinSlider.internal_value = mySpin.value;
                 if (!mySlider.pressed) // send this signal only if user is not currently dragging the slider
+                {
+                    mySpinSlider.internal_value = value
                     mySpinSlider.valueFinalized(mySpinSlider.internal_value)
+                }
             }
 
         }
