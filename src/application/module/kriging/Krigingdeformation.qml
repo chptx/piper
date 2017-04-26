@@ -39,7 +39,7 @@ ModuleToolWindow
                         CheckBox
                         {
                             Layout.columnSpan: 2
-                            checked: true
+                            checked: false
                             text: qsTr("Use topology-aware distance")
                          //   tooltip: qsTr("When transforming the skin, distance determines the area of influence for each point. Using topology-aware distance will ensure that points that are close to each other in terms of euclidean distance won't affect each other if they are not also close topologically.")
                             Layout.fillWidth: true
