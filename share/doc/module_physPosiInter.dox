@@ -141,7 +141,7 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
 
 \subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
 - \b Metadata: 
-  - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+  - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame). You can obtain a list of these landmarks by using the \c printFrameLandmarks.py standard script, running it with arguments <em>"Spine ISB_BCS"</em> and <em>"Pelvic_skeleton ISB_BCS"</em>
   - the \e Pelvic_skeleton entity is required
   - the \e gravity vector
 - <b>Intended use</b>: 
