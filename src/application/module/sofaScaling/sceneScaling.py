@@ -109,12 +109,8 @@ def createSceneAndController(rootNode):
     lsDof.insertLSMapping(allNodesNode, isMechanical=False)
 
 def bwdInitGraph(node):
-    piper.app.logInfo("Size of the system - rigids: {0} | points: {1}".format("N/A", "N/A"))
-#    affineDof = lsDof.affineNode.getObject("dof")
-#    pos = affineDof.position
-#    pos[0][3] = 3
-#    affineDof.position = pos
-#    piper.app.logDebug(str(affineDof.position))
+    piper.app.logDebug("Generated {0} tetrahedron".format(sfMesh.topology.getNbTetrahedra()))
+    piper.app.logInfo("Size of the system - affine: {0} | points: {1}".format(1, len(lsDof.pointNode.getObject("dof").position)))
     piper.app.logDone("")
     return node
 
