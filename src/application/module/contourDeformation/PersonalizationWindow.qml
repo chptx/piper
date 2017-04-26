@@ -80,9 +80,10 @@ ModuleToolWindow
 
             }
 
-                GroupBox{
+                GroupBoxNoTitle {
 //                    height: parent.height ; width: parent.width
                     ColumnLayout{
+                        anchors.centerIn: parent
                         Button{
                             id: loadPersonalizationContoursButton
                             text:"Load Personalization Contours"
@@ -128,10 +129,11 @@ ModuleToolWindow
                     }
                 }
 
-                GroupBox{
+                GroupBoxNoTitle{
                     id : targetGroupBox
                     enabled: false
                     ColumnLayout{
+                        anchors.centerIn: parent
                         Button{
                             text:"Load Anthropometric Target file"
                             onClicked:{
