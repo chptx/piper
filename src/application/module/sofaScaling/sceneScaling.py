@@ -147,6 +147,7 @@ class SimulationController(Sofa.PythonScriptController) :
         affineDof.position = pos
 
 class DisplayController(Sofa.PythonScriptController) :
+    # TODO remove duplicated code with sofa positioning modules
 
     # Qt GUI enum constant
     Qt_UnChecked=0
@@ -157,6 +158,11 @@ class DisplayController(Sofa.PythonScriptController) :
 
     def createGraph(self, node):
         self.rootNode = node
+        self.envNode = None
+        self.envTransformation = dict() # workaround a strange behavior of the sofa reset()
+
+    def initGraph(self,node):
+        self.updateEnvironment()
 
     def setShowReferenceSkin(self, show):
         visualNode = SofaPython.Tools.getNode(self.rootNode,"/data/visual")
@@ -184,6 +190,62 @@ class DisplayController(Sofa.PythonScriptController) :
 
     def setShowTetrahedron(self, show):
         sfMesh.topology.drawTetrahedra = show
+
+    def updateEnvironment(self):
+        if not self.envNode is None:
+            self.envNode.detachFromGraph()
+        self.envTransformation.clear()
+        self.envNode = self.rootNode.createChild("environment")
+        for envName in piper.sofa.project().environment().getListNames():
+            self.envTransformation[envName] = dict()
+            myEnvNode = self.envNode.createChild(envName)
+            myEnvNode.createObject("PiperMeshLoader", name="loader", environmentName=envName)
+            myEnvNode.createObject("MechanicalObject", name="dofs", src="@loader")
+            mappingNode = myEnvNode.createChild("mapping")
+            mappingNode.createObject("OglModel", name="visual", src="@../loader", color = SofaPython.Tools.listToStr(DisplayController.defaultEnvColor))
+            mappingNode.createObject("IdentityMapping", name="mapping")
+        self.envNode.init()
+
+    def updateAllEnvironmentPosition(self):
+        for envName, envTrans in self.envTransformation.iteritems():
+            if "translation" in envTrans:
+                t = envTrans["translation"]
+                self.setEnvironmentTranslation(envName, t[0], t[1], t[2])
+            if "rotation" in envTrans:
+                r = envTrans["rotation"]
+                self.setEnvironmentRotation(envName, r[0], r[1], r[2])
+            if "scale" in envTrans:
+                s = envTrans["scale"]
+                self.setEnvironmentScale(envName, s[0], s[1], s[2])
+
+    def setEnvironmentTranslation(self, name, x, y, z):
+        loader = self.envNode.getObject(name+"/loader")
+        self.envTransformation[name]["translation"] = [x,y,z]
+        if not loader is None:
+            loader.translation = [x,y,z]
+            loader.reinit()
+
+    def setEnvironmentRotation(self, name, rx, ry, rz):
+        loader = self.envNode.getObject(name+"/loader")
+        self.envTransformation[name]["rotation"] = [rx,ry,rz]
+        if not loader is None:
+            loader.rotation = [rx,ry,rz]
+            loader.reinit()
+
+    def setEnvironmentScale(self, name, sx, sy, sz):
+        if sx==0 or sy==0 or sz==0: # it leads to invalid transformation matrix
+            return
+        self.envTransformation[name]["scale"] = [sx,sy,sz]
+        loader = self.envNode.getObject(name+"/loader")
+        if not loader is None:
+            loader.scale3d = [sx,sy,sz]
+            loader.reinit()
+
+    def setEnvironmentOpacity(self, alpha):
+        for myEnvNode in self.envNode.getChildren():
+            visual = myEnvNode.getObject("mapping/visual")
+            visual.setColor(DisplayQmlInteractor.defaultEnvColor[0], DisplayQmlInteractor.defaultEnvColor[1], DisplayQmlInteractor.defaultEnvColor[2], alpha)
+
 
 class SkinNodeController(Sofa.PythonScriptController) :
     def initGraph(self,node):

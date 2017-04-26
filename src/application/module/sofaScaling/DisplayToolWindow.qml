@@ -54,6 +54,14 @@ ModuleToolWindow {
                     }
                 }
                 CheckBox {
+                    text: "Environment"
+                    checked: true
+                    onCheckedChanged: sofaScene.setDataValue("@/environment.activated", checked);
+                    ToolTip {
+                        text: "Show/Hide environment mesh"
+                    }
+                }
+                CheckBox {
                     id: referenceSkinCheckBox
                     text: "Reference skin"
                     checked: true
@@ -65,6 +73,7 @@ ModuleToolWindow {
                     }
                 }
                 CheckBox {
+                    Layout.row: 2
                     text: "Skin"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
