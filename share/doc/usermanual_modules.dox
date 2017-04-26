@@ -5,16 +5,23 @@
 \section secModuleList List of modules currently integrated
 The following modules are available in the application:
 
-- \subpage modulecheck : checks the HBM when it is imported.
-- \subpage moduleAnthropometricPersonalization : estimates anthropometric dimensions based on a set of predictors (scaling)
-- \subpage moduleChildScaling : a small module/function dedicated to the age scaling of the PIPER child model (scaling)
-- \subpage modulebodysection : allows building a correspondence between anthropometric dimensions and a HBM to prepare scaling, and calls the Kriging module to transform the HBM (scaling)
-- \subpage modulekriging : transforms the HBM using Kriging interpolation and sets of control points (tool)
-- \subpage modulePhysPosiInter : pre-position the PIPER model using an interactive physics-based simulation (positioning)
-- \subpage modulePhysPosiDeform : position the HBM using physics-based simulation (refinement of pre-position) (positioning)
-- \subpage moduleContourDeformation : tool to transform the HBM using contour based approaches (tool, scaling, positioning)
-- \subpage modulemeshoptim : tool to improve the quality of the HBM by smoothing the mesh or the transformation (post-process)
-- \subpage modulescalingparameter : tool to modify model parameters (tool, post-process)
+- \b Pre-Process
+  - \subpage modulecheck : checks the HBM when it is imported.
+- \b Scale
+  - \subpage moduleAnthropometricPersonalization : estimates anthropometric dimensions based on a set of predictors (scaling)
+  - \subpage modulebodysection : allows building a correspondence between anthropometric dimensions and a HBM to prepare scaling, and calls the Kriging module to transform the HBM (scaling)
+- \b Position
+  - \subpage modulePhysPosiInter : pre-position the PIPER model using an interactive physics-based simulation (positioning)
+  - \subpage modulePhysPosiDeform : position the HBM using physics-based simulation (refinement of pre-position) (positioning)
+- \b Post-Process
+  - \subpage modulemeshoptim : tool to improve the quality of the HBM by smoothing the mesh or the transformation (post-process)
+- \b Tools
+  - \subpage modulekriging : transforms the HBM using Kriging interpolation and sets of control points (tool)
+  - \subpage moduleContourDeformation : tool to transform the HBM using contour based approaches (tool, scaling, positioning)
+  - \subpage modulePhysShape : tool to shape the flesh of you HBM using a set of point handles (beta version)
+  - \subpage modulescalingparameter : tool to modify model parameters (tool, post-process)
+- \b Custom
+  - \subpage moduleChildScaling : a small module/function dedicated to the age scaling of the PIPER child model (scaling)
 
 Several modules are typically used (chained) to perform a transformation.
 An overview of the articulation of the modules and functionalities for positioning and scaling is provided below.
