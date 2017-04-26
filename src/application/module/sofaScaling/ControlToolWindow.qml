@@ -126,10 +126,6 @@ ModuleToolWindow {
                 onStepEnd : errorItem.updateDistance()
                 onReseted : errorItem.updateDistance()
             }
-            Connections {
-                target: skinNodeToolWindow
-                onNodeTargetValueChanged: errorItem.updateDistance()
-            }
 
             TextField {
                 id: cumDistanceItem
