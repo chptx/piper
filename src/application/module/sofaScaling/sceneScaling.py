@@ -220,6 +220,6 @@ class SkinNodeController(Sofa.PythonScriptController) :
             cumError += d
             if d > maxError:
                 maxError = d
-        return [SofaPython.units.length_to_SI(cumError), SofaPython.units.length_to_SI(maxError)]
+        return [cumError, maxError]
 
 
