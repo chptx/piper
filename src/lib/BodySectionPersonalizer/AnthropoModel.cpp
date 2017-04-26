@@ -533,6 +533,18 @@ namespace piper
                     }
                 }
             }
+
+            // gather landmark-based control points
+            auto sourceIt = freeland_source.begin();
+            for (auto const& l : freeland_target)
+            {
+                cpsSource.push_back(sourceIt->second);
+                as_bones.push_back(l.second.use_bone);
+                as_skin.push_back(l.second.use_skin);
+                cpsTarget.push_back(l.second.coord);
+                sourceIt++;
+            }
+
             controlPointsTarget.setAssociation(as_bones, as_skin);
             controlPointsTarget.setWeights(nuggets);
         }
@@ -577,9 +589,9 @@ namespace piper
                     throw std::runtime_error(str.str().c_str());
                 }
             }
-    for (auto const& cur : used_landmarks) {
-        m_segment_landmarks[cur] = landtarget[cur];
-    }
+            for (auto const& cur : used_landmarks) {
+                m_segment_landmarks[cur] = landtarget[cur];
+            }
 
             // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
             freeland_source.clear();
