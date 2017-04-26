@@ -242,6 +242,15 @@ TEST(AnatomyDB_test, getSubPartOfList) {
     EXPECT_TRUE( std::find(skinList.begin(), skinList.end(), "Skin_of_right_free_lower_limb")!=skinList.end() );
 }
 
+TEST(AnatomyDB_test, getSubPartOfListRecursive) {
+    std::vector<std::string> subPartOfList = anatomydb::getSubPartOfList("Pelvic_skeleton", "Frame", true);
+    EXPECT_EQ(4, subPartOfList.size());
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Pelvic_frame")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Pelvis_left_hip_frame")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "Pelvis_right_hip_frame")!=subPartOfList.end() );
+    EXPECT_TRUE( std::find(subPartOfList.begin(), subPartOfList.end(), "L5_S1_arch_frame")!=subPartOfList.end() );
+}
+
 TEST(AnatomyDB_test, getSynonymList) {
     std::vector<std::string> synonymList;
     synonymList = anatomydb::getSynonymList("Fourth_cervical_vertebra");

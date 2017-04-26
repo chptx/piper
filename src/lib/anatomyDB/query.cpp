@@ -364,7 +364,7 @@ std::vector<std::string> getPartOfSubClassList(std::string const& name, const st
     }
 }
 
-std::vector<std::string> getSubPartOfList(std::string const& name, const std::string &className)
+std::vector<std::string> _getSubPartOfList(std::string const& name, const std::string &className)
 {
     std::vector<std::string> subPartOfList;
 
@@ -380,6 +380,44 @@ std::vector<std::string> getSubPartOfList(std::string const& name, const std::st
         subPartOfList.push_back(query.value(0).toString().toStdString());
 
     return subPartOfList;
+}
+
+std::vector<std::string> _getSubPartOfList(std::string const& name)
+{
+    std::vector<std::string> subPartOfList;
+
+    QSqlQuery query;
+    query.prepare("SELECT entity.name FROM entity,partOf "
+                  "WHERE partOf.partOf=:id "
+                  "AND partOf.entity=entity.id");
+    query.bindValue(":id", getEntityId(name));
+    query.exec();
+    while (query.next())
+        subPartOfList.push_back(query.value(0).toString().toStdString());
+
+    return subPartOfList;
+}
+
+std::vector<std::string> getSubPartOfList(std::string const& name, const std::string &className, bool recursive)
+{
+    if (!recursive)
+        return _getSubPartOfList(name, className);
+    else {
+        std::vector<std::string> subPartOfList;
+        std::list<std::string> subPartOfListToBeRecursed;
+        subPartOfListToBeRecursed.push_back(name);
+        while (!subPartOfListToBeRecursed.empty()) {
+            std::vector<std::string> l = _getSubPartOfList(subPartOfListToBeRecursed.front());
+            subPartOfListToBeRecursed.pop_front();
+            subPartOfListToBeRecursed.insert(subPartOfListToBeRecursed.end(), l.begin(), l.end());
+            for (std::string entity : l)
+                if (isEntitySubClassOf(entity, className)) {
+                    // prevent duplicated insertion
+                    if (std::find(subPartOfList.rbegin(), subPartOfList.rend(), entity) == subPartOfList.rend()) subPartOfList.push_back(entity);
+                }
+        }
+        return subPartOfList;
+    }
 }
 
 std::vector<std::string> getEntityBibliographyList(std::string const& name)
