@@ -102,6 +102,11 @@ ModuleToolWindow
                             heightTarget.valueComponent= (((value-36)*438)/90)+952
 					}
 				}	
+                onMaxValueChanged:
+                {
+                    if (maxValue < valueComponent)
+                        valueComponent = maxValue
+                }
             }
 
 			
