@@ -86,12 +86,9 @@ ModuleToolWindow
 							value: -1
 							decimals: 2
 							minimumValue: -999999999
-							maximumValue: 999999999
+							maximumValue: range1Ubx.value
+                            implicitWidth: range2Lbx.width
 							stepSize: 0.1
-							onValueChanged :
-							{
-								if (value >= range1Ubx.value) value = range1Ubx.value-0.01
-							}
 						}
 						Label
 						{
@@ -105,14 +102,13 @@ ModuleToolWindow
 							Layout.column : 3
 							id: range1Ubx; 
 							decimals: 2
-							minimumValue : -999999999
-							maximumValue : 999999999    
+                            minimumValue : range1Lbx.value
+							maximumValue : range3Lbx.value    
+                            implicitWidth: range2Lbx.width
 							stepSize: 0.1
 							value: 0.0
 							onValueChanged:
 							{
-								if (value <= range1Lbx.value) value = range1Lbx.value+0.01
-								if (value >= range3Lbx.value) value = range3Lbx.value-0.01
 								range2Lbx.value = value
 							}
 						}
@@ -232,12 +228,11 @@ ModuleToolWindow
 							value: 0.5
 							decimals: 2
 							stepSize: 0.1
-							minimumValue : -999999999
-							maximumValue : 999999999   
+							minimumValue : range1Ubx.value
+							maximumValue : range3Ubx.value   
+                            implicitWidth: range2Lbx.width
 							onValueChanged : 
 							{
-								if (value <= range1Ubx.value) value = range1Ubx.value+0.01  
-								if (value >= range3Ubx.value) value = range3Ubx.value-0.01  
 								range2Ubx.value = value;
 							}
 						}
@@ -254,13 +249,10 @@ ModuleToolWindow
 							id: range3Ubx; 
 							value: 1.0
 							decimals: 2
-							minimumValue : -999999999
+							minimumValue : range3Lbx.value
 							maximumValue : 999999999   
+                            implicitWidth: range2Lbx.width
 							stepSize: 0.1
-							onValueChanged : 
-							{
-								if (value <= range3Lbx.value) value = range3Lbx.value+0.01  
-							}
 						}
 						ComboBox 
 						{
