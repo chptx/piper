@@ -22,7 +22,7 @@ ModuleToolWindow {
         iconSource: "qrc:/icon/cursor.png"
         text: "P"
         tooltip: "Point handle interactor"
-        property string leftButtonHelp: "click on a point handle (red) to add a constraint, click again to remove it, click on a target to move it by dragging the arrows"
+        property string leftButtonHelp: "click on a point handle (red) to add a target, click again to remove it, click on a target to move it by dragging the arrows"
         property string middleButtonHelp: cameraInteractor.middleButtonHelp
         property string rightButtonHelp: cameraInteractor.rightButtonHelp
         onToggled: {
