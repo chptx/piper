@@ -133,7 +133,7 @@ unsigned int fitSphere(VCoord const& points, Coord& center, double& radius, unsi
 
     // Compute the average of the data points.
     Coord average = Coord::Zero();
-    for (Coord point : points)
+    for (Coord const& point : points)
         average += point;
     double invNumPoints = 1.0/numPoints;
     average *= invNumPoints;
