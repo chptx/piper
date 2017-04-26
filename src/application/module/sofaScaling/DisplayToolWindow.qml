@@ -14,6 +14,7 @@ ModuleToolWindow {
 
     function init() {
         sofaScene.sofaPythonInteractor.call("displayController", "setSkinOpacity", skinOpacity.value);
+        referenceSkinCheckBox.checked = false;
     }
 
     function setPointHandlesVisible(visible) {
@@ -53,7 +54,17 @@ ModuleToolWindow {
                     }
                 }
                 CheckBox {
-                    Layout.row: 1
+                    id: referenceSkinCheckBox
+                    text: "Reference skin"
+                    checked: true
+                    onCheckedStateChanged: {
+                        sofaScene.sofaPythonInteractor.call("displayController", "setShowReferenceSkin", checked)
+                    }
+                    ToolTip {
+                        text: "Show/Hide the original skin"
+                    }
+                }
+                CheckBox {
                     text: "Skin"
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked

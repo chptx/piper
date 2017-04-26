@@ -55,6 +55,8 @@ def createSceneAndController(rootNode):
             skinEntities.append(mesh.name)
     skinMeshLoader = SofaPython.Tools.meshLoader(dataNode, listToStr(skinEntities))
     skinMeshClosing = dataNode.createObject("MeshClosingEngine", name="closing", inputPosition="@"+skinMeshLoader.getPathName()+".position", inputTriangles="@"+skinMeshLoader.getPathName()+".triangles", inputQuads="@"+skinMeshLoader.getPathName()+".quads")
+    visualNode = dataNode.createChild("visual")
+    visualNode.createObject("VisualModel", name="skinBase", src="@closing", color="0 1 0 0.3")
     sfMesh.addEnvelop(solid.id, skinMeshClosing)
     for solid in model.getSolidsByTags({"bone"}):
         for mesh in solid.mesh:
@@ -143,6 +145,13 @@ class DisplayController(Sofa.PythonScriptController) :
     Qt_Checked=2
 
     defaultEnvColor= [1., 1., 1., 1.]
+
+    def createGraph(self, node):
+        self.rootNode = node
+
+    def setShowReferenceSkin(self, show):
+        visualNode = SofaPython.Tools.getNode(self.rootNode,"/data/visual")
+        visualNode.activated = show
 
     def setShowSkin(self, show):
         skinVisualNode.activated = (show != DisplayController.Qt_UnChecked)
