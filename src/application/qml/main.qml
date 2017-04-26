@@ -847,7 +847,7 @@ ApplicationWindow {
                id: label
                anchors.left: parent.left
                anchors.leftMargin: 2
-               font.italic: true
+               font.italic: false
                font.bold: true
                text: labelText
            }
