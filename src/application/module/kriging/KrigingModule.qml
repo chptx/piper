@@ -118,7 +118,7 @@ ModuleLayout
         }
         Component.onCompleted:
         {
-            krigingdeformation._kriging = krigingmodule.kriging
+            krigingdeformation.krigingIntrfc = krigingmodule.kriging
         }
     }
 

@@ -15,7 +15,13 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property Kriging _kriging
+    property Kriging krigingIntrfc
+
+    onKrigingIntrfcChanged:
+    {
+        usedSkinComp.valueComponent = krigingIntrfc.getUseSkinThreshold()
+        usedBoneComp.valueComponent = krigingIntrfc.getUseBonesThreshold()
+    }
 
     ColumnLayout
     {
@@ -45,9 +51,9 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged :
                             {
-                                _kriging.useGeodesicSkin = checked
+                                krigingIntrfc.useGeodesicSkin = checked
                                 if (skinPreviewCheckbox.checked)
-                                    _kriging.toggleSkinPreview(skinPreviewCheckbox.checked)
+                                    krigingIntrfc.toggleSkinPreview(skinPreviewCheckbox.checked)
                             }
                         }
                         SpinSliderComponent {
@@ -59,9 +65,8 @@ ModuleToolWindow
                             minValue: 0.0
                             decimals: 1
                             updateValueWhileDragging: true
-                            valueComponent: 0.5
                             onValueFinalized: {
-                                _kriging.setUseSkinThreshold( value)
+                                krigingIntrfc.setUseSkinThreshold( value)
                             }
                         }  
                         CheckBox
@@ -73,11 +78,11 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged :
                             {
-                                _kriging.toggleSkinPreview(checked)
+                                krigingIntrfc.toggleSkinPreview(checked)
                             }
                             Connections
                             {
-                                target: _kriging
+                                target: krigingIntrfc
                                 onTargetsReset: skinPreviewCheckbox.checked = false
                             }
                         }
@@ -100,9 +105,8 @@ ModuleToolWindow
                             minValue: 0.0
                             decimals: 1
                             updateValueWhileDragging: true
-                            valueComponent: 0.5
                             onValueFinalized: {
-                                _kriging.setUseBonesThreshold( value)
+                                krigingIntrfc.setUseBonesThreshold( value)
                             }
                         }                  
                         CheckBox
@@ -113,7 +117,7 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged :
                             {
-                                _kriging.fixBones = checked
+                                krigingIntrfc.fixBones = checked
                             }
                         }
                         CheckBox
@@ -125,11 +129,11 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged :
                             {
-                                _kriging.toggleBonePreview(checked)
+                                krigingIntrfc.toggleBonePreview(checked)
                             }
                             Connections
                             {
-                                target: _kriging
+                                target: krigingIntrfc
                                 onTargetsReset: bonePreviewCheckbox.checked = false
                             }
                         }
@@ -152,7 +156,7 @@ ModuleToolWindow
 				        TextField
 				        {
                             //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated")
-                            id: param_Kriging_decimationRadius
+                            id: paramkrigingIntrfc_decimationRadius
                             Layout.row : 0
                             Layout.column : 1
                             validator : DoubleValidator{ bottom: 0; }
@@ -161,8 +165,8 @@ ModuleToolWindow
                             text: qsTr("30")
                             onTextChanged :
                             {
-                                if (acceptableInput && _kriging)
-                                    _kriging.decimationRadius = parseFloat(text);
+                                if (acceptableInput && krigingIntrfc)
+                                    krigingIntrfc.decimationRadius = parseFloat(text);
                             }
 				        }
                         Label
@@ -176,7 +180,7 @@ ModuleToolWindow
 				        {
                             Layout.row: 1
                             Layout.column : 1
-					        id: param_Kriging_decimationDeviation
+					        id: paramkrigingIntrfc_decimationDeviation
                             //tooltip : qsTr("Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter")
                             validator : DoubleValidator{ bottom: 0; }
 					        font.pointSize : 9
@@ -184,8 +188,8 @@ ModuleToolWindow
                             text: qsTr("0.15")
                             onTextChanged :
                             {
-                                if (acceptableInput && _kriging)
-                                    _kriging.decimationDeviation = parseFloat(text);
+                                if (acceptableInput && krigingIntrfc)
+                                    krigingIntrfc.decimationDeviation = parseFloat(text);
                             }
 				        }
                         CheckBox
@@ -198,12 +202,12 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged:
                             {                
-                                if (_kriging)
+                                if (krigingIntrfc)
                                 {
                                     if (checked)
-                                        _kriging.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                                     else
-                                        _kriging.visualizeCtrlPointsOffInterm(true, true)
+                                        krigingIntrfc.visualizeCtrlPointsOffInterm(true, true)
                                 }
                             }
                         } 
@@ -242,15 +246,15 @@ ModuleToolWindow
 				        {
                             Layout.row: 0
                             Layout.column : 1
-					        id: param_Kriging_nuggetScaleSkin
+					        id: paramkrigingIntrfc_nuggetScaleSkin
                             validator : DoubleValidator{ bottom: 0; }
 					        font.pointSize : 9
                             horizontalAlignment : Text.AlignRight
                             text: qsTr("1")
                             onTextChanged :
                             {
-                                if (acceptableInput && _kriging)
-                                    _kriging.nuggetScaleSkin = parseFloat(text);
+                                if (acceptableInput && krigingIntrfc)
+                                    krigingIntrfc.nuggetScaleSkin = parseFloat(text);
                             }
 				        }
                         Label
@@ -263,21 +267,21 @@ ModuleToolWindow
 				        {
                             Layout.row: 1
                             Layout.column : 1
-					        id: param_Kriging_nuggetScaleBones
+					        id: paramkrigingIntrfc_nuggetScaleBones
                             validator : DoubleValidator{ bottom: 0; }
 					        font.pointSize : 9
                             horizontalAlignment : Text.AlignRight
                             text: qsTr("1")
                             onTextChanged :
                             {
-                                if (acceptableInput && _kriging)
-                                    _kriging.nuggetScaleBones = parseFloat(text);
+                                if (acceptableInput && krigingIntrfc)
+                                    krigingIntrfc.nuggetScaleBones = parseFloat(text);
                             }
 				        }
                         LabeledSlider
                         {
                             //tooltip: qsTr("The importance of bone/skin, i.e. which should be respected more. At 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.")
-                            id : param_Kriging_nuggetBoneWeight
+                            id : paramkrigingIntrfc_nuggetBoneWeight
                             Layout.row: 2
 					        sliderMaxValue: 1
 					        sliderMinValue: 0.0
@@ -286,8 +290,8 @@ ModuleToolWindow
                             sliderValue: 0.5
                             onSliderValueModified:
                             {
-                                if (_kriging)
-                                    _kriging.nuggetBoneWeight = sliderValue
+                                if (krigingIntrfc)
+                                    krigingIntrfc.nuggetBoneWeight = sliderValue
                             }
                         }
                         Button
@@ -307,20 +311,20 @@ ModuleToolWindow
                             Layout.fillWidth: true
                             onCheckedChanged:
                             {                
-                                if (_kriging)
+                                if (krigingIntrfc)
                                 {
                                     if (checked)
                                     {
-                                        _kriging.computeIntermNuggets()
-                                        _kriging.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        krigingIntrfc.computeIntermNuggets()
+                                        krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                                     }
                                     else
-                                        _kriging.visualizeNuggetsOffInterm(true, true)
+                                        krigingIntrfc.visualizeNuggetsOffInterm(true, true)
                                 }
                             }
                             Connections
                             {
-                                target: _kriging
+                                target: krigingIntrfc
                                 onTargetsReset: visNuggetCheckbox.enabled = false
                             }
                         }
@@ -333,7 +337,7 @@ ModuleToolWindow
                     text: qsTr("Use skin as intermediate target")
                //     tooltip: qsTr("If set, skin will first be transformed based on the sections and then used as a target for the final kriging step, i.e. everything is transformed according to the skin")
                     Layout.fillWidth: true
-                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                    onCheckedChanged: krigingIntrfc.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 CheckBox
                 {
@@ -342,7 +346,7 @@ ModuleToolWindow
                     text : qsTr("Use bones as intermediate target")
                //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
-                    onCheckedChanged: _kriging.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                    onCheckedChanged: krigingIntrfc.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
                 Button
                 {
@@ -366,7 +370,7 @@ ModuleToolWindow
         text: "Apply - no intermediate targets"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            _kriging.krige(false)
+            krigingIntrfc.krige(false)
         }
     }
     
@@ -374,7 +378,7 @@ ModuleToolWindow
         id: applySmartKrigingAction
         text: "Apply - with intermediate targets"
         onTriggered: {
-            _kriging.krige(true)
+            krigingIntrfc.krige(true)
             visNuggetCheckbox.enabled = true
         }
     }
@@ -383,7 +387,7 @@ ModuleToolWindow
         id: computeNuggetsAction 
         text: "Compute nuggets on skin and bones"
         onTriggered: {
-            _kriging.computeIntermNuggets()
+            krigingIntrfc.computeIntermNuggets()
             visNuggetCheckbox.enabled = true
         }
     }
@@ -392,7 +396,7 @@ ModuleToolWindow
         id: decimateCtrlPointsAction 
         text: "Decimate control points"
         onTriggered: {
-            _kriging.decimateCtrlPoints()
+            krigingIntrfc.decimateCtrlPoints()
             visNuggetCheckbox.enabled = false
         }
     }
@@ -403,7 +407,7 @@ ModuleToolWindow
     }
 
     Connections {
-        target: _kriging
+        target: krigingIntrfc
         onDeformed:
         {
             myModelValidator.text = context.getValidHistoryName("Model_Scaling")
@@ -413,7 +417,7 @@ ModuleToolWindow
 
     ModelHistoryNameDialog {
         id: myModelValidator
-        onAccepted : _kriging.setResultinHistory(text)
+        onAccepted : krigingIntrfc.setResultinHistory(text)
     }
 }
 

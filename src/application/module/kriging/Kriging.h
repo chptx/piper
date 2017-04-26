@@ -83,6 +83,9 @@ namespace kriging {
         Q_INVOKABLE void setUseSkinThreshold(double threshold);
         Q_INVOKABLE void setUseBonesThreshold(double threshold);
         Q_INVOKABLE void setFixBones(bool fix);
+
+        Q_INVOKABLE double getUseSkinThreshold() { return m_kriging->getUseSkinThreshold();}
+        Q_INVOKABLE double getUseBonesThreshold() { return m_kriging->getUseBonesThreshold(); }
                 
         /// <summary>
         /// Returns the IntermediateTargetsInterface that is responsible of all kriging transformations.

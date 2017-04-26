@@ -218,7 +218,7 @@ ModuleLayout
                 id: myBodySectionPersonalizing
             }
             Component.onCompleted: {
-                krigingdeformation._kriging = myBodySectionPersonalizing.kriging
+                krigingdeformation.krigingIntrfc = myBodySectionPersonalizing.kriging
                 anthropoModelTree.myBodySectionPersonalizing = myBodySectionPersonalizing
                 targetDimension.myBodySectionPersonalizing = myBodySectionPersonalizing
                 bodyDimension.myBodySectionPersonalizing = myBodySectionPersonalizing
