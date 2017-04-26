@@ -100,7 +100,7 @@ ModuleToolWindow {
             Layout.columnSpan: 2
             onValueChanged: {
                 if (sofaScene.ready)
-                    sofaScene.sofaPythonInteractor.call("simulationController", "setSkinYoungModulus", 1./value);
+                    sofaScene.sofaPythonInteractor.call("simulationController", "setSkinYoungModulus", value);
             }
             ToolTip {
                 text: "Skin triangle FEM young modulus"
