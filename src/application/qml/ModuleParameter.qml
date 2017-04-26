@@ -556,8 +556,8 @@ Dialog {
             active: true
 
             property var help_param_Shape : [
-                "Controls the number of points degrees of freedom sampled on the skin.",
-                "Default stiffness for the point handles target.",
+                "Number of point handles sampled on the skin.",
+                "Default stiffness for point handle targets.",
                 "Skin triangular FEM Young Modulus."
             ]
 
