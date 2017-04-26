@@ -819,7 +819,7 @@ namespace piper {
             try
             {
                 double nug = hbmodel.metadata().interactionControlPoint(m_setname)->getGlobalWeight();
-                if (isnan(nug))
+                if (std::isnan(nug))
                     nug = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
                 if (coord_target_skin.empty())
                 {
@@ -1017,7 +1017,7 @@ namespace piper {
                 concatCtrlPointCoords.push_back(curNode->get());
             }
             double nug = hbmref.metadata().interactionControlPoint(m_setname)->getGlobalWeight();
-            if (isnan(nug))
+            if (std::isnan(nug))
                 nug = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
             m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nug); // use euclidean kriging
             m_kriging.compute();
