@@ -203,7 +203,6 @@
         <file>qml/ModuleAction.qml</file>
         <file>qml/Piper/StiffnessInput.qml</file>
         <file>qml/Piper/ToolTip.qml</file>
-        <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
         <file>icon/clip.png</file>
         <file>icon/redCircle.png</file>
@@ -226,5 +225,6 @@
         <file>module/sofaScaling/UpdateModel.qml</file>
         <file>module/child/Child.qml</file>
         <file>qml/Piper/ConfidenceLabel.qml</file>
+        <file>qml/PiperSofa/EnvironmentUpdater.qml</file>
     </qresource>
 </RCC>

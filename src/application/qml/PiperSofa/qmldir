@@ -1,2 +1,3 @@
 module PiperSofa
-ReloadButton 1.0 ReloadButton.qml
+ReloadButton        1.0 ReloadButton.qml
+EnvironmentUpdater  1.0 EnvironmentUpdater.qml

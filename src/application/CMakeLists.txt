@@ -122,6 +122,7 @@ set(QML_FILES
 # PiperSofa qml module
 #
     qml/PiperSofa/ReloadButton.qml
+    qml/PiperSofa/EnvironmentUpdater.qml
     qml/PiperSofa/qmldir
 
     module/check/Check.qml
@@ -148,7 +149,6 @@ set(QML_FILES
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
-    module/sofaPositioning/EnvironmentUpdater.qml
 #
 # Physics scaling
 #
