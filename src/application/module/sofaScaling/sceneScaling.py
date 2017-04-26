@@ -1,3 +1,5 @@
+import numpy.linalg as la
+
 import Sofa
 import SofaPython.Tools
 from SofaPython.Tools import listToStr
@@ -203,4 +205,16 @@ class SkinNodeController(Sofa.PythonScriptController) :
             uc = controller.getObject("compliance")
             uc.compliance = compliance
             uc.reinit()
+
+    def getTargetError(self):
+        cumError = 0
+        maxError = 0
+        for controller in self.skinNodeControllers.itervalues():
+            pos = controller.getObject("dof").position
+            d = la.norm(pos)
+            cumError += d
+            if d > maxError:
+                maxError = d
+        return [SofaPython.units.length_to_SI(cumError), SofaPython.units.length_to_SI(maxError)]
+
 

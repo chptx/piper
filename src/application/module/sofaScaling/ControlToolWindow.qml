@@ -106,7 +106,48 @@ ModuleToolWindow {
                 text: "Skin triangle FEM young modulus"
             }
         }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Error ("+context.modelLengthUnit+"):"
+        }
+        RowLayout {
+            id: errorItem
+            Layout.columnSpan: 2
 
-    }
+            property var errorNbDecimals : {"mm": 1, "cm": 2, "dm": 3, "m": 4}
 
+            function updateDistance() {
+                var distance = sofaScene.sofaPythonInteractor.call("skinNodeController", "getTargetError");
+                cumDistanceItem.text = distance[0].toFixed(errorNbDecimals[context.modelLengthUnit]);
+                maxDistanceItem.text = distance[1].toFixed(errorNbDecimals[context.modelLengthUnit]);
+            }
+            Connections {
+                target: sofaScene
+                onStepEnd : errorItem.updateDistance()
+                onReseted : errorItem.updateDistance()
+            }
+            Connections {
+                target: skinNodeToolWindow
+                onNodeTargetValueChanged: errorItem.updateDistance()
+            }
+
+            TextField {
+                id: cumDistanceItem
+                implicitWidth: 60
+                readOnly: true
+                text: "0"
+                ToolTip {
+                    text: "Point handles cumulated error"
+                }
+            }
+            TextField {
+                id: maxDistanceItem
+                implicitWidth: 60
+                readOnly: true
+                text: "0"
+                ToolTip {
+                    text: "Point handles maximum error"
+                }
+            }
+        }
 }
