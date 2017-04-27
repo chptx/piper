@@ -34,6 +34,10 @@ PIPERCOMMON_EXPORT void applyTargetScalingParameter(piper::Project & model, pipe
  */
 PIPERCOMMON_EXPORT void readContourCL(piper::hbm::FEModel& c_fem, piper::hbm::Metadata& c_meta);
 
+/** This function import Simplified Scalable Model from \a filepath in the \a project 
+* \ingroup piper_app
+*/
+PIPERCOMMON_EXPORT void importSimplifiedScalableModel(piper::Project & project, std::string const& filepath);
 
 /// \}
 

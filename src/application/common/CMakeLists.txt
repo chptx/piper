@@ -47,6 +47,7 @@ set(SOURCE_FILES
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     batch_contourPositioning.cpp
+    batch_scaling.cpp
     QVTKFramebufferObjectItem.cpp
     VtkDisplay.cpp
     VtkMouseInteract.cpp
