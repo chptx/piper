@@ -8,7 +8,7 @@ For Human Body Model (HBM) scaling, example of scenarios include users that woul
 - the few measurements available on a PMHS in a published validation study
 - ...
 
-Alone, such characteristics may be insufficient to drive the scaling of a HBM. However, they could be completed by using statistical relationships (<i>a priori</i> knowledge) linking these known characteristics (called predictors) to outputs such as anthropometric dimensions or shapes. The anthropometric dimensions can then be used in other modules such as the \ref modulebodysection to scale a model.
+Alone, such characteristics may be insufficient to drive the scaling of a HBM. However, they could be completed by using statistical relationships (<i>a priori</i> knowledge) linking these known characteristics (called predictors) to outputs such as anthropometric dimensions or shapes. The anthropometric dimensions can then be used in other modules such as the \ref modulescalingconstr to scale a model.
 The current module focuses on the prediction of anthropometric dimensions based on a limited but arbitrary set of predictors. 
 
 \section anthrodesc Description / methodology

@@ -9,7 +9,7 @@ The following modules are available in the application:
   - \subpage modulecheck : checks the HBM when it is imported.
 - \b Scale
   - \subpage moduleAnthropometricPersonalization : estimates anthropometric dimensions based on a set of predictors (scaling)
-  - \subpage modulebodysection : allows building a correspondence between anthropometric dimensions and a HBM to prepare scaling, and calls the Kriging module to transform the HBM (scaling)
+  - \subpage modulescalingconstr : allows building a correspondence between anthropometric dimensions and a HBM to prepare scaling, and calls the Kriging module to transform the HBM (scaling)
 - \b Position
   - \subpage modulePhysPosiInter : pre-position the PIPER model using an interactive physics-based simulation (positioning)
   - \subpage modulePhysPosiDeform : position the HBM using physics-based simulation (refinement of pre-position) (positioning)
@@ -35,7 +35,7 @@ HBM Scaling approaches seem more widespread in the literature than positioning a
 The PIPER framework provides several tools than greatly can help with HBM scaling mainly based on anthropometric dimensions or landmarks (unfortunately, no module using Statistical Shape Models could be integrated yet)
 The main modules provided include: 
 - a module to estimates anthropometric dimensions based on a set of predictors (\ref moduleAnthropometricPersonalization) and three public anthropometric databases from children to elderly. A functionality to predict anthropometric dimensions directly using the GEBOD regression is also included.
-- the \ref modulebodysection to build interactively correspondences between anthropometric dimensions and a HBM to prepare scaling. The module can also call all required modules to define the target and perform the transformation
+- the \ref modulescalingconstr to build interactively correspondences between anthropometric dimensions and a HBM to prepare scaling. The module can also call all required modules to define the target and perform the transformation
 - a geometrical interpolation module to support model morphing (\ref modulekriging). The module integrates many numerical features useful within the context of HBM scaling (allows arbitrary number of control points, automatic control point decimation, weighting of the bone and skin, use of surface distance...)
 - a module (\ref moduleChildScaling) dedicated to the PIPER Child scaling with age, which allows generating easily models by selecting and age or stature started (based on the GEBOD regressions). The functionality to scale the material parameters with age is also included as an experimental feature. 
 - a \ref moduleContourDeformation to transform the HBM using contour based approaches

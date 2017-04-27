@@ -2,7 +2,7 @@
 
 \todo report log warning as test errors ?
 
-\brief A dedicated \e piper_test executable based on the \ref pageBatchMode is compiled to run integration tests.
+\brief A dedicated \e piper_test executable based on the \ref secScriptingBatch is compiled to run integration tests.
 
 The goal of the integration test is to automatically run the Piper application on simple or complexe scenarii using real models.
 
