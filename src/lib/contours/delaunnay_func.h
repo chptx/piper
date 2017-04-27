@@ -34,6 +34,9 @@ namespace piper {
 		{
 
 		public:
+
+            // tetGenDir = path to where TetGenv.exe is. Pass in "." for current directory
+            DelaunnayFunc(std::string tetGenDir);
 			std::string delaunayInputFileName = "tetGen_input.node";
 
 			std::string tetNodeListInputFileName = "keypoints.1.node";
@@ -51,6 +54,7 @@ namespace piper {
 			ProcessingFunc repo;
 		private:
 
+            std::string tetGenPath;
 			std::vector<piper::hbm::NodePtr> node_list;
 			std::vector<point> tet_node_list;
 
@@ -189,7 +193,6 @@ namespace piper {
 			//			HANDLE out;
 
 		public:
-			DelaunnayFunc();
 
 
 			double tet_volume(tet_element tet);

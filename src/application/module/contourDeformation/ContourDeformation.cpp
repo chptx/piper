@@ -23,7 +23,9 @@ namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation(){
+		ContourDeformation::ContourDeformation() :
+            main_repo(QCoreApplication::applicationDirPath().toStdString())
+        {
 			tmpPath = tempDirectoryPath("contourdeform", true);
 		}
 

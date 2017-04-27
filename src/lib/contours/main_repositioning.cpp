@@ -15,9 +15,9 @@ using namespace std::chrono;
 namespace piper {
 	namespace contours {
 
-
-
-
+        MainRepositioning::MainRepositioning(std::string tetGenDir) : dmp(tetGenDir)
+        {
+        }
 
 		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent, std::string bodyDataFile){
 

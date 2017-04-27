@@ -49,7 +49,8 @@ namespace piper {
 
 
 		public:
-
+            // tetGenDir = path to where TetGenv.exe is. Pass in "." for current directory
+            MainRepositioning(std::string tetGenDir);
 
 			void Personalization(hbm::FEModel const& fem, hbm::HBM_contours* m_hbm_contours, hbm::contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent, std::string bodyDataFile);
 

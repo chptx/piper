@@ -18,7 +18,7 @@ namespace piper {
 	bool ContourGen::IsCreated = false;
 	ContourGen* ContourGen::m_ContourGen = NULL;
 
-	ContourGen::ContourGen()
+    ContourGen::ContourGen() : main_repo(QCoreApplication::applicationDirPath().toStdString())
 	{
 
 	}

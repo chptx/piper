@@ -15,7 +15,12 @@ using namespace piper::contours;
 
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
-class ContoursTest : public::testing::Test{
+class ContoursTest : public ::testing::Test{
+
+public:
+    ContoursTest() : repo(".") // note - this probably works only because tetgen is not called by any of the tests. if that changes in the future, this needs to be updated to correct path
+    {}
+
 	protected:  // either public or protected cannot be private
 		MainRepositioning repo;
 		ContoursDeformation cont_deform;

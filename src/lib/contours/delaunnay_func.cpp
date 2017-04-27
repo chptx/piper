@@ -1,14 +1,18 @@
 #include "delaunnay_func.h"
-#include <iostream>
+
 using namespace std;
 using namespace piper::hbm;
 namespace piper {
 	namespace contours {
 
 
-		DelaunnayFunc::DelaunnayFunc()
+		DelaunnayFunc::DelaunnayFunc(std::string tetGenDir)
 		{
-
+            #ifdef WIN32
+                tetGenPath = "\"" + tetGenDir + "/TetGenv.exe\" "; // enclosed in quotation marks to handle correctly paths with spaces
+            #else
+                tetGenPath = "\"" + tetGenDir + "/TetGenv\" ";
+            #endif
 		}
 
 		double DelaunnayFunc::tet_volume(tet_element tet){
@@ -30,11 +34,7 @@ namespace piper {
 //			string command("TetGen.exe ");
 			std::cout << __FUNCTION__ << std::endl;
 
-			#ifdef WIN32
-			string command("TetGenv.exe ");
-			#else
-			string command("./TetGenv ");
-			#endif
+			string command(tetGenPath);
 			command += fileName;
 			ofstream data("Command.txt");
 			data << command << std::endl;

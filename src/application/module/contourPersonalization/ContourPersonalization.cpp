@@ -5,7 +5,10 @@ using namespace piper::contourpersonalization;
 namespace piper {
 	namespace contourpersonalization {
 #pragma region Display
-		ContourPersonalization::ContourPersonalization(){}
+        ContourPersonalization::ContourPersonalization() : 
+            main_repo(QCoreApplication::applicationDirPath().toStdString()),
+            dmp(QCoreApplication::applicationDirPath().toStdString())
+        {}
 
 		ContourPersonalization::~ContourPersonalization() { }
 
