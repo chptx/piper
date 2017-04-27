@@ -132,6 +132,10 @@ namespace piper {
             file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
             snyderDb = true;
         }
+        else if (dbName == "CCTANTHRO")
+        {
+            file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_CCTanthro_2017/Reference_cctanthro_withBMI.csv");
+        }
         if (!file.open(QIODevice::ReadOnly)) {
             pInfo() << file.errorString();
         }
@@ -141,9 +145,23 @@ namespace piper {
             //Read the current line, and split it by ','
             QList<QByteArray> splitedLine = file.readLine().split(',');
 
-            QString firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
-            QString lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
-
+            QString firstOfLine;
+            QString lastOfLine;
+            if (dbName == "CCTANTHRO")
+            {
+                QString firstOfLine2 = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
+                // Convert to Latin unicode characters
+                for (int i = 0; i < firstOfLine2.size(); i++)
+                {
+                    firstOfLine.append(firstOfLine2.at(i).toLatin1());
+                }
+                lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString()); // last element is variable type
+            }
+            else
+            {
+                firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
+                lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
+            }
             if (lastOfLine.contains("Numeric"))
             {
                 if (snyderDb == false)
@@ -168,13 +186,10 @@ namespace piper {
             }
         }
         if (snyderDb == true)
-        {
             list << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
-        }
         else
-        {
             list.append(Ansurlist);
-        }
+        
         return list;
     }
 
@@ -268,7 +283,7 @@ namespace piper {
             double weightvalue(0.0);
             double staturevalue(0.0);
             double agevalue(-1.0);
-            weightvalue = units::convert(metadata.anthropometry().weight.value(), metadata.massUnit() , units::Mass::hg);
+            weightvalue = units::convert(metadata.anthropometry().weight.value(), metadata.massUnit(), units::Mass::hg);
             staturevalue = units::convert(metadata.anthropometry().height.value(), metadata.lengthUnit(), units::Length::mm);
             if (dataset != "ANSUR") {
                 agevalue = units::convert(metadata.anthropometry().age.value(), metadata.ageUnit(), units::Age::year);
@@ -295,7 +310,7 @@ namespace piper {
                     line = "Parameter,SampleDir," + piper::tempDirectoryPath() + "/";
                     myfileHbm << line << "\n";
                 }
-                else if (information == "Predictor" ) {
+                else if (information == "Predictor") {
                     if (spy) {
                         line = "RegressionInformation,Predictor," + stature + ",,,,,,,,,";
                         myfileHbm << line << "\n";
@@ -405,7 +420,6 @@ namespace piper {
 
             //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
             op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
-            //op.setScriptArguments(QStringList() << "D:/mear/Documents/ARCHIVHE/anthropoPersoUserInputSNYDER.csv" << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
             try {
                 if (!op.executeScript())
                     pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
@@ -456,7 +470,7 @@ namespace piper {
             TargetList hbmTarget;
             hbmTarget.read(hbmfile);
             // map hbm dims
-            std::map<std::string,double> hbmdims;
+            std::map<std::string, double> hbmdims;
             for (auto const& cur : hbmTarget.anthropometricDimension) {
                 hbmdims[cur.name()] = cur.value();
             }
@@ -661,7 +675,7 @@ namespace piper {
         : previewDone(false)
         , m_targetage(0.0),
         m_setname("")
-    {   
+    {
         m_krigingdisplay.init(&m_kriging, &m_kriging, &Context::instance().display());
         connect(&Context::instance(), &Context::modelChanged, this, &AnthroChildScaling::doInit);
     }
@@ -801,7 +815,7 @@ namespace piper {
             QFile filetarget(outputFilePath);
             // lanuch octave scripth
             ChildScaling myChildScaling;
-            
+
             // read target in outputfile and make association
             if (!myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath) || !infofiletarget.exists()) {
                 pCritical() << "Target control point file is not created, cannot be loaded!";
@@ -877,7 +891,7 @@ namespace piper {
         std::vector<double> &as_skin = ctrlPtCont[m_setname].getAssociationSkin();
         if (as_skin.size() != ctrlPtCont[m_setname].getNbControlPt())
             as_skin.insert(as_skin.begin(), ctrlPtCont[m_setname].getNbControlPt(), 0); // if association does not exist, set it to "associated with bone" for all points
-         for (size_t i = 0; i < ctrlPtCont[m_setname].getNbControlPt(); i++) // read the amount of control points that was in the source
+        for (size_t i = 0; i < ctrlPtCont[m_setname].getNbControlPt(); i++) // read the amount of control points that was in the source
         {
             for (int j = 0; j < 3; j++, scriptResults++)
                 tempCoord[j] = *scriptResults;
@@ -895,7 +909,7 @@ namespace piper {
                 if (it->name() == name + "_skin" || it->name() == name + "_inner") {
                     it = ControlPointTarget.erase(it);
                 }
-            else
+                else
                     it++;
             }
             ControlPoint addtargetSkin;
@@ -1057,7 +1071,7 @@ namespace piper {
         if (target.age.size() == 1) {
             if (metadata.anthropometry().age.isDefined())
                 metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
-                metadata.anthropometry().age.setValue(target.age.begin()->value());
+            metadata.anthropometry().age.setValue(target.age.begin()->value());
         }
         std::string curmodel = Context::instance().currentModel().toStdString();
         // reload source control point positions

@@ -545,6 +545,36 @@ ModuleToolWindow
 									checkIfAllInfoDefined()
 								}
 							}
+							RadioButton 
+							{
+								id: selectCeesarDataset_radio 
+								text: "Adult Dataset (CCTANTHRO)"
+								exclusiveGroup: selectDataset_RadioGroup
+								Layout.column:2
+								visible: false
+								onClicked:
+								{
+									selectedDatasetName= "CCTANTHRO"
+									fixedRepeat.model =""
+									//context.logWarning(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
+									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
+
+									predictorBox.visible= true;
+									measureOfInterestBox.visible = false;
+
+									predictorList.clearSelection()
+									measureOfInterestList.clearSelection()
+
+									selectedPredictorItemsList = []
+									selectedMeasureOfInterestItemsList = []
+
+									checkIfAllInfoDefined()
+
+									genderByDataset = "Gender"
+									ageNameByDataset = "Age_in_Years"
+									raceNameByDataset= "Race"
+								}
+							}
 						}
 					}
 					RowLayout
@@ -681,7 +711,7 @@ ModuleToolWindow
 									//nbRaceComboInRepeater =1
 									onPopulationPercentage_init= true
 									//onRaceCombo_init= true
-									if(selectedDatasetName === "ANSUR" || selectedDatasetName === "SNYDER")
+									if(selectedDatasetName !== "")
 										repeatBinsGrid.visible = true;
 									else
 										repeatBinsGrid.visible = false;
@@ -788,11 +818,14 @@ ModuleToolWindow
 														model= [ " ", "Hispanic", "Black", "White" , "Asian" ]
 													if(selectedDatasetName === "SNYDER")
 														model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
+													if(selectedDatasetName === "CCTANTHRO")
+														model= [ " "]
 													nbRaceComboInRepeater = nbRaceComboInRepeater+1
 													if(nbRaceComboInRepeater === nbBinsCombo.currentIndex)
 													{
 														onRaceCombo_init = false
 													}
+
 												}
 											}
 											width: 75
@@ -821,14 +854,10 @@ ModuleToolWindow
 													minimumValue: 17
 												if(selectedDatasetName === "SNYDER")
 													minimumValue: 1
+												if(selectedDatasetName === "CCTANTHRO")
+													minimumValue: 55
 											}
-											maximumValue:
-											{
-												if(selectedDatasetName === "ANSUR")
-													minimumValue: maxAgeRangeVal.value-1
-												if(selectedDatasetName === "SNYDER")
-													minimumValue: maxAgeRangeVal.value-1
-											}
+											maximumValue: maxAgeRangeVal.value-1
 										}
 										SpinBox 
 										{
@@ -838,19 +867,15 @@ ModuleToolWindow
 											anchors.right: raceCombo.right
 											value: maximumValue
 											stepSize: 1
-											minimumValue:
-											{
-												if(selectedDatasetName === "ANSUR")
-													minimumValue: minAgeRangeVal.value+1
-												if(selectedDatasetName === "SNYDER")
-													minimumValue: minAgeRangeVal.value+1
-											}
+											minimumValue: minAgeRangeVal.value+1
 											maximumValue:
 											{
 												if(selectedDatasetName === "ANSUR")
 													maximumValue: 51
 												if(selectedDatasetName === "SNYDER")
 													maximumValue: 19
+												if(selectedDatasetName === "CCTANTHRO")
+													maximumValue: 94
 											}
 										}
 									}
@@ -1366,7 +1391,7 @@ ModuleToolWindow
 		}
 		if(defineVariables_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false)
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && selectCeesarDataset_radio.checked === false)
 				warningSelectDataset_label.visible=true
 			else
 			{
@@ -1383,7 +1408,7 @@ ModuleToolWindow
 		}
 		if(setPopulationDescriptors_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false)
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false  && selectCeesarDataset_radio.checked === false)
 				warningSelectDataset_label.visible=true
 			else
 			{
@@ -1412,10 +1437,10 @@ ModuleToolWindow
 		}
 		if(setPredictorvalues_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && openExistingRegFile_radio.checked === false){
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && selectCeesarDataset_radio.checked === false &&   openExistingRegFile_radio.checked === false){
 				warningSelectDataset_label.visible = true
 			}
-			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (selectedPredictorItemsList.length ===0 || selectedMeasureOfInterestItemsList.length  ===0 )))
+			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (selectedPredictorItemsList.length ===0 || selectedMeasureOfInterestItemsList.length  ===0 )) || (selectedDatasetName === "CCTANTHRO" && predictorList.itemSelected.length===0))
 			{
 				warningSelectPred_label.visible= true
 			}
@@ -1431,7 +1456,6 @@ ModuleToolWindow
 				setRegressionFilePath_panel.visible = false
 				warningSelectPred_label.visible = false
 			}
-			
 		}
 		if(setTargetFilePath_radio.checked)
 		{
@@ -1555,7 +1579,7 @@ ModuleToolWindow
 
 	function checkIfDatasetSelected()
 	{
-		if(generateNewRegFile_radio.checked === true && (selectAnsurDataset_radio.checked === true || selectSnyderDataset_radio.checked === true))
+		if(generateNewRegFile_radio.checked === true && (selectAnsurDataset_radio.checked === true || selectSnyderDataset_radio.checked === true  || selectCeesarDataset_radio.checked === true))
 		{
 			selectDataset_img.source = "qrc:///icon/greenCircle.png"
 			return true
@@ -1583,6 +1607,11 @@ ModuleToolWindow
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
 			return true
 		}
+		else if((selectCeesarDataset_radio.checked === true && predictorList.itemSelected.length !== 0))
+		{
+			defineVariables_img.source= "qrc:///icon/greenCircle.png"
+			return true
+		}	
 		else
 		{
 			defineVariables_img.source= "qrc:///icon/redCircle.png"
@@ -1887,7 +1916,7 @@ ModuleToolWindow
 
 			if(selectedPredictorItemsList.length !== 0 )
 			{	
-				if(selectedDatasetName === "ANSUR")
+				if(selectedDatasetName === "ANSUR" || selectedDatasetName === "CCTANTHRO")
 				{
 					for(var i=0; i<selectedPredictorItemsList.length; ++i)
 					{
@@ -1924,7 +1953,7 @@ ModuleToolWindow
 			}
 			
 			//Get all of measure of interest if DB= ANSUR
-			if(selectedMoiItemsList.length !== 0 && selectedDatasetName === "ANSUR")	
+			if(selectedMoiItemsList.length !== 0 && (selectedDatasetName === "ANSUR" || selectedDatasetName === "CCTANTHRO"))	
 				for(var i=0; i<selectedMoiItemsList.length; ++i)
 					userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
 		
