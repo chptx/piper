@@ -50,6 +50,11 @@ PIPERCOMMON_EXPORT void readContourCL(piper::hbm::FEModel& c_fem, piper::hbm::Me
 */
 PIPERCOMMON_EXPORT void importSimplifiedScalableModel(piper::Project & project, std::string const& filepath);
 
+/** This function applies anthropometric dimension target and landmark targets in \a target to model \a project
+ * \a useKrigingWIntermediates: set true if intermediates target skin and bones are used for transformation.
+* \ingroup piper_app
+*/
+PIPERCOMMON_EXPORT void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates=true);
 /// \}
 
 }

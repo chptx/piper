@@ -52,6 +52,7 @@ void HumanBodyModel::applySource(std::string const& sourceModelFile)
     else 
         m_fem.parseMesh(m_metadata);
     m_fem.normalizedFrame(m_metadata.lengthUnit());
+    m_fem.getFEModelVTK()->setMeshAsEntities(this->m_metadata.entities(), m_fem, true);
     m_historydata.renameCurrentModel("import_model");
 }
 

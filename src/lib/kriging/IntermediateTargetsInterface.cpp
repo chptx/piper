@@ -759,6 +759,7 @@ namespace piper
         concatCPsTarget.insert(concatCPsTarget.end(), m_cpSkinTarget.begin(), m_cpSkinTarget.end());
         concatNuggets.insert(concatNuggets.begin(), m_bonesNugget.begin(), m_bonesNugget.end());
         concatNuggets.insert(concatNuggets.end(), m_skinNugget.begin(), m_skinNugget.end());
+        std::cout << concatCPsSource.size() << "- " << concatCPsTarget.size() << std::endl;
         m_krigingEuclidBones.setControlPoints(concatCPsSource, concatCPsTarget, concatNuggets);
         m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
         m_krigingEuclidBones.applyDeformation(srcNodes, outputNodes);
