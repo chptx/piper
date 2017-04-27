@@ -532,17 +532,17 @@
             <units mass="hg"/>
             <value>135.13300000000001</value>
         </target>
-        <target type="Height">
+        <target type="AnthropometricDimension">
             <name>Stature</name>
             <units length="mm"/>
             <value>1200</value>
         </target>
-        <target type="Height">
+        <target type="AnthropometricDimension">
             <name>Sitting_Height</name>
             <units length="mm"/>
             <value>638.91999999999996</value>
         </target>
-        <target type="Height">
+        <target type="AnthropometricDimension">
             <name>Eye_Height_Sitting</name>
             <units length="mm"/>
             <value>525.19899999999996</value>
