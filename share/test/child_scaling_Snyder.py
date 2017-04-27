@@ -19,7 +19,7 @@ target = piper.hbm.TargetList()
 target.read(os.path.join(data_directory, "target_child_snyder_MeanOnly.ptt"))
 
 #apply target, using intermediate target in kriging process
-piper.app.applyScalingTarget(project, target, False)
+piper.app.applyScalingTarget(project, target, True)
 
 # export updated model
-project.exportModel(":\\Users\\Wan\DevCpp\\01-PIPER\\model_PIPER\\test_scaling\\")
+project.exportModel("D:\\Users\\Wan\DevCpp\\01-PIPER\\model_PIPER\\test_scaling\\")

@@ -11,6 +11,7 @@ namespace piper {
     void importSimplifiedScalableModel(piper::Project & project, std::string const& filepath) {
         project.anthropoModel().clearAnthropoModel();
         project.anthropoModel().read(filepath);
+        project.anthropoModel().setModel(&project.model());
     }
 
     void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates) {
@@ -89,17 +90,17 @@ namespace piper {
             pCritical() << "Loadings Targets: " << e.what();
         }
 
+        project.anthropoModel().setGlobalNugget(project.moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+        project.anthropoModel().updateControlPoints();        
 
         //Apply transformation
-        std::shared_ptr<IntermediateTargetsInterface> my_kriging = std::make_shared<IntermediateTargetsInterface>();
-        my_kriging->setRefHBM(&project.model());
-        my_kriging->setUseGeodesicSkin(true);
+        project.anthropoModel().getKrigingInterface()->setUseGeodesicSkin(true);
         if (useKrigingWIntermediates)
         {
-            my_kriging->setUseIntermediateBones(true);
-            my_kriging->setUseIntermediateSkin(true);
+            project.anthropoModel().getKrigingInterface()->setUseIntermediateBones(true);
+            project.anthropoModel().getKrigingInterface()->setUseIntermediateSkin(true);
 
-            my_kriging->scaleHBMDenseWIntermediates(&project.model().fem().getNodes(),
+            project.anthropoModel().getKrigingInterface()->scaleHBMDenseWIntermediates(&project.model().fem().getNodes(),
                 project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
                 project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP));
         }
@@ -107,7 +108,7 @@ namespace piper {
         {
             // copy fem nodes
             piper::hbm::Nodes my_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-            my_kriging->scaleSparseAllCPs(hbmref.fem().getNodes(), &my_nodes);
+            project.anthropoModel().getKrigingInterface()->scaleSparseAllCPs(hbmref.fem().getNodes(), &my_nodes);
             hbmref.fem().getNodes() = my_nodes;
         }
 
