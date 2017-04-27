@@ -1,0 +1,844 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-anthropometricModel version="1.0.0">
+    <anthropometricModel>
+        <anthropoComponent type="SEGMENT">
+            <name>FOREARM-HAND_LENGTH_Left</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_forearmelbow_left </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_stylion_left </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Hand_BC3_L </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_handextr_left </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>FOREARM-HAND_LENGTH_Right</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_forearmelbow_right </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_stylion_right </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Hand_BC3_R </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_handextr_right </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>Foot_Left</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_footback_left </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_footextremity_left </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>Foot_Right</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_footback_right </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_footextremity_right </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>HEAD_1</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <parentPosition cp_defined="0">1.000</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="1">gebod_skull_left_condyle gebod_skull_right_condyle </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_top_skull </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>HEAD_2</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <parentPosition cp_defined="0">1.000</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_chin </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>KNEE_HEIGHT_SEATED_Left</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_kneeheightprox_left </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_footrest_left </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>KNEE_HEIGHT_SEATED_Right</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_kneeheightprox_right </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_footrest_right </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>SHOULDER_TO_ELBOW_LENGTH_Left</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <parentPosition cp_defined="0">0.250</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_radial_left </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>SHOULDER_TO_ELBOW_LENGTH_Right</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <parentPosition cp_defined="0">0.750</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_radial_right </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>SPINE</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_spine_lower_extremity </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_L5 Left_point_of_the_superior_plate_of_L5 Right_point_of_the_superior_plate_of_L5 Superior_point_of_tip_of_spinous_process_of_L5 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_L3 Left_point_of_the_superior_plate_of_L3 Right_point_of_the_superior_plate_of_L3 Superior_point_of_tip_of_spinous_process_of_L3 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_L1 Left_point_of_the_superior_plate_of_L1 Right_point_of_the_superior_plate_of_L1 Superior_point_of_tip_of_spinous_process_of_L1 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_T11 Left_point_of_the_superior_plate_of_T11 Right_point_of_the_superior_plate_of_T11 Superior_point_of_tip_of_spinous_process_of_T11 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_T9 Left_point_of_the_superior_plate_of_T9 Right_point_of_the_superior_plate_of_T9 Superior_point_of_tip_of_spinous_process_of_T9 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_T7 Left_point_of_the_superior_plate_of_T7 Right_point_of_the_superior_plate_of_T7 Superior_point_of_tip_of_spinous_process_of_T7 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_T5 Left_point_of_the_superior_plate_of_T5 Right_point_of_the_superior_plate_of_T5 Superior_point_of_tip_of_spinous_process_of_T5 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_T3 Left_point_of_the_superior_plate_of_T3 Right_point_of_the_superior_plate_of_T3 Superior_point_of_tip_of_spinous_process_of_T3 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_T1 Left_point_of_the_superior_plate_of_T1 Right_point_of_the_superior_plate_of_T1 Superior_point_of_tip_of_spinous_process_of_T1 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_C6 Left_point_of_the_superior_plate_of_T1 Right_point_of_the_superior_plate_of_C6 Superior_point_of_tip_of_spinous_process_of_C6 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_point_of_the_superior_plate_of_C4 Left_point_of_the_superior_plate_of_T1 Right_point_of_the_superior_plate_of_C4 Superior_point_of_tip_of_spinous_process_of_C4 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">Anterior_tuberosity_of_C2 Medial_point_of_the_upper_articular_facet_of_C2_L Medial_point_of_the_upper_articular_facet_of_C2_R gebod_C1_posterior_extremity </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="1">gebod_skull_left_condyle gebod_skull_right_condyle </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>Seated_Height</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_spine_lower_extremity </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_L5 Left_point_of_the_superior_plate_of_L5 Right_point_of_the_superior_plate_of_L5 Superior_point_of_tip_of_spinous_process_of_L5 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_L3 Left_point_of_the_superior_plate_of_L3 Right_point_of_the_superior_plate_of_L3 Superior_point_of_tip_of_spinous_process_of_L3 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_L1 Left_point_of_the_superior_plate_of_L1 Right_point_of_the_superior_plate_of_L1 Superior_point_of_tip_of_spinous_process_of_L1 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_T11 Left_point_of_the_superior_plate_of_T11 Right_point_of_the_superior_plate_of_T11 Superior_point_of_tip_of_spinous_process_of_T11 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_T9 Left_point_of_the_superior_plate_of_T9 Right_point_of_the_superior_plate_of_T9 Superior_point_of_tip_of_spinous_process_of_T9 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_T7 Left_point_of_the_superior_plate_of_T7 Right_point_of_the_superior_plate_of_T7 Superior_point_of_tip_of_spinous_process_of_T7 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_T5 Left_point_of_the_superior_plate_of_T5 Right_point_of_the_superior_plate_of_T5 Superior_point_of_tip_of_spinous_process_of_T5 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_T3 Left_point_of_the_superior_plate_of_T3 Right_point_of_the_superior_plate_of_T3 Superior_point_of_tip_of_spinous_process_of_T3 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_T1 Left_point_of_the_superior_plate_of_T1 Right_point_of_the_superior_plate_of_T1 Superior_point_of_tip_of_spinous_process_of_T1 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_C6 Left_point_of_the_superior_plate_of_T1 Right_point_of_the_superior_plate_of_C6 Superior_point_of_tip_of_spinous_process_of_C6 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_point_of_the_superior_plate_of_C4 Left_point_of_the_superior_plate_of_T1 Right_point_of_the_superior_plate_of_C4 Superior_point_of_tip_of_spinous_process_of_C4 </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">Anterior_tuberosity_of_C2 Medial_point_of_the_upper_articular_facet_of_C2_L Medial_point_of_the_upper_articular_facet_of_C2_R gebod_C1_posterior_extremity </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_skull_left_condyle gebod_skull_right_condyle </viapoint>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_top_skull </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>THIGH_Left</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <parentPosition cp_defined="0">0.250</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_suprapatella_left </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SEGMENT">
+            <name>THIGH_Right</name>
+            <controlParameters used_bone="1" used_skin="0"/>
+            <parentPosition cp_defined="0">0.750</parentPosition>
+            <viapoint cp_viapoint="1" cp_landmark="0">gebod_suprapatella_right </viapoint>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Ankle_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.810</parentPosition>
+            <entity>Skin_of_left_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Ankle_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.810</parentPosition>
+            <entity>Skin_of_right_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Biceps_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.500</parentPosition>
+            <entity>Skin_of_left_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Biceps_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.500</parentPosition>
+            <entity>Skin_of_right_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Calf_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.500</parentPosition>
+            <entity>Skin_of_left_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Calf_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.500</parentPosition>
+            <entity>Skin_of_right_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Chest</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.580</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_trunk </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Elbow_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.000</parentPosition>
+            <entity>Skin_of_left_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>30</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Elbow_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.000</parentPosition>
+            <entity>Skin_of_right_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>30</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Foot_Section_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.600</parentPosition>
+            <entity>Skin_of_left_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>25</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Foot_Section_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.600</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_right_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>25</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Forearm_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.300</parentPosition>
+            <entity>Skin_of_left_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Forearm_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.300</parentPosition>
+            <entity>Skin_of_right_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>HEAD_Section</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.370</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_head </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>20</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Hip</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.100</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_trunk </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>-30</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Neck</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.890</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_head </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Shoulder_upper</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.770</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_left_free_upper_limb Skin_of_right_free_upper_limb Skin_of_trunk </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="0">0 180 </controlPoint>
+            <orient>-20</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Thigh_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.500</parentPosition>
+            <entity>Skin_of_left_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Thigh_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.500</parentPosition>
+            <entity>Skin_of_right_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Upper_Thigh_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.330</parentPosition>
+            <entity>Skin_of_left_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Upper_Thigh_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.330</parentPosition>
+            <entity>Skin_of_right_free_lower_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Waist</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.330</parentPosition>
+            <centerPosition onParent="1"/>
+            <entity>Skin_of_trunk </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="0">180 </controlPoint>
+            <orient>5</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Wrist_Left</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.540</parentPosition>
+            <entity>Skin_of_left_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="SECTION">
+            <name>Wrist_Right</name>
+            <controlParameters used_bone="0" used_skin="1"/>
+            <parentPosition cp_defined="0">0.540</parentPosition>
+            <entity>Skin_of_right_free_upper_limb </entity>
+            <controlPoint center="0" minmaxWidth="1" minmaxDepth="1"></controlPoint>
+            <orient>0</orient>
+            <rotaxis>0</rotaxis>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Ankle_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Ankle_Left"/>
+            <component>
+                <name>Ankle_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Ankle_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Ankle_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Ankle_Left"/>
+            <component>
+                <name>Ankle_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Ankle_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Buttock-Knee_Length</name>
+            <type>segment_length</type>
+            <scaling relative="0"/>
+            <componentReference name="THIGH_Left"/>
+            <component>
+                <name>THIGH_Right</name>
+                <weight>0.680</weight>
+            </component>
+            <component>
+                <name>THIGH_Left</name>
+                <weight>0.680</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Calf_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Calf_Left"/>
+            <component>
+                <name>Calf_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Calf_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Calf_Depth</name>
+            <type>section_depth</type>
+            <scaling relative="0"/>
+            <componentReference name="Calf_Left"/>
+            <component>
+                <name>Calf_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Calf_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Chest_Breadth_at_Axilla</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Chest"/>
+            <component>
+                <name>Chest</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Chest_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Chest"/>
+            <component>
+                <name>Chest</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Elbow-Hand_Length</name>
+            <type>segment_multilength</type>
+            <scaling relative="0"/>
+            <componentReference name="FOREARM-HAND_LENGTH_Left"/>
+            <component>
+                <name>FOREARM-HAND_LENGTH_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>FOREARM-HAND_LENGTH_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Foot_Length</name>
+            <type>segment_length</type>
+            <scaling relative="0"/>
+            <componentReference name="Foot_Left"/>
+            <component>
+                <name>Foot_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Foot_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Footh_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Foot_Section_Left"/>
+            <component>
+                <name>Foot_Section_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Foot_Section_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Forearm_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Elbow_Left"/>
+            <component>
+                <name>Elbow_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Elbow_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Forearm_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Elbow_Left"/>
+            <component>
+                <name>Elbow_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Elbow_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Head_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="HEAD_Section"/>
+            <component>
+                <name>HEAD_Section</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Head_Height</name>
+            <type>segment_length</type>
+            <scaling relative="0"/>
+            <componentReference name="HEAD_2"/>
+            <component>
+                <name>HEAD_1</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>HEAD_2</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Head_Length</name>
+            <type>section_depth</type>
+            <scaling relative="0"/>
+            <componentReference name="HEAD_Section"/>
+            <component>
+                <name>HEAD_Section</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Hip_Breadth_at_Troc</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Hip"/>
+            <component>
+                <name>Hip</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Hip_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Hip"/>
+            <component>
+                <name>Hip</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Knee_Height</name>
+            <type>segment_length</type>
+            <scaling relative="0"/>
+            <componentReference name="KNEE_HEIGHT_SEATED_Left"/>
+            <component>
+                <name>KNEE_HEIGHT_SEATED_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>KNEE_HEIGHT_SEATED_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Neck_Breadth_Lateral</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Neck"/>
+            <component>
+                <name>Neck</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Neck_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Neck"/>
+            <component>
+                <name>Neck</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Shoulder-Elbow_Length</name>
+            <type>segment_length</type>
+            <scaling relative="0"/>
+            <componentReference name="SHOULDER_TO_ELBOW_LENGTH_Left"/>
+            <component>
+                <name>SHOULDER_TO_ELBOW_LENGTH_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>SHOULDER_TO_ELBOW_LENGTH_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Shoulder_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Shoulder_upper"/>
+            <component>
+                <name>Shoulder_upper</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Sitting_Height</name>
+            <type>segment_length</type>
+            <scaling relative="0"/>
+            <componentReference name="SPINE"/>
+            <component>
+                <name>SPINE</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Thigh_Clearance</name>
+            <type>section_depth</type>
+            <scaling relative="0"/>
+            <componentReference name="Upper_Thigh_Left"/>
+            <component>
+                <name>Upper_Thigh_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Upper_Thigh_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Upper_Arm_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Biceps_Left"/>
+            <component>
+                <name>Biceps_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Biceps_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Upper_Arm_Depth</name>
+            <type>section_depth</type>
+            <scaling relative="0"/>
+            <componentReference name="Biceps_Left"/>
+            <component>
+                <name>Biceps_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Biceps_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Upper_Thigh_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Thigh_Left"/>
+            <component>
+                <name>Thigh_Left</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Thigh_Right</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Waist_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Waist"/>
+            <component>
+                <name>Waist</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Waist_Circ</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Waist"/>
+            <component>
+                <name>Waist</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Wrist_Breadth</name>
+            <type>section_width</type>
+            <scaling relative="0"/>
+            <componentReference name="Wrist_Left"/>
+            <component>
+                <name>Wrist_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Wrist_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoComponent type="DIMENSION">
+            <name>Wrist_Circumference</name>
+            <type>section_circ</type>
+            <scaling relative="0"/>
+            <componentReference name="Wrist_Left"/>
+            <component>
+                <name>Wrist_Right</name>
+                <weight>1.000</weight>
+            </component>
+            <component>
+                <name>Wrist_Left</name>
+                <weight>1.000</weight>
+            </component>
+        </anthropoComponent>
+        <anthropoTree>
+            <node>
+                <name>SPINE</name>
+                <node>
+                    <name>HEAD_1</name>
+                    <node>
+                        <name>HEAD_2</name>
+                        <node>
+                            <name>HEAD_Section</name>
+                        </node>
+                    </node>
+                </node>
+                <node>
+                    <name>Waist</name>
+                </node>
+                <node>
+                    <name>Neck</name>
+                </node>
+                <node>
+                    <name>Hip</name>
+                    <node>
+                        <name>THIGH_Right</name>
+                        <node>
+                            <name>Upper_Thigh_Right</name>
+                        </node>
+                        <node>
+                            <name>Thigh_Right</name>
+                        </node>
+                        <node>
+                            <name>KNEE_HEIGHT_SEATED_Right</name>
+                            <node>
+                                <name>Foot_Right</name>
+                                <node>
+                                    <name>Foot_Section_Right</name>
+                                </node>
+                            </node>
+                            <node>
+                                <name>Ankle_Right</name>
+                            </node>
+                            <node>
+                                <name>Calf_Right</name>
+                            </node>
+                        </node>
+                    </node>
+                    <node>
+                        <name>THIGH_Left</name>
+                        <node>
+                            <name>KNEE_HEIGHT_SEATED_Left</name>
+                            <node>
+                                <name>Foot_Left</name>
+                                <node>
+                                    <name>Foot_Section_Left</name>
+                                </node>
+                            </node>
+                            <node>
+                                <name>Calf_Left</name>
+                            </node>
+                            <node>
+                                <name>Ankle_Left</name>
+                            </node>
+                        </node>
+                        <node>
+                            <name>Upper_Thigh_Left</name>
+                        </node>
+                        <node>
+                            <name>Thigh_Left</name>
+                        </node>
+                    </node>
+                </node>
+                <node>
+                    <name>Shoulder_upper</name>
+                    <node>
+                        <name>SHOULDER_TO_ELBOW_LENGTH_Right</name>
+                        <node>
+                            <name>FOREARM-HAND_LENGTH_Right</name>
+                            <node>
+                                <name>Wrist_Right</name>
+                            </node>
+                            <node>
+                                <name>Elbow_Right</name>
+                            </node>
+                            <node>
+                                <name>Forearm_Right</name>
+                            </node>
+                        </node>
+                        <node>
+                            <name>Biceps_Right</name>
+                        </node>
+                    </node>
+                    <node>
+                        <name>SHOULDER_TO_ELBOW_LENGTH_Left</name>
+                        <node>
+                            <name>FOREARM-HAND_LENGTH_Left</name>
+                            <node>
+                                <name>Wrist_Left</name>
+                            </node>
+                            <node>
+                                <name>Elbow_Left</name>
+                            </node>
+                            <node>
+                                <name>Forearm_Left</name>
+                            </node>
+                        </node>
+                        <node>
+                            <name>Biceps_Left</name>
+                        </node>
+                    </node>
+                </node>
+                <node>
+                    <name>Chest</name>
+                </node>
+            </node>
+            <node>
+                <name>Seated_Height</name>
+            </node>
+        </anthropoTree>
+    </anthropometricModel>
+</piper-anthropometricModel>
