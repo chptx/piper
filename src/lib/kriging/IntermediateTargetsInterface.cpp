@@ -565,59 +565,65 @@ namespace piper
             {
                 if (!mapRejected[i])
                 {
-                    for (int axis = 0; axis < 3; axis++)
+                    bool iIsBone = i < (vtkIdType)m_bonesTransformed.size();
+                    if (m_fixBones && iIsBone)
+                        smartNuggets[i] = 0;
+                    else
                     {
-                        avgDisplacementBone[axis] = 0;
-                        avgDisplacementSkin[axis] = 0;
-                    }
-                    double avgDistanceSkin = 0, avgDistanceBone = 0;
-                    double distSumSkin = 0, distSumBone = 0;
-                    m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
-                    m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
-                    pointTargetLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
-                    vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                    for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
-                    {
-                        if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
-                            continue;
-                        m_skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
-                        m_skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
-                        double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
-                        if (distWeight < DBL_EPSILON)
-                            continue;
-                        bool isABone = neighbors->GetId(j) < (vtkIdType)m_bonesTransformed.size();
-                        distWeight = 1 / distWeight;
-                        vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
-                        if (isABone)
+                        for (int axis = 0; axis < 3; axis++)
                         {
-                            distSumBone += distWeight;
-                            avgDistanceBone += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                            avgDisplacementBone[axis] = 0;
+                            avgDisplacementSkin[axis] = 0;
                         }
-                        else
+                        double avgDistanceSkin = 0, avgDistanceBone = 0;
+                        double distSumSkin = 0, distSumBone = 0;
+                        m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
+                        m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
+                        pointTargetLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+                        vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
+                        for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                         {
-                            distSumSkin += distWeight;
-                            avgDistanceSkin += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                            if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
+                                continue;
+                            m_skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
+                            m_skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
+                            double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
+                            if (distWeight < DBL_EPSILON)
+                                continue;
+                            bool isABone = neighbors->GetId(j) < (vtkIdType)m_bonesTransformed.size();
+                            distWeight = 1 / distWeight;
+                            vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
+                            if (isABone)
+                            {
+                                distSumBone += distWeight;
+                                avgDistanceBone += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                            }
+                            else
+                            {
+                                distSumSkin += distWeight;
+                                avgDistanceSkin += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                            }
+                            vtkMath::MultiplyScalar(tempDisplacement, distWeight);
+                            vtkMath::Add((isABone ? avgDisplacementBone : avgDisplacementSkin), tempDisplacement, (isABone ? avgDisplacementBone : avgDisplacementSkin));
                         }
-                        vtkMath::MultiplyScalar(tempDisplacement, distWeight);
-                        vtkMath::Add((isABone ? avgDisplacementBone : avgDisplacementSkin), tempDisplacement, (isABone ? avgDisplacementBone : avgDisplacementSkin));
+                        if (distSumSkin != 0)
+                        {
+                            //vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
+                            // vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
+                            //deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
+                            avgDistanceSkin /= distSumSkin;
+                        }
+                        if (distSumBone != 0)
+                        {
+                            // vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
+                            // vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
+                            // deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
+                            avgDistanceBone /= distSumBone;
+                        }
+                        //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
+                        smartNuggets[i] = (iIsBone ? -m_nuggetScaleBones : -m_nuggetScaleSkin)
+                            * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
                     }
-                    if (distSumSkin != 0)
-                    {
-                        //vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
-                        // vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
-                        //deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
-                        avgDistanceSkin /= distSumSkin;
-                    }
-                    if (distSumBone != 0)
-                    {
-                        // vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
-                        // vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
-                        // deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
-                        avgDistanceBone /= distSumBone;
-                    }
-                    //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
-                    smartNuggets[i] = (i < (vtkIdType)m_bonesTransformed.size() ? -m_nuggetScaleBones : -m_nuggetScaleSkin)
-                        * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
                 }
             }
             m_nuggetsValid = true;
@@ -646,6 +652,11 @@ namespace piper
         for (std::shared_ptr<Node> n : m_skinTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[skinNid->GetValue(n->getId())], n->getCoordX(), n->getCoordY(), n->getCoordZ());
 
+
+        std::vector<bool> fixedNodes;
+        fixedNodes.resize(targetModel->GetNumberOfPoints());
+        std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
+
         VId controlNodeCandidates;
         boost::container::vector<double> ctrlPtWeight;
         ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
@@ -660,6 +671,8 @@ namespace piper
                     auto iter = m_bonesTransformed.begin();
                     std::advance(iter, i);
                     indexInOrigMesh = inverseNid[iter->get()->getId()];
+                    if (m_fixBones)
+                        fixedNodes[indexInOrigMesh] = true;
                 }
                 else // it's a skin
                 {
@@ -708,12 +721,9 @@ namespace piper
         ctrlPtWeight[inverseNid[skinNid->GetValue(i)]] *= penetrationNuggetFactor;
         }*/
 
-        std::cout << "skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
+        std::cout << "starting final kriging, skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
             << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
 
-        std::vector<bool> fixedNodes;
-        fixedNodes.resize(targetModel->GetNumberOfPoints());
-        std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
         boost::container::vector<vtkOBBNodePtr> OBBNodes;
         // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
         // but let's not do this to avoid numerical instability. Instead build an axis-aligned bounding box using the bounds of the polydata
@@ -727,10 +737,8 @@ namespace piper
             OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
         }
         OBBNodes.push_back(OBB);
-        std::cout << "computing final kriging system" << std::endl;
         m_krigingEuclidBones.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
             ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, 0);
-        std::cout << "computed" << std::endl;
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();
         outputNodes->makeCopy(src);
@@ -769,7 +777,7 @@ namespace piper
                     m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget);
                     m_sourceValidEuclidSkin = true;
                 }
-                std::cout << "setted up skin euclid deformation, # control points: " << m_cpSkinSource.size() << std::endl;
+                std::cout << "skin euclid deformation set, # control points: " << m_cpSkinSource.size() << std::endl;
                 m_krigingEuclidSkin.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
             else
@@ -781,7 +789,7 @@ namespace piper
                     m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget);
                     m_sourceValidEuclidBones = true;
                 }
-                std::cout << "setted up bones euclid deformation, # control points: " << m_cpBonesSource.size() << std::endl;
+                std::cout << "bones euclid deformation set, # control points: " << m_cpBonesSource.size() << std::endl;
                 m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
         }
@@ -794,7 +802,7 @@ namespace piper
                 m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface);
                 m_sourceValidGeodesic = true;
             }
-            std::cout << "setted up skin deformation, # control points: " << m_cpSkinSource.size() << std::endl;
+            std::cout << "skin surface distance deformation set, # control points: " << m_cpSkinSource.size() << std::endl;
             m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
             m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
         }
