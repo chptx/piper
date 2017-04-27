@@ -1239,34 +1239,24 @@ namespace piper
         std::vector<Coord> srcControlPoints;
         std::vector<Coord> targetControlPoints;
         std::vector<double> ctrlPtWeightFiltered; // a vector for keeping only weights relevant for the current control points
-        Nodes nodes;
-        Node n;
-        Coord c;
+        VCoord nodes;
         // prepare data
-        for (int i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
+        for (vtkIdType i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
         {
             // if it is selected for kriging, add it to the srcNodes
             // if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
             if (selectedIDs->GetValue(i) == IS_PRIMITIVE_SELECTED)
             {
-                NodePtr node = std::make_shared<Node>();
-                node->setId(i);
                 double *point = originalMeshPoints->GetPoint(i);
-                node->setCoord(point[0], point[1], point[2]);
-                nodes.setEntity(node);
+                nodes.push_back(Coord(point[0], point[1], point[2]));
             }
             if (controlIDs->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it is a control point, create coordinates for target and source
             {
-                n.setId(i);
                 double *point = originalMeshPoints->GetPoint(i);
-                n.setCoord(point[0], point[1], point[2]);
-                c = n.get();
-                srcControlPoints.push_back(c);
+                srcControlPoints.push_back(Coord(point[0], point[1], point[2]));
 
                 point = targetMeshPoints->GetPoint(i);
-                n.setCoord(point[0], point[1], point[2]);
-                c = n.get();
-                targetControlPoints.push_back(c);
+                targetControlPoints.push_back(Coord(point[0], point[1], point[2]));
 
                 ctrlPtWeightFiltered.push_back(ctrlPtWeight[i]);
             }
@@ -1293,12 +1283,15 @@ namespace piper
         krigDeformTime += end - start;
 #endif
         // write output nodes
-        for (auto it = nodes.begin(); it != nodes.end(); it++)
+        VCoord::iterator c = nodes.begin();
+        for (vtkIdType i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
         {
-            //if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
-            //	targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
-            double *origPoint = resultCummulative->GetPoint((*it)->getId());
-            resultCummulative->SetPoint((*it)->getId(), (*it)->getCoordX() + origPoint[0], (*it)->getCoordY() + origPoint[1], (*it)->getCoordZ() + origPoint[2]);
+            if (selectedIDs->GetValue(i) == IS_PRIMITIVE_SELECTED)
+            {
+                double *origPoint = resultCummulative->GetPoint(i);
+                resultCummulative->SetPoint(i, (*c)(0) + origPoint[0], (*c)(1) + origPoint[1], (*c)(2) + origPoint[2]);
+                c++;
+            }
         }
         return true;
     }
@@ -1403,7 +1396,7 @@ namespace piper
             throw std::runtime_error(msg.c_str());
         }
 
-#ifndef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
         int max_threads = omp_get_max_threads();
         std::vector<std::tuple<hbm::VCoord::iterator, hbm::VCoord::iterator, int> > chunks;
         chunks.reserve(max_threads);
@@ -1442,7 +1435,7 @@ namespace piper
             throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
-#ifndef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
         chunks.clear();
         chunks.reserve(max_threads);
         chunk_size = (int)(outputNodes->size() / max_threads);
