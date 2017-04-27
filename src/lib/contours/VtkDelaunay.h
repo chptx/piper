@@ -6,49 +6,28 @@
 	* @author Sukhraj Singh @date 2016
 	*/
 
-
-#include <vector>
-//Include file for VTK Delaunay
 #include <boost/container/map.hpp>
-//#include "Metadata.h"
-#include "vtkUnstructuredGrid.h"
-#include "vtkSmartPointer.h"
-#include "vtkPolyData.h"
-#include "vtkFloatArray.h"
-#include "vtkPoints.h"
-#include "vtkCellType.h"
-#include "vtkCellArray.h"
-#include "vtkXMLUnstructuredGridWriter.h"
-#include "vtkXMLUnstructuredGridReader.h"
-#include "vtkIntArray.h"
-#include "vtkCellData.h"
-#include "vtkPointData.h"
-#include "vtkPoints.h"
-#include "vtkCell.h"
-#include "vtkDelaunay3D.h"
 
 #include "hbm/HumanBodyModel.h"
-#include "hbm/Metadata.h"
 
 #include "delaunnay_data_struct.h"
 
-using namespace piper::hbm;
 namespace piper {
     namespace contours {
-class VtkDelaunay {
-    public:
-        VtkDelaunay();
-	    //Set VTK Unstructured Grid of points
-	    void SetDataForDelaunay(const std::vector<Node>& node_list);
-	    void ComputeDelaunay();
-        void GetTets(std::vector<tet_element>& vtk_tet_list);
+    class VtkDelaunay {
+        public:
+            VtkDelaunay();
+	        //Set VTK Unstructured Grid of points
+	        void SetDataForDelaunay(const std::vector<hbm::Node>& node_list);
+	        void ComputeDelaunay();
+            void GetTets(std::vector<tet_element>& vtk_tet_list);
 
-        private:
-            vtkSmartPointer<vtkUnstructuredGrid> delaunay_input_mesh;
-            vtkSmartPointer<vtkUnstructuredGrid> delaunay_output_mesh;
+            private:
+                vtkSmartPointer<vtkUnstructuredGrid> delaunay_input_mesh;
+                vtkSmartPointer<vtkUnstructuredGrid> delaunay_output_mesh;
 
-    };
-}
+        };
+    }
  
 }
 #endif//PIPER_CONTOUR_VTKDELAUNAY_H

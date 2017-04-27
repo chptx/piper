@@ -10,7 +10,7 @@
 #else
 #	define CONTOURS_EXPORT
 #endif
-#include "hbm/HumanBodyModel.h"
+
 #include "Spline.h"
 #include "BodyRegion.h"
 

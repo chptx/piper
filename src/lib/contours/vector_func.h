@@ -1,5 +1,5 @@
-#ifndef VECTORFUNC_H
-#define VECTORFUNC_H
+#ifndef PIPER_VECTORFUNC_H
+#define PIPER_VECTORFUNC_H
 
 //#define CONTOURS_EXPORT __declspec( dllexport )
 #ifdef WIN32

@@ -15,7 +15,6 @@
 #include "hbm/target.h"
 #include "ContoursHbmInterface.h"
 #include "processing_func.h"
-#include "SpaceTransform.h"
 
 namespace piper {
 	namespace contours {

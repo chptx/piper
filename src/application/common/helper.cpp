@@ -5,7 +5,6 @@
 #include <boost/filesystem.hpp>
 
 #include <QCoreApplication>
-#include <QString>
 #include <QDir>
 #include <QFileInfo>
 

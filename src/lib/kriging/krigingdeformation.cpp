@@ -4,12 +4,18 @@
 #include <iostream>
 #include <exception>
 
+
+#ifdef _OPENMP
+#include "omp.h"
+#endif
+
 #ifdef WIN32
 #ifndef __func__
 #define __func__ __FUNCTION__
 #endif
 #endif
 
+using namespace Eigen;
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt)
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt), _solverState(SolverSystemState::systemCleared),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),

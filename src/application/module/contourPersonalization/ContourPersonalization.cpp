@@ -1,10 +1,15 @@
 #include "ContourPersonalization.h"
 
+#include <vtkTransformPolyDataFilter.h>
+#include <vtkCenterOfMass.h>
+#include <vtkMapper.h>
+
 using namespace std;
-using namespace piper::contourpersonalization;
+using namespace piper::hbm;
+
 namespace piper {
-	namespace contourpersonalization {
-#pragma region Display
+	namespace contours {
+
         ContourPersonalization::ContourPersonalization() : 
             main_repo(QCoreApplication::applicationDirPath().toStdString()),
             dmp(QCoreApplication::applicationDirPath().toStdString())
@@ -14,14 +19,8 @@ namespace piper {
 
 		void ContourPersonalization::displayModel(){
 			Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-			Context::instance().display().Refresh();
-
-			rw = Context::instance().display().GetRenderWindow();
-			renderer = rw->GetDefaultRenderer();
-
-			actors = Context::instance().display().GetDisplayActors();
 		}
-#pragma endregion
+
 #pragma region UICalls
 		bool ContourPersonalization::validateContourCLXml(const QUrl& modelFile){
 			std::string filename = modelFile.toLocalFile().toStdString();
@@ -258,8 +257,7 @@ namespace piper {
 			if (reset){
 				resetContours(); // Reset contours before scaling
 			}
-			std::vector<std::string> contours;
-			contours = getBRContours(br_name.toStdString());
+			std::vector<std::string> contours = getBRContours(br_name.toStdString());
 
 			if (contours.size() >= 2){
 				string contour1, contour2;
@@ -276,12 +274,9 @@ namespace piper {
 
 				double distance = final_length - initial_length;
 
-				double total_translation[3];
-				translatePointOnLine(source_point, target_point, distance, total_translation);
-
-				contourBRTotalTranslation[br_name.toStdString()][0] = total_translation[0];
-				contourBRTotalTranslation[br_name.toStdString()][1] = total_translation[1];
-				contourBRTotalTranslation[br_name.toStdString()][2] = total_translation[2];
+                vtkVector3d total_translation;
+                translatePointOnLine(source_point, target_point, distance, total_translation);
+                contourBRTotalTranslation[br_name.toStdString()] = total_translation;
 
 				double unit_distance_initial = initial_length / contours.size();
 				double unit_distance_final = final_length / contours.size();
@@ -290,9 +285,9 @@ namespace piper {
 				int i = 0;
 				for (auto const& value : contours) {
 					double translate[3];
-					translate[0] = total_translation[0] * i / contours.size();
-					translate[1] = total_translation[1] * i / contours.size();
-					translate[2] = total_translation[2] * i / contours.size();
+					translate[0] = total_translation(0) * i / contours.size();
+					translate[1] = total_translation(1) * i / contours.size();
+					translate[2] = total_translation(2) * i / contours.size();
 					translateContourActor(value, translate);
 					i++;
 				}
@@ -548,7 +543,6 @@ namespace piper {
 
 		void ContourPersonalization::getNodesWithinBounds(std::string contour1, std::string contour2, std::vector<piper::hbm::NodePtr>* nodes_vector){
 			std::vector<piper::hbm::Node> nodes;
-			actors = Context::instance().display().GetDisplayActors();
 			vtkSmartPointer<vtkPoints> vtk_points1 = vtkSmartPointer<vtkPoints>::New();
 			vtk_points1 = initial_contour_points[contour1];
 			vtkSmartPointer<vtkPoints> vtk_points2 = vtkSmartPointer<vtkPoints>::New();
@@ -600,9 +594,9 @@ namespace piper {
 
 		std::vector<piper::hbm::Node> ContourPersonalization::getContourActorNodes(std::string name){
 			std::vector<piper::hbm::Node> nodes;
-			actors = Context::instance().display().GetDisplayActors();
-			auto it = (*actors).find(name);
-			if (it != (*actors).end())
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
 				vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
 				polyDataOut->DeepCopy(it->second->GetMapper()->GetInput());
@@ -618,9 +612,9 @@ namespace piper {
 		}
 
 		vtkSmartPointer<vtkPoints> ContourPersonalization::getContourActorPoints(std::string name){
-			actors = Context::instance().display().GetDisplayActors();
-			auto it = (*actors).find(name);
-			if (it != (*actors).end())
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
 				vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
 				polyDataOut->DeepCopy(it->second->GetMapper()->GetInput());
@@ -635,15 +629,19 @@ namespace piper {
 		}
 
 		void ContourPersonalization::centerOfMass(std::string actor_name, double center[3]){
-			actors = Context::instance().display().GetDisplayActors();
-			vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*actors)[actor_name])->GetOriginalDataSet());
-			//Compute the center of mass
-			vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
-				vtkSmartPointer<vtkCenterOfMass>::New();
-			centerOfMassFilter->SetInputData(inputPolyData);
-			centerOfMassFilter->SetUseScalarsAsWeights(false);
-			centerOfMassFilter->Update();
-			centerOfMassFilter->GetCenter(center);
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+            auto it = actors->find(actor_name);
+            if (it != actors->end())
+            {
+                vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
+                //Compute the center of mass
+                vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
+                    vtkSmartPointer<vtkCenterOfMass>::New();
+                centerOfMassFilter->SetInputData(inputPolyData);
+                centerOfMassFilter->SetUseScalarsAsWeights(false);
+                centerOfMassFilter->Update();
+                centerOfMassFilter->GetCenter(center);
+            }
 		}
 
 		double ContourPersonalization::distance2BetweenContourActors(std::string contour1, std::string contour2){
@@ -660,7 +658,7 @@ namespace piper {
 			return distance;
 		}
 
-		void ContourPersonalization::translatePointOnLine(double source_point[3], double target_point[3], double distance, double translate[3]){
+		void ContourPersonalization::translatePointOnLine(double source_point[3], double target_point[3], double distance, vtkVector3d &translate){
 			double v[3];
 
 			//Calculate the vector fron source_point to target_point
@@ -682,18 +680,16 @@ namespace piper {
 			new_point[1] = source_point[1] + v[1] * (mag + distance);
 			new_point[2] = source_point[2] + v[2] * (mag + distance);
 
-			translate[0] = new_point[0] - target_point[0];
-			translate[1] = new_point[1] - target_point[1];
-			translate[2] = new_point[2] - target_point[2];
+            translate.Set(new_point[0] - target_point[0], new_point[1] - target_point[1], new_point[2] - target_point[2]);
 		}
 
 		void ContourPersonalization::translateContourActor(std::string name, double translate[3]){
-			actors = Context::instance().display().GetDisplayActors();
-			auto it = (*actors).find(name);
-			if (it != (*actors).end())
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
-				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*actors)[name])->GetOriginalDataSet());
-				Context::instance().display().SelectActor(((*actors)[name]), APPEND_ALL, false);
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
+				Context::instance().display().SelectActor(it->second, APPEND_ALL, false);
 
 				vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
 				translation->Translate(translate[0], translate[1], translate[2]);
@@ -763,8 +759,8 @@ namespace piper {
 			inputPolyData->SetPoints(points);
 
 			vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
-			double total_translation[3] = { contourBRTotalTranslation[br_name][0], contourBRTotalTranslation[br_name][1], contourBRTotalTranslation[br_name][2] };
-			translation->Translate(total_translation[0], total_translation[1], total_translation[2]);
+            vtkVector3d &total_translation = contourBRTotalTranslation[br_name];
+			translation->Translate(total_translation.GetData());
 			vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
 			transformFilter->SetInputData(inputPolyData);
 			transformFilter->SetTransform(translation);

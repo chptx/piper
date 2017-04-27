@@ -1,5 +1,5 @@
-#ifndef TYPES_H
-#define TYPES_H
+#ifndef PIPER_TYPES_H
+#define PIPER_TYPES_H
 
 #pragma warning(disable:4251) // this should eventually be removed and dealt with properly through pImpl or other means
 

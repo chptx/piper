@@ -1,5 +1,7 @@
 #include "ContourDeformation.h"
 #include "lib/hbm/VtkSelectionTools.h"
+#include "common/helper.h"
+
 #define LEFT_KNEE_FLEXION_MIN 
 #define LEFT_KNEE_FLEXION_MAX
 #define RIGHT_KNEE_FLEXION_MIN
@@ -18,7 +20,10 @@
 #define RIGHT_ELBOW_FLEXION_MAX
 
 using namespace std;
-using namespace piper::contourdeformation;
+using namespace piper::contours;
+using namespace piper::hbm;
+using namespace Eigen;
+
 namespace piper {
 	namespace contourdeformation {
 
@@ -34,11 +39,7 @@ namespace piper {
 		void ContourDeformation::displayModel(){
 			modelDisplay(3);
 
-			rw = Context::instance().display().GetRenderWindow();
-			renderer = rw->GetDefaultRenderer();
-
-			actors = Context::instance().display().GetDisplayActors();
-			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
+            Context::instance().display().SetObjectOpacity("full_model", 0);
 		}
 #pragma endregion
 
@@ -382,7 +383,6 @@ namespace piper {
 			}
 			map.insert(QString::fromStdString(br->name), QVariant(list));
 
-			//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 			while (!bodyRegions.empty()){
 				br = bodyRegions.top();
 				bodyRegions.pop();
@@ -3611,18 +3611,16 @@ namespace piper {
 				false, false, false, false, false);
 		}
 
-		void ContourDeformation::ui_drawSpline(double p0x, double p0y, double p0z, double p1x, double p1y, double p1z, double t1x, double t1y, double t1z, double t2x, double t2y, double t2z){
+		void ContourDeformation::ui_drawSpline(double p0x, double p0y, double p0z, double p1x, double p1y,
+            double p1z, double t1x, double t1y, double t1z, double t2x, double t2y, double t2z){
 			std::cout << "ui_drawSpline called ";
-			std::cout << "1";
-			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			ContourGen* pskeleton = ContourGen::getInstance();
 			pskeleton->Init();
-			std::cout << "2";
 			MatrixXd splineMatrix(4, 3);
 			splineMatrix << p0x, p0y, p0z,
 				p1x, p1y, p1z,
 				t1x, t1y, t1z,
 				t2x, t2y, t2z;
-			std::cout << "3";
 			std::cout << "Calling drawSpline";
 			pskeleton->drawSpline(splineMatrix);
 

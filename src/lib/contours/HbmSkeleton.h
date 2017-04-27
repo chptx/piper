@@ -10,11 +10,10 @@
 #else
 #	define CONTOURS_EXPORT
 #endif
-#include "hbm/HumanBodyModel.h"
+
 #include "ContoursHbmInterface.h"
 #include "Joint.h"
-#include "BodyRegion.h"
-#include <queue>
+
 namespace piper {
 	namespace contours {
 

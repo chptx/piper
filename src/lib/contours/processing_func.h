@@ -13,13 +13,8 @@
 #	define CONTOURS_EXPORT
 #endif
 
-
-#include <iostream>
 #include <iomanip>
-#include <unordered_map>
-#include <vector>
 #include "hbm/HumanBodyModel.h"
-#include "hbm/Metadata.h"
 #include "delaunnay_data_struct.h"
 #include "vector_func.h"
 #include "poly34.h"

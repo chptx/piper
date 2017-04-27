@@ -1,22 +1,11 @@
 #ifndef PIPER_CONTOURPERSONALIZATION_H
 #define PIPER_CONTOURPERSONALIZATION_H
 
-#include <vtkRenderer.h>
-#include <vtkRendererCollection.h>
-#include <vtkMath.h>
-#include <vtkAppendPolyData.h>
-#include <vtkCleanPolyData.h>
-
-#include "hbm/HumanBodyModel.h"
-
-#include "common/Context.h"
-#include "common/helper.h"
-
 #include "../contourDeformation/ContourGen.h"
-
+#include <vtkVector.h>
 
 namespace piper {
-	namespace contourpersonalization {
+	namespace contours {
 		/** @brief 	A class for Contour based Personalization.
 		*
 		* @author Sachiv Paruchuri @date 2016
@@ -72,8 +61,6 @@ namespace piper {
 			/// import a target from file, stores it in project's target list and loads it into the bodysection's target list
 			Q_INVOKABLE void loadTargetsFromFile(const QUrl& targetFile) { doLoadTargetsFromFile(targetFile.toLocalFile().toStdString()); };
 
-		signals:
-
 		private:
 			void saveInitialContourData();
 			void refreshDisplay();
@@ -85,7 +72,7 @@ namespace piper {
 			vtkSmartPointer<vtkPoints> getContourActorPoints(std::string name);
 			double distance2BetweenContourActors(std::string contour1, std::string contour2);
 			void centerOfMass(std::string actor_name, double center[3]);
-			void translatePointOnLine(double p1[3], double p2[3], double distance, double point[3]);
+			void translatePointOnLine(double p1[3], double p2[3], double distance, vtkVector3d &translate);
 			void translateContourActor(std::string name, double translate[3]);
 			void translateContourBRChildren(std::string br_name);
 			void getContourBRChildren(std::string br_name, std::vector<std::string>* body_regions);
@@ -99,30 +86,26 @@ namespace piper {
 			void doLoadTargetsFromFile(std::string const& targetFile);
 
 		protected:
-			vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
-			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
-			FEModel const& fem = Context::instance().project().model().fem();
-			FEModel& fem1 = Context::instance().project().model().fem();
-			Metadata& m_meta = Context::instance().project().model().metadata();
+			hbm::FEModel const& fem = Context::instance().project().model().fem();
+			hbm::FEModel& fem1 = Context::instance().project().model().fem();
+			hbm::Metadata& m_meta = Context::instance().project().model().metadata();
 
-			std::map<std::string, std::vector<Node>> initial_contour_data, final_contour_data;
+			std::map<std::string, std::vector<hbm::Node>> initial_contour_data, final_contour_data;
 			std::map<std::string, vtkSmartPointer<vtkPoints>> initial_contour_points;
 
-			piper::contours::MainRepositioning main_repo;
+			MainRepositioning main_repo;
 
 			ContourGen* pskeleton = NULL;
 
-			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
-
-			piper::contours::ProcessingFunc repo;
-			piper::contours::DelaunnayFunc dmp;
+			ProcessingFunc repo;
+			DelaunnayFunc dmp;
 
 			QList<QString> contourActorList;
 			QList<double> contourCircumferenceList;
 			QList<QString> contourBRList;
 
-			std::map<std::string, double[3]> contourBRTotalTranslation;
+			std::map<std::string, vtkVector3d> contourBRTotalTranslation;
 
 			std::map<std::string, std::map<std::string, std::map<std::string, std::string>>> contourBRDimensions;
 			std::map<std::string, std::string> contourBRCircumferenceAnsur;

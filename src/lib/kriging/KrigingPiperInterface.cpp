@@ -1,19 +1,21 @@
 #include "KrigingPiperInterface.h"
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
-#include <memory>
+#ifdef _OPENMP
+#include "omp.h"
+#endif
 
 #include <vtkPointData.h>
 #include <vtkMath.h>
 
-
 #include <fstream>
 
 #ifdef WIN32
-#ifndef __func__
-#define __func__ __FUNCTION__
+    #ifndef __func__
+        #define __func__ __FUNCTION__
+    #endif
 #endif
-#endif
+
 
 // from http://www.cplusplus.com/forum/beginner/154004/
 namespace util

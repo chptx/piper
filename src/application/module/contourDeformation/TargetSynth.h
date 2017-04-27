@@ -6,25 +6,11 @@
 * @author Sukhraj Singh @date 2016
 */
 
-//std includes
-#include <vector>
-
-
-//vtk includes
-#include <vtkSmartPointer.h>
-#include <vtkPlane.h>
-#include <vtkLine.h>
-#include <vtkPoints.h>
-
 //eigen includes
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 
-
 //hbm includes
-#include "hbm/Metadata.h"
-#include "hbm/EntityJoint.h"
-#include "common/Context.h"
 #include "contours/ComputeTarget.h"
 
 

@@ -6,25 +6,12 @@
 #include "lib/hbm/VtkSelectionTools.h"
 #include "lib/contours/main_repositioning.h"
 
-#include <vtkPlane.h>
-#include <vtkCutter.h>
-#include <vtkCubeSource.h>
-#include <vtkProperty.h>
-
-#include <vtkBox.h>
-#include <vtkClipPolyData.h>
-
-#include <vtkGeometryFilter.h>
-#include <vtkRendererCollection.h>
+#include <vtkPointData.h>
 
 #include "anatomyDB/query.h"
 #include "anatomyDB/check.h"
 
-// for visualization
-#include <vtkFloatArray.h>
-#include <vtkCellArray.h>
-#include <vtkBitArray.h>
-#include <vtkDoubleArray.h>
+using namespace piper::hbm;
 
 namespace piper {
 
@@ -796,8 +783,8 @@ namespace piper {
 				bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
 				bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ(),
 				Context::instance().display().POINTHIGHLIGHT_RADIUS);
-			actor->GetProperty()->SetColor(1.0, 0.0, 0.0);
 			Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::POINTS);
+            Context::instance().display().SetObjectColor(name.str(), 1, 0, 0);
 		}
 		Context::instance().display().Refresh();
 	}

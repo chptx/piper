@@ -2,8 +2,8 @@
 
 #include <stdlib.h>
 #include <iostream>
+
 #include <QStringList>
-#include <QVariant>
 #include <QString>
 
 #include "query.h"

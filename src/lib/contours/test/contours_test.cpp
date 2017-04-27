@@ -1,11 +1,7 @@
-#include "hbm/HumanBodyModel.h"
 #include "contours/main_repositioning.h"
 #include "contours/ContoursDeformation.h"
-#include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
-#include "contours/HbmSkeleton.h"
 
-#include <memory>
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"

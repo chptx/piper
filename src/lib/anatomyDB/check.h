@@ -11,9 +11,6 @@
 #	define ANATOMYDB_EXPORT
 #endif
 
-#include <string>
-#include <vector>
-
 namespace anatomydb {
 
 /// TODO check that all entities in the synonym column are subclass of Synonym

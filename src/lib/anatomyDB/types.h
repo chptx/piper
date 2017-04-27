@@ -3,10 +3,6 @@
 
 #pragma warning(disable:4251) // this should eventually be removed and dealt with properly through pImpl or other means
 
-#include <string>
-#include <map>
-#include <array>
-
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 

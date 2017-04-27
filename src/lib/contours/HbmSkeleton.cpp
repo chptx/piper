@@ -1,4 +1,5 @@
 #include "HbmSkeleton.h"
+#include <queue>
 
 using namespace std;
 using namespace piper::hbm;

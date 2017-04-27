@@ -186,7 +186,7 @@ int main(int argc, char *argv[])
 
         qmlRegisterType<piper::BodyDimTargetGen::BodyDimTargetGen>("piper.BodyDimTargetGen", 1, 0, "BodyDimTargetGen");
 		qmlRegisterType<piper::contourdeformation::ContourDeformation>("piper.ContourDeformation", 1, 0, "ContourDeformation");
-		qmlRegisterType<piper::contourpersonalization::ContourPersonalization>("piper.ContourPersonalization", 1, 0, "ContourPersonalization");
+		qmlRegisterType<piper::contours::ContourPersonalization>("piper.ContourPersonalization", 1, 0, "ContourPersonalization");
         qmlRegisterType<piper::envmanager::EnvManager>("piper.EnvManager",1,0,"EnvManager");
 		qRegisterMetaType<piper::envmanager::TableEnvModel*>("TableEnvModel*");
         qmlRegisterType<piper::meshoptimizing::MeshOptimizing>("piper.meshOptimizing", 1, 0, "MeshOptimizing");

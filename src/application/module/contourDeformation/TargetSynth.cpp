@@ -1,6 +1,9 @@
 #include "TargetSynth.h"
-#include "hbm/types.h"
+
 #include "anatomyDB/query.h"
+#include "common/Context.h"
+
+#include <vtkLine.h>
 
 using namespace Eigen;
 using namespace std;
@@ -11,7 +14,6 @@ namespace piper {
 
     TargetSynth::TargetSynth()
     {
-
     }
 
     void TargetSynth::ComputeJointAngleFromTarget()
@@ -254,17 +256,9 @@ namespace piper {
                 //Get all the targets of a BR together
                 m_bone_targets[parent_bony_ent].push_back(*it);
                 pDebug() << parent_bony_ent;
-
-
              }
-
          }
-
-
      }
-
-
-
 
      void TargetSynth::ComputeBREntityMap()
      {
@@ -280,10 +274,7 @@ namespace piper {
                  //Take immediate parent and push it to map, may be this is not corresponding to contourCL ??
                  m_br_bones[hierarchy[0]].push_back(it->first);
              }
-
          }
-
-
      }
 
      void TargetSynth::LogBRTargets( map<string,vector<string>> mymap)

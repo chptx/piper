@@ -13,6 +13,7 @@
 #	define CONTOURS_EXPORT
 #endif
 
+#include "vector_func.h"
 
 namespace piper {
 	namespace contours {

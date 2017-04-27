@@ -4,14 +4,9 @@
 #include "krigingdeformation.h"
 #include "hbm/VtkSelectionTools.h"
 
-#include <iomanip> 
 #include <limits>
 
 #include <vtkKdTreePointLocator.h>
-
-#ifdef _OPENMP
-#include "omp.h"
-#endif
 
 #include "hbm/HumanBodyModel.h"
 
@@ -206,11 +201,11 @@ namespace piper
             vtkSmartPointer<vtkKdTreePointLocator> apLocator, int paramNClosestPoints, double (&face)[4][3],
             vtkSmartPointer<vtkIdList> addCP, vtkSmartPointer<vtkIdList> addAP);
 
-        std::shared_ptr<MatrixXd> srcCtrlPt;
-        std::shared_ptr<MatrixXd> destCtrlPt;
-        std::shared_ptr<ArrayXd> ctrlPtWeight;
-        std::shared_ptr<MatrixXd> srcMesh;
-        std::shared_ptr<MatrixXd> destMesh;
+        std::shared_ptr<Eigen::MatrixXd> srcCtrlPt;
+        std::shared_ptr<Eigen::MatrixXd> destCtrlPt;
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight;
+        std::shared_ptr<Eigen::MatrixXd> srcMesh;
+        std::shared_ptr<Eigen::MatrixXd> destMesh;
         std::unique_ptr<KrigingDeformation> krigingDeformer;
         // geodesic kriging
         vtkSmartPointer<vtkPolyData> _surfaceGeodesicMesh; // used when geodesic distance is supposed to be used for the kriging

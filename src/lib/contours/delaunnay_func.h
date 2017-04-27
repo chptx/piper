@@ -11,18 +11,11 @@
 #	define CONTOURS_EXPORT
 #endif
 
-
-
-#include <unordered_map>
 #include <math.h>
 #include <algorithm>
-#include <iomanip>
 #include <time.h>
 #include <list>
-#include "delaunnay_data_struct.h"
 #include "processing_func.h"
-#define PI 3.1415926535897932384626433832795
-
 
 //#define CONTOURS_EXPORT __declspec( dllexport )
 using namespace std;
@@ -37,6 +30,82 @@ namespace piper {
 
             // tetGenDir = path to where TetGenv.exe is. Pass in "." for current directory
             DelaunnayFunc(std::string tetGenDir);
+
+
+            double tet_volume(tet_element tet);
+
+            std::string subDirPrefix;
+
+            void delaunayTetGen(std::string fileName);
+
+
+
+            void readTetNodeListFile(std::string node_fileName);
+
+
+            void readTetListFile(std::string fileName, int calc_volume = 0);
+            //This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
+
+            void readtetlistFiletetnewstruct(std::string fileName, int calc_volume = 0);
+
+
+
+            void reverse(char str[], int length);
+            // Implementation of itoa()
+            char* itoa(int num, char* str, int base);
+
+
+            void mappingNodesToTet4(std::vector<piper::hbm::NodePtr>& nodes_for_mapping);
+
+            void mappingNodesToTxTets(std::string node_fileName);
+
+
+
+
+
+            void clear_all();
+
+
+            std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
+
+            void tetgentesting(std::string tetGen_file);
+
+            std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
+
+
+
+            bool mapping;
+
+
+            //Vtk Delaunay Related APIs
+            void readNodes(std::vector<piper::hbm::Node> node_list);
+
+            void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
+            std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list, std::vector<piper::hbm::Node> final_node_list,
+                std::vector<piper::hbm::NodePtr>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
+            void DebugTets();
+
+
+            /********New Implementation********/
+            void MappingNodes(std::vector<hbm::NodePtr>&);
+            /********New Implementation********/
+
+            /********New Implementation********/
+            void MappingNodeshashtet(std::vector<hbm::NodePtr>&);
+            /********New Implementation********/
+
+            /********New Implementation********/
+
+            void MappingNodeswithnewtetstruct(std::vector<hbm::NodePtr>&);
+            /********New Implementation********/
+
+            void MappingNodeshashtetserr(std::vector<hbm::NodePtr> &nodes_for_mapping);
+
+
+            void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
+
+            bool SortByZmin(tet_element_new &a, tet_element_new &b);
+
 			std::string delaunayInputFileName = "tetGen_input.node";
 
 			std::string tetNodeListInputFileName = "keypoints.1.node";
@@ -192,82 +261,6 @@ namespace piper {
 
 			//			HANDLE out;
 
-		public:
-
-
-			double tet_volume(tet_element tet);
-
-			std::string subDirPrefix;
-
-			void delaunayTetGen(std::string fileName);
-
-
-
-			void readTetNodeListFile(std::string node_fileName);
-
-
-			void readTetListFile(std::string fileName, int calc_volume = 0);
-			//This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
-
-			void readtetlistFiletetnewstruct(std::string fileName, int calc_volume = 0);
-
-
-
-			void reverse(char str[], int length);
-			// Implementation of itoa()
-			char* itoa(int num, char* str, int base);
-
-
-			void mappingNodesToTet4(std::vector<piper::hbm::NodePtr>& nodes_for_mapping);
-
-			void mappingNodesToTxTets(std::string node_fileName);
-
-
-
-
-
-			void clear_all();
-
-
-			std::vector<point> call_delaunay(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
-
-			void tetgentesting(std::string tetGen_file);
-
-			std::vector<point> call_delaunay_2(std::string tetGen_file, std::string final_tet_file, std::vector<piper::hbm::NodePtr>& mapping_nodes);
-
-
-
-			bool mapping;
-
-
-			//Vtk Delaunay Related APIs
-			void readNodes(std::vector<piper::hbm::Node> node_list);
-
-			void readTets(std::vector<tet_element> tet_list, int calc_volume = 0);
-			std::vector<point> ProcessTetMapping(std::vector<piper::hbm::Node> initial_node_list, std::vector<piper::hbm::Node> final_node_list,
-				std::vector<piper::hbm::NodePtr>& mapping_nodes, std::vector<tet_element> vtk_tet_list);
-			void DebugTets();
-
-
-			/********New Implementation********/
-			void MappingNodes(std::vector<hbm::NodePtr>&);
-			/********New Implementation********/
-
-			/********New Implementation********/
-			void MappingNodeshashtet(std::vector<hbm::NodePtr>&);
-			/********New Implementation********/
-
-			/********New Implementation********/
-
-			void MappingNodeswithnewtetstruct(std::vector<hbm::NodePtr>&);
-			/********New Implementation********/
-
-			void MappingNodeshashtetserr(std::vector<hbm::NodePtr> &nodes_for_mapping);
-
-
-			void Transform(point & p1, point & p2, std::vector<point>& NodesToMap);
-
-			bool SortByZmin(tet_element_new &a, tet_element_new &b);
 
 		};
 

@@ -13,19 +13,7 @@
 
 #include "ComponentTransformation.h"
 
-#include "hbm/types.h"
 #include "hbm/target.h"
-
-#include <tinyxml/tinyxml2.h>
-#include <Eigen/Geometry>
-
-#include <vtkSmartPointer.h>
-#include <vtkUnstructuredGrid.h>
-
-#include <vector>
-#include <array>
-#include <map>
-#include <memory>
 
 namespace piper {
 

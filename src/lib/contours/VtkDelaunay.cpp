@@ -1,4 +1,7 @@
 #include "VtkDelaunay.h"
+
+#include <vtkDelaunay3D.h>
+
 using namespace std;
 namespace piper {
     namespace contours {
@@ -9,30 +12,24 @@ namespace piper {
     	delaunay_output_mesh->Allocate();
     }
 	//Set VTK Unstructured Grid of points
-	void VtkDelaunay::SetDataForDelaunay(const vector<Node>& node_list)
+	void VtkDelaunay::SetDataForDelaunay(const vector<hbm::Node>& node_list)
     {
-
 		std::cout<< __LINE__ << __FUNCTION__ << std::endl;
 
-        vtkSmartPointer<vtkPoints> points =
-            vtkSmartPointer<vtkPoints>::New();
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
         // insert Points coordinates
-			points->SetNumberOfPoints(node_list.size());
+		points->SetNumberOfPoints(node_list.size());
 
-			for (auto i = 0; i < node_list.size() ; i++) {
-				double coord[3];
-				coord[0] = node_list[i].getCoordX();
-				coord[1] = node_list[i].getCoordY();
-				coord[2] = node_list[i].getCoordZ();
-				points->SetPoint(i, coord);
-			}
-
-			std::cout<< __LINE__ << __FUNCTION__ << std::endl;
+		for (auto i = 0; i < node_list.size() ; i++) {
+			double coord[3];
+			coord[0] = node_list[i].getCoordX();
+			coord[1] = node_list[i].getCoordY();
+			coord[2] = node_list[i].getCoordZ();
+			points->SetPoint(i, coord);
+		}
         //Set the unstructured mesh
         delaunay_input_mesh->SetPoints(points);
-
-
 	}
 
 //Compute the tets using VTK delaunay.
@@ -44,10 +41,8 @@ namespace piper {
             vtkSmartPointer<vtkDelaunay3D>::New(); 
         delaunay3D->SetInputData(delaunay_input_mesh);
         delaunay3D->Update();
-        std::cout<< __LINE__ << __FUNCTION__ << std::endl;
         //Copy data to the output mesh
         delaunay_output_mesh = delaunay3D->GetOutput();
-
 	}
 
 
@@ -56,7 +51,7 @@ namespace piper {
 
     	std::vector<int> vertices;
         //Output some stats
-        std::cout << "No. of Tets " << delaunay_output_mesh->GetNumberOfCells() << std::endl;
+        std::cout << "Number of tetrahedra: " << delaunay_output_mesh->GetNumberOfCells() << std::endl;
 
         //Get the tet list 
         vtkSmartPointer<vtkCellArray> cellArray =
@@ -93,14 +88,7 @@ namespace piper {
         	double c = idlist.GetId(2);
         }
 #endif
-
-
-
-
     }
-
-
-
 
 }
 
