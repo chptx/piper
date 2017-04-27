@@ -148,11 +148,13 @@ ModuleToolWindow
     }
     Connections {
         target: myBodySectionPersonalizing
+		/*
         onDeformed:
         {
             myModelValidator.text = context.getValidHistoryName("Model_Scaling")
             myModelValidator.open()
         }
+		*/
     }
 
     ModelHistoryNameDialog {

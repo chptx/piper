@@ -43,7 +43,7 @@ ModuleToolWindow
 	property bool sampleOutputCombo_initbool: true
 	property var nbPopPercentageTxtFieldInRepeater : 0
 	property bool onRaceCombo_init: true
-	//property bool addSnyderGroup1Variables: false
+	property bool addSnyderGroup1Variables: false
 	property var nbRaceComboInRepeater: 0
 	property var nbPredictorColumns: 2
 
@@ -187,7 +187,6 @@ ModuleToolWindow
 									width:50
 									height:20
 								}
-
                                 GroupBoxNoTitle
 								{
 									ColumnLayout
@@ -288,7 +287,7 @@ ModuleToolWindow
 									width:25
 									height:20
 								}														
-                                GroupBoxNoTitle
+                                GroupBox//NoTitle
 								{
 									ColumnLayout
 									{	
@@ -1932,7 +1931,7 @@ ModuleToolWindow
 			//Get list of measure of interest selected by user if DB = SNYDER
 			if(selectedMoiItemsList.length !== 0 && selectedDatasetName === "SNYDER")
 			{
-				/*
+				
 				if(addSnyderGroup1Variables === true)
 				{
 					for(var i=1; i<snyderListOfListOfVarByGroups[0].length; ++i)
@@ -1940,7 +1939,7 @@ ModuleToolWindow
 						userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+snyderListOfListOfVarByGroups[0][i]+",Internal,,,,,,,,"
 					}
 				}
-				*/
+				
 				for(var i=0; i<selectedMeasureOfInterestItemsList.length; ++i)
 					userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMeasureOfInterestItemsList[i]+",,,,,,,,,"
 			}
@@ -2074,7 +2073,7 @@ ModuleToolWindow
         if(sampleOutputCombo.currentIndex === 1)
             userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
-		//addSnyderGroup1Variables = false
+		addSnyderGroup1Variables = false
 
         //Send the full array to C++
         _myAnthropometryModule.CreateTargets(userInputArray);
@@ -2085,7 +2084,7 @@ ModuleToolWindow
         return (str.slice(str.lastIndexOf("/")+1))
     }
 
-	/* 
+	/*
 	///This function was planned to be used to put internal flag on the MOI's if the selection of predictors and MOI's
 	///in snyder where not from group 1 and from 2 diferent groups 
 	function checkIfAddSnyderGroup1Variables()
