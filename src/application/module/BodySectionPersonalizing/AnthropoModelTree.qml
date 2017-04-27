@@ -12,7 +12,7 @@ import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
-    title: "Anthropometric Model"
+    title: "Simplified Scalable Model"
     //width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
@@ -265,15 +265,15 @@ ModuleToolWindow
 
     Action {
         id: importAnthropoModel
-        text: qsTr("Import Anthropo. Model")
-        tooltip: qsTr("Import Anthropometric model for a xml file.\n If one is alreday loaded, it will be deleted.")
+        text: qsTr("Import Simplified Scalable Model")
+        tooltip: qsTr("Import Simplified Scalable Model for a xml file.\n If one is alreday loaded, it will be deleted.")
         onTriggered: {
             openBodySectionDialog.open()
         }
     }
     FileDialog {
         id: openBodySectionDialog
-        title: qsTr("Import Anthropometric Model")
+        title: qsTr("Import Simplified Scalable Model")
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
             myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
@@ -288,14 +288,14 @@ ModuleToolWindow
     }
     Action {
         id: exportAction
-        text: qsTr("Export Anthropo. Model")
-        tooltip: qsTr("Export Anthropometric Model in a xml file.")
+        text: qsTr("Export Simplified Scalable Model")
+        tooltip: qsTr("Export Simplified Scalable Model in a xml file.")
         onTriggered: exportBodySectionDialog.open()
     }
 
     FileDialog {
         id: exportBodySectionDialog
-        title: qsTr("Export Anthropometric Model")
+        title: qsTr("Export Simplified Scalable Model")
         selectExisting: false
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{

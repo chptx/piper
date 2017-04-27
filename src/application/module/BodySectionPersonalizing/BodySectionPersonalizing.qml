@@ -60,11 +60,11 @@ ModuleLayout
                 Layout.fillWidth: true
                 ModuleToolWindowButton {
                     id: modeltreeButton
-                    text:"Anthropo. Model"
+                    text:"Scalable Model"
                     shortcutChar: 'M'
                     toolWindow: anthropoModelTree
                     exclusiveGroup: moduletoolsGroup
-                    tooltip: "Tool to create, edit, import Anthropoometric model (.xml)."
+                    tooltip: "Tool to create, edit, import Scalable Model (.xml)."
                 }
                 ModuleToolWindowButton {
                     id: dimensionButton
@@ -72,7 +72,7 @@ ModuleLayout
                     shortcutChar: 'L'
                     toolWindow: bodyDimension
                     exclusiveGroup: moduletoolsGroup
-                    tooltip: "Tool to create, edit anthropometric dimensions on model."
+                    tooltip: "Tool to create, edit dimensions on model."
                 }
                 ModuleToolWindowButton {
                     id: targetbodydimButton
@@ -80,7 +80,7 @@ ModuleLayout
                     shortcutChar: 'T'
                     toolWindow: persoSourceTargetDialog
                     exclusiveGroup: moduletoolsGroup
-                    tooltip: "Tool to edit current anthropometric dimension values on model and target values."
+                    tooltip: "Tool to edit current dimension values on model and target values."
                 }
                 ModuleToolWindowButton {
                     id: krigingdeformationButton
