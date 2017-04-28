@@ -41,7 +41,7 @@ Item {
                 }
             }
         }
-        SpinSliderComponent {
+        SpinSliderComponentScaling {
             id: rotationComp
             title: "Rotation / normal section (-180° <-> 180°)"
             Layout.fillWidth : true
@@ -59,7 +59,7 @@ Item {
 //                onAnglerotationaxeChanged: sectionProp.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
 //            }
         }
-        SpinSliderComponent {
+        SpinSliderComponentScaling {
             id: tiltComp
             title: "Tilt section (-90° <-> 90°)"
             Layout.fillWidth : true

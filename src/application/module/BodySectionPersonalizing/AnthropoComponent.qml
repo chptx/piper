@@ -156,7 +156,7 @@ ModuleToolWindow
 //                anchors.margins : itemMargin
                 columns: 2
                 enabled: compGroupParent.checked
-                SpinSliderComponent {
+                SpinSliderComponentScaling {
                     id: positionComp
                     title: "position"
                     Layout.columnSpan: 2
@@ -198,7 +198,7 @@ ModuleToolWindow
             Layout.fillWidth : true
             ColumnLayout {
                 anchors.fill: parent
-                SpinSliderComponent {
+                SpinSliderComponentScaling {
                     id: usedBoneComp
                     title: "Used for Bone"
                     Layout.fillWidth : true
@@ -214,7 +214,7 @@ ModuleToolWindow
                         myBodySectionPersonalizing.setUseBone( value)
                     }
                 }
-                SpinSliderComponent {
+                SpinSliderComponentScaling {
                     id: usedSkinComp
                     title: "Used for skin"
                     Layout.fillWidth : true
