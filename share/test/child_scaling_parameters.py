@@ -23,4 +23,4 @@ newtarget2.setName('skull_suture_modulus')
 newtarget2.setValue(3)   
 targetlist.add(newtarget2)     
 
-piper.app.applyTargetScalingParameter(project, target)
+piper.app.applyTargetScalingParameter(project, targetlist)
