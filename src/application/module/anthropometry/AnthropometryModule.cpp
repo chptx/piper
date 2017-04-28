@@ -265,10 +265,15 @@ namespace piper {
             getline(csvStream, information, ',');
             if (information == "AnthropometricDataset") {
                 getline(csvStream, dataset, ',');
-                if (dataset != "ANSUR") {
+                if (dataset == "SNYDER") {
                     stature = "Stature";
                     weight = "Weight";
                     age = "Age_in_Years";
+                }
+                else if (dataset == "CCTANTHRO") {
+                    stature = "Taille";
+                    weight = "Poids";
+                    age = "Age";
                 }
                 break;
             }
@@ -278,14 +283,14 @@ namespace piper {
 
         // check requirements
         Metadata const& metadata = Context::instance().project().model().metadata();
-        if ((dataset != "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined() && metadata.anthropometry().age.isDefined()) ||
-            (dataset == "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined())) {
+        if ((dataset == "SNYDER" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined() && metadata.anthropometry().age.isDefined()) ||
+            (dataset != "SNYDER" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined())) {
             double weightvalue(0.0);
             double staturevalue(0.0);
             double agevalue(-1.0);
             weightvalue = units::convert(metadata.anthropometry().weight.value(), metadata.massUnit(), units::Mass::hg);
             staturevalue = units::convert(metadata.anthropometry().height.value(), metadata.lengthUnit(), units::Length::mm);
-            if (dataset != "ANSUR") {
+            if (dataset == "SNYDER") {
                 agevalue = units::convert(metadata.anthropometry().age.value(), metadata.ageUnit(), units::Age::year);
             }
             // write another target file, to define relative scaling factors for anthropometric dimensions
@@ -316,7 +321,7 @@ namespace piper {
                         myfileHbm << line << "\n";
                         line = "RegressionInformation,Predictor," + weight + ",,,,,,,,,";
                         myfileHbm << line << "\n";
-                        if (dataset != "ANSUR") {
+                        if (dataset == "SNYDER") {
                             line = "RegressionInformation,Predictor," + age + ",,,,,,,,,";
                             myfileHbm << line << "\n";
                         }
