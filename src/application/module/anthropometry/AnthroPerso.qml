@@ -551,7 +551,7 @@ ModuleToolWindow
 								text: "Adult Dataset (CCTANTHRO)"
 								exclusiveGroup: selectDataset_RadioGroup
 								Layout.column:2
-								visible: false
+                                visible: true
 								onClicked:
 								{
 									selectedDatasetName= "CCTANTHRO"
@@ -571,7 +571,7 @@ ModuleToolWindow
 									checkIfAllInfoDefined()
 
 									genderByDataset = "Gender"
-									ageNameByDataset = "Age_in_Years"
+                                    ageNameByDataset = "Age"
 									raceNameByDataset= "Race"
 								}
 							}
