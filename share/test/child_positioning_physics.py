@@ -13,7 +13,7 @@ project.read(chilpProjectFile)
 
 project.moduleParameter().setInt("PhysPosi","autoStopNbIterationMax", 100)
 project.moduleParameter().setFloat("PhysPosi", "autoStopVelocity", 1e-7)
-project.moduleParameter().setFloat("PhysPosiDefo","voxelSize", 0.01)
+project.moduleParameter().setFloat("PhysPosi","voxelSize", 0.01)
 
 target = piper.hbm.TargetList()
 
