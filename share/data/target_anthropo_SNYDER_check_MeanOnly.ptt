@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-target version="0.5">
+  <targetList>
+    <target type="Height">
+      <name>Stature</name>
+      <units length="mm"/>
+      <value>1200</value>
+      <posture type="standingSNYDER77"/>
+    </target>
+    <target type="Weight">
+      <name>Weight</name>
+      <units mass="hg"/>
+      <value>50</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Sitting_Height</name>
+      <units length="mm"/>
+      <value>629.963</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Max_Hip_Breadth_Seated</name>
+      <units length="mm"/>
+      <value>186.318</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Buttock-Knee_Length</name>
+      <units length="mm"/>
+      <value>379.183</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Knee_Height</name>
+      <units length="mm"/>
+      <value>377.86</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Head_Circumference</name>
+      <units length="mm"/>
+      <value>503.805</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Head_Breadth</name>
+      <units length="mm"/>
+      <value>138.156</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Shoulder_Breadth</name>
+      <units length="mm"/>
+      <value>251.771</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Shoulder-Elbow_Length</name>
+      <units length="mm"/>
+      <value>245.146</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Upper_Arm_Circumference</name>
+      <units length="mm"/>
+      <value>127.371</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Elbow-Hand_Length</name>
+      <units length="mm"/>
+      <value>313.722</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Forearm_Circumference</name>
+      <units length="mm"/>
+      <value>145.007</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Hand_Length</name>
+      <units length="mm"/>
+      <value>130.85</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Hand_Breadth</name>
+      <units length="mm"/>
+      <value>58.782</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Chest_Circumference</name>
+      <units length="mm"/>
+      <value>489.346</value>
+      <posture type=""/>
+    </target>
+  </targetList>
+</piper-target>

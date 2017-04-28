@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-target version="0.5">
+  <targetList>
+    <target type="Weight">
+      <name>Poids</name>
+      <units mass="kg"/>
+      <value>1000</value>
+      <posture type="NA"/>
+    </target>
+    <target type="Height">
+      <name>Taille</name>
+      <units length="cm"/>
+      <value>1900</value>
+      <posture type="Supine straight"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Age</name>
+      <units age="y"/>
+      <value>-546.985</value>
+      <posture type="NA"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Largeur bassin</name>
+      <units length="cm"/>
+      <value>52.847</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Distance bitrochanterienne</name>
+      <units length="cm"/>
+      <value>154.702</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Perimetre hanches</name>
+      <units length="cm"/>
+      <value>306.748</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Perimetre tete</name>
+      <units length="cm"/>
+      <value>104.185</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Diametre transverse tete</name>
+      <units length="cm"/>
+      <value>40.512</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Diametre ant-post tete</name>
+      <units length="cm"/>
+      <value>52.585</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Hauteur vertex siege</name>
+      <units length="cm"/>
+      <value>768.307</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Hauteur acromion siege</name>
+      <units length="cm"/>
+      <value>524.414</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Diam ant-post thorax (aisselles)</name>
+      <units length="cm"/>
+      <value>77.041</value>
+      <posture type="Sitting"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Diam trans thorax (aisselles)</name>
+      <units length="cm"/>
+      <value>70.634</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Peri thorax (aisselles)</name>
+      <units length="cm"/>
+      <value>315.865</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Diam ant post thorax (ap xiph)</name>
+      <units length="cm"/>
+      <value>53.1</value>
+      <posture type="Sitting"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Diam trans thorax (ap xiph)</name>
+      <units length="cm"/>
+      <value>28.143</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Peri thorax (ap xiph)</name>
+      <units length="cm"/>
+      <value>238.684</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur bras</name>
+      <units length="cm"/>
+      <value>345.051</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur av-bras</name>
+      <units length="cm"/>
+      <value>263.067</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur av-bras + main</name>
+      <units length="cm"/>
+      <value>440.423</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur cuisse</name>
+      <units length="cm"/>
+      <value>485.847</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur jambe</name>
+      <units length="cm"/>
+      <value>617.955</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Largeur epaules</name>
+      <units length="cm"/>
+      <value>237.955</value>
+      <posture type="Supine"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Hauteur tete cou</name>
+      <units length="cm"/>
+      <value>243.893</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur main</name>
+      <units length="cm"/>
+      <value>177.356</value>
+      <posture type=""/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>Longueur membre sup</name>
+      <units length="cm"/>
+      <value>1035.108</value>
+      <posture type=""/>
+    </target>
+    <target type="BMI">
+      <name>BMI</name>
+      <units areaDensity="kg/m^2"/>
+      <value>-142.252</value>
+      <posture type="Supine"/>
+    </target>
+  </targetList>
+</piper-target>
