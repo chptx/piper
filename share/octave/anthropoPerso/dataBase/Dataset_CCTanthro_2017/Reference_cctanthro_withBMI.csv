@@ -1,7 +1,7 @@
 "Reference Code, CCTANTHRO17",Unit,Posture,Description,Support WP3,Type,
 N° sujet,NA,NA,Subject number,,,
 Cause DC,NA,NA,Cause of death,,,
-Sexe,NA,NA,Gender,,,
+Gender,NA,NA,Gender,,,
 Age,y,NA,Age in years,,Numeric,
 Taille,cm,Supine straight,Stature: Subject lying, head oriented in the Francfort plane; foot at 90degrees angle compared to the leg;  measure of the distance between the bottom of the heel to the head vertex.,Numeric,
 Poids,kg,NA,Weight,,Numeric,
