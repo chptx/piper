@@ -45,6 +45,7 @@ else
     filenameCSV='cctanthro.csv';
 end
 %
+loadMat = 0
 if loadMat
     %
     filenameMAT=regexprep(filenameCSV,'.csv$','.mat');
