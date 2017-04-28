@@ -133,7 +133,7 @@ public:
     /// </summary>
     /// <returns>The matrix containing the distances from point i to point j on index (i,j) for each points of the input mesh.</returns>
     /// <seealso cref="SetComputeForSource" />
-    vtkGetMacro(DistanceMatrix, std::shared_ptr<Eigen::MatrixXd>);
+    std::shared_ptr<Eigen::MatrixXd> GetDistanceMatrix() { return this->DistanceMatrix; } // do not use vtkGetMacro, does not work well with the Eigen typdefs for some reason
     
     static const std::string surfaceDistanceMapName;
 protected:

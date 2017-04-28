@@ -637,7 +637,6 @@ namespace piper
             {
                 InteractionControlPoint controlPointsSource, controlPointsTarget;
                 getControlPoints(controlPointsSource, controlPointsTarget);
-                std::cout << controlPointsSource.getNbControlPt() << " - " << controlPointsSource.getNbControlPt() << std::endl;
 
                 if (!m_sourceCPsValid)
                     m_krigingInterface->setControlPoints(controlPointsSource, controlPointsTarget);
