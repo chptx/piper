@@ -135,7 +135,23 @@ ModuleToolWindow
         id: importTargetDialog
         title: qsTr("Import target...")
         nameFilters: ["Target files (*.ptt)"]
-        onAccepted: myBodySectionPersonalizing.loadTargetsFromFile(importTargetDialog.fileUrl)
+        onAccepted:{
+            settings.recentAnthroTargetImportFolder = folder
+            myBodySectionPersonalizing.loadTargetsFromFile(importTargetDialog.fileUrl)
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+                if(context.doFolderExist(settings.recentAnthroTargetImportFolder))
+                    folder = settings.recentAnthroTargetImportFolder
+        }
+    }
+
+    Settings
+    {
+        id: settings
+        category: "application"
+        property url recentAnthroTargetImportFolder
     }
 }
 
