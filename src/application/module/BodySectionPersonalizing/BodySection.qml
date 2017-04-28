@@ -13,9 +13,6 @@ Item {
     ColumnLayout {
         id: sectionProp
         Layout.fillWidth : true
-        property double value_axialrot: 0;
-        property double value_tilt: 0;
-        property double value_position: 0;
 
         RowLayout {
             id: rowSkin
@@ -41,7 +38,7 @@ Item {
                 }
             }
         }
-        SpinSliderComponentScaling {
+        SpinSliderComponent {
             id: rotationComp
             title: "Rotation / normal section (-180° <-> 180°)"
             Layout.fillWidth : true
@@ -49,28 +46,24 @@ Item {
             maxValue: 180
             minValue: -180
             decimals: 1
-            valueComponent: sectionProp.value_axialrot
             onValueFinalized: {
-                sectionProp.value_axialrot = value
-                myBodySectionPersonalizing.setAnglerotationaxe( value)
+                myBodySectionPersonalizing.setAnglerotationaxe(value)
             }
 //            Connections {
 //                target: myBodySectionPersonalizing
 //                onAnglerotationaxeChanged: sectionProp.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
 //            }
         }
-        SpinSliderComponentScaling {
+        SpinSliderComponent {
             id: tiltComp
             title: "Tilt section (-90° <-> 90°)"
-            Layout.fillWidth : true
             incValue: 10
             maxValue: 90
             minValue: -90
             decimals: 1
-            valueComponent: sectionProp.value_tilt
+            implicitWidth: rotationComp.implicitWidth
             onValueFinalized: {
-                sectionProp.value_tilt = value
-                myBodySectionPersonalizing.setAngletilt( value)
+                myBodySectionPersonalizing.setAngletilt(value)
             }
 //            Connections {
 //                target: myBodySectionPersonalizing
@@ -149,8 +142,8 @@ Item {
     Connections {
         target: myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            sectionProp.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
-            sectionProp.value_tilt = myBodySectionPersonalizing.angletilt
+            rotationComp.valueComponent = myBodySectionPersonalizing.anglerotationaxe
+            tiltComp.valueComponent = myBodySectionPersonalizing.angletilt
             angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
             optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
             optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth

@@ -21,9 +21,6 @@ ModuleToolWindow
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
-    property double _used_Bone
-    property double _used_Skin
-
     property string currentsegment: ""
 
     Component {
@@ -156,7 +153,7 @@ ModuleToolWindow
 //                anchors.margins : itemMargin
                 columns: 2
                 enabled: compGroupParent.checked
-                SpinSliderComponentScaling {
+                SpinSliderComponent {
                     id: positionComp
                     title: "position"
                     Layout.columnSpan: 2
@@ -198,7 +195,7 @@ ModuleToolWindow
             Layout.fillWidth : true
             ColumnLayout {
                 anchors.fill: parent
-                SpinSliderComponentScaling {
+                SpinSliderComponent {
                     id: usedBoneComp
                     title: "Used for Bone"
                     Layout.fillWidth : true
@@ -208,13 +205,11 @@ ModuleToolWindow
                     minValue: 0.0
                     decimals: 1
                     updateValueWhileDragging: true
-                    valueComponent: _used_Bone
                     onValueFinalized: {
-                        _used_Bone = value
                         myBodySectionPersonalizing.setUseBone( value)
                     }
                 }
-                SpinSliderComponentScaling {
+                SpinSliderComponent {
                     id: usedSkinComp
                     title: "Used for skin"
                     Layout.fillWidth : true
@@ -223,10 +218,8 @@ ModuleToolWindow
                     maxValue: 1.0
                     minValue: 0.0
                     decimals: 1
-                    valueComponent: _used_Skin
                     updateValueWhileDragging: true
                     onValueFinalized: {
-                        _used_Skin = value
                         myBodySectionPersonalizing.setUseSkin( value)
                     }
                 }
@@ -247,10 +240,6 @@ ModuleToolWindow
             }
         }
 
-
-
-
-
         Connections {
             target: myBodySectionPersonalizing
             onCurrentComponentChanged: {
@@ -261,8 +250,8 @@ ModuleToolWindow
                 compGroupParent.checked = myBodySectionPersonalizing.isDefinedFromParent
                 compGroupParent.value_position = myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = myBodySectionPersonalizing.controlPointOnParent
-                _used_Bone = myBodySectionPersonalizing.useBone
-                _used_Skin = myBodySectionPersonalizing.useSkin
+                usedBoneComp.valueComponent = myBodySectionPersonalizing.useBone
+                usedSkinComp.valueComponent = myBodySectionPersonalizing.useSkin
                 if (currentsegment !== myBodySectionPersonalizing.currentComponent) {
                     currentsegment = myBodySectionPersonalizing.currentComponent
                     if (myBodySectionPersonalizing.isCurrentSegment()) {
@@ -271,14 +260,9 @@ ModuleToolWindow
                     else {
                         compGroupProp.sourceComponent = bodysectionProperties
                     }
-
                 }
             }
         }
-
-
-
-
     }
 
 
