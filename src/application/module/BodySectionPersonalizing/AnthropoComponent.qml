@@ -135,7 +135,6 @@ ModuleToolWindow
         GroupBox {
             id: compGroupParent
             checkable: true
-            property double value_position: 0.0;
             Layout.columnSpan: 2
             Layout.fillWidth : true
             flat: false
@@ -162,10 +161,8 @@ ModuleToolWindow
                     maxValue: 1
                     minValue: 0
                     decimals: 2
-                    valueComponent: compGroupParent.value_position
                     onValueFinalized: {
                         if (myBodySectionPersonalizing !== null) {
-                            compGroupParent.value_position = value
                             myBodySectionPersonalizing.currentComponentPosition = value
                         }
                     }
@@ -248,7 +245,7 @@ ModuleToolWindow
                 compCenterCheck.checked = myBodySectionPersonalizing.centerScaleOnParent
                 compCenterCheck.enabled = myBodySectionPersonalizing.currentComponentParent !== "none"
                 compGroupParent.checked = myBodySectionPersonalizing.isDefinedFromParent
-                compGroupParent.value_position = myBodySectionPersonalizing.currentComponentPosition
+                positionComp.valueComponent = myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = myBodySectionPersonalizing.controlPointOnParent
                 usedBoneComp.valueComponent = myBodySectionPersonalizing.useBone
                 usedSkinComp.valueComponent = myBodySectionPersonalizing.useSkin
