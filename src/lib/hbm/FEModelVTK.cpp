@@ -412,7 +412,7 @@ namespace piper {
             hbm::VId selEleFlesh;
             hbm::VId allSelEntiEle;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
-            vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
+            vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
             for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (m_mesh->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
@@ -421,7 +421,7 @@ namespace piper {
             for (auto entity : m_entitymesh)
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
-                vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                 for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
                     if (entity.second->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)

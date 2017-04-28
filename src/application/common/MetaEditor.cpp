@@ -154,13 +154,13 @@ namespace piper {
 			// ------------------------------------------------------------------------------
 			auto actors = Context::instance().display().GetDisplayActors();
 			vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
-			vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
+            vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
 			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
 			{
 				if (m_fvtk->getEntity(it->first) && it->second->HasSelectedCells())
 				{
 					auto sel_primitives = hbm::vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false); // get the selection array for cells of the original dataset of the actor
-					vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(m_fvtk->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(m_fvtk->getEntity(it->first)->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
 					for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++) // for each cell
 					{
 						if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED) // if that cell is selected, add it to the element
@@ -276,7 +276,7 @@ namespace piper {
 			VId vId;
 			auto actors = Context::instance().display().GetDisplayActors();
 			vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
-			vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
 			for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
 			{
 				if (it->second->HasSelectedPoints())

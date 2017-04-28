@@ -1492,7 +1492,7 @@ namespace piper {
 		QList<double> coordinates;
 		auto actors = Context::instance().display().GetDisplayActors();
 		vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
-		vtkSmartPointer<vtkIntArray> nid = vtkIntArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
+        vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
 		std::cout << "\tGot the node ids ";
 		for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
 		{
