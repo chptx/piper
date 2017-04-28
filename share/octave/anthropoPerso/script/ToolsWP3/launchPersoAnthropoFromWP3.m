@@ -139,9 +139,9 @@ elseif strcmp(regression.originalDatabase,'ANSUR')
                 'Reference_ansur_withBMI.csv'];
             referenceHeading='Reference Code, ANSUR88';
 elseif strcmp(regression.originalDatabase,'CCTANTHRO')
-            referenceFilename=[paramPerso('CCTanthroDir'),filesep,...
+            referenceFilename=[paramPerso('CCTANTHROdir'),filesep,...
                 'Reference_cctanthro_withBMI.csv'];
-            referenceHeading='Reference Code, CEESARCT17';
+            referenceHeading='Reference Code, CCTANTHRO17';
 else
     error(['Currently unsupported target export for database ',...
                                      regression.originalDatabase]);end
