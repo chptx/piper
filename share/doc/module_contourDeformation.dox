@@ -297,4 +297,64 @@ The current repositioning works for full GHBMC Model. So to proceed with the rep
 - 13. Click on the "Reposition" button to re-position the model to the new position and wait for the re-positioning to be completed.  
 
 
+\section secModuleContourDeformationContourPerso Contour Personalization
+
+\subsection secModuleContourDeformationContourPersoOverview Overview
+
+This module provides various tools for performing personalization on the Human Body Model (HBM) with the help of dynamic contourCL. The main approach of this module is to use contourCL as reference in order to perform personalization routine. The process can be performed in various ways such as Custom Personalization or Target Based Personalization.
+
+\subsection secModuleContourDeformationContourPersoCustom Custom Personalization
+
+This tools aims to provide the user to control the dimensions of the HBM in order to perform personalization. Two major tools being :
+- 1. Circumference Scaling Tool
+- 2. Length Scaling Tool
+
+\subsubsection secModuleContourDeformationContourPersoCustomCircum Custom Personalization: Circumference Tool
+
+\image html moduleContourDeformationCustomPersonalizationCircum.png "Custom Personalization Window: Circumference Tab" 
+\image latex moduleContourDeformationCustomPersonalizationCircum.png "Custom Personalization Window: Circumference Tab" width=0.8\textwidth
+
+The above snapshot shows the Custom Personalization: Circumference Tool which is used to scale the circumference of the selected contour.
+The procedure for using this tools is as follows:
+
+-1. Click on "Load ContourCL File" button and select the valid contourCL xml file.
+-2. Click on "Generate Contours" button in order to Genrate the Contours in the display.
+-3. Select the contour to be scaled from the provided table.
+-4. Change the value of "Scale Contour" spinbox and view the results in the display.
+-5. Click on "Reset Contours" incase of any error and perform the previous step again.
+-6. Click on "Personalize" button to perform personalization.
+
+
+\subsubsection secModuleContourDeformationContourPersoCustomLength Custom Personalization: Length Tool
+
+\image html moduleContourDeformationCustomPersonalizationLength.png "Custom Personalization Window: Length Tab" 
+\image latex moduleContourDeformationCustomPersonalizationLength.png "Custom Personalization Window: Length Tab" width=0.8\textwidth
+
+The above snapshot shows the Custom Personalization: Length Tool which is used to scale the length of the selected contour body region.
+The procedure for using this tools is as follows:
+
+-1. Click on "Load ContourCL File" button and select the valid contourCL xml file.
+-2. Click on "Generate Contours" button in order to Genrate the Contours in the display.
+-3. Select the contour body region to be scaled from the provided table.
+-4. Change the value of "Scale Body Region Length" spinbox and view the results in the display.
+-5. Click on "Reset Contours" incase of any error and perform the previous step again.
+-6. Click on "Personalize" button to perform personalization.
+
+\subsection secModuleContourDeformationContourPersoTarget Target Personalization
+
+\image html moduleContourDeformationTargetPersonalization.png "Target Personalization Window" 
+\image latex moduleContourDeformationTargetPersonalization.png "Target Personalization Window" width=0.8\textwidth
+
+The above snapshot shows the Target Personalization window. this tool provides the user the user to load the Anthrometric Targets generated from the \ref moduleAnthropometricPersonalization .
+The procedure for using this tools is as follows:
+
+-1. Click on "Load ContourCL File" button and select the valid contourCL xml file.
+-2. Click on "Generate Contours" button in order to Genrate the Contours in the display.
+-3. Click on "Load Target File" button if the targets have not been loaded yet. The values of the targets will be updated in the table below that button.
+-4. Click on "Preview" to preview the modified contours.
+-5. Click on "Reset Contours" incase of any error and perform the previous step again.
+-6. Click on "Personalize" button to perform personalization.
+
+
+
 */
