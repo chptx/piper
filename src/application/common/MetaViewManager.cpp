@@ -23,10 +23,6 @@ namespace piper {
 
 #pragma region Tables
 
-	/// <summary>
-	/// Fill Entites QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Entity Names</returns>
 	QList<QString> MetaViewManager::getEntityList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -48,9 +44,6 @@ namespace piper {
 		return list;
 	}
 
-	/// Fill Landmarks QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Landmark Names</returns>
 	QList<QString> MetaViewManager::getLandmarkList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -63,10 +56,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Landmark Types QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Landmark Types</returns>
 	QList<QString> MetaViewManager::getLandmarkTypeList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -92,10 +81,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Frames QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Frame Names</returns>
 	QList<int> MetaViewManager::getFrameList(){
 		QList<int> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -110,10 +95,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Joints QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Joint Names</returns>
 	QList<QString> MetaViewManager::getJointList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -126,10 +107,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Joint Entity 1 QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Joint Entity 1 Names</returns>
 	QList<QString> MetaViewManager::getJointEntity1List(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -142,11 +119,6 @@ namespace piper {
 		return dataList;
 	}
 
-
-	/// <summary>
-	/// Fill Joint Entity 2 QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Joint Entity 2 Names</returns>
 	QList<QString> MetaViewManager::getJointEntity2List(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -159,10 +131,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Joint Entity 1 Frame QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Joint Entity 1 Frame Names</returns>
 	QList<QString> MetaViewManager::getJointEntity1FrameList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -175,10 +143,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Joint Entity 2 Frame QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Joint Entity 2 Frame Names</returns>
 	QList<QString> MetaViewManager::getJointEntity2FrameList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -191,10 +155,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Contours QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Contour Nubmers</returns>
 	QList<int> MetaViewManager::getContourList(int bodyRegionNo, int contourNo){
 		QList<int> dataList;
 		Metadata& m_meta = Context::instance().project().model().metadata();
@@ -216,55 +176,13 @@ namespace piper {
 		return dataList;
 	}
 
-	QVariantMap  MetaViewManager::ui_getUndefinedContourCLElements(){
-		//std::cout << "ui_getUndefinedContourCLElements called , map : \n";
-		QVariantMap map;
-		Metadata& m_meta = Context::instance().project().model().metadata();
-		std::map<std::string, std::vector<std::string>> undefined = m_meta.ctrl_line.undefinedCLElements;
-		typedef std::map<std::string, std::vector<std::string>>::iterator it_type;
-		for (it_type iterator = undefined.begin(); iterator != undefined.end(); iterator++) {
-			QList<QString> row;
-			std::cout << iterator->first << " ";
-			std::istringstream iss(iterator->second.at(0));
-			std::string sub;
-			do{
-				iss >> sub;
-			} while (iss);
-			if (sub == "Landmark"){
-				std::cout << "Landmark" << std::endl;
-				if (m_meta.hasLandmark(iterator->first)){
-					undefined.erase(iterator);
-					continue;
-				}
-			}
-			else if (sub == "Entity"){
-				std::cout << "Entity" << std::endl;
-				if (m_meta.hasEntity(iterator->first)){
-					undefined.erase(iterator);
-					continue;
-				}
-			}
-			for (unsigned int i = 0; i < iterator->second.size(); i++){
-				row.append(QString::fromStdString(iterator->second.at(i)));
-			}
-			map.insert(QString::fromStdString(iterator->first), QVariant(row));
-		}
-		return map;
-	}
-
-
-
-	/// <summary>
-	/// Fill Target QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Target Names</returns>
 	QList<QString> MetaViewManager::getTargetList(){
 		QList<QString> dataList;
 		// Target
 		if (!Context::instance().project().target().empty()) {
 			TargetList const& targetList = Context::instance().project().target();
 			for (hbm::AnthropometricDimensionTarget const& target : targetList.anthropometricDimension)
-				dataList.append(QString::fromStdString(target.name()) );
+				dataList.append(QString::fromStdString(target.name()));
 			for (hbm::FixedBoneTarget const& target : targetList.fixedBone)
 				dataList.append(QString::fromStdString(target.name()));
 			for (hbm::LandmarkTarget const& target : targetList.landmark)
@@ -280,11 +198,6 @@ namespace piper {
 		return dataList;
 	}
 
-
-	/// <summary>
-	/// Fill Target Type QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Target Names</returns>
 	QList<QString> MetaViewManager::getTargetTypeList(){
 		QList<QString> dataList;
 		// Target
@@ -306,10 +219,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill GenericMetadata QML List
-	/// </summary>
-	/// <returns>QList of QStings containing GenericMetadatas Names</returns>
 	QList<QString> MetaViewManager::getGenericMetadataList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -322,10 +231,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Control Points QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Control Point Names</returns>
 	QList<QString> MetaViewManager::getControlPointList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -338,10 +243,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Control Points Role QML List
-	/// </summary>
-	/// <returns>QList of QStings containing Control Point Roles</returns>
 	QList<QString> MetaViewManager::getControlPointRoleList(){
 		QList<QString> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -354,10 +255,6 @@ namespace piper {
 		return dataList;
 	}
 
-	/// <summary>
-	/// Fill Control Points Number QML List
-	/// </summary>
-	/// <returns>QList of double containing Control Point Numbers</returns>
 	QList<double> MetaViewManager::getControlPointNumberList(){
 		QList<double> dataList;
 		if (!Context::instance().project().model().empty()) {
@@ -370,26 +267,17 @@ namespace piper {
 		return dataList;
 	}
 
-	/*<summary>
-	Fill All Landmarks from anatomy DB to QML List
-	</summary>
-	<returns>QList of QStrings containing All Landmarks of anatomy DB</returns>*/
 	QList<QString> MetaViewManager::getAnatomyDBLandmarksList(){
 		std::vector<std::string> landmarkList;
 		QList<QString> dataList;
 		anatomydb::getLandmarkList(landmarkList);
 		for (int i = 0; i < landmarkList.size(); i++) {
-			//pInfo() << landmarkList[i];
 			dataList.append(QString::fromStdString(landmarkList[i]));
 		}
 		return dataList;
 
 	}
 
-	/*<summary>
-	Fill All joints from anatomy DB to QML List
-	</summary>
-	<returns>QList of QStrings containing All Landmarks of anatomy DB</returns>*/
 	QList<QString>  MetaViewManager::getAnatomyDBJointList(){
 		std::vector<std::string> jointList;
 		QList<QString> dataList;
@@ -400,13 +288,6 @@ namespace piper {
 		return dataList;
 	}
 
-
-
-
-	/*<summary>
-	Fill the description from  anatomy DB
-	</summary>
-	<returns>QString containing the description from anatomy DB</returns>*/
 	QString MetaViewManager::getAnatomyDBDescription(QString entityName){
 		std::string description;
 		QString data;
@@ -416,7 +297,6 @@ namespace piper {
 		return QString::fromStdString(description);
 
 	}
-
 #pragma endregion
 
 #pragma region DisplayUICalls
@@ -557,8 +437,8 @@ namespace piper {
 							Context::instance().display().SetFrameVisible(name.str(), true);
 							Context::instance().display().Render();
 						}
-                        else if(m_fem.get<FEFrame>(id)->isCompletelyDefined())
-						// Create Frame if it does not exist                           				 
+						else if (m_fem.get<FEFrame>(id)->isCompletelyDefined())
+							// Create Frame if it does not exist                           				 
 						{
 							Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
 							Eigen::Isometry3d frame(framequat);
@@ -629,33 +509,33 @@ namespace piper {
 			{
 				for (auto obj : objs){
 					if (obj.second.name() == itNames->toString().toStdString())
-                    {
-                        for (Id id : obj.second.getGroupNodeId())
-                        {
-                            std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
-                            if (!itVisible->toBool()){
-                                Context::instance().display().SetActorVisible(actorName, false);
-                            }
-                            else{
-                                if (Context::instance().display().HasActor(actorName)){
-                                    Context::instance().display().SetActorVisible(actorName, true);
-                                }
-                                else{
-                                    FEModel& m_fem = Context::instance().project().model().fem();
-                                    auto node = m_fem.get<Node>(id);
-                                    vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
-                                    Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
+					{
+						for (Id id : obj.second.getGroupNodeId())
+						{
+							std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
+							if (!itVisible->toBool()){
+								Context::instance().display().SetActorVisible(actorName, false);
+							}
+							else{
+								if (Context::instance().display().HasActor(actorName)){
+									Context::instance().display().SetActorVisible(actorName, true);
+								}
+								else{
+									FEModel& m_fem = Context::instance().project().model().fem();
+									auto node = m_fem.get<Node>(id);
+									vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
+									Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
 
-                                    if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
-                                        Context::instance().display().Refresh();
-                                    else
-                                    {
-                                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
-                                        Context::instance().display().Refresh();
-                                    }
-                                }
-                            }
-                        }
+									if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
+										Context::instance().display().Refresh();
+									else
+									{
+										Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
+										Context::instance().display().Refresh();
+									}
+								}
+							}
+						}
 					}
 				}
 			}
@@ -723,9 +603,6 @@ namespace piper {
 		}
 	}
 
-	/// <summary>
-	/// Show/hide a specific Contour Body Region
-	/// </summary>
 	void MetaViewManager::contourBodyRegionDisplay(bool visible, int body_region){
 		int i = 0;
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
@@ -741,9 +618,6 @@ namespace piper {
 		Context::instance().display().Render();
 	}
 
-	/// <summary>
-	/// Show/hide a specific Contour 
-	/// </summary>
 	void MetaViewManager::contourDisplay(bool visible, int body_region, int contour_no){
 		int i = 0;
 		for (auto itt = contourBRSet.at(body_region).begin(); itt != contourBRSet.at(body_region).end(); ++itt)
@@ -761,9 +635,6 @@ namespace piper {
 		Context::instance().display().Render();
 	}
 
-	/// <summary>
-	/// Show/hide a specific Contour Point 
-	/// </summary>
 	void MetaViewManager::contourPointDisplay(bool visible, int body_region, int contour_no, int point_no){
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		std::vector<piper::hbm::Contour*> bodyRegion = getBodyRegion(m_meta, body_region);
@@ -778,24 +649,17 @@ namespace piper {
 		}
 		else{
 			// create a point actor for it
-			cout << bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX();
 			auto actor = draw.point(bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordX(),
 				bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordY(),
 				bodyRegion.at(contour_no)->contour_points.at(point_no)->getCoordZ(),
 				Context::instance().display().POINTHIGHLIGHT_RADIUS);
 			Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::POINTS);
-            Context::instance().display().SetObjectColor(name.str(), 1, 0, 0);
+			Context::instance().display().SetObjectColor(name.str(), 1, 0, 0);
 		}
 		Context::instance().display().Refresh();
 	}
 
-#pragma endregion
-
-	/// <summary>
-	/// Open Contour from an external .txt/.xml file and create respective actors
-	/// </summary>
-	/// <param name="visible">Integer value indicating the visibility of Entity, 0: Hide, 1: Show</param>
-	/// <param name="name">QSting value indicating the name of Entity</param>
+#pragma endregion	
 	void MetaViewManager::openContour(std::string const& contourFile){
 		QUrl m_contourFile; ///< current contour file
 		m_contourFile = QUrl::fromLocalFile(QString::fromStdString(contourFile));
@@ -835,9 +699,6 @@ namespace piper {
 						Context::instance().display().AddActor(actor, name.str(), false, DISPLAY_MODE::ENTITIES); // maybe some other display mode?
 						contourSet.push_back(actor);
 					}
-					else{
-						//Context::log() << INFO << "Empty Contour Body Region No : " << i << endl;
-					}
 					i++;
 				}
 				contourBRSet.push_back(contourSet);
@@ -846,9 +707,6 @@ namespace piper {
 		}
 	}
 
-	/// <summary>
-	/// Switch case to access a specific Contour Body Region vector from a given integer
-	/// </summary>
 	std::vector<piper::hbm::Contour*> MetaViewManager::getBodyRegion(piper::hbm::Metadata& m_meta, int body_region){
 
 		std::vector<piper::hbm::Contour*> bodyRegion;
@@ -919,7 +777,6 @@ namespace piper {
 
 	void MetaViewManager::changeRadius(QString name, float radius)
 	{
-		//Context::instance().display().SetObjectRadius(name.toStdString(), radius);
 		Context::instance().display().GetRenderWindow()->Render();
 	}
 
@@ -963,9 +820,41 @@ namespace piper {
 		is_model_changed = val;
 	}
 
+#pragma region contourCLUICalls
+	QVariantMap  MetaViewManager::ui_getUndefinedContourCLElements(){
+		QVariantMap map;
+		Metadata& m_meta = Context::instance().project().model().metadata();
+		std::map<std::string, std::vector<std::string>> undefined = m_meta.ctrl_line.undefinedCLElements;
+		typedef std::map<std::string, std::vector<std::string>>::iterator it_type;
+		for (it_type iterator = undefined.begin(); iterator != undefined.end(); iterator++) {
+			QList<QString> row;
+			std::istringstream iss(iterator->second.at(0));
+			std::string sub;
+			do{
+				iss >> sub;
+			} while (iss);
+			if (sub == "Landmark"){
+				if (m_meta.hasLandmark(iterator->first)){
+					undefined.erase(iterator);
+					continue;
+				}
+			}
+			else if (sub == "Entity"){
+				if (m_meta.hasEntity(iterator->first)){
+					undefined.erase(iterator);
+					continue;
+				}
+			}
+			for (unsigned int i = 0; i < iterator->second.size(); i++){
+				row.append(QString::fromStdString(iterator->second.at(i)));
+			}
+			map.insert(QString::fromStdString(iterator->first), QVariant(row));
+		}
+		return map;
+	}
+
 	QVariantMap MetaViewManager::ui_getContourCLTree(){
 		Metadata& m_meta = Context::instance().project().model().metadata();
-		//m_meta.ctrl_line.printSkele();
 		QVariantMap map;
 		QList<QString> list, childBr;
 		ContourCLbr* br;
@@ -988,15 +877,12 @@ namespace piper {
 		}
 		map.insert(QString::fromStdString(br->name), QVariant(list));
 
-		//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 		while (!bodyRegions.empty()){
 			br = bodyRegions.top();
 			bodyRegions.pop();
-			//std::cout << "\nBody reigion : \""+br->name+"\" ";
 			list.clear();
 			for (unsigned int i = 0; i < br->childrenjts.size(); i++){
 				list.append(QString::fromStdString(br->childrenjts.at(i)->name));
-				//std::cout << "\t\"" + br->childrenjts.at(i)->name + "\"";
 				childBr.clear();
 				if (br->childrenjts.at(i)->childbodyregion){
 					childBr.append(QString::fromStdString(br->childrenjts.at(i)->childbodyregion->name));
@@ -1007,7 +893,6 @@ namespace piper {
 			map.insert(QString::fromStdString(br->name), QVariant(list));
 		}
 
-		//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 		return map;
 
 
@@ -1036,8 +921,9 @@ namespace piper {
 		return QString::fromStdString(joint->joint_description);
 	}
 
+#pragma endregion
+
 	ContourCLbr* MetaViewManager::getBodyRegionObject(std::string name){
-		//std::cout << "\n getBodyRegion called for " + name;
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		ContourCLbr* br = m_meta.ctrl_line.root;
 		stack<ContourCLbr*> bodyRegions;
@@ -1052,12 +938,10 @@ namespace piper {
 					bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
 
 		}
-		//std::cout << "\t ****Returning NULL";
 		return NULL;
 	}
 
 	ContourCLj* MetaViewManager::getJointObject(std::string name){
-		//std::cout << "\n getJoint called for " + name;
 		Metadata& m_meta = Context::instance().project().model().metadata();
 		ContourCLbr* br = m_meta.ctrl_line.root;
 		stack<ContourCLbr*> bodyRegions;
@@ -1072,34 +956,27 @@ namespace piper {
 					bodyRegions.push(br->childrenjts.at(i)->childbodyregion);
 			}
 		}
-		//std::cout << "\t ****Returning NULL";
 		return NULL;
 	}
 
 	QList<QString> MetaViewManager::ui_getCtrlPtLandmarks(QString name){
-		//std::cout << "\n ui_getCtrlPtLandmarks called for "+name.toStdString();
 		QList<QString> list;
 		ContourCLbr* br = getBodyRegionObject(name.toStdString());
-		//std:cout << "\n" << br->name <<" body region selected";
 		for (unsigned int i = 0; i < br->cplandmarks.size(); i++)
 			list.append(QString::fromStdString(br->cplandmarks.at(i)));
 		return list;
 	}
 
 	void MetaViewManager::ui_addCtrlPtLandmark(QString bodyRegion, QString name, QString desc){
-		//std::cout << "\n ui_addCtrlPtLandmark called for " + bodyRegion.toStdString();
 		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
-		//std:cout << "\n" << br->name << " body region selected";
 		br->cplandmarks.push_back(name.toStdString());
 		br->cplandmarks_info.push_back(desc.toStdString());
 	}
 
 	void MetaViewManager::ui_removeCtrlPtLandmark(QString bodyRegion, QString name){
-		//std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
 		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
 		string landmark = name.toStdString();
 		string desc;
-		//std:cout << "\n" << br->name << " body region selected";
 		for (unsigned int i = 0; i < br->cplandmarks.size(); i++)
 			if (br->cplandmarks.at(i) == landmark)
 				desc = br->cplandmarks_info.at(i);
@@ -1108,7 +985,6 @@ namespace piper {
 	}
 
 	void MetaViewManager::ui_moveUpCtrlLandmark(QString bodyRegion, QString name){
-		//std::cout << "\n ui_moveUpCtrlLandmark called for " + bodyRegion.toStdString();
 		string landmark = name.toStdString();
 		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
 		std::vector<std::string> cplandmarks = br->cplandmarks;
@@ -1125,7 +1001,6 @@ namespace piper {
 	}
 
 	void MetaViewManager::ui_moveDownCtrlLandmark(QString bodyRegion, QString name){
-		//std::cout << "\n ui_moveDownCtrlLandmark called for " + bodyRegion.toStdString();
 		string landmark = name.toStdString();
 		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
 		std::vector<std::string> cplandmarks = br->cplandmarks;
@@ -1155,7 +1030,6 @@ namespace piper {
 
 
 	QList<QString> MetaViewManager::ui_getCplLandmarksDesc(QString name){
-		std::cout << "\nDescriptions for Cpl Landmark of " << name.toStdString();
 		QList<QString> list;
 		ContourCLbr* br = getBodyRegionObject(name.toStdString());
 		for (unsigned int i = 0; i < br->cplandmarks_info.size(); i++){
@@ -1168,7 +1042,6 @@ namespace piper {
 	}
 
 	QList<QString> MetaViewManager::ui_getSplineInfo(QString name){
-		//std::cout << "\n\n ui_getSplineInfo called for " + name.toStdString();
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(name.toStdString());
 		if (joint->joint_splinep0.size() != 0)
@@ -1183,7 +1056,6 @@ namespace piper {
 	}
 
 	void MetaViewManager::ui_addSplineInfo(QString jt, QString name){
-		//std::cout << "\n\n ui_addSplineInfo called for " + jt.toStdString();
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(jt.toStdString());
 		if (joint->joint_splinep0 == ""){
@@ -1203,7 +1075,6 @@ namespace piper {
 	}
 
 	void MetaViewManager::ui_removeSplineInfo(QString jt, QString name){
-		//std::cout << "\n\n ui_removeSplLandmark called for " + jt.toStdString();
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(jt.toStdString());
 		if (joint->joint_splinep0 == name.toStdString()){
@@ -1294,7 +1165,6 @@ namespace piper {
 
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(jt.toStdString());
-		//std::cout << "\n ui_getSplineDesc called for " << jt.toStdString() << "\t size : " << joint->spline_vec_info.size() << "\t";
 		for (unsigned int i = 0; i < joint->spline_vec_info.size(); i++)
 			if (joint->spline_vec_info.at(i).size() != 0)
 				list.append(QString::fromStdString(joint->spline_vec_info.at(i)));
@@ -1304,25 +1174,21 @@ namespace piper {
 	}
 
 	QList<QString> MetaViewManager::ui_getFlexionAxesLandmarks(QString name){
-		std::cout << "\n\n ui_getFlexionAxesLandmarks called for " + name.toStdString() << "\n Flex  axes landmarks : ";
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(name.toStdString());
 		for (unsigned int i = 0; i < joint->flexionaxeslandmarks.size(); i++){
 			list.append(QString::fromStdString(joint->flexionaxeslandmarks.at(i)));
-			std::cout << "\t" << joint->flexionaxeslandmarks.at(i);
 		}
 		return list;
 	}
 
 	void MetaViewManager::ui_addFlexionAxesLandmark(QString name, QString newValue){
-		std::cout << "\n\n ui_addFlexionAxesLandmark called for " + name.toStdString();
 		ContourCLj* joint = getJointObject(name.toStdString());
 		joint->flexionaxeslandmarks.push_back(newValue.toStdString());
 		joint->flexionaxeslandmarks_info.push_back("");
 	}
 
 	void MetaViewManager::ui_removeFlexionAxesLandmarks(QString j, QString name){
-		std::cout << "\n\n ui_removeFlexionAxesLandmarks called for " + name.toStdString();
 		ContourCLj* joint = getJointObject(j.toStdString());
 		for (unsigned int i = 0; i < joint->flexionaxeslandmarks.size(); i++){
 			if (joint->flexionaxeslandmarks.at(i) == name.toStdString())
@@ -1343,25 +1209,21 @@ namespace piper {
 	}
 
 	QList<QString> MetaViewManager::ui_getTwistAxesLandmarks(QString name){
-		std::cout << "\n\n ui_getFlexionAxesLandmarks called for " + name.toStdString() << "\n Flex  axes landmarks : ";
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(name.toStdString());
 		for (unsigned int i = 0; i < joint->twistaxeslandmarks.size(); i++){
 			list.append(QString::fromStdString(joint->twistaxeslandmarks.at(i)));
-			std::cout << "\t" << joint->twistaxeslandmarks.at(i);
 		}
 		return list;
 	}
 
 	void MetaViewManager::ui_addTwistAxesLandmark(QString name, QString newValue){
-		std::cout << "\n\n ui_addFlexionAxesLandmark called for " + name.toStdString();
 		ContourCLj* joint = getJointObject(name.toStdString());
 		joint->twistaxeslandmarks.push_back(newValue.toStdString());
 		joint->twistaxeslandmarks_info.push_back("");
 	}
 
 	void MetaViewManager::ui_removeTwistAxesLandmarks(QString j, QString name){
-		std::cout << "\n\n ui_removeFlexionAxesLandmarks called for " + name.toStdString();
 		ContourCLj* joint = getJointObject(j.toStdString());
 		for (unsigned int i = 0; i < joint->twistaxeslandmarks.size(); i++){
 			if (joint->twistaxeslandmarks.at(i) == name.toStdString())
@@ -1382,7 +1244,6 @@ namespace piper {
 	}
 
 	QList<QString> MetaViewManager::ui_getJointCircumference(QString name){
-		//std::cout << "\n\n ui_getSplLandmarks called for " + name.toStdString();
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(name.toStdString());
 		for (unsigned int i = 0; i < joint->joint_circum_vec.size(); i++)
@@ -1406,24 +1267,19 @@ namespace piper {
 	}
 
 	QList<QString> MetaViewManager::ui_getBRCircumference(QString name){
-		//std::cout << "\n ui_getBRCircumference called for " + name.toStdString();
 		ContourCLbr* br = getBodyRegionObject(name.toStdString());
 		QList<QString> list;
-		//std:cout << "\n" << br->name << " body region selected";
 		for (unsigned int i = 0; i < br->circumfvec.size(); i++)
 			list.append(QString::fromStdString(br->circumfvec.at(i)));
 		return list;
 	}
 
 	void MetaViewManager::ui_addBRCircumference(QString br, QString newValue){
-		//std::cout << "\n ui_setBRCircumference called for " + br.toStdString();
 		ContourCLbr* b = getBodyRegionObject(br.toStdString());
-		//std:cout << "\n" << b->name << " body region selected\n";
 		b->circumfvec.push_back(newValue.toStdString());
 	}
 
 	void MetaViewManager::ui_removeBRCircumference(QString bodyRegion, QString name){
-		//std::cout << "\n ui_removeCtrlPtLandmark called for " + bodyRegion.toStdString();
 		ContourCLbr* br = getBodyRegionObject(bodyRegion.toStdString());
 		for (unsigned int i = 0; i < br->circumfvec_info.size(); i++){
 			if (br->circumfvec.at(i) == name.toStdString())
@@ -1443,7 +1299,6 @@ namespace piper {
 	QList<QString> MetaViewManager::ui_getJointCircumDesc(QString jt){
 		QList<QString> list;
 		ContourCLj* joint = getJointObject(jt.toStdString());
-		//for (unsigned int i = 0; i<joint->cir)
 		return list;
 	}
 
@@ -1456,10 +1311,6 @@ namespace piper {
 		}
 	}
 
-	/// <summary>
-	/// Get the type of the landmark 
-	/// </summary>
-	/// <returns>QSting of the Landmark Type</returns>
 	QString MetaViewManager::getTypeOfLandmark(QString name){
 		std::string landmark = name.toStdString();
 		if (!Context::instance().project().model().empty()) {
@@ -1468,39 +1319,35 @@ namespace piper {
 			for (Metadata::LandmarkCont::const_iterator it = landmarks.begin(); it != landmarks.end(); ++it) {
 				if (it->second.name() == landmark)
 					switch (it->second.type()){
-						case Landmark::Type::POINT:{
-							return(QString::fromStdString("POINT"));
-							break;
-						}
-						case Landmark::Type::BARYCENTER:{
-							return(QString::fromStdString("BARYCENTER"));
-							break;
-						}
-                        default:
-                        case Landmark::Type::SPHERE:{
-                            return(QString::fromStdString("SPHERE"));
-                            break;
-                        }
+					case Landmark::Type::POINT:{
+						return(QString::fromStdString("POINT"));
+						break;
 					}
+					case Landmark::Type::BARYCENTER:{
+						return(QString::fromStdString("BARYCENTER"));
+						break;
+					}
+					default:
+					case Landmark::Type::SPHERE:{
+						return(QString::fromStdString("SPHERE"));
+						break;
+					}
+				}
 			}
 		}
-        return "";
+		return "";
 	}
 
 	QList<double> MetaViewManager::getCoordinatesOfSelectedNode(){
-		std::cout << "\ngetCoordinatesOfSelectedNode() called ";
 		QList<double> coordinates;
 		auto actors = Context::instance().display().GetDisplayActors();
 		vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
-        vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
-		std::cout << "\tGot the node ids ";
+		vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(contextModel->GetPointData()->GetArray("nid"));
 		for (auto it = actors->begin(); it != actors->end(); ++it)// for each actor
 		{
 			if (it->second->HasSelectedPoints())
 			{
 				auto sel_primitives = hbm::vtkSelectionTools::ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
-				/*for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
-				{*/
 				int i = sel_primitives->GetNumberOfTuples() - 1;
 				if (sel_primitives->GetValue(sel_primitives->GetNumberOfTuples()) == IS_PRIMITIVE_SELECTED)
 				{
@@ -1509,9 +1356,7 @@ namespace piper {
 					coordinates.append(node->getCoordX());
 					coordinates.append(node->getCoordY());
 					coordinates.append(node->getCoordZ());
-					std::cout << "\n Got the coordinates " << node->getCoordX() << "," << node->getCoordY() << "," << node->getCoordZ();
 				}
-				//}
 			}
 		}
 
