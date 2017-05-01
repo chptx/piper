@@ -24,10 +24,8 @@ namespace piper {
         pInfo() << START << "Generating current hbm dimensions from " << inputCSVFile.toStdString();
         op->setMatlabCompatibleMode(false);
         op->setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
-
         //Octave console output 
         op->setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat");
-
         //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
         op->setScriptArguments(QStringList() << inputCSVFile/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
     }
@@ -50,8 +48,7 @@ namespace piper {
         QFileInfo inputFromUserCsv(inputCSVFile);
         if (inputFromUserCsv.exists()) {
             connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
-            pInfo() << START << "Anthropometry prediction";
-            Context::instance().octaveProcess().executeScript();
+            Context::instance().octaveProcess().startScript();
         }
 
     }
@@ -68,12 +65,11 @@ namespace piper {
                     setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputRelativeCsv.absoluteFilePath());
                     m_relative = false;
                     connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
-                    pInfo() << START << "Relative Anthropometry prediction";
-                    Context::instance().octaveProcess().executeScript();
+                    Context::instance().octaveProcess().startScript();
                 }
             }
             else
-                computeFinished();
+            computeFinished();
         }
     }
 
@@ -265,10 +261,8 @@ namespace piper {
         QFileInfo inputRegressionFile(pathToRegressionFile.toLocalFile());
         op->setMatlabCompatibleMode(false);
         op->setScriptPath("/anthropoPerso/script/ToolsWP3/infoRegression.m");
-
         //Octave console output 
         op->setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
-
         //First argument of the script: path to the regression file, then: the path to the output csvfile that will be created
         op->setScriptArguments(QStringList() << inputRegressionFile.absoluteFilePath() << QString::fromStdString(tempDirectoryPath() + "/extractedPredictors.csv"));
     }
@@ -280,8 +274,7 @@ namespace piper {
             m_relative = false;
             setupOctaveGetInfoProcess(Context::instance().octaveProcessPtr(), pathToRegressionFile);
             connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
-            pInfo() << START << "Retrieve regressions";
-            Context::instance().octaveProcess().executeScript();
+            Context::instance().octaveProcess().startScript();
         }
     }
 

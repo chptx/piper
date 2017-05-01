@@ -207,20 +207,6 @@ namespace piper {
         return result;
     }
 
-    void AnthropometryModule::CreateTargets(QStringList userInputArray)
-    {
-        //setOperationSignals(false);
-        Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
-    }
-
-    //Read all data sent from qml user interface, and write it into a csv file as an input for anthropo personalization script
-    void AnthropometryModule::doCreateTargets(QStringList userInputArray)
-    {
-        AnthropometryPredictor myPredictor;
-        connect(&myPredictor, &AnthropometryPredictor::computeFinished, this, &AnthropometryModule::getNumberOfSubject);
-        QString csvfile = QString::fromStdString(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv");
-        myPredictor.startPrediction(csvfile, userInputArray);
-    }
 
     //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
     //If not it creates these folders
@@ -255,44 +241,6 @@ namespace piper {
         return result;
     }
 
-    void AnthropometryModule::extractPredictorsFromRegressionFile(QUrl pathToRegressionFile)
-    {
-        AnthropometryPredictor myPredictor;
-        connect(&myPredictor, &AnthropometryPredictor::computeFinished, this, &AnthropometryModule::getNumberOfSubject);
-        QString csvfile = QString::fromStdString(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv");
-        myPredictor.startGetInfo(pathToRegressionFile);
-
-
-        //pInfo() << START << "Extracting Predictors from regression file";
-        //QFileInfo inputRegressionFile(pathToRegressionFile.toLocalFile());
-
-        //// pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
-        //if (inputRegressionFile.exists() && inputRegressionFile.isFile())
-        //{
-        //    OctaveProcess & op = Context::instance().octaveProcess();
-        //    op.setMatlabCompatibleMode(false);
-        //    op.setScriptPath("/anthropoPerso/script/ToolsWP3/infoRegression.m");
-
-        //    //Octave console output 
-        //    op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
-
-        //    //First argument of the script: path to the regression file, then: the path to the output csvfile that will be created
-        //    op.setScriptArguments(QStringList() << inputRegressionFile.absoluteFilePath() << QString::fromStdString(tempDirectoryPath() + "/extractedPredictors.csv"));
-        //    try {
-        //        if (!op.executeScript())
-        //            pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
-        //    }
-        //    catch (std::exception const& e) {
-
-        //        pCritical() << e.what();
-        //        return;
-        //    }
-        //}
-        //else{
-        //    pWarning() << "The input regression file was not found!";
-        //}
-        //pInfo() << DONE;
-    }
 
     QList<QVariant> AnthropometryModule::getPredictorListFromCSV()
     {

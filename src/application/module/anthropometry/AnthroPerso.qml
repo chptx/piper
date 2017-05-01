@@ -12,6 +12,7 @@ import Qt.labs.settings 1.0
 
 import Piper 1.0
 import piper.AnthropometryModule 1.0
+import piper.predictors 1.0
 
 ModuleToolWindow
 {
@@ -1551,7 +1552,8 @@ ModuleToolWindow
         {
             if(existingRegressionFile_textField.text !== "" )
             {
-                _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileDialog.fileUrl)
+                anthropopredictor.startGetInfo(selectRegressFileDialog.fileUrl)
+//                _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileDialog.fileUrl)
                 selectedPredictorItemsList = _myAnthropometryModule.getPredictorListFromCSV()
             }
             else 
@@ -2105,7 +2107,8 @@ ModuleToolWindow
 		addSnyderGroup1Variables = false
 
         //Send the full array to C++
-        _myAnthropometryModule.CreateTargets(userInputArray);
+        anthropopredictor.startPrediction(context.tempDirectoryPath() + "/anthropoPersoUserInput.csv", userInputArray);
+//        _myAnthropometryModule.CreateTargets(userInputArray);
     }
 
     function basename(str)

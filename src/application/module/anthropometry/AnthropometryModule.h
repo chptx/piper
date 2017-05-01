@@ -23,9 +23,7 @@ namespace piper {
         //void checkSelection(QList<QString> liste);
         QList<QString> getSelectedDataBaseMemberInAList(QList<QVariant> selectedElementsArray);
         QVariantList getDataBaseMemberListOfList();
-        void CreateTargets(QStringList userInputArray);
         void checkIfResultFolderExists();
-        void extractPredictorsFromRegressionFile(QUrl pathToRegressionFile);
         QList<QVariant> getPredictorListFromCSV();
         QString getAbsoluteScriptPath();
         QString getAbsoluteDatabasePath();
@@ -41,7 +39,6 @@ namespace piper {
         void targetsUpdated();
 
     private:
-        void doCreateTargets(QStringList userInputArray);
         void updateTarget();
         int m_testOctaveComputeResult;
         bool m_targetsLoaded = false;

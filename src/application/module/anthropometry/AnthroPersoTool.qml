@@ -5,6 +5,7 @@ import QtQuick.Dialogs 1.2
 import QtQml.Models 2.2
 
 import piper.AnthropometryModule 1.0
+import piper.predictors 1.0
 import Piper 1.0
 import VtkQuick 1.0
 
@@ -62,7 +63,10 @@ ModuleLayout
 			{
 			}
         }
+        AnthropometryPredictor {
+            id: anthropopredictor
 
+        }
 		Item
 		{
 			AnthropometryModule
@@ -76,12 +80,20 @@ ModuleLayout
 					//myAnthropometryModule.init()
 					contextVtkDisplay.Refresh();
 				}
-			}
+            }
+
+            Connections {
+                target: anthropopredictor
+                onComputeFinished: {
+                    myAnthropometryModule.getNumberOfSubject()
+                }
+            }
 			Component.onCompleted: {
 				//myAnthropometryModule.init();
 				anthroPerso._myAnthropometryModule = myAnthropometryModule
 				myAnthropometryModule.checkIfResultFolderExists();
 				//anthroPersoAdultDeformation._myAnthropometryModule = myAnthropometryModule
+
 			}
 		}
 
@@ -91,6 +103,7 @@ ModuleLayout
 		AnthroPerso {
 			id: anthroPerso
 		}
+
 
 		AnthroPersoAdultDeformation {
 			id: anthroPersoAdultDeformation
