@@ -141,7 +141,7 @@ RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,
 RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,3,criteria,GENDER,value,1,criteria,RACE_OF_SUBJECT-ANSUR88,value,1,criteria,AGE-ANSUR88,value,"[17,51]",,,
 RegressionInformation,RegressionMatFilename,RegressionAnthroModule.mat,,,,,,,,,
 SampleInformation,SampleOutputType,MeanOnly,,,,,,,,,
-SampleInformation,SampleMeanOnlyXMLFilename,target_anthropo_ANSUR_check_MeanOnly.ptt,,,,,,,,,
+SampleInformation,SampleMeanOnlyXMLFilename,target_ANSUR.ptt,,,,,,,,,
 SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,
 SampleInformation,SampleInputValues,STATURE,2000,WEIGHT,1000
 SampleInformation,SampleOutputPDFType,Normal,,,,,,,,,

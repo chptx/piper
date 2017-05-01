@@ -12,6 +12,7 @@ set(SOURCE_FILES
 #	AnthropoOctave_test.cpp
     KrigingTarget_test.cpp
     main.cpp
+    AnthropometryPredictor_test.cpp
 )
 
 

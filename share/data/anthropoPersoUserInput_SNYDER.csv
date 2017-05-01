@@ -23,7 +23,7 @@ RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,
 RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,3,criteria,Gender,value,1,criteria,Race,value,1,criteria,Age_in_Years,value,"[1,19]",,,
 RegressionInformation,RegressionMatFilename,RegressionAnthroModule.mat,,,,,,,,,
 SampleInformation,SampleOutputType,MeanOnly,,,,,,,,,
-SampleInformation,SampleMeanOnlyXMLFilename,target_anthropo_SNYDER_check_MeanOnly.ptt,,,,,,,,,
+SampleInformation,SampleMeanOnlyXMLFilename,target_SNYDER.ptt,,,,,,,,,
 SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,
 SampleInformation,SampleInputValues,Stature,1200,Weight,50
 SampleInformation,SampleOutputPDFType,Normal,,,,,,,,,

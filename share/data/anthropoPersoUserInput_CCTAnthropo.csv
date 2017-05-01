@@ -36,7 +36,7 @@ RegressionInformation,PopulationDescriptor,NumberOfBins,1,,,,,,
 RegressionInformation,PopulationDescriptor,Bin,1,percentage,100,NCriteria,2,criteria,Gender,value,1,criteria,Age,value,"[55,94]",,,
 RegressionInformation,RegressionMatFilename,RegressionAnthroModule.mat,,,,,,,,,
 SampleInformation,SampleOutputType,MeanOnly,,,,,,,,,
-SampleInformation,SampleMeanOnlyXMLFilename,target_anthropo_CCTAnthropo_check_MeanOnly.ptt,,,,,,,,,
+SampleInformation,SampleMeanOnlyXMLFilename,target_CCTAnthropo.ptt,,,,,,,,,
 SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,
 SampleInformation,SampleInputValues,Poids,1000,Taille,1900
 SampleInformation,SampleOutputPDFType,Normal,,,,,,,,,

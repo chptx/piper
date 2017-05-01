@@ -30,6 +30,18 @@ class PIPERCOMMON_EXPORT AnthropometryPredictor : public QObject {
 public:
 
     /** Call the octave script for prediction.
+    *
+    * 1. produce the input files
+    * 2. call the script with its required parameters
+    *
+    * \param op to be used to run the scripts
+    * \param inputCSVFile input for satistics tools
+    *
+    * \see OctaveProcess
+    */
+    void computePrediction(piper::OctaveProcess* op, QString inputCSVFile);
+
+    /** Call the octave script for prediction.
      *
      * 1. produce the input files
      * 2. call the script with its required parameters

@@ -30,6 +30,19 @@ namespace piper {
         op->setScriptArguments(QStringList() << inputCSVFile/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
     }
 
+    void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile)
+    {
+        setupOctavePredictionProcess(op, inputCSVFile);
+        pInfo() << START << "Anthropometry prediction";
+        try {
+            op->executeScript();
+        }
+        catch (std::exception const& e) {
+            pCritical() << "Anthropometry predictor: " << e.what();
+        }
+        pInfo() << DONE;
+    }
+
     void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray)
     {
         setupOctavePredictionProcess(op, inputCSVFile, userInputArray);
