@@ -1,5 +1,7 @@
 #include "common/KrigingDisplay.h"
 
+#include "common/AnthropometryPredictor.h"
+
 namespace piper {
     namespace anthropoPersonalizing {
         class BodySectionPersonalizing;
@@ -14,17 +16,6 @@ namespace piper {
         AnthropometryModule();
         ~AnthropometryModule();
         int testOctaveComputeResult() const { return m_testOctaveComputeResult; }
-
-        //Q_INVOKABLE void loadAnthropoModel(QUrl const& filename);
-        //Q_INVOKABLE void generatePreview( );
-        //Q_INVOKABLE void init();
-        //Q_INVOKABLE void krige();
-        //Q_INVOKABLE void setResultinHistory(QString const& historyName);
-        // loads the targets from the current piper target list, i.e. converts them to actual target control points positions
-        //Q_INVOKABLE void loadTargets();
-        // returns true if targets from the current target list has been loaded
-        //bool isTargetLoaded();
-        //Q_INVOKABLE bool isPreviewDone() { return this->previewDone; }
 
         public slots:
         /// \returns return a list containing reference codes of an anthropometric database
@@ -52,7 +43,6 @@ namespace piper {
     private:
         void doCreateTargets(QStringList userInputArray);
         void updateTarget();
-        void generateTargetFileFromCsvFile();
         int m_testOctaveComputeResult;
         bool m_targetsLoaded = false;
         // sets signals to be emitted after the next Context::operationFinished
@@ -64,13 +54,7 @@ namespace piper {
         hbm::Nodes hbm_nodes;
         bool previewDone;
 
-
         void doInit();
-        //void doKrige();
-        //void doLoadAnthropoModel(std::string const& filename);
-        //void doSetResultinHistory(std::string const& historyName);
-        //void validateXml(std::string const& file);
-        //void doGeneratePreview();
     };
 
 

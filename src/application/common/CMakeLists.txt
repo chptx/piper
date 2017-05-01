@@ -33,6 +33,7 @@ set(HEADER_FILES
     ChildScaling.h
     KrigingDisplay.h
     MetadataQmlProxy.h
+    AnthropometryPredictor.h
 )
 
 set(SOURCE_FILES
@@ -62,6 +63,7 @@ set(SOURCE_FILES
     ChildScaling.cpp
     KrigingDisplay.cpp
     MetadataQmlProxy.cpp
+    AnthropometryPredictor.cpp
 )
 
 if(WIN32) # TODO: move it to application/

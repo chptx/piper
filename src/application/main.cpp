@@ -26,6 +26,7 @@
 #include <common/batch.h>
 #include <common/helper.h>
 #include <common/SpinePredictor.h>
+#include <common/AnthropometryPredictor.h>
 #include <common/KrigingDisplay.h>
 #include <common/MetadataQmlProxy.h>
 
@@ -161,6 +162,8 @@ int main(int argc, char *argv[])
         qmlRegisterType<piper::Check>("piper.Check",1,0,"Check");
         qmlRegisterType<piper::AnthropometryModule>("piper.AnthropometryModule", 1, 0, "AnthropometryModule");
         qmlRegisterType<piper::AnthroChildScaling>("piper.AnthroChildScaling", 1, 0, "AnthroChildScaling");
+        qmlRegisterType<piper::AnthropometryPredictor>("piper.predictors", 1,0, "AnthropometryPredictor");
+
 
         qmlRegisterType<piper::scalingparameter::ScalingParameter>("piper.ScalingParameter",1,0,"ScalingParameter");
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
