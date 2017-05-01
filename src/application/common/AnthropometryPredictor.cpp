@@ -46,7 +46,6 @@ namespace piper {
     void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray)
     {
         setupOctavePredictionProcess(op, inputCSVFile, userInputArray);
-        pInfo() << START << "Anthropometry prediction";
         try {
             op->executeScript();
         }
@@ -259,7 +258,6 @@ namespace piper {
 
     void AnthropometryPredictor::computeGetInfo(piper::OctaveProcess* op, QUrl pathToRegressionFile) {
         setupOctaveGetInfoProcess(op, pathToRegressionFile);
-        pInfo() << START << "Extracting Predictors";
         try {
             op->executeScript();
         }
