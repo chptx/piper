@@ -109,7 +109,7 @@ namespace piper {
                 virtual ~varInterface() {}
                 template<class T> void get(T& var, const int& n)const;
                 template<class T> void get(std::vector<T>&)const;
-                virtual size_t size() { return 0; };
+                virtual size_t size() const = 0;
                 template<class T, class U> void setValue(U const& value);
                 template<class T, class U> void setValue(std::vector<U> const& value);
                 virtual void convertIdKey(std::vector<IdKey>& idv) const{};
