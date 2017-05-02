@@ -1,6 +1,6 @@
 #include <QFileInfo>
 #include <QFile>
-#include <qcoreapplication>
+#include <QCoreApplication>
 
 #include "gtest/gtest.h"
 
