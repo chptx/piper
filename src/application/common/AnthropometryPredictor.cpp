@@ -3,7 +3,7 @@
 #include "common/logging.h"
 #include "common/OctaveProcess.h"
 #include "common/Context.h"
-#include "common/Helper.h"
+#include "common/helper.h"
 
 #include "hbm/Metadata.h"
 
