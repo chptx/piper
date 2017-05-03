@@ -163,7 +163,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
 void Entity::getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D, bool skip2D, bool skip3D) const
 {
-   vecNodeId =  getEntityNodesIds(femodel);
+   vecNodeId =  getEntityNodesIds(femodel, skip1D, skip2D, skip3D);
 }
 
 VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, bool skip3D) const

@@ -417,7 +417,7 @@ namespace piper
         {
             if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
             {
-                VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
+                VId boneNodeIds = m_hbm->findBoneNodes(true, false, false);
                 std::map<Id, bool> boneNodesMap;
                 for (Id id : boneNodeIds)
                     boneNodesMap[id] = true;
@@ -458,27 +458,26 @@ namespace piper
                 m_bonesSource.clear();
                 m_bonesTransformed.clear();
             }
-            vtkIdType id = 0;
             if (m_skinAndBonesPointsSrc == NULL)
             {
                 // we have to create a vtk representation for the bone nodes
                 m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
                 m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
-                for (NodePtr &n : m_bonesSource)
+                vtkIdType id = 0;
+                for (NodePtr n : m_bonesSource)
                     m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                for (NodePtr &n : m_skinSource)
+                for (NodePtr n : m_skinSource)
                     m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
             }
             // create also the target points
             m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
             m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
-            id = 0;
+            vtkIdType id = 0;
             // write down target positions to the target mesh
-            for (std::shared_ptr<Node> n : m_bonesTransformed)
+            for (NodePtr n : m_bonesTransformed)
                 m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            for (std::shared_ptr<Node> n : m_skinTransformed)
+            for (NodePtr n : m_skinTransformed)
                 m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-
 
             mapRejected.clear();
             mapRejected.resize(m_skinAndBonesTargetPoints->GetNumberOfPoints());
@@ -645,14 +644,13 @@ namespace piper
         vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
         for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
             inverseNid[nid->GetValue(i)] = i;
-
+        
         // write down target positions to the target mesh
         for (std::shared_ptr<Node> n : m_bonesTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
         for (std::shared_ptr<Node> n : m_skinTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[skinNid->GetValue(n->getId())], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-
-
+        
         std::vector<bool> fixedNodes;
         fixedNodes.resize(targetModel->GetNumberOfPoints());
         std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
