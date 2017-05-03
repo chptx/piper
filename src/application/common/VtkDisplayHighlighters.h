@@ -82,6 +82,14 @@ namespace piper {
 
         void SetName(std::string name) { this->Name = name; }
         std::string GetName() { return this->Name; }
+        
+        /// <summary>
+        /// If this is set to <c>true</c>, the actor will be treated as if it has no cells, even if the parent data set has some.
+        /// This is relevant mainly for picking - actors that are group of points won't be processed during cell picking.
+        /// </summary>
+        /// <returns><c>True</c> if this actor represents glyphed group of points.</returns>
+        bool GetIsGroupOfPoints() { return this->IsGroupOfPoints; }
+        void SetIsGroupOfPoints(bool isGOP) { this->IsGroupOfPoints = isGOP; }
 
         void SetIsSelected(bool isSelected) { this->IsSelected = isSelected; }
         bool GetIsSelected() { return this->IsSelected; }
@@ -197,12 +205,12 @@ namespace piper {
             pointHighlights = NULL; selectedPointHighlights = NULL;
             originalDataSet == NULL; parentAxesActor = NULL;
             modelContainingLandmarkInfo = NULL; blankParent = NULL;
+            IsGroupOfPoints = false;
         }
         ~VtkDisplayActor(){}
 
         std::string Name;
-        bool IsSelected;
-        bool IsPersistent;
+        bool IsSelected, IsPersistent, IsGroupOfPoints;
         unsigned int noOfSelectedCells = 0;
         unsigned int noOfSelectedPoints = 0;
         unsigned int DisplayMode;
