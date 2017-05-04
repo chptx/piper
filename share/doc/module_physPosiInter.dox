@@ -140,6 +140,7 @@ The spine controller enables the user to draw a target Bezier curve for the spin
 The predictors exploit <em>a priori</em> knowledge (statistical, bibliography study,...) to produce realistic positioning targets. These targets are then used to drive the positioning process.
 
 \subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
+- \b Parameters: <em>Posture A, Posture B, Target posture, thoraco-lumbar lateral flexion angle, cervical lateral flexion angle, Align on gravity, gravity vector, Stiffness</em> 
 - \b Metadata: 
   - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame). You can obtain a list of these landmarks by using the \c printFrameLandmarks.py standard script, running it with arguments <em>"Spine ISB_BCS"</em> and <em>"Pelvic_skeleton ISB_BCS"</em>
   - the \e Pelvic_skeleton entity is required
@@ -148,27 +149,40 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
   - The spine predictor is to be used as a quick and easy physiological pre-positioning tool for the spine segment.
   - A possible workflow may be e.g. to use the spine predictor to predict a flexed forward posture and to use any other option (e.g. direct Joint angle definition or frame controller control followed by positioning) to modify the orientation of the head or cervical spine (e.g. to ensure horizontal vision), or to adapt the spinal shape locally (e.g. to a given seat).
 
-The spine predictor computes a likely shape of the spine (in a statistical sense), in a sagittal plane defined by the pelvis, specified by a <em>posture value</em> (<em>Target posture</em> cursor in the range [-0.2 1.2]) between two known physiological source and target postures. As these postures global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
+Authors:
+Thomas LEMAIRE - INRIA / Bertrand FRECHEDE - UCBL/IFSTTAR
 
-Alternatively, the spine resulting from the posture value can be aligned to the initial L5 vertebra (<em>align on gravity</em> option \e off). In this case, the resulting posture is not ‘likely’ in the sense that the spinal shape is not associated with a likely global orientation of the pelvis. Nevertheless, it remains a physiologically acceptable solution among others, thus allowing to define a range of possible spinal postures while keeping the pelvis in its initial orientation.
+\subsubsubsection secModulePhysPosiInterPredictorsSpineOverview Overview
+
+The spine predictor computes a likely shape of the spine by interpolating splines between known physiological end-postures. These end-postures represent average postures obtained from published postural in-vivo data in the sagittal plane. As of Piper version 1.0.0 the following end-postures can be chosen by the user: supine, standing erect, seated erect, seated slouch, seated driving, forward-flexed (seated). Lateral bending is controlled separately by the user by defining target angles, but relies on similar interpolations between a reference sagittal posture and published in-vivo Range of Motion (RoM) in lateral bending.
+
+\subsubsubsection secModulePhysPosiInterPredictorsUsingtool Using the tool
+
+Upon opening the tool the user selects (i) two end-postures (<em>Posture A<\em> and <em>Posture B<\em>) and (ii) a  postural parameter (<em>Target posture<\em> cursor in the range [-0.2 1.2]). This parameter represents a percentage of transformation between the two known physiological  end-postures. As the end-postures’ global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
+
+Alternatively, the spine resulting from the <em>Target posture<\em> value can be aligned to the initial L5 vertebra (<em>align on gravity</em> option \e off). In this case, the resulting posture is not ‘likely’ in the sense that the spinal shape is not associated with a likely global orientation of the pelvis. Nevertheless, it remains a physiologically acceptable solution among others, thus allowing to define a range of possible spinal postures while keeping the pelvis in its initial orientation.
 
 \image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
 \image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
 
-Lateral flexion is controlled independently by entering angles in the \e thoraco-lumbar and \e cervical fields. Max. values for these angles are constrained by the physiological lateral Range of Motion (RoM) of the spine. Thoraco-lumbar and cervical curvature prediction are based on published kinematic coordination laws for the spine in lateral flexion. However results of this prediction (including when used in combination with the above presented interpolation in the sagittal plane) are not considered to be more ‘likely’ than others as they do not rely on reference postural knowledge.
+Lateral flexion is controlled independently by entering angles in the \e thoraco-lumbar and \e cervical fields. Max. values for these angles are constrained by the physiological lateral (RoM) of the spine. Thoraco-lumbar and cervical curvature prediction are based on published kinematic coordination laws (ratios between the cervical, thoracic and lumbar angles) for the spine in lateral flexion. However results of this prediction (including when used in combination with the above presented interpolation in the sagittal plane) are not considered to be more ‘likely’ than others as they do not rely on reference postural knowledge but only on maximum RoM distribution within the spine.
 
 Additionally, a visual cue (colored circle) and text information is provided to the user as an indicative level of confidence for the prediction, as follows:
-- Green circle / ‘high’: this is the case when the transformation is applied in the sagittal plane, within the [0 1] interval for <em>Target posture</em> interpolation.
-- Orange circle / ‘medium’: this is the case if:
+- Green circle / ‘high confidence prediction’: this is the case when the transformation is applied in the sagittal plane, within the [0 1] interval for <em>Target posture</em> interpolation.
+- Orange circle / ‘medium confidence prediction’: this is the case if:
   - The transformation is applied in the sagittal plane within the [-0.1 0] or [1 1.1] intervals for <em>Target posture</em> interpolation,
   - OR The transformation is applied outside of the sagittal plane within the following lateral flexion RoM limits: +/- 7.4° for the cervical angle and +/- 27.7° for the TL angle.
-- Red circle / ‘low’: this is the case if:
+- Red circle / ‘low confidence prediction’: this is the case if:
   - The transformation is applied in the sagittal plane within the [-0.2 -0.1[ or ]1.1 1.2] intervals for <em>Target posture</em> interpolation,
   - OR Any other combination.
 
 If the <em>align on gravity</em> option is \e off, these levels of confidence concern only the resulting curvature of the spine and the fact that those are within measured RoMs. If it is \e on, they will also give an indication on the likeliness of the posture (i.e. including spinal curvatures and rotation of the pelvis) based on the source and target end-postures.
 
+\subsubsubsection secModulePhysPosiInterPredictorsLimitations Limitations
+- The computation of a prediction based on changes between known, absolute physiological postures, requires that any HBM’s spine in input will be transformed to a reference posture in the sagittal plane (as defined by the pelvis bones). This is achieved by performing an initial positioning in this posture prior to computing the transformation from <em>Posture A<\em> to <em>Posture B<\em>. This step is transparent for the user. However it means that subject-specific curvatures (e.g. aged/scoliotic subject) that would exist in the HBM or Piper model prior to the use of the spine predictor will be lost through the process. Alternate octave scripts are provided as part of the release that allow applying predicted transformations directly to the input spine without going through the initial positioning phase.
+- The user’s target/chosen parameters are not saved as part of the history.
 
+ 
 \section secModulePhysPosiInterDisplay Display settings
 
 The display toolbox enables to show/hide (and even draw in wireframe) several items:
