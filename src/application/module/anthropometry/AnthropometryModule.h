@@ -27,7 +27,7 @@ namespace piper {
         QList<QVariant> getPredictorListFromCSV();
         QString getAbsoluteScriptPath();
         QString getAbsoluteDatabasePath();
-        QString getAbsolutePathFromFile(QString filePath);
+        QString getAbsolutePathFromFile(QUrl filePath);
         void getNumberOfSubject();
         QString returnFolderPathFromFilePath(QString filePath);
         QString returnBaseNameWithoutExtension(QString basenameWithExtension);

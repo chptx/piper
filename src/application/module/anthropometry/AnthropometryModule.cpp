@@ -344,9 +344,9 @@ namespace piper {
     }
 
     //Function to remove the "file:///" from a qml file path string
-    QString AnthropometryModule::getAbsolutePathFromFile(QString filePath)
+    QString AnthropometryModule::getAbsolutePathFromFile(QUrl filePath)
     {
-        return filePath.remove(0, 8);
+        return filePath.toLocalFile();
     }
 
     QString AnthropometryModule::returnBaseNameWithoutExtension(QString basenameWithExtension)
