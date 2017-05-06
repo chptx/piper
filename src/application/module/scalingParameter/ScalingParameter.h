@@ -21,7 +21,7 @@ class TableParameterModel : public QAbstractListModel
     Q_OBJECT
 public:
 	TableParameterModel( QObject *parent = 0): QAbstractListModel (parent) {}
-	TableParameterModel(std::map<std::string, double>& listnames, QObject *parent = 0);
+    TableParameterModel(std::map<std::string, std::vector<double>>& listnames, QObject *parent = 0);
 	//implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
     int rowCount(const QModelIndex &parent) const;
@@ -40,10 +40,11 @@ public:
 	Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-	void construct( std::map<std::string, double> mapvalues);
+	void construct( std::map<std::string, std::vector<double>> mapvalues);
 	void clear();
 	//private:
     QList<ModelParameterItem*> items;
+    std::map<std::string, std::vector<double>> m_mapvalues;
 };
 
 
@@ -70,7 +71,7 @@ void doInitscaling();
 signals:
     void modelChanged();
 private:
-    std::map<std::string, double> m_scalefactor;
+    std::map<std::string, std::vector<double>> m_scalefactor;
     TableParameterModel* m_tablemodel;
 
     //void setOperationSignals(bool modelScaled);

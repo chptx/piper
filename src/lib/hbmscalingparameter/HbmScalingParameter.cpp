@@ -8,42 +8,6 @@ namespace piper
 namespace hbmscalingparameter
 {
 
-    void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, double const& value) {
-        std::vector<double> vvalue;
-        vvalue.push_back(value);
-        defineScalingParameterTarget(target, parameter, vvalue);
-    }
-    
-    void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, std::vector<double> const& value) {
-        std::vector<hbm::ScalingParameterTarget> newtargets;
-        if (target.scalingparameter.size() > 0) {
-            for (hbm::ScalingParameterTarget& ScalingParameter : target.scalingparameter) {
-                bool spy = false;
-                if (ScalingParameter.name() == parameter) {
-                    spy = true;
-                    ScalingParameter.setValue(value);
-                }
-                if (!spy) {// required to add a target
-                    // add target
-                    hbm::ScalingParameterTarget newtarget;
-                    newtarget.setName(parameter);
-                    newtarget.setValue(value);
-                    newtargets.push_back(newtarget);
-                }
-            }
-        }
-        else {
-            hbm::ScalingParameterTarget newtarget;
-            newtarget.setName(parameter);
-            newtarget.setValue(value);
-            newtargets.push_back(newtarget);
-        }
-        if (newtargets.size() > 0) {
-            for (hbm::ScalingParameterTarget& newtarget : newtargets)
-                target.scalingparameter.push_back(newtarget);
-        }
-    }
-
     void applyScalingParameterTarget(piper::hbm::HumanBodyModel& hbm, piper::hbm::TargetList const& target) {
         for (hbm::ScalingParameterTarget const& scalingParametertarget : target.scalingparameter) {
             if (hbm.metadata().hasHbmParameter(scalingParametertarget.name())) {
