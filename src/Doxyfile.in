@@ -755,7 +755,8 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 
 INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/../share/doc/pageOrdering.dox \
-                         @CMAKE_CURRENT_SOURCE_DIR@/.. \
+                         @CMAKE_CURRENT_SOURCE_DIR@/../CHANGELOG.md \
+                         @CMAKE_CURRENT_SOURCE_DIR@/../LICENSE.md \
                          @DOXYGEN_INPUT@
 
 # This tag can be used to specify the character encoding of the source files
