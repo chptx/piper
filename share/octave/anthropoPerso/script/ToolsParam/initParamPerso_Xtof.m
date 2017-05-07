@@ -12,6 +12,7 @@ function []=initParamPerso_Xtof()
 %
 [~,hostname]= system('hostname');
 %
+% TODO remove all this local path
 if strfind(hostname,'UOS')
     piperRoot='C:\local\LecomtePiper';
 elseif strfind(hostname,'Darios')

@@ -2,12 +2,10 @@
 #define MESHQUALITYABSTRACT_PIPER_H
 
 #include "hbm/types.h"
+#include "hbm/VtkSelectionTools.h"
 
 #include <array>
 #include <list>
-#include <boost/container/vector.hpp>
-#include <vtkOBBTree.h>
-#include <memory>
 
 #ifdef WIN32
 #	ifdef meshoptimizer_EXPORTS
@@ -18,8 +16,6 @@
 #else
 #	define MESHOPTIMIZER_EXPORT
 #endif
-
-typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
 namespace piper {
     namespace hbm {

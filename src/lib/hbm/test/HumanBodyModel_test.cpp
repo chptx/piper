@@ -83,12 +83,15 @@ TEST(HumanBodyModel_test, new_model_parse) {
     EXPECT_EQ(4, hbm.metadata().interactionControlPoints().size());
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_0"));
     EXPECT_TRUE(hbm.metadata().hasInteractionControlPoint("CP_1"));
-    EXPECT_EQ(1,hbm.metadata().interactionControlPoint("CP_0").getGroupNodeId().size());
-    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getGroupNodeId().size());
-    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2").getGroupNodeId().size());
-    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0").getNbControlPt());
-    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1").getNbControlPt());
-    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2").getNbControlPt());
+    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0")->getGroupNodeId().size());
+    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1")->getGroupNodeId().size());
+    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2")->getGroupNodeId().size());
+    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_0")->getNbControlPt());
+    EXPECT_EQ(10, hbm.metadata().interactionControlPoint("CP_1")->getNbControlPt());
+    EXPECT_EQ(5, hbm.metadata().interactionControlPoint("CP_2")->getNbControlPt());
+    EXPECT_EQ(-45, hbm.metadata().interactionControlPoint("CP_2")->getWeight()[4]);
+    EXPECT_EQ(0, hbm.metadata().interactionControlPoint("CP_2")->getAssociationBones()[4]);
+    EXPECT_EQ(1, hbm.metadata().interactionControlPoint("CP_2")->getAssociationSkin()[4]);
 
     //joint
 	EXPECT_EQ(3, hbm.metadata().joints().size());
@@ -512,7 +515,7 @@ TEST(EntityEnvelop, getInfoId_NodeEntity) {
     int check=0;
     for (auto const& cur : id)
         check += cur.id;
-    EXPECT_TRUE(check == 350);
+    EXPECT_EQ(350, check);
 }
 
 

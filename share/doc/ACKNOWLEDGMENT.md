@@ -10,6 +10,7 @@ The PIPER application makes use of the following external libraries and tools :
 - [SOFA](https://www.sofa-framework.org/)
 - [VTK](http://www.vtk.org/)
 - [eigen](http://eigen.tuxfamily.org)
+- [Spectra](https://spectralib.org/)
 - [mesquite](https://trilinos.org/packages/mesquite/)
 - [tetgen](http://tetgen.org/)
 - [TinySpline](https://github.com/retuxx/tinyspline)

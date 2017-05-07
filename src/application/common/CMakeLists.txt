@@ -76,7 +76,7 @@ find_package(SofaPython REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILE})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::OpenGL Qt5::Concurrent Qt5::Gui Qt5::Qml Qt5::Quick SofaSimulationCommon SofaSimulationGraph tinyxml2 anatomyDB hbm SofaPiper SofaPython HbmScalingParameter AnthropoModel contours)
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} Qt5::Core Qt5::OpenGL Qt5::Concurrent Qt5::Gui Qt5::Qml Qt5::Quick SofaSimulationCommon SofaSimulationGraph tinyxml2 anatomyDB hbm SofaPiper SofaPython HbmScalingParameter AnthropoModel contours vtkSurfaceDistance)
 
 if(WIN32)
     install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)

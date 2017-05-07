@@ -145,4 +145,18 @@ ModuleLayout {
         id: skinNodeToolWindow
         Component.onCompleted: allToolWindows.push(skinNodeToolWindow);
     }
+
+    EnvironmentUpdater {id: envUpdater}
+    Connections {
+        target: context
+        onEnvChanged: envUpdater.onEnvChanged()
+        onEnvTranslated: envUpdater.onEnvTranslated(name, x, y, z)
+        onEnvRotated: envUpdater.onEnvRotated(name, x, y, z)
+        onEnvScaled: envUpdater.onEnvScaled(name, x, y, z)
+        onEnvOpacityChanged: envUpdater.onEnvOpacityChanged(currentOpacity);
+    }
+    Connections {
+        target: sofaScene
+        onReseted: envUpdater.onSceneReseted()
+    }
 }

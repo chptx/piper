@@ -17,7 +17,7 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property Kriging _kriging
+    property KrigingModule _kriging
     property int sizeWidth
     property alias tableHeight: controlpoints.tableHeight
 

@@ -1762,6 +1762,28 @@ namespace piper {
 		}
 	
 
+		Coord ProcessingFunc::getKeyPointCoord(hbm::FEModel& fem, hbm::Metadata& m_meta, const std::string name){
+			Coord c(0, 0, 0);
+			if (m_meta.hasLandmark(name))
+				c = m_meta.landmark(name).position(fem);
+			else if (m_meta.hasGenericmetadata(name)){
+				VId nodeIds = m_meta.genericmetadata(name).getNodeIdVec(fem);
+				if (nodeIds.size() > 1){
+					std::cout << "This named-meta data has more than one nodes ";
+				}
+				NodePtr p;
+				for (auto it = nodeIds.begin(); it != nodeIds.end(); it++){
+					p = fem.get<Node>(*it);
+					c[0] = p->getCoordX();
+					c[1] = p->getCoordY();
+					c[2] = p->getCoordZ();
+				}
+			}
+			else
+				std::cout << std::endl << name << " is neither defined as a landmark or as a named-metadata ";
+			return c;
+			//std::cout << "Coordinates :" << c[0] << "," << c[1] << "," << c[2] << std::endl;
+		}
 
 
 

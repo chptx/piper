@@ -157,6 +157,8 @@ namespace piper {
 			//part translation
 			std::vector<hbm::NodePtr> translate_points(std::vector<hbm::NodePtr> v, vectors direction, double dist);
 
+			hbm::Coord getKeyPointCoord(hbm::FEModel& fem, hbm::Metadata& m_meta, const std::string name);
+
 			
 		};
 	}

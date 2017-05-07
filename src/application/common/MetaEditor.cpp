@@ -1,8 +1,6 @@
 #include "MetaEditor.h"
 #include "Context.h"
 
-#include "lib/hbm/VtkSelectionTools.h"
-
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 #include <vtkCubeSource.h>
@@ -14,19 +12,14 @@
 #include <vtkGeometryFilter.h>
 #include <vtkRendererCollection.h>
 
-#include <iostream>
-#include <fstream>
-#include <sstream>
 #include <utility>
 #include <set>
-#include <tinyxml/tinyxml2.h>
 #include "version.h"
 #include "lib/hbm/Group.h"
 #include "lib/hbm/Helper.h"
 
 #include <vtkProperty.h>
 #include <vtkMath.h>
-#include <vtkBitArray.h>
 #include <vtkCenterOfMass.h>
 #include <vtkSphereSource.h>
 #include <vtkPlaneSource.h>
@@ -38,10 +31,6 @@
 #include <utility>
 
 #include <tinyxml/tinyxml2.h>
-
-#include "common/message.h"
-#include "common/logging.h"
-
 #include "anatomyDB/query.h"
 
 
@@ -58,21 +47,12 @@
 #include <vtkColorTransferFunction.h>
 #include <vtkBitArray.h>
 #include <vtkDoubleArray.h>
-#include <iostream>
 
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
+#include <vtkAlgorithmOutput.h>
 
 #include <boost/container/map.hpp>
 
-#include <vtkAlgorithmOutput.h>
+using namespace piper::hbm;
 
 namespace piper {
 	MetaEditor::MetaEditor()
@@ -407,9 +387,6 @@ namespace piper {
 	}
 
 
-	/// <summary>
-	/// Add newly created Control Point to FEM
-	/// </summary>
 	void MetaEditor::addControlPoint(std::string name, std::string type, VId vId, int update){
 		if (vId.size() > 0){
 			FEModel& m_fem = Context::instance().project().model().fem();
@@ -431,9 +408,9 @@ namespace piper {
 
 			if (update == 0){
 				InteractionControlPoint newObject(name, vId);
-				newObject.setControlPointRole(m_role);
+                newObject.setControlPointRole(m_role);
 				if (!m_meta.hasInteractionControlPoint(name)){
-					m_meta.addInteractionControlPoint(newObject);
+                    m_meta.addInteractionControlPoint(newObject);
 				}
 				else{
 					pInfo() << WARNING << QStringLiteral("Control Point with this name already exists, enter an new name");
@@ -441,10 +418,9 @@ namespace piper {
 				}
 			}
 			else{
-				InteractionControlPoint object = m_meta.interactionControlPoint(name);
-				object.setControlPointRole(m_role);
+                InteractionControlPoint *object = m_meta.interactionControlPoint(name);
 				for (auto it = vId.begin(); it != vId.end(); ++it) {
-					object.addNodeId(*it);
+					object->addNodeId(*it);
 				}
 			}
 			if (update != 0){

@@ -120,7 +120,7 @@ datasetName=LDatasetName{iDataset};
 % 1. LOAD THE RAW DATA
 % =====================
 % % % % a) allocate the database address and tools
-% % % addpath([databaseDir,'\Tools']);
+% % % addpath([databaseDir,'/Tools']);
 % b) load the dataset data (info first):
 inventoryName=findInventoryName(databaseDir,datasetName);
 fullInventoryName=[databaseDir,filesep,inventoryName];

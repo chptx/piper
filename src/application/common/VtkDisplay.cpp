@@ -1,11 +1,6 @@
 #include "VtkDisplay.h"
 #include "logging.h"
 
-//#include <QTextStream>
-
-#include <QObject>
-#include <QQmlContext>
-
 #include <vtkIdTypeArray.h>
 
 #include <vtkSphereSource.h>
@@ -17,7 +12,6 @@
 #include <vtkPointData.h>
 #include <vtkProperty.h>
 #include <vtkPolyDataMapper.h>
-#include <vtkBitArray.h>
 #include <vtkMergePoints.h>
 #include <vtkGlyph3DMapper.h>
 
@@ -181,7 +175,7 @@ namespace piper {
 					break;
 				}
 				case 1:{
-					cam->SetPosition(0, 1, 0);
+					cam->SetPosition(0, -1, 0);
 					cam->SetFocalPoint(0, 0, 0);
 					cam->SetViewUp(0, 0, 1);
 					break;
@@ -472,7 +466,7 @@ namespace piper {
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS);
             rw->blockScenePicker = false;
             // turn on coloring by cell data for each active actor
-            HighlightElementsByScalars("", SELECTED_PRIMITIVES, NULL, false); // no parameters == all objects, color by selection, default lookuptable, but dont update based on the parent of blanked actors
+            HighlightElementsByScalars(SELECTED_PRIMITIVES, false, "", NULL, false); // no parameters == all objects, color by selection, default lookuptable, but dont update based on the parent of blanked actors
             break;
         case SELECTION_TARGET::NODES:
             rw->scenePicker->SetFieldAssociation(vtkDataObject::FIELD_ASSOCIATION_CELLS); // point picking is based on cell picking as well
@@ -1105,7 +1099,7 @@ namespace piper {
                 sel_primitivesRendered->Modified();
             }
             
-            highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES);
+            highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES, false);
         }
     }
 
@@ -1186,7 +1180,7 @@ namespace piper {
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
                 if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
-                    highlightElementsByScalars(actor, SELECTED_PRIMITIVES);
+                    highlightElementsByScalars(actor, SELECTED_PRIMITIVES, false);
                 if (selectPoints)
                 {
                     HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
@@ -1254,7 +1248,7 @@ namespace piper {
         double size[3];
         for (vtkSmartPointer<vtkPoints> cluster : clusters)
         {
-            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNodeWNeighbors>();
             vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
             // add the highlighter for the box to the scene
             vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
@@ -1299,7 +1293,7 @@ namespace piper {
         double size[3];
         for (vtkSmartPointer<vtkPoints> cluster : clusters)
         {
-            vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr node = std::make_shared<vtkOBBNodeWNeighbors>();
             vtkOBBTree::ComputeOBB(cluster, node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
             // add the highlighter for the box to the scene
             vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(node);
@@ -1462,7 +1456,7 @@ namespace piper {
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalCellsMap->GetValue(i)));
                     sel_primitivesRendered->Modified();
                 }
-                highlightElementsByScalars(it->second, SELECTED_PRIMITIVES);
+                highlightElementsByScalars(it->second, SELECTED_PRIMITIVES, false);
             }
         }
         rw->Render();
@@ -1514,7 +1508,7 @@ namespace piper {
 					sel_primitivesRendered->Modified();
 				}
 
-				highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES);
+				highlightElementsByScalars(pickedActor, SELECTED_PRIMITIVES, false);
 			}
 		}
 		rw->Render();
@@ -1622,7 +1616,7 @@ namespace piper {
                             IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
                     sel_primitivesRendered->Modified();
                 }
-                highlightElementsByScalars(it->second, SELECTED_PRIMITIVES);
+                highlightElementsByScalars(it->second, SELECTED_PRIMITIVES, false);
             }
         }
         rw->Render();
@@ -1691,6 +1685,17 @@ namespace piper {
 
             HighlightSelectedPoints(pickedActor->GetName(), this->POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR);
         }
+    }
+
+    std::vector<std::string> VtkDisplay::GetActorsWithSelectedNodes()
+    {
+        std::vector<std::string> ret;
+        for (auto actor : actors)
+        {
+            if (actor.second->HasSelectedPoints())
+                ret.push_back(actor.first);
+        }
+        return ret;
     }
 
 
@@ -1823,7 +1828,7 @@ namespace piper {
 
             parent->GetMapper()->Update();
             if (activeSelectionTarget == SELECTION_TARGET::ELEMENTS || activeSelectionTarget == SELECTION_TARGET::FACES) // reactivate highlighting of selected cells if it is on
-                highlightElementsByScalars(parent, SELECTED_PRIMITIVES);
+                highlightElementsByScalars(parent, SELECTED_PRIMITIVES, false);
             // normals will be re-computed during the addActor anyway, no need to restore those
         }
         if (unblankAll)
@@ -1962,13 +1967,14 @@ namespace piper {
         }
     }
     
-    void VtkDisplay::HighlightElementsByScalars(std::string name, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut, bool updateBlanked)
+    void VtkDisplay::HighlightElementsByScalars(std::string scalarArrayName, bool usePointData, 
+        std::string actorName, vtkSmartPointer<vtkScalarsToColors> lut, bool updateBlanked)
 	{
         auto actorsIterator = actors.begin();
         bool singleActor = false;
-        if (name != "")
+        if (actorName != "")
         {
-            actorsIterator = actors.find(name); // if the name is specified, start from it
+            actorsIterator = actors.find(actorName); // if the name is specified, start from it
             singleActor = true; // mark that the user wants to apply the changes to only one actor
         }
         for (; actorsIterator != actors.end(); actorsIterator++) // for each actor...if name was specified and was wrong, list will point to the end of actors -> loop will immediately terminate
@@ -1980,7 +1986,7 @@ namespace piper {
                     updateCellScalarsFromParent(actorsIterator->second, scalarArrayName);
                     actorsIterator->second->GetMapper()->Update();
                 }
-                highlightElementsByScalars(actorsIterator->second, scalarArrayName, lut);
+                highlightElementsByScalars(actorsIterator->second, scalarArrayName, usePointData, lut);
             }
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
@@ -1989,7 +1995,7 @@ namespace piper {
 	}
 
 
-    void VtkDisplay::highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut)
+    void VtkDisplay::highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, bool usePointData, vtkSmartPointer<vtkScalarsToColors> lut)
     {
         if (actor != NULL)
         {
@@ -2004,11 +2010,19 @@ namespace piper {
                     1, highlights._p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
                 lut->SetAlpha(actor->GetProperty()->GetOpacity());
             }
+            if (usePointData)
+            {
+                actorsMapper->SetScalarModeToUsePointData();
+                actorsMapper->GetInput()->GetPointData()->SetActiveScalars(scalarArrayName.data());
+            }
+            else
+            {
+                actorsMapper->SetScalarModeToUseCellData();
+                actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
+            }
             actor->GetProperty()->SetOpacity(lut->GetAlpha());
             actorsMapper->SetLookupTable(lut); // use the specified one
             actorsMapper->SetScalarVisibility(1);
-            actorsMapper->SetScalarModeToUseCellData();
-            actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
             if (lut->GetAlpha() < 1)
                 rw->hasTransparentObjects = true;
         }
@@ -2128,6 +2142,7 @@ namespace piper {
                 }
                 else
                     vtkGlyph3DMapper::SafeDownCast(actor->GetPointHighlights()->GetMapper())->MaskingOff();
+                actor->GetPointHighlights()->SetVisibility(true);
                 actor->GetPointHighlights()->GetMapper()->Modified();
                 actor->GetPointHighlights()->GetMapper()->Update();
             }            
@@ -2155,10 +2170,7 @@ namespace piper {
     {
         auto actorIter = actors.find(name);
         if (actorIter != actors.end() && actorIter->second->GetPointHighlights()) // if there is such object
-        {
             actorIter->second->GetPointHighlights()->SetVisibility(false);
-            rw->Render(); 
-        }
     }
 
 	void VtkDisplay::HighlightSelectedPoints(std::string name, double radius, bool blockRefresh)

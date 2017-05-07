@@ -19,14 +19,12 @@ ColumnLayout {
     	    id: sliderName
             text : sliderText
             fontSizeMode : Text.Fit;
-    	    font.pointSize : 9
     	    horizontalAlignment : Text.AlignLeft
         }
         TextInput
         {
     	    id: curValue
             text : theslider.value.toPrecision(5)
-    	    font.pointSize : 9
     	    horizontalAlignment : Text.AlignRight
         }
     }

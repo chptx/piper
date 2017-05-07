@@ -11,35 +11,25 @@ import Piper 1.0
 import piper.AnthropoModelDisplay 1.0
 
 GroupBox {
-	//flat: true
-    property alias anthropoModelDisplay: _myAnthropoModelDisplay
-
-    AnthropoModelDisplay
-    {
-        id:_myAnthropoModelDisplay
-    }
+    property AnthropoModelDisplay anthropoModelDisplay
 
     title: "Display"
 
     function refresh() {
-        _myAnthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
-        _myAnthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
-        _myAnthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
-        _myAnthropoModelDisplay.displayPreview(displayPreview.checked, false)
-        _myAnthropoModelDisplay.displayFreeLandmarksControlPoints((displaySourceControlPoints.checked && (displaySourceSegment.checked || displaySourceSection.checked)),(displayTargetControlPoints.checked && (displayTargetSegment.checked || displayTargetSection.checked)), false)
-        _myAnthropoModelDisplay.updateHighlight(true)
-    }
-    function refreshPreview() {
-        _myAnthropoModelDisplay.displayPreview(displayPreview.checked, true, true)
+        anthropoModelDisplay.displaySourceSegment(displaySourceSegment.checked, false)
+        anthropoModelDisplay.displaySourceSection(displaySourceSection.checked, false)
+        anthropoModelDisplay.displaySourceControlPointsSegment(displaySourceControlPoints.checked && displaySourceSegment.checked, false)
+        anthropoModelDisplay.displaySourceControlPointsSection(displaySourceControlPoints.checked && displaySourceSection.checked, false)
+        anthropoModelDisplay.displayTargetSegment(displayTargetSegment.checked, false)
+        anthropoModelDisplay.displayTargetSection(displayTargetSection.checked, false)
+        anthropoModelDisplay.displayTargetControlPointsSegment(displayTargetControlPoints.checked && displayTargetSegment.checked, false)
+        anthropoModelDisplay.displayTargetControlPointsSection(displayTargetControlPoints.checked && displayTargetSection.checked, false)
+        anthropoModelDisplay.displayFreeLandmarksControlPoints((displaySourceControlPoints.checked && (displaySourceSegment.checked || displaySourceSection.checked)),(displayTargetControlPoints.checked && (displayTargetSegment.checked || displayTargetSection.checked)), false)
+        anthropoModelDisplay.updateHighlight(true)
     }
 
     function clearAnthropoModelDisplay() {
-        _myAnthropoModelDisplay.clearAnthropoModelDisplay(false)
+        anthropoModelDisplay.clearAnthropoModelDisplay(false)
         refresh()
     }
 
@@ -215,18 +205,6 @@ GroupBox {
 				}
 			}
 		}
-        
-		CheckBox {
-            anchors.horizontalCenter: parent.horizontalCenter
-            //Layout.fillWidth: true
-            id: displayPreview
-            checked: false
-            text: qsTr("Display Preview")
-            //                    tooltip: qsTr("Only Skin entities are deformed. Need at least on target dimension value defined.")
-            onClicked: {
-                refresh()
-            }
-        }
     }
 
 }

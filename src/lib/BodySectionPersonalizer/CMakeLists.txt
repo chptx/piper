@@ -29,7 +29,7 @@ include(${VTK_USE_FILE})
 
 
 add_library(${PROJECT_NAME} SHARED ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME} tinyxml2 hbm ${VTK_LIBRARIES} anatomyDB KrigingDeformation)
+target_link_libraries(${PROJECT_NAME} tinyxml2 hbm ${VTK_LIBRARIES} anatomyDB KrigingDeformation vtkSurfaceDistance)
 if(WIN32)
 	install(TARGETS ${PROJECT_NAME} LIBRARY DESTINATION lib ARCHIVE DESTINATION lib RUNTIME DESTINATION bin)
 else()

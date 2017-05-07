@@ -15,7 +15,11 @@ Please refer to \ref secModulePositioningIntro for a general introduction.
   - \ref secModulePhysPosiInterUpdate
   - \ref secModulePhysPosiInterScripting
 
+- \b Bibliography: "Stable Constrained Dynamics", Maxime Tournier, Matthieu Nesme, Benjamin Gilles, François Faure, ACM Transactions on Graphics, Proceedings of SIGGRAPH, 2015
+
 \author Thomas Lemaire - INRIA
+
+\tableofcontents
 
 \section secModulePhysPosiInterMetadata Metadata
 - \ref secFrameworkMetadataEntity
@@ -48,16 +52,24 @@ The simulation is then run in the <a href="https://www.sofa-framework.org/">SOFA
 
 the Pre-Position module can be controlled by parameters, they have reasonable default values and can be defined in the \ref secGuimoduleParam dialog. These parameters let degrade the precision of the deformation field, which is not of first interest in this module, in favor of loading time and interactivity.
 
-\subsection secModulePhysPosiInterParamBoneColEnabled Bone collision
+\subsection secModulePhysPosiInterParamBoneColEnabled bone collision
 Enable/disable bone collision
+\subsection secModulePhysPosiInterParamCapsuleEnabled articular capsule
+Enable/disable articular capsule simulation, which includes : adding <em>affine frames</em> to the capsule to better deform them, the same for ligaments entities, and lastly enable collisions between the capsule surface, the ligaments and the bones involved in that articular joint.
 \subsection secModulePhysPosiInterParamBoneColNbVertex Number of collision vertices
-Default number of closest vertices considered to avoid bone collision, if this number is too low bones can \e oscillate between two collisions. The value can also be changed during the positioning in \ref secPhysPosiInterControl
+Default number of closest vertices considered in bone, capsule and ligaments collision, if this number is too low bones can \e oscillate between two collisions. The value can also be changed during the positioning in \ref secPhysPosiInterControl. A value of 0 means all vertices are considered.
+\subsection secModulePhysPosiInterParamCapsuleNbFrames Frames per capsule
+Set the number of <em>affine frames</em> sampled for each capsule, increase this number if you think the capsules do not have enough degrees of freedom to react to collisions.
+\subsection secModulePhysPosiInterParamCustomAffine custom affine
+Enable/disable additionnal affines define in \ref secModulePhysPosiInterMetadata
 \subsection secModulePhysPosiInterParamVoxelSize voxel size
 The input HBM geometry is rasterized in a 3D grid to prepare the simulation model. This parameter controls the size of the voxels of this grid. This value can be decreased if you encounter <em>topological</em> problems in the interactive model (such as close parts being attached one to each other). This value can be increased to make the module loading faster.
 \subsection secModulePhysPosiInterParamVoxelCoarsening voxel coarsening
 After the rasterization, various computations can be run on a coarser grid to speed up even ore the module loading. A value of n means 2^n times less voxels, so 1 means no coarsening.
 \subsection secModulePhysPosiInterParamAffineDensity affine density
 This parameter controls the density of \e affine (deformable) degrees of freedom in the flesh. For this Interactive module it can be kept to 0.
+\subsection secModulePhysPosiInterParamTibiaPatella tibia/patella constraint
+Enable/disable a distance constraint between the patella (center of gravity) and the tibial tuberosity landmark (which then must be defined in the metadata)
 
 \section secModulePhysPosiInterGUI User interface
 
@@ -74,6 +86,7 @@ This module UI is composed of a \ref secDisplay3D and several toolbox windows wh
 - The simulation time step can be adjusted, increase it if you are in a hurry, reduce it when the simulation gets unstable
 - The \ref secModulePhysPosiInterParamBoneColNbVertex can be changed,
 - If \ref secModulePhysPosiInterParamBoneColEnabled are enabled, they can be turn on and off on the fly, to increase simulation frame rate.
+- The <em>Run script</em> switch triggers the execution of the lastly run python script after each simulation step (see \ref secModulePhysPosiInterScripting).
 
 \image html modulePhysPosi_simulationController.png "Positioning controller"
 \image latex modulePhysPosi_simulationController.png "Positioning controller" width=0.4\textwidth
@@ -128,13 +141,33 @@ The predictors exploit <em>a priori</em> knowledge (statistical, bibliography st
 
 \subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
 - \b Metadata: 
-  - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame)
+  - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame). You can obtain a list of these landmarks by using the \c printFrameLandmarks.py standard script, running it with arguments <em>"Spine ISB_BCS"</em> and <em>"Pelvic_skeleton ISB_BCS"</em>
+  - the \e Pelvic_skeleton entity is required
   - the \e gravity vector
+- <b>Intended use</b>: 
+  - The spine predictor is to be used as a quick and easy physiological pre-positioning tool for the spine segment.
+  - A possible workflow may be e.g. to use the spine predictor to predict a flexed forward posture and to use any other option (e.g. direct Joint angle definition or frame controller control followed by positioning) to modify the orientation of the head or cervical spine (e.g. to ensure horizontal vision), or to adapt the spinal shape locally (e.g. to a given seat).
 
-The spine predictor computes a likely shape of the spine specified as a <em>posture value</em> between a \e source and a \e target posture. Additionnaly the posture can be \e aligned on the vertical by a rotation of the pelvis. In that case a \ref secPhysPosiInterFrame is added to constrain the pelvis absolute orientation. The vertical is taken as the \e gravity vector, and if not defined, the world \e z vector is considered.
+The spine predictor computes a likely shape of the spine, in a sagittal plane defined by the pelvis, specified by a <em>posture value</em> (<em>Target posture</em> cursor in the range [-0.2 1.2]) between two known physiological source and target postures. As these postures global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
+
+Alternatively, the spine resulting from the posture value can be aligned to the initial L5 vertebra (<em>align on gravity</em> option \e off). In this case, the resulting posture is not ‘likely’ in the sense that the spinal shape is not associated with a likely global orientation of the pelvis. Nevertheless, it remains a physiologically acceptable solution among others, thus allowing to define a range of possible spinal postures while keeping the pelvis in its initial orientation.
 
 \image html modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green"
 \image latex modulePhysPosi_spinePredictor.png "Spine predictor input parameters and output target spline in green" width=0.6\textwidth
+
+Lateral flexion is controlled independently by entering angles in the \e thoraco-lumbar and \e cervical fields. Max. values for these angles are constrained by the physiological lateral Range of Motion (RoM) of the spine. Thoraco-lumbar and cervical curvature prediction are based on published kinematic coordination laws for the spine in lateral flexion. However results of this prediction (including when used in combination with the above presented interpolation in the sagittal plane) are not considered to be more ‘likely’ than others as they do not rely on reference postural knowledge.
+
+Additionally, a visual cue (colored circle) and text information is provided to the user as an indicative level of confidence for the prediction, as follows:
+- Green circle / ‘high’: this is the case when the transformation is applied in the sagittal plane, within the [0 1] interval for <em>Target posture</em> interpolation.
+- Orange circle / ‘medium’: this is the case if:
+  - The transformation is applied in the sagittal plane within the [-0.1 0] or [1 1.1] intervals for <em>Target posture</em> interpolation,
+  - OR The transformation is applied outside of the sagittal plane within the following lateral flexion RoM limits: +/- 7.4° for the cervical angle and +/- 27.7° for the TL angle.
+- Red circle / ‘low’: this is the case if:
+  - The transformation is applied in the sagittal plane within the [-0.2 -0.1[ or ]1.1 1.2] intervals for <em>Target posture</em> interpolation,
+  - OR Any other combination.
+
+If the <em>align on gravity</em> option is \e off, these levels of confidence concern only the resulting curvature of the spine and the fact that those are within measured RoMs. If it is \e on, they will also give an indication on the likeliness of the posture (i.e. including spinal curvatures and rotation of the pelvis) based on the source and target end-postures.
+
 
 \section secModulePhysPosiInterDisplay Display settings
 
@@ -174,8 +207,13 @@ The module supports specific scripting functions to access intermediate states d
 
 \subsection secModulePhysPosiInterScriptingSpecific Specific python objects
 
-TODO
+In addition to the regular PIPER scripting (see \ref pageScripting), a script run along with this module can access the currently defined controllers with these 3 python objects: <tt>jointController, landmarkController, frameController</tt>.
 
+\include scripting/pre_position_controller_info.py
+
+Also the current position of the HBM can be saved in the \ref secFrameworkHistory using the \c simulationController
+
+\include scripting/pre_position_update_model.py
 
 \section secModulePhysPosiInterHowTo How to...
 

@@ -64,47 +64,6 @@ ModuleToolWindow
                 {
                     Layout.row: 0
                     Layout.columnSpan : 2
-                    id: checkboxNuggetByDistance
-                    text : qsTr("Compute nuggets of internal flesh control points based on distance to bones")                 
-                    onClicked : 
-                    {
-                        internalNodeNuggetInput.enabled = !checked
-                        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), checked)
-                    }
-                }
-    	        Text
-                {
-                    Layout.row: 1
-                    Layout.column : 0
-    		        id: internalNodeNugget
-    		        text : qsTr("Nugget to assign to internal flesh control points on the boundary of the box: ")
-    		        fontSizeMode : Text.Fit;
-                    minimumPixelSize: 9;
-    		        horizontalAlignment : Text.AlignLeft
-    	        }
-                TextField
-                {
-                    Layout.row: 1
-                    Layout.column : 1
-                    id: internalNodeNuggetInput
-                    validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
-    		        font.pointSize : 9
-    		        horizontalAlignment : Text.AlignRight
-                    onTextChanged: {
-                        if (acceptableInput)
-                            myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), parseFloat(text))
-                        else
-                        {
-                            var a = parseFloat(text)
-                            if (a != NaN)
-                                text = -a
-                        }
-                    }
-    	        }
-                CheckBox
-                {
-                    Layout.row: 2
-                    Layout.columnSpan : 2
                     id: checkboxSkinNuggetByDistance
                     text : qsTr("Compute nuggets of skin control points based on distance to bones")                 
                     onClicked : 
@@ -115,7 +74,7 @@ ModuleToolWindow
                 }
                 Text
                 {
-                    Layout.row: 3
+                    Layout.row: 1
                     Layout.column : 0
     		        id: internalSkinNodeNugget
     		        text : qsTr("Nugget to assign to skin control points: ")
@@ -125,7 +84,7 @@ ModuleToolWindow
     	        }
                 TextField
                 {
-                    Layout.row: 3
+                    Layout.row: 1
                     Layout.column : 1
     		        id: internalSkinNodeNuggetInput
                     validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
@@ -144,7 +103,7 @@ ModuleToolWindow
     	        }
                 Text
                 {
-                    Layout.row: 4
+                    Layout.row: 2
                     Layout.column : 0
     		        id: internalBoneNodeNugget
     		        text : qsTr("Nugget to assign to bone control points: ")
@@ -154,7 +113,7 @@ ModuleToolWindow
     	        }
                 TextField
                 {
-                    Layout.row: 4
+                    Layout.row: 2
                     Layout.column : 1
     		        id: internalBoneNodeNuggetInput
                     validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
@@ -173,15 +132,7 @@ ModuleToolWindow
     	        }
                 CheckBox
                 {
-                    Layout.row: 5
-                    Layout.columnSpan : 2
-                    id: decimateControlPoints
-                    text : qsTr("Decimate control points (no neighbouring node of a control point will be a control point)")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), checked)
-                }
-                CheckBox
-                {
-                    Layout.row: 6
+                    Layout.row: 3
                     Layout.columnSpan : 2
                     id: useProgressiveKriging
                     text : qsTr("Use progressive kriging\n(If a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
@@ -190,7 +141,7 @@ ModuleToolWindow
                 CheckBox
                 {
                     id: checkboxVisualizeBoxes       
-                    Layout.row: 7
+                    Layout.row: 4
                     Layout.columnSpan : 2  
                     checked : true
                     text: "See selection boxes"         
@@ -218,10 +169,6 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
         // set default parameters 
-        checkboxNuggetByDistance.checked = true
-        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeNuggetByDistanceToBone"), true)
-        internalNodeNuggetInput.enabled = false
-        internalNodeNuggetInput.text = qsTr("-100")
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), -100)
         checkboxSkinNuggetByDistance.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeSkinNuggetByDistanceToBone"), true)
@@ -230,8 +177,6 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForSkin"), -100)
         internalBoneNodeNuggetInput.text = qsTr("0")
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForBones"), 0)
-        decimateControlPoints.checked = false
-        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("decimateControlPoints"), false)
         useProgressiveKriging.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
         adjustWindowSizeToContent();

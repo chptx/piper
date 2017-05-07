@@ -18,10 +18,10 @@
 #include <vtkDoubleArray.h>
 #include <vtkPolyData.h>
 #include <vtkCellData.h>
+#include <vtkBitArray.h>
 #include <boost/container/vector.hpp>
 #include <vtkOBBTree.h>
 #include <memory>
-typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 
 #define SELECTED_PRIMITIVES "selected_primitives"// macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1) and which are not (0).
 #define ORIGINAL_CELL_IDS "vtkOriginalCellIds" // name of arrays for mapping indices between parent-child type of meshes (child = subset of parent mesh)
@@ -30,10 +30,107 @@ typedef std::shared_ptr<vtkOBBNode> vtkOBBNodePtr;
 #define SELECTED_POINT_GROUPS "selected_groups_of_points" // macro for vtkBitArray pointData that marks points belonging to a group of points that has at least one selected point
 
 class vtkRenderer;
-class vtkBitArray;
 class vtkIntArray;
 
 namespace piper {
+    /// <summary>
+    /// Just extends the vtkOBBNode by information about neighboring OBBs
+    /// </summary>
+    /// <seealso cref="vtkOBBNode" />
+    class vtkOBBNodeWNeighbors : public vtkOBBNode
+    {
+    public:
+        vtkOBBNodeWNeighbors() : vtkOBBNode()
+        {
+        }
+
+        ~vtkOBBNodeWNeighbors() {}
+        
+        /// <summary>
+        /// Computes the coordinates of the four points that make the neighboring face of the box.
+        /// </summary>
+        /// <param name="neighborIndex">Index of the neighbor (0-5), see faceNeighbors.</param>
+        /// <param name="face">Provide a [4][3] array to fill with the x,y,z coordinates of the four points. There is no special order of the four points.</param>
+        void GetBoundaryFace(int neighborIndex, double face[4][3])
+        {
+            // let's compute all the points
+            double points[8][3];
+            for (int i = 0; i < 3; i++)
+            {
+                // 0-3 -> corner + second and third axes in counter clockwise orientation, 4-7 the opposite face
+                points[0][i] = Corner[i];
+                points[1][i] = Corner[i] + Axes[2][i]; 
+                points[2][i] = Corner[i] + Axes[1][i] + Axes[2][i];
+                points[3][i] = Corner[i] + Axes[1][i];
+                for (int j = 4; j < 8; j++)
+                    points[j][i] = points[j - 4][i] + Axes[0][i];
+            }
+            switch (neighborIndex)
+            {
+            case 0: // neighbor along first axis -> 5, 4, 7, 6
+                for (int i = 0; i < 3; i++)
+                {
+                    face[0][i] = points[5][i];
+                    face[1][i] = points[4][i];
+                    face[2][i] = points[7][i];
+                    face[3][i] = points[6][i];
+                }
+                break;
+            case 1: // against first axis -> 0, 1, 2, 3
+                for (int i = 0; i < 3; i++)
+                {
+                    for (int j = 0; j < 4; j++)
+                        face[j][i] = points[j][i];
+                }
+                break;
+            case 2: // along second axis -> 3, 2, 6, 7
+                for (int i = 0; i < 3; i++)
+                {
+                    face[0][i] = points[3][i];
+                    face[1][i] = points[2][i];
+                    face[2][i] = points[6][i];
+                    face[3][i] = points[7][i];
+                }
+                break;
+            case 3: // against second axis -> 1, 0, 4, 5
+                for (int i = 0; i < 3; i++)
+                {
+                    face[0][i] = points[1][i];
+                    face[1][i] = points[0][i];
+                    face[2][i] = points[4][i];
+                    face[3][i] = points[5][i];
+                }
+                break;
+            case 4: // along third axis -> 1, 5, 6, 2
+                for (int i = 0; i < 3; i++)
+                {
+                    face[0][i] = points[1][i];
+                    face[1][i] = points[5][i];
+                    face[2][i] = points[6][i];
+                    face[3][i] = points[2][i];
+                }
+                break;
+            case 5: // against third axis -> 4, 0, 3, 7
+                for (int i = 0; i < 3; i++)
+                {
+                    face[0][i] = points[4][i];
+                    face[1][i] = points[0][i];
+                    face[2][i] = points[3][i];
+                    face[3][i] = points[7][i];
+                }
+                break;
+            }
+        }
+
+        // for each face, pointer to the neighbor - is not computed automatically, always check for nullptr!
+        // order by the axes - 0 & 1 are along and against axes[0], 2 & 3 along and against axes[1], 4 & 5 along and against axes[2]
+        // BUT be aware that algorithms from VTK that work with box might change the order of the axes but not reorder the neighbors!
+        std::vector<std::shared_ptr<vtkOBBNodeWNeighbors>> faceNeighbors[6];
+
+        vtkIdType ID; // identifier of this box. this is not used or maintained in any way inside this class - use it as you see fit
+    };
+
+    typedef std::shared_ptr<vtkOBBNodeWNeighbors> vtkOBBNodePtr;
 
     const int IS_PRIMITIVE_SELECTED = 1;
     const int IS_NOT_PRIMITIVE_SELECTED = 0;

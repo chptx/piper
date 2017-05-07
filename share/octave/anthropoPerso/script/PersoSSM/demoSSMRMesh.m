@@ -307,7 +307,7 @@ end
 %
 % 1. LOAD THE (MESHES) CONFIGURATIONS
 % ======================================
-% % addpath([databaseDir,'\Tools']);
+% % addpath([databaseDir,'/Tools']);
 %
 if isOctave
     if ~existPackage('io')

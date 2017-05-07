@@ -359,11 +359,18 @@ public:
     std::vector<Coord> const& value() const { return m_value; }
     void setValue(std::vector<Coord> const& value) { m_value = value; }
 
+    // name of the subset of control points to which this point belongs
+    void setSubsetName(std::string subname) { m_subsetName = subname; }
+    std::string const& subsetName() const { return m_subsetName; }
+
     void parseXml(const tinyxml2::XMLElement* element);
     virtual void serializeXml(tinyxml2::XMLElement* element) const;
 
 protected:
     std::vector<Coord> m_value;
+    // usually will be paired with source InteractionControlPoint that has name == to m_name, 
+    // and subset of the InteractionControlPoint to which this point belong will have name == m_subsetName
+    std::string m_subsetName; 
     virtual void doConvertToUnit(units::Length targetLengthUnit);
 };
 

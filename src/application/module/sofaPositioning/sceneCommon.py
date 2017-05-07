@@ -47,6 +47,11 @@ def dofToTargetIndex(dofIndex, mask):
     return None
 
 def init(moduleName) :
+    global simulationController, jointController, landmarkController, frameController
+    simulationController=None
+    jointController=None
+    landmarkController=None
+    frameController = None
     global currentModule
     currentModule = moduleName
     jointControllers.clear()
@@ -177,6 +182,9 @@ def addAnatomicalFrames():
     piper.app.logInfo("{0} anatomical frames added".format(len(addedFrames)))
     if len(addedFrames): piper.app.logDebug(", ".join(addedFrames))
 
+#
+# TODO: better way to define spine, using joint centers (or ISB JCS if available ?) instead of vertebrae centers
+#
 def addSpineReferencePoints():
     global spine
     spine = None
@@ -185,24 +193,6 @@ def addSpineReferencePoints():
     allInput=""
     allIndexPairs=""
     i=0
-#    for name,joint in scene.model.genericJoints.iteritems():
-#        if piper.anatomyDB.isEntityPartOf(joint.solids[0].id, "Vertebral_column", True) and piper.anatomyDB.isEntityPartOf(joint.solids[1].id, "Vertebral_column", True) :
-#            vertebraList.append(name)
-#            mapping = scene.joints[joint.id].mapping
-#            for offsetNode in mapping.input.split(" "):
-#                refName = name+"_"+str(i)
-#                path = offsetNode[1:]
-#                print "DEBUG", path
-#                node = mapping.getContext().getChild(path)
-#                print "DEBUG", node
-#                if spine is None:
-#                    spine = ContactMapping.StructuralAPI.ContactObject()
-#                    spine.node = node.createChild("spine")
-#                else :
-#                    node.addChild(spine.node)
-#                allInput += offsetNode + " "
-#                allIndexPairs += str(i) + " 0 "
-#                i+=1
 
     for name,rigid in scene.rigids.iteritems():
         if piper.anatomyDB.isEntityPartOf(name, "Vertebral_column", True):

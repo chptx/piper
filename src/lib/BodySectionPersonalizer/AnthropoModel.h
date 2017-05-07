@@ -13,9 +13,10 @@
 
 #include "AnthropoComponent.h"
 #include "ComponentSegment.h"
-#include "kriging/KrigingPiperInterface.h"
+#include "kriging/IntermediateTargetsInterface.h"
 
 #include <map>
+
 
 namespace piper {
 
@@ -32,9 +33,18 @@ namespace piper {
 
         class ANTHROPOMODEL_EXPORT AnthropoModel {
         public:
-            AnthropoModel() : m_hbm(nullptr) {};
-            AnthropoModel(piper::hbm::HumanBodyModel* hbmref);
+            AnthropoModel();
+            AnthropoModel(std::shared_ptr<IntermediateTargetsInterface> krigInterface) : m_hbm(nullptr), m_krigingInterface(krigInterface) {}
+            AnthropoModel(piper::hbm::HumanBodyModel* hbmref, std::shared_ptr<IntermediateTargetsInterface> krigInterface);
             void setModel(piper::hbm::HumanBodyModel* hbmref);
+            
+            /// <summary>
+            /// Sets the interface to use for kriging. If not set through the constructor or this method, AnthropoModel will create its own.
+            /// </summary>
+            /// <param name="krigI">The kriging interface to use. If it is NULL, it is ignored and not set.</param>
+            void setKrigingInterface(std::shared_ptr<IntermediateTargetsInterface> krigI);
+            std::shared_ptr<IntermediateTargetsInterface> getKrigingInterface() { return m_krigingInterface; }
+
             void resetModel();
             void read(std::string const& file);
             void write(std::string const& file);
@@ -114,9 +124,30 @@ namespace piper {
             std::list<std::string> setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets);
             std::set<std::string> getRootComponentName() const;
 
-            void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget);
-            void applyDeformation(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes, double nugget=0.0);
-            void initDeformation(double nugget = 0.0);
+
+
+            /// <summary>
+            /// Gets the control points.
+            /// </summary>
+            /// <param name="controlPointsSource">This container will be filled with source positions.</param>
+            /// <param name="controlPointsTarget">This container will be filled with target positions.</param>
+            /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
+            /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
+            /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
+            void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget,
+                unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
+            
+            /// <summary>
+            /// Gets the control points, including the use_skin and use_bone parameters.
+            /// </summary>
+            /// <param name="controlPointsSource">This container will be filled with source positions.</param>
+            /// <param name="controlPointsTarget">This container will be filled with target positions.</param>
+            /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
+            /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
+            /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
+            void getControlPoints(hbm::InteractionControlPoint& controlPointsSource, hbm::InteractionControlPoint& controlPointsTarget,
+                unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
+
             void clearTargetsValue();
 
             // get source free landmarks  coordinates on current hbm
@@ -129,6 +160,23 @@ namespace piper {
 
              
 
+            
+            /// <summary>
+            /// Gathers source and target control points from all components and sets them to the kriging interface.
+            /// Relies on the m_sourceCPsValid/m_targetCPsValid flags - only updates sources/targets if the flags are false
+            /// </summary>
+            void updateControlPoints();
+
+            void resetTargets();
+            void resetSources();
+                        
+            /// <summary>
+            /// Sets the nugget to use for all control points.
+            /// </summary>
+            /// <param name="nugget">The nugget.</param>
+            void setGlobalNugget(double nugget);
+
+                        
         private:
             piper::hbm::HumanBodyModel* m_hbm;
             ComponentList m_bodysegment, m_bodysection;
@@ -138,9 +186,11 @@ namespace piper {
             //height scaling
             double m_targetHeight;
             std::string m_controlpointset;
-            KrigingPiperInterface m_kriging;
+            std::shared_ptr<IntermediateTargetsInterface> m_krigingInterface;
+            bool m_sourceCPsValid = false, m_targetCPsValid = false;
             std::map<std::string, piper::hbm::Coord> freeland_source;
             std::map<std::string, Landmarkconstraint> freeland_target, m_segment_landmarks;
+            double m_globalNugget = 0;
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);
@@ -149,13 +199,12 @@ namespace piper {
             void AnthropoComponentSerializeXml(AnthropoComponentType const& AnthropoComponent, tinyxml2::XMLElement* xmlAnthropoModel) const
             {
                 tinyxml2::XMLElement* xmlComponent = xmlAnthropoModel->GetDocument()->NewElement("anthropoComponent");
-                xmlComponent->SetAttribute("type", AnthropoComponentType_str[(unsigned int)AnthropoComponent->type()].c_str());
+                xmlComponent->SetAttribute("type", AnthropoComponentType_str.at(AnthropoComponent->type()).c_str());
                 AnthropoComponent->serializeXml(xmlComponent);
                 xmlAnthropoModel->InsertEndChild(xmlComponent);
             }
 
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);
-
             
         };
 

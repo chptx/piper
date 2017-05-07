@@ -54,7 +54,7 @@ ModuleLayout
 					}
 				}
 			}
-			RowLayout
+			/*RowLayout
 			{
 				GroupBox
 				{
@@ -69,8 +69,7 @@ ModuleLayout
 					ColumnLayout
 					{
 						anchors.fill: parent
-						//Layout.fillWidth: true
-						/*
+						//Layout.fillWidth: true						
 						ModuleToolWindowButton
 						{
 							id: anthroPersoChildTool
@@ -82,8 +81,7 @@ ModuleLayout
 							checkable: true
 							Layout.fillWidth: true						
 							exclusiveGroup: scalingToolsGroup
-						}
-						*/
+						}						
 						ModuleToolWindowButton
 						{
 							text:"\&Apply anthropometry  "
@@ -95,7 +93,7 @@ ModuleLayout
 						}
 					}
 				}
-			}
+			}*/
 		}
 		ColumnLayout
 		{

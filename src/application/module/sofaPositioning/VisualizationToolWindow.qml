@@ -14,7 +14,7 @@ ModuleToolWindow {
     title: "Display"
 
     function init() {
-        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkinOpacity", skinOpacity.value);
+        sofaScene.sofaPythonInteractor.call("displayController", "setShowSkinOpacity", skinOpacity.value);
         // start with capsules mesh displayed only if they are simulated
         if (physPositioningInteractiveAction.text === currentModuleName)
             capsuleCheckBox.checked = moduleParameter.PhysPosiInter_capsuleEnabled;
@@ -52,7 +52,7 @@ ModuleToolWindow {
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
                     onCheckedStateChanged: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBones", checkedState)
+                        sofaScene.sofaPythonInteractor.call("displayController", "setShowBones", checkedState)
                     }
                     ToolTip {
                         text: "Show/Wireframe/Hide bones mesh"
@@ -64,7 +64,7 @@ ModuleToolWindow {
                     partiallyCheckedEnabled: true
                     checkedState:  Qt.Checked
                     onCheckedStateChanged: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "capsule", checkedState);
+                        sofaScene.sofaPythonInteractor.call("displayController", "setShow", "capsule", checkedState);
                     }
                     ToolTip {
                         text: "Show/Wireframe/Hide capsules mesh"
@@ -75,7 +75,7 @@ ModuleToolWindow {
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
                     onCheckedStateChanged: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "ligament", checkedState);
+                        sofaScene.sofaPythonInteractor.call("displayController", "setShow", "ligament", checkedState);
                     }
                     ToolTip {
                         text: "Show/Wireframe/Hide ligaments mesh"
@@ -94,7 +94,7 @@ ModuleToolWindow {
                     partiallyCheckedEnabled: true
                     checkedState: Qt.Checked
                     onCheckedStateChanged: {
-                        sofaScene.sofaPythonInteractor.call("displayInteractor", "setShow", "skin", checkedState);
+                        sofaScene.sofaPythonInteractor.call("displayController", "setShow", "skin", checkedState);
                     }
                     ToolTip {
                         text: "Show/Wireframe/Hide skin mesh"
@@ -111,7 +111,7 @@ ModuleToolWindow {
                         value: settings.skinOpacity
                         onValueChanged: {
                             if (sofaScene.ready)
-                                sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSkinOpacity", value);
+                                sofaScene.sofaPythonInteractor.call("displayController", "setShowSkinOpacity", value);
                         }
                         ToolTip {
                             text: "Set skin opacity (0:transparent, 1:opaque)"
@@ -128,7 +128,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Anatomical frames"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowAnatomicalFrames", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowAnatomicalFrames", checked)
                     ToolTip {
                         text: "Show/Hide ISB anatomical frames computed from the landmarks"
                     }
@@ -136,7 +136,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Joint frames"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowJointsOffset", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowJointsOffset", checked)
                     ToolTip {
                         text: "Show/Hide the robotic joint frames (2 frames per joint)"
                     }
@@ -144,7 +144,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "World frames"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowWorldFrames", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowWorldFrames", checked)
                     ToolTip {
                         text: "Show/Hide the world origin frame"
                     }
@@ -153,7 +153,7 @@ ModuleToolWindow {
                     id: landmarkItem
                     text: "Landmarks"
                     checked: false
-                    onCheckedChanged: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowLandmarks", checked)
+                    onCheckedChanged: sofaScene.sofaPythonInteractor.call("displayController", "setShowLandmarks", checked)
                     ToolTip {
                         text: "Show/Hide the available landmarks"
                     }
@@ -169,7 +169,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Bone frames"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowBonesRigids", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowBonesRigids", checked)
                     ToolTip {
                         text: "Show/Hide all bones rigid frame (inertia frame)"
                     }
@@ -177,7 +177,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Soft tissue affines"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSofTissueAffines", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowSofTissueAffines", checked)
                     ToolTip {
                         text: "Show/Hide all affine frames (sampled in the flesh, custom frames, capsule frames)"
                     }
@@ -185,7 +185,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Contact violation"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowSlidingContact", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowSlidingContact", checked)
                     ToolTip {
                         text: "Show/Hide line segments representing sliding contacts distance violation"
                     }
@@ -193,7 +193,7 @@ ModuleToolWindow {
                 CheckBox {
                     text: "Normals"
                     checked: false
-                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowNormals", checked)
+                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowNormals", checked)
                     ToolTip {
                         text: "Show/Hide nodes normal of the displayed meshes"
                     }
@@ -202,7 +202,7 @@ ModuleToolWindow {
 //                CheckBox {
 //                    text: "Integration points"
 //                    checked: false
-//                    onClicked: sofaScene.sofaPythonInteractor.call("displayInteractor", "setShowGaussPoint", checked)
+//                    onClicked: sofaScene.sofaPythonInteractor.call("displayController", "setShowGaussPoint", checked)
 //                }
             }
         }

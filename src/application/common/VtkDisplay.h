@@ -18,14 +18,12 @@
 #include "VtkMouseInteract.h"
 
 #include "QVTKFramebufferObjectItem.h"
-#include <QObject>
-#include <QString>
-#include <QQmlApplicationEngine>
-#include <QFutureWatcher>
 
 #include <vtkCamera.h>
 #include <vtkScalarsToColors.h>
 #include <vtkPlane.h>
+
+#include <QFutureWatcher>
 
 namespace piper {
 
@@ -501,6 +499,12 @@ namespace piper {
         void SelectMeshNode(int pickPosition[2], PICK_APPENDING_STYLE append);
         
         /// <summary>
+        /// Gets the names of actors that have some nodes selected.
+        /// </summary>
+        /// <returns>A list of actors that have at least one node selected.</returns>
+        std::vector<std::string> GetActorsWithSelectedNodes();
+        
+        /// <summary>
         /// Selects a point that is represented as a glyph (using vtkGlyph3DMapper) based on a dataset that is an input to this mapper.
         /// The results of the selectino are stored in the SELECTED_PRIMITIVES point array of the input dataset.
         /// If the selected actor is a ladnmark-by-points actor (it has a non-NULL FEModelVTK assigned), the FEModelVTK will be used to find other points
@@ -529,17 +533,19 @@ namespace piper {
 		/// <summary>
         /// Sets everything that is neccessary for a given model for its cells to be colored according to a specified scalar array.
 		/// </summary>
-		/// <param name="name">The name of the model. If a model with this name is not found in this VtkDisplay, nothing will happen.
-        /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
         /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
-        /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
+        /// If the actor's mapper's input does not have <c>scalarArrayName</c> array, nothing will happen.</param>
+        /// <param name="usePointData">If set to <c>true</c>, the <c>scalarArrayName</c> array must be a pointData array,
+        /// otherwise it must be a cellData array. Basically this defines whether the scalars are defined per element or per point.</param>
+		/// <param name="actorName">The name of the actor. If a model with this name is not found in this VtkDisplay, nothing will happen.
+        /// If no name is specified, coloring will be turned on for every model in the scene - i.e. only for active actors, not all registered actors.</param>
 		/// <param name="lut">A binary LUT with the color mapping you want to use.
 		/// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to 
         /// render the rest. </param>
         /// <param name="updateBlanked">If set to <c>true</c>, the scalar arrays of actors that were created by blanking
         /// will be first updated according to values in the original dataset.</param>
-        void HighlightElementsByScalars(std::string name = "",
-            std::string scalarArrayName = SELECTED_PRIMITIVES, vtkSmartPointer<vtkScalarsToColors> lut = 0, bool updateBlanked = true);
+        void HighlightElementsByScalars(std::string scalarArrayName, bool usePointData, std::string actorName = "",
+            vtkSmartPointer<vtkScalarsToColors> lut = 0, bool updateBlanked = true);
        
         /// <summary>
         /// Creates a small sphere around each point of the actor's mapper's input data and set it for rendering.
@@ -1090,10 +1096,12 @@ public:
         /// <param name="actor">The actor.</param>
         /// <param name="scalarArrayName">Name of the scalar array to use for coloring the . 
         /// If the actor's mapper's input does not have "scalarArrayName" array for cells, nothing will happen.</param>
+        /// <param name="usePointData">If set to <c>true</c>, the <c>scalarArrayName</c> array must be a pointData array,
+        /// otherwise it must be a cellData array. Basically this defines whether the scalars are defined per element or per point.</param>
         /// <param name="lut">A binary LUT with the color mapping you want to use.
         /// If you do not provide one, a default one will be created, using the colorOfSelection to render selected cells and the original color of the model to
         /// render the rest.</param>
-        void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, vtkSmartPointer<vtkScalarsToColors> lut = 0);
+        void highlightElementsByScalars(vtkSmartPointer<VtkDisplayActor> actor, std::string scalarArrayName, bool usePointData, vtkSmartPointer<vtkScalarsToColors> lut = 0);
         
         /// <summary>
         /// Goes reccursively up the blanking hierarchy and updates the children cell scalar array based on the values in the original parent using the pedigree cell IDs.

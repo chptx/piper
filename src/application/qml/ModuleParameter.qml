@@ -433,15 +433,16 @@ Dialog {
             id: tabKriging
             title: "Kriging"
             active: true
-
             property var help_param_Kriging : [
-                "",
+                "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
                 "Maximum amount of control points per box (box will be splitted if it has more)",
                 "Maximum amount of all points per box (box will be splitted if it has more)",
-                "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)"
+                "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
+                "Precision of the approximation of geodesic distance, the lower the more precise, but will take longer to compute. Takes values 1 to number of points on the skin.",
             ]
 
-            ScrollView {
+            ScrollView 
+            {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.margins: 5
@@ -450,87 +451,101 @@ Dialog {
                     param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
                     param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
                     param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
+                    param_Kriging_geoPrecision.text = moduleParameter.Kriging_geoPrecision;
                 }
                 GridLayout
                 {
                     id: layout_param_kriging
-                     columns: 3
-                     Label
-                     {
-                         Layout.alignment: Qt.AlignRight
-                         Layout.row: 0
-                         text : qsTr("Default nugget:")
-                         horizontalAlignment : Text.AlignRight
-                     }
-                     TextField
-                     {
-                         id: param_Kriging_defaultNugget
-                         horizontalAlignment : Text.AlignLeft
-                         textColor: acceptableInput ? "black" : "red"
-                         validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
-                         onTextChanged:
-                         {
-                             if (acceptableInput)
-                                 moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
-                         }
-                     }
-                     Label
-                     {
-                         Layout.alignment: Qt.AlignRight
-                         Layout.row: 1
-                         text : "Maximum points per box:"
-                     }
-                     TextField
-                     {
-                         id: param_Kriging_splitThresholdCP
-                         horizontalAlignment : Text.AlignRight
-                         validator: IntValidator {bottom: 0; }
-                         onTextChanged:
-                         {
-                             if (acceptableInput)
-                                 moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
-                         }
-                     }
-                     Label
-                     {
-                         Layout.alignment: Qt.AlignRight
-                         Layout.row: 2
-                         text : "Maximum total points:"
-                     }
-                     TextField
-                     {
-                         id: param_Kriging_splitThresholdAP
-                         validator: IntValidator {bottom: 0; }
-                         horizontalAlignment : Text.AlignRight
-                         onTextChanged :
-                         {
-                             if (acceptableInput)
-                                 moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
-                         }
-                     }
-                     LabeledSlider
-                     {
-                         id : param_Kriging_splitBoxOverlap
-                         Layout.alignment: Qt.AlignRight
-                         Layout.row: 3
-                         Layout.columnSpan : 2
-                         sliderMaxValue: 0.49
-                         sliderMinValue: 0.0
-                         sliderStep: 0.01
-                         sliderText: "Overlap of splitted boxes:"
-                         sliderValue:  moduleParameter.Kriging_splitBoxOverlap
-                         onSliderValueModified:
-                         {
-                             moduleParameter.Kriging_splitBoxOverlap = sliderValue
-                         }
-                     }
-                     Item {
-                         Layout.row: 4
-                         Layout.fillHeight: true
-                     }
-                     Component.onCompleted: {
-                         initParameterHelp(layout_param_kriging, help_param_Kriging, 0);
-                     }
+                    columns: 3
+                    Label
+                    {
+                        Layout.alignment: Qt.AlignRight
+                        Layout.row: 0
+                        text : qsTr("Default nugget:")
+                    }
+                    TextField
+                    {
+                        id: param_Kriging_defaultNugget
+                        horizontalAlignment : Text.AlignLeft
+                        textColor: acceptableInput ? "black" : "red"
+                        validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                        onTextChanged:
+                        {
+                            if (acceptableInput)
+                                moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
+                        }
+                    }
+                    Label
+                    {
+                        Layout.alignment: Qt.AlignRight
+                        Layout.row: 1
+                        text : "Maximum points per box:"
+                    }
+                    TextField
+                    {
+                        id: param_Kriging_splitThresholdCP
+                        validator: IntValidator {bottom: 0; }
+                        onTextChanged:
+                        {
+                            if (acceptableInput)
+                                moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
+                        }
+                    }
+                    Label
+                    {
+                        Layout.alignment: Qt.AlignRight
+                        Layout.row: 2
+                        text : "Maximum total points:"
+                    }
+                    TextField
+                    {
+                        id: param_Kriging_splitThresholdAP
+                        validator: IntValidator {bottom: 0; }
+                        onTextChanged :
+                        {
+                            if (acceptableInput)
+                                moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
+                        }
+                    }
+                    LabeledSlider
+                    {
+                        id : param_Kriging_splitBoxOverlap
+                        Layout.alignment: Qt.AlignRight
+                        Layout.row: 3
+                        Layout.columnSpan : 2
+                        sliderMaxValue: 0.49
+                        sliderMinValue: 0.0
+                        sliderStep: 0.01
+                        sliderText: "Overlap of splitted boxes:"
+                        sliderValue:  moduleParameter.Kriging_splitBoxOverlap
+                        onSliderValueModified:
+                        {
+                            moduleParameter.Kriging_splitBoxOverlap = sliderValue
+                        }
+                    }
+                    Label
+                    {
+                        Layout.alignment: Qt.AlignRight
+                        Layout.row: 4
+                        text : "Topological distance precision:"
+                    }
+                    TextField
+                    {
+                        id: param_Kriging_geoPrecision
+	                    validator: DoubleValidator {bottom: 1.01; }
+                        onTextChanged :
+                        {
+                            if (acceptableInput)
+                                moduleParameter.Kriging_geoPrecision = parseFloat(text);
+                        }
+                    }
+                    Item{
+                        Layout.row: 5
+                        Layout.fillHeight : true
+                    }
+                    Component.onCompleted: {
+                        initParameterHelp(layout_param_kriging, help_param_Kriging, 0);
+                    }
                 }
             }
         }
@@ -539,6 +554,12 @@ Dialog {
             id: tabShape
             title: "Shape"
             active: true
+
+            property var help_param_Shape : [
+                "Number of point handles sampled on the skin.",
+                "Default stiffness for point handle targets.",
+                "Skin triangular FEM Young Modulus."
+            ]
 
             ScrollView {
                 anchors.top: parent.top
@@ -591,6 +612,9 @@ Dialog {
                              moduleParameter.PhysScale_skinYoungModulus = value;
                          }
                      }
+                }
+                Component.onCompleted: {
+                    initParameterHelp(layout_param_shape, help_param_Shape, 0);
                 }
             }
         }

@@ -128,7 +128,7 @@ namespace piper {
 		return axes;
 	}
 
-	vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::normalFrame(Coord coord){
+	vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::normalFrame(hbm::Coord coord){
 		double nodeorigin[3] = { 1, 0, 0 };
 		double nodefirstdir[3] = { 0, 1, 0 };
 		double nodeseconddir[3] = { 0, 0, 1 };
@@ -219,6 +219,7 @@ namespace piper {
 
         pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
         pointHighlight->SetInputData(sourceData);
+        pointHighlight->SetScaleModeToNoDataScaling();
 
         return pointHighlight;
 	}
@@ -385,7 +386,7 @@ namespace piper {
 
     vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(double boxOrigin[3], double boxAxes[3][3])
     {
-        vtkOBBNodePtr obb = std::make_shared<vtkOBBNode>();
+        vtkOBBNodePtr obb = std::make_shared<vtkOBBNodeWNeighbors>();
         for (int i = 0; i < 3; i++)
         {
             obb->Axes[i][0] = boxAxes[i][0];

@@ -6,7 +6,7 @@
 
 The followings steps are typically required to import a Finite Element Human Body model (HBM) in the PIPER application:
 \li Step 1: check that a format rules file (.pfr) exists for the considered finite element format (if not, see \ref pageMultiformatParser to define a new one). This is required to parse the finite element files.
-\li Step 2: prepare the Finite Element Human Body Model (\ref preparation). Typically, the preparation consists in creating  groups of finite element entities corresponding to anatomical or PIPER components. For example, the user could create a group of all FE parts constituting the femur. These are stored in the native finite element format.
+\li Step 2: prepare the Finite Element Human Body Model. Typically, the preparation consists in creating  groups of finite element entities corresponding to anatomical or PIPER components. For example, the user could create a group of all FE parts constituting the femur. These are stored in the native finite element format.
 \li Step 3: define model metadata in the description model file (\ref modeldescr). Typically, groups prepared in the previous step are associated to PIPER entities (.pmr file).
 
 Step 2 and Step 3 are detailed after the summary table below.
@@ -30,7 +30,7 @@ The following PIPER components can be described:
 \li \ref entity
 \li \ref joint
 \li \ref landmark
-\li \ref controlpoints
+\li \ref secHbmControlpoints
 \li \ref parameter
 
 If groups or FE entity are created specifically to be associated with these PIPER components, it is suggested to store them in separate include files of the FE format (see the example of the child model).
@@ -320,9 +320,9 @@ The "hbm_parameter" element allows to gather parameters parsed with keyword form
 
 There is no specific model preparation for this element.
 
-\subsection controlpoints "Control Points" element
+\subsection secHbmControlpoints "Control Points" element
 
-To define an ordered set of control points to be used as source control points in \ref modulekriging.
+To define an ordered set of control points to be used as source control points in \ref modulekriging. Each set of control points must have a name (any unique string) and role ("source" or "target") attributes. There are several allowed formats for defining the coordinates of the control points, as shown on the example below: they can be defined either by a keyword or directly as a set of point coordinates, with or without IDs. Regardless of the coordinate definition, each set can also have a weight (\ref secKrigingNugget) and a \ref secKrigingAssociation parameters, as shown on the "control_points_2" set. 
 \code{.xml}	
 <controlPoint name="control_point_0" role="source">
     <keyword kw="*NODE">
@@ -334,7 +334,27 @@ To define an ordered set of control points to be used as source control points i
         <id>6120127 5106751 5106946 35000357</id>
     </keyword>
 </controlPoint> 
+<controlPoint name="control_point_2" role="source">
+    <coord>
+    23        -43.3839         20.0958         225.346
+    24         -65.291               0         229.255
+    25        -21.7513               0         222.236
+    26        -43.3839        -20.0958         225.346
+    27        -26.8911               0         193.384
+    </coord>
+	<weight>-20 -20 -20 -45 -45</weight>
+    <as_bones>1 1 1 0 0</as_bones>
+    <as_skin> 0 0 0 1 1</as_skin>
+</controlPoint> 
+<controlPoint name="control_point_3" role="target">
+    <coordfix>
+    -10 20 30
+    -20 30 40
+	-10 38 74
+    -20 12 11
+	-12 23 42
+    </coordfix>
+</controlPoint>
 \endcode
-
 
 */

@@ -4,8 +4,8 @@
 #include <QObject>
 
 #include "BodySectionPersonalizer/AnthropoModel.h"
-#include "common/VtkDisplayHighlighters.h"
 #include "common/MetaViewManager.h"
+#include "common/KrigingDisplay.h"
 
 const unsigned int ANTHROPO_COLOR_SOURCE_UNSELECTED = 0xFFFFFFFF;
 const unsigned int ANTHROPO_COLOR_SOURCE_SELECTED_1 = 0xFFFF0000;
@@ -32,7 +32,7 @@ namespace piper {
         *
         * \author Erwan Jolivet \date 2016
         */
-        class AnthropoModelDisplay : public QObject {
+        class AnthropoModelDisplay : public kriging::KrigingDisplay {
             Q_OBJECT
 
         public:
@@ -63,7 +63,6 @@ namespace piper {
             Q_INVOKABLE void highlightSourceSegmentViaPoint(QString const& name, int const& n, bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSegmentLandmark(QString const& name, bool refreshDisplay);
             Q_INVOKABLE void highlightSourceSection(QString const& name, bool refreshDisplay);
-            Q_INVOKABLE void displayPreview(bool const& visible, bool refreshDisplay, bool forcereset=false);
             //
             //           
             Q_INVOKABLE void updateHighlight(bool refreshDisplay=false);
@@ -85,16 +84,10 @@ namespace piper {
 
         private:
             AnthropoModel& m_anthropomodel;
-            VtkDisplay& m_display;
             //std::set<std::string> drawnLandmark;
             std::map<std::string, std::vector<std::string>> drawnHightlight;
             std::string highlightLandmark, highlightcomp, highlightDimensionComp;
-            std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
-            bool m_previewValid = false;
-            hbm::Nodes preview_source, preview_target;
 
-            void initPreview();
-            void updatePreview(bool forcereset = false);
             void AddGroupOfPoints(hbm::VCoord const& vcoord, std::string const& nameactor);
             void AddGroupOfPoints(Eigen::Matrix3Xd const& vcoord, std::string const& nameactor);
             void clearHighlight();

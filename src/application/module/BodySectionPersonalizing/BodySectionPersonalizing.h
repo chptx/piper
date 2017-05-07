@@ -1,9 +1,8 @@
 #include "hbm/HumanBodyModel.h"
 #include "BodySectionPersonalizer/AnthropoModel.h"
-#include "common/VtkDisplay.h"
+#include "AnthropoModelDisplay.h"
 #include "AnthropoTree.h"
-
-#include <vtkAxesActor.h>
+#include "module/kriging/Kriging.h"
 
 #include <QObject>
 #include <QString>
@@ -270,6 +269,9 @@ namespace piper {
                 // list of set of control points defined on hbm
                 Q_PROPERTY(QStringList hbmcontrolpoints READ hbmcontrolpoints NOTIFY hbmcontrolpointsChanged)
 
+                Q_PROPERTY(piper::anthropometricmodel::AnthropoModelDisplay* anthroDisplay READ anthroDisplay)
+                Q_PROPERTY(piper::kriging::Kriging* kriging READ kriging)
+
                 Q_PROPERTY(AnthropoTreeProxy* anthropoTree READ anthropoTree NOTIFY anthropoModelChanged)
 
                 //COMPONENT
@@ -303,18 +305,19 @@ namespace piper {
                 Q_PROPERTY(ModelTableCombo* modelDimensionSection READ modelDimensionSection NOTIFY modelDimensionSectionChanged)
                 Q_PROPERTY(ModelAssBodySection* modelDimensionCompSection READ modelDimensionCompSection NOTIFY modelDimensionCompSectionChanged)
                 Q_PROPERTY(ModelAssBodySection* modelDimensionCompSegment READ modelDimensionCompSegment NOTIFY modelDimensionCompSegmentChanged)
-                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentComponentChanged)
+                Q_PROPERTY(QString currentBodyDim READ currentBodyDim WRITE setCurrentBodyDim NOTIFY currentBodyDimChanged)
 
 				//source target
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySectionSourceTarget READ bodySectionSourceTarget NOTIFY bodySectionSourceTargetChanged)
                 Q_PROPERTY(BodyDimensionSourceTargetTable* bodySegmentSourceTarget READ bodySegmentSourceTarget NOTIFY bodySegmentSourceTargetChanged)
-                
+                Q_PROPERTY(QString currentBodyDimTarget READ currentBodyDimTarget WRITE setCurrentBodyDimTarget NOTIFY currentBodyDimTargetChanged)
+
                 /*!
                 *  \brief double property for target height
                 *
                 */
                 Q_PROPERTY(QString targetHeight READ targetHeight WRITE setTargetHeight NOTIFY targetHeightChanged)
-
+                
         public:
             BodySectionPersonalizing();
             ~BodySectionPersonalizing();
@@ -322,8 +325,8 @@ namespace piper {
             Q_INVOKABLE void InitModuleData();
             Q_INVOKABLE void importAnthropoModel(QUrl filename);
             Q_INVOKABLE void exportAnthropoModel(QUrl filename);
-            Q_INVOKABLE void setResultinHistory(QString const& historyName);
             Q_INVOKABLE bool isAnthropoModelDefined() const;
+            Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
 
 
 			// get PROPERTY RELATED TO HBM in CONTEXT
@@ -341,8 +344,6 @@ namespace piper {
             Q_INVOKABLE void setCurrentComponentParent(QString const& componentparent);
             Q_INVOKABLE void setPosition(const double &value);
             Q_INVOKABLE void setControlPointOnParent(const bool &value);
-            Q_INVOKABLE void setUseBone(const double &value);
-            Q_INVOKABLE void setUseSkin(const double &value);
             Q_INVOKABLE void setCenterScaleOnParent(const bool &value);
             Q_INVOKABLE void deleteComponent(QString const& sectionname);
             Q_INVOKABLE void deleteComponentAndChild(QString const& sectionname);
@@ -384,7 +385,8 @@ namespace piper {
             Q_INVOKABLE ModelTableCombo* modelDimensionSection();
             Q_INVOKABLE ModelAssBodySection* modelDimensionCompSegment();
             Q_INVOKABLE ModelAssBodySection* modelDimensionCompSection();
-			Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
+            Q_INVOKABLE void setCurrentBodyDim(QString const& dimname);
+            Q_INVOKABLE void setCurrentBodyDimTarget(QString const& dimname);
             Q_INVOKABLE void setBodydimType(QString const& dimname, QString const& dimtype);
             Q_INVOKABLE bool setBodydimRef(QString const& dimname, QString const& dimref);
             Q_INVOKABLE void removeBodydimRef(QString const& dimname);
@@ -398,6 +400,7 @@ namespace piper {
             Q_INVOKABLE bool addAnthropoComp(QString const& nameBodydim, QString const& compname, const QVariant &weight = 1.0);
             Q_INVOKABLE void removeAnthropoComp(QString const& nameBodydim, QString const& compname);
             Q_INVOKABLE QString currentBodyDim() const;
+            Q_INVOKABLE QString currentBodyDimTarget() const;
             
 
             Q_INVOKABLE BodyDimensionSourceTargetTable* bodySectionSourceTarget();
@@ -418,37 +421,45 @@ namespace piper {
             Q_INVOKABLE QString getValidControlPointName() const;
 
             // KRIGING
-            Q_INVOKABLE void krige();
-            Q_INVOKABLE void saveKrigingControlPoints(const QString &name);
-
-
+            Q_INVOKABLE void setUseBone(const double &value);
+            Q_INVOKABLE void setUseSkin(const double &value);
+                       
             void setOperationSignals(bool moduleData, bool anthropomodel);
+            void cleanupOperationSignals();
             static bool isSegmentDimensionType(anthropometricmodel::AnthropoDimensionType const& type);
 
 
         public slots:        
 
+            // will update the control points of the underlying anthropo model (if they are not up to date). 
+            void updateControlPoints();
+            double useBone() const;
+            double useSkin() const;
             bool optionCenter() const;
             bool optionMinMaxWidth() const;
             bool optionMinMaxDepth() const;
             QString optionAngularPosition() const;
 			double position() const;
             bool controlPointOnParent() const;
-            double useBone() const;
-            double useSkin() const;
             bool centerScaleOnParent() const;
             double anglerotationaxe() const;
             double angletilt() const;
             QString targetHeight() const;
+            anthropometricmodel::AnthropoModelDisplay *anthroDisplay();    
             void updateCurrentSelection();
+            kriging::Kriging *kriging();
+            void resetKrigingTargets();
+            void resetKrigingSources();
+            void resetAnthropoSources();
+            void updateHBMHeight();
 
         signals:
-            void deformed();
             void anthropoModelChanged();
             void anthropoModelCleared();
             void currentComponentChanged();
             void listComponentsChanged();
             void currentComponentDeleted();
+           
 			// signal PROPERTY RELATED TO HBM in CONTEXT
 			void hbmlandmarksChanged();
 			void hbmentitiesChanged();
@@ -461,6 +472,7 @@ namespace piper {
             void modelDimensionSegmentChanged();
             void modelDimensionSectionChanged();
             void currentBodyDimChanged();
+            void currentBodyDimTargetChanged();
             void modelDimensionCompSectionChanged();
             void modelDimensionCompSegmentChanged();
             // TARGETS
@@ -470,18 +482,20 @@ namespace piper {
 
 private:
             anthropometricmodel::AnthropoModel& m_anthropoModel;
-            piper::hbm::Nodes m_nodes;
+            std::shared_ptr<anthropometricmodel::AnthropoModelDisplay> m_anthroDisplay;
             OPTION_SCALING m_option;
-			//member model PROPERTY RELATED TO HBM in CONTEXT
-			ListModel* m_hbmlandmarks;
-			ListModel* m_hbmentities;
+            piper::kriging::Kriging m_kriging;
+
+            //member model PROPERTY RELATED TO HBM in CONTEXT
+            ListModel* m_hbmlandmarks;
+            ListModel* m_hbmentities;
             ListModel* m_hbmcontrolpoints;
 
             AnthropoTree* m_antrhopoTree;
             AnthropoTreeProxy* m_antrhopoTreeProxy;
             std::string m_currentComponent;
             ListModel* m_listBodySegment;
-			ListModel* m_listBodysection;			
+            ListModel* m_listBodysection;
             ModelTable* m_entity;
             ModelTableCombo* m_modelDimensionSegment;
             ModelTableCombo* m_modelDimensionSection;
@@ -497,21 +511,18 @@ private:
             void doInitModuleData();
             void updateModuleGUI();
             void doSaveKrigingControlPoints(std::string const &name);
-            void doKrige();
 
 
 
             void doImportAnthropoModel(std::string const& filename);
             void doExportAnthropoModel(std::string const& filename) const;
             void validateXml(std::string const& file);
-            void doSetResultinHistory(std::string const& historyName);
             void doLoadTargetsFromFile(std::string const& targetFile);
 
             static QString angularPositiontoQstring(std::vector<double> const& values);
             static std::vector<double> angularPositiontoQstring(QString const& valuestr);
  
             static bool isSegmentDimensionType(std::string const& type);
-
         };
 
 

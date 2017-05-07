@@ -31,6 +31,7 @@ namespace piper {
     /** age units
      * \warning make sure you have initialized the units before using it
      * \sa UnitTraits::defaultUnit()
+     * \todo "age" is not a standard unit, should rather be called "time"
      */
     enum class UNITS_EXPORT Age { year, month };
 

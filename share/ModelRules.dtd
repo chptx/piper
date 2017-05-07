@@ -71,6 +71,9 @@
 <!ATTLIST controlPoint
 		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
+		  as_bones  			CDATA	        #IMPLIED		
+          as_skin   			CDATA	        #IMPLIED		
+		  weight				CDATA           #IMPLIED
 >
 <!ELEMENT coord				(#PCDATA)>
 <!ELEMENT coordfix      	(#PCDATA)>

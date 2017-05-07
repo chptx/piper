@@ -14,7 +14,7 @@
 
 
 #include "MeshComponentContainer.h"
-#include "Frame.h"
+#include "FEFrame.h"
 
 namespace piper {
 	namespace hbm {

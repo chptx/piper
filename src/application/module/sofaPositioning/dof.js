@@ -1,3 +1,5 @@
+// TODO move this to PiperSofa
+
 var dofLabel = ["x","y","z","rx","ry","rz"];
 var dofLabelColor = ["red","green","blue","red","green","blue"];
 var dofNbDecimals = {"mm": 1, "cm": 2, "dm": 3, "m": 4}

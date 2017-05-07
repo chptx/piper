@@ -39,7 +39,7 @@ Next figure illustrates the Kriging Module GUI, composed of three set of tools:
 
 \section secKrigingControlPoints Control Points
 
-Select set of \ref secFrameworkMetadataInteractiveControlPoint to be used for the Dual Kriging deformation. The name of the Control Points st is displayed and the number of control points for this set.
+Select set of \ref secFrameworkMetadataInteractiveControlPoint to be used for the Dual Kriging deformation. The name and the number of control points of the control points set is displayed.
 
 \image html kriging_Controlpoints.png "Control Points module tool" 
 \image latex kriging_Controlpoints.png "Control Points module tool" width=0.8\textwidth
@@ -80,11 +80,16 @@ Example of target points file:
 \endverbatim
 
 For each target point set, select the control point set to define the deformation.
-The number of control and target points  should match, otherwise an error occurs during Dual Kriging deformation. Control points should as well not be duplicated.
+The number of control and target points should match, otherwise an error occurs during Dual Kriging deformation. Control points should not be duplicated - duplicates will be automatically removed.
 
 \image html kriging_TargetpointsAssociation.png "Associate Target Points with Control Points" 
 \image latex kriging_TargetpointsAssociation.png "Associate Target Points with Control Points" width=0.8\textwidth
 
+\section secKrigingIntermediates Kriging with intermediate targets
+TODO
+
+\subsection secKrigingAssociation Skin/bone association
+These two parameters express how much should a given control point affect bone or skin entities. It is a number between 0 and 1, where 0 means the point does not affect skin/bone at all and 1 is interpreted as "is an actual point of point/skin".
 
 \section secKrigingDeformation Deformation Tools
 
@@ -95,8 +100,9 @@ Once all association between targets and control points are defined, select "App
 \image latex kriging_Preview.png "Deformation Preview" width=0.8\textwidth
 
 \section secKrigingNugget Nugget
-You can specify a global nugget* in the \ref secGuimoduleParam menu. This value will be used for all control points for any PIPER tool that utilizes kriging (e.g. the Kriging module or the scaling tools in Anthropometry module) - unless the nugget is explicitly specified to some other value, as it is for example in the \ref meshoptimTranssmoothing tool. The default value is 0, meaning the target positions of control points will be maintained perfectly.\n
-<i>* A nugget is a "relaxation weight" one can assign to a kriging control point. A non-zero nugget will allow the control point to violate the target position by at most the nugget value distance in order to make the global transformation more smooth. It is useful in situations where it is not necessarry to follow the target perfectly.</i>
+A nugget is a "relaxation weight" one can assign to a kriging control point. I represents the uncertainty (variance) of the target position for a given point. A non-zero nugget will allow the control point to violate the target position by at most the nugget value distance in order to make the global transformation more smooth. It is useful in situations where it is not necessarry to follow the target perfectly.\n
+You can specify a global nugget in the \ref secGuimoduleParam menu. This value will be used for all control points for any PIPER tool that utilizes kriging (e.g. the Kriging module or the scaling tools in Anthropometry module), unless the nugget is explicitly specified to some other value, as it is for example in the \ref meshoptimTranssmoothing tool or by the \ref secHbmControlpoints "control points definition when imported from a file". The default value is 0, meaning the target positions of control points will be maintained perfectly.\n
+
 
 \section secKrigingDisplay Display
 TODO?

@@ -4,7 +4,6 @@
 #include <QtCore>
 #include <QtWidgets>
 
-class vtkOBBNode; // forward declaration for storing the selection boxes
 namespace piper {
 namespace meshoptimizing {
 

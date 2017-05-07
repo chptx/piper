@@ -19,6 +19,7 @@ ModuleToolWindow
     id: window
 
     property alias controlpointset: listControlPoints.currentText;
+    property bool sliderDependecyMutex: false
 
     AnthroChildScaling
     {
@@ -87,21 +88,31 @@ ModuleToolWindow
                     }
                 }
                 onValueFinalized: 
-				{
+                {
+                    if (!sliderDependecyMutex)
+                    {
+                        sliderDependecyMutex = true
+                        if (value >= 18 && value < 36)
+                            heightTarget.valueComponent = (((value - 18) * 146) / 18) + 806
+                        if (overrideAgeLimit.checked)
+                        {
+                            if (value >= 36 && value <= 216)
+                                heightTarget.valueComponent = (((value - 36) * 840) / 180) + 952
+                        }
+                        else
+                        {
+                            if (value >= 36 && value <= 126)
+                                heightTarget.valueComponent = (((value - 36) * 438) / 90) + 952
+                        }
+                        sliderDependecyMutex = false
+                    }
                     myAnthroChildScaling.setTargetAge(value)
-					
-                    if(value>=18 && value<36)
-                        heightTarget.valueComponent= (((value-18)*146)/18)+806
-					if(overrideAgeLimit.checked)
-					{
-                        if(value>=36 && value<=216)
-                        heightTarget.valueComponent= (((value-36)*840)/180)+952
-					}else
-					{
-                        if(value>=36 && value<=126)
-                            heightTarget.valueComponent= (((value-36)*438)/90)+952
-					}
 				}	
+                onMaxValueChanged:
+                {
+                    if (maxValue < valueComponent)
+                        valueComponent = maxValue
+                }
             }
 
 			
@@ -116,24 +127,25 @@ ModuleToolWindow
                 decimals: 1
                 //Component.onCompleted: valueComponent = ssmyAnthroChildScaling.getModelAge()
                 updateValueWhileDragging: true
-                Connections 
-				{
-                    target: context
-                }
 				onValueFinalized:
 				{
-                    if(value>=806 && value<952)
-                            ageTarget.valueComponent= (((value-806)*18)/146)+18
-					if(overrideAgeLimit.checked)
-					{
-                        if(value>=952.1 && value<=1792)
-                            ageTarget.valueComponent= (((value-952)*180)/840)+36
-					}else
-					{
-                        if(value>=952.1 && value<=1390)
-                            ageTarget.valueComponent= (((value-952)*90)/438)+36
-					}
-						
+                    if (!sliderDependecyMutex)
+                    {
+                        sliderDependecyMutex = true
+                        if (value >= 806 && value < 952)
+                            ageTarget.valueComponent = (((value - 806) * 18) / 146) + 18
+                        if (overrideAgeLimit.checked)
+                        {
+                            if (value >= 952.1 && value <= 1792)
+                                ageTarget.valueComponent = (((value - 952) * 180) / 840) + 36
+                        }
+                        else
+                        {
+                            if (value >= 952.1 && value <= 1390)
+                                ageTarget.valueComponent = (((value - 952) * 90) / 438) + 36
+                        }
+                        sliderDependecyMutex = false
+                    }
 				}
             }
 			
@@ -236,7 +248,7 @@ ModuleToolWindow
 				{
 					if(checked)
 					{
-						console.warn("Over than 10.5 years old, the result of the child scaling script may be visualy unrealistic !")
+						console.warn("If target age is over 10.5 years, the result of the scaling might be unrealistic.")
 						ageTarget.maxValue = 216
 						heightTarget.maxValue = 1792
 					}

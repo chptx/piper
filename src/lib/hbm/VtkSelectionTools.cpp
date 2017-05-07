@@ -2,7 +2,6 @@
 
 #include <vtkObjectFactory.h>
 #include <vtkPointData.h>
-#include <vtkCellData.h>
 #include <vtkMath.h>
 #include <vtkPolygon.h>
 #include <vtkExtractSelectedIds.h>
@@ -11,8 +10,6 @@
 #include <vtkCamera.h>
 #include <vtkPlane.h>
 #include <vtkUnstructuredGrid.h>
-#include <vtkPolyData.h>
-#include <vtkBitArray.h>
 #include <vtkRenderer.h>
 #include <vtkSelectionNode.h>
 #include <vtkSelection.h>
@@ -21,6 +18,7 @@
 using namespace boost::container;
 
 namespace piper {
+
     namespace hbm {
 
         vtkStandardNewMacro(vtkSelectionTools);
@@ -237,7 +235,7 @@ namespace piper {
             if (points->GetNumberOfPoints() > minClusterSize) // to have some corner case break condition
             {
                 double size[3];
-                vtkOBBNodePtr parent = std::make_shared<vtkOBBNode>();
+                vtkOBBNodePtr parent = std::make_shared<vtkOBBNodeWNeighbors>();
                 vtkOBBTree::ComputeOBB(points, parent->Corner, parent->Axes[0], parent->Axes[1], parent->Axes[2], size);
                 // attempt split along any axes
                 double secondChildEnpoint[3];
@@ -375,7 +373,7 @@ namespace piper {
             vector<vtkOBBNodePtr> OBBNodes;
             for (auto it = meshes.begin(); it != meshes.end(); it++, k++)
             {
-                vtkOBBNodePtr node = std::make_shared<vtkOBBNode>();
+                vtkOBBNodePtr node = std::make_shared<vtkOBBNodeWNeighbors>();
                 vtkOBBTree::ComputeOBB((*it)->GetPoints(), node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
 
                 OBBNodes.push_back(node); // pointer to the thirst item = pointer to the beggining of the array
@@ -443,8 +441,8 @@ namespace piper {
             }
 
             // split the longest side - it is the one on index zero, create the two bounding boxes
-            vtkOBBNodePtr firstChild = std::make_shared<vtkOBBNode>();
-            vtkOBBNodePtr secondChild = std::make_shared<vtkOBBNode>();
+            vtkOBBNodePtr firstChild = std::make_shared<vtkOBBNodeWNeighbors>();
+            vtkOBBNodePtr secondChild = std::make_shared<vtkOBBNodeWNeighbors>();
 
             int splitAxisAfterReorder = SplitOBB(0, OBB, firstChild, secondChild, overlap);
 
@@ -492,7 +490,55 @@ namespace piper {
                 secondChild->Axes[1][i] = firstChild->Axes[1][i];
                 secondChild->Axes[2][i] = firstChild->Axes[2][i];
                 secondChild->Corner[i] = parent->Corner[i];
+
+                for (int againstOrAlong = 0; againstOrAlong < 2; againstOrAlong++)
+                {
+                    // parent's neighbors now become both child's neighbors - except for the split axis, but that is dealt with below this loop
+                    firstChild->faceNeighbors[i * 2 + againstOrAlong].clear();
+                    firstChild->faceNeighbors[i * 2 + againstOrAlong].insert(firstChild->faceNeighbors[i * 2 + againstOrAlong].begin(),
+                        parent->faceNeighbors[i * 2 + againstOrAlong].begin(), parent->faceNeighbors[i * 2 + againstOrAlong].end());
+
+                    secondChild->faceNeighbors[i * 2 + againstOrAlong].clear();
+                    secondChild->faceNeighbors[i * 2 + againstOrAlong].insert(secondChild->faceNeighbors[i * 2 + againstOrAlong].begin(),
+                        parent->faceNeighbors[i * 2 + againstOrAlong].begin(), parent->faceNeighbors[i * 2 + againstOrAlong].end());
+
+                    // replace the parent box in it's neighbors by the two children
+                    for (vtkOBBNodePtr n : parent->faceNeighbors[i * 2 + againstOrAlong])
+                    {
+                        bool done = false;
+                        for (int k = 0; k < 6 && !done; k++)
+                        {
+                            for (auto iter = n->faceNeighbors[k].begin(); iter != n->faceNeighbors[k].end(); iter++)
+                            {
+                                if (*iter == parent)
+                                {
+                                    n->faceNeighbors[k].erase(iter);
+                                    if (i == splitAxisIndex) // if this is a neighbor along the split axis, only one of the children will be adjacent to it
+                                    {
+                                        if (againstOrAlong == 0) // if the neighbor is along the axis, it will be adjacent to the first child
+                                            n->faceNeighbors[k].push_back(firstChild);
+                                        else
+                                            n->faceNeighbors[k].push_back(secondChild);
+                                    }
+                                    else // if this is not the split axis, both children will be neighbors of that neighbor
+                                    {
+                                        n->faceNeighbors[k].push_back(firstChild);
+                                        n->faceNeighbors[k].push_back(secondChild);
+                                    }
+                                    done = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
             }
+            // each sibling becomes neighbor to each other
+            firstChild->faceNeighbors[splitAxisIndex * 2 + 1].clear();
+            firstChild->faceNeighbors[splitAxisIndex * 2 + 1].push_back(secondChild);
+            secondChild->faceNeighbors[splitAxisIndex * 2].clear();
+            secondChild->faceNeighbors[splitAxisIndex * 2].push_back(firstChild);
+
             int splitAxesAfterReorder = splitAxisIndex;
             // reorder axes lengths so that 0 is longest, 2 is shortest for both boxes
             for (int i = 1; i < 3; i++)
@@ -507,6 +553,12 @@ namespace piper {
                         firstChild->Axes[i][j] = temp;
                         secondChild->Axes[i][j] = temp;
                     }
+                    // swap neighbors
+                    firstChild->faceNeighbors[(i - 1) * 2].swap(firstChild->faceNeighbors[i * 2]);
+                    secondChild->faceNeighbors[(i - 1) * 2].swap(secondChild->faceNeighbors[i * 2]);
+                    firstChild->faceNeighbors[(i - 1) * 2 + 1].swap(firstChild->faceNeighbors[i * 2 + 1]);
+                    secondChild->faceNeighbors[(i - 1) * 2 + 1].swap(secondChild->faceNeighbors[i * 2 + 1]);
+
                     if (i == splitAxesAfterReorder)
                         splitAxesAfterReorder = i - 1;
                     else if (i - 1 == splitAxesAfterReorder)
@@ -533,16 +585,6 @@ namespace piper {
             return sel_prim;
         }
 
-        /// <summary>
-        /// For a specified dataset, obtains the selection array (SELECTED_PRIMITIVES) of points.
-        /// If the dataset does not have such array, it will be created, initialized (all points not selected),
-        /// assigned to the data set and the pointer will be returned.
-        /// </summary>
-        /// <param name="data">The dataset for which to get the array.</param>
-        /// <param name="reset">If true, the array will be reset for all primitives to be not selected. 
-        /// Note that if the array does not exist, it will always be reset on initialization to not-selected for all primitives.</param>
-        /// <returns>A pointer to the array. Unless the data is NULL, this array will always be
-        /// initialized and have the proper size and name and will be linked to the dataset.</returns>
         vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayPoints(vtkPointSet *data, bool reset)
         {
             if (!data) return NULL;

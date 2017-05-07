@@ -108,11 +108,6 @@ ApplicationWindow {
     // tells the deformation module to start directly
     property bool physPosiDeformAutoLoadTarget: false
 
-//    Connections {
-//        target: context
-//        onModelChanged: sofaScene.reload()
-//    }
-
     Component.onCompleted: {
         SofaApplication.defaultInteractorName= "MoveCamera";
         context.projectFileChanged.connect(recentProjects.onProjectOpened);
@@ -564,11 +559,12 @@ ApplicationWindow {
         contextVtkDisplay.RemoveNonpersistentActors();
         setVisibleModuleLoader("sofa");
         applicationWindow.currentModuleName = moduleAction.text;
-        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
-            sofaModuleLoader.setSource(moduleAction.moduleSource);
-        }
-        else
-            context.logInfo("Simulation already loaded")
+        sofaModuleLoader.setSource(moduleAction.moduleSource);
+//        if (applicationWindow.currentModuleName !== sofaSceneUpToDate.moduleName) {
+//            sofaModuleLoader.setSource(moduleAction.moduleSource);
+//        }
+//        else
+//            context.logInfo("Simulation already loaded")
     }
 
     ExclusiveGroup {
@@ -611,16 +607,16 @@ ApplicationWindow {
             checkable: true
             text: "Kriging"
             letter: "K"
-			color: "limegreen"
-            tooltip: "Compute kriging deformation of the current model based on ControlPoints"
-            moduleSource: "qrc:///module/kriging/Kriging.qml"
+            color: "limegreen"
+            moduleSource: "qrc:///module/kriging/KrigingModule.qml"
+            tooltip: "Perform transformation of the current model by the kriging interpolation"
             onTriggered: defaultLoadModule(krigingAction);
         }
         ModuleAction {
             id: physPositioningInteractiveAction
             checkable: true
             text: "Pre"
-			letter: "P"
+            letter: "P"
             tooltip: "Physics based Interactive Positioning"
 			color: "darkorange"
             shortcut: "Ctrl+Alt+P"
@@ -663,11 +659,11 @@ ApplicationWindow {
         ModuleAction {
             id: bodysectionModuleAction
             checkable: true
-            text: "Section"
-			letter: "S"
+            text: "Scal. Const."
+            letter: "S"
 			color: "gold"
 			shortcut: "Ctrl+Alt+S"
-            tooltip: "Body Section"
+            tooltip: "Scaling constraints on HBM"
             moduleSource: "qrc:///module/BodySectionPersonalizing/BodySectionPersonalizing.qml"
             onTriggered: defaultLoadModule(bodysectionModuleAction);
         }
@@ -692,6 +688,16 @@ ApplicationWindow {
             onTriggered: {
                 sofaLoadModule(physScalingAction);
             }
+        }
+        ModuleAction {
+            id: contourPersonalizationAction
+            checkable: true
+            text: "Perso"
+            letter: "P"
+            color: "limegreen"
+            tooltip: "Contour Personalization"
+            moduleSource: "qrc:///module/contourPersonalization/ContourPersonalization.qml"
+            onTriggered: defaultLoadModule(contourPersonalizationAction)
         }
     }
 
@@ -836,7 +842,7 @@ ApplicationWindow {
                id: label
                anchors.left: parent.left
                anchors.leftMargin: 2
-               font.italic: true
+               font.italic: false
                font.bold: true
                text: labelText
            }
@@ -1300,9 +1306,8 @@ ApplicationWindow {
         text: "PIPER application\n"
               +"version "+Qt.application.version+"\n"
               +"compiled on: "+context.versionDate()+" - git hash: "+context.versionGitHash()+"\n\n"
-//              +"licence GPL v2 or later \n"
-              +"The use of this beta version is restricted by the terms of the NDA that must be signed with the PIPER consortium.\n"
-              +"The software will be released under the GPLv2 on April 30, 2017 at the latest."
+              +"licence GPL v2 or later (see License file for more info)\n"
+              +"\n"
         standardButtons: StandardButton.Close
     }
 }

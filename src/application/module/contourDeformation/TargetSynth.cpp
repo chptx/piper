@@ -4,6 +4,7 @@
 
 using namespace Eigen;
 using namespace std;
+using namespace piper::hbm;
 
 namespace piper {
     namespace contourdeformation {
@@ -14,13 +15,9 @@ namespace piper {
     }
 
     void TargetSynth::ComputeJointAngleFromTarget()
-        {
-            ComputeImportantTargets();
-
-        }
-
-
-
+    {
+        ComputeImportantTargets();
+    }
 
     double TargetSynth::GetAxesToPointDistance(Coord a1, Coord a2, Coord l)
     {
@@ -1133,18 +1130,13 @@ namespace piper {
 			  }
 		  }
 		  
-		  std::cout << "\n Target landmarks    : " << target1 << "\t" << target2;
-		  std::cout << "\n Reference landmarks : " << reference1 << "\t" <<  reference2;
-		  std::cout << "\n Normal landmarks    : " << normal1 << "\t" << normal2;
 		  std::vector<std::string> landmarks = { normal1, normal2, target1, target2, reference1, reference2 };
 		  bool flag = true;
 		  for (int i = 0; i < landmarks.size(); i++)
 			  if (!m_meta.hasLandmark(landmarks.at(i))){
-				  std::cout << landmarks.at(i) << " not present!";
 				  flag = false;
 			  }
 		  if (!flag){
-			  std::cout << " \n Reqiured landmarks not present; skipping " << currentElement << " reposType = " << currentDofIndex;
 			  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, reposAngleLimit };
 			  return;
 		  }
@@ -1189,7 +1181,6 @@ namespace piper {
 			  reposPossibleAngle = reposComputedAngle;
 		  }
 		  
-		  std::cout << std::endl << "Target angle calculation complete ; ReposFunc = " << reposFunc << ", ReposType = " << reposType << " , ReposSide = " << reposSide << ", angle" << reposPossibleAngle;
 		  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
 	  }
 

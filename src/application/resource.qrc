@@ -4,7 +4,8 @@
         <file>module/check/Check.qml</file>
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
-        <file>module/kriging/Kriging.qml</file>
+        <file>module/kriging/Krigingdeformation.qml</file>
+        <file>module/kriging/KrigingModule.qml</file>
         <file>module/kriging/ImportControlPointsDialog.qml</file>
         <file>module/kriging/ImportTargetPointsDialog.qml</file>
         <file>module/kriging/TargetPoints.qml</file>
@@ -129,7 +130,6 @@
         <file>module/BodySectionPersonalizing/DimensionTypeSegment.qml</file>
         <file>module/BodySectionPersonalizing/ControlPointsNameDialog.qml</file>
         <file>module/BodySectionPersonalizing/TargetDimension.qml</file>
-        <file>module/BodySectionPersonalizing/Krigingdeformation.qml</file>
         <file>module/BodySectionPersonalizing/BodyDimension.qml</file>
         <file>module/BodySectionPersonalizing/BodyDimensionTab.qml</file>
         <file>module/BodySectionPersonalizing/BodySection.qml</file>
@@ -143,9 +143,9 @@
         <file>module/contourDeformation/ContourDeformationHelp.qml</file>
         <file>module/contourDeformation/ReposHelp.qml</file>
         <file>module/contourDeformation/PersonalizationHelp.qml</file>
-		<file>module/contourPersonalization/ContourPersonalization.qml</file>
-		<file>module/contourPersonalization/ContourCLWindow.qml</file>
-		<file>module/contourPersonalization/TargetsWindow.qml</file>
+        <file>module/contourPersonalization/ContourPersonalization.qml</file>
+        <file>module/contourPersonalization/ContourCLWindow.qml</file>
+        <file>module/contourPersonalization/TargetsWindow.qml</file>
         <file>icon/module_metadata_editor.png</file>
         <file>qml/Piper/QualityColorationWindow.qml</file>
         <file>qml/Piper/ModuleLayout.qml</file>
@@ -203,11 +203,9 @@
         <file>qml/ModuleAction.qml</file>
         <file>qml/Piper/StiffnessInput.qml</file>
         <file>qml/Piper/ToolTip.qml</file>
-        <file>module/sofaPositioning/EnvironmentUpdater.qml</file>
         <file>icon/view-refresh.png</file>
         <file>icon/clip.png</file>
         <file>icon/redCircle.png</file>
-        <file>module/sofaPositioning/ReloadButton.qml</file>
         <file>qml/Piper/TargetInfo.qml</file>
         <file>icon/greenCircle.png</file>
         <file>icon/orangeCircle.png</file>
@@ -226,5 +224,8 @@
         <file>module/sofaScaling/DisplayToolWindow.qml</file>
         <file>module/sofaScaling/UpdateModel.qml</file>
         <file>module/child/Child.qml</file>
+        <file>qml/Piper/ConfidenceLabel.qml</file>
+        <file>qml/PiperSofa/EnvironmentUpdater.qml</file>
+        <file>qml/Piper/GroupBoxNoTitle.qml</file>
     </qresource>
 </RCC>

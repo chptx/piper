@@ -28576,6 +28576,7 @@ namespace piper {
 		}
 
 		void MainRepositioning::rightShoulderLateralFlexion(double angle, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath){
+			
 			VId boneID;
 			vector<NodePtr> bone;
 			meta_ent.entity("Right_humerus").getEntityNodesIds(fem1, boneID);

@@ -1,0 +1,51 @@
+/*! \page modulePhysShape Shaping Module
+
+This module implements a physics simulation where the whole skeleton is a fixed affine frame and the soft tissue degrees of freedom are points sampled on the skin. The skin gets elasticity from a triangular FEM to ensure a smooth transformation.
+
+- \b Metadata: The skin and skeleton must be defined by \ref secFrameworkMetadataEntity. The skin can be either defined in a single or multiple entites.
+- <b>Input Targets</b>: currently the module does have support for loading any target.
+- <b>Output</b>: 
+  - \ref secModulePhysShapeUpdate
+
+\warning This module is in a \e beta stage and has been tested only with the PIPER child model.
+
+\author Thomas Lemaire - INRIA
+
+\section secModulePhysShapeParam Parameters
+
+\subsection secModulePhysShapeParamNbPoint Points handle
+Controls the number of points degrees of freedom sampled on the skin.
+
+\subsection secModulePhysShapeParamNbPoint Default target stiffness
+Default stiffness for the point handles target. The current value can be changed in the module.
+
+\subsection secModulePhysShapeSkinYM Skin young modulus
+Skin triangular FEM Young Modulus. Increase the value to get smoother deformations, decrease it to get sharper deformations. The current value can be changed in the module.
+
+\section secModulePhysShapeGUI User interface
+
+\subsection secPhysPosiShapeControl Simulation control
+
+\image html moduleShape_control.png "Simulation control"
+\image latex moduleShape_control.png "Simulation control" width=0.5\textwidth
+
+\subsection secModulePhysShapeNodeController Point handle controller
+Once the <em>Point handle interactor</em> mouse tool is active :
+- Click on a red spfere to add a controller for that point
+- Click again on the red sphere to remove the controller
+- Drag the red, green, blue arrows to set the target value for that controller
+
+\image html moduleShape_pointController.png "Use of the point handle mouse interactor"
+\image latex moduleShape_pointController.png "Use of the point handle mouse interactor" width=0.5\textwidth
+
+\subsection secModulePhysShapeDisplay Display settings
+
+\image html moduleShape_display.png "Display settings"
+\image latex moduleShape_display.png "Display settings" width=0.5\textwidth
+
+\section secModulePhysShapeUpdate Model nodes update
+
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated.
+
+
+*/

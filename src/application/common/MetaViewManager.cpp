@@ -570,18 +570,16 @@ namespace piper {
 							Context::instance().display().SetFrameVisible(name.str(), true);
 							Context::instance().display().Render();
 						}
-						else{
-							// Create Frame if it does not exist
-                           				 if (m_fem.get<FEFrame>(id)->isCompletelyDefined())
-							{
-								Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
-								Eigen::Isometry3d frame(framequat);
-								frame.translation() = m_fem.getFrameOrigin(id);
-								frame.matrix().transposeInPlace();
-								Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
-									name.str(), false);
-								Context::instance().display().Refresh(false);
-							}
+                        else if(m_fem.get<FEFrame>(id)->isCompletelyDefined())
+						// Create Frame if it does not exist                           				 
+						{
+							Eigen::Quaternion<double> framequat = m_fem.getFrameOrientation(id);
+							Eigen::Isometry3d frame(framequat);
+							frame.translation() = m_fem.getFrameOrigin(id);
+							frame.matrix().transposeInPlace();
+							Context::instance().display().AddAxesActor(draw.frame(&(frame.matrix()(0)), Context::instance().display().FRAME_LENGTH),
+								name.str(), false);
+							Context::instance().display().Refresh(false);
 						}
 					}
 					else { // no need to check if it exists or not - if it doesnt, nothing will happen
@@ -643,32 +641,34 @@ namespace piper {
 			for (auto itNames = names.begin(); itNames != names.end(); itNames++, itVisible++)
 			{
 				for (auto obj : objs){
-					if (obj.second.name() == itNames->toString().toStdString()){
-						for (Id id : obj.second.getGroupNodeId()){
-							std::string actorName = "CP#" + itNames->toString().toStdString() + "#" + to_string(id);
-							if (!itVisible->toBool()){
-								Context::instance().display().SetActorVisible(actorName, false);
-							}
-							else{
-								if (Context::instance().display().HasActor(actorName)){
-									Context::instance().display().SetActorVisible(actorName, true);
-								}
-								else{
-									FEModel& m_fem = Context::instance().project().model().fem();
-									auto node = m_fem.get<Node>(id);
-									vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
-									Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
+					if (obj.second.name() == itNames->toString().toStdString())
+                    {
+                        for (Id id : obj.second.getGroupNodeId())
+                        {
+                            std::string actorName = "CP#" + itNames->toString().toStdString() + to_string(id);
+                            if (!itVisible->toBool()){
+                                Context::instance().display().SetActorVisible(actorName, false);
+                            }
+                            else{
+                                if (Context::instance().display().HasActor(actorName)){
+                                    Context::instance().display().SetActorVisible(actorName, true);
+                                }
+                                else{
+                                    FEModel& m_fem = Context::instance().project().model().fem();
+                                    auto node = m_fem.get<Node>(id);
+                                    vtkSmartPointer<VtkDisplayActor> pointActor = draw.point(node->getCoordX(), node->getCoordY(), node->getCoordZ(), 3, 1.0, 0.0, 0.0);
+                                    Context::instance().display().AddActor(pointActor, actorName, false, DISPLAY_MODE::POINTS, true, false);
 
-									if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
-										Context::instance().display().Refresh();
-									else
-									{
-										Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
-										Context::instance().display().Refresh();
-									}
-								}
-							}
-						}
+                                    if (Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::POINTS))
+                                        Context::instance().display().Refresh();
+                                    else
+                                    {
+                                        Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::POINTS);
+                                        Context::instance().display().Refresh();
+                                    }
+                                }
+                            }
+                        }
 					}
 				}
 			}

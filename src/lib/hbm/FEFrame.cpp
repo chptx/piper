@@ -9,13 +9,14 @@
 namespace piper {
 	namespace hbm {
 
-		FEFrame::FEFrame(tinyxml2::XMLElement* element):MeshComponentIdName< VId, FEFrame>( true), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+        FEFrame::FEFrame(tinyxml2::XMLElement* element) :MeshComponentIdName< VId, FEFrame>(true), m_hasorigin(false),
+            m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {parseXml( element);}
 
-		FEFrame::FEFrame(): MeshComponentIdName< VId, FEFrame>( ), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
+        FEFrame::FEFrame() : MeshComponentIdName< VId, FEFrame>(), m_hasorigin(false), m_hasfirstd(false), m_hasplanedef(false), m_hasfirstdirection(false), m_hasplane(false),
 			m_normalizedFirstdirection(false), m_normalizedSeconddirection(false) {};
 
-		FEFrame::FEFrame(const Id& nid): MeshComponentIdName< VId, FEFrame>( nid) {};
+        FEFrame::FEFrame(const Id& nid) : MeshComponentIdName< VId, FEFrame>(nid) {};
 
 		void FEFrame::convId( std::map<Id,Id>& map_id) {
 			for (size_t n=0; n<size(); n++) {
@@ -58,7 +59,7 @@ namespace piper {
                 m_firstdirection = AxisName::Z;
             else {
                 std::stringstream str;
-                str << "FEFrame : " << std::endl;
+                str << "Frame : " << std::endl;
                 str << "Undefined axis name in setFirstDirection method: " << dirlower << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
@@ -94,7 +95,7 @@ namespace piper {
                 m_plane = AxisName::Z;
             else {
                 std::stringstream str;
-                str << "FEFrame : " << std::endl;
+                str << "Frame : " << std::endl;
                 str << "Undefined axis name in setFirstDirection method: " << dirlower << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }

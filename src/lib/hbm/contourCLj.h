@@ -11,6 +11,7 @@
 #	define HBM_EXPORT
 #endif
 #include "Contour.h"
+#include "FEFrame.h"
 
 namespace piper {
 	namespace hbm {

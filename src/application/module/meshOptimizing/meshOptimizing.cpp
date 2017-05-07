@@ -3,37 +3,16 @@
 
 #include <tinyxml/tinyxml2.h>
 
-#include "common/message.h"
-#include "common/logging.h"
-
 #include "anatomyDB/query.h"
-
-#include <fstream>
 
 // for visualization
 #include <vtkLookupTable.h>
 #include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkPolyData.h>
-#include "lib/hbm/VtkSelectionTools.h"
 #include <vtkFloatArray.h>
-#include <vtkCellArray.h>
 #include <vtkColorTransferFunction.h>
-#include <vtkBitArray.h>
-#include <vtkDoubleArray.h>
-#include <iostream>
 
 #include "meshOptimizing.h"
-
-#include <QDebug>
-#include <QString>
-#include <QTextStream>
-#include <QFileInfo>
-#include <QProcess>
-#include <QCoreApplication>
-#include <QtQuick>
-#include <QFuture>
-#include <QtConcurrent/QtConcurrent>
 
 #include <boost/container/map.hpp>
 
@@ -62,11 +41,6 @@ namespace piper {
             //m_iscomputed = false;
         }
 		
-		/// <summary>
-		/// Maps a specified metric and its treshold value.
-		/// </summary>
-		/// <param name="metric">The metric.</param>
-		/// <param name="value">The value to be assigned as a treshold for the metric.</param>
 		void TableQualityModel::setThreshold(QString& metric, const QVariant &value) {
 			std::string metriclower(metric.toStdString());
 			std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
@@ -94,11 +68,6 @@ namespace piper {
 			return items.count();
 		}
 		
-		/// <summary>
-		/// Gets the threshold for a specified metric.
-		/// </summary>
-		/// <param name="metric">The metric.</param>
-		/// <returns>Current treshold value of the metric.</returns>
 		double TableQualityModel::getThreshold(QString& metric) const {
 			std::string metriclower(metric.toStdString());
 			std::transform(metriclower.begin(), metriclower.end(), metriclower.begin(), ::tolower);
@@ -681,7 +650,7 @@ namespace piper {
                     vector<int> damagedIDs = mdd->GetDamagedClustersIDs();
                     vector<vector<int>> clusters = mdd->GetClusters();
                     vtkSmartPointer<vtkIntArray> colors = vtkSmartPointer<vtkIntArray>::New();
-                    colors->SetName(ELEM_COLOR_INDEX_ARRAY);
+                    colors->SetName(ELEM_COLOR_INDEX_ARRAY.c_str());
                     colors->SetNumberOfValues(contextModel->GetNumberOfCells());
 
                     vtkSmartPointer<vtkFloatArray> colorValues = vtkSmartPointer<vtkFloatArray>::New();
@@ -885,7 +854,7 @@ namespace piper {
                 // color each element that is below the threshold with one color, rest with other - low quality
                 vtkUnstructuredGrid *contextModel = Context::instance().project().model().fem().getFEModelVTK()->getVTKMesh();
 
-                vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
+                vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(contextModel->GetCellData()->GetArray("eid"));
                 vtkSmartPointer<vtkBitArray> sel_prim = hbm::vtkSelectionTools::ObtainSelectionArrayCells(contextModel, true);
                 hbm::VId vid_ignore;
                 if (!m_option[QUALITY_OPT::evaluatedBone]) {
@@ -1192,7 +1161,7 @@ namespace piper {
                                 nbCellsAboveMaximalRange++;
                         }
                         Context::instance().display().UpdateActor(name);
-                        Context::instance().display().HighlightElementsByScalars(name, QUALITY_SCALAR_ARRAY, ctf);
+                        Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, name, ctf);
                     }
                     else
                     {
@@ -1257,7 +1226,7 @@ namespace piper {
                                     quality->SetValue(i, quality->GetValue(i) - refQualityMap[it->first]->GetValue(i));
                             }
                             Context::instance().display().UpdateActor(it->first);
-                            Context::instance().display().HighlightElementsByScalars(it->first, QUALITY_SCALAR_ARRAY, ctf);
+                            Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, it->first, ctf);
                             for (int k = 0; k< quality->GetNumberOfTuples(); k++)
                             {
                                 if (quality->GetValue(k) < range1[0])

@@ -19,7 +19,7 @@ namespace piper {
                 for (auto const& child : children) {
                     QList<QVariant> curdata;
                     curdata << QString::fromStdString(child->name());
-                    curdata << QString::fromStdString(AnthropoComponentType_str[(unsigned int)child->type()]);
+                    curdata << QString::fromStdString(AnthropoComponentType_str.at(child->type()));
                     curdata << child->isDefined();
                     appendChild(new AnthropoTreeItem(curdata, anthropopmodel, this));
                 }

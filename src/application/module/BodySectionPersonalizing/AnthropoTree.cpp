@@ -155,7 +155,7 @@ namespace piper {
                 AbstractAnthropoComponentNode const* curNode = anthropopmodel.getAnthropoComponent(curroot);
                 QList<QVariant> curdata;
                 curdata << QString::fromStdString(curNode->name());
-                curdata << QString::fromStdString(AnthropoComponentType_str[(unsigned int)curNode->type()]);
+                curdata << QString::fromStdString(AnthropoComponentType_str.at(curNode->type()));
                 curdata << curNode->isDefined();
                 parent->appendChild(new AnthropoTreeItem(curdata, anthropopmodel, parent));
             }

@@ -17,7 +17,12 @@ ModuleToolWindow
     id: window
 
 
-    property BodySectionPersonalizing _myBodySectionPersonalizing
+    property BodySectionPersonalizing myBodySectionPersonalizing
+
+    onMyBodySectionPersonalizingChanged:
+    {
+        loadtargetAction.enabled = Qt.binding(function() { return myBodySectionPersonalizing.isAnthropoModelLoaded })
+    }
 
     ColumnLayout
     {
@@ -29,7 +34,6 @@ ModuleToolWindow
                 id: loadtargetButton
                 Layout.fillWidth : true
                 action: loadtargetAction
-                enabled: _myBodySectionPersonalizing.isAnthropoModelLoaded
                 tooltip: "Use current list of anthropometric and landmarks targets. Required to have an Anthropometric modelloaded."
             }
             Button {
@@ -45,63 +49,63 @@ ModuleToolWindow
             toolWindow: anthroPerso
             shortcutChar: "A"
             checkable: true
-            enabled: _myBodySectionPersonalizing.isAnthropoModelLoaded
+            //enabled: myBodySectionPersonalizing.isAnthropoModelLoaded
             tooltip: "Create a  list of anthropometric targets using anthropometry prediction tool."
 
         }
-        GridLayout {
-            Layout.fillWidth : true
-            columns: 2
-            Label {
-                id: currentHeightLabel
-                Layout.fillWidth : true
-                text: "Current (" + context.modelLengthUnit + ")"
-                horizontalAlignment: TextInput.AlignLeft
-            }
-            Text {
-                id: currentHeightText
-                Layout.fillWidth : true
-                text: _myBodySectionPersonalizing.getHbmHeight()
-                horizontalAlignment: TextInput.AlignLeft
-                Connections {
-                    target: context
-                    onMetadataChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
-                }
-                Connections {
-                    target: context
-                    onModelChanged: currentHeightText.text = _myBodySectionPersonalizing.getHbmHeight()
-                }
-            }
+//        GridLayout {
+//            Layout.fillWidth : true
+//            columns: 2
+//            Label {
+//                id: currentHeightLabel
+//                Layout.fillWidth : true
+//                text: "Current (" + context.modelLengthUnit + ")"
+//                horizontalAlignment: TextInput.AlignLeft
+//            }
+//            Text {
+//                id: currentHeightText
+//                Layout.fillWidth : true
+//                text: myBodySectionPersonalizing.getHbmHeight()
+//                horizontalAlignment: TextInput.AlignLeft
+//                Connections {
+//                    target: context
+//                    onMetadataChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+//                }
+//                Connections {
+//                    target: context
+//                    onModelChanged: currentHeightText.text = myBodySectionPersonalizing.getHbmHeight()
+//                }
+//            }
 
-            Label {
-                id: targetHeightLabel
-                Layout.fillWidth : true
-                text: "Target height (" + context.modelLengthUnit + ")"
-                horizontalAlignment: TextInput.AlignLeft
-            }
-            TextField {
-                id: targetHeightText
-                Layout.fillWidth : true
-                placeholderText:qsTr("Target height")
-                text: _myBodySectionPersonalizing.targetHeight
-                onEditingFinished: {
-                    _myBodySectionPersonalizing.targetHeight = text
-                }
-                Connections {
-                    target: _myBodySectionPersonalizing
-                    onTargetHeightChanged: targetHeightText.text = _myBodySectionPersonalizing.targetHeight
-                }
-            }
-        }
-        CheckBox {
-            id: heightscalingCheckBox
-            Layout.fillWidth : true
-            text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
-            onClicked: _myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
-            Component.onCompleted: {
-                checked = (_myBodySectionPersonalizing.optionScaleSkeleton !== true)
-            }
-        }
+//            Label {
+//                id: targetHeightLabel
+//                Layout.fillWidth : true
+//                text: "Target height (" + context.modelLengthUnit + ")"
+//                horizontalAlignment: TextInput.AlignLeft
+//            }
+//            TextField {
+//                id: targetHeightText
+//                Layout.fillWidth : true
+//                placeholderText:qsTr("Target height")
+//                text: myBodySectionPersonalizing.targetHeight
+//                onEditingFinished: {
+//                    myBodySectionPersonalizing.targetHeight = text
+//                }
+//                Connections {
+//                    target: myBodySectionPersonalizing
+//                    onTargetHeightChanged: targetHeightText.text = myBodySectionPersonalizing.targetHeight
+//                }
+//            }
+//        }
+//        CheckBox {
+//            id: heightscalingCheckBox
+//            Layout.fillWidth : true
+//            text: qsTr("do not scale skeleton to the target height\n(this may lead to deformation artefact, Use it only for small change in body shape.)")
+//            onClicked: myBodySectionPersonalizing.optionScaleSkeleton=(checked !== true)
+//            Component.onCompleted: {
+//                checked = (myBodySectionPersonalizing.optionScaleSkeleton !== true)
+//            }
+//        }
     }
     AnthroPerso
     {
@@ -112,7 +116,7 @@ ModuleToolWindow
         enabled: context.hasModel
         text: qsTr("Use current targets")
         tooltip: qsTr("Use targets that are currently loaded within the internal target list")
-        onTriggered: _myBodySectionPersonalizing.loadTargets()
+        onTriggered: myBodySectionPersonalizing.loadTargets()
     }
 
     Component.onCompleted: {

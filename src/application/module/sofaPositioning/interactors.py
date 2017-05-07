@@ -320,7 +320,8 @@ class FixedBonesQmlInteractor(Sofa.PythonScriptController) :
             color = sceneCommon.scene.param.color["selected"]
         else:
             color = sceneCommon.scene.param.color["bone"]
-        sceneCommon.scene.rigids[boneId].collision.visual.model.setColor(color[0],color[1],color[2],color[3])
+        for visual in sceneCommon.scene.rigids[boneId].visuals.itervalues():
+            visual.model.setColor(color[0],color[1],color[2],color[3])
         return True
 
     def setNoneFixed(self):
@@ -421,7 +422,7 @@ class LandmarkControllersQmlInteractor(Sofa.PythonScriptController) :
         dofs = landmarkTargetCtrlpNode.createObject(
             "MechanicalObject", template="Vec3", name=name, tags="landmark_ctrlp",
             position="@computeTargetFullPosition.output",
-            drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale), showColor="0 1 0 1", showObject=self.showCtrlp
+            drawMode=1, showObjectScale=SofaPython.units.length_from_SI(sceneCommon.scene.param.showLandmarkScale*1.1), showColor="0 1 0 1", showObject=self.showCtrlp
         )
         controller.node.init()
         landmarkTargetCtrlpNode.init()
@@ -706,8 +707,11 @@ class SpineControllerQmlInteractor(Sofa.PythonScriptController) :
 class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
 
     def onLoaded(self,node):
+        self.rootNode = node
         self.polyline = None
         self.contact = None
+        self.displayNode = None
+        self.showTargetType = "absolute"
 
     def addController(self):
         if sceneCommon.spine is None:
@@ -721,12 +725,12 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.polyline = ContactMapping.StructuralAPI.ContactObject()
         self.polyline.node = self.pelvicSkeletonRigid.node.createChild("spinePredictorPolyline")
         self.polyline.model = self.polyline.node.createObject("MechanicalObject", template="Vec3", name="dofs")
-        self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=True)
+        self.polyline.topology = self.polyline.node.createObject("MeshTopology", name="topology", position="@dofs.position", drawEdges=False)
         self.mapping = self.polyline.node.createObject("RigidMapping", name="mapping", globalToLocalCoords=True)
         self.polyline.node.createObject("VisualStyle", displayFlags="hideBehaviorModels")
         # create the constraint between the vertebra centers and the spline
         self.contact = ContactMapping.StructuralAPI.Contact("spine_posture", sceneCommon.spine, self.polyline, compliance=5e-3, restLength=0, useTangentPlaneProjectionMethod=False, rejectBorder=True, isObject2Polyline=True)
-        self.contact.closestPoints.drawMode = 1
+        self.contact.closestPoints.drawMode = 0
 
         # replace the UniformaCompliance by a LinearDiagonalCompliance, TODO clean that
         differenceNode = self.contact.node.getChild("difference")
@@ -734,6 +738,13 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         self.contact.compliance = differenceNode.createObject("LinearDiagonalCompliance", isCompliance=False, complianceMin=spineTargetCompliance, errorMin=SofaPython.units.length_from_SI(spineTargetErrorMin))
         self.polyline.node.init()
         self.contact.node.init()
+
+        # to display raw result
+        self.displayNode = self.rootNode.createChild("spinePredictorDisplay")
+        self.displayNode.createObject("MeshTopology", name="topology", drawEdges=True)
+
+        self.updateShowTarget()
+
         return True
 
     def removeController(self):
@@ -743,6 +754,9 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         if not self.polyline is None:
             self.polyline.node.detachFromGraph()
             self.polyline = None
+        if not self.displayNode is None:
+            self.displayNode.detachFromGraph()
+            self.displayNode = None
 
     def getSpineDistanceToTarget(self):
         """ return the [cumDistance, maxDistance] of the model spine to the target spline
@@ -813,9 +827,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         TL5current[0:3,3] = self.L5Current[0:3]
         TL5current[0:3,0:3] = SofaPython.Quaternion.to_matrix(self.L5Current[3:])
 
-        self.removeController() # workaround a bug in sofa simulation which occurs when the size of the polyline changes
-        self.addController()
         polyline = []
+        absolutePolyline = []
         edges = []
         T = TL5current.dot(TL5targetInv) # global transformation to apply
         coordH = np.empty((4)) # homogeneous coordinate
@@ -823,14 +836,20 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
         with open(polylineFilePath, 'r') as polylineFile:
             for i,pointData in enumerate(polylineFile):
                 coordH[:3] = map(float, pointData.split(','))
+                absolutePolyline.append(coordH[:3].tolist())
                 coordH = T.dot(coordH)
-                polyline += coordH[:3].tolist()
+                polyline.append(coordH[:3].tolist())
                 if i>0:
-                    edges += [i-1,i]
+                    edges.append([i-1,i])
         self.mapping.initialPoints=""
-        self.polyline.model.position = SofaPython.Tools.listToStr(polyline)
+        self.polyline.model.resize(len(polyline))
+        self.polyline.model.position = SofaPython.Tools.listListToStr(polyline)
         self.mapping.reinit()
-        self.polyline.topology.edges = SofaPython.Tools.listToStr(edges)
+        self.polyline.topology.edges = SofaPython.Tools.listListToStr(edges)
+
+        absoluteTopology = self.displayNode.getObject("topology")
+        absoluteTopology.position = SofaPython.Tools.listListToStr(absolutePolyline)
+        absoluteTopology.edges = SofaPython.Tools.listListToStr(edges)
 
     def getL5Target(self, CSFilePath):
         with open(CSFilePath, 'r') as CSFile:
@@ -846,6 +865,25 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                         for j in range(3):
                             R[j,i] = values.pop(0)
                     self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
+
+    def setShowTarget(self, type="simulation"):
+        # type in {"simulation", "absolute"}
+        self.showTargetType = type
+        self.updateShowTarget()
+
+    def updateShowTarget(self):
+        if self.polyline is None or self.contact is None or self.displayNode is None:
+            return
+        if "simulation" == self.showTargetType:
+            self.polyline.topology.drawEdges = True
+            self.contact.closestPoints.drawMode = 1
+            self.displayNode.getObject("topology").drawEdges = False
+        elif "absolute" == self.showTargetType:
+            self.polyline.topology.drawEdges = False
+            self.contact.closestPoints.drawMode = 0
+            self.displayNode.getObject("topology").drawEdges = True
+        else:
+            print "ERROR: SpinePredictorQmlInteractor.setShowTarget: invalid type", self.showTargetType
 
     def getPelvisOrientation(self, CSFilePath):
         pelvisOrientation = None
@@ -873,3 +911,8 @@ class SpinePredictorQmlInteractor(Sofa.PythonScriptController) :
                             R[j,i] = values.pop(0)
                     self.L5Target =  np.concatenate(( t, np.array(SofaPython.Quaternion.from_matrix(R)) ))
         return pelvisOrientation
+
+    def getConfidenceValue(self, confidenceFilePath):
+        with open(confidenceFilePath, 'r') as confidenceFile:
+            return int(confidenceFile.readline().strip()) - 1 # start counting at 0
+

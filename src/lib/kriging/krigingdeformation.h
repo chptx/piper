@@ -2,9 +2,9 @@
 #define KRIGING_DEFORMATION
 
 #include <Eigen/Dense>
-#include <Eigen/Sparse>
-#include <memory>
 #include <set>
+
+#include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 
 #ifdef _OPENMP
 #include "omp.h"
@@ -12,52 +12,55 @@
 
 using namespace Eigen;
 
-
-
 class KrigingDeformation {
 public :
-    enum class KernelType { euclidian } ;
+    enum class KernelType { euclidian, geodesic } ;
     enum class SolverType { partialPivLU , fullPivLU, sparseLU } ;
   //  enum class MatrixType { dense, sparse } ;
 
-private:
-    //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
-    //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
-    std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
-    std::shared_ptr<MatrixXd>  _systemMat, _solutionMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
-    std::shared_ptr<ArrayXd> _ctrlPtWeightArray;
-    MatrixXd _systDestCtrlPt;
-    // SparseMatrix<double> systemMatSparse;
-    // SparseLU<SparseMatrix<double> > solverSparseLU;
-    
-    std::set<unsigned int> _identicalCtrlPtId;
-    //enum class kernel
-    std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
-    enum class InitState{ notInit,
-                    ctrlPtInit,
-                    systemInit,
-                    ctrlPtVerifInit,
-                    ctrlPtCleanedInit,
-                    correlationInit,
-                    fillSystemInit,
-                  } _initState;
-
-    enum class SolverSystemState { notSolved,
-                             systemSolved,
-                             systemCleared
-    } _solverState;
-
-    KernelType _kernelType;
-    SolverType _solverType;
-    //MatrixType _matrixType;
-
-public:
     KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt);
     KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
+    
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
+    /// </summary>
+    /// <param name="srcCtrlPt">Coordinates of the source control points.</param>
+    /// <param name="destCtrlPt">Coordinates of the target control points - size and order must match the source points.</param>
+    /// <param name="ctrlPtWeight">The nuggets for control points - size and order must match teh source points.</param>
+    /// <param name="geodesicSurface">The surface to use for computing the geodesic distance. The order of control points must match the order
+    /// of the points in this mesh. If the _GEODESIC_CHOSENPOINTS pointData vtkBitArray is specified, only the marked points are taken into account -
+    /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
+    /// points in the mesh must match the number of source control points.</param>
+    KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
+        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
+    /// </summary>
+    /// <param name="srcCtrlPt">Coordinates of the source control points.</param>
+    /// <param name="destCtrlPt">Coordinates of the target control points - size and order must match the source points.</param>
+    /// <param name="geodesicSurface">The surface to use for computing the geodesic distance. The order of control points must match the order
+    /// of the points in this mesh. If the _GEODESIC_CHOSENPOINTS pointData vtkBitArray is specified, only the marked points are taken into account -
+    /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
+    /// points in the mesh must match the number of source control points.</param>
+    KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
     //~KrigingDeformation()
 
-    bool FillSystemMatrixDense(bool autoRemoveCtrlPtDuplicates=0, double minDuplicationDist=0.0 );
-    bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt,  std::shared_ptr<MatrixXd > destCtrlPt);
+    /// <summary>
+    /// Sets the precision of geodesic distance computation. Only relevant if one of the constructors <c>accepting geodesicSurface</c> was used.
+    /// </summary>
+    /// <param name="geoDistanceEigenPrecision">The precision to use when computing geodesic distance using the vtkSurfaceDistance filter - this is it's
+    /// <c>EigenPrecision</c> parameter.</param>
+    void SetGeodesicPrecision(double geoDistanceEigenPrecision);
+
+    // resets the systems without having to call a new constructor
+    bool FillSystemMatrixDense();
+    bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr<MatrixXd > destCtrlPt);
+    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
+    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
+        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
+
     bool SolveSystemMatrixDense();
     void ClearSystemMatrix();
     //FillSystemMatrixSparse()
@@ -78,23 +81,55 @@ public:
     void setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight);
     std::shared_ptr<const ArrayXd> getCtrlPtWeight();
 
+    void SetAutoRemoveDupl(bool autoremove) { this->autoRemoveCtrlPtDuplicates = autoremove; }
+    void SetMinDuplDistance(double mindistance) { this->minDuplicationDist = mindistance; }
+
 //    void SetMatrixType(MatrixType matrixType);
  //   MatrixType GetMatrixType();
 
     std::shared_ptr<const MatrixXd> GetSystemMatrix();
     std::shared_ptr<const MatrixXd> GetSolutionMatrix();
-
 protected:
-    bool InitCtrlPt();
-    bool verifyCtrlPtAreDistinct(double minDist=0.0);
-    bool autoRemoveIdenticalCtrlPt(bool autoRemoveCtrlPtDuplication);
-    bool InitSystem();
-    bool ComputeCorrelationMatrix();
-    bool FillSystemWithCtrlPt();
+    bool initCtrlPt();
+    bool verifyCtrlPtAreDistinct();
+    bool autoRemoveIdenticalCtrlPt();
+    void initSystem();
+    bool computeCorrelationMatrix();    
+    /// <summary>
+    /// Computes the geodesic distance correlation matrix. 
+    /// </summary>
+    /// <returns></returns>
+    bool computeGeodesicDistCorrelationMatrix();
+    void fillSystemWithCtrlPt();
 
-    //ApplyNugget()
-    bool ComputeEuclidianDistCorrelationMatrix();
+    void computeEuclidianDistCorrelationMatrix();
 
+    //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
+    //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
+    std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
+    std::shared_ptr<MatrixXd>  _systemMatEuclid, _systemMatGeodesic, _solutionMat, _deformationGeodesicMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
+    std::shared_ptr<ArrayXd> _ctrlPtWeightArray;
+    MatrixXd _systDestCtrlPt;
+    // SparseMatrix<double> systemMatSparse;
+    // SparseLU<SparseMatrix<double> > solverSparseLU;
+
+    std::set<unsigned int> _identicalCtrlPtId;
+    //enum class kernel
+    std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
+    bool autoRemoveCtrlPtDuplicates = false;
+    double minDuplicationDist = 0.0;
+    vtkSmartPointer<vtkSurfaceDistance> _geoDist; // filter used to compute the correlation and deformation matrices if geodesic distance is being used
+    unsigned long _lastGeoCorrelationTime = 0, _lastGeoDeformationTime = 0; // the MTime of the _srcSurface when it was last used to compute the correlation matrix
+    vtkSmartPointer<vtkPolyData> _srcSurface; // surface to compute the geodesic distance
+
+    enum class SolverSystemState {
+        initializedNotSolved,
+        systemSolved,
+        systemCleared
+    } _solverState;
+
+    KernelType _kernelType;
+    SolverType _solverType;
 };
 
 #endif

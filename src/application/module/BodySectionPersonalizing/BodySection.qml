@@ -31,13 +31,13 @@ Item {
                 Layout.fillWidth : true
                 implicitTableHeight: 60
 
-                internalComboList: _myBodySectionPersonalizing.hbmentities
-                internalTableModel: _myBodySectionPersonalizing.entity
+                internalComboList: myBodySectionPersonalizing.hbmentities
+                internalTableModel: myBodySectionPersonalizing.entity
                 onAddInTable: {
-                    _myBodySectionPersonalizing.setEntity(_myBodySectionPersonalizing.currentComponent, comboItem)
+                    myBodySectionPersonalizing.setEntity(myBodySectionPersonalizing.currentComponent, comboItem)
                 }
                 onRemoveCurrentItem: {
-                    _myBodySectionPersonalizing.removeEntity(_myBodySectionPersonalizing.currentComponent, tableItem)
+                    myBodySectionPersonalizing.removeEntity(myBodySectionPersonalizing.currentComponent, tableItem)
                 }
             }
         }
@@ -52,11 +52,11 @@ Item {
             valueComponent: sectionProp.value_axialrot
             onValueFinalized: {
                 sectionProp.value_axialrot = value
-                _myBodySectionPersonalizing.setAnglerotationaxe( value)
+                myBodySectionPersonalizing.setAnglerotationaxe( value)
             }
 //            Connections {
-//                target: _myBodySectionPersonalizing
-//                onAnglerotationaxeChanged: sectionProp.value_axialrot = _myBodySectionPersonalizing.anglerotationaxe
+//                target: myBodySectionPersonalizing
+//                onAnglerotationaxeChanged: sectionProp.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
 //            }
         }
         SpinSliderComponent {
@@ -70,11 +70,11 @@ Item {
             valueComponent: sectionProp.value_tilt
             onValueFinalized: {
                 sectionProp.value_tilt = value
-                _myBodySectionPersonalizing.setAngletilt( value)
+                myBodySectionPersonalizing.setAngletilt( value)
             }
 //            Connections {
-//                target: _myBodySectionPersonalizing
-//                onAngletiltChanged: sectionProp.value_tilt = _myBodySectionPersonalizing.angletilt
+//                target: myBodySectionPersonalizing
+//                onAngletiltChanged: sectionProp.value_tilt = myBodySectionPersonalizing.angletilt
 //            }
         }
         GroupBox {
@@ -95,12 +95,12 @@ Item {
                     Layout.fillWidth : true
                     placeholderText:qsTr("values between -180° and 180° separated by ;")
                     onEditingFinished: {
-                        _myBodySectionPersonalizing.optionAngularPosition = text
+                        myBodySectionPersonalizing.optionAngularPosition = text
                     }
-                    Component.onCompleted: text = _myBodySectionPersonalizing.optionAngularPosition
+                    Component.onCompleted: text = myBodySectionPersonalizing.optionAngularPosition
 //                    Connections {
-//                        target: _myBodySectionPersonalizing
-//                        onOptionAngularPositionChanged: angularpositionText.text = _myBodySectionPersonalizing.optionAngularPosition
+//                        target: myBodySectionPersonalizing
+//                        onOptionAngularPositionChanged: angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
 //                    }
                 }
                 ColumnLayout {
@@ -109,11 +109,11 @@ Item {
                         id: optionCenterCheck
                         Layout.fillWidth : true
                         text: qsTr("at Center")
-                        onClicked: _myBodySectionPersonalizing.optionCenter=checked
-                        Component.onCompleted: checked = _myBodySectionPersonalizing.optionCenter
+                        onClicked: myBodySectionPersonalizing.optionCenter=checked
+                        Component.onCompleted: checked = myBodySectionPersonalizing.optionCenter
 //                        Connections {
-//                            target: _myBodySectionPersonalizing
-//                            onOptionCenterChanged: optionCenterCheck.checked = _myBodySectionPersonalizing.optionCenter
+//                            target: myBodySectionPersonalizing
+//                            onOptionCenterChanged: optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
 //                        }
                     }
                     CheckBox {
@@ -121,11 +121,11 @@ Item {
 
                         Layout.fillWidth : true
                         text: qsTr("Min. Max Width")
-                        onClicked: _myBodySectionPersonalizing.optionMinMaxWidth=checked
-                        Component.onCompleted: checked = _myBodySectionPersonalizing.optionMinMaxWidth
+                        onClicked: myBodySectionPersonalizing.optionMinMaxWidth=checked
+                        Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxWidth
 //                        Connections {
-//                            target: _myBodySectionPersonalizing
-//                            onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = _myBodySectionPersonalizing.optionMinMaxWidth
+//                            target: myBodySectionPersonalizing
+//                            onOptionMinMaxWidthChanged: optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth
 //                        }
                     }
                     CheckBox {
@@ -133,11 +133,11 @@ Item {
 
                         Layout.fillWidth : true
                         text: qsTr("Min. Max Depth")
-                        onClicked: _myBodySectionPersonalizing.optionMinMaxDepth=checked
-                        Component.onCompleted: checked = _myBodySectionPersonalizing.optionMinMaxDepth
+                        onClicked: myBodySectionPersonalizing.optionMinMaxDepth=checked
+                        Component.onCompleted: checked = myBodySectionPersonalizing.optionMinMaxDepth
 //                        Connections {
-//                            target: _myBodySectionPersonalizing
-//                            onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = _myBodySectionPersonalizing.optionMinMaxDepth
+//                            target: myBodySectionPersonalizing
+//                            onOptionMinMaxDepthChanged: optionMinMaxDepthCheck.checked = myBodySectionPersonalizing.optionMinMaxDepth
 //                        }
                     }
                 }
@@ -147,14 +147,14 @@ Item {
 
 
     Connections {
-        target: _myBodySectionPersonalizing
+        target: myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            sectionProp.value_axialrot = _myBodySectionPersonalizing.anglerotationaxe
-            sectionProp.value_tilt = _myBodySectionPersonalizing.angletilt
-            angularpositionText.text = _myBodySectionPersonalizing.optionAngularPosition
-            optionCenterCheck.checked = _myBodySectionPersonalizing.optionCenter
-            optionMinMaxWidthCheck.checked = _myBodySectionPersonalizing.optionMinMaxWidth
-            optionMinMaxDepthCheck.checked = _myBodySectionPersonalizing.optionMinMaxDepth
+            sectionProp.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
+            sectionProp.value_tilt = myBodySectionPersonalizing.angletilt
+            angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
+            optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
+            optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth
+            optionMinMaxDepthCheck.checked = myBodySectionPersonalizing.optionMinMaxDepth
         }
     }
 }

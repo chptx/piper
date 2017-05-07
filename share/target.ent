@@ -2,7 +2,7 @@
 
 <!ELEMENT target (name,units?,value*,
        ((bone) |
-        (krigingParameter?,landmark) |
+        ((krigingParameter?,landmark)|(landmark,krigingParameter?)) |
         (joint) |
         (isRelative?,frameSource,frameTarget) |
         (hbmparameter) |

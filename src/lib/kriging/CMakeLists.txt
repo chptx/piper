@@ -10,10 +10,12 @@ endif()
 
 SET(HEADER_FILES krigingdeformation.h 
 		KrigingPiperInterface.h
+                IntermediateTargetsInterface.h
 		CtrlPtLoader.h)
 
 SET(SOURCE_FILES krigingdeformation.cpp 
 		KrigingPiperInterface.cpp
+                IntermediateTargetsInterface.cpp
 		CtrlPtLoader.cpp)
         
 IF(NOT MSVC)
@@ -31,6 +33,7 @@ if (OPENMP_FOUND)
 endif()
 
 add_library(KrigingDeformation ${HEADER_FILES} ${SOURCE_FILES})
+target_link_libraries(KrigingDeformation vtkSurfaceDistance ${VTK_LIBRARIES})
 
 INSTALL (TARGETS KrigingDeformation DESTINATION lib)
 INSTALL (FILES krigingdeformation.h DESTINATION include)

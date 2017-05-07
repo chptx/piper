@@ -22,18 +22,11 @@
 
 
 //hbm includes
-#include "hbm/HumanBodyModel.h"
 #include "hbm/Metadata.h"
 #include "hbm/EntityJoint.h"
 #include "common/Context.h"
-#include "common/message.h"
-#include "common/logging.h"
 #include "contours/ComputeTarget.h"
 
-
-
-using namespace piper::hbm;
-//using namespace piper::contours;
 
 namespace piper {
     namespace contourdeformation {
@@ -42,7 +35,7 @@ namespace piper {
         public:
             void ComputeJointAngleFromTarget();
             std::pair<int,std::string> GetBRandAngle();
-            void markUnprocessed(ContourCLbr* root);
+            void markUnprocessed(hbm::ContourCLbr* root);
 
             TargetSynth();
 
@@ -84,27 +77,25 @@ namespace piper {
 			std::map<std::string, std::vector<int>> reposOrder;
 
 			hbm::LandmarkTarget getLandmarkTargetObject(std::string target);
-			Coord getLandmarkTargetCoordinates(std::string target);
+			hbm::Coord getLandmarkTargetCoordinates(std::string target);
 
 			
-
-			
-			double calculateAngle(std::vector<Coord> vector1pts, std::vector<Coord> vector2pts, std::vector<Coord> normalpts);
+			double calculateAngle(std::vector<hbm::Coord> vector1pts, std::vector<hbm::Coord> vector2pts, std::vector<hbm::Coord> normalpts);
 
         private:
 
-            int Process(ContourCLbr *root);
+            int Process(hbm::ContourCLbr *root);
 
             //Computes distance of a point from a joint axes
-            double GetAxesToPointDistance(Coord a1, Coord a2, Coord l);
+            double GetAxesToPointDistance(hbm::Coord a1, hbm::Coord a2, hbm::Coord l);
 
-            double GetAxesToPointDistance2(Coord a1, Coord a2, Coord l);
+            double GetAxesToPointDistance2(hbm::Coord a1, hbm::Coord a2, hbm::Coord l);
 
             //Gets farthest target from current provided axes
             std::string GetFarthestTargetFromAxes( std::vector <std::string> axis, std::vector <std::string> l_mark_targets);
 
             //Get relevant targets for frames.
-            std::vector<NodePtr> ComputeFrameTargets(std::vector<std::pair<double*,double*>> axes,std::vector<NodePtr> imp_targets);
+            std::vector<hbm::NodePtr> ComputeFrameTargets(std::vector<std::pair<double*, double*>> axes, std::vector<hbm::NodePtr> imp_targets);
 
             std::vector<std::string> GetTransformedLandmarks();
 
@@ -128,7 +119,7 @@ namespace piper {
 
             void LevelTraverseContourCL();
 
-           void traverseCL(ContourCLbr* root);
+            void traverseCL(hbm::ContourCLbr* root);
 
            std::vector<std::string> GetTransformedLandmarksofBR(std::vector<std::string> landmark_list);
 

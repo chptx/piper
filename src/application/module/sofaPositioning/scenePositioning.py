@@ -88,7 +88,7 @@ def createSceneAndController(rootNode):
 
     global simulationController, jointController, landmarkController, frameController
     simulationController = rootNode.createObject('PythonScriptController', name="simulationControlInteractor", filename="interactors.py",classname="SimulationControlInteractor").instance()
-    rootNode.createObject('PythonScriptController', name="displayInteractor", filename="interactors.py", classname="DisplayQmlInteractor")
+    rootNode.createObject('PythonScriptController', name="displayController", filename="interactors.py", classname="DisplayQmlInteractor")
     rootNode.createObject('PythonScriptController', name="targetInteractor", filename=__file__, classname="TargetQmlInteractor")
 
     # user target controllers

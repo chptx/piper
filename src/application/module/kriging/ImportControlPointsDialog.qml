@@ -15,7 +15,7 @@ Dialog {
 
     property url selectedFilePath
     property alias name: setname.text
-    property Kriging _kriging
+    property KrigingModule _kriging
 
     Component.onCompleted: {
         height= 120;

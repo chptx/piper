@@ -66,7 +66,7 @@ std::vector<std::string> getPartOfList(std::string const& name);
 std::vector<std::string> getPartOfList(std::string const& name, std::string const& className);
 
 /// \ingroup piper_anatomydb
-std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
+std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className, bool recursive=false);
 
 /// \ingroup piper_anatomydb
 std::vector<std::string> getSynonymList(std::string const& name, bool omitReferenceName=false);

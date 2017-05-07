@@ -46,10 +46,10 @@ ModuleToolWindow {
 
 
         RowLayout{
-            GroupBox{
+            GroupBoxNoTitle{
                 id : groupBox
                 ColumnLayout{
-
+                    anchors.centerIn: parent
                     Button {
                         id:loadContourCLButton
                         text :"Load ContourCL file"
@@ -173,7 +173,7 @@ ModuleToolWindow {
                 height:groupBox.height; width:175
                 color: "transparent"
                 ColumnLayout{
-                    GroupBox{
+                    GroupBoxNoTitle{
                             height:parent.height;
                         ColumnLayout{
                                 RowLayout{
@@ -731,16 +731,18 @@ ModuleToolWindow {
             shortcutChar: "H"
         }
 
-        GroupBox{
+        GroupBoxNoTitle{
             visible: false
             id : splineMaker
 
             property var coordinates: [0,0,0]
 
             RowLayout{
+                anchors.centerIn: parent
 
-                GroupBox{
+                GroupBoxNoTitle{
                     ColumnLayout{
+                        anchors.centerIn: parent
                         Row{
 
                             Label{
@@ -913,10 +915,10 @@ ModuleToolWindow {
 
             }
         }
-        GroupBox{
-            visible: false
-            height:parent.height;
+        GroupBoxNoTitle{
+            //visible: false
             ColumnLayout{
+                anchors.centerIn: parent
                     Button{
                         text: "Create current target file ";
                         onClicked: {

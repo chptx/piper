@@ -17,7 +17,7 @@ ModuleToolWindow
     height : childrenRect.height + 20
     id: window
 
-    property BodySectionPersonalizing _myBodySectionPersonalizing
+    property BodySectionPersonalizing myBodySectionPersonalizing
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
 
@@ -52,23 +52,23 @@ ModuleToolWindow
             Layout.columnSpan: 1
             Layout.fillWidth : true
             readOnly: false
-            text: _myBodySectionPersonalizing.currentComponent
+            text: myBodySectionPersonalizing.currentComponent
             placeholderText: qsTr("component name")
             property bool spy
             onAccepted: {
-                name.spy = _myBodySectionPersonalizing.renameComponent(_myBodySectionPersonalizing.currentComponent, name.text)
+                name.spy = myBodySectionPersonalizing.renameComponent(myBodySectionPersonalizing.currentComponent, name.text)
                 if (spy) {
-                    _myBodySectionPersonalizing.currentComponent = name.text
+                    myBodySectionPersonalizing.currentComponent = name.text
                 }
                 else {
                     _warningDialog.open()
-                    name.text = _myBodySectionPersonalizing.currentComponent
+                    name.text = myBodySectionPersonalizing.currentComponent
                 }
                 name.focus=false
             }
             Connections {
-                target: _myBodySectionPersonalizing
-                onCurrentComponentChanged: name.text = _myBodySectionPersonalizing.currentComponent
+                target: myBodySectionPersonalizing
+                onCurrentComponentChanged: name.text = myBodySectionPersonalizing.currentComponent
             }
         }
         Label {
@@ -83,14 +83,14 @@ ModuleToolWindow
             model: [ "SECTION", "SEGMENT" ]
             enabled: false
             //            currentIndex: {
-            //                if (_myBodySectionPersonalizing!==null)
-            //                    find(_myBodySectionPersonalizing.currentComponentType)
+            //                if (myBodySectionPersonalizing!==null)
+            //                    find(myBodySectionPersonalizing.currentComponentType)
             //                else
             //                    -1
             //            }
             onModelChanged:  {
-                if (_myBodySectionPersonalizing != null)
-                    comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
+                if (myBodySectionPersonalizing != null)
+                    comptype.currentIndex = comptype.find(myBodySectionPersonalizing.currentComponentType)
             }
         }
         Label {
@@ -102,15 +102,15 @@ ModuleToolWindow
             id: compparent
             Layout.columnSpan: 1
             Layout.fillWidth : true
-            model: _myBodySectionPersonalizing.listComponents
+            model: myBodySectionPersonalizing.listComponents
             enabled: true
             onModelChanged: {
                 compparent.currentIndex=-1
             }
 
             onActivated:  {
-                if (_myBodySectionPersonalizing !== null && index > -1 && _myBodySectionPersonalizing.currentComponentParent !== textAt(index)) {
-                    _myBodySectionPersonalizing.currentComponentParent = textAt(index)
+                if (myBodySectionPersonalizing !== null && index > -1 && myBodySectionPersonalizing.currentComponentParent !== textAt(index)) {
+                    myBodySectionPersonalizing.currentComponentParent = textAt(index)
                 }
             }
         }
@@ -123,15 +123,15 @@ ModuleToolWindow
         CheckBox {
             id: compCenterCheck
             Layout.fillWidth : true
-            enabled: _myBodySectionPersonalizing.currentComponentParent !== "none"
+            enabled: myBodySectionPersonalizing.currentComponentParent !== "none"
             text: qsTr("on parent")
             onClicked: {
-                if (_myBodySectionPersonalizing.centerScaleOnParent !== checked)
-                    _myBodySectionPersonalizing.centerScaleOnParent=checked
+                if (myBodySectionPersonalizing.centerScaleOnParent !== checked)
+                    myBodySectionPersonalizing.centerScaleOnParent=checked
             }
             Component.onCompleted:  {
-                if (_myBodySectionPersonalizing !== null)
-                    checked = _myBodySectionPersonalizing.centerScaleOnParent
+                if (myBodySectionPersonalizing !== null)
+                    checked = myBodySectionPersonalizing.centerScaleOnParent
             }
         }
 
@@ -144,11 +144,11 @@ ModuleToolWindow
             flat: false
             title: "Position on parent"
             onCheckedChanged: {
-                _myBodySectionPersonalizing.isDefinedFromParent = checked
+                myBodySectionPersonalizing.isDefinedFromParent = checked
             }
             Component.onCompleted:  {
-                if (_myBodySectionPersonalizing !== null)
-                    checked = _myBodySectionPersonalizing.isDefinedFromParent
+                if (myBodySectionPersonalizing !== null)
+                    checked = myBodySectionPersonalizing.isDefinedFromParent
             }
             enabled: compparent.currentIndex > 0
             GridLayout {
@@ -167,9 +167,9 @@ ModuleToolWindow
                     decimals: 2
                     valueComponent: compGroupParent.value_position
                     onValueFinalized: {
-                        if (_myBodySectionPersonalizing !== null) {
+                        if (myBodySectionPersonalizing !== null) {
                             compGroupParent.value_position = value
-                            _myBodySectionPersonalizing.currentComponentPosition = value
+                            myBodySectionPersonalizing.currentComponentPosition = value
                         }
                     }
                 }
@@ -181,12 +181,12 @@ ModuleToolWindow
                     id: compCpParent
                     //                    text: qsTr("on parent")
                     onClicked: {
-                        if (_myBodySectionPersonalizing.controlPointOnParent !== checked)
-                            _myBodySectionPersonalizing.controlPointOnParent=checked
+                        if (myBodySectionPersonalizing.controlPointOnParent !== checked)
+                            myBodySectionPersonalizing.controlPointOnParent=checked
                     }
                     Component.onCompleted:  {
-                        if (_myBodySectionPersonalizing !== null && checked !== _myBodySectionPersonalizing.controlPointOnParent)
-                            checked = _myBodySectionPersonalizing.controlPointOnParent
+                        if (myBodySectionPersonalizing !== null && checked !== myBodySectionPersonalizing.controlPointOnParent)
+                            checked = myBodySectionPersonalizing.controlPointOnParent
                     }
                 }
             }
@@ -211,7 +211,7 @@ ModuleToolWindow
                     valueComponent: _used_Bone
                     onValueFinalized: {
                         _used_Bone = value
-                        _myBodySectionPersonalizing.setUseBone( value)
+                        myBodySectionPersonalizing.setUseBone( value)
                     }
                 }
                 SpinSliderComponent {
@@ -227,7 +227,7 @@ ModuleToolWindow
                     updateValueWhileDragging: true
                     onValueFinalized: {
                         _used_Skin = value
-                        _myBodySectionPersonalizing.setUseSkin( value)
+                        myBodySectionPersonalizing.setUseSkin( value)
                     }
                 }
             }
@@ -252,20 +252,20 @@ ModuleToolWindow
 
 
         Connections {
-            target: _myBodySectionPersonalizing
+            target: myBodySectionPersonalizing
             onCurrentComponentChanged: {
-                comptype.currentIndex = comptype.find(_myBodySectionPersonalizing.currentComponentType)
-                compparent.currentIndex = compparent.find(_myBodySectionPersonalizing.currentComponentParent)
-                compCenterCheck.checked = _myBodySectionPersonalizing.centerScaleOnParent
-                compCenterCheck.enabled = _myBodySectionPersonalizing.currentComponentParent !== "none"
-                compGroupParent.checked = _myBodySectionPersonalizing.isDefinedFromParent
-                compGroupParent.value_position = _myBodySectionPersonalizing.currentComponentPosition
-                compCpParent.checked = _myBodySectionPersonalizing.controlPointOnParent
-                _used_Bone = _myBodySectionPersonalizing.useBone
-                _used_Skin = _myBodySectionPersonalizing.useSkin
-                if (currentsegment !== _myBodySectionPersonalizing.currentComponent) {
-                    currentsegment = _myBodySectionPersonalizing.currentComponent
-                    if (_myBodySectionPersonalizing.isCurrentSegment()) {
+                comptype.currentIndex = comptype.find(myBodySectionPersonalizing.currentComponentType)
+                compparent.currentIndex = compparent.find(myBodySectionPersonalizing.currentComponentParent)
+                compCenterCheck.checked = myBodySectionPersonalizing.centerScaleOnParent
+                compCenterCheck.enabled = myBodySectionPersonalizing.currentComponentParent !== "none"
+                compGroupParent.checked = myBodySectionPersonalizing.isDefinedFromParent
+                compGroupParent.value_position = myBodySectionPersonalizing.currentComponentPosition
+                compCpParent.checked = myBodySectionPersonalizing.controlPointOnParent
+                _used_Bone = myBodySectionPersonalizing.useBone
+                _used_Skin = myBodySectionPersonalizing.useSkin
+                if (currentsegment !== myBodySectionPersonalizing.currentComponent) {
+                    currentsegment = myBodySectionPersonalizing.currentComponent
+                    if (myBodySectionPersonalizing.isCurrentSegment()) {
                         compGroupProp.sourceComponent = bodysegmentProperties
                     }
                     else {

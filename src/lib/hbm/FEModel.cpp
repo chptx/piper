@@ -445,25 +445,25 @@ namespace piper {
 		void FEModel::set<Node>(NodePtr node, const string& key, const IdKey& id) {
 			m_registorNode.registerId(node, key, id);
 			set(node);
-		};
+		}
 
 		template<>
 		void FEModel::set<Element3D>(Element3DPtr elem3D, const string& key, const IdKey& id) {
 			m_registorElement3D.registerId(elem3D, key, id);
 			set(elem3D);
-		};
+		}
 
 		template<>
 		void FEModel::set<Element2D>(Element2DPtr elem2D, const string& key, const IdKey& id) {
 			m_registorElement2D.registerId(elem2D, key, id);
 			set(elem2D);
-		};
+		}
 
 		template<>
 		void FEModel::set<Element1D>(Element1DPtr elem1D, const string& key, const IdKey& id) {
 			m_registorElement1D.registerId(elem1D, key, id);
 			set(elem1D);
-		};
+		}
 
 		template<>
         void FEModel::set<FEFrame>(FramePtr frame, const string& key, const IdKey& id) {
@@ -632,64 +632,51 @@ namespace piper {
 		template<>
 		void FEModel::getInfoId<Node>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorNode.getId_FE(idpiper, key, id);
-		};
-
+		}
 		template<>
 		void FEModel::getInfoId<Node>(const VId& idpiper, std::vector<std::string>& key, std::vector<IdKey>& id) const{
 			m_registorNode.getId_FE(idpiper, key, id);
-		};
-
+		}
 		template< >
 		void FEModel::getInfoId<Element1D>(const Id& idpiper, string& key, IdKey& id) const{
 			return m_registorElement1D.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<Element2D>(const Id& idpiper, string& key, IdKey& id) const{
 			return m_registorElement2D.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<Element3D>(const Id& idpiper, string& key, IdKey& id) const{
 			return m_registorElement3D.getId_FE(idpiper, key, id);
 		}
-
 		template< >
                 void FEModel::getInfoId<FEFrame>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorFrame.getId_FE(idpiper, key, id);
 		}
-
-
 		template< >
 		void FEModel::getInfoId<GroupNode>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorGroupNode.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<GroupElements1D>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorGroupE1D.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<GroupElements2D>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorGroupE2D.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<GroupElements3D>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorGroupE3D.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<GroupGroups>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorGroupGroup.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		void FEModel::getInfoId<FEModelParameter>(const Id& idpiper, string& key, IdKey& id) const{
 			m_registorModelparameter.getId_FE(idpiper, key, id);
 		}
-
 		template< >
 		std::map<hbm::Id, std::pair<std::string, IdKey>> const& FEModel::computePiperIdToIdKeyMap<Node>() const {
 			return m_registorNode.computePiperIdToIdKeyMap();
@@ -1537,7 +1524,6 @@ namespace piper {
 			else return nullptr;
 		}
 
-
 		template< >
 		const GroupPtr FEModel::get<Group>(const string& key, const IdKey& id) const {
 			Id idpiper;
@@ -1551,7 +1537,6 @@ namespace piper {
 				return get<GroupElements3D>(idpiper);
 			else return nullptr;
 		}
-
 		template< >
 		GroupNodePtr FEModel::get<GroupNode>(const string& key, const IdKey& id) {
 			Id idpiper;

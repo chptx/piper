@@ -18,7 +18,7 @@ if nargin<1
    SNYDERdir=paramPerso('SNYDERdir');
 end
 %
-strrep(SNYDERdir,'\',filesep);
+strrep(SNYDERdir,'/',filesep);
 %
 if nargin<2
     withBMI=1;

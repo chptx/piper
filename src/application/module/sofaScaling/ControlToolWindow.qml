@@ -100,13 +100,90 @@ ModuleToolWindow {
             Layout.columnSpan: 2
             onValueChanged: {
                 if (sofaScene.ready)
-                    sofaScene.sofaPythonInteractor.call("simulationController", "setSkinYoungModulus", 1./value);
+                    sofaScene.sofaPythonInteractor.call("simulationController", "setSkinYoungModulus", value);
             }
             ToolTip {
                 text: "Skin triangle FEM young modulus"
             }
         }
+        Label {
+            Layout.alignment: Qt.AlignRight
+            text: "Error ("+context.modelLengthUnit+"):"
+        }
+        RowLayout {
+            id: errorItem
+            Layout.columnSpan: 2
 
+            property var errorNbDecimals : {"mm": 1, "cm": 2, "dm": 3, "m": 4}
+
+            function updateDistance() {
+                var distance = sofaScene.sofaPythonInteractor.call("skinNodeController", "getTargetError");
+                cumDistanceItem.text = distance[0].toFixed(errorNbDecimals[context.modelLengthUnit]);
+                maxDistanceItem.text = distance[1].toFixed(errorNbDecimals[context.modelLengthUnit]);
+            }
+            Connections {
+                target: sofaScene
+                onStepEnd : errorItem.updateDistance()
+                onReseted : errorItem.updateDistance()
+            }
+
+            TextField {
+                id: cumDistanceItem
+                implicitWidth: 60
+                readOnly: true
+                text: "0"
+                ToolTip {
+                    text: "Point handles cumulated error"
+                }
+            }
+            TextField {
+                id: maxDistanceItem
+                implicitWidth: 60
+                readOnly: true
+                text: "0"
+                ToolTip {
+                    text: "Point handles maximum error"
+                }
+            }
+        }
+//        Label {
+//            Layout.alignment: Qt.AlignRight
+//            text: "Scale skeleton:"
+//        }
+//        RowLayout {
+//            id: scaleSkeleton
+//            Layout.columnSpan: 2
+//            function setSkeletonScale() {
+//                sofaScene.sofaPythonInteractor.call("simulationController", "setSkeletonScale", sx.value, sy.value, sz.value);
+//            }
+//            SpinBox {
+//                id: sx
+//                minimumValue: 0.1
+//                maximumValue: 10
+//                decimals: 2
+//                stepSize: 0.1
+//                value: 1
+//                onValueChanged: scaleSkeleton.setSkeletonScale()
+//            }
+//            SpinBox {
+//                id: sy
+//                minimumValue: 0.1
+//                maximumValue: 10
+//                decimals: 2
+//                stepSize: 0.1
+//                value: 1
+//                onValueChanged: scaleSkeleton.setSkeletonScale()
+//            }
+//            SpinBox {
+//                id: sz
+//                minimumValue: 0.1
+//                maximumValue: 10
+//                decimals: 2
+//                stepSize: 0.1
+//                value: 1
+//                onValueChanged: scaleSkeleton.setSkeletonScale()
+//            }
+
+//        }
     }
-
 }

@@ -98,7 +98,7 @@ ANATOMYDB_EXPORT std::vector<std::string> getPartOfList(std::string const& name)
 ANATOMYDB_EXPORT std::vector<std::string> getPartOfSubClassList(std::string const& name, std::string const& className, bool recursive=false);
 
 /// @return list of entities sub part of \a name and are of class \a className
-ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className);
+ANATOMYDB_EXPORT std::vector<std::string> getSubPartOfList(std::string const& name, std::string const& className, bool recursive=false);
 
 /// @return bibliography entries for entity \a name
 ANATOMYDB_EXPORT std::vector<std::string> getEntityBibliographyList(std::string const& name);

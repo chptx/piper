@@ -171,10 +171,7 @@ namespace piper {
 						az = iter->getCoordZ();
 						piku << "  " << x <<  "     " << iter->getCoordX() << "  " << iter->getCoordY() << "  " << iter->getCoordZ() << endl;
 						newnode2->setCoord(ax, ay, az);
-
 					}
-
-					
 
 					if (gnode.size() != 0){
 						std::vector<hbm::Id> abc;

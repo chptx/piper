@@ -1,8 +1,6 @@
 #ifndef PIPER_KRIGINGDISPLAY_H
 #define PIPER_KRIGINGDISPLAY_H
 
-#include <QObject>
-
 #include "kriging/KrigingPiperInterface.h"
 #include "common/VtkDisplay.h"
 
@@ -32,8 +30,14 @@ namespace piper {
         public:
             KrigingDisplay();
             ~KrigingDisplay();
-
-            void init(KrigingPiperInterface* kriging, piper::VtkDisplay* display);
+            
+            /// <summary>
+            /// Initializes the display.
+            /// </summary>
+            /// <param name="krigingSkin">The kriging interface that is used for transforming the skin (can be the same as krigingBone).</param>
+            /// <param name="krigingBone">The kriging interface that is used for transforming the bones (can be the same as krigingSkin).</param>
+            /// <param name="display">The vtk display in which the rendering is done.</param>
+            void init(KrigingPiperInterface* krigingSkin, KrigingPiperInterface* krigingBone, piper::VtkDisplay* display);
             // deletes all actors, reset all to default
             void reset();
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
@@ -44,33 +48,55 @@ namespace piper {
             Q_INVOKABLE void displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay, std::string const& sourceasso = "");
             /// udpate the preview (only skin entitites are deformed), according to current state of the kriging system
-            Q_INVOKABLE void updatePreview();
+            Q_INVOKABLE void updateSkinPreview(bool forcereset);
+            Q_INVOKABLE void updateBonePreview(bool forcereset);
 
-            Q_INVOKABLE void setPreviewValid(bool valid);
-            Q_INVOKABLE void visiblePreview(bool const& visible, bool refreshDisplay);
+            Q_INVOKABLE void setSkinPreviewValid(bool valid);
+            bool getSkinPreviewValid();
+            Q_INVOKABLE void setBonePreviewValid(bool valid);
+            bool getBonePreviewValid();
+            Q_INVOKABLE void visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
+            Q_INVOKABLE void visibleBonePreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
 
+            
+            /// <summary>
+            /// Assigns the provided mesh as the skin preview for this display - this bypasses creation of the preview
+            /// by using the KrigingPiperInterface provided on initialization.
+            /// </summary>
+            /// <param name="skinMesh">The skin mesh.</param>
+            void SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh);
 
-        signals:
+            vtkSmartPointer<vtkPolyData> GetSkinPreview();
+            
+            /// <summary>
+            /// Assigns the provided meshes as the preview for bones for this display - this bypasses creation of the preview
+            /// by using the KrigingPiperInterface provided on initialization.
+            /// </summary>
+            /// <param name="bonesPreview">The bones preview, mapped by the name of the bone for each one.</param>
+            void SetBonePreview(boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> const& bonesPreview);
 
-            public slots :
-                //void display();
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *GetBonePreview();
 
+            const std::string previewSkinName = "preview_skin";
 
-        private:
-            KrigingPiperInterface* m_kriging;
+        protected:
+            KrigingPiperInterface* m_krigingSkin;
+            KrigingPiperInterface* m_krigingBones;
             VtkDisplay* m_display;
+            vtkSmartPointer<vtkPolyData> m_skinPreview;
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_bonePreview;
             std::vector<std::string> drawnControlPointsSource, drawnControlPointsTarget;
-            std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
-            hbm::Nodes preview_source, preview_target;
+            hbm::Nodes previewSkin_source, previewSkin_target, previewBone_source, previewBone_target;
 
             boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_ControlPointsMesh;
             boost::container::map<std::string, vtkSmartPointer<vtkPolyData>> m_TargetPointsMesh;
             boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> m_TargetAssoMesh;
 
             void deleteModuleActors();
-            void initPreview();
-            bool m_previewValid = false;
-
+            void initSkinPreview();
+            void initBonePreview();
+            bool m_skinPreviewValid = false;
+            bool m_bonePreviewValid = false;
         };
     }
 }

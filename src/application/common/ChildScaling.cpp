@@ -9,7 +9,7 @@
 namespace piper {
 
 
-    void ChildScaling::compute(piper::OctaveProcess* op, double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile)
+    bool ChildScaling::compute(piper::OctaveProcess* op, double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile)
     {
         ////addXMLPacakage
         //op->setScriptPath("xerces-2_11_0/addXMLPackage.m");
@@ -36,13 +36,15 @@ namespace piper {
             op->executeScript();
         }
         catch (std::exception const& e) {
-            pCritical() << "Generate Target Points for Child Scaling: " << e.what();
+            pCritical() << "Generate Target Points for Child Scaling failed: " << e.what();
+            return false;
         }
         pInfo() << DONE;
+        return true;
     }
 
-    void ChildScaling::compute(double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile) {
-        compute(Context::instance().octaveProcessPtr(), age, targetAge, targetfile, inputCPFile, outputCPFile);
+    bool ChildScaling::compute(double age, double targetAge, QString targetfile, QString inputCPFile, QString outputCPFile) {
+        return compute(Context::instance().octaveProcessPtr(), age, targetAge, targetfile, inputCPFile, outputCPFile);
     }
 
 }

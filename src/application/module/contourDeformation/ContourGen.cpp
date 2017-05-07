@@ -373,19 +373,23 @@ namespace piper {
 			)
 		{
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinep0))
-				p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
+//				p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
+				p0 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep0);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinep1))
-				p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
+//				p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
+				p1 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinet1))
-				z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
+//				z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
+				z1 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet1);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinet2))
-				z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
+//				z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
+				z2 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet2);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 

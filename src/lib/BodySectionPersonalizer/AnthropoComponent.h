@@ -45,7 +45,7 @@ namespace piper {
             SECTION_DEPTH,     ///< defined a  depth
             SECTION_CIRC,   ///< defined a skin circumference
             SEGMENT_LENGTH,     ///< defined a  length
-            SEGMENT_MULTILENGTH,     ///< defined a length on multi linear segment
+            SEGMENT_MULTILENGTH     ///< defined a length on multi linear segment
         };
 
         /*!
@@ -55,15 +55,24 @@ namespace piper {
         static const std::array<std::string, 5> AnthropoDimensionType_str = { { "SECTION_WIDTH", "SECTION_DEPTH", "SECTION_CIRC", "SEGMENT_LENGTH", "SEGMENT_MULTILENGTH" } };
 
         enum class AnthropoComponentType {
-            SEGMENT = 0,     ///< 
-            SECTION,     ///< 
-            DIMENSION,     ///< 
+            SEGMENT = 1,     ///< 
+            SECTION = 2,     ///< 
+            DIMENSION = 4,     ///< 
+            ALL = 0x7FFFFFFF
         };
+
+
+        ANTHROPOMODEL_EXPORT inline unsigned int operator&(AnthropoComponentType a, unsigned int b)
+        {
+            return static_cast<unsigned int>(static_cast<unsigned int>(a) & b);
+        }
+
         /*!
         *  \brief Defined string equivalent to AnthropoDimensionType
         *
         */
-        static const std::array<std::string, 3> AnthropoComponentType_str = { { "SEGMENT", "SECTION", "DIMENSION" } };
+        static const std::map<AnthropoComponentType, std::string> AnthropoComponentType_str = { std::make_pair(AnthropoComponentType::SEGMENT, "SEGMENT"),
+            std::make_pair(AnthropoComponentType::SECTION, "SECTION"), std::make_pair(AnthropoComponentType::DIMENSION, "DIMENSION") };
         
         enum class AnthropoComponentParam {
             USE_BONE = 0,     ///< 
@@ -72,10 +81,10 @@ namespace piper {
 
         struct Landmarkconstraint {
             Landmarkconstraint() {};
-            Landmarkconstraint(std::string const& name, Coord const& coord, double const& use_bone = 0.5, double const& use_skin = 0.5);
+            Landmarkconstraint(std::string const& name, hbm::Coord const& coord, double const& use_bone = 0.5, double const& use_skin = 0.5);
             std::string name;
             double use_bone, use_skin;
-            Coord coord;
+            hbm::Coord coord;
         };
 
 
@@ -135,7 +144,7 @@ namespace piper {
         class AnthropoBodyDimension;
         /** Base class for classes which anthropometric component Node (body section & body segment).
         *
-        * A anthropometric component classe should define
+        * A anthropometric component class should define
         *  
         */
         class ANTHROPOMODEL_EXPORT AbstractAnthropoComponentNode: public AbstractAnthropoComponent {

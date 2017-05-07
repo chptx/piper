@@ -22,6 +22,7 @@ set(HEADER_FILES
     module/check/Check.h
     module/anthropometry/AnthropometryModule.h
     module/kriging/Kriging.h
+	module/kriging/KrigingModule.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
     module/bodyDimTargetGen/BodyDimTargetGen.h
@@ -31,10 +32,10 @@ set(HEADER_FILES
     module/BodySectionPersonalizing/AnthropoModelDisplay.h
     module/BodySectionPersonalizing/AnthropoTree.h
     module/BodySectionPersonalizing/AnthropoTreeItem.h
-	module/contourDeformation/ContourDeformation.h	
+    module/contourDeformation/ContourDeformation.h
     module/contourDeformation/ContourGen.h
     module/contourDeformation/TargetSynth.h
-	module/contourPersonalization/ContourPersonalization.h
+    module/contourPersonalization/ContourPersonalization.h
 )
 
 set(SOURCE_FILES
@@ -42,6 +43,7 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/anthropometry/AnthropometryModule.cpp
     module/kriging/Kriging.cpp
+    module/kriging/KrigingModule.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
     module/bodyDimTargetGen/BodyDimTargetGen.cpp
@@ -114,11 +116,14 @@ set(QML_FILES
     qml/Piper/ClippingPlaneWindow.qml
     qml/Piper/AnthropoModelDisplayGUI.qml
     qml/Piper/BetaLabel.qml
+    qml/Piper/ConfidenceLabel.qml
+    qml/Piper/GroupBoxNoTitle.qml
     qml/Piper/qmldir
 #
 # PiperSofa qml module
 #
     qml/PiperSofa/ReloadButton.qml
+    qml/PiperSofa/EnvironmentUpdater.qml
     qml/PiperSofa/qmldir
 
     module/check/Check.qml
@@ -145,8 +150,6 @@ set(QML_FILES
     module/sofaPositioning/TargetLoad.qml
     module/sofaPositioning/UpdateModel.qml
     module/sofaPositioning/PredictorToolWindow.qml
-    module/sofaPositioning/EnvironmentUpdater.qml
-    module/sofaPositioning/ReloadButton.qml
 #
 # Physics scaling
 #
@@ -156,7 +159,14 @@ set(QML_FILES
     module/sofaScaling/DisplayToolWindow.qml
     module/sofaScaling/UpdateModel.qml
 
-    module/kriging/Kriging.qml
+    module/kriging/Krigingdeformation.qml
+    module/kriging/KrigingModule.qml
+	module/kriging/TargetPoints.qml
+    module/kriging/SourcePoints.qml
+	module/kriging/ImportControlPointsDialog.qml
+    module/kriging/ImportTargetPointsDialog.qml
+    module/kriging/ComboTableComponent.qml
+    module/kriging/ComboTableTargetComponent.qml
     module/scalingParameter/scalingParameter.qml
     module/scalingParameter/ValuesTable.qml
     module/meshOptimizing/meshOptimizing.qml
@@ -172,7 +182,6 @@ set(QML_FILES
     module/BodySectionPersonalizing/DimensionTypeSegment.qml
     module/BodySectionPersonalizing/ControlPointsNameDialog.qml
     module/BodySectionPersonalizing/TargetDimension.qml
-    module/BodySectionPersonalizing/Krigingdeformation.qml
     module/BodySectionPersonalizing/BodyDimension.qml
     module/BodySectionPersonalizing/BodySection.qml
     module/BodySectionPersonalizing/BodySegment.qml
@@ -215,7 +224,7 @@ message(STATUS "Found Sofa in ${SOFA_INSTALL_PREFIX}")
 qt5_add_resources(RESOURCE_FILES ${QRC_FILES})
 
 add_executable(piper ${HEADER_FILES} ${SOURCE_FILES} ${QRC_FILES} ${RESOURCE_FILES} ${QML_FILES})
-target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours AnthropoModel)
+target_link_libraries(piper tinyxml2 ${Boost_LIBRARIES} ${PYTHON_LIBRARIES} ${VTK_LIBRARIES} ${Mesquite_LIBRARIES} Qt5::Core Qt5::Widgets Qt5::Qml Qt5::Quick SofaSimulationCommon SofaPiper SofaPython hbm pipercommon KrigingDeformation anatomyDB meshoptimizer BodyDimDB contours AnthropoModel vtkSurfaceDistance)
 
 if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     add_dependencies(piper _app _hbm _sofa _anatomyDB) # cmake variables ${SWIG_MODULE_hbm_REAL_NAME} shoud be used, but are not defined here

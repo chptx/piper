@@ -111,18 +111,22 @@ namespace piper {
 
 			class AssociationControlPoint: public TermDescription {
 			public:
-				AssociationControlPoint(){}
-				bool parseXml( tinyxml2::XMLElement* element);
+				AssociationControlPoint(){
+                    weight = NAN;// set weight as NAN - a flag that will be interpreted as "no weight specified, using the default weight"
+                }                
+
+                bool parseXml(tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
                 TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
+
 				std::string _ctrlPtRole;
 				std::string _name;
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
-                VCoord vcoord, vcoordfix;
-                //nugget ? TODO
-
+                VCoord vcoord;
+                double weight;
+                std::vector<double> weightsCont, as_bone, as_skin;
 			};
 
             /// \todo test it in FEModel_test

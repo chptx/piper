@@ -19,13 +19,11 @@
 #include "version.h"
 #include "logging.h"
 #include "Project.h"
-#include "VtkDisplay.h"
 #include "MetaViewManager.h"
 #include "MetaEditor.h"
 #include "OctaveProcess.h"
 #include "PythonScript.h"
 
-#include <QObject>
 #include <QList>
 #include <QUrl>
 #include <QStringList>

@@ -48,7 +48,7 @@ class HBM_EXPORT Metadata {
 public:
 
     typedef std::map<std::string, GenericMetadata> GenericMetadataCont; ///< Container type for genericmetadata
-    typedef std::map<std::string, Landmark    > LandmarkCont; ///< Container type for landmarks
+    typedef std::map<std::string, Landmark> LandmarkCont; ///< Container type for landmarks
     typedef std::map<std::string, InteractionControlPoint> InteractionControlPointCont; ///< Container type for control points
     typedef std::map<std::string, Entity> EntityCont; ///< Container type for entities
     typedef std::map<std::string, EntityJoint> JointCont; ///< Container type for joints
@@ -138,8 +138,15 @@ public:
 	bool hasLandmark( const std::string& landmarkname) const;
     bool addLandmark(Landmark const& landmark);
 
-    InteractionControlPointCont & interactionControlPoints();
-    InteractionControlPoint const& interactionControlPoint(std::string const& name) const;
+    InteractionControlPointCont & interactionControlPoints();    
+
+    /// <summary>
+    /// Gets a specified set of control points.
+    /// </summary>
+    /// <param name="name">The name of the set of control points.</param>
+    /// <returns>Set of control points. NULL if there is no set with the specified name.</returns>
+    InteractionControlPoint *interactionControlPoint(std::string const& name);
+    InteractionControlPoint const* interactionControlPoint(std::string const& name) const;
     bool hasInteractionControlPoint(std::string const& name) const;
     bool addInteractionControlPoint(InteractionControlPoint& ctrlPt);
 

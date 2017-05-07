@@ -1,8 +1,4 @@
-#include <QObject>
-
-#include "kriging/KrigingPiperInterface.h"
 #include "common/KrigingDisplay.h"
-#include <vtkPolyData.h>
 
 namespace piper {
     namespace anthropoPersonalizing {
@@ -65,7 +61,7 @@ namespace piper {
         anthropoPersonalizing::BodySectionPersonalizing* m_bodypersonalizer;
 
 
-        Nodes hbm_nodes;
+        hbm::Nodes hbm_nodes;
         bool previewDone;
 
 
@@ -102,11 +98,11 @@ namespace piper {
     private:
         KrigingPiperInterface m_kriging;
         kriging::KrigingDisplay m_krigingdisplay;
-        VCoord coord_source, coord_target;
-        VId id_source;
+        hbm::VCoord coord_source, coord_target_skin, coord_target_inner;
+        hbm::VId id_source_skin, id_source_inner; // stores the piper id of nodes
         std::string m_setname;
         std::map<std::string, vtkSmartPointer<vtkPolyData>> m_preview;
-        Nodes preview_source, preview_target, hbm_nodes;
+        hbm::Nodes preview_source, preview_target, hbm_nodes;
         bool previewDone;
         double m_targetage;
 

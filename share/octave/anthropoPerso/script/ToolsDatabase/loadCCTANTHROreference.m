@@ -18,7 +18,7 @@ if nargin<1
    CCTANTHROdir=paramPerso('CCTANTHROdir');
 end
 %
-strrep(CCTANTHROdir,'\',filesep);
+strrep(CCTANTHROdir,'/',filesep);
 %
 if nargin<2
     withBMI=1;
