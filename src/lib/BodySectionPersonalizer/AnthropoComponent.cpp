@@ -9,6 +9,7 @@
 #include <vtkPlane.h>
 #include <vtkCutter.h>
 #include <vtkPointData.h>
+#include <vtkStripper.h>
 
 #include <boost/math/tools/minima.hpp>
 
@@ -838,39 +839,52 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
     bodycutter->SetCutFunction(plane);
     bodycutter->SetInputData(m_envVTK);
     bodycutter->Update();
-    // define contour
-    //AnthropoFrame sectionentityInv = m_sectionentity.inverse();
-    // get points from cutter
+    // use of stripper to define intersection contours
+    vtkSmartPointer<vtkStripper> stripper = vtkSmartPointer<vtkStripper>::New();
+    stripper->SetInputConnection(bodycutter->GetOutputPort());
+    stripper->Update();
+    vtkIdType numberOfLines = stripper->GetOutput()->GetNumberOfLines();
+    // get points of each contour, using topology ordering
+    std::vector<Eigen::Matrix3Xd> contours;
     Coord parentCenterTranslation(0, 0, 0);
     if (bodycutter->GetOutput()->GetPoints()->GetNumberOfPoints() > 0) {
-        vtkSmartPointer<vtkPoints> points = bodycutter->GetOutput()->GetPoints();
-        int nb = points->GetNumberOfPoints();
-        m_component.resize(3, nb);
-        for (int i = 0; i < nb; ++i) {
-            double coord[3];
-            points->GetPoint(i, coord);
-            m_component.col(i)[0] = coord[0];
-            m_component.col(i)[1] = coord[1];
-            m_component.col(i)[2] = coord[2];
-            //m_component.col(i) = sectionentityInv * m_component.col(i);
+        vtkPoints *points = stripper->GetOutput()->GetPoints();
+        vtkCellArray *cells = stripper->GetOutput()->GetLines();
+        vtkIdType *indices;
+        vtkIdType numberOfPoints;
+        unsigned int lineCount = 0;
+        double dist = 1e18;
+        for (cells->InitTraversal();
+            cells->GetNextCell(numberOfPoints, indices);
+            lineCount++)  {
+            Coord centroid(0.0, 0.0, 0.0);
+            Eigen::Matrix3Xd tmp;
+            tmp.resize(3, (int)numberOfPoints);
+            for (vtkIdType i = 0; i < numberOfPoints; i++) {
+                double point[3];
+                points->GetPoint(indices[i], point);
+                centroid[0] += point[0];
+                centroid[1] += point[1];
+                centroid[2] += point[2];
+                tmp.col(i)[0] = point[0];
+                tmp.col(i)[1] = point[1];
+                tmp.col(i)[2] = point[2];
+            }
+            centroid[0] = centroid[0] / numberOfPoints;
+            centroid[1] = centroid[1] / numberOfPoints;
+            centroid[2] = centroid[2] / numberOfPoints;
+            centroid = m_sectionentity.inverse() * centroid;
+            if (centroid.norm() < dist) {
+                dist = centroid.norm();
+                m_component.resize(3, numberOfPoints);
+                m_component = tmp;
+            }
         }
+        // define section center on centroid contour
         parentCenterTranslation = m_sectionentity.translation();
         m_sectionentity.translation() = m_component.rowwise().mean();
         AnthropoFrame sectionentityInv = m_sectionentity.inverse();
         m_component = sectionentityInv * m_component;
-        // order Pt_inter
-        std::vector<std::pair<size_t, double>> orderpair;
-        for (int n = 0; n < m_component.cols(); ++n) {
-            std::pair<size_t, double> curpair = std::make_pair(n, std::atan2(m_component.col(n)(1), m_component.col(n)(0)));
-            orderpair.push_back(curpair);
-        }
-        Eigen::Matrix3Xd tmp(m_component);
-        std::sort(orderpair.begin(), orderpair.end(), sort_pred());
-        int countorder = 0;
-        for (auto const& cur : orderpair) {
-            m_component.col(countorder) = tmp.col(cur.first);
-            countorder++;
-        }
         //compute control points
         int n = 0;
         if (m_center)

@@ -138,8 +138,8 @@ TEST(anthropomodel_test, segmentintersect2) {
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[1], -19.8438899, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[2], 72.5907399, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[0], -28.3471239, 1e-4);
-    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.462967, 1e-4);
-    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 96.092008, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.8885394, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 95.9371109, 1e-4);
 }
 
 

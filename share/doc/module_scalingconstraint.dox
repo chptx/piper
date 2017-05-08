@@ -57,7 +57,6 @@ The width is computed as the difference between the maximal Y value and the mini
 \image html scalconstraint_section.png "Example of a section define on thigh, cirumference, width or depth dimension can be measured on this section." 
 \image latex scalconstraint_section.png "Example of a section define on thigh, cirumference, width or depth dimension can be measured on this section." width=0.8\textwidth
 
-\warning Case with several contours of instersection is not well supported yet. It can be a strong limitations depending the position of the hbm or of the shape of the intersected entity.
 
 \subsection secDimensionsScalConstr Anthropometric Dimensions
 
