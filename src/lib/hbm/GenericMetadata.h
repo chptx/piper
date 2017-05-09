@@ -42,7 +42,8 @@ public:
     /// \returns vector of all nodes id of this generic metadata
     VId getNodeIdVec(const FEModel& fem) const;
 
-
+    // substring at the end of generic metadata used to denote list of nodes that are the boundary between HBM's domains (for decomposition for kriging)
+    static std::string const domainDecompositionBoundary;
 
 protected:
 

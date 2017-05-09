@@ -9,6 +9,9 @@
 namespace piper {
 namespace hbm {
 
+
+    std::string const GenericMetadata::domainDecompositionBoundary = "_decomposition";
+
 GenericMetadata::GenericMetadata() : BaseMetadataGroup()
 {}
 

@@ -2,12 +2,6 @@
 #define _PIPER_INTERMEDIATE_KRIG_INTERFACE
 
 #include "kriging/KrigingPiperInterface.h"
-#include "hbm/HumanBodyModel.h"
-
-#include "boost/container/vector.hpp"
-
-#include <vtkPolyData.h>
-#include <vtkSmartPointer.h>
 
 #define _PIPER_NUGGET_MAP "nuggetMap" // name of the scalar array containing nuggets
 #define _PIPER_DECIMATION_MAP "decimationMap" // name of the scalar array marking decimated points by IS_NOT_PRIMITIVE_SELECTED, not-decimated by IS_PRIMITIVE_SELECTED
