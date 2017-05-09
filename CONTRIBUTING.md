@@ -1,4 +1,3 @@
-
 # Merge Request Process
 
 ## Create a fork repository of the project PIPER/application:
@@ -9,16 +8,16 @@ https://gitlab.inria.fr/piper/application/forks/new
 
 Then, clone the repository on locally:
 
-git clone git@gitlab.inria.fr:username/forkname.git
+    git clone git@gitlab.inria.fr:username/forkname.git
 
 To make easier the update of the fork repository, you have to setup the piper master branch as the upstream of your clonr fork.
 
-git remote add upstream git@gitlab.inria.fr:piper/application.git
+    git remote add upstream git@gitlab.inria.fr:piper/application.git
 
 Then, to update your fork with the upstream piper master branch:
 
-git pull upstream master
-git push -u origin master
+    git pull upstream master
+    git push -u origin master
 
 Once it's done, your fork repository is now configured. 
 
