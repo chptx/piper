@@ -2,9 +2,7 @@
 
 ## Create a fork repository of the project PIPER/application:
 
-First you need to fork the repository into your own account. You can do that simply by clicking the fork button on the gitlab interface.
-
-https://gitlab.inria.fr/piper/application/forks/new
+First you need to fork the repository into your own account. You can do that simply by clicking the fork button on the gitlab interface (https://gitlab.inria.fr/piper/application/forks/new).
 
 Then, clone the repository on locally:
 
