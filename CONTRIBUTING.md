@@ -26,13 +26,13 @@ Once it's done, your fork repository is now configured.
 The first step is to create a branch from the HEAD of the your fork repository.
 If your intention is to fix an issue, please name the branch "issueXX".
 
-git branch your_branch_name
-git checkout your_branch_name
+    git branch your_branch_name
+    git checkout your_branch_name
 
 Implement your modifications in this new branch, and then push this branch on your online repository
 
-git push -f origin your_branch_name
-
+    git push -f origin your_branch_name
+  
 (without -f option if the branch already exists online, and you just want to update it).
 
 Once your branch is updated online, on the gitlab interface, go to the branches webpage, select the branch you want to push as a merge request, and push the button.
@@ -47,12 +47,12 @@ To facilitate the merge avoid having to handle the possible conflicts, it is rec
 
 Just go at the HEAD of your “your_branch_name” branch and rebase it:
 
-git checkout your_branch_name
-git rebase master
+    git checkout your_branch_name
+    git rebase master
 
 Then force to push on your origin
 
-git push --force origin your_branch_name
+    git push --force origin your_branch_name
 
 Then push the button merge request.
 
