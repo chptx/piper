@@ -33,6 +33,7 @@ Implement your modifications in this new branch, and then push this branch on yo
   
 (without -f option if the branch already exists online, and you just want to update it).
 
+**Check taht all tests passed before submitting a merge request**
 
 
 Once your branch is updated online, on the gitlab interface, go to the branches webpage, select the branch you want to push as a merge request, and push the button.
