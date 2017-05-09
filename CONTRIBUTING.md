@@ -27,21 +27,23 @@ If your intention is to fix an issue, please name the branch "issueXX".
     git branch your_branch_name
     git checkout your_branch_name
 
-Implement your modifications in this new branch, and then push this branch on your online repository
+Implement your modifications in this new branch, and then push this branch on your online repository. If not already existing, write a test that hightlight the fix or improvements.
 
     git push -f origin your_branch_name
   
 (without -f option if the branch already exists online, and you just want to update it).
 
+
+
 Once your branch is updated online, on the gitlab interface, go to the branches webpage, select the branch you want to push as a merge request, and push the button.
 
 **Check if the ‘close after merge’ check box is checked and the default push repository for the merge request is piper/aplication (not your fork repository).**
 
-If your intention is to fix an issue, please add “fix issue #xx” in the comment of the pull request to automatically close the issue when the request is merged.
+The merge request title should describe the change you want to make. If your intention is to fix an issue, please add “Fix #xx” in the comment of the pull request to automatically close the issue when the request is merged.
 
 ## Rebase on top of ‘master’
 
-To facilitate the merge avoid having to handle the possible conflicts, it is recommended to  rebase your “your_branch_name” on top of “master” before pushing the button merge request.
+To facilitate the merge and to avoid having to handle the possible conflicts, it is recommended to rebase your “your_branch_name” on top of “master” before pushing the button merge request.
 
 Just go at the HEAD of your “your_branch_name” branch and rebase it:
 
