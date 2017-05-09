@@ -15,6 +15,9 @@
 #include <vtkSelection.h>
 #include <vtkDataSetSurfaceFilter.h>
 
+#include <queue>
+#include <map>
+
 using namespace boost::container;
 
 namespace piper {
@@ -1006,6 +1009,288 @@ namespace piper {
                 }
             }
             return closestPointID;
+        }
+
+        std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> vtkSelectionTools::SplitMeshByVertexRing(
+            vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring)
+        {
+
+            if (data == NULL || ring == NULL || ring->GetNumberOfIds() < 3 || data->GetNumberOfPoints() < ring->GetNumberOfIds())
+                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+
+            data->BuildLinks();
+            // initialize error to keep track of which cell has been assigned to which output (0 for first, 1 for second, -1 for not assigned yet). the same for points
+            int *cellAssoc = new int[data->GetNumberOfCells()];
+            std::fill(cellAssoc, cellAssoc + data->GetNumberOfCells(), -1);
+            int *pointAssoc = new int[data->GetNumberOfPoints()];
+            std::fill(pointAssoc, pointAssoc + data->GetNumberOfPoints(), -1);
+
+            double centroid[3] = { 0, 0, 0 }; // used to fill the hole
+            vtkIdType *neighborsA = new vtkIdType[ring->GetNumberOfIds()];
+            std::fill(neighborsA, neighborsA + ring->GetNumberOfIds(), -1);
+            vtkIdType *neighborsB = new vtkIdType[ring->GetNumberOfIds()];
+            std::fill(neighborsB, neighborsB + ring->GetNumberOfIds(), -1);
+            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
+            // to speed up search for neighbors, create a map of which data's vertices are on the ring. -1 if it's not ring, the index in the "ring" list if it is
+            vtkIdType *isRing = new vtkIdType[data->GetNumberOfPoints()];
+            std::fill(isRing, isRing + data->GetNumberOfPoints(), -1);
+            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+                isRing[ring->GetId(i)] = i;
+
+            // build info about which ring vertices are neighbors to which
+            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            {
+                vtkIdType id = ring->GetId(i);
+                double *point = data->GetPoint(id);
+                vtkMath::Add(centroid, point, centroid);
+                pointAssoc[id] = 2; // for points, 2 means add to both
+                data->GetPointCells(id, cellIds);
+                // find the neighbors on the ring if they haven't been found yet    
+                if (neighborsA[i] == -1 || neighborsB[i] == -1)
+                {
+                    for (vtkIdType c = 0; c < cellIds->GetNumberOfIds(); c++)
+                    {
+                        vtkIdType cellIndex = cellIds->GetId(c);
+                        vtkIdList *nei = data->GetCell(cellIndex)->GetPointIds();
+                        for (vtkIdType k = 0; k < nei->GetNumberOfIds(); k++)
+                        {
+                            vtkIdType neiID = nei->GetId(k);
+                            if (neiID != id && isRing[neiID] != -1)
+                            {
+                                if (neighborsA[i] == -1)
+                                {
+                                    neighborsA[i] = neiID;
+                                    if (neighborsA[isRing[neiID]] == -1)
+                                        neighborsA[isRing[neiID]] = id; // set the current point as the neighbor for the found one too
+                                    else if (neighborsA[isRing[neiID]] != id)
+                                        neighborsB[isRing[neiID]] = id;
+                                }
+                                else if (neighborsA[i] != neiID) // if this is not the one that was already set as neighbor A, set it as neighbor B and end
+                                {
+                                    neighborsB[i] = neiID;
+                                    if (neighborsA[isRing[neiID]] == -1)
+                                        neighborsA[isRing[neiID]] = id; // set the current point as the neighbor for the found one too
+                                    else if (neighborsA[isRing[neiID]] != id)
+                                        neighborsB[isRing[neiID]] = id;
+                                    break;
+                                }
+                            }
+                        }
+                        if (neighborsB[i] != -1)
+                            break;
+                    }
+                }
+                if (neighborsA[i] == -1 || neighborsB[i] == -1)
+                    return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+            }
+
+            // sort the ring based on the neighborhood
+            vtkIdType *sortedRing = new vtkIdType[ring->GetNumberOfIds()];
+            sortedRing[0] = neighborsA[0];
+            sortedRing[1] = ring->GetId(0); // we can start from any of the vertices
+            sortedRing[2] = neighborsB[0];  // and go in any direction
+            for (vtkIdType i = 3; i < ring->GetNumberOfIds(); i++)
+            {
+                vtkIdType prevOrigIndex = isRing[sortedRing[i - 1]];
+                // the next vertex in the ring is the neighbor of the previous vertex that was not used yet
+                sortedRing[i] = (sortedRing[i - 2] == neighborsA[prevOrigIndex] ? neighborsB[prevOrigIndex] : neighborsA[prevOrigIndex]);
+            }
+
+            // first mark the two cells adjacent to the first edge randomly
+            vtkSmartPointer<vtkIdList> edgeNeighbors = vtkSmartPointer<vtkIdList>::New();
+            data->GetCellEdgeNeighbors(-1, sortedRing[0], sortedRing[1], edgeNeighbors); // cell ID = -1 => finds all cells shared by this edge
+            if (edgeNeighbors->GetNumberOfIds() != 2) // must be manifold, otherwise the algorithm won't work
+                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+
+            vtkIdType startCellID = edgeNeighbors->GetId(0);
+            vtkIdType endID = edgeNeighbors->GetId(1);
+            cellAssoc[startCellID] = 0;
+            cellAssoc[endID] = 1;
+
+            // now go around the ring and mark all cells adjacent to the ring vertices based on the initial two cells
+            for (vtkIdType i = 1; i < ring->GetNumberOfIds(); i++)
+            {
+                vtkIdType id = sortedRing[i];
+                vtkIdType idPrev = sortedRing[i - 1];
+                vtkIdType idNext = sortedRing[(i + 1) % ring->GetNumberOfIds()];
+
+                // traverse from one of the marked cells, marking all cells by the same association, until the next neighbor is reached, then switch the assoc
+                vtkIdType curCellID = startCellID;
+                vtkIdType curEndID = endID; // this will be updated in the loop below - keep the value that is valid for this iteration
+                int assoc = cellAssoc[curCellID];
+                vtkIdList *curCellPoints = data->GetCell(curCellID)->GetPointIds();
+                vtkIdType prevEdgePoint = idPrev;
+                edgeNeighbors->Reset();
+                for (vtkIdType l = 0; l < curCellPoints->GetNumberOfIds(); l++)
+                {
+                    vtkIdType canID = curCellPoints->GetId(l);
+                    if (canID != id && canID != prevEdgePoint)
+                    {
+                        data->GetCellEdgeNeighbors(curCellID, id, canID, edgeNeighbors);
+                        if (edgeNeighbors->GetNumberOfIds() > 1) // must be manifold, otherwise the algorithm won't work
+                            return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+                        else if (edgeNeighbors->GetNumberOfIds() == 1) // in case of quads or higher, there can be a pair of nodes that do not share an edge
+                        {
+                            if (edgeNeighbors->GetId(0) == curEndID)
+                                break;
+                            if (canID == idNext) // if we are crossing the ring in the next cell, switch association
+                            {
+                                assoc = 1 - assoc;
+                                // also this edge will be the starting point for the next iteration - mark it
+                                startCellID = curCellID;
+                                endID = edgeNeighbors->GetId(0);
+                            }
+                            else
+                                pointAssoc[canID] = assoc; // if it is not a point on the ring, mark it as belonging to current association
+                            curCellID = edgeNeighbors->GetId(0); // move to next cell
+                            
+                            cellAssoc[curCellID] = assoc;
+
+                            curCellPoints = data->GetCell(curCellID)->GetPointIds();
+                            l = -1; // reset the loop - cur cell has changed
+                            prevEdgePoint = canID;
+                        }
+                        else // just mark the point association
+                            pointAssoc[canID] = assoc;
+                    }
+                }
+            }
+            delete[] neighborsA;
+            delete[] neighborsB;
+
+            // now we have marked all cells around the ring. traverse mesh and mark all the other cells and points. We can use the last startCellID and endID as seeds for both halves
+            std::queue<vtkIdType> unprocessedPoints;
+            for (int part = 0; part < 2; part++)
+            {
+                int assoc = cellAssoc[startCellID];// this is the association we will be propagating
+                vtkIdList *curCellPoints = data->GetCell(startCellID)->GetPointIds();
+                for (vtkIdType pc = 0; pc < curCellPoints->GetNumberOfIds(); pc++)
+                {
+                    if (isRing[curCellPoints->GetId(pc)] == -1) // start from non-ring points of the cell - we know that the whole neighborhood of this point is in a single part
+                        unprocessedPoints.push(curCellPoints->GetId(pc));
+                }
+                while (!unprocessedPoints.empty())
+                {
+                    vtkIdList *curCellPoints = data->GetCell(startCellID)->GetPointIds();
+                    data->GetPointCells(unprocessedPoints.front(), cellIds);
+                    unprocessedPoints.pop();
+                    for (vtkIdType i = 0; i < cellIds->GetNumberOfIds(); i++) // look at all cells adjacent to the current point
+                    {
+                        vtkIdType curCellID = cellIds->GetId(i);
+                        if (cellAssoc[curCellID] == -1) // ...and if it is not yet associated, associate it + all it's vertices
+                        {
+                            cellAssoc[curCellID] = assoc;
+                            vtkIdList *p = data->GetCell(curCellID)->GetPointIds();
+                            for (vtkIdType pc = 0; pc < p->GetNumberOfIds(); pc++)
+                            {
+                                vtkIdType canID = p->GetId(pc);
+                                if (pointAssoc[canID] == -1) // push unprocessed vertices
+                                {
+                                    pointAssoc[canID] = assoc;
+                                    unprocessedPoints.push(canID);
+                                }
+                            }
+                        }
+                    }
+                }
+                startCellID = endID; // now do the same for the other part
+            }
+
+            // all cells and points associations should be correctly set now - split the mesh
+            vtkSmartPointer<vtkPolyData> parts[2] = { vtkSmartPointer<vtkPolyData>::New(), vtkSmartPointer<vtkPolyData>::New() };
+            parts[0]->Allocate();
+            vtkSmartPointer<vtkPoints> points1 = vtkSmartPointer<vtkPoints>::New();
+            parts[1]->Allocate();
+            vtkSmartPointer<vtkPoints> points2 = vtkSmartPointer<vtkPoints>::New();
+            vtkSmartPointer<vtkIdTypeArray> pointMap1 = vtkSmartPointer<vtkIdTypeArray>::New();
+            pointMap1->SetName(ORIGINAL_POINT_IDS);
+            vtkSmartPointer<vtkIdTypeArray> pointMap2 = vtkSmartPointer<vtkIdTypeArray>::New();
+            pointMap2->SetName(ORIGINAL_POINT_IDS);
+            vtkSmartPointer<vtkIdTypeArray> cellMaps[2] = { vtkSmartPointer<vtkIdTypeArray>::New(), vtkSmartPointer<vtkIdTypeArray>::New() };
+            cellMaps[0]->SetName(ORIGINAL_CELL_IDS);
+            cellMaps[1]->SetName(ORIGINAL_CELL_IDS);
+
+            // first write the points and their mapping to the original mesh
+            vtkIdType pC1 = 0, pC2 = 0;
+            std::map<vtkIdType, vtkIdType> inverseMaps[2];
+            for (vtkIdType i = 0; i < data->GetNumberOfPoints(); i++)
+            {
+                if (pointAssoc[i] != 1) // is 0 or 2 - belongs to part 1
+                {
+                    inverseMaps[0][i] = points1->InsertNextPoint(data->GetPoint(i));
+                    pointMap1->InsertNextValue( i);
+                }
+                if (pointAssoc[i] != 0) // belongs to part 2
+                {
+                    inverseMaps[1][i] = points2->InsertNextPoint(data->GetPoint(i));
+                    pointMap2->InsertNextValue(i);
+                }
+            }
+
+            // insert the hole point as the last one
+            vtkMath::MultiplyScalar(centroid, 1.0 / ring->GetNumberOfIds());
+            points1->InsertNextPoint(centroid);
+            points2->InsertNextPoint(centroid);
+            pointMap1->InsertNextValue(-1);
+            pointMap2->InsertNextValue(-1);
+
+            parts[0]->SetPoints(points1);
+            parts[1]->SetPoints(points2);
+
+            // now write cells using the created point map
+            vtkSmartPointer<vtkIdList> mappedCellPoints = vtkSmartPointer<vtkIdList>::New();
+            for (vtkIdType i = 0; i < data->GetNumberOfCells(); i++)
+            {
+                vtkCell *c = data->GetCell(i);
+                vtkIdList* cellPoints = c->GetPointIds();
+                mappedCellPoints->SetNumberOfIds(cellPoints->GetNumberOfIds());
+                for (vtkIdType j = 0; j < cellPoints->GetNumberOfIds(); j++)
+                    mappedCellPoints->SetId(j, inverseMaps[cellAssoc[i]][cellPoints->GetId(j)]);
+                parts[cellAssoc[i]]->InsertNextCell(c->GetCellType(), mappedCellPoints);
+                cellMaps[cellAssoc[i]]->InsertNextValue(i);
+            }
+
+            // insert cells that fill the hole
+            // we need to figure out the right orientation for the cells (clockwise or counterclockwise) and whether our ring is sorted as CW or CCW
+            data->GetCellEdgeNeighbors(-1, sortedRing[0], sortedRing[1], cellIds);
+            vtkIdList *p = data->GetCell(cellIds->GetId(0))->GetPointIds();
+            // assume that the orientation in the cellIds->GetId(0) cell goes against the ring (descending order of sortedRings) - then the appended hole-filling cells must goes along the ring
+            int appendAlongRing = cellAssoc[cellIds->GetId(0)];
+            for (vtkIdType i = 1; i < p->GetNumberOfIds(); i++)
+            {
+                // if in this cell the order goes 0 -> 1, the order of the appended cell must be 1 -> 0 => switch the assumption
+                if (p->GetId(i - 1) == sortedRing[0] && p->GetId(i) == sortedRing[1])
+                {
+                    appendAlongRing = 1 - appendAlongRing;
+                    break;
+                }
+            }
+            vtkIdType ptsAlong[3], ptsAgaints[3];
+            ptsAlong[2] = parts[appendAlongRing]->GetNumberOfPoints() - 1; // the hole point will be always there
+            ptsAgaints[2] = parts[1 - appendAlongRing]->GetNumberOfPoints() - 1;
+            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            {
+                vtkIdType id = sortedRing[i];
+                vtkIdType idNext = sortedRing[(i + 1) % ring->GetNumberOfIds()];
+                ptsAlong[0] = inverseMaps[appendAlongRing][id];
+                ptsAlong[1] = inverseMaps[appendAlongRing][idNext];
+                parts[appendAlongRing]->InsertNextCell(VTK_TRIANGLE, 3, ptsAlong);
+
+                ptsAgaints[0] = inverseMaps[1 - appendAlongRing][idNext];
+                ptsAgaints[1] = inverseMaps[1 - appendAlongRing][id];
+                parts[1 - appendAlongRing]->InsertNextCell(VTK_TRIANGLE, 3, ptsAgaints);
+            }
+
+            parts[0]->GetPointData()->AddArray(pointMap1);
+            parts[1]->GetPointData()->AddArray(pointMap2);
+            parts[0]->GetCellData()->AddArray(cellMaps[0]);
+            parts[1]->GetCellData()->AddArray(cellMaps[1]);
+
+            delete[] cellAssoc;
+            delete[] pointAssoc;
+            delete[] isRing;
+            delete[] sortedRing;
+            return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(parts[0], parts[1]);
         }
 
         void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)

@@ -19,9 +19,11 @@
 #include <vtkPolyData.h>
 #include <vtkCellData.h>
 #include <vtkBitArray.h>
-#include <boost/container/vector.hpp>
 #include <vtkOBBTree.h>
+
 #include <memory>
+
+#include <boost/container/vector.hpp>
 
 #define SELECTED_PRIMITIVES "selected_primitives"// macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1) and which are not (0).
 #define ORIGINAL_CELL_IDS "vtkOriginalCellIds" // name of arrays for mapping indices between parent-child type of meshes (child = subset of parent mesh)
@@ -472,6 +474,23 @@ namespace piper {
             /// <param name="searchPoint">Coordinates of the point to which find the closest one.</param>
             /// <returns>Index of the dataset point that is closest to the point.</returns>
             static vtkIdType FindClosestCellPointToPoint(vtkPointSet *data, vtkIdType cellID, double searchPoint[3]);
+            
+            /// <summary>
+            /// Splits the specified mesh into two based on a provided list of vertices.
+            /// It is assumed that the vertices form an enclosed ring around the polydata, i.e. form one connected polyline made of cell edges.
+            /// The edges and vertices on the splitting ring are duplicated and the newly created hole is closed 
+            /// by creating one new vertex for each of the two parts approximately in the middle of the hole and connecting it with each of the ring vertices.
+            /// The algorithm assumes that the input mesh is manifold and has only one component - it traverses all cells and vertices connected to the ring and adds them to one
+            /// or the other output, but any additional unconnected cells will be left out.
+            /// </summary>
+            /// <param name="data">The data to split.</param>
+            /// <param name="ring">The indices of vertices to use for splitting. Can be in a random order, but most form a closed polyline made of mesh's edges.</param>
+            /// <returns>Two polydata, whose union is the input data. The cell and pointData vtkIdTypeArrays ORIGINAL_CELL_IDS and ORIGINAL_POINT_IDS
+            /// are added to each of them for mapping to the input mesh. 
+            /// WARNING - the newly created vertex and cells that fill the hole have these values mapped to -1, be sure to check for this when traversing these arrays.
+            /// Returns pair of NULL pointers if the decomposition was not found - happens in case the ring is not correctly defined or if the mesh is not manifold.</returns>
+            static std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> SplitMeshByVertexRing(
+                vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring);
 
 
             /// <summary>
