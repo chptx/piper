@@ -1,4 +1,15 @@
-# Coordinate system [Origin; x-axis; y-axis; z-axis] 
+# Coordinate system [Origin; x-axis; y-axis; z-axis]
+#
+# This data is part of the Piper framework. It is licensed under the Creative Commons Attribution 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by/4.0/ or send a letter to Creative Commons, PO Box 1866, Mountain View, CA 94042, USA. 
+# You are free to:
+# Share — copy and redistribute the material in any medium or format
+# Adapt — remix, transform, and build upon the material for any purpose, even commercially.
+# Under the following terms:
+# Attribution — You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
+# No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+# This work has received funding from the European Union Seventh Framework Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+# Contributors: C. Lecomte (SOTON), T. Lemaire (INRIA), M. Gardegaront (UCBL/IFSTTAR), B. Fréchède (UCBL/IFSTTAR)
+# 
 Sacrum -8 150 -900 0.00033823 0.99915 -0.041127 0.037577 0.041086 0.99845 0.99929 -0.0018832 -0.037532 
 L5 -6.1155 144.3013 -794.9852 0.00033823 0.99915 -0.041127 0.037577 0.041086 0.99845 0.99929 -0.0018832 -0.037532 
 L4 -3.3883 144.373 -763.2689 -0.034113 0.99917 0.022159 0.057118 -0.020186 0.99816 0.99778 0.035316 -0.056382 

@@ -13,7 +13,34 @@ function [Qg, sL5save, tL5save, sC7save, tC7save, sC1save, tC1save, htl, hc, the
 % thetaz is the angle used to rotate the spine in order to make the L5 and 
 % C7 both on x axis. errsave is the actual max error of the fit.
 
-    %% Check if working with Octave
+% Copyright (C) 2017 UCBL-IFSTTAR
+% 
+% This file is part of the PIPER Framework
+%
+% The PIPER Framework is free software; you can redistribute it and/or
+% modify it under the terms of the GNU General Public License
+% as published by the Free Software Foundation; either version 2
+% of the License, or (at your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+% 
+% You should have received a copy of the GNU General Public License
+% along with this program; if not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors: 
+% Marc Gardegaront, LBMC, Université Claude Bernard Lyon 1 / IFSTTAR
+% Bertrand Fréchède, LBMC, Université Claude Bernard Lyon 1 / IFSTTAR
+% 
+% This work has received funding from the European Union Seventh Framework 
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+%
+% Contact:
+% www.piper-project.org
+
+    %% NB working with Octave
     % Octave is way slower than Matlab concerning the optimization loop, so
     % the optimization is a bit less precise with Octave to conserve a
     % quick execution of the script.
