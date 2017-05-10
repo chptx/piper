@@ -39,6 +39,7 @@ namespace piper
     void IntermediateTargetsInterface::setRefHBM(piper::hbm::HumanBodyModel* hbmref)
     {
         m_hbm = hbmref;
+        m_domains.clear();
         sourcesReset();
     }
 
@@ -455,7 +456,7 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::preprocessSmartKriging()
+    void IntermediateTargetsInterface::preprocessIntermediates()
     {
         if (m_skinAndBonesPointsSrc == NULL || m_skinAndBonesTargetPoints == NULL)
         {
@@ -508,7 +509,7 @@ namespace piper
     {
         if (!m_decimationValid)
         {
-            preprocessSmartKriging();
+            preprocessIntermediates();
 
             vtkSmartPointer<vtkPolyData> skinAndBonesSrc = vtkSmartPointer<vtkPolyData>::New();
             skinAndBonesSrc->SetPoints(m_skinAndBonesPointsSrc);
@@ -565,7 +566,7 @@ namespace piper
     {
         if (!m_nuggetsValid && !m_useDefaultNugget)
         {
-            preprocessSmartKriging();
+            preprocessIntermediates();
 
             vtkSmartPointer<vtkKdTreePointLocator> pointTargetLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
             vtkSmartPointer<vtkPolyData> skinAndBonesTarget = vtkSmartPointer<vtkPolyData>::New();
@@ -691,187 +692,8 @@ namespace piper
                 indicesInOrigMesh[i] = inverseNid[skinNid->GetValue(iter->get()->getId())];
             }
         }
-        
-        Metadata::GenericMetadataCont namedMeta = m_hbm->metadata().genericmetadatas();
-        std::list<vtkSmartPointer<vtkPolyData>> domains;
-        domains.push_back(skinMesh);
-        for (auto &domain : namedMeta)
-        {
-            // if there is named metadata ****_decomposition, it should contain ring of vertices that divide one domain from another
-            if (domain.first.length() >= GenericMetadata::domainDecompositionBoundary.length()) 
-            {
-                if (0 == domain.first.compare(domain.first.length() - GenericMetadata::domainDecompositionBoundary.length(),
-                    GenericMetadata::domainDecompositionBoundary.length(), GenericMetadata::domainDecompositionBoundary))
-                {
-                    VId domainNodes = domain.second.getNodeIdVec(m_hbm->fem());
-                    vtkSmartPointer<vtkIdList> ring = vtkSmartPointer<vtkIdList>::New();
-                    ring->SetNumberOfIds(domainNodes.size());
-                    vtkIdType i = 0;
-                    for (Id &id : domainNodes)
-                    {
-                        auto inv = inverseSkinNid.find(id);
-                        if (inv == inverseSkinNid.end())
-                        {
-                            std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored: not all decomposing points are part of the skin." << std::endl;
-                            ring = NULL;
-                            break;
-                        }
-                        ring->SetId(i++, inv->second);
-                    }
-                    if (ring == NULL)
-                        continue;
 
-                    // find the domain that contains the current ring - at least one of its points (the rings must not cross)
-                    std::list<vtkSmartPointer<vtkPolyData>>::iterator splitDomain;
-                    if (domains.size() > 1)
-                    {
-                        vtkIdType lookingFor = ring->GetId(0);
-                        bool found = false;
-                        for (splitDomain = domains.begin(); splitDomain != domains.end(); splitDomain++)
-                        {
-                            // lookingFor is a skinMesh index - look for it in the origPoints array
-                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                            for (vtkIdType i = 0; i < domToSkinMapPoints->GetNumberOfTuples(); i++)
-                            {
-                                if (domToSkinMapPoints->GetValue(i) == lookingFor)
-                                {
-                                    found = true;
-                                    break;
-                                }
-                            }
-                            if (found)
-                                break;
-                        }
-                        if (!found)
-                        {
-                            std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The specified points were not found on the skin." << std::endl;
-                            continue;
-                        }
-                        // now re-map the ring vertices to match IDs of the splitDomain
-                        vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                        std::map < vtkIdType, vtkIdType> inv;
-                        for (vtkIdType i = 0; i < domToSkinMapPoints->GetNumberOfTuples(); i++)
-                            inv[domToSkinMapPoints->GetValue(i)] = i;
-                        for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
-                            ring->SetId(i, inv[ring->GetId(i)]);
-                    }
-                    else // it's the skin mesh
-                        splitDomain = domains.begin();
-
-                    std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> splitted = vtkSelectionTools::SplitMeshByVertexRing(*splitDomain, ring);
-                    if (splitted.first == NULL)
-                    {
-                        std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The decomposition must be made of closed ring of manifold edges." << std::endl;
-                        continue;
-                    }
-
-                    // if the split domain was not the full skin mesh but some other domain we need to re-index originalPoint/Cell arrays to map to the skin mesh
-                    // rather than the subdomain mesh to avoid reccursive mapping - all domains should map to the skin mesh
-                    if (domains.size() > 1) 
-                    {
-                        vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                        vtkSmartPointer<vtkIdTypeArray> domToSkinMapCells = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
-                        vtkSmartPointer<vtkIdTypeArray> pointMap1 = vtkIdTypeArray::SafeDownCast(splitted.first->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                        vtkSmartPointer<vtkIdTypeArray> cellMap1 = vtkIdTypeArray::SafeDownCast(splitted.first->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
-                        vtkSmartPointer<vtkIdTypeArray> pointMap2 = vtkIdTypeArray::SafeDownCast(splitted.second->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                        vtkSmartPointer<vtkIdTypeArray> cellMap2 = vtkIdTypeArray::SafeDownCast(splitted.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
-                        for (vtkIdType i = 0; i < pointMap1->GetNumberOfTuples(); i++)
-                            pointMap1->SetValue(i, domToSkinMapPoints->GetValue(pointMap1->GetValue(i)));
-                        for (vtkIdType i = 0; i < pointMap2->GetNumberOfTuples(); i++)
-                            pointMap2->SetValue(i, domToSkinMapPoints->GetValue(pointMap2->GetValue(i)));
-                        for (vtkIdType i = 0; i < cellMap1->GetNumberOfTuples(); i++)
-                            cellMap1->SetValue(i, domToSkinMapCells->GetValue(cellMap1->GetValue(i)));
-                        for (vtkIdType i = 0; i < cellMap2->GetNumberOfTuples(); i++)
-                            cellMap2->SetValue(i, domToSkinMapCells->GetValue(cellMap2->GetValue(i)));
-                    }
-                    domains.erase(splitDomain); // erase the parent domain - it has been split into two
-                    domains.push_back(splitted.first);
-                    domains.push_back(splitted.second);
-#if PIPER_DOMAIN_DECOMP_DEBUGVIS
-                    vtkSmartPointer<vtkRenderer> renderer =
-                        vtkSmartPointer<vtkRenderer>::New();
-                    vtkSmartPointer<vtkRenderWindow> renderWindow =
-                        vtkSmartPointer<vtkRenderWindow>::New();
-                    renderWindow->AddRenderer(renderer);
-
-                    renderWindow->SetAlphaBitPlanes(1);
-                    renderWindow->SetMultiSamples(0);
-                    renderer->SetUseDepthPeeling(1);
-                    renderer->SetMaximumNumberOfPeels(10);
-                    renderer->SetOcclusionRatio(0.01);
-
-                    // An interactor
-                    vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
-                        vtkSmartPointer<vtkRenderWindowInteractor>::New();
-                    renderWindowInteractor->SetRenderWindow(renderWindow);
-                    vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
-                    vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-                    actor1mapper->SetInputData(splitted.first);
-                    actor1->SetMapper(actor1mapper);
-                    actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
-                    actor1->GetProperty()->SetOpacity(0.5);
-                    renderer->AddActor(actor1);
-
-                    vtkSmartPointer<vtkOpenGLActor> actor2 = vtkSmartPointer<vtkOpenGLActor>::New();
-                    vtkSmartPointer<vtkPolyDataMapper> actor2mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-                    actor2mapper->SetInputData(splitted.second);
-                    actor2->SetMapper(actor2mapper);
-                    actor2->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
-                    actor2->GetProperty()->SetOpacity(0.5);
-                    renderer->AddActor(actor2);
-
-                    renderWindow->Render();
-
-                    vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
-                        vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
-
-                    renderWindowInteractor->SetInteractorStyle(style);
-
-                    // Begin mouse interaction
-                    renderWindowInteractor->Start();
-#endif
-                }
-            }
-        }
-
-#if PIPER_DOMAIN_DECOMP_DEBUGVIS
-        vtkSmartPointer<vtkRenderer> renderer =
-            vtkSmartPointer<vtkRenderer>::New();
-        vtkSmartPointer<vtkRenderWindow> renderWindow =
-            vtkSmartPointer<vtkRenderWindow>::New();
-        renderWindow->AddRenderer(renderer);
-
-        renderWindow->SetAlphaBitPlanes(1);
-        renderWindow->SetMultiSamples(0);
-        renderer->SetUseDepthPeeling(1);
-        renderer->SetMaximumNumberOfPeels(10);
-        renderer->SetOcclusionRatio(0.01);
-
-        // An interactor
-        vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
-            vtkSmartPointer<vtkRenderWindowInteractor>::New();
-        renderWindowInteractor->SetRenderWindow(renderWindow);
-
-        for (auto &domain : domains)
-        {
-            vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
-            vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-            actor1mapper->SetInputData(domain);
-            actor1->SetMapper(actor1mapper);
-            actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
-            actor1->GetProperty()->SetOpacity(0.5);
-            renderer->AddActor(actor1);
-        }
-        renderWindow->Render();
-
-        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
-            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
-
-        renderWindowInteractor->SetInteractorStyle(style);
-
-        // Begin mouse interaction
-        renderWindowInteractor->Start();
-#endif
+        hbmDomainDecomposition();
 
         VId controlNodeCandidates;
         boost::container::vector<double> ctrlPtWeight;
@@ -971,6 +793,197 @@ namespace piper
             std::cout << "skin surface distance deformation set, # control points: " << m_cpSkinSource.size() << std::endl;
             m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
             m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
+        }
+    }
+
+    void IntermediateTargetsInterface::hbmDomainDecomposition()
+    {
+        if (m_domains.empty())
+        {
+            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+            vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+            std::map<Id, vtkIdType> inverseSkinNid; // maps vtkId on the skin mesh based on directly the FE nid
+            for (vtkIdType i = 0; i < skinNid->GetNumberOfTuples(); i++)
+                inverseSkinNid[skinNid->GetValue(i)] = i;
+            Metadata::GenericMetadataCont namedMeta = m_hbm->metadata().genericmetadatas();
+            m_domains.push_back(skinMesh);
+            for (auto &domain : namedMeta)
+            {
+                // if there is named metadata ****_decomposition, it should contain ring of vertices that divide one domain from another
+                if (domain.first.length() >= GenericMetadata::domainDecompositionBoundary.length())
+                {
+                    if (0 == domain.first.compare(domain.first.length() - GenericMetadata::domainDecompositionBoundary.length(),
+                        GenericMetadata::domainDecompositionBoundary.length(), GenericMetadata::domainDecompositionBoundary))
+                    {
+                        VId domainNodes = domain.second.getNodeIdVec(m_hbm->fem());
+                        vtkSmartPointer<vtkIdList> ring = vtkSmartPointer<vtkIdList>::New();
+                        ring->SetNumberOfIds(domainNodes.size());
+                        vtkIdType i = 0;
+                        for (Id &id : domainNodes)
+                        {
+                            auto inv = inverseSkinNid.find(id);
+                            if (inv == inverseSkinNid.end())
+                            {
+                                std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored: not all decomposing points are part of the skin." << std::endl;
+                                ring = NULL;
+                                break;
+                            }
+                            ring->SetId(i++, inv->second);
+                        }
+                        if (ring == NULL)
+                            continue;
+
+                        // find the domain that contains the current ring - at least one of its points (the rings must not cross)
+                        std::list<vtkSmartPointer<vtkPolyData>>::iterator splitDomain;
+                        if (m_domains.size() > 1)
+                        {
+                            vtkIdType lookingFor = ring->GetId(0);
+                            bool found = false;
+                            for (splitDomain = m_domains.begin(); splitDomain != m_domains.end(); splitDomain++)
+                            {
+                                // lookingFor is a skinMesh index - look for it in the origPoints array
+                                vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                                for (vtkIdType i = 0; i < domToSkinMapPoints->GetNumberOfTuples(); i++)
+                                {
+                                    if (domToSkinMapPoints->GetValue(i) == lookingFor)
+                                    {
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if (found)
+                                    break;
+                            }
+                            if (!found)
+                            {
+                                std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The specified points were not found on the skin." << std::endl;
+                                continue;
+                            }
+                            // now re-map the ring vertices to match IDs of the splitDomain
+                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            std::map < vtkIdType, vtkIdType> inv;
+                            for (vtkIdType i = 0; i < domToSkinMapPoints->GetNumberOfTuples(); i++)
+                                inv[domToSkinMapPoints->GetValue(i)] = i;
+                            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+                                ring->SetId(i, inv[ring->GetId(i)]);
+                        }
+                        else // it's the skin mesh
+                            splitDomain = m_domains.begin();
+
+                        std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> splitted = vtkSelectionTools::SplitMeshByVertexRing(*splitDomain, ring);
+                        if (splitted.first == NULL)
+                        {
+                            std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The decomposition must be made of closed ring of manifold edges." << std::endl;
+                            continue;
+                        }
+
+                        // if the split domain was not the full skin mesh but some other domain we need to re-index originalPoint/Cell arrays to map to the skin mesh
+                        // rather than the subdomain mesh to avoid reccursive mapping - all domains should map to the skin mesh
+                        if (m_domains.size() > 1)
+                        {
+                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapCells = vtkIdTypeArray::SafeDownCast(splitDomain->Get()->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> pointMap1 = vtkIdTypeArray::SafeDownCast(splitted.first->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> cellMap1 = vtkIdTypeArray::SafeDownCast(splitted.first->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> pointMap2 = vtkIdTypeArray::SafeDownCast(splitted.second->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> cellMap2 = vtkIdTypeArray::SafeDownCast(splitted.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                            for (vtkIdType i = 0; i < pointMap1->GetNumberOfTuples(); i++)
+                                pointMap1->SetValue(i, domToSkinMapPoints->GetValue(pointMap1->GetValue(i)));
+                            for (vtkIdType i = 0; i < pointMap2->GetNumberOfTuples(); i++)
+                                pointMap2->SetValue(i, domToSkinMapPoints->GetValue(pointMap2->GetValue(i)));
+                            for (vtkIdType i = 0; i < cellMap1->GetNumberOfTuples(); i++)
+                                cellMap1->SetValue(i, domToSkinMapCells->GetValue(cellMap1->GetValue(i)));
+                            for (vtkIdType i = 0; i < cellMap2->GetNumberOfTuples(); i++)
+                                cellMap2->SetValue(i, domToSkinMapCells->GetValue(cellMap2->GetValue(i)));
+                        }
+                        m_domains.erase(splitDomain); // erase the parent domain - it has been split into two
+                        m_domains.push_back(splitted.first);
+                        m_domains.push_back(splitted.second);
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+                        vtkSmartPointer<vtkRenderer> renderer =
+                            vtkSmartPointer<vtkRenderer>::New();
+                        vtkSmartPointer<vtkRenderWindow> renderWindow =
+                            vtkSmartPointer<vtkRenderWindow>::New();
+                        renderWindow->AddRenderer(renderer);
+
+                        renderWindow->SetAlphaBitPlanes(1);
+                        renderWindow->SetMultiSamples(0);
+                        renderer->SetUseDepthPeeling(1);
+                        renderer->SetMaximumNumberOfPeels(10);
+                        renderer->SetOcclusionRatio(0.01);
+
+                        // An interactor
+                        vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                            vtkSmartPointer<vtkRenderWindowInteractor>::New();
+                        renderWindowInteractor->SetRenderWindow(renderWindow);
+                        vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+                        vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                        actor1mapper->SetInputData(splitted.first);
+                        actor1->SetMapper(actor1mapper);
+                        actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                        actor1->GetProperty()->SetOpacity(0.5);
+                        renderer->AddActor(actor1);
+
+                        vtkSmartPointer<vtkOpenGLActor> actor2 = vtkSmartPointer<vtkOpenGLActor>::New();
+                        vtkSmartPointer<vtkPolyDataMapper> actor2mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                        actor2mapper->SetInputData(splitted.second);
+                        actor2->SetMapper(actor2mapper);
+                        actor2->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                        actor2->GetProperty()->SetOpacity(0.5);
+                        renderer->AddActor(actor2);
+
+                        renderWindow->Render();
+
+                        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+                        renderWindowInteractor->SetInteractorStyle(style);
+
+                        // Begin mouse interaction
+                        renderWindowInteractor->Start();
+#endif
+                    }
+                }
+            }
+
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+            vtkSmartPointer<vtkRenderer> renderer =
+                vtkSmartPointer<vtkRenderer>::New();
+            vtkSmartPointer<vtkRenderWindow> renderWindow =
+                vtkSmartPointer<vtkRenderWindow>::New();
+            renderWindow->AddRenderer(renderer);
+
+            renderWindow->SetAlphaBitPlanes(1);
+            renderWindow->SetMultiSamples(0);
+            renderer->SetUseDepthPeeling(1);
+            renderer->SetMaximumNumberOfPeels(10);
+            renderer->SetOcclusionRatio(0.01);
+
+            // An interactor
+            vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                vtkSmartPointer<vtkRenderWindowInteractor>::New();
+            renderWindowInteractor->SetRenderWindow(renderWindow);
+
+            for (auto &domain : m_domains)
+            {
+                vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+                vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                actor1mapper->SetInputData(domain);
+                actor1->SetMapper(actor1mapper);
+                actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                actor1->GetProperty()->SetOpacity(0.5);
+                renderer->AddActor(actor1);
+            }
+            renderWindow->Render();
+
+            vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+            renderWindowInteractor->SetInteractorStyle(style);
+
+            // Begin mouse interaction
+            renderWindowInteractor->Start();
+#endif
         }
     }
 }

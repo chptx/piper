@@ -250,11 +250,14 @@ namespace piper
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
+        // contains the skin mesh split into domains by hbmDomainDecomposition. If empty -> has not been done, if has only one mesh, it is the skin mesh (unchanged)
+        // the splitted domains contain ORIGINAL_POINTIDS and ORIGINAL_CELLIDS data arrays mapping the mesh to the skin mesh obtainable from the current m_hbm
+        std::list<vtkSmartPointer<vtkPolyData>> m_domains;
 
         /// <summary>
-        /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the smart kriging.
+        /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the intermediate targets used for kriging.
         /// </summary>
-        void preprocessSmartKriging();
+        void preprocessIntermediates();
 
         /// <summary>
         /// Initializes the kriging deformer.
@@ -267,6 +270,12 @@ namespace piper
         /// unless the control points are far from the surface - but in such a case, the surface distance should not be used in the first place.
         /// To use euclidean distance, keep this at the default (NULL) parameter.</param>
         void initDeformation(bool isSkin, vtkSmartPointer<vtkPolyData> surface = NULL);
+        
+        /// <summary>
+        /// Performs the domain decomposition on the current reference hbm model if it has not been done yet.
+        /// The decomposition is based on the named metadata "****_decomposition" - the skin will be split by vertex rings defined by these metadata.
+        /// </summary>
+        void hbmDomainDecomposition();
     };
 }
 
