@@ -1,12 +1,12 @@
 :: make package
 echo "PACKAGE_START"
-dir %WORKSPACE%
+dir "C:\Jenkins\workspace\build-Windows7-64bit\"
 cd %WORKSPACE%\build
-dir %WORKSPACE%
+dir "C:\Jenkins\workspace\build-Windows7-64bit\build"
 del *.zip
-dir %WORKSPACE%
+dir "C:\Jenkins\workspace\build-Windows7-64bit\build"
 devenv Piper.sln /Build Release /Project PACKAGE
-dir %WORKSPACE%
+dir "C:\Jenkins\workspace\build-Windows7-64bit\build"
 move *.zip c:\Users\ci\Pydio\Piper
-dir %WORKSPACE%
+dir "C:\Jenkins\workspace\build-Windows7-64bit\build"
 echo "PACKAGE_END"
