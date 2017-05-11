@@ -31,7 +31,7 @@ Segment.JointCenterProximal=[Orig, 1];
 Segment.JointCenterDistal=[Center_Knee_L, 1];
 Segment.JointCenterDistal2=[Center_Patella_L, 1];
 Segment.PointProximal='Hip_L';
-Segment.PointDistal='TibioFemoral_R';
+Segment.PointDistal='TibioFemoral_L';
 Segment.PointDistal2='PatelloFemoral_L';
 Segment.Toisb=[Q Orig'; 0,0,0,1];
 

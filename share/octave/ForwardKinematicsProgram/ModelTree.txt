@@ -1,0 +1,69 @@
+ForwardKinematicsProgram
+|   
++---Input
+|   +---DataLMs
+|   |       687_lm.csv
+|   |       687_LMsImport.csv
+|   |       693_lm.csv
+|   |       693_LMsImport.csv
+|   |       695_lm.csv
+|   |       695_LMsImport.csv
+|   |       709_lm.csv
+|   |       709_LMsImport.csv
+|   |       712_lm.csv
+|   |       712_LMsImport.csv
+|   |       CCTs635.LMs.csv
+|   |       CCTs635_LMsImport.csv
+|   |       
+|   \---ModelStructure
+|           DrivingPosture.JointAngles.csv
+|           Piper.Model.txt
+|           ZeroJointAngles.txt
+|           
++---Output
+|       
+\---Scripts
+    |   BatchProcess4ComputingLMsInScannedAndDrivingPostures.m
+    |   BatchProcess4MakingLMsInputFIlesCompatible2Model.m
+    |   CreatePersonalizedPiperModel.m
+    |   ImportedLMsFormat.m
+    |   RepositionSkeletonByDK.m
+    |   
+    +---LCS
+    |       BCS_Pelvis.m
+    |       BCS_Vertebra.m
+    |       
+    +---Segments
+    |       Segment_Cervical_C1.m
+    |       Segment_Clavicle_L.m
+    |       Segment_Clavicle_R.m
+    |       Segment_Femur_L.m
+    |       Segment_Femur_R.m
+    |       Segment_Foot_L.m
+    |       Segment_Foot_R.m
+    |       Segment_Humerus_L.m
+    |       Segment_Humerus_R.m
+    |       Segment_Mandible.m
+    |       Segment_Patella_L.m
+    |       Segment_Pelvis.m
+    |       Segment_RibCage.m
+    |       Segment_Scapula_L.m
+    |       Segment_Skull.m
+    |       Segment_Sternum.m
+    |       Segment_Tibia_L.m
+    |       Segment_Tibia_R.m
+    |       Segment_Ulna_L.m
+    |       Segment_Ulna_R.m
+    |       Segment_Vertebra.m
+    |       
+    \---Tools
+            LandMarksPosition.m
+            reconstract.m
+            rx.m
+            ry.m
+            rz.m
+            UpdatePosture.m
+            weuler.m
+            xyzLM.m
+	    myCSVread.m	
+            

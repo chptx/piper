@@ -26,9 +26,9 @@ v1=RSL-Orig; RSL=v1*Q;
 v1=USL-Orig; USL=v1*Q;
 
 Segment.JointCenterProximal=[Orig, 1];
-Segment.JointCenterDistal=[(RSL+USL)/2, 1];
+Segment.JointCenterDistal=[Orig, 1];
 Segment.PointProximal='Elbow_L';
-Segment.PointDistal='GHAL';
+Segment.PointDistal='';
 Segment.Toisb=[Q Orig'; 0,0,0,1];
 
 end

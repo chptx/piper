@@ -35,19 +35,18 @@ load(file,'ske');
 
 %--read a new posture
 file=[Path_Model 'DrivingPosture.JointAngles.csv'];
-formatspec = '%s,%f,%f,%f,';
-fid = fopen(file);
-tempPos = textscan(fid, formatspec, 1, 'Delimiter',',','HeaderLines',1);
-temp = textscan(fid, formatspec, 'Delimiter',',','HeaderLines',1);
-angles.(tempPos{1,1}{1}).x = tempPos{1,2}(1);
-angles.(tempPos{1,1}{1}).y = tempPos{1,3}(1);
-angles.(tempPos{1,1}{1}).z = tempPos{1,4}(1);
-for i = 1:length(temp{1})
-    angles.(temp{1,1}{i}).rx = temp{1,2}(i);
-    angles.(temp{1,1}{i}).ry = temp{1,3}(i);
-    angles.(temp{1,1}{i}).rz = temp{1,4}(i);
+[tempPos,Aheading,A]=myCSVread(file,1,',');
+[temp,Aheading,A]=myCSVread(file,3,',');
+
+angles.(tempPos{1,1}).x = str2num(tempPos{1,2});
+angles.(tempPos{1,1}).y = str2num(tempPos{1,3});
+angles.(tempPos{1,1}).z = str2num(tempPos{1,4});
+
+for i = 1:size(temp,1)
+    angles.(temp{i,1}).rx = str2num(temp{i,2});
+    angles.(temp{i,1}).ry = str2num(temp{i,3});
+    angles.(temp{i,1}).rz = str2num(temp{i,4});
 end
-fclose(fid);
 
 ToG=reconstract(model,dim,angles);
 

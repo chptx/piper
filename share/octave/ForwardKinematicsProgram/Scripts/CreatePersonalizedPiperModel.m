@@ -28,9 +28,9 @@ Subject = sbj;
 Scripts = [cd('..'), '\'];
 Path_Main = [pwd(),'\'];
 cd(Scripts)
+Path_Out=[Path_Main 'Output\'];
 Path_Model=[Path_Main 'Input\ModelStructure\'];
 Path_In=[Path_Main 'Input\DataLMs\'];
-Path_Out=[Path_Main 'Output\'];
 
 %--add path
 addpath([Scripts 'Segments\']);
@@ -46,12 +46,15 @@ ListOfJoints = fieldnames(model.Kinematic); %short joint name
 
 %--read landmarks
 file = [Path_In, Subject,'_LMsImport.csv'];
-formatspec = '%s%s%f%f%f';
-fid = fopen(file);
-temp = textscan(fid, formatspec, 'Delimiter',',','HeaderLines',1);
-fclose('all');
-ALs=struct('NAME', temp{1,1},  'BONE', temp{1,2}, 'X', num2cell(temp{1,3}),...
-    'Y', num2cell(temp{1,4}),'Z', num2cell(temp{1,5}));
+[temp,Aheading,A]=myCSVread(file,1,',');
+for i =1:length(temp)
+  tmp{i,3} = str2num(temp{i,3});
+  tmp{i,4} = str2num(temp{i,4});
+  tmp{i,5} = str2num(temp{i,5});
+end
+ALs=struct('NAME', temp(:,1),  'BONE', temp(:,2), 'X', tmp(:,3),...
+   'Y', tmp(:,4),'Z', tmp(:,5));
+
 ListofALs={ALs.NAME};
 BoneALs={ALs.BONE};
 
@@ -68,6 +71,7 @@ for i=1:length(BoneALs)
         end
     end
 end
+
 
 %--Step 1
 for i=1:length(ListOfJoints)
@@ -100,8 +104,8 @@ ListOfVertebra={'Lumbar_L5','Lumbar_L4','Lumbar_L3','Lumbar_L2','Lumbar_L1',...
 %Step 2: calculate the local coordinates of the mesh points for each segment
 %disp('Calculate LCS...');
 VL5=xyzLM(ALs,model.Kinematic.L5.ALs{1});
-    VC1=xyzLM(ALs,model.Kinematic.C1.ALs{1});
-    L52C1=VC1-VL5; L52C1=L52C1/norm(L52C1);
+VC1=xyzLM(ALs,model.Kinematic.C1.ALs{1});
+L52C1=VC1-VL5; L52C1=L52C1/norm(L52C1);
 
 for i=1:length(ListOfJoints)
     Joint=ListOfJoints{i};% disp(Joint); %current joint
@@ -148,24 +152,14 @@ end
 if exist([Path_Out, '\LMs'],'dir')==0;
     mkdir([Path_Out, '\LMs']);
 end
-%--save defaut dimension
-file=[Path_Out Subject '\' Subject '.JointCenters.csv'];
-formatspec = '%s,%f,%f,%f, \r\n';
-fid = fopen(file, 'w');
-fprintf(fid, 'DistalSegment, JointCenterX, JointCenterY, JointCenterZ, \r\n');
-for i = 2:length(ListOfJoints)
-    temp = {ListOfJoints{i}, dim.(ListOfJoints{i})(1), dim.(ListOfJoints{i})(2), dim.(ListOfJoints{i})(3)};
-    fprintf (fid, formatspec, temp{:});
-end
-fclose(fid);
-
 %---ALs used for postural driving by IK
 k=0;
 for i=1:length(ListofALs)
     if ~isempty(SegALs{i})
         k=k+1;
-        dim.Marker(k).Name=ListofALs{i};
-        dim.Marker(k).BodyName=SegALs{i};
+        dim.Marker(k).Name=(ListofALs{i});
+        dim.Marker(k).ShortBodyName=SegALs{i};
+        dim.Marker(k).BodyName=BoneALs{i};
         dim.Marker(k).Type='user';
         %--local coordinates
         To=ske.(SegALs{i}).Toisb; Q=To(1:3,1:3); Orig=To(1:3,4);
@@ -174,6 +168,54 @@ for i=1:length(ListofALs)
         dim.Marker(k).LocalPosition=LP;
     end
 end
+%--save defaut dimension
+k=0;
+for ijt=1:length(ListOfJoints)
+    if strcmp((ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).PointDistal), '')==0;
+        if isfield( ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName),'PointDistal3')==1
+            k=k+1;
+            JointCenters(k).Name=['Center_',ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).PointDistal3];
+            JointCenters(k).ShortBodyName=model.Kinematic.(ListOfJoints{ijt}).ShortBodyName;
+            JointCenters(k).BodyName=model.Kinematic.(ListOfJoints{ijt}).BodyName;
+            JointCenters(k).Type='user';
+            JointCenters(k).LocalPosition=ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).JointCenterDistal3(1:3);   %!check here
+        end
+        if isfield( ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName),'PointDistal2')==1
+            k=k+1;
+            JointCenters(k).Name=['Center_',ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).PointDistal2];
+            JointCenters(k).ShortBodyName=model.Kinematic.(ListOfJoints{ijt}).ShortBodyName;
+            JointCenters(k).BodyName=model.Kinematic.(ListOfJoints{ijt}).BodyName;
+            JointCenters(k).Type='user';
+            JointCenters(k).LocalPosition=ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).JointCenterDistal2(1:3);   %!check here
+        end
+        k=k+1;
+        JointCenters(k).Name=['Center_',ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).PointDistal];
+        JointCenters(k).ShortBodyName=model.Kinematic.(ListOfJoints{ijt}).ShortBodyName;
+        JointCenters(k).BodyName=model.Kinematic.(ListOfJoints{ijt}).BodyName;
+        JointCenters(k).Type='user';
+        %--local coordinates
+        JointCenters(k).LocalPosition=ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).JointCenterDistal(1:3);   %!check here
+    end
+    k=k+1;
+    %Proximal
+    JointCenters(k).Name=['Center_',ske.(model.Kinematic.(ListOfJoints{ijt}).BodyName).PointProximal];
+    JointCenters(k).ShortBodyName=model.Kinematic.(ListOfJoints{ijt}).ShortBodyName;
+    JointCenters(k).BodyName=model.Kinematic.(ListOfJoints{ijt}).BodyName;
+    JointCenters(k).Type='user';
+    %--local coordinates
+    JointCenters(k).LocalPosition=[0,0,0];   %!check here
+end
+file=[Path_Out Subject '\' Subject '.JointCenters.csv'];
+formatspec = '%s,%s,%f,%f,%f,\r\n';
+fileID = fopen(file,'w');
+fprintf (fileID, 'JointCenter,Segment,LCS_x,LCS_y,LCS_z, \r\n');
+for i=1:length(JointCenters)
+    temp = {JointCenters(i).Name,  JointCenters(i).ShortBodyName, ...
+        JointCenters(i).LocalPosition(1), JointCenters(i).LocalPosition(2), ...
+        JointCenters(i).LocalPosition(3)};
+    fprintf (fileID, formatspec, temp{:});
+end
+fclose('all'); 
 
 file=[Path_Out Subject '\' Subject '.Dimensions.mat'];
 save(file,'dim','-v6');

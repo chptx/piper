@@ -7,7 +7,6 @@ endPlateDown=xyzLM(ALs,lmNames{3});
 Center_atlanto_occipital_joint=xyzLM(ALs,lmNames{4}); 
 center_endplate_up_C2=xyzLM(ALs,lmNames{5});
 
-
 y=Center_atlanto_occipital_joint-endPlateDown; y=y/norm(y);
 
 Orig=center_endplate_up_C2;
