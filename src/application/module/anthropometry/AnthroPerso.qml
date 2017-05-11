@@ -512,6 +512,8 @@ ModuleToolWindow
 									ageNameByDataset = "AGE-ANSUR88"
 									raceNameByDataset = "RACE_OF_SUBJECT-ANSUR88"
 									checkIfAllInfoDefined()
+
+                                    useLandmarkscheck.checked = false
 								}
 							}
 							RadioButton 
@@ -544,6 +546,8 @@ ModuleToolWindow
 									ageNameByDataset = "Age_in_Years"
 									raceNameByDataset= "Race"
 									checkIfAllInfoDefined()
+
+                                    useLandmarkscheck.checked = false
 								}
 							}
 							RadioButton 
@@ -575,8 +579,21 @@ ModuleToolWindow
                                     ageNameByDataset = "Age"
 									raceNameByDataset= "Race"
 								}
+
 							}
 						}
+                        CheckBox
+                        {
+                            id: useLandmarkscheck
+//                            visible: selectCeesarDataset_radio.checked
+                            enabled: context.hasModel
+                            text: "Generate regressions for landmarks"
+                            //tooltip: "Option available only CCTANTHRO datasets and required to load a model in PIPEr application"
+                            onClicked: {
+                                if (selectCeesarDataset_radio.checked !== true)
+                                    useLandmarkscheck.checked = false
+                            }
+                        }
 					}
 					RowLayout
 					{
@@ -2107,7 +2124,7 @@ ModuleToolWindow
 		addSnyderGroup1Variables = false
 
         //Send the full array to C++
-        anthropopredictor.startPrediction(context.tempDirectoryPath() + "/anthropoPersoUserInput.csv", userInputArray);
+        anthropopredictor.startPrediction(context.tempDirectoryPath() + "/anthropoPersoUserInput.csv", userInputArray,useLandmarkscheck.checked);
 //        _myAnthropometryModule.CreateTargets(userInputArray);
     }
 

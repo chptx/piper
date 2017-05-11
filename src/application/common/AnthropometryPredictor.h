@@ -52,12 +52,12 @@ public:
      *
      * \see OctaveProcess
      */
-    void computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray);
+    void computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks = false);
 
     /** Non blocking version of compute()
      * \sa compute()
      */
-    Q_INVOKABLE void startPrediction(QString inputCSVFile, QStringList userInputArray);
+    Q_INVOKABLE void startPrediction(QString inputCSVFile, QStringList userInputArray, bool genLandmarks);
 
     /** Call the octave script to get info from reressions.
     *
@@ -80,10 +80,10 @@ signals:
     void computeFinished();
 
 private:
-    void setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray);
+    void setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks);
     void setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile);
     void setupOctaveGetInfoProcess(piper::OctaveProcess* op, QUrl pathToRegressionFile);
-    void prepareCSVfile(QString inputCSVFile, QStringList userInputArray);
+    void prepareCSVfile(QString inputCSVFile, QStringList userInputArray, bool genLandmarks);
     std::string getDataSetfromCSVfile(QString inputCSVFile);
     void prepareCSVfileRelativeScaling(QString inputCSVFile, QString dataset);
     bool m_relative;

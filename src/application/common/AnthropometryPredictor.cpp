@@ -13,9 +13,17 @@
 
 namespace piper {
 
-    void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray)
+    void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
-        prepareCSVfile(inputCSVFile, userInputArray);
+        PythonScript myscript;
+        QString pythonscriptilfe = QCoreApplication::applicationDirPath() +  QString::fromStdString("/../share/python/scripting/exportLandmarks.py");
+        QStringList argList;
+        argList.append(QString::fromStdString(tempDirectoryPath() + "/Anthro/HBM_landmarks.csv"));
+        myscript.setPath(pythonscriptilfe);
+        myscript.setArgs(argList);
+        myscript.runAsynchronous();
+        //runPythonScript(pythonscriptilfe, argList);
+        prepareCSVfile(inputCSVFile, userInputArray, genLandmarks);
         setupOctavePredictionProcess(op, inputCSVFile);
 
     }
@@ -43,9 +51,9 @@ namespace piper {
         pInfo() << DONE;
     }
 
-    void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray)
+    void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
-        setupOctavePredictionProcess(op, inputCSVFile, userInputArray);
+        setupOctavePredictionProcess(op, inputCSVFile, userInputArray, genLandmarks);
         try {
             op->executeScript();
         }
@@ -55,8 +63,8 @@ namespace piper {
         pInfo() << DONE;
     }
 
-    void AnthropometryPredictor::startPrediction(QString inputCSVFile, QStringList userInputArray) {
-        setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputCSVFile, userInputArray);
+    void AnthropometryPredictor::startPrediction(QString inputCSVFile, QStringList userInputArray, bool genLandmarks) {
+        setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputCSVFile, userInputArray, genLandmarks);
         QFileInfo inputFromUserCsv(inputCSVFile);
         if (inputFromUserCsv.exists()) {
             connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
@@ -85,7 +93,7 @@ namespace piper {
         }
     }
 
-    void AnthropometryPredictor::prepareCSVfile(QString inputCSVFile, QStringList userInputArray) {
+    void AnthropometryPredictor::prepareCSVfile(QString inputCSVFile, QStringList userInputArray, bool genLandmarks) {
         pInfo() << START << "Generating temporary CSV input file " << (inputCSVFile.toStdString()) << " based on the specified input...";
         //nes of inputArray are paths, and we want to get rid of the "" at the begining of these paths    
         QStringList currentLine;
@@ -116,6 +124,11 @@ namespace piper {
             myfile << userInputArray.at(j).toStdString() + '\n';
 
         }
+        if (genLandmarks)
+            myfile << "Parameter,useLandmarks,true\n";
+        else
+            myfile << "Parameter,useLandmarks,false\n";
+
         myfile.close();
 
         std::string dataset = getDataSetfromCSVfile(inputCSVFile);
