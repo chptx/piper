@@ -4,6 +4,33 @@ function systemlatflex = latFlex(system, thoracolumbarlatflex, cervicallatflex)
 % thoraco-lumbar part (L5-T1) of 'thoracolumbarRot' and a total rotation of
 % the cervical part (T1-C1) of 'cervicalRot'.
 
+% Copyright (C) 2017 UCBL-IFSTTAR
+% 
+% This file is part of the PIPER Framework
+%
+% The PIPER Framework is free software; you can redistribute it and/or
+% modify it under the terms of the GNU General Public License
+% as published by the Free Software Foundation; either version 2
+% of the License, or (at your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+% 
+% You should have received a copy of the GNU General Public License
+% along with this program; if not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors: 
+% Marc Gardegaront, LBMC, Université Claude Bernard Lyon 1 / IFSTTAR
+% Bertrand Fréchède, LBMC, Université Claude Bernard Lyon 1 / IFSTTAR
+% 
+% This work has received funding from the European Union Seventh Framework 
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+%
+% Contact:
+% www.piper-project.org
+%%
     nT1 = 17;
     maxROM = [9.30000000000000;8.70000000000000;6.70000000000000;10.5000000000000; ...
         11.2000000000000;8.60000000000000;5.70000000000000; ... % Values of literature (from C1/C2 to C7/T1).

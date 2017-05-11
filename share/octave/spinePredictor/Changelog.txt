@@ -1,4 +1,4 @@
-v1.4 (10/06/2016)
+v0.4 (10/06/2016)
 - adding the endplates up and down of each vertebra of reference model (+ adding transformation of it in TransformationParameters.m)
 - adding the acetabula surface of reference model (+ adding transformation of it in TransformationParameters.m)
 - adding ventral and dorsal landmarks in the .pp files for each vertebra of reference model
@@ -7,7 +7,7 @@ v1.4 (10/06/2016)
 - adding output PositioningLandmarks.csv file
 
 
-v1.5 (24/06/2016)
+v0.5 (24/06/2016)
 - adding the 'body' objects (see readme for description) allowing much more clarity and automation for the scripts
 - the scripts allow now more freedom for the user by implementing two major files :
 	Master files (see readme for description) with all the spine info in it
@@ -20,18 +20,18 @@ to a known posture (described by a spline)
 - Improvement of the reference model 'standing erect'
 
 
-v1.6 (08/07/2016)
+v0.6 (08/07/2016)
 - Bug correction regarding the landmarks files
 - Adding functions for axial rotation and lateral flexion based on literature
 - Adding an output file describing the local coordinate system of each vertebra
 - The initial positioning is now made so that the pelvis stay in the same position through the transformation
 
-v1.7 (25/07/2016)
+v0.7 (25/07/2016)
 - Minor Bug fixing
 - Adding a function for best spine regarding a given orientaion of the head
 - Adding lighter scripts for Octave (to make them quicker)
 
-v1.8 (03/08/2016)
+v0.8 (03/08/2016)
 - Removal of the pelvisHeadIK function from the main scripts (still usable and located in Scripts_release folder)
 - Adding a spline direct kinematic lateral flexion function (splineLatFlex.m)
 - Modified the comments to be a bit clearer/in agreement with the scripts' modifications
@@ -42,22 +42,33 @@ v1.8 (03/08/2016)
 - Adding output file of sampled points of the spine's spline
 - Adding sample functions to resample the splines (used for implementing lateral flexion and the writing of the spine's curve to a file)
 
-v1.8.1 (24/08/2016)
+v0.8.1 (24/08/2016)
 - Fixed a bug in splineLatFlex.m function
 - Implemented the execution of a python script used for PIPER loose integration to write an xml file of the Coordinate Systems
 
-v1.8.3 (21/10/2016)
+v0.8.3 (21/10/2016)
 - Modified and checked initialPositioning_light_wp3.m and spineTransformationcs_wp3.m to account for Sacrum and C0 (see below).
 - Modified/added support for Sacrum and C0 in associated subfunctions: csfile2system.m, systemwrite.m. Current quick and dirty debugging solution was to add two different systems, but C0 and Sacrum could be integrated as part of the generic bodysystem as a next step.
 
-v1.8.4 (25/10/2016)
+v0.8.4 (25/10/2016)
 - Modified spinePredictor.m and spineTransformationcs_wp3.m to account for a user-defined flag (alignChoice = arglist{6} / boolean) to align the spine to the gravity vector (gravVector = arglist{7} / [x,y,z] array)
 
-v.1.9.0 (06/03/2017)
+v0.9.0 (06/03/2017)
 - Corrected behaviour according to alignChoice,
 - !! Added two arguments for the definition of lateral inflexion (check spinePredictor.m) --> thus arguments' order has been modified' !! :
 	latFlexTL = str2double(arg_list{6}); % default should be set to 0 in sofa. Max is 27.7 deg / -27.7 deg (Angle of thoraco-lumbar segment)
 	latFlexC = str2double(arg_list{7}); % default should be set to 0 in sofa. Max is 7.4 deg / -7.4 deg (Angle of cervical segment)
 - Checked script behaviour for an extensive range of combinations of gravity vector / initial spine posture ans orientation / alignChoice ; including special cases (generally +/- 90 deg orientations).
 
+v0.9.9 (01/04/2017)
+- Cleaned up; added comments in scripts. 
+- Added flag for estimate of level of confidence of the prediction
+
+v1.0.0 (10/05/17)
+- Added licence headers
+- Changed .docx to .htm documents
+- Cleaned up all unnecessary data + left only 'light' versions of the following scripts; as they are the ones used within the PIPER application:
+* initialPositioning_light_wp3.m
+* spineTransformationcs_wp3.m
+- deleted all versions of scripts using landmarks/geometries
 

@@ -4,34 +4,20 @@ Use the files in 'Scripts_release' folder.
 %%% MAIN SCRIPTS DESCRITPION %%%
 A demonstration script is available as main.m.
 
-The 'InitialPositioning.m' script is used to make a positioned spine from a random postured spine. 
+The 'InitialPositioning_light_wp3.m' script is used to create a positioned spine from a random postured spine. 
 With the default values, the initial spine is positioned in a 'standing erect' posture.
 
-The 'spineTransformation.m' script is used to make a spine in the available postures (described 
+The 'spineTransformationcs_wp3.m' script is used to transform a spine in the available postures (described 
 in the xlsx file 'TransformationParameters.xlsx') from a spine in a reference posture ('standing erect' for example).
-You can create a spine in reference posture from a random postured spine by using the 'InitialPositioning.m' script.
-
-The light version of these scripts (Works only with the Coordinate Systems of the spine) are InitialPositioning_light.m and spineTransformationcs.m.
-They are lighter and quicker (to be used with Octave).
-
+You can create a spine in reference posture from a random postured spine by using the 'InitialPositioning_light_wp3.m' script.
 
 %%% FOLDER DESCRIPTION %%%
 'Datas' folder contains the initial spine master file, and the transformation parameter file used for the spine 
 transformation toward other posture.
 
-'InitialSkeleton' folder contains all the bones, paints, landmarks files, etc. of the original skeleton (not positioned yet).
-
-'ReferenceSpine' contains the reference spine (stl files) and the associated paints, landmarks and master file.
-This folder is the default output of the 'InitialPosition_spineOnly.m' script.
-
-'TransformedSpine' contains the transformed output spine (stl files) and the associated paints, landmarks and master file.
-This folder is the default output of the 'TransformationParameter.m' script.
-
+'Doc' folder contains some documentation on the scripts
 
 %%% MAIN FILES DESCRIPTION %%%
-The 'master files' are the file containing all the information to create a 'bodyspline' (see OBJECTS DESCRIPTION for more infos).
-See the doc to know the structure of the master file.
-
 The 'TransformationParameters' file is a list of datas corresponding to the postured splines. 
 You can modify the existing ones or add new by simply respecting these rules :
 	The first column and the two first rows are not important for the scripts. They are the name of the parameters, the name of the posture and the ID of the posture.
@@ -62,18 +48,6 @@ The splinePoints.dat files contains around 100 points sampled from the spine's s
 Its structure is as this : x-coord,y-coord,z-coord.
 
 %%% OBJECTS DESCRIPTION %%%
-A 'body' structure object contains 
-	the name of an stl file (without the extension) (string object),
-	the path to this file (string object),
-	the vertices containing in the stl file (array of double [x, y, z]),
-	the faces (connection table) to link the vertices (array of double),
-	the landmarks of the stl file (optional, but the vertebrae's ones are needed with many functions) (cell array {landmark's name, x, y, z}),
-	the part the stl file is belonging to ('spine' for the vertebrae, the sacrum, hips, skull and mandibule). (string object, used to organize the folder and the files of the spine).
-	the extras (array of body structure. Used to bind the rigidly bound part to a body, like the hips are the extras of the sacrum, or the L5 paints are the extras of L5.
-Careful ! A body can have extras, their extras can have extras but these lasts can't (Maximum is body->extras->extras).
-
-A 'bodyspine' is an array of body structure forming all the informations needed for the spine.
-
 A 'system' is an array of double of dimension 4x3. First row is the coordinates of the object center.
 Second row is the coordinates of the x-vector (normalized), third is the coordinates of the y-vector (normalized),
 and fourth is the coordinates of the z-vector (normalized).
