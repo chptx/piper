@@ -314,7 +314,7 @@ namespace piper {
             /// <summary>
             /// Separates the specified points into clusters by recursively splitting oriented bounding boxes in the middle.
             /// The two split children are considered different clusters if the distance between two closest points from each of them
-            /// is larger than <c>splitDistanceRatio * length of the bounding box edge along which it was splitted</c>.
+            /// is larger than <c>splitDistanceRatio * length of the bounding box edge along which it was split</c>.
             /// </summary>
             /// <param name="points">The points to assign to clusters.</param>
             /// <param name="splitDistanceRatio">A constant defining minimal distance (relative to the size of the bounding box of the points)

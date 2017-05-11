@@ -7,7 +7,7 @@
 #include <vtkMath.h>
 #include <vtkSelectEnclosedPoints.h>
 
-#define PIPER_DOMAIN_DECOMP_DEBUGVIS 0 // visualization of how boxes are splitted and what CPs are inside, DO NOT push code with this enabled to master, only for debugging
+#define PIPER_DOMAIN_DECOMP_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to master, only for debugging
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #define PIPER_DOMAIN_DECOMP_DEBUGVISperdomain 0
 #define PIPER_DOMAIN_DECOMP_DEBUGVISdomainOverview 1

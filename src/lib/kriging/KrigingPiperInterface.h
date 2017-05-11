@@ -116,9 +116,9 @@ namespace piper
         /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
         /// Progressive handling = position computed in one box will be used as the target for the next box.
         /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
-        /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be splitted if it has more).</param>
-        /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be splitted if it has more).</param>
-        /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are splitted,
+        /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be split if it has more).</param>
+        /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be split if it has more).</param>
+        /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are split,
         /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
@@ -186,7 +186,7 @@ namespace piper
         /// Reccursive subrutine used by kriging in a box to extract both control points and regular points-to-deform on the boundary of two boxes.*
         /// It starts from one corner of the border-face of the two boxes and finds N closest neighbors control points. All points-to-deform
         /// in the sphere wrapping all those points (i.e. radius = the distance of the corner point and the farthest among the N neighbors) are added.
-        /// Then the square carved by this sphere on the face (edge size = sqrt(radius)) is considered "covered", the remainder of the face is splitted
+        /// Then the square carved by this sphere on the face (edge size = sqrt(radius)) is considered "covered", the remainder of the face is split
         /// into three quadrilaterals and processed reccursively in the same way until the whole original face is covered.
         /// </summary>
         /// <param name="cpLocator">Point locator of control points of the neighboring box.</param>

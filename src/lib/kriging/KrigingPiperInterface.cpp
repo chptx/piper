@@ -1,7 +1,7 @@
 #include "KrigingPiperInterface.h"
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
-#define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are splitted and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
+#define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
 #if PIPER_KRIG_BOXES_DEBUGVIS
 #include <vtkOpenGLActor.h>
 #include <vtkPolyDataMapper.h>
@@ -1188,7 +1188,7 @@ namespace piper
                 }
                 std::cout << "added " << counter << " extra control points" << std::endl;*/
 
-                // add boundary control nodes to each splitted bounding box (based on connectivity - will not work with e.g. domain decomposed models)
+                // add boundary control nodes to each split bounding box (based on connectivity - will not work with e.g. domain decomposed models)
          /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
                     if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...

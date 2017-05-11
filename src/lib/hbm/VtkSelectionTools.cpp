@@ -247,7 +247,7 @@ namespace piper {
                     for (int j = 0; j < 3; j++)
                         secondChildEnpoint[j] = parent->Corner[j] + parent->Axes[i][j] * 0.5; // this is a point in the second half's splitting plane - 0.5 = exactly in half
 
-                    // get point IDs in both halves of the splitted box
+                    // get point IDs in both halves of the split box
                     vtkSmartPointer<vtkPoints> firstChildPoints = vtkSmartPointer<vtkPoints>::New();
                     vtkSmartPointer<vtkPoints> secondChildPoints = vtkSmartPointer<vtkPoints>::New();
                     firstChildPoints->Initialize();
