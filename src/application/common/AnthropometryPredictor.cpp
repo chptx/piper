@@ -15,14 +15,15 @@ namespace piper {
 
     void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
-        PythonScript myscript;
-        QString pythonscriptilfe = QCoreApplication::applicationDirPath() +  QString::fromStdString("/../share/python/scripting/exportLandmarks.py");
-        QStringList argList;
-        argList.append(QString::fromStdString(tempDirectoryPath() + "/Anthro/HBM_landmarks.csv"));
-        myscript.setPath(pythonscriptilfe);
-        myscript.setArgs(argList);
-        myscript.runAsynchronous();
-        //runPythonScript(pythonscriptilfe, argList);
+        if (genLandmarks) {
+            PythonScript myscript;
+            QString pythonscriptilfe = QCoreApplication::applicationDirPath() + QString::fromStdString("/../share/python/scripting/exportLandmarks.py");
+            QStringList argList;
+            argList.append(QString::fromStdString(tempDirectoryPath() + "/Anthro/HBM_landmarks.csv"));
+            myscript.setPath(pythonscriptilfe);
+            myscript.setArgs(argList);
+            myscript.run();
+        }
         prepareCSVfile(inputCSVFile, userInputArray, genLandmarks);
         setupOctavePredictionProcess(op, inputCSVFile);
 
@@ -127,7 +128,7 @@ namespace piper {
         if (genLandmarks)
             myfile << "Parameter,useLandmarks,true\n";
         else
-            myfile << "Parameter,useLandmarks,false\n";
+            myfile << "Parameter,genLandmarks,false\n";
 
         myfile.close();
 
@@ -301,5 +302,6 @@ namespace piper {
             Context::instance().octaveProcess().startScript();
         }
     }
+
 
 }
