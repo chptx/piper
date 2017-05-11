@@ -171,10 +171,10 @@ VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, 
     VId vecNodeId;
 	if (!skip1D)
 	{
-		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			const VId& sid = femodel.getGroupElements3D(*it).get();
+        for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+			const VId& sid = femodel.getGroupElements1D(*it).get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
-		            vecNodeId.insert(vecNodeId.end(), femodel.getElement3D(*it).get().begin(), femodel.getElement3D(*it).get().end());
+		            vecNodeId.insert(vecNodeId.end(), femodel.getElement1D(*it).get().begin(), femodel.getElement1D(*it).get().end());
 			}
 		}
 	}
@@ -189,10 +189,10 @@ VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, 
 	}
 	if (!skip3D)
 	{
-		for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			const VId& sid = femodel.getGroupElements1D(*it).get();
+        for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+			const VId& sid = femodel.getGroupElements3D(*it).get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
-		            vecNodeId.insert(vecNodeId.end(), femodel.getElement1D(*it).get().begin(), femodel.getElement1D(*it).get().end());
+		            vecNodeId.insert(vecNodeId.end(), femodel.getElement3D(*it).get().begin(), femodel.getElement3D(*it).get().end());
 			}
 		}
 	}
