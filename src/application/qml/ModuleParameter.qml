@@ -438,7 +438,7 @@ Dialog {
                 "Maximum amount of control points per box (box will be split if it has more)",
                 "Maximum amount of nodes on which the deformation will be performed per box (box will be split if it has more)",
                 "Overlap of split boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
-                "Precision of the approximation of geodesic distance, the lower the more precise, but will take longer to compute. Takes values 1 to number of points on the skin.",
+                "Lower precision reduces computation time, but if it is too low, some artifact can appear.\nThis parameter (PREC_P) is used to compute the precision (P) in conjuction with number of points in the mesh (NP) as: P = PREC / NP.\nThere are limits set to the result P: 10 < P < (NP - 1), therefore, at some point, decreasing the precision will not further decrease computation time.",
             ]
 
             ScrollView 
@@ -532,7 +532,7 @@ Dialog {
                     TextField
                     {
                         id: param_Kriging_geoPrecision
-	                    validator: DoubleValidator {bottom: 1.01; }
+	                    validator: DoubleValidator {bottom: 0.01; }
                         onTextChanged :
                         {
                             if (acceptableInput)

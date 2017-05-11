@@ -95,10 +95,7 @@ void vtkSurfaceDistance::SetEigenPrecision(double _arg)
 {
     if (_arg != EigenPrecision)
     {
-        if (_arg <= 1) // TODO - implement the "precise" mode and activate it if this condition is satisfied
-            EigenPrecision = 100;
-        else
-            EigenPrecision = _arg;
+        EigenPrecision = _arg;
         Modified();
     }
 }
@@ -455,7 +452,7 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
     // Construct matrix operation object using the wrapper class DenseGenMatProd
     SparseSymMatProd<double> op(laplacian);
     // Construct eigen solver object, requesting the largest three eigenvalues
-    vtkIdType n = vtkMath::Max((vtkIdType)(npts / EigenPrecision), vtkMath::Min((vtkIdType)10, npts));
+    vtkIdType n = vtkMath::Max((vtkIdType)(EigenPrecision / npts), vtkMath::Min((vtkIdType)10, npts));
     SymEigsSolver< double, SMALLEST_ALGE, SparseSymMatProd<double> > eigs(&op, n, vtkMath::Min(npts, n * 3));
     // Initialize and compute
     eigs.init();
@@ -481,7 +478,6 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
             counter++;
         }
     }
-
     matricesBuilt = true;
 }
 
