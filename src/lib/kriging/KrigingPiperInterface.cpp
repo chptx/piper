@@ -997,7 +997,7 @@ namespace piper
 #endif
 
             // build point locators for finding relevant control points and regular points near boundaries
-        /*    std::map<vtkIdType , vtkSmartPointer<vtkKdTreePointLocator>> cpBoxLocators;
+            std::map<vtkIdType , vtkSmartPointer<vtkKdTreePointLocator>> cpBoxLocators;
             std::map<vtkIdType, vtkSmartPointer<vtkKdTreePointLocator>> apBoxLocators;
             double CP[3];
             i = 0;
@@ -1050,7 +1050,7 @@ namespace piper
                     }
                 }
             }
-            */
+            
             
             for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
             {
@@ -1069,7 +1069,7 @@ namespace piper
                 }
 
                 // add nodes and control points near boundary to this boxe's set of nodes/CPs to ensure smooth transformation between boxes
-         /*       double corners[4][3]; // coordinates of the four corners of the boundary face
+                double corners[4][3]; // coordinates of the four corners of the boundary face
                 int N = 40; // parameter, how many nearest neighbors to search for
                 for (int k = 0; k < 6; k++)
                 {
@@ -1105,7 +1105,7 @@ namespace piper
                         }
                     }
                 }
-                */
+                
                 for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[0]->GetNumberOfTuples(); ctrlIter++)
                     control_nodes->SetValue(iter->second[0]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
                 for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[1]->GetNumberOfTuples(); ctrlIter++)
@@ -1188,7 +1188,7 @@ namespace piper
                 }
                 std::cout << "added " << counter << " extra control points" << std::endl;*/
 
-                // add boundary control nodes to each splitted bounding box
+                // add boundary control nodes to each splitted bounding box (based on connectivity - will not work with e.g. domain decomposed models)
          /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
                     if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
