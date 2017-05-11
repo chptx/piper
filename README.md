@@ -1,4 +1,3 @@
-
 This folder contains the PIPER framework and application to position and
 personalize human body models for impact, along with some data and 
 documentation.
@@ -21,6 +20,7 @@ Documentation
 * pdf version: share/doc/refman.pdf
 * html version: share/doc/html/index.html
 * html online: http://piper.gforge.inria.fr/doc/
+* wiki and tutorials: https://gitlab.inria.fr/piper/application/wikis/home
 
 Installation
 ============
