@@ -122,7 +122,7 @@ namespace piper
         /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-            hbm::VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight,
+            hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
             bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap);
 

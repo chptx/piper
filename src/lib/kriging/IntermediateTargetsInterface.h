@@ -7,8 +7,20 @@
 #define _PIPER_DECIMATION_MAP "decimationMap" // name of the scalar array marking decimated points by IS_NOT_PRIMITIVE_SELECTED, not-decimated by IS_PRIMITIVE_SELECTED
 
 namespace piper
-{
-    
+{    
+    /// <summary>
+    /// Describes a subpart of some mesh that is defined by some closed surface.
+    /// </summary>
+    struct HBMDomain {
+        // Boundary surface of the domain. 
+        // Contains ORIGINAL_POINT_IDS and ORIGINAL_CELL_IDS data arrays mapping the mesh to the mesh from which it was created (e.g. skin obtainable through FEModelVTK::getSkin)
+        vtkSmartPointer<vtkPolyData> boundary;
+        // has points from the parent hbm's VTK mesh that belong to the domain - that is not only points of the domain itself, but also points inside it.
+        // ORIGINAL_POINT_IDS pointData array maps those points to the VTK IDs in the hbm's FEModelVTK mesh
+        // Can also contain points outside of the boundary in case some overlap with other domains is requested 
+        vtkSmartPointer<vtkUnstructuredGrid> pointsInDomain;
+    };
+
     /// <summary>
     /// Provides a high level kriging interface for processing multiple step kriging, namely transforming skin and bones separately 
     /// and using them as an intermediate target for the "final" dense kriging that uses all points of the intermediate targets as control points.
@@ -251,8 +263,7 @@ namespace piper
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
         // contains the skin mesh split into domains by hbmDomainDecomposition. If empty -> has not been done, if has only one mesh, it is the skin mesh (unchanged)
-        // the splitted domains contain ORIGINAL_POINTIDS and ORIGINAL_CELLIDS data arrays mapping the mesh to the skin mesh obtainable from the current m_hbm
-        std::list<vtkSmartPointer<vtkPolyData>> m_domains;
+        std::list<HBMDomain> m_domains;
 
         /// <summary>
         /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the intermediate targets used for kriging.
