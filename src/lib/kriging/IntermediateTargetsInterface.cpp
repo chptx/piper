@@ -1132,12 +1132,7 @@ namespace piper
             renderWindowInteractor->Start();
 #endif
 #endif
-            time_t start = clock();
             // now associate each point in the hbm's vtk mesh to one of the domains (unless there is only one).
-            vtkSmartPointer<vtkBitArray> allPoints = vtkSmartPointer<vtkBitArray>::New();
-            allPoints->SetNumberOfComponents(1);
-            allPoints->SetNumberOfValues(sourceModel->GetNumberOfPoints());
-            allPoints->FillComponent(0, IS_NOT_PRIMITIVE_SELECTED);
             if (m_domains.size() > 1)
             {
                 // for more efficient selection of points inside, iteratively discard points that are already assigned to some domain
@@ -1147,7 +1142,7 @@ namespace piper
                 remPointsToSource->SetNumberOfValues(sourceModel->GetNumberOfPoints());
                 for (vtkIdType i = 0; i < remPointsToSource->GetNumberOfTuples(); i++)
                     remPointsToSource->SetValue(i, i); // initialize to map to itself
-                for (auto &domain : m_domains)
+                for (HBMDomain &domain : m_domains)
                 {
                     vtkSmartPointer<vtkSelectEnclosedPoints> selector = vtkSmartPointer<vtkSelectEnclosedPoints>::New();
                     selector->SetSurfaceData(domain.boundary);
@@ -1179,7 +1174,6 @@ namespace piper
                         vtkIdType sourceID = remPointsToSource->GetValue(i);
                         if (insideArray->GetComponent(i, 0) == 1)
                         {
-                            allPoints->SetValue(sourceID, IS_PRIMITIVE_SELECTED);
                             points->InsertNextPoint(sourceModel->GetPoint(sourceID));
                             origPoints->InsertNextValue(sourceID);
                         }
@@ -1254,14 +1248,37 @@ namespace piper
 #endif
 #endif
                 }
-                time_t stop = clock();
-                int coutner = 0;
-                for (vtkIdType i = 0; i < allPoints->GetNumberOfTuples(); i++)
+                // assign points that are not inside any domain to the domain to which they are closest
+                if (remainingPoints->GetNumberOfPoints() > 0)
                 {
-                    if (allPoints->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                        coutner++;
+                    std::list<vtkSmartPointer<vtkKdTreePointLocator>> locators;
+                    for (HBMDomain &domain : m_domains)
+                    {
+                        vtkSmartPointer<vtkKdTreePointLocator> locator = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                        locator->SetDataSet(domain.pointsInDomain);
+                        locator->BuildLocator();
+                        locators.push_back(locator);
+                    }
+                    for (vtkIdType i = 0; i < remainingPoints->GetNumberOfPoints(); i++)
+                    {
+                        double distance = VTK_DOUBLE_MAX;
+                        vtkSmartPointer<vtkUnstructuredGrid> closestDomain;
+                        std::list<vtkSmartPointer<vtkKdTreePointLocator>>::iterator locIter = locators.begin();
+                        for (HBMDomain &domain : m_domains)
+                        {
+                            vtkIdType id = locIter->Get()->FindClosestPoint(remainingPoints->GetPoint(i));
+                            double canDist = vtkMath::Distance2BetweenPoints(domain.pointsInDomain->GetPoint(id), remainingPoints->GetPoint(i));
+                            if (canDist < distance)
+                            {
+                                distance = canDist;
+                                closestDomain = domain.pointsInDomain;
+                            }
+                            locIter++;
+                        }
+                        closestDomain->GetPoints()->InsertNextPoint(remainingPoints->GetPoint(i));
+                        vtkIdTypeArray::SafeDownCast(closestDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS))->InsertNextValue(remPointsToSource->GetValue(i));
+                    }
                 }
-                std::cout << coutner << " points (out of " << sourceModel->GetNumberOfPoints() << ") assigned to domains in: " << ((float)(stop - start) / CLOCKS_PER_SEC) << std::endl;
             }
             else
                 m_domains.begin()->pointsInDomain = sourceModel; // the whole model is only one domain -> assign all it's points to it
