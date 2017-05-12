@@ -286,6 +286,9 @@ namespace piper {
 	void Context::logInfo(QString const& message) {
 		pInfo() << piper::INFO << message;
 	}
+    void Context::logInfo(std::string const& message) {
+        logInfo(QString::fromStdString(message));
+    }
 	void Context::logDebug(QString const& message) {
 		pDebug() << message;
 	}
@@ -298,6 +301,9 @@ namespace piper {
 	void Context::logWarning(QString const& message) {
 		pWarning() << message;
 	}
+    void Context::logWarning(std::string const& message) {
+        logWarning(QString::fromStdString(message));
+    }
 	void Context::logError(QString const& message) {
 		pCritical() << message;
 	}
@@ -454,7 +460,7 @@ namespace piper {
 			performAsynchronousOperation(std::bind(&VtkDisplay::SetRenderNormals, &m_display, show),
 			false, false, false, false, false);
 		else
-			logWarning("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the inconvenience.");
+			logWarning(QString("Displaying normals requires a graphics hardware supporting OpenGL standard version 3.2. Such hardware was not detected, we apologize for the inconvenience."));
 	}
 
 

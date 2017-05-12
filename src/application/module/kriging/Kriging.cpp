@@ -13,7 +13,6 @@
 namespace piper {
     namespace kriging {
         using namespace hbm;
-
         
         Kriging::Kriging()
             : m_kriging(std::make_shared<IntermediateTargetsInterface>()),
@@ -23,6 +22,9 @@ namespace piper {
             m_krigingdisplay->init(m_kriging->getKrigingInterfaceEuclidSkin(), m_kriging->getKrigingInterfaceEuclidBones(), &Context::instance().display());
 
             connect(this, &Kriging::willPerformKriging, this, &Kriging::updateModuleParameters);
+            std::function<void(std::string const&)> infoLog = [&](std::string const& msg) { Context::instance().logInfo(msg); };
+            std::function<void(std::string const&)> warnLog = [&](std::string const& msg) { Context::instance().logWarning(msg); };
+            m_kriging->setMessageFunctions(infoLog, warnLog);
         }
 
         Kriging::Kriging(std::shared_ptr<kriging::KrigingDisplay> display)
@@ -33,6 +35,9 @@ namespace piper {
             m_krigingdisplay->init(m_kriging->getKrigingInterfaceEuclidSkin(), m_kriging->getKrigingInterfaceEuclidBones(), &Context::instance().display());
 
             connect(this, &Kriging::willPerformKriging, this, &Kriging::updateModuleParameters);
+            std::function<void(std::string const&)> infoLog = [&](std::string const& msg) { Context::instance().logInfo(msg); };
+            std::function<void(std::string const&)> warnLog = [&](std::string const& msg) { Context::instance().logWarning(msg); };
+            m_kriging->setMessageFunctions(infoLog, warnLog);
         }
 
         Kriging::~Kriging() {

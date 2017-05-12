@@ -32,8 +32,17 @@ namespace piper
         IntermediateTargetsInterface() : m_hbm(nullptr) {}
         IntermediateTargetsInterface(piper::hbm::HumanBodyModel* hbmref);
         ~IntermediateTargetsInterface();
-        
+
         void setRefHBM(piper::hbm::HumanBodyModel* hbmref);
+
+        /// <summary>
+        /// Sets the functions that will be called when the interface wants to write out some message.
+        /// This mainly allows to indirectly set a stream to write messages about the execution to. By default, they will be written to std::cout.
+        /// </summary>
+        /// <param name="infoMessage">The function for processing messages regarding the progress of the work currently done by the interface,
+        /// such as what lenghty operation is currently being done, how many control points are being used etc.</param>
+        /// <param name="warningMessage">The function for processing warning messages, such as when part of the input is not correctly defined.</param>
+        void setMessageFunctions(std::function<void(std::string const&)> infoMessage, std::function<void(std::string const&)> warningMessage);
 
         /// <summary>
         /// Sets the control points for this kriging. Internally, all the points are divided into two groups, 
@@ -44,7 +53,7 @@ namespace piper
         /// <param name="cpsSource">The set of source control points to use for kriging.</param>
         /// <param name="cpsTarget">The set of target control points to use for kriging. Subsets must match (name, number of points) with the cpsSource's subsets.</param>
         void setControlPoints(hbm::InteractionControlPoint &cpsSource, hbm::InteractionControlPoint &cpsTarget);
-        
+
         /// <summary>
         /// Sets only the target control points. This assumes that setControlPoints was called before and provided the matching source control points.
         /// </summary>
@@ -54,13 +63,13 @@ namespace piper
         void resetKrigingInterface();
         // should be called when source points of the model changed (components added/removed/modified)
         void sourcesReset();
-        
+
         void setUseGeodesicSkin(bool usegeo);
 
         bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
 
         double getNuggetBoneWeight();
-        
+
         /// <summary>
         /// Only control points with use_skin higher than this threshold will be used for creating the skin intermediate target.
         /// </summary>
@@ -122,7 +131,7 @@ namespace piper
         /// <param name="precision">Precision of geodesic distance computation (i.e. EigenPrecision of vtkSurfaceDistance).</param>
         void setGeoDistancePrecision(double precision);
         double getGeoDistancePrecision();
-        
+
         /// <summary>
         /// Sets the overlap of boxes that are split during kriging.
         /// </summary>
@@ -219,7 +228,7 @@ namespace piper
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
         void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; }
-        
+
         /// <summary>
         /// Sets whether skin should be used as an intermediate target.
         /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
@@ -250,7 +259,7 @@ namespace piper
         /// If decimation has not been done yet returns NULL.</returns>
         vtkSmartPointer<vtkBitArray> createDecimationMapBones();
         void createDecimationMapSkin(vtkSmartPointer<vtkPolyData> skinMesh);
-       
+
     private:
 
         piper::hbm::HumanBodyModel *m_hbm;
@@ -270,6 +279,8 @@ namespace piper
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
         // contains the skin mesh split into domains by hbmDomainDecomposition. If empty -> has not been done, if has only one mesh, it is the skin mesh (unchanged)
         std::list<HBMDomain> m_domains;
+        std::function<void(std::string const&)> m_infoLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
+        std::function<void(std::string const&)> m_warningLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
 
         /// <summary>
         /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the intermediate targets used for kriging.

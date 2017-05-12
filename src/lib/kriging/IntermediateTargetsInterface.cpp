@@ -48,6 +48,12 @@ namespace piper
         sourcesReset();
     }
 
+    void IntermediateTargetsInterface::setMessageFunctions(std::function<void(std::string const&)> infoMessage, std::function<void(std::string const&)> warningMessage)
+    {
+        m_infoLog = infoMessage;
+        m_warningLog = warningMessage;
+    }
+
     void IntermediateTargetsInterface::resetKrigingInterface()
     {
         m_skinTransValid = false;
@@ -300,6 +306,7 @@ namespace piper
             }
             m_skinTransformed.clear();
             m_skinTransformed.makeCopy(m_skinSource);
+            m_infoLog("Scaling skin...");
             if (m_useGeodesicSkin)
                 m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
             else
@@ -459,6 +466,7 @@ namespace piper
             if (!m_fixBones)
             {
                 initDeformation(false);
+                m_infoLog("Scaling bones...");
                 m_krigingEuclidBones.applyDeformation(m_bonesSource, &m_bonesTransformed);
             }
             m_bonesTransValid = true;
@@ -519,7 +527,7 @@ namespace piper
         if (!m_decimationValid)
         {
             preprocessIntermediates();
-
+            m_infoLog("Decimating control points...");
             vtkSmartPointer<vtkPolyData> skinAndBonesSrc = vtkSmartPointer<vtkPolyData>::New();
             skinAndBonesSrc->SetPoints(m_skinAndBonesPointsSrc);
             vtkSmartPointer<vtkKdTreePointLocator> pointSrcLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
@@ -576,7 +584,7 @@ namespace piper
         if (!m_nuggetsValid && !m_useDefaultNugget)
         {
             preprocessIntermediates();
-
+            m_infoLog("Computing nuggets based on deviation from local average of displacement...");
             vtkSmartPointer<vtkKdTreePointLocator> pointTargetLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
             vtkSmartPointer<vtkPolyData> skinAndBonesTarget = vtkSmartPointer<vtkPolyData>::New();
             skinAndBonesTarget->SetPoints(m_skinAndBonesTargetPoints);
@@ -765,11 +773,13 @@ namespace piper
                 }
                 fixNodesDomain = &fixedTemp;
             }
+            std::stringstream s;
             if (m_domains.size() > 1 )
-                std::cout << "Kriging domain with " << controlNodeCandidates.size() << " control points after decimation." << std::endl;
+                s << "Applying kriging based on the intermediate targets to domain with " << controlNodeCandidates.size() << " control points (after decimation).";
             else
-                std::cout << "Starting final kriging, skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
-                    << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
+                s << "Applying kriging based on the intermediate targets, skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
+                    << ", total control points after decimation: " << controlNodeCandidates.size();
+            m_infoLog(s.str());
             m_krigingEuclidBones.applyDeformationInABox(trgt, domain.pointsInDomain->GetPoints(), controlNodeCandidates, *fixNodesDomain,
                 ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
 
@@ -879,6 +889,7 @@ namespace piper
 
     void IntermediateTargetsInterface::initDeformation(bool isSkin, vtkSmartPointer<vtkPolyData> surface)
     {
+        std::stringstream info;
         if (surface == NULL)
         {
             if (isSkin)
@@ -890,7 +901,8 @@ namespace piper
                     m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget);
                     m_sourceValidEuclidSkin = true;
                 }
-                std::cout << "skin euclid deformation set, # control points: " << m_cpSkinSource.size() << std::endl;
+                info << "Computing skin deformation field (euclidean kernel), number of control points: " << m_cpSkinSource.size();
+                m_infoLog(info.str());
                 m_krigingEuclidSkin.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
             else
@@ -902,7 +914,8 @@ namespace piper
                     m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget);
                     m_sourceValidEuclidBones = true;
                 }
-                std::cout << "bones euclid deformation set, # control points: " << m_cpBonesSource.size() << std::endl;
+                info << "Computing bone deformation field (euclidean kernel), number of control points: " << m_cpBonesSource.size();
+                m_infoLog(info.str());
                 m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
         }
@@ -915,7 +928,8 @@ namespace piper
                 m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface);
                 m_sourceValidGeodesic = true;
             }
-            std::cout << "skin surface distance deformation set, # control points: " << m_cpSkinSource.size() << std::endl;
+            info << "Computing skin deformation field (surface distance kernel), number of control points: " << m_cpSkinSource.size();
+            m_infoLog(info.str());
             m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
             m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
         }
@@ -957,7 +971,9 @@ namespace piper
                             auto inv = inverseSkinNid.find(id);
                             if (inv == inverseSkinNid.end())
                             {
-                                std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored: not all decomposing points are part of the skin." << std::endl;
+                                std::stringstream w;
+                                w << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored: not all decomposing points are part of the skin.";
+                                m_warningLog(w.str());
                                 ring = NULL;
                                 break;
                             }
@@ -989,7 +1005,9 @@ namespace piper
                             }
                             if (!found)
                             {
-                                std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The specified points were not found on the skin." << std::endl;
+                                std::stringstream w;
+                                w << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The specified points were not found on the skin.";
+                                m_warningLog(w.str());
                                 continue;
                             }
                             // now re-map the ring vertices to match IDs of the splitDomain
@@ -1006,7 +1024,9 @@ namespace piper
                         std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> splitted = vtkSelectionTools::SplitMeshByVertexRing(splitDomain->boundary, ring);
                         if (splitted.first == NULL)
                         {
-                            std::cout << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The decomposition must be made of closed ring of manifold edges." << std::endl;
+                            std::stringstream w;
+                            w << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The decomposition must be made of closed ring of manifold edges.";
+                            m_warningLog(w.str());
                             continue;
                         }
 
@@ -1139,6 +1159,9 @@ namespace piper
             // now associate each point in the hbm's vtk mesh to one of the domains (unless there is only one).
             if (m_domains.size() > 1)
             {
+                std::stringstream info;
+                info << "Found decomposition metadata, model's surface was decomposed into " << m_domains.size() << " domains, assigning nodes to domains...";
+                m_infoLog(info.str());
                 // for more efficient selection of points inside, iteratively discard points that are already assigned to some domain
                 vtkSmartPointer<vtkUnstructuredGrid> remainingPoints = sourceModel;
                 vtkSmartPointer<vtkIdTypeArray> remPointsToSource = vtkSmartPointer<vtkIdTypeArray>::New(); // map points of the "remainingPoints" set to sourceModel
