@@ -546,7 +546,7 @@ namespace piper {
         void BodySectionPersonalizing::resetKrigingTargets()
         {
             m_kriging.resetKrigingTargets();
-            m_anthropoModel.resetSources();
+            m_anthropoModel.resetTargets();
         }
 
         void BodySectionPersonalizing::resetKrigingSources()

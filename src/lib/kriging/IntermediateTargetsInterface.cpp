@@ -61,6 +61,8 @@ namespace piper
         m_decimationValid = false;
         m_nuggetsValid = false;
         m_skinAndBonesTargetPoints = NULL;
+        m_cpSkinTarget.clear();
+        m_cpBonesTarget.clear();
     }
 
     void IntermediateTargetsInterface::sourcesReset()
@@ -124,10 +126,8 @@ namespace piper
     void IntermediateTargetsInterface::setTargetControlPoints(InteractionControlPoint &cpsTarget)
     {
         resetKrigingInterface();
-        m_cpBonesTarget.clear();
-        m_cpSkinTarget.clear();
         std::vector<double> &as_bones = cpsTarget.getAssociationBones();
-        std::vector<double> &as_skin = cpsTarget.getAssociationBones();
+        std::vector<double> &as_skin = cpsTarget.getAssociationSkin();
         VCoord coordsTarget;
         cpsTarget.getCoordControlPoint(m_hbm->fem(), coordsTarget);
         for (size_t i = 0; i < coordsTarget.size(); i++)

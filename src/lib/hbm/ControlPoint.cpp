@@ -307,8 +307,10 @@ void GenericControlPoint::clear(FEModel& fem) {
 
     void InteractionControlPoint::setAssociation(std::vector<double> as_bones, std::vector<double> as_skin)
     {
-        this->as_bones = as_bones;
-        this->as_skin = as_skin;
+        this->as_bones.clear();
+        this->as_bones.insert(this->as_bones.begin(), as_bones.begin(), as_bones.end());
+        this->as_skin.clear();
+        this->as_skin.insert(this->as_skin.begin(), as_skin.begin(), as_skin.end());
     }
 
     void InteractionControlPoint::setWeights(std::vector<double> weight)
