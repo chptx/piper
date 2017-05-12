@@ -624,11 +624,7 @@ namespace piper
 
         void AnthropoModel::setGlobalNugget(double nugget)
         {
-            if (nugget != m_globalNugget)
-            {
-                m_globalNugget = nugget;
-                resetSources();
-            }
+            m_globalNugget = nugget;
         }
 
         void AnthropoModel::updateControlPoints()
