@@ -225,6 +225,10 @@ namespace piper
         return m_useDefaultNugget;
     }
 
+    void IntermediateTargetsInterface::setSplitBoxOverlap(double overlap)
+    {
+        m_splitBoxOverlap = overlap;
+    }
 
     void IntermediateTargetsInterface::setGeoDistancePrecision(double precision)
     {
@@ -767,7 +771,7 @@ namespace piper
                 std::cout << "Starting final kriging, skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
                     << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
             m_krigingEuclidBones.applyDeformationInABox(trgt, domain.pointsInDomain->GetPoints(), controlNodeCandidates, *fixNodesDomain,
-                ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, 0);
+                ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
 
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes

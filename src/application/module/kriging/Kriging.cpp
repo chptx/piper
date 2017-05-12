@@ -43,6 +43,8 @@ namespace piper {
         {
             m_kriging->setGeoDistancePrecision(
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
+            m_kriging->setSplitBoxOverlap(
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP));
         }
 
         void Kriging::resetKrigingTargets()

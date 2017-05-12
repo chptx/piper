@@ -122,6 +122,12 @@ namespace piper
         /// <param name="precision">Precision of geodesic distance computation (i.e. EigenPrecision of vtkSurfaceDistance).</param>
         void setGeoDistancePrecision(double precision);
         double getGeoDistancePrecision();
+        
+        /// <summary>
+        /// Sets the overlap of boxes that are split during kriging.
+        /// </summary>
+        /// <param name="overlap">The overlap.</param>
+        void setSplitBoxOverlap(double overlap);
 
 
         /// <summary>
@@ -258,7 +264,7 @@ namespace piper
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
         bool m_useGeodesicSkin = false, m_useDefaultNugget = false;
-        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50;
+        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50, m_splitBoxOverlap = 0;
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
