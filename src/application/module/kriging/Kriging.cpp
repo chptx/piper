@@ -440,6 +440,7 @@ namespace piper {
                             if (map->GetValue(i) < minVal)
                                 minVal = map->GetValue(i);
                         }
+                        pInfo() << INFO << "Visualizing automated nugget on skin intermediate target, highest (negative) nugget: " << minVal;
                         vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
                         ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
                         ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
@@ -464,6 +465,7 @@ namespace piper {
                     ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
                     ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
                     ctf->AddRGBPoint(1, 1, 1, 1); // points with no nugget white
+                    pInfo() << INFO << "Visualizing automated nugget on bones intermediate targets, highest (negative) nugget: " << minVal;
                     auto bonePrevMeshes = m_krigingdisplay->GetBonePreview();
                     for (auto &cur : *bonePrevMeshes)
                     {

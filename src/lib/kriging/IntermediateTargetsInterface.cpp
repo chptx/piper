@@ -652,23 +652,24 @@ namespace piper
                             vtkMath::MultiplyScalar(tempDisplacement, distWeight);
                             vtkMath::Add((isABone ? avgDisplacementBone : avgDisplacementSkin), tempDisplacement, (isABone ? avgDisplacementBone : avgDisplacementSkin));
                         }
+                        double deviationFromAvgSkin = 0, deviationFromAvgBone = 0;
                         if (distSumSkin != 0)
                         {
-                            //vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
-                            // vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
-                            //deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
+                            vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
+                            vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
+                            deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
                             avgDistanceSkin /= distSumSkin;
                         }
                         if (distSumBone != 0)
                         {
-                            // vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
-                            // vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
-                            // deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
+                            vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
+                            vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
+                            deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
                             avgDistanceBone /= distSumBone;
                         }
                         //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
                         smartNuggets[i] = (iIsBone ? -m_nuggetScaleBones : -m_nuggetScaleSkin)
-                            * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
+                            * ((m_nuggetBoneWeight * deviationFromAvgBone) + ((1 - m_nuggetBoneWeight) * deviationFromAvgSkin));
                     }
                 }
             }

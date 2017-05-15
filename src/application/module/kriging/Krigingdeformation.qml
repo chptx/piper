@@ -230,9 +230,16 @@ ModuleToolWindow
                                     krigingIntrfc.decimationDeviation = parseFloat(text);
                             }
 				        }
+				        Button
+				        {
+				            Layout.row: 2
+				            action: decimateCtrlPointsAction
+				            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time. Note - this will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
+				            Layout.fillWidth: true
+				        }
                         CheckBox
                         {
-                            Layout.row: 2
+                            Layout.row: 3
                             Layout.columnSpan: 2
                             id: visControlPointsCheckbox
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
@@ -261,12 +268,6 @@ ModuleToolWindow
                                     krigingIntrfc.visualizeCtrlPointsOffInterm(true, true)
                             }
                         } 
-                        Button
-                        {
-                            action: decimateCtrlPointsAction
-                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time. Note - this will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
-                            Layout.fillWidth: true
-                        }
                     }
                 }
                 CheckBox
