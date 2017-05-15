@@ -252,6 +252,11 @@ namespace piper {
             return m_kriging->getDecimationRadius();
         }
 
+        double Kriging::nuggetRadius()
+        {
+            return m_kriging->getNuggetRadius();
+        }
+
         double Kriging::decimationDeviation()
         {
             return m_kriging->getDecimationDeviation();
@@ -320,6 +325,12 @@ namespace piper {
         {
             m_kriging->setDecimationRadius(radius);
             emit isDecimationComputedChanged();
+        }
+
+        void Kriging::setNuggetRadius(double radius)
+        {
+            m_kriging->setNuggetRadius(radius);
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setDecimationDeviation(double deviation)

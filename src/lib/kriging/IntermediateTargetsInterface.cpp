@@ -159,6 +159,11 @@ namespace piper
         return m_deciRadius;
     }
 
+    double IntermediateTargetsInterface::getNuggetRadius()
+    {
+        return m_nuggetRadius;
+    }
+
     double IntermediateTargetsInterface::getDecimationDeviation()
     {
         return m_deciDeviation;
@@ -174,9 +179,18 @@ namespace piper
         }
     }
 
+    void IntermediateTargetsInterface::setNuggetRadius(double radius)
+    {
+        if (radius != m_nuggetRadius)
+        {
+            m_nuggetRadius = radius;
+            m_nuggetsValid = false;
+        }
+    }
+
     void IntermediateTargetsInterface::setDecimationDeviation(double deviation)
     {
-        if (deviation != m_deciRadius)
+        if (deviation != m_deciDeviation)
         {
             m_deciDeviation = deviation;
             m_decimationValid = false;
@@ -611,7 +625,7 @@ namespace piper
                         double distSumSkin = 0, distSumBone = 0;
                         m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
                         m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
-                        pointTargetLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+                        pointTargetLoc->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
                         vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
                         for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                         {

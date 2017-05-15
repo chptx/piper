@@ -287,14 +287,37 @@ ModuleToolWindow
                     {
                         columns: 2
                         Label
-				        {
+                        {
                             Layout.row: 0
+                            Layout.column: 0
+                            id: nuggetRadius
+                            text : qsTr("Influence radius of points: ")
+                        }
+                        TextField
+                        {
+                            //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it will have low nugget")
+                            id: paramkrigingIntrfc_nuggetRadius
+                            Layout.row : 0
+                            Layout.column : 1
+                            validator : DoubleValidator{ bottom: 0; }
+                            font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("30")
+                            onTextChanged :
+                                {
+                                    if (acceptableInput && krigingIntrfc)
+                                        krigingIntrfc.nuggetRadius = parseFloat(text);
+                                }
+                        }
+                        Label
+				        {
+                            Layout.row: 1
                             Layout.column : 0
 					        text : qsTr("Skin scale (multiplies the nugget on skin points): ")
 				        }
 				        TextField
 				        {
-                            Layout.row: 0
+                            Layout.row: 1
                             Layout.column : 1
 					        id: paramkrigingIntrfc_nuggetScaleSkin
                             validator : DoubleValidator{ bottom: 0; }
@@ -309,13 +332,13 @@ ModuleToolWindow
 				        }
                         Label
 				        {
-                            Layout.row: 1
+                            Layout.row: 2
                             Layout.column : 0
 					        text : qsTr("Bones scale (multiplies the nugget on bones points): ")
 				        }
 				        TextField
 				        {
-                            Layout.row: 1
+                            Layout.row: 2
                             Layout.column : 1
 					        id: paramkrigingIntrfc_nuggetScaleBones
                             validator : DoubleValidator{ bottom: 0; }
@@ -332,7 +355,7 @@ ModuleToolWindow
                         {
                             //tooltip: qsTr("The importance of bone/skin, i.e. which should be respected more. At 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.")
                             id : paramkrigingIntrfc_nuggetBoneWeight
-                            Layout.row: 2
+                            Layout.row: 3
 					        sliderMaxValue: 1
 					        sliderMinValue: 0.0
 					        sliderStep: 0.05
@@ -346,14 +369,14 @@ ModuleToolWindow
                         }
                         Button
                         {
-                            Layout.row: 3
+                            Layout.row: 4
                             action: computeNuggetsAction
                             tooltip: qsTr("Computes nuggets on control points of intermediate targets based on deviation from (local) mean of displacement - points with large deviation will be assigned high nugget (red color), small deviation low nugget (blue). White color is used for points that are not control points (were decimated).")
                             Layout.fillWidth: true
                         }
                         CheckBox
                         {
-                            Layout.row: 4
+                            Layout.row: 5
                             id: visNuggetCheckbox
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
                             text : qsTr("Visualize nuggets on intermediate targets")
