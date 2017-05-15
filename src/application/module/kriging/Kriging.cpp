@@ -375,6 +375,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                 void(piper::kriging::Kriging::*)() >;
 
+            emit willPerformKriging();
             setOperationSignals(false, true);
             Context::instance().performAsynchronousOperation(std::bind(deciWrapper,
                 this, &piper::kriging::Kriging::doDecimateCtrlPoints),
@@ -395,6 +396,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                 void(piper::kriging::Kriging::*)() >;
 
+            emit willPerformKriging();
             setOperationSignals(true, false);
             Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
                 this, &piper::kriging::Kriging::doComputeIntermediatesNuggets),
