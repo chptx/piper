@@ -417,8 +417,6 @@ namespace piper {
             connect(this->m_assBodycomponentSection, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::modelDimensionCompSectionChanged);
             connect(this->m_assBodycomponentSegment, &BodyDimensionSourceTargetTable::dataChanged, this, &BodySectionPersonalizing::modelDimensionCompSegmentChanged);
            
-            connect(this, &BodySectionPersonalizing::currentBodyDimChanged, this, &BodySectionPersonalizing::resetKrigingTargets);
-            connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::resetKrigingSources);
 
             connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateCurrentSelection);
 
@@ -428,13 +426,16 @@ namespace piper {
 
             connect(&m_kriging, &piper::kriging::Kriging::willPerformKriging, this, &BodySectionPersonalizing::updateControlPoints,
                 Qt::ConnectionType::DirectConnection); // emitted just before kriging
-            connect(&m_kriging, &piper::kriging::Kriging::sourcesReset, this, &BodySectionPersonalizing::resetAnthropoSources);
             connect(&Context::instance(), &Context::historyListChanged, this, &BodySectionPersonalizing::anthropoModelChanged); // emitted after kriging finished
             connect(&Context::instance(), &Context::historyListChanged, this, &BodySectionPersonalizing::updateHBMHeight);
 
             m_anthroDisplay->init(m_anthropoModel.getKrigingInterface()->getKrigingInterfaceGeodesic(),
                 m_anthropoModel.getKrigingInterface()->getKrigingInterfaceEuclidBones(), &Context::instance().display());
             m_kriging.setDisplay(m_anthroDisplay);
+
+            // any change to the model causes resetting of kriging targets, but only some reset the sources (adding/removing ctrl poitns etc.)
+            // -> handle those in the AnthropoModel. This connection mainly turns off previews that are no longer valid and invalidates kriging's nugget and decimations
+            connect(this, &BodySectionPersonalizing::anthropoModelChanged, &m_kriging, &kriging::Kriging::resetKrigingTargets);
         }
 
         void BodySectionPersonalizing::updateCurrentSelection() {
@@ -541,23 +542,6 @@ namespace piper {
             //if (m_antrhopoTree != nullptr) {
             //    delete m_antrhopoTree;
             //}
-        }
-
-        void BodySectionPersonalizing::resetKrigingTargets()
-        {
-            m_kriging.resetKrigingTargets();
-            m_anthropoModel.resetTargets();
-        }
-
-        void BodySectionPersonalizing::resetKrigingSources()
-        {
-            m_kriging.resetKrigingSources();
-            m_anthropoModel.resetSources();
-        }
-
-        void BodySectionPersonalizing::resetAnthropoSources()
-        {
-            m_anthropoModel.resetSources();
         }
 
         void BodySectionPersonalizing::updateControlPoints()
@@ -700,7 +684,6 @@ namespace piper {
                 pInfo() << INFO << "Body Dimensions : " << msgdim;
 
                 pInfo() << DONE;
-                m_anthropoModel.resetSources();
             }
             catch (std::exception const& e) {
                 m_anthropoModel.clearAnthropoModel();
@@ -1558,8 +1541,8 @@ namespace piper {
         void BodySectionPersonalizing::doSaveKrigingControlPoints(std::string const &name) {
             setOperationSignals(true, false);
             pInfo() << START << "Save Control points source and targets.";
-            InteractionControlPoint source, target;
-            m_anthropoModel.getControlPoints(source, target);
+            InteractionControlPoint source = m_anthropoModel.getControlPointsSource();
+            InteractionControlPoint target = m_anthropoModel.getControlPointsTarget();
             //
             source.setName(name);
             source.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);

@@ -448,9 +448,6 @@ namespace piper {
             anthropometricmodel::AnthropoModelDisplay *anthroDisplay();    
             void updateCurrentSelection();
             kriging::Kriging *kriging();
-            void resetKrigingTargets();
-            void resetKrigingSources();
-            void resetAnthropoSources();
             void updateHBMHeight();
 
         signals:

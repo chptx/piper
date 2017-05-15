@@ -172,6 +172,7 @@ namespace piper {
             virtual Eigen::Matrix3Xd const& getComponentCoordTarget(piper::hbm::HumanBodyModel *const model);
             /*!
             *  \brief get control points target
+            * If the targets were not computed yet, it computes them.
             *
             * \param model: a human body model
             * \return: eigen matrix with coordinates
@@ -234,12 +235,6 @@ namespace piper {
             */
             virtual AnthropoFrame getPointatPosition(piper::hbm::HumanBodyModel *const model, double const& position) = 0;
             /*!
-            *  \brief indicates if target need to be recompute
-            *
-            * \param truefalse: if set to false, target will be recompute when needed
-            */
-            void setTargetComputed(bool const& truefalse);
-            /*!
             *  \brief check if center of section is on parent
             *
             * \return: true if center of section is on parent
@@ -251,9 +246,22 @@ namespace piper {
             * \param truefalse: true to define center of section on parent
             */
             void setCenterOnParent(bool const& truefalse);
+            
+            /// <summary>
+            /// Gets the last time when the source control points changed position or some was added or deleted
+            /// from this component. The time is noted using the ctime's clock() function.
+            /// </summary>
+            /// <returns>The last time source control points were updated. Negative if they were never updated yet.</returns>
+            clock_t getSourceMTime();
+
+            /// <summary>
+            /// Gets the last time when the target for any of the control points of this component were modified.
+            /// The time is noted using the ctime's clock() function.
+            /// </summary>
+            /// <returns>The last time target control points were updated. Negative if they were never updated yet.</returns>
+            clock_t getTargetMTime();
 
             //TODO_EJ: add doc
-            void setComputed(bool const& truefalse);
             void setAnthropoBodyDimension(AnthropoBodyDimension* dim);
             void removeAnthropoBodyDimension(std::string const& dimname);
             bool hasParent() { return parent != nullptr; };
@@ -277,6 +285,11 @@ namespace piper {
             void setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value);
 
             virtual void resetComponent();
+            
+            /// <summary>
+            /// Invalidates the target of this component so that it is recomputed next time it is updated.
+            /// </summary>
+            void resetTarget();
 
         protected:
             std::set<AnthropoBodyDimension*> m_dim;
@@ -287,6 +300,7 @@ namespace piper {
             double m_position;
             bool m_centerParent;
             bool m_cp_onparent, m_isComputed, m_isTargetComputed;
+            std::clock_t m_timeModifiedSource, m_timeModifiedTarget; // keep track of when were source or target control points changed using clock()
             std::map<std::string, piper::hbm::Coord> m_landtargets;
             double m_used_bones, m_used_skin;
             ComponentTransformation m_transf;
@@ -301,6 +315,9 @@ namespace piper {
             virtual void doComputeTarget(piper::hbm::HumanBodyModel *const model)=0;
 
             virtual bool doComputeScaleValue(piper::hbm::HumanBodyModel *const model, Eigen::Vector3d & values) = 0;
+
+            void setComputed(bool const& isComputed);
+            void setTargetComputed(bool const& isComputed);
 
             AbstractAnthropoComponentNode* parent;
             std::set<AbstractAnthropoComponentNode*> children;
