@@ -25,6 +25,8 @@ namespace kriging {
             Q_PROPERTY(double nuggetScaleSkin READ nuggetScaleSkin WRITE setNuggetScaleSkin NOTIFY nuggetScaleSkinChanged)
             Q_PROPERTY(double nuggetScaleBones READ nuggetScaleBones WRITE setNuggetScaleBones NOTIFY nuggetScaleBonesChanged)
             Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
+            Q_PROPERTY(bool isNuggetComputed READ isNuggetComputed NOTIFY isNuggetComputedChanged)
+            Q_PROPERTY(bool isDecimationComputed READ isDecimationComputed NOTIFY isDecimationComputedChanged)
             Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
             Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
             Q_PROPERTY(bool fixBones READ fixBones WRITE setFixBones NOTIFY fixBonesChanged)
@@ -37,8 +39,7 @@ namespace kriging {
         /// <param name="display">The display component that will be used to display previews.</param>
         Kriging(std::shared_ptr<kriging::KrigingDisplay> display);
         ~Kriging();
-
-
+        
         /// <summary>
         /// Sets the display component for visualizing kriging related actors.
         /// </summary>
@@ -101,6 +102,8 @@ namespace kriging {
         double nuggetScaleSkin();
         double nuggetScaleBones();
         bool useDefaultNugget();
+        bool isNuggetComputed();
+        bool isDecimationComputed();
         bool fixBones();
         // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
         void resetKrigingTargets();
@@ -125,14 +128,9 @@ namespace kriging {
         void fixBonesChanged();
         void targetsReset();
         void sourcesReset();
+        void isDecimationComputedChanged();
+        void isNuggetComputedChanged();
     private:
-        std::shared_ptr<IntermediateTargetsInterface> m_kriging;
-        piper::hbm::Nodes m_nodes;
-        std::shared_ptr<kriging::KrigingDisplay> m_krigingdisplay;
-
-        void doKrige(bool useKrigingWIntermediates);
-        void doSetResultinHistory(std::string const& historyName);
-        
         /// <summary>
         /// Calls the scaleSkin of anthropomodel and adds the result as a preview to the associated anthropo display.
         /// </summary>
@@ -144,6 +142,16 @@ namespace kriging {
         void transformBones();
         void doComputeIntermediatesNuggets();
         void doDecimateCtrlPoints();
+        void setOperationSignals(bool nuggetComputed, bool decimationComputed);
+        void cleanupOperationSignals();
+
+        std::shared_ptr<IntermediateTargetsInterface> m_kriging;
+        piper::hbm::Nodes m_nodes;
+        std::shared_ptr<kriging::KrigingDisplay> m_krigingdisplay;
+
+        void doKrige(bool useKrigingWIntermediates);
+        void doSetResultinHistory(std::string const& historyName);
+        
     };
 
 

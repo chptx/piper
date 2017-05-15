@@ -15,11 +15,16 @@ ModuleToolWindow
     height : childrenRect.height + 20
 
     Component.onCompleted: adjustWindowSizeToContent()
-    onClosing: contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
+    onClosing:
+    {
+        contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
+        contextVtkDisplay.Render()
+    }
 
     onVisibleChanged: {
         if (visible == false) {
             contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
+            contextVtkDisplay.Render()
         }
     }
     ColumnLayout 

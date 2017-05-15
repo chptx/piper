@@ -67,6 +67,18 @@ namespace piper
         void setUseGeodesicSkin(bool usegeo);
 
         bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
+        
+        /// <summary>
+        /// Gets the status of automatic nugget computation (based on deviation from local average of displacement).
+        /// </summary>
+        /// <returns>True if and only if an automatic nugget was set to use AND computed according to the current parameters.</returns>
+        bool getIsNuggetComputed() { return m_nuggetsValid; }
+        
+        /// <summary>
+        /// Gets the status of automatic points decimation (based on deviation from local average of displacement).
+        /// </summary>
+        /// <returns>True if control points were decimated according to the current parameters.</returns>
+        bool getIsDecimationComputed() { return m_decimationValid; }
 
         double getNuggetBoneWeight();
 

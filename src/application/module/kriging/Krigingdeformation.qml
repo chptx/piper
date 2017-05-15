@@ -21,6 +21,8 @@ ModuleToolWindow
     {
         usedSkinComp.valueComponent = krigingIntrfc.getUseSkinThreshold()
         usedBoneComp.valueComponent = krigingIntrfc.getUseBonesThreshold()
+        visControlPointsCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isDecimationComputed })
+        visNuggetCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isNuggetComputed })
     }
 
     ColumnLayout
@@ -79,6 +81,24 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.toggleSkinPreview(checked)
+                                // enforce update of nugget and CP visualization
+                                if (checked)
+                                {
+                                    if (visNuggetCheckbox.checked)
+                                    {
+                                        if (krigingIntrfc.isNuggetComputed)
+                                            krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.computeIntermNuggets() // will cause a change of the isNuggetComputed which will cause an update of visualization
+                                    }
+                                    if (visControlPointsCheckbox.checked)
+                                    {                            
+                                        if (krigingIntrfc.isDecimationComputed)
+                                            krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.decimateCtrlPoints() // will cause a change of the isDecimationComputed which will cause an update of visualization
+                                    }
+                                }
                             }
                             Connections
                             {
@@ -130,6 +150,24 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.toggleBonePreview(checked)
+                                // enforce update of nugget and CP visualization
+                                if (checked)
+                                {
+                                    if (visNuggetCheckbox.checked)
+                                    {
+                                        if (krigingIntrfc.isNuggetComputed)
+                                            krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.computeIntermNuggets() // will cause a change of the isNuggetComputed which will cause an update of visualization
+                                    }
+                                    if (visControlPointsCheckbox.checked)
+                                    {                            
+                                        if (krigingIntrfc.isDecimationComputed)
+                                            krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.decimateCtrlPoints() // will cause a change of the isDecimationComputed which will cause an update of visualization
+                                    }
+                                }
                             }
                             Connections
                             {
@@ -205,10 +243,22 @@ ModuleToolWindow
                                 if (krigingIntrfc)
                                 {
                                     if (checked)
-                                        krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    {
+                                        if (krigingIntrfc.isDecimationComputed)
+                                            krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.decimateCtrlPoints() // will cause a change of the isDecimationComputed which will cause an update of visualization
+                                    }
                                     else
                                         krigingIntrfc.visualizeCtrlPointsOffInterm(true, true)
                                 }
+                            }
+                            onEnabledChanged: // caused by update of isDecimationComputed -> refresh visualization
+                            {
+                                if (enabled && krigingIntrfc.isDecimationComputed && checked)
+                                    krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)                        
+                                else
+                                    krigingIntrfc.visualizeCtrlPointsOffInterm(true, true)
                             }
                         } 
                         Button
@@ -305,7 +355,6 @@ ModuleToolWindow
                         {
                             Layout.row: 4
                             id: visNuggetCheckbox
-                            enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
                             text : qsTr("Visualize nuggets on intermediate targets")
                             Layout.fillWidth: true
@@ -315,17 +364,21 @@ ModuleToolWindow
                                 {
                                     if (checked)
                                     {
-                                        krigingIntrfc.computeIntermNuggets()
-                                        krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        if (krigingIntrfc.isNuggetComputed)
+                                            krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.computeIntermNuggets() // will cause a change of the isNuggetComputed which will cause an update of visualization
                                     }
                                     else
                                         krigingIntrfc.visualizeNuggetsOffInterm(true, true)
                                 }
                             }
-                            Connections
+                            onEnabledChanged: // caused by update of isNuggetComputed -> refresh visualization
                             {
-                                target: krigingIntrfc
-                                onTargetsReset: visNuggetCheckbox.enabled = false
+                                if (enabled && krigingIntrfc.isNuggetComputed && checked)
+                                    krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)                            
+                                else
+                                    krigingIntrfc.visualizeNuggetsOffInterm(true, true)
                             }
                         }
                     }
@@ -379,7 +432,6 @@ ModuleToolWindow
         text: "Apply - with intermediate targets"
         onTriggered: {
             krigingIntrfc.krige(true)
-            visNuggetCheckbox.enabled = true
         }
     }
 
@@ -388,7 +440,6 @@ ModuleToolWindow
         text: "Compute nuggets on skin and bones"
         onTriggered: {
             krigingIntrfc.computeIntermNuggets()
-            visNuggetCheckbox.enabled = true
         }
     }
     
@@ -397,7 +448,6 @@ ModuleToolWindow
         text: "Decimate control points"
         onTriggered: {
             krigingIntrfc.decimateCtrlPoints()
-            visNuggetCheckbox.enabled = false
         }
     }
 

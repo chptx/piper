@@ -43,6 +43,20 @@ namespace piper {
         Kriging::~Kriging() {
             m_nodes.clear();
         }
+
+        void Kriging::setOperationSignals(bool nuggetComputed, bool decimationComputed) {
+            if (decimationComputed)
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::isDecimationComputedChanged, Qt::ConnectionType::DirectConnection);
+            if (nuggetComputed || decimationComputed) // if decimation is recomputed, nugget will change as well
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::isNuggetComputedChanged, Qt::ConnectionType::DirectConnection);
+            connect(&Context::instance(), &Context::operationFinished, this, &Kriging::cleanupOperationSignals, Qt::ConnectionType::DirectConnection);
+        }
+
+        void Kriging::cleanupOperationSignals() {
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::isNuggetComputedChanged);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::isDecimationComputedChanged);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::cleanupOperationSignals);
+        }
         
         void Kriging::updateModuleParameters()
         {
@@ -60,6 +74,8 @@ namespace piper {
             m_krigingdisplay->setBonePreviewValid(false);
             m_krigingdisplay->setSkinPreviewValid(false);
             emit targetsReset();
+            emit isDecimationComputedChanged();
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::resetKrigingSources()
@@ -87,6 +103,7 @@ namespace piper {
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
+            setOperationSignals(true, true);
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
                 false, true, true, false, false);
@@ -134,7 +151,14 @@ namespace piper {
             if ((m_kriging->getIsSkinValid() || !visible) && m_krigingdisplay->getSkinPreviewValid())
             {
                 m_krigingdisplay->visibleSkinPreview(visible, false, false);
-                Context::instance().display().Render();
+                // turn off nuggets and points - if they are supposed to be turned on, it will be done from the qml right after this call
+                if (visible) // don't bother if it's not visible
+                {
+                    visualizeCtrlPointsOffInterm(true, false);
+                    visualizeNuggetsOffInterm(true, false);
+                }
+                else // if visible, render is called in visualizeNuggetsOffInterm / visualizeCtrlPointsOffInterm
+                    Context::instance().display().Render();
             }
             else if (visible)
             {
@@ -143,6 +167,7 @@ namespace piper {
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                     void(piper::kriging::Kriging::*)() >;
 
+                setOperationSignals(true, true);
                 Context::instance().performAsynchronousOperation(std::bind(transformSkinWrapper,
                     this, &piper::kriging::Kriging::transformSkin),
                     false, false, false, false, false);
@@ -164,7 +189,14 @@ namespace piper {
             if ((m_kriging->getIsBonesValid() || !visible) && m_krigingdisplay->getBonePreviewValid())
             {
                 m_krigingdisplay->visibleBonePreview(visible, false, false);
-                Context::instance().display().Render();
+                // turn off nuggets and points - if they are supposed to be turned on, it will be done from the qml right after this call
+                if (visible) // don't bother if it's not visible
+                {
+                    visualizeCtrlPointsOffInterm(false, true);
+                    visualizeNuggetsOffInterm(false, true);
+                }
+                else // if visible, render is called in visualizeNuggetsOffInterm / visualizeCtrlPointsOffInterm
+                    Context::instance().display().Render();
             }
             else if (visible)
             {
@@ -173,6 +205,7 @@ namespace piper {
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                     void(piper::kriging::Kriging::*)() >;
 
+                setOperationSignals(true, true);
                 Context::instance().performAsynchronousOperation(std::bind(transformBonesWrapper,
                     this, &piper::kriging::Kriging::transformBones),
                     false, false, false, false, false);
@@ -237,18 +270,28 @@ namespace piper {
         void Kriging::setNuggetScaleSkin(double scale)
         {
             m_kriging->setNuggetScaleSkin(scale);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setNuggetScaleBones(double scale)
         {
             m_kriging->setNuggetScaleBones(scale);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isNuggetComputedChanged();
         }
 
         bool Kriging::useDefaultNugget()
         {
             return m_kriging->getUseDefaultNugget();
+        }
+
+        bool Kriging::isNuggetComputed()
+        {
+            return m_kriging->getIsNuggetComputed();
+        }
+
+        bool Kriging::isDecimationComputed()
+        {
+            return m_kriging->getIsDecimationComputed();
         }
 
         bool Kriging::fixBones()
@@ -270,25 +313,25 @@ namespace piper {
         void Kriging::setUseDefaultNugget(bool useDefault)
         {
             m_kriging->setUseDefaultNugget(useDefault);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setDecimationRadius(double radius)
         {
             m_kriging->setDecimationRadius(radius);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isDecimationComputedChanged();
         }
 
         void Kriging::setDecimationDeviation(double deviation)
         {
             m_kriging->setDecimationDeviation(deviation);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isDecimationComputedChanged();
         }
 
         void Kriging::setNuggetBoneWeight(const double &weight)
         {
             m_kriging->setNuggetBoneWeight(weight);
-            visualizeNuggetsOffInterm(true, true);
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setUseGeodesicSkin(bool usegeodesic)
@@ -321,6 +364,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                 void(piper::kriging::Kriging::*)() >;
 
+            setOperationSignals(false, true);
             Context::instance().performAsynchronousOperation(std::bind(deciWrapper,
                 this, &piper::kriging::Kriging::doDecimateCtrlPoints),
                 false, false, false, false, false);
@@ -330,7 +374,6 @@ namespace piper {
         {
             pInfo() << START << "Decimating control points of intermediate targets";
             m_kriging->decimateCtrlPoints();
-            visualizeNuggetsOffInterm(true, true);
             pInfo() << DONE;
         }
 
@@ -341,6 +384,7 @@ namespace piper {
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                 void(piper::kriging::Kriging::*)() >;
 
+            setOperationSignals(true, false);
             Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
                 this, &piper::kriging::Kriging::doComputeIntermediatesNuggets),
                 false, false, false, false, false);
