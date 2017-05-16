@@ -1,3 +1,28 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, UCBL-Ifsttar                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors to the mesh quality optimization module include: Mesquite       *
+* based: Erwan Jolivet (CEESAR); VTK, surface and kriging based: Tomas Janak   *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "meshQualityMesquite.h"
 
 #include "hbm/FEModel.h"
@@ -73,7 +98,7 @@ namespace piper {
             //if (isValidMetrics(QualityMetrics::MESQUITE_UntangleBeta)) {
             //    Mesquite2::UntangleBetaQualityMetric untangle_metric(1e-8);
             //    qa.add_quality_assessment(&untangle_metric, 0, 0.0, QualityMetrics_str[(unsigned int)QualityMetrics::MESQUITE_UntangleBeta].c_str(), 0);
-            //    std::cout << "é i am here1-1" << std::endl;
+            //    std::cout << "Ã© i am here1-1" << std::endl;
             //}
             Mesquite2::IdealWeightInverseMeanRatio inverse_mean_ratio;
             inverse_mean_ratio.set_averaging_method(Mesquite2::QualityMetric::LINEAR);

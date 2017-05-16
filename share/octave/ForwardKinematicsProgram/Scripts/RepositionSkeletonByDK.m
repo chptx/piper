@@ -1,3 +1,25 @@
+% Copyright (C) 2017 UCBL-Ifsttar
+% This file is part of the PIPER Framework.
+% Version: 1.0.0
+% 
+% The PIPER Framework is free software: you can redistribute it and/or
+% modify it under the terms of the GNU General Public License as published
+% by the Free Software Foundation, either version 2 of the License, or (at
+% your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+% General Public License for more details. You should have received a copy
+% of the GNU General Public License along with the PIPER Framework.
+% If not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors include Xuguang Wang, Ilias Theodorakos, Guillaume Pacquaut
+% (UCBL-Ifsttar)
+% 
+% This work has received funding from the European Union Seventh Framework
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+% 
 function MainLMsDrivingPosture = RepositionSkeletonByDK(sbj)
 % RepositionSkeletonByDK drives the kinematic model to a target posture using defined joint angles
 %Input:
@@ -35,19 +57,18 @@ load(file,'ske');
 
 %--read a new posture
 file=[Path_Model 'DrivingPosture.JointAngles.csv'];
-formatspec = '%s,%f,%f,%f,';
-fid = fopen(file);
-tempPos = textscan(fid, formatspec, 1, 'Delimiter',',','HeaderLines',1);
-temp = textscan(fid, formatspec, 'Delimiter',',','HeaderLines',1);
-angles.(tempPos{1,1}{1}).x = tempPos{1,2}(1);
-angles.(tempPos{1,1}{1}).y = tempPos{1,3}(1);
-angles.(tempPos{1,1}{1}).z = tempPos{1,4}(1);
-for i = 1:length(temp{1})
-    angles.(temp{1,1}{i}).rx = temp{1,2}(i);
-    angles.(temp{1,1}{i}).ry = temp{1,3}(i);
-    angles.(temp{1,1}{i}).rz = temp{1,4}(i);
+[tempPos,Aheading,A]=myCSVread(file,1,',');
+[temp,Aheading,A]=myCSVread(file,3,',');
+
+angles.(tempPos{1,1}).x = str2num(tempPos{1,2});
+angles.(tempPos{1,1}).y = str2num(tempPos{1,3});
+angles.(tempPos{1,1}).z = str2num(tempPos{1,4});
+
+for i = 1:size(temp,1)
+    angles.(temp{i,1}).rx = str2num(temp{i,2});
+    angles.(temp{i,1}).ry = str2num(temp{i,3});
+    angles.(temp{i,1}).rz = str2num(temp{i,4});
 end
-fclose(fid);
 
 ToG=reconstract(model,dim,angles);
 

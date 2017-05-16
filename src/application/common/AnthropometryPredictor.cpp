@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "AnthropometryPredictor.h"
 
 #include "common/logging.h"
@@ -13,9 +39,18 @@
 
 namespace piper {
 
-    void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray)
+    void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
-        prepareCSVfile(inputCSVFile, userInputArray);
+        if (genLandmarks) {
+            PythonScript myscript;
+            QString pythonscriptilfe = QCoreApplication::applicationDirPath() + QString::fromStdString("/../share/python/scripting/exportLandmarks.py");
+            QStringList argList;
+            argList.append(QString::fromStdString(tempDirectoryPath() + "/Anthro/HBM_landmarks.csv"));
+            myscript.setPath(pythonscriptilfe);
+            myscript.setArgs(argList);
+            myscript.run();
+        }
+        prepareCSVfile(inputCSVFile, userInputArray, genLandmarks);
         setupOctavePredictionProcess(op, inputCSVFile);
 
     }
@@ -43,9 +78,9 @@ namespace piper {
         pInfo() << DONE;
     }
 
-    void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray)
+    void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
-        setupOctavePredictionProcess(op, inputCSVFile, userInputArray);
+        setupOctavePredictionProcess(op, inputCSVFile, userInputArray, genLandmarks);
         try {
             op->executeScript();
         }
@@ -55,8 +90,8 @@ namespace piper {
         pInfo() << DONE;
     }
 
-    void AnthropometryPredictor::startPrediction(QString inputCSVFile, QStringList userInputArray) {
-        setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputCSVFile, userInputArray);
+    void AnthropometryPredictor::startPrediction(QString inputCSVFile, QStringList userInputArray, bool genLandmarks) {
+        setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputCSVFile, userInputArray, genLandmarks);
         QFileInfo inputFromUserCsv(inputCSVFile);
         if (inputFromUserCsv.exists()) {
             connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
@@ -85,7 +120,7 @@ namespace piper {
         }
     }
 
-    void AnthropometryPredictor::prepareCSVfile(QString inputCSVFile, QStringList userInputArray) {
+    void AnthropometryPredictor::prepareCSVfile(QString inputCSVFile, QStringList userInputArray, bool genLandmarks) {
         pInfo() << START << "Generating temporary CSV input file " << (inputCSVFile.toStdString()) << " based on the specified input...";
         //nes of inputArray are paths, and we want to get rid of the "" at the begining of these paths    
         QStringList currentLine;
@@ -116,6 +151,11 @@ namespace piper {
             myfile << userInputArray.at(j).toStdString() + '\n';
 
         }
+        if (genLandmarks)
+            myfile << "Parameter,useLandmarks,true\n";
+        else
+            myfile << "Parameter,genLandmarks,false\n";
+
         myfile.close();
 
         std::string dataset = getDataSetfromCSVfile(inputCSVFile);
@@ -288,5 +328,6 @@ namespace piper {
             Context::instance().octaveProcess().startScript();
         }
     }
+
 
 }

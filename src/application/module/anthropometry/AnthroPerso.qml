@@ -1,4 +1,28 @@
-﻿import QtQuick 2.5
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
+import QtQuick 2.5
 
 import QtQuick.Dialogs 1.2
 import QtQuick.Controls 1.4
@@ -512,6 +536,8 @@ ModuleToolWindow
 									ageNameByDataset = "AGE-ANSUR88"
 									raceNameByDataset = "RACE_OF_SUBJECT-ANSUR88"
 									checkIfAllInfoDefined()
+
+                                    useLandmarkscheck.checked = false
 								}
 							}
 							RadioButton 
@@ -544,6 +570,8 @@ ModuleToolWindow
 									ageNameByDataset = "Age_in_Years"
 									raceNameByDataset= "Race"
 									checkIfAllInfoDefined()
+
+                                    useLandmarkscheck.checked = false
 								}
 							}
 							RadioButton 
@@ -575,8 +603,21 @@ ModuleToolWindow
                                     ageNameByDataset = "Age"
 									raceNameByDataset= "Race"
 								}
+
 							}
 						}
+                        CheckBox
+                        {
+                            id: useLandmarkscheck
+//                            visible: selectCeesarDataset_radio.checked
+                            enabled: context.hasModel
+                            text: "Generate regressions for landmarks.\nOption available only for CCTANTHRO dataset and requires to have a model loaded in PIPER application."
+//                            ToolTip: "Option available only CCTANTHRO datasets and required to load a model in PIPER application"
+                            onClicked: {
+                                if (selectCeesarDataset_radio.checked !== true)
+                                    useLandmarkscheck.checked = false
+                            }
+                        }
 					}
 					RowLayout
 					{
@@ -2107,7 +2148,7 @@ ModuleToolWindow
 		addSnyderGroup1Variables = false
 
         //Send the full array to C++
-        anthropopredictor.startPrediction(context.tempDirectoryPath() + "/anthropoPersoUserInput.csv", userInputArray);
+        anthropopredictor.startPrediction(context.tempDirectoryPath() + "/anthropoPersoUserInput.csv", userInputArray,useLandmarkscheck.checked);
 //        _myAnthropometryModule.CreateTargets(userInputArray);
     }
 

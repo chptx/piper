@@ -4,8 +4,8 @@
 
 To scale a Human Body Model (HBM) a set of anthropometric target dimension values can be defined, using for example \ref moduleAnthropometricPersonalization. However, those set of target values are not sufficient to provide constraints for transformation module (like \ref modulekriging).
 This module aims to interpret this set of anthropometric target dimension values into geometrical constraints to define the scaling HBM transformation. For example, a anthropometric dimension that defines a length is defined using a segment between two landmarks on HBM. This interpretation is performed with help of a  Simplified Scalable model.
-To construct this simplified scalable model, this current provides tools to interactively describe geometrically antrhopometric dimensions on HBM and measure anthropometric dimension value.
-The simplified scalable model is composed of all defined dimensions, organized in tree-like structure to establish relation ships between anthropometric dimensions. Applying appropriate scaling transformation according to target value for each dimension following these tree-like stucture, equivalent target dimensions are defined geometrically (The position of the target segment) .
+To construct this simplified scalable model, this current provides tools to interactively describe geometrically anthropometric dimensions on HBM and measure anthropometric dimension value.
+The simplified scalable model is composed of all defined dimensions, organized in tree-like structure to establish relationships between anthropometric dimensions. Applying appropriate scaling transformation according to target value for each dimension following this tree-like structure, equivalent target dimensions are defined geometrically (The position of the target segment).
 Thus, on both dimensions (defined on HBM and target dimensions), a set of control points for example can be defined to fully defined a kriging transformation to be applied to scale the HBM according to a set of anthropometric dimension target values. 
 
 \section scalconstrdesc Description / methodology
