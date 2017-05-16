@@ -107,7 +107,9 @@ There are numerous options that allow for different workflows when the intermedi
 	- Decimate control points: pressing this button will do the decimation. Note that this is useful only for the visualization - upon pressing the "Apply" deformation button, the decimation will be done anyway if it wasn't done already.
 	- Visualize control points on intermediate targets: after decimation, the remaining control points can be visualized as blue spheres on the preview of intermediate targets (the preview has to be turned on). 
 - <b>Automatic nugget computation:</b> There are currently three ways to set the \ref secKrigingNugget of control points: define it in the input files (see \ref secHbmControlpoints), use the default nugget, or use the automatically computed nugget. The automatic computation works on the same principle as the decimation algorithm described above - if all points in the vicinity of a given control point "move the same way", it is not needed. But in the other case, where points in close proximity have very different displacements, high nugget will probably be needed to avoid penetrations and other artifacts. The nugget is therefore set based on the deviation from the average displacement in a given surrounding of each point. Several parameters, described in the list below, are introduced in order to scale this result.
-  \n
+\n
+	One difference between the look-up of surrounding between the decimation and nugget algorithms is that the decimation algorithms searches for points that are close to the other point in terms of their source positions, while the nugget uses the target positions instead. The assumption that led to this arrangement is that the most common type of artifact that can be removed by an appropriate nugget is penetration of elements. Therefore, it is more important to track points that are close to each other after the deformation which can signify a potential penetration. Of course, if the penetration is larger than the influence radius, the penetration will not be discovered.
+\n
   Note that this feature has not been tested thoroughly yet and probably will work as intended only in some cases.
 	- Influence radius: raidus of a sphere around the processed point to consider as surroundings.
 	- Skin scale: The computed nugget will be multiplied by this number if it belongs to a skin node.
@@ -118,9 +120,22 @@ There are numerous options that allow for different workflows when the intermedi
 - <b>Intermediate target selection:</b> In some workflow, it will be better to use only one of the intermediate targets to transform the model. Either one can be disabled using the check boxes on the bottom of the tool window.
 .
 	
-
 \subsubsection secKrigingAssociation Skin/bone association
 These two parameters express how much should a given control point affect bone or skin entities. It is a number between 0 and 1, where 0 means the point does not affect skin/bone at all and 1 is interpreted as "is an actual point of point/skin". This enables to have plausible deformation for both intermediate targets without introducing artifacts coming from control points that are too far away from the points they deform (e.g. control points for spine affecting the skin etc.).
+
+\subsubsection secKrigingDomain Domain decomposition of HBM
+Although some artifacts of the deformation can be mitigated by using the aforementioned tools, there can still be issues in some scenarios. Namely, when several significantly different constraints (control points' targets) are used, the resulting deformation field might be different from what is needed: Kriging will always try to create a single, smooth interpolation based on the provided constraints. Imagine a simple 2D example: let's assume two control point sets, points A and left of them points B, relatively close to each other. Points A move right, away from points B while points B remain stationary, i.e. their target position is equal to their source position. If a single smooth interpolation is defined based on these control points, then on the right side of points B, this interpolation will be represented by a displacement proportional to the displacement by which points B are moved. But since points B do not move, i.e. their displacement is zero, the deformation field on the left side of points B will be a displacement in the opposite direction. This will often not be intended, in fact, the non-moving constraint is probably intended as "everything behind it should also not move" - but that will not be the case in a single smooth field is imposed on the area.
+\n
+ To mitigate this drawback, it is possible to decompose the model into "domains", i.e. areas that are expected to move in a uniform way so that the assumption that the deformation can be represented by a single smooth deformation field is more or less upheld. For most cases, it will be beneficial to decompose the model into parts that are individually, i.e. at each major joint. To minimize the effort needed to do this decomposition, the only metadata that needs to be defined is a set of nodes that create a closed polyline on the skin of the model. This polyline represents the boundary between two domains. Any number of such boundaries can be defined. Piper will subdivide the model into domains and perform kriging on each domain separately and in the end assemble the results back as a single HBM.
+ \n
+  To define the boundary point sets ("rings"), use \ref secFrameworkMetadataNamedMetadata following these rules:
+  - The name can be an arbitrary string ending with "_decomposition". For example, "Left_arm_decomposition", "Left_knee_decomposition" etc.
+  - Each ring must be made of nodes that are on the skin, i.e. are part of entities that are defined as skin in the anatomy database (see \ref entity)
+  - Each ring must form a closed polyline, i.e. for a ring with N nodes, there exists exactly N edges and each node has exactly two neighbors among the other points on the ring to which it is connected by those edges. However, the nodes do not have to sorted in any particular order in the input file.
+  - Each edge in the ring must be manifold and non-boundary, i.e. exactly two elements must share that edge.
+  .
+  
+ Rings that do not follow the aforementioned rules will simply be ignored (a warning will be written in the Piper console).
 
 \subsection secKrigingDirect Direct Kriging
 The "direct" kriging does not use any preprocessing of the control points - the loaded control points are directly used to define the deformation. In case there is only a small amount of control points (relative to the number of the model's nodes), it will likely lead to some artifacts. For this reason, direct kriging should be used only for a dense network of control points or in conjuction with some model specific knowledge. For other cases, the \ref secKrigingIntermediates should be preffered.\n
