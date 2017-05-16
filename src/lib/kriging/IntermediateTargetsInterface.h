@@ -11,7 +11,7 @@ namespace piper
     /// <summary>
     /// Describes a subpart of some mesh that is defined by some closed surface.
     /// </summary>
-    struct HBMDomain {
+    struct HBMKrigingDomain {
         // Boundary surface of the domain. 
         // Contains ORIGINAL_POINT_IDS and ORIGINAL_CELL_IDS data arrays mapping the mesh to the mesh from which it was created (e.g. skin obtainable through FEModelVTK::getSkin)
         vtkSmartPointer<vtkPolyData> boundary;
@@ -19,6 +19,11 @@ namespace piper
         // ORIGINAL_POINT_IDS pointData array maps those points to the VTK IDs in the hbm's FEModelVTK mesh
         // Can also contain points outside of the boundary in case some overlap with other domains is requested 
         vtkSmartPointer<vtkUnstructuredGrid> pointsInDomain;
+
+        // locators build upon subset of the points that are control points. The input dataset is vtkPolyData with points that belong to this domain
+        // and also are control point candidates. The set has a ORIGINAL_POINT_IDS pointData array mapping its indices to the CP indices
+        vtkSmartPointer<vtkKdTreePointLocator> CPLocatorSource;
+        vtkSmartPointer<vtkKdTreePointLocator> CPLocatorTarget;
     };
 
     /// <summary>
@@ -293,10 +298,10 @@ namespace piper
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
         // contains the skin mesh split into domains by hbmDomainDecomposition. If empty -> has not been done, if has only one mesh, it is the skin mesh (unchanged)
-        std::list<HBMDomain> m_domains;
+        std::list<HBMKrigingDomain> m_domains;
         std::function<void(std::string const&)> m_infoLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
         std::function<void(std::string const&)> m_warningLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
-        std::map<vtkIdType, size_t> vtkIdToCPIndex; // maps the vtk ids of the hbm's VTK mesh to the control points ID, i.e. index in the m_skinAndBonesPOints, map_rejected etc.
+        std::map<vtkIdType, vtkIdType> vtkIdToCPIndex; // maps the vtk ids of the hbm's VTK mesh to the control points ID, i.e. index in the m_skinAndBonesPOints, map_rejected etc.
         std::map<hbm::Id, vtkIdType> inverseNid; // maps FE Ids of the whole mesh to vtk ids
 
         /// <summary>
