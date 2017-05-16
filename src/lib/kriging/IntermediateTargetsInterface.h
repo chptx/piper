@@ -296,6 +296,8 @@ namespace piper
         std::list<HBMDomain> m_domains;
         std::function<void(std::string const&)> m_infoLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
         std::function<void(std::string const&)> m_warningLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
+        std::map<vtkIdType, size_t> vtkIdToCPIndex; // maps the vtk ids of the hbm's VTK mesh to the control points ID, i.e. index in the m_skinAndBonesPOints, map_rejected etc.
+        std::map<hbm::Id, vtkIdType> inverseNid; // maps FE Ids of the whole mesh to vtk ids
 
         /// <summary>
         /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the intermediate targets used for kriging.
