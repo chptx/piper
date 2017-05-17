@@ -1,3 +1,24 @@
+% Copyright (C) 2017 Christophe Lecomte (University of Southampton)
+% This file is part of the PIPER Framework.
+% Version: 1.0.0
+% 
+% The PIPER Framework is free software: you can redistribute it and/or
+% modify it under the terms of the GNU General Public License as published
+% by the Free Software Foundation, either version 2 of the License, or (at
+% your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+% General Public License for more details. You should have received a copy
+% of the GNU General Public License along with the PIPER Framework.
+% If not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors include Christophe Lecomte (University of Southampton)
+% 
+% This work has received funding from the European Union Seventh Framework
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+% 
 function varargout=CS_ISB(BP,varargin)
 %
 % Returns information about Coordinate Systems (CS) adapted from the
@@ -111,12 +132,12 @@ function varargout=CS_ISB(BP,varargin)
 %     Whittle, D'Lima, Cristofolini, Witte, Schmid, Stokes,
 %     "ISB recommendation on definitions of joint coordinate system of
 %     various joints for the reporting of human joint motion - part I:
-%     ankle, hip, and spine", Journal of Biomechanics 35 (2002) 543–548
+%     ankle, hip, and spine", Journal of Biomechanics 35 (2002) 543â€“548
 % [2] Wu, van der Helm, Veeger, Makhsouse, Van Roy, Anglin, Nagels,
 %     Karduna, McQuade, Wang, Werner, Buchholz, "ISB recommendation on
 %     definitions of joint coordinate systems of various joints for
 %     the reporting of human joint motion - Part II: shoulder, elbow,
-%     wrist and hand", Journal of Biomechanics 38 (2005) 981–992
+%     wrist and hand", Journal of Biomechanics 38 (2005) 981â€“992
 %
 
 %
@@ -186,7 +207,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Femur_R')
-        % [1,section 4.4] "Femoral coordinate system—xyz (Fig. 3)"
+        % [1,section 4.4] "Femoral coordinate systemâ€”xyz (Fig. 3)"
         %FEMUR :
         if infoOnly
             varargout{1}={'FEM_R','FEL_R'};
@@ -216,7 +237,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Femur_L')
-        % [1,section 4.4] "Femoral coordinate system—xyz (Fig. 3)"
+        % [1,section 4.4] "Femoral coordinate systemâ€”xyz (Fig. 3)"
         %FEMUR :
         if infoOnly
             varargout{1}={'FEM_L','FEL_L'};
@@ -247,7 +268,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Tibia_R')
-        % [1,section 3.3] "Tibia/fibula coordinate system—XYZ (Fig. 1)"
+        % [1,section 3.3] "Tibia/fibula coordinate systemâ€”XYZ (Fig. 1)"
         % TIBIA :
         % -------
         if infoOnly
@@ -281,7 +302,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Tibia_L')
-        % [1,section 3.3] "Tibia/fibula coordinate system—XYZ (Fig. 1)"
+        % [1,section 3.3] "Tibia/fibula coordinate systemâ€”XYZ (Fig. 1)"
         % TIBIA :
         % -------
         if infoOnly
@@ -314,7 +335,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Scapula_R')
-        % [2,section 2.3.3] "Scapula coordinate system—XsYsZs (Fig. 1 & 4)"
+        % [2,section 2.3.3] "Scapula coordinate systemâ€”XsYsZs (Fig. 1 & 4)"
         % SCAPULA :
         if infoOnly
             varargout{1}={'AA_R','TS_R','AI_R'};
@@ -340,7 +361,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Scapula_L')
-        % [2,section 2.3.3] "Scapula coordinate system—XsYsZs (Fig. 1 & 4)"
+        % [2,section 2.3.3] "Scapula coordinate systemâ€”XsYsZs (Fig. 1 & 4)"
         % SCAPULA :
         if infoOnly
             varargout{1}={'AA_L','TS_L','AI_L'};
@@ -366,7 +387,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Humerus_R')
-        % [2, section 2.3.4] "Humerus (1st option) coordinate system—
+        % [2, section 2.3.4] "Humerus (1st option) coordinate systemâ€”
         %              Xh1Yh1Zh1 (see 1 and 5; see also notes 1 and 2)"
         % HUMERUS (First option of WU2005 - second option is not really possible
         %         with the body in arbitrary posture):
@@ -402,7 +423,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Humerus_L')
-        % [2, section 2.3.4] "Humerus (1st option) coordinate system—
+        % [2, section 2.3.4] "Humerus (1st option) coordinate systemâ€”
         %              Xh1Yh1Zh1 (see 1 and 5; see also notes 1 and 2)"
         % HUMERUS (First option of WU2005 - second option is not really possible
         %         with the body in arbitrary posture):
@@ -438,7 +459,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Radius_R')
-        % [2, section 3.3.4. Radius coordinate system—XrYrZr (defined with
+        % [2, section 3.3.4. Radius coordinate systemâ€”XrYrZr (defined with
         % forearm in the neutral position and elbow flexed 90 in the
         % sagittal plane)
         % RADIUS :
@@ -467,7 +488,7 @@ else
         end
         %
     elseif strcmp(BP,'Body_Radius_L')
-        % [2, section 3.3.4. Radius coordinate system—XrYrZr (defined with
+        % [2, section 3.3.4. Radius coordinate systemâ€”XrYrZr (defined with
         % forearm in the neutral position and elbow flexed 90 in the
         % sagittal plane)
         % RADIUS :
