@@ -57,6 +57,7 @@ namespace kriging {
             Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
             Q_PROPERTY(double nuggetRadius READ nuggetRadius WRITE setNuggetRadius NOTIFY nuggetRadiusChanged)
             Q_PROPERTY(bool fixBones READ fixBones WRITE setFixBones NOTIFY fixBonesChanged)
+            Q_PROPERTY(bool useDomains READ useDomains WRITE setUseDomains NOTIFY useDomainsChanged)
 
     public:
         Kriging();        
@@ -112,6 +113,7 @@ namespace kriging {
         Q_INVOKABLE void setUseSkinThreshold(double threshold);
         Q_INVOKABLE void setUseBonesThreshold(double threshold);
         Q_INVOKABLE void setFixBones(bool fix);
+        Q_INVOKABLE void setUseDomains(bool useDomains);
 
         Q_INVOKABLE double getUseSkinThreshold() { return m_kriging->getUseSkinThreshold();}
         Q_INVOKABLE double getUseBonesThreshold() { return m_kriging->getUseBonesThreshold(); }
@@ -134,6 +136,7 @@ namespace kriging {
         bool isNuggetComputed();
         bool isDecimationComputed();
         bool fixBones();
+        bool useDomains();
         // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
         void resetKrigingTargets();
         // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
@@ -157,9 +160,11 @@ namespace kriging {
         void nuggetScaleBonesChanged();
         void fixBonesChanged();
         void targetsReset();
+        void boneTargetReset();
         void sourcesReset();
         void isDecimationComputedChanged();
         void isNuggetComputedChanged();
+        void useDomainsChanged();
     private:
         /// <summary>
         /// Calls the scaleSkin of anthropomodel and adds the result as a preview to the associated anthropo display.

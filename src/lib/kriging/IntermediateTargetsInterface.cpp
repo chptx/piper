@@ -307,12 +307,24 @@ namespace piper
         m_UseSkinThreshold = threshold;
     }
 
+    void IntermediateTargetsInterface::setUseIntermediateDomains(bool flag)
+    {
+        if (m_intermUseDomains != flag)
+        {
+            m_intermUseDomains = flag;
+            m_nuggetsValid = false;
+            m_decimationValid = false;
+        }
+    }
+
     void IntermediateTargetsInterface::setFixBones(bool fix)
     {
         if (fix != m_fixBones)
         {
             m_fixBones = fix;
             m_bonesTransValid = false;
+            m_decimationValid = false;
+            m_nuggetsValid = false;
         }
     }
 
@@ -548,14 +560,20 @@ namespace piper
 
                 hbmDomainDecomposition();
 
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                cpHolder->SetPoints(m_skinAndBonesPointsSrc);
+                m_mainDomain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                m_mainDomain.CPLocatorSource->SetDataSet(cpHolder);
+                m_mainDomain.CPLocatorSource->BuildLocator();
+
                 // create control point locators for domains - used by both nugget computation and decimation
                 for (HBMKrigingDomain &domain : m_domains)
                 {
-                    vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
                     if (m_domains.size() == 1)
-                        cpHolder->SetPoints(m_skinAndBonesPointsSrc);
+                        domain.CPLocatorSource = m_mainDomain.CPLocatorSource;
                     else
                     {
+                        cpHolder = vtkSmartPointer<vtkPolyData>::New();
                         // create a subset of points of the domain points that contain only points that are potential control points
                         vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkSmartPointer<vtkIdTypeArray>::New(); // map indices of the reduced domain pointset (that contain only CPs) directly to the global CP index
                         domToGlobalCP->SetNumberOfComponents(1);
@@ -573,11 +591,11 @@ namespace piper
                         cpHolder->SetPoints(p);
                         domToGlobalCP->SetName(ORIGINAL_POINT_IDS);
                         cpHolder->GetPointData()->AddArray(domToGlobalCP);
-                    }
 
-                    domain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                    domain.CPLocatorSource->SetDataSet(cpHolder);
-                    domain.CPLocatorSource->BuildLocator();
+                        domain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                        domain.CPLocatorSource->SetDataSet(cpHolder);
+                        domain.CPLocatorSource->BuildLocator();
+                    }
                 }
             }
             // create also the target points
@@ -591,13 +609,18 @@ namespace piper
                 m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
 
             // build locators on target for the domains
+            vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+            cpHolder->SetPoints(m_skinAndBonesTargetPoints);
+            m_mainDomain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
+            m_mainDomain.CPLocatorTarget->SetDataSet(cpHolder);
+            m_mainDomain.CPLocatorTarget->BuildLocator();
             for (HBMKrigingDomain &domain : m_domains)
             {
-                vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
                 if (m_domains.size() == 1)
-                    cpHolder->SetPoints(m_skinAndBonesTargetPoints);
+                    domain.CPLocatorTarget = m_mainDomain.CPLocatorTarget;
                 else
                 {
+                    cpHolder = vtkSmartPointer<vtkPolyData>::New();
                     // create a subset of points of the domain points that contain only points that are potential control points
                     vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
                     // utilize the fact that already have the locator for source - it's the same points, just fetch them from the target arrays
@@ -606,11 +629,11 @@ namespace piper
                         p->InsertNextPoint(m_skinAndBonesTargetPoints->GetPoint(domToGlobalCP->GetValue(i)));
                     cpHolder->SetPoints(p);
                     cpHolder->GetPointData()->AddArray(domToGlobalCP);
-                }
 
-                domain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                domain.CPLocatorTarget->SetDataSet(cpHolder);
-                domain.CPLocatorTarget->BuildLocator();
+                    domain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                    domain.CPLocatorTarget->SetDataSet(cpHolder);
+                    domain.CPLocatorTarget->BuildLocator();
+                }
             }
 
             mapRejected.clear();
@@ -632,9 +655,11 @@ namespace piper
 
             double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
+            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
             for (HBMKrigingDomain &domain : m_domains)
             {
-                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast(domain.CPLocatorSource->GetDataSet());
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast((useMainDomain ? 
+                    m_mainDomain.CPLocatorSource->GetDataSet() : domain.CPLocatorSource->GetDataSet()));
                 vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
                 vtkIdType *randomOrder = new vtkIdType[cpHolder->GetNumberOfPoints()];
                 for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
@@ -643,17 +668,20 @@ namespace piper
                 for (vtkIdType k = 0; k < cpHolder->GetNumberOfPoints(); k++)
                 {
                     vtkIdType i = randomOrder[k];
-                    vtkIdType CPIndex = m_domains.size() == 1 ? i : domToGlobalCP->GetValue(i);
+                    vtkIdType CPIndex = useMainDomain ? i : domToGlobalCP->GetValue(i);
                     m_skinAndBonesPointsSrc->GetPoint(CPIndex, curPointSrc);
                     m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
                     vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                    domain.CPLocatorSource->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+                    if (useMainDomain)
+                        m_mainDomain.CPLocatorSource->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+                    else
+                        domain.CPLocatorSource->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
                     for (int axis = 0; axis < 3; axis++)
                         avgDisplacement[axis] = 0;
                     double distSum = 0;
                     for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                     {
-                        vtkIdType neiCPIndex = m_domains.size() == 1 ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
+                        vtkIdType neiCPIndex = useMainDomain ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
                         if (mapRejected[neiCPIndex] || neiCPIndex == CPIndex)
                             continue;
                         m_skinAndBonesPointsSrc->GetPoint(neiCPIndex, tempSource);
@@ -676,6 +704,8 @@ namespace piper
                     }
                 }
                 delete[]randomOrder;
+                if (useMainDomain)
+                    break;
             }
             m_decimationValid = true;
             m_nuggetsValid = false;
@@ -686,18 +716,20 @@ namespace piper
     {
         if (!m_nuggetsValid && !m_useDefaultNugget)
         {
-            preprocessIntermediates();
+            decimateCtrlPoints();
             m_infoLog("Computing nuggets based on deviation from local average of displacement...");
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
             double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacementSkin[3], avgDisplacementBone[3], tempTarget[3], tempSource[3], tempDisplacement[3];
 
+            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
             for (HBMKrigingDomain &domain : m_domains)
             {
-                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast(domain.CPLocatorSource->GetDataSet());
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast((useMainDomain ?
+                    m_mainDomain.CPLocatorTarget->GetDataSet() : domain.CPLocatorTarget->GetDataSet()));
                 vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
                 for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
                 {
-                    vtkIdType CPIndex = m_domains.size() == 1 ? i : domToGlobalCP->GetValue(i);
+                    vtkIdType CPIndex = useMainDomain ? i : domToGlobalCP->GetValue(i);
                     if (!mapRejected[CPIndex])
                     {
                         bool iIsBone = CPIndex < (vtkIdType)m_bonesTransformed.size();
@@ -714,11 +746,14 @@ namespace piper
                             double distSumSkin = 0, distSumBone = 0;
                             m_skinAndBonesPointsSrc->GetPoint(CPIndex, curPointSrc);
                             m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
-                            domain.CPLocatorTarget->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
+                            if (useMainDomain)
+                                m_mainDomain.CPLocatorTarget->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
+                            else
+                                domain.CPLocatorTarget->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
                             vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
                             for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
                             {
-                                vtkIdType neiCPIndex = m_domains.size() == 1 ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
+                                vtkIdType neiCPIndex = useMainDomain ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
                                 if (mapRejected[neiCPIndex] || neiCPIndex == CPIndex)
                                     continue;
                                 m_skinAndBonesPointsSrc->GetPoint(neiCPIndex, tempSource);
@@ -762,6 +797,8 @@ namespace piper
                         }
                     }
                 }
+                if (useMainDomain)
+                    break;
             }
             m_nuggetsValid = true;
         }
@@ -813,6 +850,7 @@ namespace piper
 
         for (auto &domain : m_domains)
         {
+            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
             VId controlNodeCandidates;
             boost::container::vector<double> ctrlPtWeight;
             // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
@@ -820,7 +858,7 @@ namespace piper
             vtkOBBNodePtr OBB = std::make_shared<vtkOBBNodeWNeighbors>();
             boost::container::vector<vtkOBBNodePtr> OBBNodes;
             OBBNodes.push_back(OBB);
-            double *bounds = domain.boundary->GetBounds();
+            double *bounds = (useMainDomain ? m_mainDomain.boundary->GetBounds() : domain.boundary->GetBounds());
             for (int i = 0; i < 3; i++)
             {
                 OBB->Corner[i] = bounds[i * 2];
@@ -832,7 +870,7 @@ namespace piper
             vtkSmartPointer<vtkUnstructuredGrid> trgt = targetModel;
             std::vector<bool> *fixNodesDomain = &fixedNodes;
             std::vector<bool> fixedTemp;
-            if (m_domains.size() == 1) // if the whole mesh is in one domain, no need for any extra mapping, directly extract the information from the already made structures
+            if (useMainDomain) // if the whole mesh is in one domain, no need for any extra mapping, directly extract the information from the already made structures
             {
                 ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
                 std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), globalNugget); // set the global nugget to all points as default
@@ -871,14 +909,15 @@ namespace piper
                 fixNodesDomain = &fixedTemp;
             }
             std::stringstream s;
-            if (m_domains.size() > 1 )
-                s << "Applying kriging based on the intermediate targets to domain with " << controlNodeCandidates.size() << " control points (after decimation).";
-            else
+            if (useMainDomain)
                 s << "Applying kriging based on the intermediate targets, skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
-                    << ", total control points after decimation: " << controlNodeCandidates.size();
+                << ", total control points after decimation: " << controlNodeCandidates.size();
+            else
+                s << "Applying kriging based on the intermediate targets to domain with " << controlNodeCandidates.size() << " control points (after decimation).";
+
             m_infoLog(s.str());
-            m_krigingEuclidBones.applyDeformationInABox(trgt, domain.pointsInDomain->GetPoints(), controlNodeCandidates, *fixNodesDomain,
-                ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
+            m_krigingEuclidBones.applyDeformationInABox(trgt, (useMainDomain ? m_mainDomain.pointsInDomain->GetPoints() : domain.pointsInDomain->GetPoints()),
+                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
 
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
@@ -952,7 +991,7 @@ namespace piper
 #endif
 
             // if it is decomposed, update targetModel with the kriged coordinates
-            if (m_domains.size() > 1)
+            if (!useMainDomain)
             {
                 vtkSmartPointer<vtkIdTypeArray> domainToParent = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
                 for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
@@ -1045,9 +1084,8 @@ namespace piper
 
             
             Metadata::GenericMetadataCont namedMeta = m_hbm->metadata().genericmetadatas();
-            HBMKrigingDomain skin;
-            skin.boundary = skinMesh;
-            m_domains.push_back(skin);
+            m_mainDomain.boundary = skinMesh;
+            m_domains.push_back(m_mainDomain);
             for (auto &domain : namedMeta)
             {
                 // if there is named metadata ****_decomposition, it should contain ring of vertices that divide one domain from another
@@ -1402,7 +1440,10 @@ namespace piper
                 }
             }
             else
+            {
                 m_domains.begin()->pointsInDomain = sourceModel; // the whole model is only one domain -> assign all it's points to it
+                m_mainDomain.pointsInDomain = sourceModel;
+            }
         }
     }
 }

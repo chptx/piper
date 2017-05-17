@@ -335,9 +335,25 @@ namespace piper {
             if (m_kriging->getFixBones() != fix)
             {
                 m_kriging->setFixBones(fix);
-                visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
-                visualizeCtrlPointsOffInterm(true, true);
                 toggleBonePreview(false);
+                emit boneTargetReset();
+                emit isNuggetComputedChanged(); // nuggets and decimation are no longer valid
+                emit isDecimationComputedChanged();
+            }
+        }
+
+        bool Kriging::useDomains()
+        {
+            return m_kriging->getUseIntermediateDomains();
+        }
+
+        void Kriging::setUseDomains(bool useDomains)
+        {
+            if (m_kriging->getUseIntermediateDomains() != useDomains)
+            {
+                m_kriging->setUseIntermediateDomains(useDomains);
+                emit isNuggetComputedChanged(); // nuggets and decimation are no longer valid
+                emit isDecimationComputedChanged();
             }
         }
 
@@ -351,6 +367,7 @@ namespace piper {
         {
             m_kriging->setDecimationRadius(radius);
             emit isDecimationComputedChanged();
+            emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
         }
 
         void Kriging::setNuggetRadius(double radius)
@@ -363,6 +380,7 @@ namespace piper {
         {
             m_kriging->setDecimationDeviation(deviation);
             emit isDecimationComputedChanged();
+            emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
         }
 
         void Kriging::setNuggetBoneWeight(const double &weight)
@@ -423,7 +441,7 @@ namespace piper {
                 void(piper::kriging::Kriging::*)() >;
 
             emit willPerformKriging();
-            setOperationSignals(true, false);
+            setOperationSignals(true, true);
             Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
                 this, &piper::kriging::Kriging::doComputeIntermediatesNuggets),
                 false, false, false, false, false);
@@ -495,7 +513,9 @@ namespace piper {
                     auto bonePrevMeshes = m_krigingdisplay->GetBonePreview();
                     for (auto &cur : *bonePrevMeshes)
                     {
-                        cur.second->GetPointData()->AddArray(map);
+                        // use SetScalars over AddArray to mark them on the parent unstructured grid 
+                        // (cur.second, which is not directly input of the actor's mapper) as active so they stay highlighted even when other array is added through AddArray
+                        cur.second->GetPointData()->SetScalars(map);
                         Context::instance().display().UpdateActor(cur.first);
                         Context::instance().display().HighlightElementsByScalars(_PIPER_NUGGET_MAP, true, cur.first, ctf);
                     }

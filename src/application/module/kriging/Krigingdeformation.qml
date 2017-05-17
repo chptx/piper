@@ -105,24 +105,11 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.toggleSkinPreview(checked)
-                                // enforce update of nugget and CP visualization
-                                if (checked)
-                                {
-                                    if (visNuggetCheckbox.checked)
-                                    {
-                                        if (krigingIntrfc.isNuggetComputed)
-                                            krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
-                                        else
-                                            krigingIntrfc.computeIntermNuggets() // will cause a change of the isNuggetComputed which will cause an update of visualization
-                                    }
-                                    if (visControlPointsCheckbox.checked)
-                                    {                            
-                                        if (krigingIntrfc.isDecimationComputed)
-                                            krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
-                                        else
-                                            krigingIntrfc.decimateCtrlPoints() // will cause a change of the isDecimationComputed which will cause an update of visualization
-                                    }
-                                }
+                                // enforce update of nugget and CP visualization if they are computed - otherwise toggleBonePreview will send neccessary signals to do the recomputation and updates
+                                if (checked && visNuggetCheckbox.checked && krigingIntrfc.isNuggetComputed)
+                                    krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                if (checked && visControlPointsCheckbox.checked && krigingIntrfc.isDecimationComputed)
+                                    krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                             }
                             Connections
                             {
@@ -174,29 +161,23 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.toggleBonePreview(checked)
-                                // enforce update of nugget and CP visualization
-                                if (checked)
+                                // enforce update of nugget and CP visualization if they are computed - otherwise toggleBonePreview will send neccessary signals to do the recomputation and updates
+                                if (checked && visNuggetCheckbox.checked && krigingIntrfc.isNuggetComputed)
                                 {
-                                    if (visNuggetCheckbox.checked)
-                                    {
-                                        if (krigingIntrfc.isNuggetComputed)
-                                            krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
-                                        else
-                                            krigingIntrfc.computeIntermNuggets() // will cause a change of the isNuggetComputed which will cause an update of visualization
-                                    }
-                                    if (visControlPointsCheckbox.checked)
-                                    {                            
-                                        if (krigingIntrfc.isDecimationComputed)
-                                            krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
-                                        else
-                                            krigingIntrfc.decimateCtrlPoints() // will cause a change of the isDecimationComputed which will cause an update of visualization
-                                    }
+                                    krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    console.log("vis nugget after bone")
+                                }
+                                if (checked && visControlPointsCheckbox.checked && krigingIntrfc.isDecimationComputed)
+                                {
+                                    krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    console.log("vis deci after bone")
                                 }
                             }
                             Connections
                             {
                                 target: krigingIntrfc
                                 onTargetsReset: bonePreviewCheckbox.checked = false
+                                onBoneTargetReset: bonePreviewCheckbox.checked = false
                             }
                         }
                     }
@@ -448,6 +429,15 @@ ModuleToolWindow
                //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
                     onCheckedChanged: krigingIntrfc.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                }
+                CheckBox
+                {
+                    id: useDomainDecomposition
+                    checked: true
+                    text : qsTr("Use domain decomposition")
+                    //     tooltip: qsTr("If set and the model contains the named metadata "***_decomposition", the model will be transformed per domain separately")
+                    Layout.fillWidth: true
+                    onCheckedChanged: krigingIntrfc.setUseDomains(checked)
                 }
                 Button
                 {

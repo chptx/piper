@@ -135,7 +135,8 @@ Although some artifacts of the deformation can be mitigated by using the aforeme
   - Each edge in the ring must be manifold and non-boundary, i.e. exactly two elements must share that edge.
   .
   
- Rings that do not follow the aforementioned rules will simply be ignored (a warning will be written in the Piper console).
+ Rings that do not follow the aforementioned rules will simply be ignored (a warning will be written in the Piper console). \n
+ This option can be turned off with a check box on the bottom of the tool window. If it is turned on and the required metadata are not present in the model, the option will be ignored and the transformation will be perfomed as if the option was turned off.
 
 \subsection secKrigingDirect Direct Kriging
 The "direct" kriging does not use any preprocessing of the control points - the loaded control points are directly used to define the deformation. In case there is only a small amount of control points (relative to the number of the model's nodes), it will likely lead to some artifacts. For this reason, direct kriging should be used only for a dense network of control points or in conjuction with some model specific knowledge. For other cases, the \ref secKrigingIntermediates should be preffered.\n

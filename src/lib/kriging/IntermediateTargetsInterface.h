@@ -277,6 +277,20 @@ namespace piper
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
         void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; }
+        
+        /// <summary>
+        /// Sets whether the domain decomposition should be used.
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, krigign will be preformed per domain (if they are defined on the model). 
+        /// If set to <c>false</c>, the whole model will be transformed at once.</param>
+        void setUseIntermediateDomains(bool flag);
+        
+        /// <summary>
+        /// Gets whether domain decomposition is currently used for kriging (and also decimation and nugget computations).
+        /// This does not check whether the domain metadata actually exist in the current model, so it can be set to <c>true</c> even when there are no domains.
+        /// </summary>
+        /// <returns>Flag if domain decomposition are currently being used.</returns>
+        bool getUseIntermediateDomains() { return m_intermUseDomains; }
 
 
         /// <summary>
@@ -308,7 +322,7 @@ namespace piper
         KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
-        bool m_intermUseBones = true, m_intermUseSkin = true;
+        bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false, m_fixBones = false;
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
@@ -322,6 +336,7 @@ namespace piper
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
         // contains the skin mesh split into domains by hbmDomainDecomposition. If empty -> has not been done, if has only one mesh, it is the skin mesh (unchanged)
         std::list<HBMKrigingDomain> m_domains;
+        HBMKrigingDomain m_mainDomain; // this domain represents the whole mesh
         std::function<void(std::string const&)> m_infoLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
         std::function<void(std::string const&)> m_warningLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
         std::map<vtkIdType, vtkIdType> vtkIdToCPIndex; // maps the vtk ids of the hbm's VTK mesh to the control points ID, i.e. index in the m_skinAndBonesPOints, map_rejected etc.

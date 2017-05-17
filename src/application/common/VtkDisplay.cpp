@@ -693,7 +693,7 @@ namespace piper {
 		else if (model->GetDataObjectType() == VTK_POLY_DATA)
 		{
             vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-			mapper->SetInputDataObject((vtkPolyData *)model);
+			mapper->SetInputDataObject(vtkPolyData::SafeDownCast(model));
 			actor->SetMapper(mapper);
 		}
 
