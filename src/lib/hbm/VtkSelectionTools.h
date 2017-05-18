@@ -511,12 +511,14 @@ namespace piper {
             /// </summary>
             /// <param name="data">The data to split.</param>
             /// <param name="ring">The indices of vertices to use for splitting. Can be in a random order, but most form a closed polyline made of mesh's edges.</param>
+            /// <param name="extendRing">If set to <c>true</c>, elements that are around the ring and all their points will be added to both partitions,
+            /// effecitively creating a two cells wide overlap between the partitions.</param>
             /// <returns>Two polydata, whose union is the input data. The cell and pointData vtkIdTypeArrays ORIGINAL_CELL_IDS and ORIGINAL_POINT_IDS
             /// are added to each of them for mapping to the input mesh. 
             /// WARNING - the newly created vertex and cells that fill the hole have these values mapped to -1, be sure to check for this when traversing these arrays.
             /// Returns pair of NULL pointers if the decomposition was not found - happens in case the ring is not correctly defined or if the mesh is not manifold.</returns>
             static std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> SplitMeshByVertexRing(
-                vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring);
+                vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring, bool extendRing);
 
 
             /// <summary>
@@ -619,6 +621,17 @@ namespace piper {
             /// made of six VTK_QUAD cells, otherwise expect a crash.</param>
             /// <returns>True in case of intersection, false in case of no intersection</returns>
             bool intersectsCellEdgesWithOBB(vtkPointSet *data, int cellID, vtkPolyData *OBB);
+            
+            /// <summary>
+            /// Sorts the provided list of vertices that form a closed polyline according to their neighborhood.
+            /// </summary>
+            /// <param name="data">The data containing the mesh to which the ring belongs.</param>
+            /// <param name="ring">Indices of vertices forming a closed polyline.</param>
+            /// <param name="isRing">A map of the size of all points in the data, -1 for points that are on the ring, the index in the ring list if it is.</param>
+            /// <param name="sortedRing">Sorted indices of the ring so that vertex at index <c>i</c> has edge-neighbors <c>i - 1</c> and <c>i + 1</c>.</param>
+            /// <returns><c>False</c> in case of failure - ring must be closed, manifold.</returns>
+            static bool SortVertexRing(vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring,
+                std::vector<vtkIdType> &isRing, std::vector<vtkIdType> &sortedRing);
 
             vtkSmartPointer<vtkExtractSelection> output; // a concatenation of results of all the result querries since the last ResetResults() call
 

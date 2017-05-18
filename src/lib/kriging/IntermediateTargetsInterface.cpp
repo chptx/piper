@@ -916,7 +916,7 @@ namespace piper
                 s << "Applying kriging based on the intermediate targets to domain with " << controlNodeCandidates.size() << " control points (after decimation).";
 
             m_infoLog(s.str());
-            m_krigingEuclidBones.applyDeformationInABox(trgt, (useMainDomain ? m_mainDomain.pointsInDomain->GetPoints() : domain.pointsInDomain->GetPoints()),
+            m_krigingEuclidBones.applyDeformationInABox(trgt, (useMainDomain ? sourceModel->GetPoints() : domain.pointsInDomain->GetPoints()),
                 controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
 
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
@@ -991,7 +991,9 @@ namespace piper
 #endif
 
             // if it is decomposed, update targetModel with the kriged coordinates
-            if (!useMainDomain)
+            if (useMainDomain)
+                break;
+            else
             {
                 vtkSmartPointer<vtkIdTypeArray> domainToParent = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
                 for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
@@ -1085,7 +1087,9 @@ namespace piper
             
             Metadata::GenericMetadataCont namedMeta = m_hbm->metadata().genericmetadatas();
             m_mainDomain.boundary = skinMesh;
+            m_mainDomain.pointsInDomain = sourceModel;
             m_domains.push_back(m_mainDomain);
+            bool useOverlap = true; // could be a GUI parameter, let's see if it should be always on or not in testing
             for (auto &domain : namedMeta)
             {
                 // if there is named metadata ****_decomposition, it should contain ring of vertices that divide one domain from another
@@ -1153,7 +1157,8 @@ namespace piper
                         else // it's the skin mesh
                             splitDomain = m_domains.begin();
 
-                        std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> splitted = vtkSelectionTools::SplitMeshByVertexRing(splitDomain->boundary, ring);
+                        std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> splitted = 
+                            vtkSelectionTools::SplitMeshByVertexRing(splitDomain->boundary, ring, useOverlap);
                         if (splitted.first == NULL)
                         {
                             std::stringstream w;
@@ -1301,6 +1306,9 @@ namespace piper
                 remPointsToSource->SetNumberOfValues(sourceModel->GetNumberOfPoints());
                 for (vtkIdType i = 0; i < remPointsToSource->GetNumberOfTuples(); i++)
                     remPointsToSource->SetValue(i, i); // initialize to map to itself
+                bool *isAssigned = new bool[sourceModel->GetNumberOfPoints()];
+                int noAssigned = 0;
+                std::fill(isAssigned, isAssigned + sourceModel->GetNumberOfPoints(), false);
                 for (HBMKrigingDomain &domain : m_domains)
                 {
                     vtkSmartPointer<vtkSelectEnclosedPoints> selector = vtkSmartPointer<vtkSelectEnclosedPoints>::New();
@@ -1325,9 +1333,14 @@ namespace piper
                         if (val >= 0) // ignore the hole-filling point that has -1
                             insideArray->SetComponent(sourceToRemP[inverseNid[skinNid->GetValue(val)]], 0, 1);
                     }
-                    vtkSmartPointer<vtkIdTypeArray> remPointsToSourceTemp = vtkSmartPointer<vtkIdTypeArray>::New(); // map points of the "remainingPoints" set to sourceModel
-                    remPointsToSourceTemp->SetNumberOfComponents(1);
-                    vtkSmartPointer<vtkPoints> remPointsArray = vtkSmartPointer<vtkPoints>::New();
+                    vtkSmartPointer<vtkIdTypeArray> remPointsToSourceTemp;
+                    vtkSmartPointer<vtkPoints> remPointsArray;
+                    if (!useOverlap) // if overlap is not used, we can save a bit of operations if we always discard points that have already been assigned to some domain
+                    {
+                        remPointsToSourceTemp = vtkSmartPointer<vtkIdTypeArray>::New(); // map points of the "remainingPoints" set to sourceModel
+                        remPointsToSourceTemp->SetNumberOfComponents(1);
+                        remPointsArray = vtkSmartPointer<vtkPoints>::New();
+                    }
                     for (vtkIdType i = 0; i < insideArray->GetNumberOfTuples(); i++)
                     {
                         vtkIdType sourceID = remPointsToSource->GetValue(i);
@@ -1335,16 +1348,22 @@ namespace piper
                         {
                             points->InsertNextPoint(sourceModel->GetPoint(sourceID));
                             origPoints->InsertNextValue(sourceID);
+                            if (!isAssigned[sourceID])
+                                noAssigned++;
+                            isAssigned[sourceID] = true;
                         }
-                        else
+                        else if (!useOverlap)
                         {
                             remPointsArray->InsertNextPoint(sourceModel->GetPoint(sourceID));
                             remPointsToSourceTemp->InsertNextValue(sourceID);
                         }
                     }
-                    remainingPoints = vtkSmartPointer<vtkUnstructuredGrid>::New();
-                    remainingPoints->SetPoints(remPointsArray);
-                    remPointsToSource = remPointsToSourceTemp;
+                    if (!useOverlap)
+                    {
+                        remainingPoints = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                        remainingPoints->SetPoints(remPointsArray);
+                        remPointsToSource = remPointsToSourceTemp;
+                    }
 
                     domain.pointsInDomain->SetPoints(points);
                     domain.pointsInDomain->GetPointData()->AddArray(origPoints);
@@ -1408,42 +1427,44 @@ namespace piper
 #endif
                 }
                 // assign points that are not inside any domain to the domain to which they are closest
-                if (remainingPoints->GetNumberOfPoints() > 0)
+                if (sourceModel->GetNumberOfPoints() - noAssigned > 0)
                 {
                     std::list<vtkSmartPointer<vtkKdTreePointLocator>> locators;
                     for (HBMKrigingDomain &domain : m_domains)
                     {
                         vtkSmartPointer<vtkKdTreePointLocator> locator = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                        locator->SetDataSet(domain.pointsInDomain);
+                        locator->SetDataSet(domain.boundary);
                         locator->BuildLocator();
                         locators.push_back(locator);
                     }
-                    for (vtkIdType i = 0; i < remainingPoints->GetNumberOfPoints(); i++)
+                    for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
                     {
-                        double distance = VTK_DOUBLE_MAX;
-                        vtkSmartPointer<vtkUnstructuredGrid> closestDomain;
-                        std::list<vtkSmartPointer<vtkKdTreePointLocator>>::iterator locIter = locators.begin();
-                        for (HBMKrigingDomain &domain : m_domains)
+                        if (!isAssigned[i])
                         {
-                            vtkIdType id = locIter->Get()->FindClosestPoint(remainingPoints->GetPoint(i));
-                            double canDist = vtkMath::Distance2BetweenPoints(domain.pointsInDomain->GetPoint(id), remainingPoints->GetPoint(i));
-                            if (canDist < distance)
+                            double distance = VTK_DOUBLE_MAX;
+                            HBMKrigingDomain &closestDomain = m_mainDomain;
+                            std::list<vtkSmartPointer<vtkKdTreePointLocator>>::iterator locIter = locators.begin();
+                            double *curPoint = sourceModel->GetPoint(i);
+                            for (HBMKrigingDomain &domain : m_domains)
                             {
-                                distance = canDist;
-                                closestDomain = domain.pointsInDomain;
+                                vtkIdType id = locIter->Get()->FindClosestPoint(curPoint);
+                                double canDist = vtkMath::Distance2BetweenPoints(domain.boundary->GetPoint(id), curPoint);
+                                if (canDist < distance)
+                                {
+                                    distance = canDist;
+                                    closestDomain = domain;
+                                }
+                                locIter++;
                             }
-                            locIter++;
+                            closestDomain.pointsInDomain->GetPoints()->InsertNextPoint(curPoint);
+                            vtkIdTypeArray::SafeDownCast(closestDomain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS))->InsertNextValue(i);
                         }
-                        closestDomain->GetPoints()->InsertNextPoint(remainingPoints->GetPoint(i));
-                        vtkIdTypeArray::SafeDownCast(closestDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS))->InsertNextValue(remPointsToSource->GetValue(i));
                     }
                 }
+                delete[] isAssigned;
             }
             else
-            {
                 m_domains.begin()->pointsInDomain = sourceModel; // the whole model is only one domain -> assign all it's points to it
-                m_mainDomain.pointsInDomain = sourceModel;
-            }
         }
     }
 }
