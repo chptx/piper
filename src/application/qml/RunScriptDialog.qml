@@ -218,7 +218,7 @@ Dialog {
         id: settings
         category: "application"
         property url recentScriptFolder
-        property url customScriptFolder: Qt.resolvedUrl("file:"+context.userHomeDirPath())
+        property url customScriptFolder
     }
 
     FileDialog {
@@ -227,7 +227,7 @@ Dialog {
         selectFolder: true
 
         onVisibleChanged: {
-            if (visible)
+            if (visible && context.doFolderExist(settings.customScriptFolder))
                 folder = settings.customScriptFolder
         }
         onAccepted: {
