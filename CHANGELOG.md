@@ -28,7 +28,7 @@ v0.99.0 - 04/2017
 - [application] Environment can now be visualized and transformed (scale, translation and rotation)
 - [framework] metadata can be exported and imported.
 - [framework] only pmr file is now required to imported HBM from FE file or graphic mesh format (obj).
-- [bodysection] refactoring module: anthropometric model can be edited. Handlaes of type of dimension with relative or absolute taget value
+- [bodysection] refactoring module: anthropometric model can be edited. Handles of type of dimension with relative or absolute taget value
 - [kriging] skin transformation now possible using surface distance instead of euclidean
 - [kriging] kriging with intermediate bone and skin target
 

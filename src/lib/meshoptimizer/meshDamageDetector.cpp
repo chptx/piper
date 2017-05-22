@@ -24,29 +24,21 @@
 *                                                                              *
 *******************************************************************************/
 #include "meshDamageDetector.h"
-
-#include "vtkCellArray.h"
-#include "vtkSmartPointer.h"
-#include "vtkVector.h"
-#include "vtkDoubleArray.h"
-
-#include "vtkWindowedSincPolyDataFilter.h"
-
-#include "vtkFloatArray.h"
-#include "vtkMath.h"
-#include "vtkInformation.h"
-#include "vtkInformationVector.h"
-#include "vtkObjectFactory.h"
-#include "vtkPointData.h"
-#include "vtkTriangle.h"
-#include "vtkTriangleFilter.h"
-
 #include "lib/hbm/VtkSelectionTools.h"
-#include "vtkExtractSelectedIds.h"
-#include "vtkSelection.h"
-#include "vtkSelectionNode.h"
-#include <vtkBitArray.h>
 
+#include <vtkWindowedSincPolyDataFilter.h>
+
+#include <vtkFloatArray.h>
+#include <vtkInformation.h>
+#include <vtkInformationVector.h>
+#include <vtkObjectFactory.h>
+#include <vtkPointData.h>
+#include <vtkTriangle.h>
+#include <vtkTriangleFilter.h>
+
+#include <vtkExtractSelectedIds.h>
+#include <vtkSelection.h>
+#include <vtkSelectionNode.h>
 
 using namespace boost::container;
 
@@ -480,6 +472,23 @@ namespace piper {
 			std::cout << "no Of damaged clusters after merge: " << damagedClusters.size() << std::endl;
 		}
 
+// The following code region is an almost exact copy of a VTK library source code "vtkWindowedSincPolyDataFilter.cxx", with only several small changes.
+// As per VTK's copyright requirements, the VTK's copyright (see notice below) regarding source code re-distribution also applies on this code.
+
+/*=========================================================================
+
+Program:   Visualization Toolkit
+Module:    vtkWindowedSincPolyDataFilter.cxx
+
+Copyright (c) Ken Martin, Will Schroeder, Bill Lorensen
+All rights reserved.
+See Copyright.txt or http://www.kitware.com/Copyright.htm for details.
+
+This software is distributed WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE.  See the above copyright notice for more information.
+
+=========================================================================*/
 #pragma region vtkWindowedSincPolyDataFilterSelective
 
 
