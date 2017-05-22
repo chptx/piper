@@ -8,6 +8,7 @@ v1.0.0 - 05/2017
 - [pre-posi] fix controllers were not destroyed on reload
 - [fine-posi] fix bad affine density value used
 - [shape] fix skin young modules value was not set properly from the gui
+- [kriging] support for domain decomposition of the model through named metadata
 
 v0.99.0 - 04/2017
 -----------------
