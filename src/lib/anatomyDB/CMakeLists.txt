@@ -134,6 +134,9 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
     if(MSVC_IDE)
 	    add_custom_command(TARGET ${SWIG_MODULE_anatomyDB_REAL_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SWIG_OUTDIR}/$<CONFIGURATION>/" "${CMAKE_SWIG_OUTDIR}/" )
+		#make a copy for generating anatomyDB documentation appendix - more simple this way than making a path setting for all the configuration types in the documentation project
+		add_custom_command(TARGET anatomyDB POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/anatomyDB.dll" "${CMAKE_SWIG_OUTDIR}/")
     endif()
 
     install(TARGETS ${SWIG_MODULE_anatomyDB_REAL_NAME} DESTINATION lib/python2.7/site-packages/piper)

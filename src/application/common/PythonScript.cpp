@@ -28,14 +28,7 @@
 
 #include "PythonScript.h"
 
-#include <exception>
-#include <iostream>
-#include <functional>
-
-#include <QFileInfo>
-
 #include "Context.h"
-#include "logging.h"
 #include "helper.h"
 
 namespace piper {
