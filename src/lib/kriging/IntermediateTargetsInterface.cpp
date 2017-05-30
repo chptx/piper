@@ -1228,6 +1228,7 @@ namespace piper
                         actor1->SetMapper(actor1mapper);
                         actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
                         actor1->GetProperty()->SetOpacity(0.5);
+                        actor1->GetProperty()->EdgeVisibilityOn();
                         renderer->AddActor(actor1);
 
                         vtkSmartPointer<vtkOpenGLActor> actor2 = vtkSmartPointer<vtkOpenGLActor>::New();
@@ -1236,6 +1237,7 @@ namespace piper
                         actor2->SetMapper(actor2mapper);
                         actor2->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
                         actor2->GetProperty()->SetOpacity(0.5);
+                        actor2->GetProperty()->EdgeVisibilityOn();
                         renderer->AddActor(actor2);
 
                         renderWindow->Render();

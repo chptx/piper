@@ -44,6 +44,18 @@
 #include <map>
 #include <list>
 
+#define PIPER_RINGS_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to master, only for debugging
+#if PIPER_RINGS_DEBUGVIS
+#include <vtkOpenGLActor.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkProperty.h>
+#include <vtkRenderWindow.h>
+#include <vtkRenderWindowInteractor.h>
+#include <vtkRenderer.h>
+#include <vtkGlyph3DMapper.h>
+#include <vtkInteractorStyleTrackballCamera.h>
+#endif
+
 using namespace boost::container;
 
 namespace piper {
@@ -1061,7 +1073,11 @@ namespace piper {
                         for (vtkIdType k = 0; k < nei->GetNumberOfIds(); k++)
                         {
                             vtkIdType neiID = nei->GetId(k);
-                            if (neiID != id && isRing[neiID] != -1)
+                            if (neiID != id && isRing[neiID] != -1 && 
+                                // check that the neighbor either does not have neighbors yet assigned, or one of the neighbors is the current vertex
+                                // this has to be done in order to prevent backtracking of the ring in cases when one ring vertex is connected by some edge to more than two ring
+                                // vertices, i.e. cases like when all three vertices of a triangle are part of the ring (but only two edges can be part of the path)
+                                (neighborsA[isRing[neiID]] == -1 || neighborsA[isRing[neiID]] == id || neighborsB[isRing[neiID]] == -1 || neighborsB[isRing[neiID]] == id))
                             {
                                 if (neighborsA[i] == -1)
                                 {
@@ -1100,6 +1116,87 @@ namespace piper {
                 // the next vertex in the ring is the neighbor of the previous vertex that was not used yet
                 sortedRing[i] = (sortedRing[i - 2] == neighborsA[prevOrigIndex] ? neighborsB[prevOrigIndex] : neighborsA[prevOrigIndex]);
             }
+
+#if PIPER_RINGS_DEBUGVIS
+            vtkSmartPointer<vtkRenderer> renderer =
+                vtkSmartPointer<vtkRenderer>::New();
+            vtkSmartPointer<vtkRenderWindow> renderWindow =
+                vtkSmartPointer<vtkRenderWindow>::New();
+            renderWindow->AddRenderer(renderer);
+
+            renderWindow->SetAlphaBitPlanes(1);
+            renderWindow->SetMultiSamples(0);
+            renderer->SetUseDepthPeeling(1);
+            renderer->SetMaximumNumberOfPeels(10);
+            renderer->SetOcclusionRatio(0.01);
+
+            // An interactor
+            vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                vtkSmartPointer<vtkRenderWindowInteractor>::New();
+            renderWindowInteractor->SetRenderWindow(renderWindow);
+            vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+            vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+            vtkSmartPointer<vtkPolyData> ringMesh = vtkSmartPointer<vtkPolyData>::New();
+            ringMesh->Allocate();
+            vtkSmartPointer<vtkPoints> meshPoints = vtkSmartPointer<vtkPoints>::New();
+            ringMesh->SetPoints(meshPoints);
+       /* // visualization with cells adjacent to the ring
+            std::map<vtkIdType, vtkIdType> mappedPoints;
+            std::map<vtkIdType, bool> mappedCells;
+            vtkSmartPointer<vtkIdList> p = vtkSmartPointer<vtkIdList>::New();
+            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            {
+                data->GetPointCells(ring->GetId(i), cellIds);
+                for (vtkIdType j = 0; j < cellIds->GetNumberOfIds(); j++)
+                {
+                    if (mappedCells.find(cellIds->GetId(j)) == mappedCells.end())
+                    {
+                        p->Reset();
+                        mappedCells[cellIds->GetId(j)] = true;
+                        vtkCell *curCell = data->GetCell(cellIds->GetId(j));
+                        vtkIdList *curCellPoints = curCell->GetPointIds();
+                        for (vtkIdType i = 0; i < curCellPoints->GetNumberOfIds(); i++)
+                        {
+                            vtkIdType curpoint = curCellPoints->GetId(i);
+                            if (mappedPoints.find(curpoint) == mappedPoints.end())
+                                mappedPoints[curpoint] = meshPoints->InsertNextPoint(data->GetPoint(curpoint));
+                            p->InsertNextId(mappedPoints[curpoint]);
+                        }
+                        ringMesh->InsertNextCell(curCell->GetCellType(), p);
+                    }
+                }
+            }*/
+            // visualization of the ring only as a polyline
+            meshPoints->SetNumberOfPoints(sortedRing.size());
+            vtkIdType pts[2];
+            pts[0] = sortedRing.size() - 1;
+            pts[1] = 0;
+            for (size_t i = 0; i < sortedRing.size(); i++)
+            {
+                std::cout << sortedRing[i] << " ";
+                meshPoints->SetPoint(i, data->GetPoint(sortedRing[i]));
+                ringMesh->InsertNextCell(VTK_LINE, 2, pts);
+                pts[0] = i;
+                pts[1] = i + 1;
+            }
+            std::cout << std::endl;
+            actor1mapper->SetInputData(ringMesh);
+            actor1->SetMapper(actor1mapper);
+            actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+            actor1->GetProperty()->SetOpacity(0.5);
+            actor1->GetProperty()->EdgeVisibilityOn();
+            renderer->AddActor(actor1);
+
+            renderWindow->Render();
+
+            vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+            renderWindowInteractor->SetInteractorStyle(style);
+
+            // Begin mouse interaction
+            renderWindowInteractor->Start();
+#endif
 
             delete[] neighborsA;
             delete[] neighborsB;
@@ -1298,6 +1395,7 @@ namespace piper {
                     for (vtkIdType i = 0; i < extRings[1]->GetNumberOfIds(); i++)
                         pointAssoc[extRings[1]->GetId(i)] -= 2;
                 }
+
             }
             if (!extendRing)
             {
