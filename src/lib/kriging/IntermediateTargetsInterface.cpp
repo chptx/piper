@@ -858,7 +858,7 @@ namespace piper
             vtkOBBNodePtr OBB = std::make_shared<vtkOBBNodeWNeighbors>();
             boost::container::vector<vtkOBBNodePtr> OBBNodes;
             OBBNodes.push_back(OBB);
-            double *bounds = (useMainDomain ? m_mainDomain.boundary->GetBounds() : domain.boundary->GetBounds());
+            double *bounds = (useMainDomain ? sourceModel->GetBounds() : domain.boundary->GetBounds());
             for (int i = 0; i < 3; i++)
             {
                 OBB->Corner[i] = bounds[i * 2];
