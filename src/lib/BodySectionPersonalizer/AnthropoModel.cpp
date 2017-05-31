@@ -722,7 +722,7 @@ namespace piper
                         latestUpdateTarget = curcomp.first->getTargetMTime();
                 }
             }
-            if (latestUpdateSource > m_lastSourceMTime) // source has changed, has to update everything
+            if (!m_krigingInterface->getSourcesAreLoaded() || latestUpdateSource > m_lastSourceMTime) // source has changed, has to update everything
             {
                 gatherControlPoints();
                 m_krigingInterface->setControlPoints(m_controlPointsSource, m_controlPointsTarget);

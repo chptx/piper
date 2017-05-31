@@ -91,6 +91,12 @@ namespace piper
         void resetKrigingInterface();
         // should be called when source points of the model changed (components added/removed/modified)
         void sourcesReset();
+        
+        /// <summary>
+        /// Indicates whether some control points are set.
+        /// </summary>
+        /// <returns><c>True</c> if some source points have already been loaded since the last time sourcesReset was called.</returns>
+        bool getSourcesAreLoaded();
 
         void setUseGeodesicSkin(bool usegeo);
 

@@ -103,6 +103,11 @@ namespace piper
         resetKrigingInterface();
     }
 
+    bool IntermediateTargetsInterface::getSourcesAreLoaded()
+    {
+        return !(m_cpBonesSource.empty() && m_cpSkinSource.empty());
+    }
+
     void IntermediateTargetsInterface::setControlPoints(InteractionControlPoint &cpsSource, InteractionControlPoint &cpsTarget)
     {
         sourcesReset();
