@@ -45,6 +45,12 @@ Window {
      */
     x: settings.x
     y: settings.y
+
+    // make sure window will not render off the screen and be unavailable to drag back (at least part of the title bar must be clickable
+   // but getting size of the title bar is not trivial to do platform-independently, so let's just use some very small margins
+    onYChanged: if (y - 10 < 0) y = 10;
+    onXChanged: if (x + width < 0) x = -width + 1;
+
     Settings {
         id: settings
         property int x: applicationWindow.x+0.5*applicationWindow.width-root.width
