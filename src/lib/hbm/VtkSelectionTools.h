@@ -445,6 +445,7 @@ namespace piper {
 
             /// <summary>
             /// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
+            /// Points that are exactly on the boundary are treated are not culled.
             /// </summary>
             /// <param name="normal">The normal of the plane.</param>
             /// <param name="pointInPlane">Any point in the plane.</param>
@@ -458,6 +459,7 @@ namespace piper {
             /// <summary>
             /// NOT AN EXACT CLIPPING.
             /// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
+            /// Points that are exactly on the boundary are treated are not culled.
             /// </summary>
             /// <param name="normal">The normal of the clipping plane.</param>
             /// <param name="pointInPlane">Any point in the plane.</param>

@@ -794,16 +794,6 @@ namespace piper {
             }
         }
 
-        /// <summary>
-        /// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
-        /// </summary>
-        /// <param name="normal">The normal of the plane.</param>
-        /// <param name="pointInPlane">Any point in the plane.</param>
-        /// <param name="data">The points on which to perform the culling.</param>
-        /// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
-        /// - you can set clipMask = to the result of the previous cullPointsByClipPlane call. If you are clipping by only one plane,
-        /// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
-        /// <returns>Vector of point IDs that are NOT culled.</returns>
         vtkSmartPointer<vtkIntArray> vtkSelectionTools::CullPointsByClipPlane(double normal[3], double pointInPlane[3], vtkPoints *data, vtkSmartPointer<vtkIntArray> clipMask)
         {
             vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
@@ -820,23 +810,12 @@ namespace piper {
                 data->GetPoint(currPointID, currPoint);
                 vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
                 // if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0), select the point, otherwise it will be culled
-                if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
+                if (vtkMath::Dot(currPointToPlanePoint, normal) <= 0)
                     selected->InsertNextValue(currPointID);
             }
             return selected;
         }
 
-        /// <summary>
-        /// NOT AN EXACT CLIPPING.
-        /// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
-        /// </summary>
-        /// <param name="normal">The normal of the clipping plane.</param>
-        /// <param name="pointInPlane">Any point in the plane.</param>
-        /// <param name="data">The data.</param>
-        /// <param name="clipMask">An array of indices that should be checked for culling. Useful for reentrant culling by more cliplanes
-        /// - you can set clipMask = to the result of the previous cullCellsByClipPlane call. If you are clipping by only one plane,
-        /// leave clipMask at the default value = 0, this way all points in "data" will be checked for culling.</param>
-        /// <returns>Vector of cell IDs that are NOT culled.</returns>
         vtkSmartPointer<vtkIntArray> vtkSelectionTools::CullCellsByClipPlane(double normal[3], double pointInPlane[3], vtkPointSet *data, vtkSmartPointer<vtkIntArray> clipMask)
         {
             vtkSmartPointer<vtkIntArray> selected = vtkSmartPointer<vtkIntArray>::New();
@@ -857,7 +836,7 @@ namespace piper {
                     vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
                     // if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0),
                     // at least this point is on the non-culling side of the plane, so do not cull this cell
-                    if (vtkMath::Dot(currPointToPlanePoint, normal) < 0)
+                    if (vtkMath::Dot(currPointToPlanePoint, normal) <= 0)
                     {
                         selected->InsertNextValue(currCellID); // store the cell as not-culled
                         break; // there is no need to continue, we know we wont be culling this one
