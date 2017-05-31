@@ -244,6 +244,15 @@ void GenericControlPoint::clear(FEModel& fem) {
         groupNodeId=ctrlPtSId;
     }
 
+
+    void InteractionControlPoint::clear(FEModel& fem)
+    {
+        GenericControlPoint::clear(fem);
+        as_skin.clear();
+        as_bones.clear();
+        weightCont.clear();
+    }
+
     void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     {
         if (element && element->Attribute("role")){
