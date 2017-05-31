@@ -416,9 +416,18 @@ double const& AbstractAnthropoComponentNode::getControlPointParameter(AnthropoCo
 void AbstractAnthropoComponentNode::setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value) {
     if (value < 0.0 || value > 1.0)
         throw std::runtime_error("Control point parameters must between 0.0 and 1.0");
-    if (paramtype == AnthropoComponentParam::USE_BONE)
+    if (paramtype == AnthropoComponentParam::USE_BONE && m_used_bones != value)
+    {
         m_used_bones = value;
-    else m_used_skin = value;
+        m_timeModifiedSource = clock();
+        m_timeModifiedTarget = -1;
+    }
+    else if (paramtype == AnthropoComponentParam::USE_SKIN && m_used_skin != value)
+    {
+        m_used_skin = value;
+        m_timeModifiedSource = clock();
+        m_timeModifiedTarget = -1;
+    }
 }
 
 void AbstractAnthropoComponentNode::resetComponent() {

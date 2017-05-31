@@ -60,9 +60,9 @@ namespace piper {
 
            void parseXml(tinyxml2::XMLElement* element);
            void serializeXml(tinyxml2::XMLElement* element) const;
-   void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
+           void serializePmr(tinyxml2::XMLElement* element, FEModel& fem) const;
 
-   void clear(FEModel& fem);
+           virtual void clear(FEModel& fem);
 
            std::string const& name() const;
            void setName(std::string const& name);
@@ -99,7 +99,7 @@ namespace piper {
 
             std::vector<double> const& getWeight() const;
             std::vector<double> & getWeight();
-
+            virtual void clear(FEModel& fem) override;
 
             std::vector<Coord> & getControlPt3dCont();
 
