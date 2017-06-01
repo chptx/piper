@@ -492,11 +492,18 @@ Dialog {
                         id: param_Kriging_defaultNugget
                         horizontalAlignment : Text.AlignLeft
                         textColor: acceptableInput ? "black" : "red"
-                        validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                        validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
                         onTextChanged:
                         {
                             if (acceptableInput)
-                                moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
+                                moduleParameter.Kriging_defaultNugget = parseFloat(text);
+                            else
+                            {
+                                var a = parseFloat(text)
+                                if (a == a) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
+                                    text = -a
+                                else text = 0
+                            }
                         }
                     }
                     Label

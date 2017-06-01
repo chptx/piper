@@ -120,8 +120,9 @@ ModuleToolWindow
                         else
                         {
                             var a = parseFloat(text)
-                            if (a != NaN)
+                            if (a == a) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
                                 text = -a
+                            else text = 0
                         }
                     }
     	        }
@@ -149,8 +150,9 @@ ModuleToolWindow
                         else
                         {
                             var a = parseFloat(text)
-                            if (a != NaN)
+                            if (a == a) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
                                 text = -a
+                            else text = 0
                         }
                     }
     	        }
