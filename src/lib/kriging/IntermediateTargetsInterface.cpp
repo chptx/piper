@@ -67,6 +67,7 @@ namespace piper
     void IntermediateTargetsInterface::setRefHBM(piper::hbm::HumanBodyModel* hbmref)
     {
         m_hbm = hbmref;
+        inverseNid.clear();
         m_domains.clear();
         sourcesReset();
     }
@@ -494,6 +495,11 @@ namespace piper
         {
             if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
             {
+                inverseNid.clear();
+                vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid"));
+                for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
                 VId boneNodeIds = m_hbm->findBoneNodes(true, false, false);
                 std::map<Id, bool> boneNodesMap;
                 for (Id id : boneNodeIds)
@@ -542,14 +548,16 @@ namespace piper
                 m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
                 m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
 
-                inverseNid.clear();
                 vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
                 vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
                 vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-                for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
-                    inverseNid[nid->GetValue(i)] = i;
-
+                if (inverseNid.empty()) // it could have already been created in scaleBones
+                {
+                    inverseNid.clear();
+                    for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                        inverseNid[nid->GetValue(i)] = i;
+                }
                 vtkIdType id = 0;
                 vtkIdToCPIndex.clear();
                 for (NodePtr n : m_bonesSource)
