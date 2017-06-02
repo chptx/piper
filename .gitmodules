@@ -1,0 +1,3 @@
+[submodule "extlibs/sofa"]
+	path = extlibs/sofa
+	url = https://github.com/Anatoscope/sofa.git
