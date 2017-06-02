@@ -754,7 +754,7 @@ namespace piper {
                                             std::vector<unsigned int> paramvalueInt;
                                             paramvalueInt.reserve(paramvalue.size());
                                             for (double val : paramvalue)
-                                                paramvalueInt.push_back(static_cast<int>(val));
+                                                paramvalueInt.push_back(static_cast<unsigned int>(val));
                                             if (paramvalueInt.size() != pp.m_repeat)
                                                 updateValueInt(*itstr, ss, paramvalueInt[countVal], pp);
                                             else
