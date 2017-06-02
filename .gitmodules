@@ -1,3 +1,6 @@
 [submodule "extlibs/sofa"]
 	path = extlibs/sofa
 	url = https://github.com/Anatoscope/sofa.git
+[submodule "extlibs/sofa-plugins/sofaqtquick"]
+	path = extlibs/sofa-plugins/sofaqtquick
+	url = https://gitlab.inria.fr/ocarre/sofaqtquick.git
