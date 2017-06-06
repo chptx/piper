@@ -73,7 +73,7 @@ Enable/disable a distance constraint between the patella (center of gravity) and
 
 \section secModulePhysPosiInterGUI User interface
 
-This module UI is composed of a \ref secDisplay3D and several toolbox windows which are described in the following sections. On the left side a set of buttons let the user select the active mouse interaction, an other set to show/hide the different toolbox windows.
+This module UI is composed of a \ref secDisplay3D and several toolbox windows which are described in the following sections. On the right side a set of buttons let the user select the active mouse interaction, an other set to show/hide the different toolbox windows.
 
 \image html modulePhysPosi_overview.png "3D view, bone frames are displayed"
 \image latex modulePhysPosi_overview.png "3D view, bone frames are displayed" width=0.5\textwidth
@@ -208,7 +208,12 @@ Several types of targets can be created in the application target list:
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
-The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose. 
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. 
+
+\image html modulePhysPosi_nodesUpdate.png "HBM nodes update"
+\image latex modulePhysPosi_nodesUpdate.png "HBM nodes update" width=0.2\textwidth
+
+This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose. 
 
 The \e Deformation button sends you directly to the \ref modulePhysPosiDeform executing the following sequence:
 -# the current user-defined targets are saved to the application target list
