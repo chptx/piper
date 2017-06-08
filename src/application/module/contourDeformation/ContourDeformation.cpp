@@ -1206,49 +1206,7 @@ namespace piper {
 						   // Left
 					   case 0:{
 								  pInfo() << "Left knee" << endl;
-								  ContourCLj* knee = m_meta.ctrl_line.getJoint("kneel");
-
-								  if (!m_meta.hasLandmark("lateral_condyle_of_left_femur"))
-								  {
-									  pCritical() << "Missing lateral_condyle_of_left_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("medial_condyle_left_femur"))
-								  {
-									  pCritical() << "Missing medial_condyle_left_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("femur_twist_axis_a"))
-								  {
-									  pCritical() << "Missing femur_twist_axis_a landmark";
-								  }
-								  else if (!m_meta.hasLandmark("femur_twist_axis_b"))
-								  {
-									  pCritical() << "Missing femur_twist_axis_b landmark";
-								  }
-								  else if (!m_meta.hasLandmark("distal_diaphysis_of_left_femur"))
-								  {
-									  pCritical() << "Missing distal_diaphysis_of_left_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_femur"))
-								  {
-									  pCritical() << "Missing proximal_diaphysis_of_left_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("distal_diaphysis_of_left_tibia"))
-								  {
-									  pCritical() << "Missing distal_diaphysis_of_left_tibia landmark";
-								  }
-								  else if (!m_meta.hasLandmark("proximal_diaphysis_of_left_tibia"))
-								  {
-									  pCritical() << "Missing proximal_diaphysis_of_left_tibia landmark";
-								  }
-								  else if (!m_meta.hasGenericmetadata("Flesh_left_foot"))
-								  {
-									  pCritical() << "Missing Flesh_left_foot genericmetadata";
-								  }
-								  else if (!m_meta.hasEntity("Skin_of_left_free_lower_limb")){
-									  pCritical() << "Missing entity so contours can't be craeted on left free lower limb";
-								  }
-								  else
-								  {
+								 
 									  pInfo() << "Left Knee Repositioning starts for angle ";
 
 
@@ -1268,7 +1226,7 @@ namespace piper {
 
 									  enableReposButton = true;
 									  hip_process = true;
-								  }
+								  
 
 								  break;
 
@@ -1277,46 +1235,7 @@ namespace piper {
 					   case 1:{
 								  pInfo() << "Right " << endl;
 
-								  if (!m_meta.hasLandmark("lateral_condyle_of_right_femur"))
-								  {
-									  pCritical() << "Missing lateral_condyle_of_right_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("medial_consdyle_of_right_femur"))
-								  {
-									  pCritical() << "Missing medial_consdyle_of_right_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("femur_twist_axis_a_right"))
-								  {
-									  pCritical() << "Missing femur_twist_axis_a_right landmark";
-								  }
-								  else if (!m_meta.hasLandmark("femur_twist_axis_b_right"))
-								  {
-									  pCritical() << "Missing femur_twist_axis_b_right landmark";
-								  }
-								  else if (!m_meta.hasLandmark("distal_diaphysis_of_right_femur"))
-								  {
-									  pCritical() << "Missing distal_diaphysis_of_right_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("proximal_diaphysis_of_right_femur"))
-								  {
-									  pCritical() << "Missing proximal_diaphysis_of_right_femur landmark";
-								  }
-								  else if (!m_meta.hasLandmark("ankletocalfr_distal"))
-								  {
-									  pCritical() << "Missing ankletocalfr_distal landmark";
-								  }
-								  else if (!m_meta.hasLandmark("ankletocalfr_proximal"))
-								  {
-									  pCritical() << "Missing ankletocalfr_proximal landmark";
-								  }
-								  else if (!m_meta.hasGenericmetadata("Right_full_leg"))
-								  {
-									  pCritical() << "Missing Right_full_leg genericmetadata";
-								  }
-								  else if (!m_meta.hasEntity("Skin_of_right_free_lower_limb")){
-									  pCritical() << "Missing Skin_of_right_free_lower_limb entity so contours can't be craeted on left free lower limb";
-								  }
-								  else{
+								 
 #ifdef CONTOUR_INPUT
 									  main_repo.Right_Leg_Repositioning(flexion_angle, fem, m_meta, &m_meta.m_hbm_contours);
 									  SId nid_content_right_leg;
@@ -1339,7 +1258,7 @@ namespace piper {
 									  hip_process = true;
 
 
-								  }
+								  
 
 
 								  break;

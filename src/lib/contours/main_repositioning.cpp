@@ -8670,6 +8670,7 @@ namespace piper {
 			std::vector<hbm::Contour*> ankle_to_calf = meta_ent.ctrl_line.getBodyRegion("Left_leg")->brcont;
 			std::vector<hbm::Contour*> foot = meta_ent.ctrl_line.getBodyRegion("Left_foot")->brcont;
 			std::vector<hbm::Contour*> knee = meta_ent.ctrl_line.getJoint("kneel")->jointcont;
+			std::reverse(knee.begin(), knee.end());
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("anklel")->jointcont;
 
 			/**
@@ -8690,14 +8691,13 @@ namespace piper {
 			/**
 			* Get the flexion and twist axis corresponding to a landmark.
 			*/
-			nid_content = repo.getLandmarks(fem, meta_ent, "lateral_condyle_of_left_femur");
-			double cdx = fem.get<Node>(*nid_content.begin())->getCoordX();
-
-			coord = fem.get<Node>(*nid_content.begin())->get();
+			coord = repo.getKeyPointCoord(fem, meta_ent, "lateral_condyle_of_left_femur");
 			vectors femur_flexion_axis_a(coord[0], coord[1], coord[2]);
 
-			nid_content = repo.getLandmarks(fem, meta_ent, "medial_condyle_left_femur");
-			coord = fem.get<Node>(*nid_content.begin())->get();
+
+
+//			nid_content = repo.getLandmarks(fem, meta_ent, "medial_condyle_left_femur");
+			coord = repo.getKeyPointCoord(fem, meta_ent, "medial_condyle_left_femur");
 			vectors femur_flexion_axis_b(coord[0], coord[1], coord[2]);
 			std::cout << "flexion axes landmarks loaded" << std::endl;
 			foot.insert(foot.end(), ankle.begin(), ankle.end());
@@ -8775,6 +8775,11 @@ namespace piper {
 				}
 				knee.at(j)->modified_contour_points = rotated_contour;
 			}
+
+
+			repo.correct_intersections(knee);
+
+
 
 			foot.insert(foot.end(), knee.begin(), knee.end());
 
@@ -8932,7 +8937,11 @@ namespace piper {
 				knee.at(j)->modified_contour_points = rotated_contour;
 			}
 
+
+
 			foot.insert(foot.end(), knee.begin(), knee.end());
+
+			repo.correct_intersections(knee);
 
 			std::cout << "knee flexed" << std::endl;
 

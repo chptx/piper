@@ -159,7 +159,20 @@ namespace piper {
 
 			hbm::Coord getKeyPointCoord(hbm::FEModel& fem, hbm::Metadata& m_meta, const std::string name);
 
-			
+
+			std::vector<std::vector<vectors>> returnSets(std::vector<vectors> cnt);
+
+			std::vector<std::vector<vectors>> parallilize(std::vector<std::vector<vectors>> contours, std::vector<vectors> center);
+
+			std::vector<vectors> intersection(std::vector<std::vector<vectors>> pairs, std::vector<vectors> plane);
+
+			std::vector<vectors> perform_rotation_new(std::vector<vectors> ps, double theta, vectors A, vectors B);
+				
+			std::vector<std::vector<vectors>> unique_sol(std::vector<std::vector<vectors>> contours, std::vector<vectors>center, int i, vectors ax1, vectors ax2, int max_rot);
+
+			void correct_intersections(std::vector <hbm::Contour*>);
+
+
 		};
 	}
 }
