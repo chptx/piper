@@ -1,4 +1,28 @@
-﻿import QtQuick 2.5
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
+import QtQuick 2.5
 
 import QtQuick.Dialogs 1.2
 import QtQuick.Controls 1.4
@@ -12,6 +36,7 @@ import Qt.labs.settings 1.0
 
 import Piper 1.0
 import piper.AnthropometryModule 1.0
+import piper.predictors 1.0
 
 ModuleToolWindow
 {
@@ -43,7 +68,7 @@ ModuleToolWindow
 	property bool sampleOutputCombo_initbool: true
 	property var nbPopPercentageTxtFieldInRepeater : 0
 	property bool onRaceCombo_init: true
-	//property bool addSnyderGroup1Variables: false
+	property bool addSnyderGroup1Variables: false
 	property var nbRaceComboInRepeater: 0
 	property var nbPredictorColumns: 2
 
@@ -187,7 +212,6 @@ ModuleToolWindow
 									width:50
 									height:20
 								}
-
                                 GroupBoxNoTitle
 								{
 									ColumnLayout
@@ -288,7 +312,7 @@ ModuleToolWindow
 									width:25
 									height:20
 								}														
-                                GroupBoxNoTitle
+                                GroupBox//NoTitle
 								{
 									ColumnLayout
 									{	
@@ -512,6 +536,8 @@ ModuleToolWindow
 									ageNameByDataset = "AGE-ANSUR88"
 									raceNameByDataset = "RACE_OF_SUBJECT-ANSUR88"
 									checkIfAllInfoDefined()
+
+                                    useLandmarkscheck.checked = false
 								}
 							}
 							RadioButton 
@@ -544,9 +570,54 @@ ModuleToolWindow
 									ageNameByDataset = "Age_in_Years"
 									raceNameByDataset= "Race"
 									checkIfAllInfoDefined()
+
+                                    useLandmarkscheck.checked = false
 								}
 							}
+							RadioButton 
+							{
+								id: selectCeesarDataset_radio 
+								text: "Adult Dataset (CCTANTHRO)"
+								exclusiveGroup: selectDataset_RadioGroup
+								Layout.column:2
+                                visible: true
+								onClicked:
+								{
+									selectedDatasetName= "CCTANTHRO"
+									fixedRepeat.model =""
+									//context.logWarning(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
+									predictorList.treeView.setDataList(_myAnthropometryModule.getDataBaseMemberList(selectedDatasetName))
+
+									predictorBox.visible= true;
+									measureOfInterestBox.visible = false;
+
+									predictorList.clearSelection()
+									measureOfInterestList.clearSelection()
+
+									selectedPredictorItemsList = []
+									selectedMeasureOfInterestItemsList = []
+
+									checkIfAllInfoDefined()
+
+									genderByDataset = "Gender"
+                                    ageNameByDataset = "Age"
+									raceNameByDataset= "Race"
+								}
+
+							}
 						}
+                        CheckBox
+                        {
+                            id: useLandmarkscheck
+//                            visible: selectCeesarDataset_radio.checked
+                            enabled: context.hasModel
+                            text: "Generate regressions for landmarks.\nOption available only for CCTANTHRO dataset and requires to have a model loaded in PIPER application."
+//                            ToolTip: "Option available only CCTANTHRO datasets and required to load a model in PIPER application"
+                            onClicked: {
+                                if (selectCeesarDataset_radio.checked !== true)
+                                    useLandmarkscheck.checked = false
+                            }
+                        }
 					}
 					RowLayout
 					{
@@ -682,7 +753,7 @@ ModuleToolWindow
 									//nbRaceComboInRepeater =1
 									onPopulationPercentage_init= true
 									//onRaceCombo_init= true
-									if(selectedDatasetName === "ANSUR" || selectedDatasetName === "SNYDER")
+									if(selectedDatasetName !== "")
 										repeatBinsGrid.visible = true;
 									else
 										repeatBinsGrid.visible = false;
@@ -789,11 +860,14 @@ ModuleToolWindow
 														model= [ " ", "Hispanic", "Black", "White" , "Asian" ]
 													if(selectedDatasetName === "SNYDER")
 														model= [ " ", "White", "Black", "Oriental" , "American Indian", "Other" ]
+													if(selectedDatasetName === "CCTANTHRO")
+														model= [ " "]
 													nbRaceComboInRepeater = nbRaceComboInRepeater+1
 													if(nbRaceComboInRepeater === nbBinsCombo.currentIndex)
 													{
 														onRaceCombo_init = false
 													}
+
 												}
 											}
 											width: 75
@@ -822,14 +896,10 @@ ModuleToolWindow
 													minimumValue: 17
 												if(selectedDatasetName === "SNYDER")
 													minimumValue: 1
+												if(selectedDatasetName === "CCTANTHRO")
+													minimumValue: 55
 											}
-											maximumValue:
-											{
-												if(selectedDatasetName === "ANSUR")
-													minimumValue: maxAgeRangeVal.value-1
-												if(selectedDatasetName === "SNYDER")
-													minimumValue: maxAgeRangeVal.value-1
-											}
+											maximumValue: maxAgeRangeVal.value-1
 										}
 										SpinBox 
 										{
@@ -839,19 +909,15 @@ ModuleToolWindow
 											anchors.right: raceCombo.right
 											value: maximumValue
 											stepSize: 1
-											minimumValue:
-											{
-												if(selectedDatasetName === "ANSUR")
-													minimumValue: minAgeRangeVal.value+1
-												if(selectedDatasetName === "SNYDER")
-													minimumValue: minAgeRangeVal.value+1
-											}
+											minimumValue: minAgeRangeVal.value+1
 											maximumValue:
 											{
 												if(selectedDatasetName === "ANSUR")
 													maximumValue: 51
 												if(selectedDatasetName === "SNYDER")
 													maximumValue: 19
+												if(selectedDatasetName === "CCTANTHRO")
+													maximumValue: 94
 											}
 										}
 									}
@@ -1367,7 +1433,7 @@ ModuleToolWindow
 		}
 		if(defineVariables_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false)
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && selectCeesarDataset_radio.checked === false)
 				warningSelectDataset_label.visible=true
 			else
 			{
@@ -1384,7 +1450,7 @@ ModuleToolWindow
 		}
 		if(setPopulationDescriptors_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false)
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false  && selectCeesarDataset_radio.checked === false)
 				warningSelectDataset_label.visible=true
 			else
 			{
@@ -1413,10 +1479,10 @@ ModuleToolWindow
 		}
 		if(setPredictorvalues_radio.checked)
 		{
-			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && openExistingRegFile_radio.checked === false){
+			if(selectAnsurDataset_radio.checked === false && selectSnyderDataset_radio.checked === false && selectCeesarDataset_radio.checked === false &&   openExistingRegFile_radio.checked === false){
 				warningSelectDataset_label.visible = true
 			}
-			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (selectedPredictorItemsList.length ===0 || selectedMeasureOfInterestItemsList.length  ===0 )))
+			else if((selectedDatasetName === "ANSUR" && predictorList.itemSelected.length===0) || (selectedDatasetName === "SNYDER" && (selectedPredictorItemsList.length ===0 || selectedMeasureOfInterestItemsList.length  ===0 )) || (selectedDatasetName === "CCTANTHRO" && predictorList.itemSelected.length===0))
 			{
 				warningSelectPred_label.visible= true
 			}
@@ -1432,7 +1498,6 @@ ModuleToolWindow
 				setRegressionFilePath_panel.visible = false
 				warningSelectPred_label.visible = false
 			}
-			
 		}
 		if(setTargetFilePath_radio.checked)
 		{
@@ -1528,7 +1593,8 @@ ModuleToolWindow
         {
             if(existingRegressionFile_textField.text !== "" )
             {
-                _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileDialog.fileUrl)
+                anthropopredictor.startGetInfo(selectRegressFileDialog.fileUrl)
+//                _myAnthropometryModule.extractPredictorsFromRegressionFile(selectRegressFileDialog.fileUrl)
                 selectedPredictorItemsList = _myAnthropometryModule.getPredictorListFromCSV()
             }
             else 
@@ -1556,7 +1622,7 @@ ModuleToolWindow
 
 	function checkIfDatasetSelected()
 	{
-		if(generateNewRegFile_radio.checked === true && (selectAnsurDataset_radio.checked === true || selectSnyderDataset_radio.checked === true))
+		if(generateNewRegFile_radio.checked === true && (selectAnsurDataset_radio.checked === true || selectSnyderDataset_radio.checked === true  || selectCeesarDataset_radio.checked === true))
 		{
 			selectDataset_img.source = "qrc:///icon/greenCircle.png"
 			return true
@@ -1584,6 +1650,11 @@ ModuleToolWindow
 			defineVariables_img.source= "qrc:///icon/greenCircle.png"
 			return true
 		}
+		else if((selectCeesarDataset_radio.checked === true && predictorList.itemSelected.length !== 0))
+		{
+			defineVariables_img.source= "qrc:///icon/greenCircle.png"
+			return true
+		}	
 		else
 		{
 			defineVariables_img.source= "qrc:///icon/redCircle.png"
@@ -1888,7 +1959,7 @@ ModuleToolWindow
 
 			if(selectedPredictorItemsList.length !== 0 )
 			{	
-				if(selectedDatasetName === "ANSUR")
+				if(selectedDatasetName === "ANSUR" || selectedDatasetName === "CCTANTHRO")
 				{
 					for(var i=0; i<selectedPredictorItemsList.length; ++i)
 					{
@@ -1925,14 +1996,14 @@ ModuleToolWindow
 			}
 			
 			//Get all of measure of interest if DB= ANSUR
-			if(selectedMoiItemsList.length !== 0 && selectedDatasetName === "ANSUR")	
+			if(selectedMoiItemsList.length !== 0 && (selectedDatasetName === "ANSUR" || selectedDatasetName === "CCTANTHRO"))	
 				for(var i=0; i<selectedMoiItemsList.length; ++i)
 					userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMoiItemsList[i]+",,,,,,,,,"
 		
 			//Get list of measure of interest selected by user if DB = SNYDER
 			if(selectedMoiItemsList.length !== 0 && selectedDatasetName === "SNYDER")
 			{
-				/*
+				
 				if(addSnyderGroup1Variables === true)
 				{
 					for(var i=1; i<snyderListOfListOfVarByGroups[0].length; ++i)
@@ -1940,7 +2011,7 @@ ModuleToolWindow
 						userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+snyderListOfListOfVarByGroups[0][i]+",Internal,,,,,,,,"
 					}
 				}
-				*/
+				
 				for(var i=0; i<selectedMeasureOfInterestItemsList.length; ++i)
 					userInputArray[nbLines++] = "RegressionInformation,MeasurementOfInterest,"+selectedMeasureOfInterestItemsList[i]+",,,,,,,,,"
 			}
@@ -2074,10 +2145,11 @@ ModuleToolWindow
         if(sampleOutputCombo.currentIndex === 1)
             userInputArray[nbLines++] = "SampleInformation,SampleOutputPDFType,"+sampleOutputCombo.currentText+",,,,,,,,," 
 
-		//addSnyderGroup1Variables = false
+		addSnyderGroup1Variables = false
 
         //Send the full array to C++
-        _myAnthropometryModule.CreateTargets(userInputArray);
+        anthropopredictor.startPrediction(context.tempDirectoryPath() + "/anthropoPersoUserInput.csv", userInputArray,useLandmarkscheck.checked);
+//        _myAnthropometryModule.CreateTargets(userInputArray);
     }
 
     function basename(str)
@@ -2085,7 +2157,7 @@ ModuleToolWindow
         return (str.slice(str.lastIndexOf("/")+1))
     }
 
-	/* 
+	/*
 	///This function was planned to be used to put internal flag on the MOI's if the selection of predictors and MOI's
 	///in snyder where not from group 1 and from 2 diferent groups 
 	function checkIfAddSnyderGroup1Variables()

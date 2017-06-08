@@ -1,19 +1,58 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak, Thomas Dupeux (UCBL-Ifsttar)               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "KrigingPiperInterface.h"
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
-#include <memory>
+#define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
+#if PIPER_KRIG_BOXES_DEBUGVIS
+#include <vtkOpenGLActor.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkProperty.h>
+#include <vtkRenderWindow.h>
+#include <vtkRenderWindowInteractor.h>
+#include <vtkRenderer.h>
+#include <vtkGlyph3DMapper.h>
+#include <vtkSphereSource.h>
+#include <vtkInteractorStyleTrackballCamera.h>
+#include <vtkDataSetSurfaceFilter.h>
+#endif
+
+#ifdef _OPENMP
+#include "omp.h"
+#endif
 
 #include <vtkPointData.h>
 #include <vtkMath.h>
 
-
 #include <fstream>
 
 #ifdef WIN32
-#ifndef __func__
-#define __func__ __FUNCTION__
+    #ifndef __func__
+        #define __func__ __FUNCTION__
+    #endif
 #endif
-#endif
+
 
 // from http://www.cplusplus.com/forum/beginner/154004/
 namespace util
@@ -36,6 +75,44 @@ using namespace Eigen;
 
 namespace piper
 {
+#if PIPER_KRIG_BOXES_DEBUGVIS
+    vtkSmartPointer<vtkOpenGLActor>  SelectionBox(vtkOBBNodePtr obb)
+    {
+        // create a visualization of the box and it to the scene
+        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
+        Box_ActorData->Allocate(6);
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        Box_ActorData->SetPoints(points);
+
+        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(obb->Corner, obb->Axes, Box_ActorData);
+        
+        vtkSmartPointer<vtkOpenGLActor> actor = vtkSmartPointer<vtkOpenGLActor>::New();
+        vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputDataObject(Box_ActorData);
+        actor->SetMapper(mapper);
+        actor->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+        actor->GetProperty()->SetOpacity(0.3);
+        return actor;
+    }
+
+    vtkSmartPointer<vtkGlyph3DMapper> AllPoints(vtkSmartPointer<vtkDataSet> sourceData, double radius)
+    {
+
+        // initialize mapper for point highlighting
+        vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+        sphereSource->SetCenter(0, 0, 0);
+        sphereSource->SetRadius(radius);
+        vtkSmartPointer<vtkGlyph3DMapper> pointHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+        pointHighlight->OrientOff();
+
+        pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
+        pointHighlight->SetInputData(sourceData);
+        pointHighlight->SetScaleModeToNoDataScaling();
+
+        return pointHighlight;
+    }
+#endif
+
     double const KrigingPiperInterface::krigingDuplPointLimit = 0.01;
 
     // for each chosen node in the geodesic mesh, this array contains the nid of the point the chosen node represents 
@@ -166,15 +243,15 @@ namespace piper
                 {
 #pragma omp for schedule(dynamic)
                     for (int i = 0; i < piperSrcCtrlPt.size(); ++i){
-                        (*srcCtrlPt)(i, 0) = piperSrcCtrlPt[i][0];
-                        (*srcCtrlPt)(i, 1) = piperSrcCtrlPt[i][1];
-                        (*srcCtrlPt)(i, 2) = piperSrcCtrlPt[i][2];
+                        (*srcCtrlPt)(i, 0) = piperSrcCtrlPt[i](0);
+                        (*srcCtrlPt)(i, 1) = piperSrcCtrlPt[i](1);
+                        (*srcCtrlPt)(i, 2) = piperSrcCtrlPt[i](2);
                     }
 #pragma omp for schedule(dynamic)
                     for (int i = 0; i < piperTargetCtrlPt.size(); ++i){
-                        (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i][0];
-                        (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i][1];
-                        (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i][2];
+                        (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i](0);
+                        (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i](1);
+                        (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i](2);
                     }
 #pragma omp for schedule(dynamic)
                     for (int i = 0; i < piperCtrlPtWeight.size(); ++i){
@@ -807,7 +884,7 @@ namespace piper
     }
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-        VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
+        VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
         bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
@@ -839,6 +916,20 @@ namespace piper
             timesModified->SetValue(i, 0);
             result->SetPoint(i, 0, 0, 0);
         }
+
+#if PIPER_KRIG_BOXES_DEBUGVIS
+        vtkSmartPointer<vtkRenderer> renderer =
+            vtkSmartPointer<vtkRenderer>::New();
+        vtkSmartPointer<vtkRenderWindow> renderWindow =
+            vtkSmartPointer<vtkRenderWindow>::New();
+        renderWindow->AddRenderer(renderer);
+
+        // An interactor
+        vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+            vtkSmartPointer<vtkRenderWindowInteractor>::New();
+        renderWindowInteractor->SetRenderWindow(renderWindow);
+#endif
+
         for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
         {
 #if PIPER_KRIGING_PROFILING
@@ -982,7 +1073,8 @@ namespace piper
                     }
                 }
             }
-
+            
+            
             for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
             {
                 // do not process "insignificant" boxes - but still keep them to be potentially used as neighbors
@@ -1036,7 +1128,7 @@ namespace piper
                         }
                     }
                 }
-
+                
                 for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[0]->GetNumberOfTuples(); ctrlIter++)
                     control_nodes->SetValue(iter->second[0]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
                 for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[1]->GetNumberOfTuples(); ctrlIter++)
@@ -1119,7 +1211,7 @@ namespace piper
                 }
                 std::cout << "added " << counter << " extra control points" << std::endl;*/
 
-                // add boundary control nodes to each splitted bounding box
+                // add boundary control nodes to each split bounding box (based on connectivity - will not work with e.g. domain decomposed models)
          /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
                     if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...
@@ -1179,6 +1271,55 @@ namespace piper
                 std::cout << "Added to boundary: " << addedBoundaryCtrlNds << ", ";
                 start = clock();
 #endif
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                vtkSmartPointer<vtkOpenGLActor> actor = SelectionBox(iter->first);
+                renderer->AddActor(actor);
+                actor->GetProperty()->SetRepresentationToWireframe();
+                vtkSmartPointer<vtkPolyData> poi = vtkSmartPointer<vtkPolyData>::New();
+                vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
+                vtkSmartPointer<vtkPolyData> poiT = vtkSmartPointer<vtkPolyData>::New();
+                vtkSmartPointer<vtkPoints> pT = vtkSmartPointer<vtkPoints>::New();
+                vtkSmartPointer<vtkPolyData> links = vtkSmartPointer<vtkPolyData>::New();
+                links->Allocate();
+                vtkSmartPointer<vtkPoints> linkPoints = vtkSmartPointer<vtkPoints>::New();
+                links->SetPoints(linkPoints);
+                vtkIdType pts[2];
+                for (i = 0; i < control_nodes->GetNumberOfTuples(); i++)
+                {
+                    if (control_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                    {
+                        p->InsertNextPoint(referencePoints->GetPoint(i));
+                        pT->InsertNextPoint(deformedMesh->GetPoint(i));
+                        pts[0] = linkPoints->InsertNextPoint(referencePoints->GetPoint(i));
+                        pts[1] = linkPoints->InsertNextPoint(deformedMesh->GetPoint(i));
+                        links->InsertNextCell(VTK_LINE, 2, pts);
+                    }
+                }
+                poi->SetPoints(p);
+                poiT->SetPoints(pT);
+                auto pointmapper = AllPoints(poi, 1);
+                auto pointmapperT = AllPoints(poiT, 0.5);
+
+                vtkSmartPointer<vtkOpenGLActor> pointactor = vtkSmartPointer<vtkOpenGLActor>::New();
+                pointactor->SetMapper(pointmapper);
+                pointactor->GetProperty()->SetDiffuseColor(actor->GetProperty()->GetDiffuseColor());
+                pointactor->GetProperty()->SetOpacity(1);
+                renderer->AddActor(pointactor);
+
+                vtkSmartPointer<vtkOpenGLActor> pointactorT = vtkSmartPointer<vtkOpenGLActor>::New();
+                pointactorT->SetMapper(pointmapperT);
+                pointactorT->GetProperty()->SetDiffuseColor(actor->GetProperty()->GetDiffuseColor());
+                pointactorT->GetProperty()->SetOpacity(1);
+                renderer->AddActor(pointactorT);
+
+                vtkSmartPointer<vtkOpenGLActor> linksactor = vtkSmartPointer<vtkOpenGLActor>::New();
+                vtkSmartPointer<vtkPolyDataMapper> linksmaper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                linksmaper->SetInputData(links);
+                linksactor->SetMapper(linksmaper);
+                linksactor->GetProperty()->SetDiffuseColor(actor->GetProperty()->GetDiffuseColor());
+                
+                renderer->AddActor(linksactor);
+#endif
                 // now perform the kriging
                 if (applyDeformationSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
                     sel_nodes, control_nodes, ctrlPtWeight))
@@ -1221,13 +1362,36 @@ namespace piper
             {
                 if (timesModified->GetValue(i)) // in case of non-zero timesModified, make an average of the new values, otherwise keep the original ones
                 {
+                    double *point = result->GetPoint(i);
                     deformedMesh->GetPoints()->SetPoint(i,
-                        result->GetPoint(i)[0] / timesModified->GetValue(i),
-                        result->GetPoint(i)[1] / timesModified->GetValue(i),
-                        result->GetPoint(i)[2] / timesModified->GetValue(i));
+                        point[0] / timesModified->GetValue(i),
+                        point[1] / timesModified->GetValue(i),
+                        point[2] / timesModified->GetValue(i));
                 }
             }
         }
+#if PIPER_KRIG_BOXES_DEBUGVIS
+        vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+        extractor->SetPassThroughCellIds(true);
+        extractor->SetPassThroughPointIds(true);
+        extractor->UseStripsOff();
+        extractor->SetInputDataObject(deformedMesh);
+        vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        mapper->SetInputConnection(extractor->GetOutputPort());
+        vtkSmartPointer<vtkOpenGLActor> actor = vtkSmartPointer<vtkOpenGLActor>::New();
+        actor->SetMapper(mapper);
+        actor->GetProperty()->SetOpacity(0.1);
+        renderer->AddActor(actor);
+        renderWindow->Render();
+
+        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+        renderWindowInteractor->SetInteractorStyle(style);
+
+        // Begin mouse interaction
+        renderWindowInteractor->Start();
+#endif
 
         sel_nodes->DeepCopy(sel_nodesBackup); // return the original selection
     }
@@ -1239,34 +1403,24 @@ namespace piper
         std::vector<Coord> srcControlPoints;
         std::vector<Coord> targetControlPoints;
         std::vector<double> ctrlPtWeightFiltered; // a vector for keeping only weights relevant for the current control points
-        Nodes nodes;
-        Node n;
-        Coord c;
+        VCoord nodes;
         // prepare data
-        for (int i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
+        for (vtkIdType i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
         {
             // if it is selected for kriging, add it to the srcNodes
             // if it is a control point, it will be added as well as a regular point and will be kriged - if nugget is used, it might get to other position than its current one
             if (selectedIDs->GetValue(i) == IS_PRIMITIVE_SELECTED)
             {
-                NodePtr node = std::make_shared<Node>();
-                node->setId(i);
                 double *point = originalMeshPoints->GetPoint(i);
-                node->setCoord(point[0], point[1], point[2]);
-                nodes.setEntity(node);
+                nodes.push_back(Coord(point[0], point[1], point[2]));
             }
             if (controlIDs->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it is a control point, create coordinates for target and source
             {
-                n.setId(i);
                 double *point = originalMeshPoints->GetPoint(i);
-                n.setCoord(point[0], point[1], point[2]);
-                c = n.get();
-                srcControlPoints.push_back(c);
+                srcControlPoints.push_back(Coord(point[0], point[1], point[2]));
 
                 point = targetMeshPoints->GetPoint(i);
-                n.setCoord(point[0], point[1], point[2]);
-                c = n.get();
-                targetControlPoints.push_back(c);
+                targetControlPoints.push_back(Coord(point[0], point[1], point[2]));
 
                 ctrlPtWeightFiltered.push_back(ctrlPtWeight[i]);
             }
@@ -1293,12 +1447,15 @@ namespace piper
         krigDeformTime += end - start;
 #endif
         // write output nodes
-        for (auto it = nodes.begin(); it != nodes.end(); it++)
+        VCoord::iterator c = nodes.begin();
+        for (vtkIdType i = 0; i < selectedIDs->GetNumberOfTuples(); i++)
         {
-            //if (controlIDs->GetValue((*it)->getId()) != 1) // if it is not a control point, update its coordinates
-            //	targetMeshPoints->SetPoint((*it)->getId(), (*it)->getCoordX(), (*it)->getCoordY(), (*it)->getCoordZ());
-            double *origPoint = resultCummulative->GetPoint((*it)->getId());
-            resultCummulative->SetPoint((*it)->getId(), (*it)->getCoordX() + origPoint[0], (*it)->getCoordY() + origPoint[1], (*it)->getCoordZ() + origPoint[2]);
+            if (selectedIDs->GetValue(i) == IS_PRIMITIVE_SELECTED)
+            {
+                double *origPoint = resultCummulative->GetPoint(i);
+                resultCummulative->SetPoint(i, (*c)(0) + origPoint[0], (*c)(1) + origPoint[1], (*c)(2) + origPoint[2]);
+                c++;
+            }
         }
         return true;
     }
@@ -1403,7 +1560,7 @@ namespace piper
             throw std::runtime_error(msg.c_str());
         }
 
-#ifndef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
         int max_threads = omp_get_max_threads();
         std::vector<std::tuple<hbm::VCoord::iterator, hbm::VCoord::iterator, int> > chunks;
         chunks.reserve(max_threads);
@@ -1442,7 +1599,7 @@ namespace piper
             throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
-#ifndef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
+#ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
         chunks.clear();
         chunks.reserve(max_threads);
         chunk_size = (int)(outputNodes->size() / max_threads);

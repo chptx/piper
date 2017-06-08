@@ -1,17 +1,35 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak, Thomas Dupeux (UCBL-Ifsttar)               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef KRIGING_PIPER_INTERFACE
 #define KRIGING_PIPER_INTERFACE
 
 #include "krigingdeformation.h"
 #include "hbm/VtkSelectionTools.h"
 
-#include <iomanip> 
 #include <limits>
 
 #include <vtkKdTreePointLocator.h>
-
-#ifdef _OPENMP
-#include "omp.h"
-#endif
 
 #include "hbm/HumanBodyModel.h"
 
@@ -121,13 +139,13 @@ namespace piper
         /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
         /// Progressive handling = position computed in one box will be used as the target for the next box.
         /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
-        /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be splitted if it has more).</param>
-        /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be splitted if it has more).</param>
-        /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are splitted,
+        /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be split if it has more).</param>
+        /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be split if it has more).</param>
+        /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are split,
         /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-            hbm::VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight,
+            hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
             bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap);
 
@@ -191,7 +209,7 @@ namespace piper
         /// Reccursive subrutine used by kriging in a box to extract both control points and regular points-to-deform on the boundary of two boxes.*
         /// It starts from one corner of the border-face of the two boxes and finds N closest neighbors control points. All points-to-deform
         /// in the sphere wrapping all those points (i.e. radius = the distance of the corner point and the farthest among the N neighbors) are added.
-        /// Then the square carved by this sphere on the face (edge size = sqrt(radius)) is considered "covered", the remainder of the face is splitted
+        /// Then the square carved by this sphere on the face (edge size = sqrt(radius)) is considered "covered", the remainder of the face is split
         /// into three quadrilaterals and processed reccursively in the same way until the whole original face is covered.
         /// </summary>
         /// <param name="cpLocator">Point locator of control points of the neighboring box.</param>
@@ -206,11 +224,11 @@ namespace piper
             vtkSmartPointer<vtkKdTreePointLocator> apLocator, int paramNClosestPoints, double (&face)[4][3],
             vtkSmartPointer<vtkIdList> addCP, vtkSmartPointer<vtkIdList> addAP);
 
-        std::shared_ptr<MatrixXd> srcCtrlPt;
-        std::shared_ptr<MatrixXd> destCtrlPt;
-        std::shared_ptr<ArrayXd> ctrlPtWeight;
-        std::shared_ptr<MatrixXd> srcMesh;
-        std::shared_ptr<MatrixXd> destMesh;
+        std::shared_ptr<Eigen::MatrixXd> srcCtrlPt;
+        std::shared_ptr<Eigen::MatrixXd> destCtrlPt;
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight;
+        std::shared_ptr<Eigen::MatrixXd> srcMesh;
+        std::shared_ptr<Eigen::MatrixXd> destMesh;
         std::unique_ptr<KrigingDeformation> krigingDeformer;
         // geodesic kriging
         vtkSmartPointer<vtkPolyData> _surfaceGeodesicMesh; // used when geodesic distance is supposed to be used for the kriging

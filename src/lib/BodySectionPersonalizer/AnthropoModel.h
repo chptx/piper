@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR                                                    *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR)                                  *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef PIPER_ANTHROPOMODEL_H
 #define PIPER_ANTHROPOMODEL_H
 
@@ -136,17 +159,20 @@ namespace piper {
             /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
             void getControlPoints(piper::hbm::VCoord& controlPointsSource, piper::hbm::VCoord& controlPointsTarget,
                 unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
-            
+                        
             /// <summary>
-            /// Gets the control points, including the use_skin and use_bone parameters.
+            /// Gets the current source control points.
+            /// This does NOT call the updateControlPoints method before returning - do that yourself as needed in order to ensure that the points are up to date.
             /// </summary>
-            /// <param name="controlPointsSource">This container will be filled with source positions.</param>
-            /// <param name="controlPointsTarget">This container will be filled with target positions.</param>
-            /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
-            /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
-            /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
-            void getControlPoints(hbm::InteractionControlPoint& controlPointsSource, hbm::InteractionControlPoint& controlPointsTarget,
-                unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
+            /// <returns>The current set of source control points.</returns>
+            piper::hbm::InteractionControlPoint const& getControlPointsSource();
+
+            /// <summary>
+            /// Gets the current target control points.
+            /// This does NOT call the updateControlPoints method before returning - do that yourself as needed in order to ensure that the points are up to date.
+            /// </summary>
+            /// <returns>The current set of target control points.</returns>
+            piper::hbm::InteractionControlPoint const& getControlPointsTarget();
 
             void clearTargetsValue();
 
@@ -163,12 +189,10 @@ namespace piper {
             
             /// <summary>
             /// Gathers source and target control points from all components and sets them to the kriging interface.
-            /// Relies on the m_sourceCPsValid/m_targetCPsValid flags - only updates sources/targets if the flags are false
+            /// Relies on the modification times of the model's components - only updates sources/targets 
+            /// if some component has been modified since the last time this method was called.
             /// </summary>
             void updateControlPoints();
-
-            void resetTargets();
-            void resetSources();
                         
             /// <summary>
             /// Sets the nugget to use for all control points.
@@ -178,19 +202,22 @@ namespace piper {
 
                         
         private:
-            piper::hbm::HumanBodyModel* m_hbm;
-            ComponentList m_bodysegment, m_bodysection;
-            AnthropoComponentCont m_components;
-            AnthropoBodyDimensionCont m_bodydimension;
-            mutable std::set<std::string> m_roots;
-            //height scaling
-            double m_targetHeight;
-            std::string m_controlpointset;
-            std::shared_ptr<IntermediateTargetsInterface> m_krigingInterface;
-            bool m_sourceCPsValid = false, m_targetCPsValid = false;
-            std::map<std::string, piper::hbm::Coord> freeland_source;
-            std::map<std::string, Landmarkconstraint> freeland_target, m_segment_landmarks;
-            double m_globalNugget = 0;
+
+            /// <summary>
+            /// Fills both the m_controlPointsSource and m_controlPointsTarget including the use_skin and use_bone parameters.
+            /// </summary>
+            /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
+            /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
+            /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
+            void gatherControlPoints(unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
+            
+            /// <summary>
+            /// Fills the m_controlPointsTarget including the use_skin and use_bone parameters.
+            /// </summary>
+            /// <param name="allowedCompTypes">Only control points with the specified AnthropoComponentType will be added to the result.
+            /// Use bitwise operations on AnthropoComponentType to allow multiple types (e.g (AnthropoComponentType::SEGMENT | AnthropoComponentType::SECTION) will
+            /// get control points from all segment and section-typed components). Default is all types are allowed.</param>
+            void gatherTargetControlPoints(unsigned int allowedCompTypes = (unsigned int)(AnthropoComponentType::ALL));
 
             /// create a new anthropometric component of the given \a type and add it to the corresponding container
             std::shared_ptr<AbstractAnthropoComponent> addAnthropoComponent(std::string const& type, std::string const& name);
@@ -205,7 +232,21 @@ namespace piper {
             }
 
             static bool isSegmentDimensionType(AnthropoDimensionType const& type);
-            
+
+            piper::hbm::HumanBodyModel* m_hbm;
+            ComponentList m_bodysegment, m_bodysection;
+            AnthropoComponentCont m_components;
+            AnthropoBodyDimensionCont m_bodydimension;
+            mutable std::set<std::string> m_roots;
+            //height scaling
+            double m_targetHeight;
+            std::string m_controlpointset;
+            std::shared_ptr<IntermediateTargetsInterface> m_krigingInterface;
+            std::map<std::string, piper::hbm::Coord> freeland_source;
+            std::map<std::string, Landmarkconstraint> freeland_target, m_segment_landmarks;
+            double m_globalNugget = 0;
+            piper::hbm::InteractionControlPoint m_controlPointsSource, m_controlPointsTarget;
+            clock_t m_lastSourceMTime, m_lastTargetMTime; // modification times of control points when they were last gathered from the components            
         };
 
 

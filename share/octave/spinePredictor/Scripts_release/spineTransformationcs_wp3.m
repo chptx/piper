@@ -1,5 +1,32 @@
 function []=spineTransformationcs_wp3(sourcePosture, targetPosture, alpha, systemRef, systemRefSacr, systemRefC0, splineRef, splineParameters, outdirusr, gravVectorPath, alignChoice, latFlexTL, latFlexC)
 
+% Copyright (C) 2017 UCBL-IFSTTAR
+% 
+% This file is part of the PIPER Framework
+%
+% The PIPER Framework is free software; you can redistribute it and/or
+% modify it under the terms of the GNU General Public License
+% as published by the Free Software Foundation; either version 2
+% of the License, or (at your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+% 
+% You should have received a copy of the GNU General Public License
+% along with this program; if not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors: 
+% Marc Gardegaront, LBMC, Université Claude Bernard Lyon 1 / IFSTTAR
+% Bertrand Fréchède, LBMC, Université Claude Bernard Lyon 1 / IFSTTAR
+% 
+% This work has received funding from the European Union Seventh Framework 
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+%
+% Contact:
+% www.piper-project.org
+%%
 
 %% Constants
 % For the spline fitting
@@ -284,27 +311,27 @@ else systemC0 = systemRefC0;
 end
 
 %% Check plots n°6
-figure('Name','system before and after transformation + correction for pelvis angle')
-hold on
-systemPlot(system0,20)
-view(3)
-axis equal
+% figure('Name','system before and after transformation + correction for pelvis angle')
+% hold on
+% systemPlot(system0,20)
+% view(3)
+% axis equal
 % systemPlot(systemOrig1,20)
-systemPlot(systemTransf1,20)
-systemPlot(systemRefSacr,20)
+% systemPlot(systemTransf1,20)
+% systemPlot(systemRefSacr,20)
 % systemPlot(systemTransflocalL5,20) % Comment if not present
 % systemPlot(systemRefC0,20) % Comment if not present
-systemPlot(systemSacr,20) % Comment if not present
+% systemPlot(systemSacr,20) % Comment if not present
 % systemPlot(systemC0,20) % Comment if not present
-if exist('systemGlob','var')
-   systemPlot(systemGlob,100);
-end
-if exist('systemGrav','var')
-   systemPlot(systemGrav,100);
-end
-plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
-plot3(Qt1(:,1),Qt1(:,2),Qt1(:,3),'LineWidth',2)
-plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
+% if exist('systemGlob','var')
+%    systemPlot(systemGlob,100);
+% end
+% if exist('systemGrav','var')
+%    systemPlot(systemGrav,100);
+% end
+% plot3(Qt(:,1),Qt(:,2),Qt(:,3),'LineWidth',2)
+% plot3(Qt1(:,1),Qt1(:,2),Qt1(:,3),'LineWidth',2)
+% plot3(Qtransf(:,1),Qtransf(:,2),Qtransf(:,3),'LineWidth',2)
 %% Vertebrae, landmarks, etc. writing
 systemwrite([outdir 'CS.dat'], systemTransf1, systemSacr, systemC0); % Writing the local CS.
 dlmwrite([outdir 'splinePoints.dat'], sampleDist(Qtransf,lengthcurve(Qtransf)/1000)); % Writing of the spline's points to a file.

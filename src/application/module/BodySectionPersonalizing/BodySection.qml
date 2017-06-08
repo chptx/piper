@@ -1,3 +1,27 @@
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
 import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.2
 import QtQuick 2.3
@@ -13,9 +37,6 @@ Item {
     ColumnLayout {
         id: sectionProp
         Layout.fillWidth : true
-        property double value_axialrot: 0;
-        property double value_tilt: 0;
-        property double value_position: 0;
 
         RowLayout {
             id: rowSkin
@@ -49,10 +70,8 @@ Item {
             maxValue: 180
             minValue: -180
             decimals: 1
-            valueComponent: sectionProp.value_axialrot
             onValueFinalized: {
-                sectionProp.value_axialrot = value
-                myBodySectionPersonalizing.setAnglerotationaxe( value)
+                myBodySectionPersonalizing.setAnglerotationaxe(value)
             }
 //            Connections {
 //                target: myBodySectionPersonalizing
@@ -62,15 +81,13 @@ Item {
         SpinSliderComponent {
             id: tiltComp
             title: "Tilt section (-90° <-> 90°)"
-            Layout.fillWidth : true
             incValue: 10
             maxValue: 90
             minValue: -90
             decimals: 1
-            valueComponent: sectionProp.value_tilt
+            implicitWidth: rotationComp.implicitWidth
             onValueFinalized: {
-                sectionProp.value_tilt = value
-                myBodySectionPersonalizing.setAngletilt( value)
+                myBodySectionPersonalizing.setAngletilt(value)
             }
 //            Connections {
 //                target: myBodySectionPersonalizing
@@ -149,8 +166,8 @@ Item {
     Connections {
         target: myBodySectionPersonalizing
         onCurrentComponentChanged: {
-            sectionProp.value_axialrot = myBodySectionPersonalizing.anglerotationaxe
-            sectionProp.value_tilt = myBodySectionPersonalizing.angletilt
+            rotationComp.valueComponent = myBodySectionPersonalizing.anglerotationaxe
+            tiltComp.valueComponent = myBodySectionPersonalizing.angletilt
             angularpositionText.text = myBodySectionPersonalizing.optionAngularPosition
             optionCenterCheck.checked = myBodySectionPersonalizing.optionCenter
             optionMinMaxWidthCheck.checked = myBodySectionPersonalizing.optionMinMaxWidth

@@ -1,4 +1,31 @@
+/*******************************************************************************
+* Copyright (C) 2017 FITT                                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Aditya Chhabra, Sachiv Paruchuri, Dhruv Kaushik,        *
+* Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT)                           *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "VtkDelaunay.h"
+
+#include <vtkDelaunay3D.h>
+
 using namespace std;
 namespace piper {
     namespace contours {
@@ -9,30 +36,24 @@ namespace piper {
     	delaunay_output_mesh->Allocate();
     }
 	//Set VTK Unstructured Grid of points
-	void VtkDelaunay::SetDataForDelaunay(const vector<Node>& node_list)
+	void VtkDelaunay::SetDataForDelaunay(const vector<hbm::Node>& node_list)
     {
-
 		std::cout<< __LINE__ << __FUNCTION__ << std::endl;
 
-        vtkSmartPointer<vtkPoints> points =
-            vtkSmartPointer<vtkPoints>::New();
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 
         // insert Points coordinates
-			points->SetNumberOfPoints(node_list.size());
+		points->SetNumberOfPoints(node_list.size());
 
-			for (auto i = 0; i < node_list.size() ; i++) {
-				double coord[3];
-				coord[0] = node_list[i].getCoordX();
-				coord[1] = node_list[i].getCoordY();
-				coord[2] = node_list[i].getCoordZ();
-				points->SetPoint(i, coord);
-			}
-
-			std::cout<< __LINE__ << __FUNCTION__ << std::endl;
+		for (auto i = 0; i < node_list.size() ; i++) {
+			double coord[3];
+			coord[0] = node_list[i].getCoordX();
+			coord[1] = node_list[i].getCoordY();
+			coord[2] = node_list[i].getCoordZ();
+			points->SetPoint(i, coord);
+		}
         //Set the unstructured mesh
         delaunay_input_mesh->SetPoints(points);
-
-
 	}
 
 //Compute the tets using VTK delaunay.
@@ -44,10 +65,8 @@ namespace piper {
             vtkSmartPointer<vtkDelaunay3D>::New(); 
         delaunay3D->SetInputData(delaunay_input_mesh);
         delaunay3D->Update();
-        std::cout<< __LINE__ << __FUNCTION__ << std::endl;
         //Copy data to the output mesh
         delaunay_output_mesh = delaunay3D->GetOutput();
-
 	}
 
 
@@ -56,7 +75,7 @@ namespace piper {
 
     	std::vector<int> vertices;
         //Output some stats
-        std::cout << "No. of Tets " << delaunay_output_mesh->GetNumberOfCells() << std::endl;
+        std::cout << "Number of tetrahedra: " << delaunay_output_mesh->GetNumberOfCells() << std::endl;
 
         //Get the tet list 
         vtkSmartPointer<vtkCellArray> cellArray =
@@ -93,14 +112,7 @@ namespace piper {
         	double c = idlist.GetId(2);
         }
 #endif
-
-
-
-
     }
-
-
-
 
 }
 

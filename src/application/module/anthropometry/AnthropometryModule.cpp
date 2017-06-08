@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "AnthropometryModule.h"
 
 #include "hbm/Metadata.h"
@@ -132,6 +158,10 @@ namespace piper {
             file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_Snyder_1977/Reference_snyder_withBMI_withGroup.csv");
             snyderDb = true;
         }
+        else if (dbName == "CCTANTHRO")
+        {
+            file.setFileName(piper::octaveScriptDirectoryPath() + "/anthropoPerso/dataBase/Dataset_CCTanthro_2017/Reference_cctanthro_withBMI.csv");
+        }
         if (!file.open(QIODevice::ReadOnly)) {
             pInfo() << file.errorString();
         }
@@ -141,9 +171,23 @@ namespace piper {
             //Read the current line, and split it by ','
             QList<QByteArray> splitedLine = file.readLine().split(',');
 
-            QString firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
-            QString lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
-
+            QString firstOfLine;
+            QString lastOfLine;
+            if (dbName == "CCTANTHRO")
+            {
+                QString firstOfLine2 = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
+                // Convert to Latin unicode characters
+                for (int i = 0; i < firstOfLine2.size(); i++)
+                {
+                    firstOfLine.append(firstOfLine2.at(i).toLatin1());
+                }
+                lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 2).toStdString()); // last element is variable type
+            }
+            else
+            {
+                firstOfLine = QString::fromStdString(splitedLine.at(0).toStdString()); // First element is variable Name
+                lastOfLine = QString::fromStdString(splitedLine.at(splitedLine.size() - 1).toStdString()); // last element is variable type
+            }
             if (lastOfLine.contains("Numeric"))
             {
                 if (snyderDb == false)
@@ -168,13 +212,10 @@ namespace piper {
             }
         }
         if (snyderDb == true)
-        {
             list << SnyderlistG1 << SnyderlistG2 << SnyderlistG3 << SnyderlistG4 << SnyderlistG5 << SnyderlistG6;
-        }
         else
-        {
             list.append(Ansurlist);
-        }
+        
         return list;
     }
 
@@ -192,287 +233,6 @@ namespace piper {
         return result;
     }
 
-    void AnthropometryModule::CreateTargets(QStringList userInputArray)
-    {
-        setOperationSignals(false);
-        Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
-    }
-
-    //Read all data sent from qml user interface, and write it into a csv file as an input for anthropo personalization script
-    void AnthropometryModule::doCreateTargets(QStringList userInputArray)
-    {
-        pInfo() << START << "Generating temporary CSV input file " << (piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv") << " based on the specified input...";
-        //nes of inputArray are paths, and we want to get rid of the "" at the begining of these paths    
-        QStringList currentLine;
-        //Stream declaration to write in a csv file
-        ofstream myfile;
-        //create the csv input file in the piper temp folder
-        myfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::trunc);
-
-        //Go through the array containing user input
-        for (int j = 0; j < userInputArray.size(); j++)
-        {
-            //split the line regarding commas
-            currentLine = userInputArray.at(j).split(",");
-
-            //If the last part of the current line contains a Path, we need to get rid of the "file:///" at the begining of the string paths
-            if (currentLine.last().contains("file:/"))
-            {
-                //Create a QUrl with the path (located after last comma on current line)
-                QUrl url(currentLine.last());
-                //Remove unwanted old path from custom list
-                currentLine.removeLast();
-                //Add the new wanted path in the place of the old one
-                currentLine += url.toLocalFile() + ",,,,,,,,,";
-                //Replace the entire old current line with a line containing the new path 
-                userInputArray[j] = currentLine.join(",");
-            }
-            //write current line into the csv input file
-            myfile << userInputArray.at(j).toStdString() + '\n';
-
-        }
-        myfile.close();
-
-
-        std::string stature("STATURE");
-        std::string weight("WEIGHT");
-        std::string age("AGE");
-        //re read the user input file and get the dataset name
-        ifstream csvfile;
-        csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
-        std::string line, dataset;
-        while (std::getline(csvfile, line)) {
-            istringstream csvStream(line);
-            std::vector<std::string> csvColumn;
-            std::string information;
-            // get selon element
-            getline(csvStream, information, ',');
-            getline(csvStream, information, ',');
-            if (information == "AnthropometricDataset") {
-                getline(csvStream, dataset, ',');
-                if (dataset != "ANSUR") {
-                    stature = "Stature";
-                    weight = "Weight";
-                    age = "Age_in_Years";
-                }
-                break;
-            }
-        }
-        csvfile.close();
-
-
-        // check requirements
-        Metadata const& metadata = Context::instance().project().model().metadata();
-        if ((dataset != "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined() && metadata.anthropometry().age.isDefined()) ||
-            (dataset == "ANSUR" && metadata.anthropometry().weight.isDefined() && metadata.anthropometry().height.isDefined())) {
-            double weightvalue(0.0);
-            double staturevalue(0.0);
-            double agevalue(-1.0);
-            weightvalue = units::convert(metadata.anthropometry().weight.value(), metadata.massUnit() , units::Mass::hg);
-            staturevalue = units::convert(metadata.anthropometry().height.value(), metadata.lengthUnit(), units::Length::mm);
-            if (dataset != "ANSUR") {
-                agevalue = units::convert(metadata.anthropometry().age.value(), metadata.ageUnit(), units::Age::year);
-            }
-            // write another target file, to define relative scaling factors for anthropometric dimensions
-            ofstream myfileHbm;
-            //create the csv input file in the piper temp folder
-            myfileHbm.open(piper::tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv", ios::trunc);
-            //re read the user input file to create a new fake one
-            ifstream csvfile;
-            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
-            std::string line;
-            bool spy = true;
-            while (std::getline(csvfile, line)) {
-                // target file for estimation of dimension for hbm weight and stature
-                std::string HbmDimensionFile = "HbmDimension.ptt";
-                istringstream csvStream(line);
-                std::vector<std::string> csvColumn;
-                std::string information;
-                // get selon element
-                getline(csvStream, information, ',');
-                getline(csvStream, information, ',');
-                if (information == "SampleDir") {
-                    line = "Parameter,SampleDir," + piper::tempDirectoryPath() + "/";
-                    myfileHbm << line << "\n";
-                }
-                else if (information == "Predictor" ) {
-                    if (spy) {
-                        line = "RegressionInformation,Predictor," + stature + ",,,,,,,,,";
-                        myfileHbm << line << "\n";
-                        line = "RegressionInformation,Predictor," + weight + ",,,,,,,,,";
-                        myfileHbm << line << "\n";
-                        if (dataset != "ANSUR") {
-                            line = "RegressionInformation,Predictor," + age + ",,,,,,,,,";
-                            myfileHbm << line << "\n";
-                        }
-                        spy = false;
-                    }
-                }
-                else if (information == "RegressionMatFilename") {
-                    std::string regressionfile;
-                    getline(csvStream, regressionfile, ',');
-                    std::size_t pos = regressionfile.find(".mat");
-                    regressionfile = regressionfile.substr(0, pos) + "_hbm.mat";
-                    line = "RegressionInformation,RegressionMatFilename," + regressionfile + ",,,,,,,,,";
-                    myfileHbm << line << "\n";
-                }
-                else if (information == "SampleOutputType") {
-                    line = "SampleInformation,SampleOutputType,MeanOnly,,,,,,,,,";
-                    myfileHbm << line << "\n";
-                }
-                else if (information == "SampleInputType") {
-                    line = "SampleInformation,SampleInputType,FixedPredictor,,,,,,,,,";
-                    myfileHbm << line << "\n";
-                }
-                else if (information == "SampleOutputPDFType") {
-                    line = "SampleInformation,SampleOutputPDFType,Normal,,,,,,,,,";
-                    myfileHbm << line << "\n";
-                }
-                else if (information == "SampleMeanOnlyXMLFilename") {
-                    line = "SampleInformation,SampleMeanOnlyXMLFilename," + HbmDimensionFile + ",,,,,,,,,";
-                    myfileHbm << line << "\n";
-                }
-                else if (information == "SampleInputValues") {
-                    if (dataset == "ANSUR")
-                        line = "SampleInformation,SampleInputValues," + stature + "," + std::to_string(staturevalue) + "," + weight + "," + std::to_string(weightvalue);
-                    else
-                        line = "SampleInformation,SampleInputValues," + stature + "," + std::to_string(staturevalue) + "," + weight + "," + std::to_string(weightvalue) + "," + age + "," + std::to_string(agevalue);
-                    myfileHbm << line << "\n";
-                }
-                else
-                    myfileHbm << line << "\n";
-            }
-            csvfile.close();
-            myfileHbm.close();
-        }
-
-        // input csv generated, now generate the targets
-        generateTargetFileFromCsvFile();
-        AnthropometryModule::getNumberOfSubject();
-
-        pInfo() << DONE;
-
-    }
-
-    void AnthropometryModule::generateTargetFileFromCsvFile()
-    {
-        QFileInfo inputFromUserCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv");
-        pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
-        if (inputFromUserCsv.exists())
-        {
-            OctaveProcess & op = Context::instance().octaveProcess();
-            //connect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
-            op.setMatlabCompatibleMode(false);
-            op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
-
-            //Octave console output 
-            op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat");
-
-            //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
-            op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
-            //op.setScriptArguments(QStringList() << "D:/mear/Documents/ARCHIVHE/anthropoPersoUserInputSNYDER.csv" << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
-            try {
-                if (!op.executeScript())
-                    pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
-            }
-            catch (std::exception const& e)
-            {
-                pCritical() << e.what();
-                return;
-            }
-            //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
-
-
-
-        }
-        else{
-            pWarning() << "The input file was not found, no files generated!";
-        }
-        pInfo() << DONE;
-
-        //hbm input
-        QFileInfo inputFromHbmCsv = QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv");
-
-        if (inputFromHbmCsv.exists())
-        {
-            pInfo() << START << "Generating current hbm dimensions from " << inputFromHbmCsv.absoluteFilePath().toStdString();
-            OctaveProcess & op = Context::instance().octaveProcess();
-            op.setMatlabCompatibleMode(false);
-            op.setScriptPath("/anthropoPerso/script/ToolsWP3/launchPersoAnthropoFromWP3.m");
-
-            //Octave console output 
-            op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat");
-
-            //First argument of the script: path to the csv input file, then: the path to the anthropometric scripts folder
-            op.setScriptArguments(QStringList() << QString::fromStdString(tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv")/*"D:/mear/Desktop/exampleInputC.csv"*/ << piper::octaveScriptDirectoryPath() + "/anthropoPerso/script");
-            //op.setScriptArguments(QStringList() << "D:/mear/Documents/ARCHIVHE/anthropoPersoUserInputSNYDER.csv" << piper::octaveScriptDirectoryPath() + "/AnthropoPerso/script");
-            try {
-                if (!op.executeScript())
-                    pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
-            }
-            catch (std::exception const& e)
-            {
-                pCritical() << e.what();
-                return;
-            }
-
-            //re read the user input file and get the target file path name
-            ifstream csvfile;
-            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserInput.csv", ios::in);
-            std::string line, targetpath, targetfile;
-            while (std::getline(csvfile, line)) {
-                istringstream csvStream(line);
-                std::vector<std::string> csvColumn;
-                std::string information;
-                // get selon element
-                getline(csvStream, information, ',');
-                getline(csvStream, information, ',');
-                if (information == "SampleDir")
-                    getline(csvStream, targetpath, ',');
-                else if (information == "SampleMeanOnlyXMLFilename")
-                    getline(csvStream, targetfile, ',');
-            }
-            csvfile.close();
-            targetfile = targetpath + "/" + targetfile;
-            TargetList userTarget;
-            userTarget.read(targetfile);
-            //re read the hbm input file and get the target file path name
-            csvfile.open(piper::tempDirectoryPath() + "/anthropoPersoUserHbmInput.csv", ios::in);
-            std::string hbmpath, hbmfile;
-            while (std::getline(csvfile, line)) {
-                istringstream csvStream(line);
-                std::vector<std::string> csvColumn;
-                std::string information;
-                // get selon element
-                getline(csvStream, information, ',');
-                getline(csvStream, information, ',');
-                if (information == "SampleDir")
-                    getline(csvStream, hbmpath, ',');
-                else if (information == "SampleMeanOnlyXMLFilename")
-                    getline(csvStream, hbmfile, ',');
-            }
-            csvfile.close();
-            hbmfile = hbmpath + "/" + hbmfile;
-            TargetList hbmTarget;
-            hbmTarget.read(hbmfile);
-            // map hbm dims
-            std::map<std::string,double> hbmdims;
-            for (auto const& cur : hbmTarget.anthropometricDimension) {
-                hbmdims[cur.name()] = cur.value();
-            }
-            for (auto & cur : userTarget.anthropometricDimension) {
-                if (hbmdims.find(cur.name()) != hbmdims.end()) {
-                    cur.setScale(cur.value() / hbmdims[cur.name()]);
-                }
-            }
-            userTarget.write(targetfile);
-
-            pInfo() << DONE;
-            //disconnect(&op, &OctaveProcess::waitForFinish, this, &AnthropometryModule::getNumberOfSnyderSubject);
-        }
-
-
-    }
 
     //Check if the result folder and his subfolders (/sample & /regression) exists in the anthropoPerso folder
     //If not it creates these folders
@@ -507,38 +267,6 @@ namespace piper {
         return result;
     }
 
-    void AnthropometryModule::extractPredictorsFromRegressionFile(QUrl pathToRegressionFile)
-    {
-        pInfo() << START << "Extracting Predictors from regression file";
-        QFileInfo inputRegressionFile(pathToRegressionFile.toLocalFile());
-
-        // pInfo() << START << "Generating target file from " << inputFromUserCsv.absoluteFilePath().toStdString();
-        if (inputRegressionFile.exists() && inputRegressionFile.isFile())
-        {
-            OctaveProcess & op = Context::instance().octaveProcess();
-            op.setMatlabCompatibleMode(false);
-            op.setScriptPath("/anthropoPerso/script/ToolsWP3/infoRegression.m");
-
-            //Octave console output 
-            op.setStandardOutputFile(QString::fromStdString(tempDirectoryPath("consoleReturns", true)) + "/standardOctaveConsoleOutput.dat", QIODevice::WriteOnly);
-
-            //First argument of the script: path to the regression file, then: the path to the output csvfile that will be created
-            op.setScriptArguments(QStringList() << inputRegressionFile.absoluteFilePath() << QString::fromStdString(tempDirectoryPath() + "/extractedPredictors.csv"));
-            try {
-                if (!op.executeScript())
-                    pInfo() << WARNING << "The Octave script took over " << (MAX_SCRIPT_RUNTIME / 60000.0) << " minutes and still has not finished. It is still running, but it might be faulty. If you know that such long runtime is normal, please wait for the output.";
-            }
-            catch (std::exception const& e) {
-
-                pCritical() << e.what();
-                return;
-            }
-        }
-        else{
-            pWarning() << "The input regression file was not found!";
-        }
-        pInfo() << DONE;
-    }
 
     QList<QVariant> AnthropometryModule::getPredictorListFromCSV()
     {
@@ -642,9 +370,9 @@ namespace piper {
     }
 
     //Function to remove the "file:///" from a qml file path string
-    QString AnthropometryModule::getAbsolutePathFromFile(QString filePath)
+    QString AnthropometryModule::getAbsolutePathFromFile(QUrl filePath)
     {
-        return filePath.remove(0, 8);
+        return filePath.toLocalFile();
     }
 
     QString AnthropometryModule::returnBaseNameWithoutExtension(QString basenameWithExtension)
@@ -661,7 +389,7 @@ namespace piper {
         : previewDone(false)
         , m_targetage(0.0),
         m_setname("")
-    {   
+    {
         m_krigingdisplay.init(&m_kriging, &m_kriging, &Context::instance().display());
         connect(&Context::instance(), &Context::modelChanged, this, &AnthroChildScaling::doInit);
     }
@@ -801,7 +529,7 @@ namespace piper {
             QFile filetarget(outputFilePath);
             // lanuch octave scripth
             ChildScaling myChildScaling;
-            
+
             // read target in outputfile and make association
             if (!myChildScaling.compute(source_age, ageTarget.value(), targetfilepath, controlpointfilepath, outputFilePath) || !infofiletarget.exists()) {
                 pCritical() << "Target control point file is not created, cannot be loaded!";
@@ -877,7 +605,7 @@ namespace piper {
         std::vector<double> &as_skin = ctrlPtCont[m_setname].getAssociationSkin();
         if (as_skin.size() != ctrlPtCont[m_setname].getNbControlPt())
             as_skin.insert(as_skin.begin(), ctrlPtCont[m_setname].getNbControlPt(), 0); // if association does not exist, set it to "associated with bone" for all points
-         for (size_t i = 0; i < ctrlPtCont[m_setname].getNbControlPt(); i++) // read the amount of control points that was in the source
+        for (size_t i = 0; i < ctrlPtCont[m_setname].getNbControlPt(); i++) // read the amount of control points that was in the source
         {
             for (int j = 0; j < 3; j++, scriptResults++)
                 tempCoord[j] = *scriptResults;
@@ -895,7 +623,7 @@ namespace piper {
                 if (it->name() == name + "_skin" || it->name() == name + "_inner") {
                     it = ControlPointTarget.erase(it);
                 }
-            else
+                else
                     it++;
             }
             ControlPoint addtargetSkin;
@@ -1057,7 +785,7 @@ namespace piper {
         if (target.age.size() == 1) {
             if (metadata.anthropometry().age.isDefined())
                 metadata.anthropometry().age.convertToUnit(metadata.ageUnit());
-                metadata.anthropometry().age.setValue(target.age.begin()->value());
+            metadata.anthropometry().age.setValue(target.age.begin()->value());
         }
         std::string curmodel = Context::instance().currentModel().toStdString();
         // reload source control point positions

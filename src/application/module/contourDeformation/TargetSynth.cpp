@@ -1,6 +1,35 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "TargetSynth.h"
-#include "hbm/types.h"
+
 #include "anatomyDB/query.h"
+#include "common/Context.h"
+
+#include <vtkLine.h>
 
 using namespace Eigen;
 using namespace std;
@@ -11,7 +40,6 @@ namespace piper {
 
     TargetSynth::TargetSynth()
     {
-
     }
 
     void TargetSynth::ComputeJointAngleFromTarget()
@@ -254,17 +282,9 @@ namespace piper {
                 //Get all the targets of a BR together
                 m_bone_targets[parent_bony_ent].push_back(*it);
                 pDebug() << parent_bony_ent;
-
-
              }
-
          }
-
-
      }
-
-
-
 
      void TargetSynth::ComputeBREntityMap()
      {
@@ -280,10 +300,7 @@ namespace piper {
                  //Take immediate parent and push it to map, may be this is not corresponding to contourCL ??
                  m_br_bones[hierarchy[0]].push_back(it->first);
              }
-
          }
-
-
      }
 
      void TargetSynth::LogBRTargets( map<string,vector<string>> mymap)

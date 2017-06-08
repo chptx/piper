@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak, Thomas Dupeux (UCBL-Ifsttar)               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef KRIGING_DEFORMATION
 #define KRIGING_DEFORMATION
 
@@ -6,20 +29,14 @@
 
 #include <vtkSurfaceDistance/vtkSurfaceDistance.h>
 
-#ifdef _OPENMP
-#include "omp.h"
-#endif
-
-using namespace Eigen;
-
 class KrigingDeformation {
 public :
     enum class KernelType { euclidian, geodesic } ;
     enum class SolverType { partialPivLU , fullPivLU, sparseLU } ;
   //  enum class MatrixType { dense, sparse } ;
 
-    KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt);
-    KrigingDeformation (std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
+    KrigingDeformation (std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt);
+    KrigingDeformation (std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight);
     
     /// <summary>
     /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
@@ -31,8 +48,8 @@ public :
     /// of the points in this mesh. If the _GEODESIC_CHOSENPOINTS pointData vtkBitArray is specified, only the marked points are taken into account -
     /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
     /// points in the mesh must match the number of source control points.</param>
-    KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
-        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt,
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
@@ -43,7 +60,7 @@ public :
     /// of the points in this mesh. If the _GEODESIC_CHOSENPOINTS pointData vtkBitArray is specified, only the marked points are taken into account -
     /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
     /// points in the mesh must match the number of source control points.</param>
-    KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
     //~KrigingDeformation()
 
     /// <summary>
@@ -55,20 +72,20 @@ public :
 
     // resets the systems without having to call a new constructor
     bool FillSystemMatrixDense();
-    bool FillSystemMatrixDense(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr<MatrixXd > destCtrlPt);
-    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, std::shared_ptr< ArrayXd > ctrlPtWeight);
-    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
-    bool FillSystemMatrixDense(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
-        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    bool FillSystemMatrixDense(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt);
+    bool FillSystemMatrixDense(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight);
+    bool FillSystemMatrixDense(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    bool FillSystemMatrixDense(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt,
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
 
     bool SolveSystemMatrixDense();
     void ClearSystemMatrix();
     //FillSystemMatrixSparse()
     //FillSystemMatrixSparse(const Ref<const MatrixXd>& srcCtrlPt, const Ref<const MatrixXd>& destCtrlPt)
 
-    bool ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh, int srcOffset, int destOffset, int subsetSize);
-    bool ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMesh, std::shared_ptr< MatrixXd > destMesh);
-    bool ApplyDeformationDense(std::shared_ptr<MatrixXd > meshIO);
+    bool ApplyDeformationDense(std::shared_ptr<Eigen::MatrixXd> srcMesh, std::shared_ptr<Eigen::MatrixXd> destMesh, int srcOffset, int destOffset, int subsetSize);
+    bool ApplyDeformationDense(std::shared_ptr<Eigen::MatrixXd> srcMesh, std::shared_ptr<Eigen::MatrixXd> destMesh);
+    bool ApplyDeformationDense(std::shared_ptr<Eigen::MatrixXd> meshIO);
     //ApplyDeformationSparse()
 
     //SetNugget()
@@ -78,8 +95,8 @@ public :
     void SetSolverType(SolverType solverType);
     SolverType GetSolverType();
 
-    void setCtrlPtWeight(std::shared_ptr<ArrayXd> ctrlPtWeight);
-    std::shared_ptr<const ArrayXd> getCtrlPtWeight();
+    void setCtrlPtWeight(std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight);
+    std::shared_ptr<const Eigen::ArrayXd> getCtrlPtWeight();
 
     void SetAutoRemoveDupl(bool autoremove) { this->autoRemoveCtrlPtDuplicates = autoremove; }
     void SetMinDuplDistance(double mindistance) { this->minDuplicationDist = mindistance; }
@@ -87,8 +104,8 @@ public :
 //    void SetMatrixType(MatrixType matrixType);
  //   MatrixType GetMatrixType();
 
-    std::shared_ptr<const MatrixXd> GetSystemMatrix();
-    std::shared_ptr<const MatrixXd> GetSolutionMatrix();
+    std::shared_ptr<const Eigen::MatrixXd> GetSystemMatrix();
+    std::shared_ptr<const Eigen::MatrixXd> GetSolutionMatrix();
 protected:
     bool initCtrlPt();
     bool verifyCtrlPtAreDistinct();
@@ -106,10 +123,10 @@ protected:
 
     //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
     //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
-    std::shared_ptr<MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
-    std::shared_ptr<MatrixXd>  _systemMatEuclid, _systemMatGeodesic, _solutionMat, _deformationGeodesicMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
-    std::shared_ptr<ArrayXd> _ctrlPtWeightArray;
-    MatrixXd _systDestCtrlPt;
+    std::shared_ptr<Eigen::MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
+    std::shared_ptr<Eigen::MatrixXd>  _systemMatEuclid, _systemMatGeodesic, _solutionMat, _deformationGeodesicMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
+    std::shared_ptr<Eigen::ArrayXd> _ctrlPtWeightArray;
+    Eigen::MatrixXd _systDestCtrlPt;
     // SparseMatrix<double> systemMatSparse;
     // SparseLU<SparseMatrix<double> > solverSparseLU;
 

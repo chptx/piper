@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "common/Context.h"
 
 #include <QObject>
@@ -21,7 +47,7 @@ class TableParameterModel : public QAbstractListModel
     Q_OBJECT
 public:
 	TableParameterModel( QObject *parent = 0): QAbstractListModel (parent) {}
-	TableParameterModel(std::map<std::string, double>& listnames, QObject *parent = 0);
+    TableParameterModel(std::map<std::string, std::vector<double>>& listnames, QObject *parent = 0);
 	//implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
     int rowCount(const QModelIndex &parent) const;
@@ -40,10 +66,11 @@ public:
 	Qt::ItemFlags flags(const QModelIndex &index) const;
 
 
-	void construct( std::map<std::string, double> mapvalues);
+	void construct( std::map<std::string, std::vector<double>> mapvalues);
 	void clear();
 	//private:
     QList<ModelParameterItem*> items;
+    std::map<std::string, std::vector<double>> m_mapvalues;
 };
 
 
@@ -70,7 +97,7 @@ void doInitscaling();
 signals:
     void modelChanged();
 private:
-    std::map<std::string, double> m_scalefactor;
+    std::map<std::string, std::vector<double>> m_scalefactor;
     TableParameterModel* m_tablemodel;
 
     //void setOperationSignals(bool modelScaled);

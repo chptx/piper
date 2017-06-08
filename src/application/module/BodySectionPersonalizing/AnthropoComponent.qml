@@ -1,3 +1,27 @@
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
 import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.2
 import QtQuick 2.3
@@ -20,9 +44,6 @@ ModuleToolWindow
     property BodySectionPersonalizing myBodySectionPersonalizing
     property AnthropoModelDisplay _myAnthropoModelDisplay
     property MessageDialog _warningDialog
-
-    property double _used_Bone
-    property double _used_Skin
 
     property string currentsegment: ""
 
@@ -138,7 +159,6 @@ ModuleToolWindow
         GroupBox {
             id: compGroupParent
             checkable: true
-            property double value_position: 0.0;
             Layout.columnSpan: 2
             Layout.fillWidth : true
             flat: false
@@ -165,10 +185,8 @@ ModuleToolWindow
                     maxValue: 1
                     minValue: 0
                     decimals: 2
-                    valueComponent: compGroupParent.value_position
                     onValueFinalized: {
                         if (myBodySectionPersonalizing !== null) {
-                            compGroupParent.value_position = value
                             myBodySectionPersonalizing.currentComponentPosition = value
                         }
                     }
@@ -208,9 +226,7 @@ ModuleToolWindow
                     minValue: 0.0
                     decimals: 1
                     updateValueWhileDragging: true
-                    valueComponent: _used_Bone
                     onValueFinalized: {
-                        _used_Bone = value
                         myBodySectionPersonalizing.setUseBone( value)
                     }
                 }
@@ -223,10 +239,8 @@ ModuleToolWindow
                     maxValue: 1.0
                     minValue: 0.0
                     decimals: 1
-                    valueComponent: _used_Skin
                     updateValueWhileDragging: true
                     onValueFinalized: {
-                        _used_Skin = value
                         myBodySectionPersonalizing.setUseSkin( value)
                     }
                 }
@@ -247,10 +261,6 @@ ModuleToolWindow
             }
         }
 
-
-
-
-
         Connections {
             target: myBodySectionPersonalizing
             onCurrentComponentChanged: {
@@ -259,10 +269,10 @@ ModuleToolWindow
                 compCenterCheck.checked = myBodySectionPersonalizing.centerScaleOnParent
                 compCenterCheck.enabled = myBodySectionPersonalizing.currentComponentParent !== "none"
                 compGroupParent.checked = myBodySectionPersonalizing.isDefinedFromParent
-                compGroupParent.value_position = myBodySectionPersonalizing.currentComponentPosition
+                positionComp.valueComponent = myBodySectionPersonalizing.currentComponentPosition
                 compCpParent.checked = myBodySectionPersonalizing.controlPointOnParent
-                _used_Bone = myBodySectionPersonalizing.useBone
-                _used_Skin = myBodySectionPersonalizing.useSkin
+                usedBoneComp.valueComponent = myBodySectionPersonalizing.useBone
+                usedSkinComp.valueComponent = myBodySectionPersonalizing.useSkin
                 if (currentsegment !== myBodySectionPersonalizing.currentComponent) {
                     currentsegment = myBodySectionPersonalizing.currentComponent
                     if (myBodySectionPersonalizing.isCurrentSegment()) {
@@ -271,14 +281,9 @@ ModuleToolWindow
                     else {
                         compGroupProp.sourceComponent = bodysectionProperties
                     }
-
                 }
             }
         }
-
-
-
-
     }
 
 

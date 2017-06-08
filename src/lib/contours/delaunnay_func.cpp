@@ -1,14 +1,42 @@
+/*******************************************************************************
+* Copyright (C) 2017 FITT                                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Aditya Chhabra, Sachiv Paruchuri, Dhruv Kaushik,        *
+* Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT)                           *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "delaunnay_func.h"
-#include <iostream>
+
 using namespace std;
 using namespace piper::hbm;
 namespace piper {
 	namespace contours {
 
 
-		DelaunnayFunc::DelaunnayFunc()
+		DelaunnayFunc::DelaunnayFunc(std::string tetGenDir)
 		{
-
+            #ifdef WIN32
+                tetGenPath = "\"" + tetGenDir + "/TetGenv.exe\" "; // enclosed in quotation marks to handle correctly paths with spaces
+            #else
+                tetGenPath = "\"" + tetGenDir + "/TetGenv\" ";
+            #endif
 		}
 
 		double DelaunnayFunc::tet_volume(tet_element tet){
@@ -30,11 +58,7 @@ namespace piper {
 //			string command("TetGen.exe ");
 			std::cout << __FUNCTION__ << std::endl;
 
-			#ifdef WIN32
-			string command("TetGenv.exe ");
-			#else
-			string command("./TetGenv ");
-			#endif
+			string command(tetGenPath);
 			command += fileName;
 			ofstream data("Command.txt");
 			data << command << std::endl;

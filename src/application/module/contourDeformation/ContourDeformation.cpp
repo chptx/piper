@@ -1,5 +1,33 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "ContourDeformation.h"
 #include "lib/hbm/VtkSelectionTools.h"
+#include "common/helper.h"
+
 #define LEFT_KNEE_FLEXION_MIN 
 #define LEFT_KNEE_FLEXION_MAX
 #define RIGHT_KNEE_FLEXION_MIN
@@ -18,12 +46,17 @@
 #define RIGHT_ELBOW_FLEXION_MAX
 
 using namespace std;
-using namespace piper::contourdeformation;
+using namespace piper::contours;
+using namespace piper::hbm;
+using namespace Eigen;
+
 namespace piper {
 	namespace contourdeformation {
 
 #pragma region Display
-		ContourDeformation::ContourDeformation(){
+		ContourDeformation::ContourDeformation() :
+            main_repo(QCoreApplication::applicationDirPath().toStdString())
+        {
 			tmpPath = tempDirectoryPath("contourdeform", true);
 		}
 
@@ -32,11 +65,7 @@ namespace piper {
 		void ContourDeformation::displayModel(){
 			modelDisplay(3);
 
-			rw = Context::instance().display().GetRenderWindow();
-			renderer = rw->GetDefaultRenderer();
-
-			actors = Context::instance().display().GetDisplayActors();
-			(*actors)["full_model"]->GetProperty()->SetOpacity(0.0);
+            Context::instance().display().SetObjectOpacity("full_model", 0);
 		}
 #pragma endregion
 
@@ -380,7 +409,6 @@ namespace piper {
 			}
 			map.insert(QString::fromStdString(br->name), QVariant(list));
 
-			//std::cout << endl << "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@";
 			while (!bodyRegions.empty()){
 				br = bodyRegions.top();
 				bodyRegions.pop();
@@ -3311,7 +3339,7 @@ namespace piper {
 			}
 		}
 
-		//		ACROMION_HT – SCYE_CIRC_OVER_ACROMION / pi
+		//		ACROMION_HT â€“ SCYE_CIRC_OVER_ACROMION / pi
 
 
 
@@ -3464,18 +3492,16 @@ namespace piper {
 				false, false, false, false, false);
 		}
 
-		void ContourDeformation::ui_drawSpline(double p0x, double p0y, double p0z, double p1x, double p1y, double p1z, double t1x, double t1y, double t1z, double t2x, double t2y, double t2z){
+		void ContourDeformation::ui_drawSpline(double p0x, double p0y, double p0z, double p1x, double p1y,
+            double p1z, double t1x, double t1y, double t1z, double t2x, double t2y, double t2z){
 			std::cout << "ui_drawSpline called ";
-			std::cout << "1";
-			piper::ContourGen* pskeleton = ContourGen::getInstance();
+			ContourGen* pskeleton = ContourGen::getInstance();
 			pskeleton->Init();
-			std::cout << "2";
 			MatrixXd splineMatrix(4, 3);
 			splineMatrix << p0x, p0y, p0z,
 				p1x, p1y, p1z,
 				t1x, t1y, t1z,
 				t2x, t2y, t2z;
-			std::cout << "3";
 			std::cout << "Calling drawSpline";
 			pskeleton->drawSpline(splineMatrix);
 

@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "VtkDisplay.h"
 #include "logging.h"
 
@@ -667,7 +693,7 @@ namespace piper {
 		else if (model->GetDataObjectType() == VTK_POLY_DATA)
 		{
             vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-			mapper->SetInputDataObject((vtkPolyData *)model);
+			mapper->SetInputDataObject(vtkPolyData::SafeDownCast(model));
 			actor->SetMapper(mapper);
 		}
 
@@ -696,6 +722,7 @@ namespace piper {
                 mapper->SetMaskArray(maskArrayName.data());
             }
             actor->SetFEModelWithLandmarkInfo(parentContainingLandmarkInfo);
+            actor->SetIsGroupOfPoints(true);
             AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
         }
         else // legacy code - but picking on this will not work (user has been warned during the render window creation)!
@@ -726,6 +753,7 @@ namespace piper {
 
             AddVtkPointSet(appender->GetOutput(), name, persistent, activeIn, isPickable, resetCamera);
             actors[name]->SetFEModelWithLandmarkInfo(parentContainingLandmarkInfo);
+            actors[name]->SetIsGroupOfPoints(true);
         }
     }
 
@@ -978,6 +1006,8 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            if (pickedActor->GetIsGroupOfPoints())
+                return; // do not process point-only actors
             vtkPointSet *data = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
             // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -1032,6 +1062,8 @@ namespace piper {
         {
             // find the actor to which the cell belongs and turn on coloring by selection for it
             vtkSmartPointer<VtkDisplayActor> pickedActor = VtkDisplayActor::SafeDownCast(rw->scenePicker->GetPixelInformation((unsigned int *)pickPosition).Prop); // the parent prop
+            if (pickedActor->GetIsGroupOfPoints())
+                return; // do not process point-only actors
             vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
             // if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -1119,7 +1151,7 @@ namespace piper {
             {
                 if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
                 {
-                    if (selectCells && it->second->GetOriginalDataSet()->GetNumberOfCells() > 0)
+                    if (selectCells && !it->second->GetIsGroupOfPoints())
                         deselectCells(it->second);
                     if (selectPoints)
                         deselectPoints(it->second);
@@ -1153,7 +1185,7 @@ namespace piper {
                 st->SetInputData(actor->GetOriginalDataSet());
                 st->Update();
                 // update the information about number of selected cells and points
-                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
+                if (selectCells && !actor->GetIsGroupOfPoints())
                 {
                     vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
                     int counter = 0;
@@ -1179,7 +1211,7 @@ namespace piper {
                 }
                 actor->GetOriginalDataSet()->Modified();
                 actor->GetMapper()->Update();
-                if (selectCells && actor->GetOriginalDataSet()->GetNumberOfCells() > 0)
+                if (selectCells && !actor->GetIsGroupOfPoints())
                     highlightElementsByScalars(actor, SELECTED_PRIMITIVES, false);
                 if (selectPoints)
                 {
@@ -1428,7 +1460,7 @@ namespace piper {
     {
         for (auto it = actors.begin(); it != actors.end(); it++)
         {
-            if (it->second->HasSelectedPoints() && ((it->second->GetDisplayMode() & currentDisplayMode) != 0))
+            if (it->second->HasSelectedPoints() && ((it->second->GetDisplayMode() & currentDisplayMode) != 0) && !it->second->GetIsGroupOfPoints())
             {
                 vtkSelectionTools::SelectCellsByPoints(it->second->GetOriginalDataSet());
 
@@ -1466,11 +1498,12 @@ namespace piper {
 	{
 		std::vector <std::string> selectedActorNames = GetSelectedActorNames();
 		if (selectedActorNames.size() > 0){
-			for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it){
-				actors[*it];
-
+			for (auto it = selectedActorNames.begin(); it != selectedActorNames.end(); ++it)
+            {
 				// find the actor to which the cell belongs and turn on coloring by selection for it
 				vtkSmartPointer<VtkDisplayActor> pickedActor = actors[*it];
+                if (pickedActor->GetIsGroupOfPoints())
+                    return; // do not process point-only actors
 				vtkPointSet *renderedData = vtkPointSet::SafeDownCast(pickedActor->GetMapper()->GetInput()); // get the dataset that was rendered
 
 				// if the dataset has "originalCellIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -2000,6 +2033,20 @@ namespace piper {
         if (actor != NULL)
         {
             vtkMapper *actorsMapper = actor->GetMapper();
+            if (usePointData)
+            {
+                if (!actorsMapper->GetInput()->GetPointData()->HasArray(scalarArrayName.data()))
+                    return;
+                actorsMapper->SetScalarModeToUsePointData();
+                actorsMapper->GetInput()->GetPointData()->SetActiveScalars(scalarArrayName.data());
+            }
+            else
+            {
+                if (!actorsMapper->GetInput()->GetCellData()->HasArray(scalarArrayName.data()) || actor->GetIsGroupOfPoints())
+                    return;
+                actorsMapper->SetScalarModeToUseCellData();
+                actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
+            }
             if (lut == NULL) // if lut has not been specified create a new default one
             {
                 // ...set a lut with not-selected (0) color as the current color of the object and selected (1) as the color of selection
@@ -2009,16 +2056,6 @@ namespace piper {
                     actor->GetProperty()->GetDiffuseColor()[2],
                     1, highlights._p_colorOfSelection); // set alpha of the colors as one and use the current alpha as the opacity of the whole model
                 lut->SetAlpha(actor->GetProperty()->GetOpacity());
-            }
-            if (usePointData)
-            {
-                actorsMapper->SetScalarModeToUsePointData();
-                actorsMapper->GetInput()->GetPointData()->SetActiveScalars(scalarArrayName.data());
-            }
-            else
-            {
-                actorsMapper->SetScalarModeToUseCellData();
-                actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
             }
             actor->GetProperty()->SetOpacity(lut->GetAlpha());
             actorsMapper->SetLookupTable(lut); // use the specified one
@@ -2087,8 +2124,6 @@ namespace piper {
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
                 return;
         }
-        //Update the scene
-        rw->Render();
     }
 
     void VtkDisplay::RemoveNonpersistentActors()
@@ -2320,7 +2355,6 @@ namespace piper {
                 SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::NODES, false, true));
         case 8:
-            rw->GetDefaultRenderer()->GetActiveCamera()->SetParallelProjection(true);
             if (!useParallelProjection)
                 SetUseParallelProjection(true);
             return QString::fromStdString(style->SetPickingType(SELECTION_TARGET::ELEMENTS, false, true));

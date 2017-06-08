@@ -157,7 +157,7 @@ There are different targets \e types :
 - <b>frame to frame</b> the 3d transformation, translation [x,y,z] and rotation vector [rx,ry,rz] between two frames. A subset of [x,y,z,rx,ry,rz] can be specified
 - <b>landmark</b> the coordinates of a \ref secFrameworkMetadataLandmark, a subset of [x,y,z] can be specified
 - <b>Control Point</b> the target coordinates of a \ref secFrameworkMetadataInteractiveControlPoint
-- <b>Body Dimension</b> the dimension of a body section (can be a width, a depth of a circumference), or body segment (length). see \ref modulebodysection.
+- <b>Body Dimension</b> the dimension of a body section (can be a width, a depth of a circumference), or body segment (length). see \ref modulescalingconstr.
 
 Targets are stored in <em>target lists</em>. Modules or external scripts can create <em>target lists</em>, that can in turn be loaded later in the same or in another module to drive the process. Target lists can be exported/imported to/from xml files (.ptt extention).
 

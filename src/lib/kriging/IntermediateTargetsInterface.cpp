@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak, Thomas Dupeux (UCBL-Ifsttar)               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "IntermediateTargetsInterface.h"
 
 #include "anatomyDB/query.h"
@@ -5,12 +28,32 @@
 #include <vtkPointData.h>
 #include <vtkKdTreePointLocator.h>
 #include <vtkMath.h>
+#include <vtkSelectEnclosedPoints.h>
+
+#define PIPER_DOMAIN_DECOMP_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to master, only for debugging
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+#define PIPER_DOMAIN_DECOMP_DEBUGVISperdomain 0
+#define PIPER_DOMAIN_DECOMP_DEBUGVISdomainOverview 1
+#define PIPER_DOMAIN_DECOMP_DEBUGVISallPointsInside 0
+#define PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes 0
+#include <vtkOpenGLActor.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkProperty.h>
+#include <vtkRenderWindow.h>
+#include <vtkRenderWindowInteractor.h>
+#include <vtkRenderer.h>
+#include <vtkGlyph3DMapper.h>
+#include <vtkSphereSource.h>
+#include <vtkInteractorStyleTrackballCamera.h>
+#include <vtkDataSetSurfaceFilter.h>
+#endif
 
 using namespace piper::hbm;
 using namespace Eigen;
 
 namespace piper
 {
+
     IntermediateTargetsInterface::IntermediateTargetsInterface(HumanBodyModel* hbmref) : m_hbm(hbmref)
     {
 
@@ -24,7 +67,15 @@ namespace piper
     void IntermediateTargetsInterface::setRefHBM(piper::hbm::HumanBodyModel* hbmref)
     {
         m_hbm = hbmref;
+        inverseNid.clear();
+        m_domains.clear();
         sourcesReset();
+    }
+
+    void IntermediateTargetsInterface::setMessageFunctions(std::function<void(std::string const&)> infoMessage, std::function<void(std::string const&)> warningMessage)
+    {
+        m_infoLog = infoMessage;
+        m_warningLog = warningMessage;
     }
 
     void IntermediateTargetsInterface::resetKrigingInterface()
@@ -34,6 +85,8 @@ namespace piper
         m_decimationValid = false;
         m_nuggetsValid = false;
         m_skinAndBonesTargetPoints = NULL;
+        m_cpSkinTarget.clear();
+        m_cpBonesTarget.clear();
     }
 
     void IntermediateTargetsInterface::sourcesReset()
@@ -49,6 +102,11 @@ namespace piper
         m_cpBonesTarget.clear();
         m_cpSkinTarget.clear();
         resetKrigingInterface();
+    }
+
+    bool IntermediateTargetsInterface::getSourcesAreLoaded()
+    {
+        return !(m_cpBonesSource.empty() && m_cpSkinSource.empty());
     }
 
     void IntermediateTargetsInterface::setControlPoints(InteractionControlPoint &cpsSource, InteractionControlPoint &cpsTarget)
@@ -97,10 +155,8 @@ namespace piper
     void IntermediateTargetsInterface::setTargetControlPoints(InteractionControlPoint &cpsTarget)
     {
         resetKrigingInterface();
-        m_cpBonesTarget.clear();
-        m_cpSkinTarget.clear();
         std::vector<double> &as_bones = cpsTarget.getAssociationBones();
-        std::vector<double> &as_skin = cpsTarget.getAssociationBones();
+        std::vector<double> &as_skin = cpsTarget.getAssociationSkin();
         VCoord coordsTarget;
         cpsTarget.getCoordControlPoint(m_hbm->fem(), coordsTarget);
         for (size_t i = 0; i < coordsTarget.size(); i++)
@@ -132,6 +188,11 @@ namespace piper
         return m_deciRadius;
     }
 
+    double IntermediateTargetsInterface::getNuggetRadius()
+    {
+        return m_nuggetRadius;
+    }
+
     double IntermediateTargetsInterface::getDecimationDeviation()
     {
         return m_deciDeviation;
@@ -147,9 +208,18 @@ namespace piper
         }
     }
 
+    void IntermediateTargetsInterface::setNuggetRadius(double radius)
+    {
+        if (radius != m_nuggetRadius)
+        {
+            m_nuggetRadius = radius;
+            m_nuggetsValid = false;
+        }
+    }
+
     void IntermediateTargetsInterface::setDecimationDeviation(double deviation)
     {
-        if (deviation != m_deciRadius)
+        if (deviation != m_deciDeviation)
         {
             m_deciDeviation = deviation;
             m_decimationValid = false;
@@ -204,6 +274,10 @@ namespace piper
         return m_useDefaultNugget;
     }
 
+    void IntermediateTargetsInterface::setSplitBoxOverlap(double overlap)
+    {
+        m_splitBoxOverlap = overlap;
+    }
 
     void IntermediateTargetsInterface::setGeoDistancePrecision(double precision)
     {
@@ -239,12 +313,24 @@ namespace piper
         m_UseSkinThreshold = threshold;
     }
 
+    void IntermediateTargetsInterface::setUseIntermediateDomains(bool flag)
+    {
+        if (m_intermUseDomains != flag)
+        {
+            m_intermUseDomains = flag;
+            m_nuggetsValid = false;
+            m_decimationValid = false;
+        }
+    }
+
     void IntermediateTargetsInterface::setFixBones(bool fix)
     {
         if (fix != m_fixBones)
         {
             m_fixBones = fix;
             m_bonesTransValid = false;
+            m_decimationValid = false;
+            m_nuggetsValid = false;
         }
     }
 
@@ -275,6 +361,7 @@ namespace piper
             }
             m_skinTransformed.clear();
             m_skinTransformed.makeCopy(m_skinSource);
+            m_infoLog("Scaling skin...");
             if (m_useGeodesicSkin)
                 m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
             else
@@ -338,20 +425,15 @@ namespace piper
         if (m_intermUseBones && !smartNuggets.empty() && !m_useDefaultNugget)
         {
             vtkSmartPointer<vtkDoubleArray> nuggetMap = vtkSmartPointer<vtkDoubleArray>::New();
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
-            nuggetMap->SetNumberOfTuples(nid->GetNumberOfTuples());
+            nuggetMap->SetNumberOfTuples(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetNumberOfPoints());
             nuggetMap->SetNumberOfComponents(1);
             nuggetMap->SetName(_PIPER_NUGGET_MAP);
             nuggetMap->FillComponent(0, 1);
-            std::map<Id, vtkIdType> inverseNid;
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-                inverseNid[nid->GetValue(i)] = i;
             size_t i = 0;
             for (NodePtr n : m_bonesTransformed)
             {
-                vtkIdType id = inverseNid[n->getId()];
                 if (!mapRejected[i])
-                    nuggetMap->SetValue(id, smartNuggets[i]);
+                    nuggetMap->SetValue(inverseNid[n->getId()], smartNuggets[i]);
                 i++;
             }
             return nuggetMap;
@@ -364,14 +446,10 @@ namespace piper
         if (m_intermUseBones && m_decimationValid)
         {
             vtkSmartPointer<vtkBitArray> deciMap = vtkSmartPointer<vtkBitArray>::New();
-            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
-            deciMap->SetNumberOfTuples(nid->GetNumberOfTuples());
+            deciMap->SetNumberOfTuples(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetNumberOfPoints());
             deciMap->SetNumberOfComponents(1);
             deciMap->SetName(_PIPER_DECIMATION_MAP);
             deciMap->FillComponent(0, IS_PRIMITIVE_SELECTED);
-            std::map<Id, vtkIdType> inverseNid;
-            for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-                inverseNid[nid->GetValue(i)] = i;
             size_t i = 0;
             for (NodePtr n : m_bonesTransformed)
             {
@@ -388,27 +466,27 @@ namespace piper
     boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> IntermediateTargetsInterface::getScaledBones()
     {
         boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> ret;
-        vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
-        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *entities = m_hbm->fem().getFEModelVTK()->getVTKEntityMesh();
-        // use the same points array for all bones
-        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-        points->DeepCopy(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-        std::map<Id, vtkIdType> inverseNid;
-        for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
-            inverseNid[nid->GetValue(i)] = i;
-        for (NodePtr n : m_bonesTransformed)
-            points->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-        for (auto &ent : *entities)
+        if (m_bonesTransValid)
         {
-            if (anatomydb::isBone(ent.first))
+            boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *entities = m_hbm->fem().getFEModelVTK()->getVTKEntityMesh();
+            // use the same points array for all bones
+            vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+            points->DeepCopy(m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
+            for (NodePtr n : m_bonesTransformed)
+                points->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
+            for (auto &ent : *entities)
             {
-                vtkSmartPointer<vtkUnstructuredGrid> e = vtkSmartPointer<vtkUnstructuredGrid>::New();
-                e->ShallowCopy(ent.second);
-                e->SetPoints(points);
-                ret[ent.first] = e;
+                if (anatomydb::isBone(ent.first))
+                {
+                    vtkSmartPointer<vtkUnstructuredGrid> e = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                    e->ShallowCopy(ent.second);
+                    e->SetPoints(points);
+                    ret[ent.first] = e;
+                }
             }
         }
         return ret;
+
     }
 
     void IntermediateTargetsInterface::scaleBones()
@@ -417,7 +495,12 @@ namespace piper
         {
             if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
             {
-                VId boneNodeIds = m_hbm->findBoneNodes(true, false, true); // let's use only the surface of the bones, i.e. only 2D elements
+                inverseNid.clear();
+                vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid"));
+                for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
+                VId boneNodeIds = m_hbm->findBoneNodes(true, false, false);
                 std::map<Id, bool> boneNodesMap;
                 for (Id id : boneNodeIds)
                     boneNodesMap[id] = true;
@@ -434,13 +517,14 @@ namespace piper
             if (!m_fixBones)
             {
                 initDeformation(false);
+                m_infoLog("Scaling bones...");
                 m_krigingEuclidBones.applyDeformation(m_bonesSource, &m_bonesTransformed);
             }
             m_bonesTransValid = true;
         }
     }
 
-    void IntermediateTargetsInterface::preprocessSmartKriging()
+    void IntermediateTargetsInterface::preprocessIntermediates()
     {
         if (m_skinAndBonesPointsSrc == NULL || m_skinAndBonesTargetPoints == NULL)
         {
@@ -458,27 +542,112 @@ namespace piper
                 m_bonesSource.clear();
                 m_bonesTransformed.clear();
             }
-            vtkIdType id = 0;
             if (m_skinAndBonesPointsSrc == NULL)
             {
                 // we have to create a vtk representation for the bone nodes
                 m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
                 m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
-                for (NodePtr &n : m_bonesSource)
-                    m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                for (NodePtr &n : m_skinSource)
-                    m_skinAndBonesPointsSrc->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+
+                vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
+                vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+                vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+                if (inverseNid.empty()) // it could have already been created in scaleBones
+                {
+                    inverseNid.clear();
+                    for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                        inverseNid[nid->GetValue(i)] = i;
+                }
+                vtkIdType id = 0;
+                vtkIdToCPIndex.clear();
+                for (NodePtr n : m_bonesSource)
+                {
+                    m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                    vtkIdToCPIndex[inverseNid[n->getId()]] = id++;
+                }
+                for (NodePtr n : m_skinSource)
+                {
+                    m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                    vtkIdToCPIndex[inverseNid[skinNid->GetValue(n->getId())]] = id++;
+                }
+
+                hbmDomainDecomposition();
+
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                cpHolder->SetPoints(m_skinAndBonesPointsSrc);
+                m_mainDomain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                m_mainDomain.CPLocatorSource->SetDataSet(cpHolder);
+                m_mainDomain.CPLocatorSource->BuildLocator();
+
+                // create control point locators for domains - used by both nugget computation and decimation
+                for (HBMKrigingDomain &domain : m_domains)
+                {
+                    if (m_domains.size() == 1)
+                        domain.CPLocatorSource = m_mainDomain.CPLocatorSource;
+                    else
+                    {
+                        cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                        // create a subset of points of the domain points that contain only points that are potential control points
+                        vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkSmartPointer<vtkIdTypeArray>::New(); // map indices of the reduced domain pointset (that contain only CPs) directly to the global CP index
+                        domToGlobalCP->SetNumberOfComponents(1);
+                        vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
+                        vtkSmartPointer<vtkIdTypeArray> origPoints = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                        for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
+                        {
+                            auto iter = vtkIdToCPIndex.find(origPoints->GetValue(i));
+                            if (iter != vtkIdToCPIndex.end()) // this node is a control node (candidate)
+                            {
+                                p->InsertNextPoint(domain.pointsInDomain->GetPoint(i));
+                                domToGlobalCP->InsertNextValue(iter->second);
+                            }
+                        }
+                        cpHolder->SetPoints(p);
+                        domToGlobalCP->SetName(ORIGINAL_POINT_IDS);
+                        cpHolder->GetPointData()->AddArray(domToGlobalCP);
+
+                        domain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                        domain.CPLocatorSource->SetDataSet(cpHolder);
+                        domain.CPLocatorSource->BuildLocator();
+                    }
+                }
             }
             // create also the target points
             m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
             m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
-            id = 0;
+            vtkIdType id = 0;
             // write down target positions to the target mesh
-            for (std::shared_ptr<Node> n : m_bonesTransformed)
+            for (NodePtr n : m_bonesTransformed)
                 m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            for (std::shared_ptr<Node> n : m_skinTransformed)
+            for (NodePtr n : m_skinTransformed)
                 m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
 
+            // build locators on target for the domains
+            vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+            cpHolder->SetPoints(m_skinAndBonesTargetPoints);
+            m_mainDomain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
+            m_mainDomain.CPLocatorTarget->SetDataSet(cpHolder);
+            m_mainDomain.CPLocatorTarget->BuildLocator();
+            for (HBMKrigingDomain &domain : m_domains)
+            {
+                if (m_domains.size() == 1)
+                    domain.CPLocatorTarget = m_mainDomain.CPLocatorTarget;
+                else
+                {
+                    cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                    // create a subset of points of the domain points that contain only points that are potential control points
+                    vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
+                    // utilize the fact that already have the locator for source - it's the same points, just fetch them from the target arrays
+                    vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(domain.CPLocatorSource->GetDataSet()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                    for (vtkIdType i = 0; i < domToGlobalCP->GetNumberOfTuples(); i++)
+                        p->InsertNextPoint(m_skinAndBonesTargetPoints->GetPoint(domToGlobalCP->GetValue(i)));
+                    cpHolder->SetPoints(p);
+                    cpHolder->GetPointData()->AddArray(domToGlobalCP);
+
+                    domain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                    domain.CPLocatorTarget->SetDataSet(cpHolder);
+                    domain.CPLocatorTarget->BuildLocator();
+                }
+            }
 
             mapRejected.clear();
             mapRejected.resize(m_skinAndBonesTargetPoints->GetNumberOfPoints());
@@ -494,54 +663,63 @@ namespace piper
     {
         if (!m_decimationValid)
         {
-            preprocessSmartKriging();
-
-            vtkSmartPointer<vtkPolyData> skinAndBonesSrc = vtkSmartPointer<vtkPolyData>::New();
-            skinAndBonesSrc->SetPoints(m_skinAndBonesPointsSrc);
-            vtkSmartPointer<vtkKdTreePointLocator> pointSrcLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
-            pointSrcLoc->SetDataSet(skinAndBonesSrc);
-            pointSrcLoc->BuildLocator();
+            preprocessIntermediates();
+            m_infoLog("Decimating control points...");
 
             double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
-            vtkIdType *randomOrder = new vtkIdType[skinAndBonesSrc->GetNumberOfPoints()];
-            for (vtkIdType i = 0; i < skinAndBonesSrc->GetNumberOfPoints(); i++)
-                randomOrder[i] = i;
-            std::random_shuffle(&randomOrder[0], &randomOrder[skinAndBonesSrc->GetNumberOfPoints()]);
-            for (vtkIdType k = 0; k < skinAndBonesSrc->GetNumberOfPoints(); k++)
+            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
+            for (HBMKrigingDomain &domain : m_domains)
             {
-                vtkIdType i = randomOrder[k];
-                m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
-                m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
-                vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                pointSrcLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
-                for (int axis = 0; axis < 3; axis++)
-                    avgDisplacement[axis] = 0;
-                double distSum = 0;
-                for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast((useMainDomain ? 
+                    m_mainDomain.CPLocatorSource->GetDataSet() : domain.CPLocatorSource->GetDataSet()));
+                vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                vtkIdType *randomOrder = new vtkIdType[cpHolder->GetNumberOfPoints()];
+                for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
+                    randomOrder[i] = i;
+                std::random_shuffle(&randomOrder[0], &randomOrder[cpHolder->GetNumberOfPoints()]);
+                for (vtkIdType k = 0; k < cpHolder->GetNumberOfPoints(); k++)
                 {
-                    if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
-                        continue;
-                    m_skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
-                    m_skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
-                    double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
-                    if (distWeight < DBL_EPSILON)
-                        continue;
-                    distWeight = 1 / distWeight;
-                    vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
-                    distSum += distWeight;
-                    vtkMath::MultiplyScalar(tempDisplacement, distWeight);
-                    vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
+                    vtkIdType i = randomOrder[k];
+                    vtkIdType CPIndex = useMainDomain ? i : domToGlobalCP->GetValue(i);
+                    m_skinAndBonesPointsSrc->GetPoint(CPIndex, curPointSrc);
+                    m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
+                    vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
+                    if (useMainDomain)
+                        m_mainDomain.CPLocatorSource->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+                    else
+                        domain.CPLocatorSource->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+                    for (int axis = 0; axis < 3; axis++)
+                        avgDisplacement[axis] = 0;
+                    double distSum = 0;
+                    for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                    {
+                        vtkIdType neiCPIndex = useMainDomain ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
+                        if (mapRejected[neiCPIndex] || neiCPIndex == CPIndex)
+                            continue;
+                        m_skinAndBonesPointsSrc->GetPoint(neiCPIndex, tempSource);
+                        m_skinAndBonesTargetPoints->GetPoint(neiCPIndex, tempTarget);
+                        double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
+                        if (distWeight < DBL_EPSILON)
+                            continue;
+                        distWeight = 1 / distWeight;
+                        vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
+                        distSum += distWeight;
+                        vtkMath::MultiplyScalar(tempDisplacement, distWeight);
+                        vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
+                    }
+                    if (distSum != 0)
+                    {
+                        vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
+                        double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointDisplacement));
+                        if (deviationFromAvg <= m_deciDeviation)
+                            mapRejected[CPIndex] = true;
+                    }
                 }
-                if (distSum != 0)
-                {
-                    vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
-                    double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointDisplacement));
-                    if (deviationFromAvg <= m_deciDeviation)
-                        mapRejected[i] = true;
-                }
+                delete[]randomOrder;
+                if (useMainDomain)
+                    break;
             }
-            delete[]randomOrder;
             m_decimationValid = true;
             m_nuggetsValid = false;
         }
@@ -551,74 +729,89 @@ namespace piper
     {
         if (!m_nuggetsValid && !m_useDefaultNugget)
         {
-            preprocessSmartKriging();
-
-            vtkSmartPointer<vtkKdTreePointLocator> pointTargetLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
-            vtkSmartPointer<vtkPolyData> skinAndBonesTarget = vtkSmartPointer<vtkPolyData>::New();
-            skinAndBonesTarget->SetPoints(m_skinAndBonesTargetPoints);
-            pointTargetLoc->SetDataSet(skinAndBonesTarget);
-            pointTargetLoc->BuildLocator();
-
+            decimateCtrlPoints();
+            m_infoLog("Computing nuggets based on deviation from local average of displacement...");
             vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
             double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacementSkin[3], avgDisplacementBone[3], tempTarget[3], tempSource[3], tempDisplacement[3];
-            for (vtkIdType i = 0; i < skinAndBonesTarget->GetNumberOfPoints(); i++)
+
+            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
+            for (HBMKrigingDomain &domain : m_domains)
             {
-                if (!mapRejected[i])
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast((useMainDomain ?
+                    m_mainDomain.CPLocatorTarget->GetDataSet() : domain.CPLocatorTarget->GetDataSet()));
+                vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
                 {
-                    for (int axis = 0; axis < 3; axis++)
+                    vtkIdType CPIndex = useMainDomain ? i : domToGlobalCP->GetValue(i);
+                    if (!mapRejected[CPIndex])
                     {
-                        avgDisplacementBone[axis] = 0;
-                        avgDisplacementSkin[axis] = 0;
-                    }
-                    double avgDistanceSkin = 0, avgDistanceBone = 0;
-                    double distSumSkin = 0, distSumBone = 0;
-                    m_skinAndBonesPointsSrc->GetPoint(i, curPointSrc);
-                    m_skinAndBonesTargetPoints->GetPoint(i, curPointTarget);
-                    pointTargetLoc->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
-                    vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                    for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
-                    {
-                        if (mapRejected[neighbors->GetId(j)] || neighbors->GetId(j) == i)
-                            continue;
-                        m_skinAndBonesPointsSrc->GetPoint(neighbors->GetId(j), tempSource);
-                        m_skinAndBonesTargetPoints->GetPoint(neighbors->GetId(j), tempTarget);
-                        double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
-                        if (distWeight < DBL_EPSILON)
-                            continue;
-                        bool isABone = neighbors->GetId(j) < (vtkIdType)m_bonesTransformed.size();
-                        distWeight = 1 / distWeight;
-                        vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
-                        if (isABone)
-                        {
-                            distSumBone += distWeight;
-                            avgDistanceBone += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
-                        }
+                        bool iIsBone = CPIndex < (vtkIdType)m_bonesTransformed.size();
+                        if (m_fixBones && iIsBone)
+                            smartNuggets[CPIndex] = 0;
                         else
                         {
-                            distSumSkin += distWeight;
-                            avgDistanceSkin += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                            for (int axis = 0; axis < 3; axis++)
+                            {
+                                avgDisplacementBone[axis] = 0;
+                                avgDisplacementSkin[axis] = 0;
+                            }
+                            double avgDistanceSkin = 0, avgDistanceBone = 0;
+                            double distSumSkin = 0, distSumBone = 0;
+                            m_skinAndBonesPointsSrc->GetPoint(CPIndex, curPointSrc);
+                            m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
+                            if (useMainDomain)
+                                m_mainDomain.CPLocatorTarget->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
+                            else
+                                domain.CPLocatorTarget->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
+                            vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
+                            for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                            {
+                                vtkIdType neiCPIndex = useMainDomain ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
+                                if (mapRejected[neiCPIndex] || neiCPIndex == CPIndex)
+                                    continue;
+                                m_skinAndBonesPointsSrc->GetPoint(neiCPIndex, tempSource);
+                                m_skinAndBonesTargetPoints->GetPoint(neiCPIndex, tempTarget);
+                                double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
+                                if (distWeight < DBL_EPSILON)
+                                    continue;
+                                bool isABone = neiCPIndex < (vtkIdType)m_bonesTransformed.size();
+                                distWeight = 1 / distWeight;
+                                vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
+                                if (isABone)
+                                {
+                                    distSumBone += distWeight;
+                                    avgDistanceBone += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                                }
+                                else
+                                {
+                                    distSumSkin += distWeight;
+                                    avgDistanceSkin += sqrt(vtkMath::Distance2BetweenPoints(tempDisplacement, curPointDisplacement)) * distWeight;
+                                }
+                                vtkMath::MultiplyScalar(tempDisplacement, distWeight);
+                                vtkMath::Add((isABone ? avgDisplacementBone : avgDisplacementSkin), tempDisplacement, (isABone ? avgDisplacementBone : avgDisplacementSkin));
+                            }
+                            double deviationFromAvgSkin = 0, deviationFromAvgBone = 0;
+                            if (distSumSkin != 0)
+                            {
+                                vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
+                                vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
+                                deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
+                                avgDistanceSkin /= distSumSkin;
+                            }
+                            if (distSumBone != 0)
+                            {
+                                vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
+                                vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
+                                deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
+                                avgDistanceBone /= distSumBone;
+                            }
+                            smartNuggets[CPIndex] = (iIsBone ? -m_nuggetScaleBones : -m_nuggetScaleSkin)
+                                * ((m_nuggetBoneWeight * deviationFromAvgBone) + ((1 - m_nuggetBoneWeight) * deviationFromAvgSkin));
                         }
-                        vtkMath::MultiplyScalar(tempDisplacement, distWeight);
-                        vtkMath::Add((isABone ? avgDisplacementBone : avgDisplacementSkin), tempDisplacement, (isABone ? avgDisplacementBone : avgDisplacementSkin));
                     }
-                    if (distSumSkin != 0)
-                    {
-                        //vtkMath::MultiplyScalar(avgDisplacementSkin, 1 / distSumSkin); // average the weights
-                        // vtkMath::Add(avgDisplacementSkin, curPointSrc, avgDisplacementSkin); // avgDisplacement becomes avgTarget
-                        //deviationFromAvgSkin = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementSkin, curPointTarget));
-                        avgDistanceSkin /= distSumSkin;
-                    }
-                    if (distSumBone != 0)
-                    {
-                        // vtkMath::MultiplyScalar(avgDisplacementBone, 1 / distSumBone); // average the weights
-                        // vtkMath::Add(avgDisplacementBone, curPointSrc, avgDisplacementBone); // avgDisplacement becomes avgTarget
-                        // deviationFromAvgBone = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacementBone, curPointTarget));
-                        avgDistanceBone /= distSumBone;
-                    }
-                    //curNugget = -((nuggetBoneToSkinWeight * deviationFromAvgBone) + ((1 - nuggetBoneToSkinWeight) * deviationFromAvgSkin));
-                    smartNuggets[i] = (i < (vtkIdType)m_bonesTransformed.size() ? -m_nuggetScaleBones : -m_nuggetScaleSkin)
-                        * ((m_nuggetBoneWeight * avgDistanceBone) + ((1 - m_nuggetBoneWeight) * avgDistanceSkin));
                 }
+                if (useMainDomain)
+                    break;
             }
             m_nuggetsValid = true;
         }
@@ -633,104 +826,193 @@ namespace piper
         vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
         vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
         targetModel->DeepCopy(sourceModel);
-        std::map<Id, vtkIdType> inverseNid;
-        vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
         vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
         vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-        for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
-            inverseNid[nid->GetValue(i)] = i;
+        std::map<Id, vtkIdType> inverseSkinNid; // maps vtkId on the skin mesh based on directly the FE nid
+        for (vtkIdType i = 0; i < skinNid->GetNumberOfTuples(); i++)
+            inverseSkinNid[skinNid->GetValue(i)] = i;
 
         // write down target positions to the target mesh
         for (std::shared_ptr<Node> n : m_bonesTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
         for (std::shared_ptr<Node> n : m_skinTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[skinNid->GetValue(n->getId())], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-
-        VId controlNodeCandidates;
-        boost::container::vector<double> ctrlPtWeight;
-        ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
-        std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), globalNugget); // set the global nugget to all points as default
-        for (size_t i = 0; i < mapRejected.size(); i++)
-        {
-            if (!mapRejected[i])
-            {
-                vtkIdType indexInOrigMesh = 0;
-                if (i < m_bonesTransformed.size()) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
-                {
-                    auto iter = m_bonesTransformed.begin();
-                    std::advance(iter, i);
-                    indexInOrigMesh = inverseNid[iter->get()->getId()];
-                }
-                else // it's a skin
-                {
-                    auto iter = m_skinTransformed.begin();
-                    std::advance(iter, i - m_bonesTransformed.size());
-                    indexInOrigMesh = inverseNid[skinNid->GetValue(iter->get()->getId())];
-                }
-                controlNodeCandidates.push_back(indexInOrigMesh);
-                if (!m_useDefaultNugget)
-                    ctrlPtWeight[indexInOrigMesh] = smartNuggets[i];
-            }
-        }
-
-        // detect penetration to set higher nugget in areas where they occur
-        /*     double penetrationNuggetFactor = 5;
-        boost::container::map<std::string, vtkSmartPointer<vtkUnstructuredGrid>> *entities = m_hbm->fem().getFEModelVTK()->getVTKEntityMesh();
-        for (auto entity : *entities)
-        {
-        if (anatomydb::isBone(entity.first))
-        {
-        // obtain surface of the bone
-        vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
-        extractor->SetPassThroughPointIds(true);
-        extractor->UseStripsOff();
-        extractor->SetInputDataObject(entity.second);
-        if (vtkSelectionTools::SelectIntersectingPoints(extractor->GetOutput(), skinMesh))
-        {
-        // process the bone intersection - the skin intersection will be dealt with later once all bones are processed
-        vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(extractor->GetOutput(), false);
-        vtkSmartPointer<vtkIdTypeArray> bonePointsMap = vtkIdTypeArray::SafeDownCast(extractor->GetOutput()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-        for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-        {
-        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
-        ctrlPtWeight[bonePointsMap->GetValue(i)] *= penetrationNuggetFactor;
-        }
-        }
-        }
-        }
-        // process skin intersections
-        vtkSelectionTools::ObtainSelectionArrayPoints(skinMesh, false);
-        vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(skinMesh, false);
-        vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-        for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-        {
-        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
-        ctrlPtWeight[inverseNid[skinNid->GetValue(i)]] *= penetrationNuggetFactor;
-        }*/
-
-        std::cout << "skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
-            << ", control points after decimation: " << controlNodeCandidates.size() << std::endl;
-
+        
         std::vector<bool> fixedNodes;
         fixedNodes.resize(targetModel->GetNumberOfPoints());
         std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
-        boost::container::vector<vtkOBBNodePtr> OBBNodes;
-        // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
-        // but let's not do this to avoid numerical instability. Instead build an axis-aligned bounding box using the bounds of the polydata
-        vtkOBBNodePtr OBB = std::make_shared<vtkOBBNodeWNeighbors>();
-        double *bounds = targetModel->GetBounds();
-        for (int i = 0; i < 3; i++)
+        // map the indices used by m_skinTransformed etc. to the vtk indices. also mark fixed nodes
+        std::map<size_t, vtkIdType> indicesInOrigMesh;
+        for (size_t i = 0; i < mapRejected.size(); i++)
         {
-            OBB->Corner[i] = bounds[i * 2];
-            OBB->Axes[i][0] = i == 0 ? (bounds[1] - bounds[0]) : 0;
-            OBB->Axes[i][1] = i == 1 ? (bounds[3] - bounds[2]) : 0;
-            OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
+            if (i < m_bonesTransformed.size()) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
+            {
+                auto iter = m_bonesTransformed.begin();
+                std::advance(iter, i);
+                indicesInOrigMesh[i] = inverseNid[iter->get()->getId()];
+                if (m_fixBones)
+                    fixedNodes[indicesInOrigMesh[i]] = true;
+            }
+            else // it's a skin
+            {
+                auto iter = m_skinTransformed.begin();
+                std::advance(iter, i - m_bonesTransformed.size());
+                indicesInOrigMesh[i] = inverseNid[skinNid->GetValue(iter->get()->getId())];
+            }
         }
-        OBBNodes.push_back(OBB);
-        std::cout << "computing final kriging system" << std::endl;
-        m_krigingEuclidBones.applyDeformationInABox(targetModel, sourceModel->GetPoints(), controlNodeCandidates, fixedNodes,
-            ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, 0);
-        std::cout << "computed" << std::endl;
+
+        for (auto &domain : m_domains)
+        {
+            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
+            VId controlNodeCandidates;
+            boost::container::vector<double> ctrlPtWeight;
+            // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
+            // but let's not do this to avoid numerical instability. Instead build an axis-aligned bounding box using the bounds of the polydata
+            vtkOBBNodePtr OBB = std::make_shared<vtkOBBNodeWNeighbors>();
+            boost::container::vector<vtkOBBNodePtr> OBBNodes;
+            OBBNodes.push_back(OBB);
+            double *bounds = (useMainDomain ? sourceModel->GetBounds() : domain.boundary->GetBounds());
+            for (int i = 0; i < 3; i++)
+            {
+                OBB->Corner[i] = bounds[i * 2];
+                OBB->Axes[i][0] = i == 0 ? (bounds[1] - bounds[0]) : 0;
+                OBB->Axes[i][1] = i == 1 ? (bounds[3] - bounds[2]) : 0;
+                OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
+            }
+
+            vtkSmartPointer<vtkUnstructuredGrid> trgt = targetModel;
+            std::vector<bool> *fixNodesDomain = &fixedNodes;
+            std::vector<bool> fixedTemp;
+            if (useMainDomain) // if the whole mesh is in one domain, no need for any extra mapping, directly extract the information from the already made structures
+            {
+                ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
+                std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), globalNugget); // set the global nugget to all points as default
+                for (size_t i = 0; i < mapRejected.size(); i++)
+                {
+                    if (!mapRejected[i])
+                    {
+                        controlNodeCandidates.push_back(indicesInOrigMesh[i]);
+                        if (!m_useDefaultNugget)
+                            ctrlPtWeight[indicesInOrigMesh[i]] = smartNuggets[i];
+                    }
+                }
+            }
+            else
+            {
+                ctrlPtWeight.resize(domain.pointsInDomain->GetNumberOfPoints());
+                std::fill(ctrlPtWeight.begin(), ctrlPtWeight.end(), globalNugget); // set the global nugget to all points as default
+                vtkSmartPointer<vtkIdTypeArray> domainToParent = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                fixedTemp.resize(domain.pointsInDomain->GetNumberOfPoints());
+                // copy the source domain and update target positions
+                trgt = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                trgt->DeepCopy(domain.pointsInDomain);
+                for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
+                {
+                    vtkIdType vtkID = domainToParent->GetValue(i);
+                    trgt->GetPoints()->SetPoint(i, targetModel->GetPoint(vtkID));
+                    fixedTemp[i] = fixedNodes[vtkID];
+                    auto iter = vtkIdToCPIndex.find(vtkID); // this maps only control node candidates - check that the current point in domain is one
+                    if (iter != vtkIdToCPIndex.end() && !mapRejected[iter->second])
+                    {
+                        controlNodeCandidates.push_back(i);
+                        if (!m_useDefaultNugget)
+                            ctrlPtWeight[i] = smartNuggets[iter->second];
+                    }
+                }
+                fixNodesDomain = &fixedTemp;
+            }
+            std::stringstream s;
+            if (useMainDomain)
+                s << "Applying kriging based on the intermediate targets, skin nodes: " << m_skinTransformed.size() << ", bone nodes: " << m_bonesTransformed.size()
+                << ", total control points after decimation: " << controlNodeCandidates.size();
+            else
+                s << "Applying kriging based on the intermediate targets to domain with " << controlNodeCandidates.size() << " control points (after decimation).";
+
+            m_infoLog(s.str());
+            m_krigingEuclidBones.applyDeformationInABox(trgt, (useMainDomain ? sourceModel->GetPoints() : domain.pointsInDomain->GetPoints()),
+                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
+
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+#if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
+            vtkSmartPointer<vtkRenderer> renderer =
+                vtkSmartPointer<vtkRenderer>::New();
+            vtkSmartPointer<vtkRenderWindow> renderWindow =
+                vtkSmartPointer<vtkRenderWindow>::New();
+            renderWindow->AddRenderer(renderer);
+
+            renderWindow->SetAlphaBitPlanes(1);
+            renderWindow->SetMultiSamples(0);
+            renderer->SetUseDepthPeeling(1);
+            renderer->SetMaximumNumberOfPeels(10);
+            renderer->SetOcclusionRatio(0.01);
+
+            // An interactor
+            vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                vtkSmartPointer<vtkRenderWindowInteractor>::New();
+            renderWindowInteractor->SetRenderWindow(renderWindow);
+            vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+            vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+            actor1mapper->SetInputData(domain.boundary);
+            actor1->SetMapper(actor1mapper);
+            actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+            actor1->GetProperty()->SetOpacity(0.5);
+            renderer->AddActor(actor1);
+
+            vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+            sphereSource->SetCenter(0, 0, 0);
+            sphereSource->SetRadius(1);
+            vtkSmartPointer<vtkGlyph3DMapper> pointHighlightTarget = vtkSmartPointer<vtkGlyph3DMapper>::New();
+            pointHighlightTarget->OrientOff();
+            pointHighlightTarget->SetSourceConnection(sphereSource->GetOutputPort());
+            pointHighlightTarget->SetScaleModeToNoDataScaling();
+
+            vtkSmartPointer<vtkPolyData> targetPoints = vtkSmartPointer<vtkPolyData>::New();
+            vtkSmartPointer<vtkPoints> tP = vtkSmartPointer<vtkPoints>::New();
+            for (Id &id : controlNodeCandidates)
+                tP->InsertNextPoint(trgt->GetPoints()->GetPoint(id));
+            targetPoints->SetPoints(tP);
+            pointHighlightTarget->SetInputData(targetPoints); // uncomment to see only target control points
+
+            vtkSmartPointer<vtkGlyph3DMapper> pointHighlightAll = vtkSmartPointer<vtkGlyph3DMapper>::New();
+            pointHighlightAll->OrientOff();
+            pointHighlightAll->SetSourceConnection(sphereSource->GetOutputPort());
+            pointHighlightAll->SetScaleModeToNoDataScaling();
+            pointHighlightAll->SetInputData(trgt);
+
+            vtkSmartPointer<vtkOpenGLActor> pointactor = vtkSmartPointer<vtkOpenGLActor>::New();
+            pointactor->SetMapper(pointHighlightAll);
+            pointactor->GetProperty()->SetDiffuseColor(1, 1, 1);
+            pointactor->GetProperty()->SetOpacity(1);
+            renderer->AddActor(pointactor);
+
+            vtkSmartPointer<vtkOpenGLActor> pointactorTarget = vtkSmartPointer<vtkOpenGLActor>::New();
+            pointactorTarget->SetMapper(pointHighlightTarget);
+            pointactorTarget->GetProperty()->SetDiffuseColor(0, 0, 1);
+            pointactorTarget->GetProperty()->SetOpacity(1);
+            renderer->AddActor(pointactorTarget);
+
+            renderWindow->Render();
+
+            vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+            renderWindowInteractor->SetInteractorStyle(style);
+
+            // Begin mouse interaction
+            renderWindowInteractor->Start();
+#endif
+#endif
+
+            // if it is decomposed, update targetModel with the kriged coordinates
+            if (useMainDomain)
+                break;
+            else
+            {
+                vtkSmartPointer<vtkIdTypeArray> domainToParent = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
+                    targetModel->GetPoints()->SetPoint(domainToParent->GetValue(i), trgt->GetPoint(i));
+            }
+        }
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();
         outputNodes->makeCopy(src);
@@ -758,6 +1040,7 @@ namespace piper
 
     void IntermediateTargetsInterface::initDeformation(bool isSkin, vtkSmartPointer<vtkPolyData> surface)
     {
+        std::stringstream info;
         if (surface == NULL)
         {
             if (isSkin)
@@ -769,7 +1052,8 @@ namespace piper
                     m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget);
                     m_sourceValidEuclidSkin = true;
                 }
-                std::cout << "setted up skin euclid deformation, # control points: " << m_cpSkinSource.size() << std::endl;
+                info << "Computing skin deformation field (euclidean kernel), number of control points: " << m_cpSkinSource.size();
+                m_infoLog(info.str());
                 m_krigingEuclidSkin.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
             else
@@ -781,7 +1065,8 @@ namespace piper
                     m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget);
                     m_sourceValidEuclidBones = true;
                 }
-                std::cout << "setted up bones euclid deformation, # control points: " << m_cpBonesSource.size() << std::endl;
+                info << "Computing bone deformation field (euclidean kernel), number of control points: " << m_cpBonesSource.size();
+                m_infoLog(info.str());
                 m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
             }
         }
@@ -794,9 +1079,407 @@ namespace piper
                 m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface);
                 m_sourceValidGeodesic = true;
             }
-            std::cout << "setted up skin deformation, # control points: " << m_cpSkinSource.size() << std::endl;
+            info << "Computing skin deformation field (surface distance kernel), number of control points: " << m_cpSkinSource.size();
+            m_infoLog(info.str());
             m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
             m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
+        }
+    }
+
+    void IntermediateTargetsInterface::hbmDomainDecomposition()
+    {
+        if (m_domains.empty())
+        {
+            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+            vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+            vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+            std::map<Id, vtkIdType> inverseSkinNid; // maps vtkId on the skin mesh based on directly the FE nid
+            for (vtkIdType i = 0; i < skinNid->GetNumberOfTuples(); i++)
+                inverseSkinNid[skinNid->GetValue(i)] = i;
+
+            
+            Metadata::GenericMetadataCont namedMeta = m_hbm->metadata().genericmetadatas();
+            m_mainDomain.boundary = skinMesh;
+            m_mainDomain.pointsInDomain = sourceModel;
+            m_domains.push_back(m_mainDomain);
+            bool useOverlap = true; // could be a GUI parameter, let's see if it should be always on or not in testing
+            for (auto &domain : namedMeta)
+            {
+                // if there is named metadata ****_decomposition, it should contain ring of vertices that divide one domain from another
+                if (domain.first.length() >= GenericMetadata::domainDecompositionBoundary.length())
+                {
+                    if (0 == domain.first.compare(domain.first.length() - GenericMetadata::domainDecompositionBoundary.length(),
+                        GenericMetadata::domainDecompositionBoundary.length(), GenericMetadata::domainDecompositionBoundary))
+                    {
+                        VId domainNodes = domain.second.getNodeIdVec(m_hbm->fem());
+                        vtkSmartPointer<vtkIdList> ring = vtkSmartPointer<vtkIdList>::New();
+                        ring->SetNumberOfIds(domainNodes.size());
+                        vtkIdType i = 0;
+                        for (Id &id : domainNodes)
+                        {
+                            auto inv = inverseSkinNid.find(id);
+                            if (inv == inverseSkinNid.end())
+                            {
+                                std::stringstream w;
+                                w << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored: not all decomposing points are part of the skin.";
+                                m_warningLog(w.str());
+                                ring = NULL;
+                                break;
+                            }
+                            ring->SetId(i++, inv->second);
+                        }
+                        if (ring == NULL)
+                            continue;
+
+                        // find the domain that contains the current ring - at least one of its points (the rings must not cross)
+                        std::list<HBMKrigingDomain>::iterator splitDomain;
+                        if (m_domains.size() > 1)
+                        {
+                            vtkIdType lookingFor = ring->GetId(0);
+                            bool found = false;
+                            for (splitDomain = m_domains.begin(); splitDomain != m_domains.end(); splitDomain++)
+                            {
+                                // lookingFor is a skinMesh index - look for it in the origPoints array
+                                vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->boundary->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                                for (vtkIdType i = 0; i < domToSkinMapPoints->GetNumberOfTuples(); i++)
+                                {
+                                    if (domToSkinMapPoints->GetValue(i) == lookingFor)
+                                    {
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if (found)
+                                    break;
+                            }
+                            if (!found)
+                            {
+                                std::stringstream w;
+                                w << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The specified points were not found on the skin.";
+                                m_warningLog(w.str());
+                                continue;
+                            }
+                            // now re-map the ring vertices to match IDs of the splitDomain
+                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->boundary->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            std::map < vtkIdType, vtkIdType> inv;
+                            for (vtkIdType i = 0; i < domToSkinMapPoints->GetNumberOfTuples(); i++)
+                                inv[domToSkinMapPoints->GetValue(i)] = i;
+                            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+                                ring->SetId(i, inv[ring->GetId(i)]);
+                        }
+                        else // it's the skin mesh
+                            splitDomain = m_domains.begin();
+
+                        std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> splitted = 
+                            vtkSelectionTools::SplitMeshByVertexRing(splitDomain->boundary, ring, useOverlap);
+                        if (splitted.first == NULL)
+                        {
+                            std::stringstream w;
+                            w << "Model decomposition \"" << domain.first << "\" is not valid and will be ignored. The decomposition must be made of closed ring of manifold edges.";
+                            m_warningLog(w.str());
+                            continue;
+                        }
+
+                        // if the split domain was not the full skin mesh but some other domain we need to re-index originalPoint/Cell arrays to map to the skin mesh
+                        // rather than the subdomain mesh to avoid reccursive mapping - all domains should map to the skin mesh
+                        if (m_domains.size() > 1)
+                        {
+                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(splitDomain->boundary->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> domToSkinMapCells = vtkIdTypeArray::SafeDownCast(splitDomain->boundary->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> pointMap1 = vtkIdTypeArray::SafeDownCast(splitted.first->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> cellMap1 = vtkIdTypeArray::SafeDownCast(splitted.first->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> pointMap2 = vtkIdTypeArray::SafeDownCast(splitted.second->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                            vtkSmartPointer<vtkIdTypeArray> cellMap2 = vtkIdTypeArray::SafeDownCast(splitted.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                            for (vtkIdType i = 0; i < pointMap1->GetNumberOfTuples(); i++)
+                            {
+                                vtkIdType val = pointMap1->GetValue(i);
+                                pointMap1->SetValue(i, val == -1 ? -1 : domToSkinMapPoints->GetValue(val));
+                            }
+                            for (vtkIdType i = 0; i < pointMap2->GetNumberOfTuples(); i++)
+                            {
+                                vtkIdType val = pointMap2->GetValue(i);
+                                pointMap2->SetValue(i, val == -1 ? -1 : domToSkinMapPoints->GetValue(val));
+                            }
+                            for (vtkIdType i = 0; i < cellMap1->GetNumberOfTuples(); i++)
+                            {
+                                vtkIdType val = cellMap1->GetValue(i);
+                                cellMap1->SetValue(i, val == -1 ? -1 : domToSkinMapCells->GetValue(val));
+                            }
+                            for (vtkIdType i = 0; i < cellMap2->GetNumberOfTuples(); i++)
+                            {
+                                vtkIdType val = cellMap2->GetValue(i);
+                                cellMap2->SetValue(i, val == -1 ? -1 : domToSkinMapCells->GetValue(val));
+                            }
+                        }
+                        m_domains.erase(splitDomain); // erase the parent domain - it has been split into two
+                        HBMKrigingDomain a, b;
+                        a.boundary = splitted.first;
+                        b.boundary = splitted.second;
+                        m_domains.push_back(a);
+                        m_domains.push_back(b);
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+#if PIPER_DOMAIN_DECOMP_DEBUGVISperdomain
+                        vtkSmartPointer<vtkRenderer> renderer =
+                            vtkSmartPointer<vtkRenderer>::New();
+                        vtkSmartPointer<vtkRenderWindow> renderWindow =
+                            vtkSmartPointer<vtkRenderWindow>::New();
+                        renderWindow->AddRenderer(renderer);
+
+                        renderWindow->SetAlphaBitPlanes(1);
+                        renderWindow->SetMultiSamples(0);
+                        renderer->SetUseDepthPeeling(1);
+                        renderer->SetMaximumNumberOfPeels(10);
+                        renderer->SetOcclusionRatio(0.01);
+
+                        // An interactor
+                        vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                            vtkSmartPointer<vtkRenderWindowInteractor>::New();
+                        renderWindowInteractor->SetRenderWindow(renderWindow);
+                        vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+                        vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                        actor1mapper->SetInputData(splitted.first);
+                        actor1->SetMapper(actor1mapper);
+                        actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                        actor1->GetProperty()->SetOpacity(0.5);
+                        actor1->GetProperty()->EdgeVisibilityOn();
+                        renderer->AddActor(actor1);
+
+                        vtkSmartPointer<vtkOpenGLActor> actor2 = vtkSmartPointer<vtkOpenGLActor>::New();
+                        vtkSmartPointer<vtkPolyDataMapper> actor2mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                        actor2mapper->SetInputData(splitted.second);
+                        actor2->SetMapper(actor2mapper);
+                        actor2->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                        actor2->GetProperty()->SetOpacity(0.5);
+                        actor2->GetProperty()->EdgeVisibilityOn();
+                        renderer->AddActor(actor2);
+
+                        renderWindow->Render();
+
+                        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+                        renderWindowInteractor->SetInteractorStyle(style);
+
+                        // Begin mouse interaction
+                        renderWindowInteractor->Start();
+#endif
+#endif
+                    }
+                }
+            }
+
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+#if PIPER_DOMAIN_DECOMP_DEBUGVISdomainOverview
+            vtkSmartPointer<vtkRenderer> renderer =
+                vtkSmartPointer<vtkRenderer>::New();
+            vtkSmartPointer<vtkRenderWindow> renderWindow =
+                vtkSmartPointer<vtkRenderWindow>::New();
+            renderWindow->AddRenderer(renderer);
+
+            renderWindow->SetAlphaBitPlanes(1);
+            renderWindow->SetMultiSamples(0);
+            renderer->SetUseDepthPeeling(1);
+            renderer->SetMaximumNumberOfPeels(10);
+            renderer->SetOcclusionRatio(0.01);
+
+            // An interactor
+            vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                vtkSmartPointer<vtkRenderWindowInteractor>::New();
+            renderWindowInteractor->SetRenderWindow(renderWindow);
+
+            for (auto &domain : m_domains)
+            {
+                vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+                vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                actor1mapper->SetInputData(domain.boundary);
+                actor1->SetMapper(actor1mapper);
+                actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                actor1->GetProperty()->SetOpacity(0.5);
+                renderer->AddActor(actor1);
+            }
+            renderWindow->Render();
+
+            vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+            renderWindowInteractor->SetInteractorStyle(style);
+
+            // Begin mouse interaction
+            renderWindowInteractor->Start();
+#endif
+#endif
+            // now associate each point in the hbm's vtk mesh to one of the domains (unless there is only one).
+            if (m_domains.size() > 1)
+            {
+                std::stringstream info;
+                info << "Found decomposition metadata, model's surface was decomposed into " << m_domains.size() << " domains, assigning nodes to domains...";
+                m_infoLog(info.str());
+                // for more efficient selection of points inside, iteratively discard points that are already assigned to some domain
+                vtkSmartPointer<vtkUnstructuredGrid> remainingPoints = sourceModel;
+                vtkSmartPointer<vtkIdTypeArray> remPointsToSource = vtkSmartPointer<vtkIdTypeArray>::New(); // map points of the "remainingPoints" set to sourceModel
+                remPointsToSource->SetNumberOfComponents(1);
+                remPointsToSource->SetNumberOfValues(sourceModel->GetNumberOfPoints());
+                for (vtkIdType i = 0; i < remPointsToSource->GetNumberOfTuples(); i++)
+                    remPointsToSource->SetValue(i, i); // initialize to map to itself
+                bool *isAssigned = new bool[sourceModel->GetNumberOfPoints()];
+                int noAssigned = 0;
+                std::fill(isAssigned, isAssigned + sourceModel->GetNumberOfPoints(), false);
+                for (HBMKrigingDomain &domain : m_domains)
+                {
+                    vtkSmartPointer<vtkSelectEnclosedPoints> selector = vtkSmartPointer<vtkSelectEnclosedPoints>::New();
+                    selector->SetSurfaceData(domain.boundary);
+                    selector->SetInputData(remainingPoints);
+                    selector->SetTolerance(0);
+                    selector->Update();
+                    vtkDataArray* insideArray = vtkDataArray::SafeDownCast(selector->GetOutput()->GetPointData()->GetArray("SelectedPoints"));
+                    domain.pointsInDomain = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                    vtkSmartPointer<vtkIdTypeArray> origPoints = vtkSmartPointer<vtkIdTypeArray>::New();
+                    origPoints->SetName(ORIGINAL_POINT_IDS);
+                    origPoints->SetNumberOfComponents(1);
+                    vtkSmartPointer<vtkIdTypeArray> domToSkinMapPoints = vtkIdTypeArray::SafeDownCast(domain.boundary->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                    std::map<vtkIdType, vtkIdType> sourceToRemP;
+                    for (vtkIdType i = 0; i < remPointsToSource->GetNumberOfTuples(); i++)
+                        sourceToRemP[remPointsToSource->GetValue(i)] = i;
+                    // make sure all boudnary points are marked as well
+                    for (vtkIdType i = 0; i < domain.boundary->GetNumberOfPoints(); i++)
+                    {
+                        vtkIdType val = domToSkinMapPoints->GetValue(i);
+                        if (val >= 0) // ignore the hole-filling point that has -1
+                            insideArray->SetComponent(sourceToRemP[inverseNid[skinNid->GetValue(val)]], 0, 1);
+                    }
+                    vtkSmartPointer<vtkIdTypeArray> remPointsToSourceTemp;
+                    vtkSmartPointer<vtkPoints> remPointsArray;
+                    if (!useOverlap) // if overlap is not used, we can save a bit of operations if we always discard points that have already been assigned to some domain
+                    {
+                        remPointsToSourceTemp = vtkSmartPointer<vtkIdTypeArray>::New(); // map points of the "remainingPoints" set to sourceModel
+                        remPointsToSourceTemp->SetNumberOfComponents(1);
+                        remPointsArray = vtkSmartPointer<vtkPoints>::New();
+                    }
+                    for (vtkIdType i = 0; i < insideArray->GetNumberOfTuples(); i++)
+                    {
+                        vtkIdType sourceID = remPointsToSource->GetValue(i);
+                        if (insideArray->GetComponent(i, 0) == 1)
+                        {
+                            points->InsertNextPoint(sourceModel->GetPoint(sourceID));
+                            origPoints->InsertNextValue(sourceID);
+                            if (!isAssigned[sourceID])
+                                noAssigned++;
+                            isAssigned[sourceID] = true;
+                        }
+                        else if (!useOverlap)
+                        {
+                            remPointsArray->InsertNextPoint(sourceModel->GetPoint(sourceID));
+                            remPointsToSourceTemp->InsertNextValue(sourceID);
+                        }
+                    }
+                    if (!useOverlap)
+                    {
+                        remainingPoints = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                        remainingPoints->SetPoints(remPointsArray);
+                        remPointsToSource = remPointsToSourceTemp;
+                    }
+
+                    domain.pointsInDomain->SetPoints(points);
+                    domain.pointsInDomain->GetPointData()->AddArray(origPoints);
+#if PIPER_DOMAIN_DECOMP_DEBUGVIS
+#if PIPER_DOMAIN_DECOMP_DEBUGVISallPointsInside
+                    vtkSmartPointer<vtkRenderer> renderer =
+                        vtkSmartPointer<vtkRenderer>::New();
+                    vtkSmartPointer<vtkRenderWindow> renderWindow =
+                        vtkSmartPointer<vtkRenderWindow>::New();
+                    renderWindow->AddRenderer(renderer);
+
+                    renderWindow->SetAlphaBitPlanes(1);
+                    renderWindow->SetMultiSamples(0);
+                    renderer->SetUseDepthPeeling(1);
+                    renderer->SetMaximumNumberOfPeels(10);
+                    renderer->SetOcclusionRatio(0.01);
+
+                    // An interactor
+                    vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+                        vtkSmartPointer<vtkRenderWindowInteractor>::New();
+                    renderWindowInteractor->SetRenderWindow(renderWindow);
+                    vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+                    vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+                    vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+                    extractor->UseStripsOff();
+                    extractor->SetInputDataObject(sourceModel);
+                    extractor->Update();
+
+                    actor1mapper->SetInputData(extractor->GetOutput());
+                    actor1->SetMapper(actor1mapper);
+                    actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                    actor1->GetProperty()->SetOpacity(0.5);
+                    renderer->AddActor(actor1);
+
+                    vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+                    sphereSource->SetCenter(0, 0, 0);
+                    sphereSource->SetRadius(1);
+                    vtkSmartPointer<vtkGlyph3DMapper> pointHighlight = vtkSmartPointer<vtkGlyph3DMapper>::New();
+                    pointHighlight->OrientOff();
+
+                    pointHighlight->SetSourceConnection(sphereSource->GetOutputPort());
+                    pointHighlight->SetInputData(domain.pointsInDomain);
+                    pointHighlight->SetScaleModeToNoDataScaling();
+
+                    vtkSmartPointer<vtkOpenGLActor> pointactor = vtkSmartPointer<vtkOpenGLActor>::New();
+                    pointactor->SetMapper(pointHighlight);
+                    pointactor->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+                    pointactor->GetProperty()->SetOpacity(1);
+                    renderer->AddActor(pointactor);
+
+                    renderWindow->Render();
+
+                    vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+                        vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+                    renderWindowInteractor->SetInteractorStyle(style);
+
+                    // Begin mouse interaction
+                    renderWindowInteractor->Start();
+#endif
+#endif
+                }
+                // assign points that are not inside any domain to the domain to which they are closest
+                if (sourceModel->GetNumberOfPoints() - noAssigned > 0)
+                {
+                    std::list<vtkSmartPointer<vtkKdTreePointLocator>> locators;
+                    for (HBMKrigingDomain &domain : m_domains)
+                    {
+                        vtkSmartPointer<vtkKdTreePointLocator> locator = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                        locator->SetDataSet(domain.boundary);
+                        locator->BuildLocator();
+                        locators.push_back(locator);
+                    }
+                    for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                    {
+                        if (!isAssigned[i])
+                        {
+                            double distance = VTK_DOUBLE_MAX;
+                            HBMKrigingDomain &closestDomain = m_mainDomain;
+                            std::list<vtkSmartPointer<vtkKdTreePointLocator>>::iterator locIter = locators.begin();
+                            double *curPoint = sourceModel->GetPoint(i);
+                            for (HBMKrigingDomain &domain : m_domains)
+                            {
+                                vtkIdType id = locIter->Get()->FindClosestPoint(curPoint);
+                                double canDist = vtkMath::Distance2BetweenPoints(domain.boundary->GetPoint(id), curPoint);
+                                if (canDist < distance)
+                                {
+                                    distance = canDist;
+                                    closestDomain = domain;
+                                }
+                                locIter++;
+                            }
+                            closestDomain.pointsInDomain->GetPoints()->InsertNextPoint(curPoint);
+                            vtkIdTypeArray::SafeDownCast(closestDomain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS))->InsertNextValue(i);
+                        }
+                    }
+                }
+                delete[] isAssigned;
+            }
+            else
+                m_domains.begin()->pointsInDomain = sourceModel; // the whole model is only one domain -> assign all it's points to it
         }
     }
 }

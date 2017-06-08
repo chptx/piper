@@ -1,22 +1,38 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef PIPER_CONTOURDEFORMATION_H
 #define PIPER_CONTOURDEFORMATION_H
 
 #include "common/Context.h"
-#include "common/helper.h"
-#include "hbm/HumanBodyModel.h"
-#include "contours/main_repositioning.h"
-#include "contours/ContoursHbmInterface.h"
-#include "contours/ParserContourFile.h"
 #include "contours/SpinePredictor.h"
 #include "contours/ComputeTarget.h"
-#include <vtkRenderer.h>
-#include <vtkRendererCollection.h>
 #include "ContourGen.h"
 #include "TargetSynth.h"
 #include "anatomyDB/query.h"
-#include "anatomyDB/check.h"
-#include "common/MetaEditor.h"
-#include <fstream>
 
 namespace piper {
 	namespace contourdeformation {
@@ -45,8 +61,6 @@ namespace piper {
 
 			bool DisplaySkeleton();
 			void HideSkeleton();
-			vtkSmartPointer<vtkInternalOpenGLRenderWindow> rw; // the window used for current rendering
-			vtkSmartPointer<vtkRenderer> renderer; // Default vtkRenderer
 
 			/*
 			refernce for getjtangle
@@ -61,8 +75,8 @@ namespace piper {
 			*/
 
 			bool enableReposButton = false;
-			ContourCLbr* getBodyRegion(string);
-			ContourCLj* getJoint(string);
+			hbm::ContourCLbr* getBodyRegion(string);
+			hbm::ContourCLj* getJoint(string);
 			string tmpPath;
 			void computeJtAngles(std::string name);
 			void computeBrAngles(std::string name);
@@ -209,7 +223,7 @@ namespace piper {
 			void displayChanged();
 
 		private:
-			ContourGen* pskeleton = NULL;
+			contours::ContourGen* pskeleton = NULL;
 			void openTargetFile(std::string const& filePath);
 			TargetSynth m_tsynth;
 			void doSetResultinHistory(std::string const& historyName);
@@ -257,16 +271,14 @@ namespace piper {
 			piper::contours::ContoursHbmInterface c_interface;
 			piper::contours::ParserContourFile parser;
 			piper::contours::SpinePredictor sprdict;
-			FEModel const& fem = Context::instance().project().model().fem();
-			FEModel& fem1 = Context::instance().project().model().fem();
-			Metadata& m_meta = Context::instance().project().model().metadata();
+			hbm::FEModel const& fem = Context::instance().project().model().fem();
+			hbm::FEModel& fem1 = Context::instance().project().model().fem();
+			hbm::Metadata& m_meta = Context::instance().project().model().metadata();
 			std::vector<piper::hbm::Contour*> getBodyRegion(piper::hbm::Metadata& m_meta, int body_region);
 
 			VtkDisplayHighlighters draw;
 
 			int maxBodyRegions = 34;
-
-			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors;
 
 			QVariantMap targetMap;
 

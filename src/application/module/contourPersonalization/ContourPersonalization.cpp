@@ -1,24 +1,52 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "ContourPersonalization.h"
 
+#include <vtkTransformPolyDataFilter.h>
+#include <vtkCenterOfMass.h>
+#include <vtkMapper.h>
+
 using namespace std;
-using namespace piper::contourpersonalization;
+using namespace piper::hbm;
+
 namespace piper {
-	namespace contourpersonalization {
-#pragma region Display
-		ContourPersonalization::ContourPersonalization(){}
+	namespace contours {
+
+		ContourPersonalization::ContourPersonalization() :
+			main_repo(QCoreApplication::applicationDirPath().toStdString()),
+			dmp(QCoreApplication::applicationDirPath().toStdString())
+		{}
 
 		ContourPersonalization::~ContourPersonalization() { }
 
 		void ContourPersonalization::displayModel(){
 			Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
-			Context::instance().display().Refresh();
-
-			rw = Context::instance().display().GetRenderWindow();
-			renderer = rw->GetDefaultRenderer();
-
-			actors = Context::instance().display().GetDisplayActors();
 		}
-#pragma endregion
+
 #pragma region UICalls
 		bool ContourPersonalization::validateContourCLXml(const QUrl& modelFile){
 			std::string filename = modelFile.toLocalFile().toStdString();
@@ -255,8 +283,7 @@ namespace piper {
 			if (reset){
 				resetContours(); // Reset contours before scaling
 			}
-			std::vector<std::string> contours;
-			contours = getBRContours(br_name.toStdString());
+			std::vector<std::string> contours = getBRContours(br_name.toStdString());
 
 			if (contours.size() >= 2){
 				string contour1, contour2;
@@ -273,12 +300,9 @@ namespace piper {
 
 				double distance = final_length - initial_length;
 
-				double total_translation[3];
+				vtkVector3d total_translation;
 				translatePointOnLine(source_point, target_point, distance, total_translation);
-
-				contourBRTotalTranslation[br_name.toStdString()][0] = total_translation[0];
-				contourBRTotalTranslation[br_name.toStdString()][1] = total_translation[1];
-				contourBRTotalTranslation[br_name.toStdString()][2] = total_translation[2];
+				contourBRTotalTranslation[br_name.toStdString()] = total_translation;
 
 				double unit_distance_initial = initial_length / contours.size();
 				double unit_distance_final = final_length / contours.size();
@@ -287,9 +311,9 @@ namespace piper {
 				int i = 0;
 				for (auto const& value : contours) {
 					double translate[3];
-					translate[0] = total_translation[0] * i / contours.size();
-					translate[1] = total_translation[1] * i / contours.size();
-					translate[2] = total_translation[2] * i / contours.size();
+					translate[0] = total_translation(0) * i / contours.size();
+					translate[1] = total_translation(1) * i / contours.size();
+					translate[2] = total_translation(2) * i / contours.size();
 					translateContourActor(value, translate);
 					i++;
 				}
@@ -349,10 +373,6 @@ namespace piper {
 		}
 #pragma endregion
 #pragma region Tables
-		/// <summary>
-		/// Fill Contour Actors QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Contour Actor Names</returns>
 		QList<QString> ContourPersonalization::getContourActorList(){
 			contourActorList.clear();
 			contourCircumferenceList.clear();
@@ -375,10 +395,6 @@ namespace piper {
 			return contourActorList;
 		}
 
-		/// <summary>
-		/// Fill ContouBR QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContouBR Names</returns>
 		QList<QString> ContourPersonalization::getContourBRList()
 		{
 			if (!Context::instance().project().model().empty()) {
@@ -390,18 +406,10 @@ namespace piper {
 			}
 		}
 
-		/// <summary>
-		/// Fill Contour Circumferences QML List
-		/// </summary>
-		/// <returns>QList of QStings containing Contour Circumferences</returns>
 		QList<double> ContourPersonalization::getContourCircumferenceList(){
 			return contourCircumferenceList;
 		}
 
-		/// <summary>
-		/// Fill ContourBR Circumferences QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContourBR Circumferences</returns>
 		QList<double> ContourPersonalization::getContourBRCircumferenceList()
 		{
 			QList<double> datalist;
@@ -413,10 +421,6 @@ namespace piper {
 			return datalist;
 		}
 
-		/// <summary>
-		/// Fill ContourBR Circumference Target Name QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContourBR Circumference Target Names</returns>
 		QList<QString> ContourPersonalization::getContourBRCircumferenceTargetList(bool get_name)
 		{
 			QList<QString> datalist;
@@ -435,10 +439,6 @@ namespace piper {
 			return datalist;
 		}
 
-		/// <summary>
-		/// Fill ContourBR Circumferenc Target Value QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContourBR Circumference Target Values</returns>
 		QList<double> ContourPersonalization::getContourBRCircumferenceTargetValueList()
 		{
 			QList<double> datalist;
@@ -457,10 +457,6 @@ namespace piper {
 			return datalist;
 		}
 
-		/// <summary>
-		/// Fill ContourBR Lengths QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContourBR Lengths</returns>
 		QList<double> ContourPersonalization::getContourBRLengthList()
 		{
 			QList<double> datalist;
@@ -472,10 +468,6 @@ namespace piper {
 			return datalist;
 		}
 
-		/// <summary>
-		/// Fill ContourBR Length Target Name QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContourBR Length Target Names</returns>
 		QList<QString> ContourPersonalization::getContourBRLengthTargetList(bool get_name)
 		{
 			QList<QString> datalist;
@@ -494,10 +486,6 @@ namespace piper {
 			return datalist;
 		}
 
-		/// <summary>
-		/// Fill ContourBR Length Target Value QML List
-		/// </summary>
-		/// <returns>QList of QStings containing ContourBR Length Target Values</returns>
 		QList<double> ContourPersonalization::getContourBRLengthTargetValueList()
 		{
 			QList<double> datalist;
@@ -545,7 +533,6 @@ namespace piper {
 
 		void ContourPersonalization::getNodesWithinBounds(std::string contour1, std::string contour2, std::vector<piper::hbm::NodePtr>* nodes_vector){
 			std::vector<piper::hbm::Node> nodes;
-			actors = Context::instance().display().GetDisplayActors();
 			vtkSmartPointer<vtkPoints> vtk_points1 = vtkSmartPointer<vtkPoints>::New();
 			vtk_points1 = initial_contour_points[contour1];
 			vtkSmartPointer<vtkPoints> vtk_points2 = vtkSmartPointer<vtkPoints>::New();
@@ -597,9 +584,9 @@ namespace piper {
 
 		std::vector<piper::hbm::Node> ContourPersonalization::getContourActorNodes(std::string name){
 			std::vector<piper::hbm::Node> nodes;
-			actors = Context::instance().display().GetDisplayActors();
-			auto it = (*actors).find(name);
-			if (it != (*actors).end())
+			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
 				vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
 				polyDataOut->DeepCopy(it->second->GetMapper()->GetInput());
@@ -615,9 +602,9 @@ namespace piper {
 		}
 
 		vtkSmartPointer<vtkPoints> ContourPersonalization::getContourActorPoints(std::string name){
-			actors = Context::instance().display().GetDisplayActors();
-			auto it = (*actors).find(name);
-			if (it != (*actors).end())
+			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
 				vtkSmartPointer<vtkPolyData> polyDataOut = vtkSmartPointer<vtkPolyData>::New();
 				polyDataOut->DeepCopy(it->second->GetMapper()->GetInput());
@@ -632,15 +619,19 @@ namespace piper {
 		}
 
 		void ContourPersonalization::centerOfMass(std::string actor_name, double center[3]){
-			actors = Context::instance().display().GetDisplayActors();
-			vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*actors)[actor_name])->GetOriginalDataSet());
-			//Compute the center of mass
-			vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
-				vtkSmartPointer<vtkCenterOfMass>::New();
-			centerOfMassFilter->SetInputData(inputPolyData);
-			centerOfMassFilter->SetUseScalarsAsWeights(false);
-			centerOfMassFilter->Update();
-			centerOfMassFilter->GetCenter(center);
+			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(actor_name);
+			if (it != actors->end())
+			{
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
+				//Compute the center of mass
+				vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
+					vtkSmartPointer<vtkCenterOfMass>::New();
+				centerOfMassFilter->SetInputData(inputPolyData);
+				centerOfMassFilter->SetUseScalarsAsWeights(false);
+				centerOfMassFilter->Update();
+				centerOfMassFilter->GetCenter(center);
+			}
 		}
 
 		double ContourPersonalization::distance2BetweenContourActors(std::string contour1, std::string contour2){
@@ -657,7 +648,7 @@ namespace piper {
 			return distance;
 		}
 
-		void ContourPersonalization::translatePointOnLine(double source_point[3], double target_point[3], double distance, double translate[3]){
+		void ContourPersonalization::translatePointOnLine(double source_point[3], double target_point[3], double distance, vtkVector3d &translate){
 			double v[3];
 
 			//Calculate the vector fron source_point to target_point
@@ -679,18 +670,16 @@ namespace piper {
 			new_point[1] = source_point[1] + v[1] * (mag + distance);
 			new_point[2] = source_point[2] + v[2] * (mag + distance);
 
-			translate[0] = new_point[0] - target_point[0];
-			translate[1] = new_point[1] - target_point[1];
-			translate[2] = new_point[2] - target_point[2];
+			translate.Set(new_point[0] - target_point[0], new_point[1] - target_point[1], new_point[2] - target_point[2]);
 		}
 
 		void ContourPersonalization::translateContourActor(std::string name, double translate[3]){
-			actors = Context::instance().display().GetDisplayActors();
-			auto it = (*actors).find(name);
-			if (it != (*actors).end())
+			boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
-				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*actors)[name])->GetOriginalDataSet());
-				Context::instance().display().SelectActor(((*actors)[name]), APPEND_ALL, false);
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
+				Context::instance().display().SelectActor(it->second, APPEND_ALL, false);
 
 				vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
 				translation->Translate(translate[0], translate[1], translate[2]);
@@ -760,8 +749,8 @@ namespace piper {
 			inputPolyData->SetPoints(points);
 
 			vtkSmartPointer<vtkTransform> translation = vtkSmartPointer<vtkTransform>::New();
-			double total_translation[3] = { contourBRTotalTranslation[br_name][0], contourBRTotalTranslation[br_name][1], contourBRTotalTranslation[br_name][2] };
-			translation->Translate(total_translation[0], total_translation[1], total_translation[2]);
+			vtkVector3d &total_translation = contourBRTotalTranslation[br_name];
+			translation->Translate(total_translation.GetData());
 			vtkSmartPointer<vtkTransformPolyDataFilter> transformFilter = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
 			transformFilter->SetInputData(inputPolyData);
 			transformFilter->SetTransform(translation);

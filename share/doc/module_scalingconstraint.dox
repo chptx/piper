@@ -1,0 +1,85 @@
+/*! \page modulescalingconstr Scaling Constraint Module
+
+\section scalconstrintro Introduction
+
+To scale a Human Body Model (HBM) a set of anthropometric target dimension values can be defined, using for example \ref moduleAnthropometricPersonalization. However, those set of target values are not sufficient to provide constraints for transformation module (like \ref modulekriging).
+This module aims to interpret this set of anthropometric target dimension values into geometrical constraints to define the scaling HBM transformation. For example, a anthropometric dimension that defines a length is defined using a segment between two landmarks on HBM. This interpretation is performed with help of a  Simplified Scalable model.
+To construct this simplified scalable model, this current provides tools to interactively describe geometrically anthropometric dimensions on HBM and measure anthropometric dimension value.
+The simplified scalable model is composed of all defined dimensions, organized in tree-like structure to establish relationships between anthropometric dimensions. Applying appropriate scaling transformation according to target value for each dimension following this tree-like structure, equivalent target dimensions are defined geometrically (the position of the target segment).
+Thus, on both dimensions (defined on HBM and target dimensions), a set of control points can be defined to fully specify a kriging transformation to scale the HBM according to a set of anthropometric dimension target values. 
+
+\section scalconstrdesc Description / methodology
+
+Following types of anthropometric dimension can be defined on HBM using a Simplified Scalable model:
+  - Length
+  - Multilength
+  - Circumference
+  - Width
+  - Depth
+  
+  \b Length and \b Multilength: a \ref secSegmentScalConstr needs to be defined on HBM. 
+
+  \b Circumference, \b Width and \b Depth: a \ref secSectionScalConstr can be defined on HBM.  
+
+
+A Simplified Scalable model is composed of:
+  - a list of \ref secComponentsScalConstr organized in tree-like structure. 
+  - a list of \ref secDimensionsScalConstr to link dimensions to components.
+ 
+
+\subsection secComponentsScalConstr Component
+ 
+To measure dimensions on HBM, geometrical components can be defined interactively on HBM using this current module. 
+  
+Common properties of component:
+ - a type: \ref secSegmentScalConstr or \ref secSectionScalConstr
+ - a name
+ - a parent name (optional): by defining a parent, parent transformation is applied first,  before the component scaling transformation.
+ 
+
+\subsubsection secSegmentScalConstr Segment Component
+
+ 
+A segment component is defined by a list of via-point (minimum 2). Via-point coordinates are defined as the barycenter of a selection of HBM landmarks (at least one landmark per via-point).
+The length dimension is computed by the Euclidean distance between the last and the first via-points. The Multilength dimension is defined as the cumulative sum of Euclidean distances between successive via-points that composed the segment component.
+A local frame is associated to each component to define the scaling transformation. Z axis correspond to the normalized vector defined from the first via-point to the last one.
+
+\image html scalconstraint_segment.png "Example of segment to measure the buttock to knee length, defined from landmarks in yellow" 
+\image latex scalconstraint_segment.png "Example of segment to measure the buttock to knee length, defined from landmarks in yellow" width=0.8\textwidth
+
+\subsubsection secSectionScalConstr Section Component
+
+
+The section is defined as the intersection between a plane and en entity 2D envelop (can be a skin entity, a bone...). To define the plane, a relative position along a parent segment has to be defined and Z axis of the parent segment defines the normal of intersection plane.
+For section, Z axis is defined as the normal of the section plan. X and Y axis are interactivly defined. Circumference dimension is computed as the length of the intersection contour.
+The width is computed as the difference between the maximal Y value and the minimal one in the local section frame. For depth dimension, X direction is considered.
+
+\image html scalconstraint_section.png "Example of a section define on thigh, cirumference, width or depth dimension can be measured on this section." 
+\image latex scalconstraint_section.png "Example of a section define on thigh, cirumference, width or depth dimension can be measured on this section." width=0.8\textwidth
+
+
+\subsection secDimensionsScalConstr Anthropometric Dimensions
+
+A name is defined for each dimension. The name of anthropometric dimension must correspond to the anthropometric target name to be applied. To compute the scale factor associated to the target value, a reference component is selected.
+The scaling factor is computed as the ratio between target value and value measured on HBM on the reference component according to the dimension type. Depending of the dimension type, a scaling transformation is defined.
+Then, this scaling transformation is applied to a list of selected components in their own local frame, after applying parent transformation.
+
+\image html scalconstraint_example.png "Example of a simplified scalable model defined to represent a selection of ANSUR database anthropometric measurements and the corresponding target." 
+\image latex scalconstraint_example.png "Example of a simplified scalable model defined to represent a selection of ANSUR database anthropometric measurements and the corresponding target." width=0.8\textwidth
+
+
+\section scalconstrparam Parameters and Options
+
+- \b Parameters: None
+- \b Metadata: 
+  - Required: entities, landmarks used used in the construction of the Simplified Scalable Model.
+  - Optional: None
+- \b Target Input: Target of type anthropometric and landmarks
+- \b Target Output: Target of type anthropometric and landmarks
+- \b Inputs:
+  - The simplified scalable model can be imported from a xml file.
+- \b Outputs:
+  - The simplified scalable model can be exported in a xml file.
+
+ 
+*/

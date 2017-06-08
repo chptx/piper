@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "FEModelVTK.h"
 #include "VtkSelectionTools.h"
 #include "vtkFloatArray.h"
@@ -412,7 +438,7 @@ namespace piper {
             hbm::VId selEleFlesh;
             hbm::VId allSelEntiEle;
             vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
-            vtkSmartPointer<vtkIntArray> eid = vtkIntArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
+            vtkSmartPointer<vtkIdTypeArray> eid = vtkIdTypeArray::SafeDownCast(m_mesh->GetCellData()->GetArray("eid"));
             for (vtkIdType i = 0; i < sel_ele->GetNumberOfTuples(); i++)
             {
                 if (m_mesh->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_ele->GetValue(i) == IS_PRIMITIVE_SELECTED)
@@ -421,7 +447,7 @@ namespace piper {
             for (auto entity : m_entitymesh)
             {
                 vtkSmartPointer<vtkBitArray> sel_eleEnt = vtkSelectionTools::ObtainSelectionArrayCells(entity.second, false);
-                vtkSmartPointer<vtkIntArray> origCells = vtkIntArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                vtkSmartPointer<vtkIdTypeArray> origCells = vtkIdTypeArray::SafeDownCast(entity.second->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
                 for (vtkIdType i = 0; i < sel_eleEnt->GetNumberOfTuples(); i++)
                 {
                     if (entity.second->GetCell(i)->GetCellDimension() == chosenEleDimension && sel_eleEnt->GetValue(i) == IS_PRIMITIVE_SELECTED)

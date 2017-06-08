@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-target version="0.9.0">
+    <targetList>
+        <target type="AnthropometricDimension">
+            <name>Shoulder_Breadth</name>
+            <units length="mm"/>
+            <value>250</value>
+            <value scale="yes">0.77032581700756153</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Max_Hip_Breadth_Seated</name>
+            <units length="mm"/>
+            <value>198.94800000000001</value>
+            <value scale="yes">0.77426134063949692</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Buttock-Knee_Length</name>
+            <units length="mm"/>
+            <value>379.19600000000003</value>
+            <value scale="yes">1.1907739170029363</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Knee_Height</name>
+            <units length="mm"/>
+            <value>375.024</value>
+            <value scale="yes">1.3359742369403518</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Head_Circumference</name>
+            <units length="mm"/>
+            <value>509.82499999999999</value>
+            <value scale="yes">0.97134131122741574</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Head_Breadth</name>
+            <units length="mm"/>
+            <value>139.042</value>
+            <value scale="yes">0.97034028417497142</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Shoulder-Elbow_Length</name>
+            <units length="mm"/>
+            <value>243.965</value>
+            <value scale="yes">1.2009106571498893</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Upper_Arm_Circumference</name>
+            <units length="mm"/>
+            <value>145.922</value>
+            <value scale="yes">0.5847475625834011</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Elbow-Hand_Length</name>
+            <units length="mm"/>
+            <value>313.86599999999999</value>
+            <value scale="yes">1.1639625741230395</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Forearm_Circumference</name>
+            <units length="mm"/>
+            <value>156.917</value>
+            <value scale="yes">0.72702969425435404</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Hand_Length</name>
+            <units length="mm"/>
+            <value>130.43799999999999</value>
+            <value scale="yes">1.1489500387569584</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Hand_Breadth</name>
+            <units length="mm"/>
+            <value>59.710000000000001</value>
+            <value scale="yes">0.99304816391697714</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Chest_Circumference</name>
+            <units length="mm"/>
+            <value>519.60599999999999</value>
+            <value scale="yes">0.72328934162777192</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Waist_Circ</name>
+            <units length="mm"/>
+            <value>468.02199999999999</value>
+            <value scale="yes">0.67622390050150916</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Hip_Circumference</name>
+            <units length="mm"/>
+            <value>543.71100000000001</value>
+            <value scale="yes">0.77445090163233921</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Upper_Thigh_Circumference</name>
+            <units length="mm"/>
+            <value>301.392</value>
+            <value scale="yes">0.6885639154602009</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Calf_Circumference</name>
+            <units length="mm"/>
+            <value>217.76900000000001</value>
+            <value scale="yes">0.78452415691275701</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Foot_Length</name>
+            <units length="mm"/>
+            <value>188.34299999999999</value>
+            <value scale="yes">1.2087681466363742</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Footh_Breadth</name>
+            <units length="mm"/>
+            <value>72.635999999999996</value>
+            <value scale="yes">1.0228549702167207</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Thigh_Breadth_Maximum</name>
+            <units length="mm"/>
+            <value>196.99299999999999</value>
+            <value scale="yes">0.74826885457618753</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Thigh_Clearance</name>
+            <units length="mm"/>
+            <value>87.912000000000006</value>
+            <value scale="yes">0.74244983447064394</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Head_Length</name>
+            <units length="mm"/>
+            <value>182.89699999999999</value>
+            <value scale="yes">0.9968279748636083</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Neck_Circumference</name>
+            <units length="mm"/>
+            <value>238.852</value>
+            <value scale="yes">0.77739661378829994</value>
+            <posture type="standingSNYDER77"/>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Neck_Breadth_Lateral</name>
+            <units length="mm"/>
+            <value>73.224999999999994</value>
+            <value scale="yes">0.8088925711129521</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Upper_Arm_Depth</name>
+            <units length="mm"/>
+            <value>40.728000000000002</value>
+            <value scale="yes">0.51956269374529596</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Forearm_Breadth</name>
+            <units length="mm"/>
+            <value>47.085000000000001</value>
+            <value scale="yes">0.71493645515419313</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Wrist_Circumference</name>
+            <units length="mm"/>
+            <value>111.974</value>
+            <value scale="yes">0.76359271963502706</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Wrist_Breadth</name>
+            <units length="mm"/>
+            <value>28.096</value>
+            <value scale="yes">0.73109549830861309</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Chest_Height_at_Axilla</name>
+            <units length="mm"/>
+            <value>894.553</value>
+            <value scale="yes">1.2838403568419829</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Chest_Breadth_at_Axilla</name>
+            <units length="mm"/>
+            <value>157.71199999999999</value>
+            <value scale="yes">0.71044641650524787</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Waist_Height</name>
+            <units length="mm"/>
+            <value>700.60699999999997</value>
+            <value scale="yes">1.3291803975359373</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Waist_Breadth</name>
+            <units length="mm"/>
+            <value>168.89699999999999</value>
+            <value scale="yes">0.76832480382122148</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Waist_Circumference_Natural</name>
+            <units length="mm"/>
+            <value>476.34100000000001</value>
+            <value scale="yes">0.706488964562906</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Hip_Height_at_Buttock</name>
+            <units length="mm"/>
+            <value>597.28099999999995</value>
+            <value scale="yes">1.4233616997952943</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Upper_Thigh_Depth</name>
+            <units length="mm"/>
+            <value>84.700999999999993</value>
+            <value scale="yes">0.63040339386722233</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Calf_Circumference_Height</name>
+            <units length="mm"/>
+            <value>243.32499999999999</value>
+            <value scale="yes">1.4089624662705995</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Calf_Depth</name>
+            <units length="mm"/>
+            <value>67.620999999999995</value>
+            <value scale="yes">0.80826420597164772</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Ankle_Circumference</name>
+            <units length="mm"/>
+            <value>153.27199999999999</value>
+            <value scale="yes">0.83166210878152536</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Ankle_Breadth</name>
+            <units length="mm"/>
+            <value>41.990000000000002</value>
+            <value scale="yes">0.80846393777195891</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Supine_Stature</name>
+            <units length="mm"/>
+            <value>1214.463</value>
+            <value scale="yes">1.186849753631998</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Standing_CG_F_Feet</name>
+            <units length="mm"/>
+            <value>694.25800000000004</value>
+            <value scale="yes">1.1708581528228446</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Supine_Sitting_Height</name>
+            <units length="mm"/>
+            <value>652.76599999999996</value>
+            <value scale="yes">1.0127060269076105</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Seated_CG_AB_Seated</name>
+            <units length="mm"/>
+            <value>194.91900000000001</value>
+            <value scale="yes">0.82135829052769982</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Standing_CG_PCT_ST</name>
+            <units length="mm"/>
+            <value>571.82100000000003</value>
+            <value scale="yes">0.98474205286551475</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Standing_CG_in_Anterior-Posterior</name>
+            <units length="mm"/>
+            <value>86.575000000000003</value>
+            <value scale="yes">0.96352891421448605</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Pelvic_Height</name>
+            <units length="mm"/>
+            <value>100.598</value>
+            <value scale="yes">0.89255421088121523</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Pelvic_Height_T</name>
+            <units length="mm"/>
+            <value>849.68700000000001</value>
+            <value scale="yes">1.031028398914716</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Seated_CG_PCT_SITH</name>
+            <units length="mm"/>
+            <value>300.29899999999998</value>
+            <value scale="yes">0.8133202970538369</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Seated_CG_F_Back</name>
+            <units length="mm"/>
+            <value>162.99000000000001</value>
+            <value scale="yes">1.0605183194633319</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Seated_CG_F_Buttock-Knee</name>
+            <units length="mm"/>
+            <value>431.63600000000002</value>
+            <value scale="yes">0.91169195999535324</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Bizygomatic_Breadth</name>
+            <units length="mm"/>
+            <value>113.306</value>
+            <value scale="yes">0.94610098446071755</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Frontal_Breadth</name>
+            <units length="mm"/>
+            <value>83.858000000000004</value>
+            <value scale="yes">0.91924362839134022</value>
+            <posture type="headSNYDER77"/>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Lower_Face_Height</name>
+            <units length="mm"/>
+            <value>90.105999999999995</value>
+            <value scale="yes">1.0042798867613294</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Face_Height</name>
+            <units length="mm"/>
+            <value>150.643</value>
+            <value scale="yes">1.0033969880039697</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Head_Height</name>
+            <units length="mm"/>
+            <value>185.42400000000001</value>
+            <value scale="yes">1.0088850923059345</value>
+            <posture type="headSNYDER77"/>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Tragion_To_B_Head</name>
+            <units length="mm"/>
+            <value>89.962000000000003</value>
+            <value scale="yes">0.96652270139023189</value>
+            <posture type="headSNYDER77"/>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Tragion_To_T_Head</name>
+            <units length="mm"/>
+            <value>119.526</value>
+            <value scale="yes">1.0189161772102262</value>
+            <posture type="headSNYDER77"/>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Ear-Sellion_Depth</name>
+            <units length="mm"/>
+            <value>88.569000000000003</value>
+            <value scale="yes">0.98393601066488923</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Bitragion_Breadth</name>
+            <units length="mm"/>
+            <value>110.288</value>
+            <value scale="yes">0.97846781706072827</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Mouth_Breadth</name>
+            <units length="mm"/>
+            <value>35.978000000000002</value>
+            <value scale="yes">1.02524791975379</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Nose_Length</name>
+            <units length="mm"/>
+            <value>36.375999999999998</value>
+            <value scale="yes">1.122854673416471</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Maximum_Fist_Depth</name>
+            <units length="mm"/>
+            <value>56.606999999999999</value>
+            <value scale="yes">1.1068160488033787</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Clavicale-Acromion</name>
+            <units length="mm"/>
+            <value>118.66200000000001</value>
+            <value scale="yes">0.90294941255250505</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Biacromial_Breadth</name>
+            <units length="mm"/>
+            <value>246.59399999999999</value>
+            <value scale="yes">0.96402602073527344</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Acromion-Radiale_Length</name>
+            <units length="mm"/>
+            <value>218.755</value>
+            <value scale="yes">1.2157310614270549</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Radiale-Stylion_Length</name>
+            <units length="mm"/>
+            <value>174.78700000000001</value>
+            <value scale="yes">1.1995539084482876</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Suprasternale_Height</name>
+            <units length="mm"/>
+            <value>949.65200000000004</value>
+            <value scale="yes">1.2430683362174362</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Iliocristale_Height</name>
+            <units length="mm"/>
+            <value>708.24699999999996</value>
+            <value scale="yes">1.3683896309148202</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Hip_Breadth_at_Troc</name>
+            <units length="mm"/>
+            <value>192.339</value>
+            <value scale="yes">0.82656060645128016</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Iliospinale_Height</name>
+            <units length="mm"/>
+            <value>663.18100000000004</value>
+            <value scale="yes">1.3755174931346603</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Bispinous_Breadth</name>
+            <units length="mm"/>
+            <value>157.22499999999999</value>
+            <value scale="yes">0.92952242441441124</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Gluteral_Furrow_Height</name>
+            <units length="mm"/>
+            <value>557.35299999999995</value>
+            <value scale="yes">1.5381110602105075</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Trochanteric_Height</name>
+            <units length="mm"/>
+            <value>605.18499999999995</value>
+            <value scale="yes">1.4590329929963715</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Tibiale_Height</name>
+            <units length="mm"/>
+            <value>310.44200000000001</value>
+            <value scale="yes">1.4522243532768864</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Sphyrion_Height</name>
+            <units length="mm"/>
+            <value>48.68</value>
+            <value scale="yes">1.2464473178850339</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Minimum_Hand_Clearance</name>
+            <units length="mm"/>
+            <value>477.10700000000003</value>
+            <value scale="yes">0.88046940455231615</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Thumb_Crotch-Mid_F</name>
+            <units length="mm"/>
+            <value>91.430999999999997</value>
+            <value scale="yes">1.1184767450395128</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Thumb_Length</name>
+            <units length="mm"/>
+            <value>44.884</value>
+            <value scale="yes">1.1187995413530085</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Thumb_Diameter</name>
+            <units length="mm"/>
+            <value>143.29400000000001</value>
+            <value scale="yes">0.99627337829381912</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Index_Finger_Length</name>
+            <units length="mm"/>
+            <value>50.521000000000001</value>
+            <value scale="yes">1.1651253430502064</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Index_Finger_Diameter</name>
+            <units length="mm"/>
+            <value>110.60599999999999</value>
+            <value scale="yes">0.99540124373408201</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Middle_Finger_Length</name>
+            <units length="mm"/>
+            <value>55.494999999999997</value>
+            <value scale="yes">1.1645646653935744</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Middle_Finger_Diameter</name>
+            <units length="mm"/>
+            <value>112.09999999999999</value>
+            <value scale="yes">0.96156320498194381</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Mid_Finger-Thumb_G</name>
+            <units length="mm"/>
+            <value>72.703000000000003</value>
+            <value scale="yes">1.2429138031251068</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Maximum_Fist_Circumference</name>
+            <units length="mm"/>
+            <value>187.37299999999999</value>
+            <value scale="yes">0.94587922905287392</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Maximum_Fist_Breadth</name>
+            <units length="mm"/>
+            <value>64.462000000000003</value>
+            <value scale="yes">0.90691915923351807</value>
+        </target>
+        <target type="Age">
+            <name>Age_in_Years</name>
+            <units age="year"/>
+            <value>6.8899999999999997</value>
+        </target>
+        <target type="Weight">
+            <name>Weight</name>
+            <units mass="hg"/>
+            <value>135.13300000000001</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Stature</name>
+            <units length="mm"/>
+            <value>1200</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Sitting_Height</name>
+            <units length="mm"/>
+            <value>638.91999999999996</value>
+        </target>
+        <target type="AnthropometricDimension">
+            <name>Eye_Height_Sitting</name>
+            <units length="mm"/>
+            <value>525.19899999999996</value>
+        </target>
+    </targetList>
+</piper-target>

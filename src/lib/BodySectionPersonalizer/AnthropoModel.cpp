@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR                                                    *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR)                                  *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "AnthropoModel.h"
 
 #include "version.h"
@@ -10,7 +33,10 @@ namespace piper
 {
     namespace anthropometricmodel
     {
-        AnthropoModel::AnthropoModel() : m_hbm(nullptr)
+        AnthropoModel::AnthropoModel() 
+            : m_hbm(nullptr)
+            , m_lastSourceMTime(-1)
+            , m_lastTargetMTime(-1)
         {
             m_krigingInterface = std::make_shared<IntermediateTargetsInterface>();
         }
@@ -20,6 +46,8 @@ namespace piper
             , m_krigingInterface(krigInterface)
             , m_targetHeight(0.0)
             , m_controlpointset("")
+            , m_lastSourceMTime(-1)
+            , m_lastTargetMTime(-1)
         {
             m_krigingInterface->setRefHBM(m_hbm);
         }
@@ -31,13 +59,12 @@ namespace piper
         }
 
         void AnthropoModel::resetModel() {
-            for (auto& comp : m_components) {
+            for (auto& comp : m_components)
                 comp.second->resetComponent();
-            }
-            m_krigingInterface->resetKrigingInterface();
             m_krigingInterface->sourcesReset();
             freeland_source.clear();
             freeland_target.clear();
+            m_lastSourceMTime = -1;
         }
 
 
@@ -246,10 +273,10 @@ namespace piper
             m_bodysegment.clear();
             m_components.clear();
             m_roots.clear();
-            m_krigingInterface->resetKrigingInterface();
             m_krigingInterface->sourcesReset();
             freeland_source.clear();
             freeland_target.clear();
+            m_lastSourceMTime = -1;
         }
 
         std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {
@@ -376,9 +403,9 @@ namespace piper
                 break;
             }
             default: { //AnthropoComponentType::DIMENSION
-                         m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
-                         m_bodydimension[compname]->setName(compname);
-                         break;
+                m_bodydimension[compname] = std::shared_ptr<AnthropoBodyDimension>(new AnthropoBodyDimension());
+                m_bodydimension[compname]->setName(compname);
+                break;
             }
             }
         }
@@ -406,22 +433,17 @@ namespace piper
                         }
                     }
                     m_components[compname]->removeParent();
-                                                                 if (m_roots.find(compname) != m_roots.end())
-                                                                     m_roots.erase(compname);
-                                                                 m_components.erase(compname);
+                    if (m_roots.find(compname) != m_roots.end())
+                        m_roots.erase(compname);
+                    m_components.erase(compname);
                     if (comptype == AnthropoComponentType::SEGMENT)
                         m_bodysegment.erase(compname);
                     else
                         m_bodysection.erase(compname);
                 }
             }
-            else  
-            { //AnthropoComponentType::DIMENSION
-                if (m_bodydimension.find(compname) != m_bodydimension.end()) 
-                {
-                    m_bodydimension.erase(compname);
-                }
-            }
+            else if (m_bodydimension.find(compname) != m_bodydimension.end()) //AnthropoComponentType::DIMENSION
+                m_bodydimension.erase(compname);
         }
 
         void AnthropoModel::renameAnthropoComponent(AnthropoComponentType const& comptype, std::string const& oldname, std::string const& newname) {
@@ -495,15 +517,73 @@ namespace piper
             }
         }
 
-        void AnthropoModel::getControlPoints(InteractionControlPoint& controlPointsSource, InteractionControlPoint& controlPointsTarget, unsigned int allowedCompTypes) 
+        InteractionControlPoint const& AnthropoModel::getControlPointsSource()
         {
-            controlPointsSource.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
-            controlPointsTarget.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
-            std::vector<double> &as_bones = controlPointsSource.getAssociationBones();
-            std::vector<double> &as_skin = controlPointsSource.getAssociationSkin();
-            std::vector<double> &nuggets = controlPointsSource.getWeight();
-            VCoord &cpsSource = controlPointsSource.getControlPt3dCont();
-            VCoord &cpsTarget = controlPointsTarget.getControlPt3dCont();
+            return m_controlPointsSource;
+        }
+
+        InteractionControlPoint const& AnthropoModel::getControlPointsTarget()
+        {
+            return m_controlPointsTarget;
+        }
+
+        void AnthropoModel::gatherTargetControlPoints(unsigned int allowedCompTypes)
+        {
+            m_controlPointsTarget.clear(m_hbm->fem());
+            m_controlPointsTarget.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+            std::vector<double> &as_bones = m_controlPointsTarget.getAssociationBones();
+            std::vector<double> &as_skin = m_controlPointsTarget.getAssociationSkin();
+            std::vector<double> &nuggets = m_controlPointsTarget.getWeight();
+            VCoord &cpsTarget = m_controlPointsTarget.getControlPt3dCont();
+
+            for (auto const& curdim : m_bodydimension) {
+                std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
+                for (auto const& curcomp : components) {
+                    if (curcomp.first->isDefined() && ((curcomp.first->type() & allowedCompTypes) != 0))
+                    {
+                        Eigen::Matrix3Xd const& cursource = curcomp.first->getComponentControlPoints(m_hbm);
+                        Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
+                        if (cursource.cols() == curtarget.cols())
+                        {
+                            Eigen::Matrix3Xd const& curtarget = curcomp.first->getComponentControlPointsTarget(m_hbm);
+                            for (int n = 0; n < curtarget.cols(); n++)
+                                cpsTarget.push_back(hbm::Coord(curtarget.col(n)(0), curtarget.col(n)(1), curtarget.col(n)(2)));
+
+                            // append bone/skin association
+                            double boneness = curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_BONE);
+                            double skinness = curcomp.first->getControlPointParameter(AnthropoComponentParam::USE_SKIN);
+                            as_bones.insert(as_bones.end(), curtarget.cols(), boneness);
+                            as_skin.insert(as_skin.end(), curtarget.cols(), skinness);
+
+                            // append the global nugget as nugget of the component - TODO, allow setting nugget to each component through GUI
+                            nuggets.insert(nuggets.end(), curtarget.cols(), m_globalNugget);
+                        }
+                    }
+                }
+            }
+
+            // gather landmark-based control points
+            auto sourceIt = freeland_source.begin();
+            for (auto const& l : freeland_target)
+            {
+                as_bones.push_back(l.second.use_bone);
+                as_skin.push_back(l.second.use_skin);
+                cpsTarget.push_back(l.second.coord);
+                sourceIt++;
+            }
+        }
+
+        void AnthropoModel::gatherControlPoints(unsigned int allowedCompTypes)
+        {
+            m_controlPointsSource.clear(m_hbm->fem());
+            m_controlPointsTarget.clear(m_hbm->fem());
+            m_controlPointsSource.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+            m_controlPointsTarget.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET);
+            std::vector<double> &as_bones = m_controlPointsSource.getAssociationBones();
+            std::vector<double> &as_skin = m_controlPointsSource.getAssociationSkin();
+            std::vector<double> &nuggets = m_controlPointsSource.getWeight();
+            VCoord &cpsSource = m_controlPointsSource.getControlPt3dCont();
+            VCoord &cpsTarget = m_controlPointsTarget.getControlPt3dCont();
 
             for (auto const& curdim : m_bodydimension) {
                 std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
@@ -545,8 +625,8 @@ namespace piper
                 sourceIt++;
             }
 
-            controlPointsTarget.setAssociation(as_bones, as_skin);
-            controlPointsTarget.setWeights(nuggets);
+            m_controlPointsTarget.setAssociation(as_bones, as_skin);
+            m_controlPointsTarget.setWeights(nuggets);
         }
 
         std::list<std::string> AnthropoModel::setLandmarksTarget(std::list<hbm::LandmarkTarget> const& landtargets) {
@@ -593,7 +673,7 @@ namespace piper
                 m_segment_landmarks[cur] = landtarget[cur];
             }
 
-            // store unsed landmarks target and source position in atnhropomodel to be able to display them and to pass them for defomration
+            // store unsed landmarks target and source position in anthropomodel to be able to display them and to pass them for defomration
             freeland_source.clear();
             freeland_target.clear();
             for (auto const& cur : landtarget) {
@@ -602,6 +682,7 @@ namespace piper
                     freeland_source[cur.first] = m_hbm->metadata().landmark(cur.first).position(m_hbm->fem());
                 }
             }
+            m_lastSourceMTime = -1; // invalidate control points
             return missingland;
         }
 
@@ -624,28 +705,35 @@ namespace piper
 
         void AnthropoModel::setGlobalNugget(double nugget)
         {
-            if (nugget != m_globalNugget)
-            {
-                m_globalNugget = nugget;
-                resetSources();
-            }
+            m_globalNugget = nugget;
         }
 
         void AnthropoModel::updateControlPoints()
         {
-            if (!m_sourceCPsValid || !m_targetCPsValid)
-            {
-                InteractionControlPoint controlPointsSource, controlPointsTarget;
-                getControlPoints(controlPointsSource, controlPointsTarget);
-
-                if (!m_sourceCPsValid)
-                    m_krigingInterface->setControlPoints(controlPointsSource, controlPointsTarget);
-                else // only targets are invalid, set only those
-                    m_krigingInterface->setTargetControlPoints(controlPointsTarget);
-
-                m_sourceCPsValid = true;
-                m_targetCPsValid = true;
+            clock_t latestUpdateSource = -1;
+            clock_t latestUpdateTarget = -1;
+            for (auto const& curdim : m_bodydimension) {
+                std::map<AbstractAnthropoComponentNode*, double> const& components = curdim.second->getAnthropoComponent();
+                for (auto const& curcomp : components) {
+                    curcomp.first->getComponentControlPointsTarget(m_hbm); // re-computes the source and target if it has not been computed yet
+                    if (curcomp.first->getSourceMTime() > latestUpdateSource)
+                        latestUpdateSource = curcomp.first->getSourceMTime();
+                    if (curcomp.first->getTargetMTime() > latestUpdateTarget)
+                        latestUpdateTarget = curcomp.first->getTargetMTime();
+                }
             }
+            if (!m_krigingInterface->getSourcesAreLoaded() || latestUpdateSource > m_lastSourceMTime) // source has changed, has to update everything
+            {
+                gatherControlPoints();
+                m_krigingInterface->setControlPoints(m_controlPointsSource, m_controlPointsTarget);
+            }
+            else if (latestUpdateTarget > m_lastTargetMTime)// only targets are invalid, set only those
+            {
+                gatherTargetControlPoints();
+                m_krigingInterface->setTargetControlPoints(m_controlPointsTarget);
+            }
+            m_lastSourceMTime = latestUpdateSource;
+            m_lastTargetMTime = latestUpdateTarget;
         }
 
         void AnthropoModel::setKrigingInterface(std::shared_ptr<IntermediateTargetsInterface> krigI)
@@ -653,7 +741,7 @@ namespace piper
             if (krigI)
             {
                 m_krigingInterface = krigI;
-                resetSources();
+                m_lastSourceMTime = -1;
             }
         }
 
@@ -666,21 +754,8 @@ namespace piper
                 comp.second->clearLandmarksTarget();
             }
             freeland_source.clear();
-            freeland_target.clear();
-            resetTargets();
-        }
-
-        void AnthropoModel::resetTargets()
-        {
-            m_targetCPsValid = false;
-            m_krigingInterface->resetKrigingInterface();
-        }
-
-        void AnthropoModel::resetSources()
-        {
-            m_sourceCPsValid = false;
-            m_targetCPsValid = false;
-            m_krigingInterface->sourcesReset();
+            freeland_target.clear(); 
+            m_lastTargetMTime = -1;
         }
 
         std::map<std::string, piper::hbm::Coord>const& AnthropoModel::getFreeLandmarksSource() const {

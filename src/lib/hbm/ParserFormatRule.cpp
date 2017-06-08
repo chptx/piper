@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "ParserFormatRule.h"
 
 #include "ParserContext.h"
@@ -621,30 +647,30 @@ namespace piper {
 
             void parseRule::eval(ParserContext* p) {
                 TermParserFormatRule::eval(p);
-                //try {
+                try {
                     if (!parsevar)
                         p->localvar.catchValues(p->getFileRessourceParse().getCurLine(), m_paramparse, m_catchparam);
                     else
                         p->localvar.catchValues(p->strconditiontest, m_paramparse, m_catchparam);
-                    // check result of parsing in terms of size
-                    for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
-                        //get size of variable
-                        if (p->localvar.getVar(it->first)->getLast()->size() != 0) {
-                            std::stringstream str;
-                            str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first)->getLast()->size() << ")" << std::endl;
-                            throw std::runtime_error(str.str().c_str());
-                            return;
-                        }
-                    }
-                //}
-                //catch (std::exception e) {
-                //    std::stringstream str;
-                //    str << e.what() << endl;
-                //    boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
-                //    str << "file :" << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
-                //    throw std::runtime_error(str.str().c_str());
-                //    return;
-                //}
+                    //// check result of parsing in terms of size
+                    //for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
+                    //    //get size of variable
+                    //    if (p->localvar.getVar(it->first)->getLast()->size() != m_paramparse[it->first].m_repeat) {
+                    //        std::stringstream str;
+                    //        str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first)->getLast()->size() << ")" << std::endl;
+                    //        throw std::runtime_error(str.str().c_str());
+                    //        return;
+                    //    }
+                    //}
+                }
+                catch (std::exception e) {
+                    std::stringstream str;
+                    str << e.what() << endl;
+                    boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
+                    str << "file :" << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
             }
 
             void parseRule::evalUpdate(ParserContext* p) {

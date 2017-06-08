@@ -1,4 +1,40 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "ContourGen.h"
+
+#include <vtkParametricSpline.h>
+#include <vtkParametricFunctionSource.h>
+#include <vtkLineSource.h>
+
+//For Gebod Circums
+#include <vtkCutter.h>
+#include <vtkTransformPolyDataFilter.h>
+#include <vtkCenterOfMass.h>
+
 #define JOINT_CONTOUR_COUNT 8
 #define DEFAULT_CONTOUR_COUNT 10
 #define THIGH_CONTOUR_COUNT 15
@@ -7,18 +43,19 @@
 #define SKIP_CONTOUR 4
 #define THORAX_CONTOUR_COUNT 12
 #define NECK_CONTOUR_COUNT 7
+
 using namespace std;
-
-
+using namespace piper::hbm;
+using namespace Eigen;
 
 namespace piper {
-	//namespace contourdeformation {
+	namespace contours {
 
 	//Intialize the instance
 	bool ContourGen::IsCreated = false;
 	ContourGen* ContourGen::m_ContourGen = NULL;
 
-	ContourGen::ContourGen()
+    ContourGen::ContourGen() : main_repo(QCoreApplication::applicationDirPath().toStdString())
 	{
 
 	}
@@ -478,13 +515,13 @@ namespace piper {
 
 		if (std::find(CircumActors.begin(), CircumActors.end(), name) != CircumActors.end())
 		{
-			m_actors = Context::instance().display().GetDisplayActors();
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
 
-			auto it = (*m_actors).find(name);
-			if (it != (*m_actors).end())
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
-				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
-				Context::instance().display().SelectActor(((*m_actors)[name]), APPEND_ALL, false);
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
+				Context::instance().display().SelectActor(it->second, APPEND_ALL, false);
 
 
 				//Compute the center of mass
@@ -560,13 +597,13 @@ namespace piper {
 		if (!BodyRegion.empty())
 		{
 
-			m_actors = Context::instance().display().GetDisplayActors();
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
 
-			auto it = (*m_actors).find(BodyRegion);
-			if (it != (*m_actors).end())
+			auto it = actors->find(BodyRegion);
+			if (it != actors->end())
 			{
 
-				vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+				vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(it->second->GetOriginalDataSet());
 
 				double range[2], Normal[3];
 				vector<double> curve_point;
@@ -716,14 +753,14 @@ namespace piper {
 				if (!BodyRegion.empty())
 				{
 
-					m_actors = Context::instance().display().GetDisplayActors();
+                    boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
 
-					auto it = (*m_actors).find(BodyRegion);
-					if (it != (*m_actors).end())
+					auto it = actors->find(BodyRegion);
+					if (it != actors->end())
 					{
 
 
-						vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+						vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(it->second->GetOriginalDataSet());
 
 						double range[2];
 						range[0] = -distance / 2;
@@ -938,11 +975,7 @@ namespace piper {
 
 				contour_iter.push(br->childrenjts.at(j)->childbodyregion);
 			}
-
-
 		}
-
-
 	}
 
 
@@ -1112,12 +1145,12 @@ namespace piper {
 
 			if (!BodyRegion.empty())
 			{
-				m_actors = Context::instance().display().GetDisplayActors();
+                boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
 
-				auto it = (*m_actors).find(BodyRegion);
-				if (it != (*m_actors).end())
+				auto it = actors->find(BodyRegion);
+				if (it != actors->end())
 				{
-					vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+					vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(it->second->GetOriginalDataSet());
 
 					//Get Data Bounds Here
 					double minBound[3];
@@ -1234,11 +1267,11 @@ namespace piper {
 
 		if (!BodyRegion.empty())
 		{
-			m_actors = Context::instance().display().GetDisplayActors();
-			auto it = (*m_actors).find(BodyRegion);
-			if (it != (*m_actors).end())
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+			auto it = actors->find(BodyRegion);
+			if (it != actors->end())
 			{
-				vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(((*m_actors)[BodyRegion])->GetOriginalDataSet());
+				vtkUnstructuredGrid *inputPolyData = vtkUnstructuredGrid::SafeDownCast(it->second->GetOriginalDataSet());
 
 				double range[2], Normal[3];
 
@@ -1726,7 +1759,7 @@ namespace piper {
 
     }
 
-    void ContourGen::DisplayAxes(FEModel& m_fem, Metadata& m_meta,ContourCLj* p_joint)
+    void ContourGen::DisplayAxes(FEModel& m_fem, Metadata& m_meta, ContourCLj* p_joint)
     {
         double fL1[3],fL2[3];
         double tL1[3],tL2[3];
@@ -1914,8 +1947,7 @@ namespace piper {
 		for (auto it = ContourActors.begin(); it != ContourActors.end(); ++it)
 		{
 			std::string name = *it;
-			((*m_actors)[name])->GetProperty()->SetOpacity(opacity);
-
+            Context::instance().display().SetObjectOpacity(name, opacity);
 		}
 
 		Context::instance().display().Refresh();
@@ -1930,6 +1962,7 @@ namespace piper {
 		std::queue<ContourCLbr*> local;
 		local.push(m_meta.ctrl_line.root);
 
+        boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
 		while (local.size() != 0)
 		{
 			ContourCLbr* current_br = local.front();
@@ -1955,12 +1988,11 @@ namespace piper {
 						updated_point->InsertNextPoint(point);
 
 					}
-
-					auto it = (*m_actors).find(it2->first);
-					if (it != (*m_actors).end())
+					auto it = actors->find(it2->first);
+					if (it != actors->end())
 					{
 
-						vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*m_actors)[it2->first])->GetOriginalDataSet());
+						vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
 						inputPolyData->SetPoints(updated_point);
 
 					}
@@ -1997,10 +2029,10 @@ namespace piper {
 
 						}
 
-						auto it = (*m_actors).find(it2->first);
-						if (it != (*m_actors).end())
+						auto it = actors->find(it2->first);
+						if (it != actors->end())
 						{
-							vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*m_actors)[it2->first])->GetOriginalDataSet());
+							vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
 							inputPolyData->SetPoints(updated_point);
 						}
 						else
@@ -2043,13 +2075,14 @@ namespace piper {
 
 		if (std::find(ContourActors.begin(), ContourActors.end(), name) != ContourActors.end())
 		{
-			m_actors = Context::instance().display().GetDisplayActors();
 
-			auto it = (*m_actors).find(name);
-			if (it != (*m_actors).end())
+            boost::container::map<std::string, vtkSmartPointer<VtkDisplayActor>> *actors = Context::instance().display().GetDisplayActors();
+
+			auto it = actors->find(name);
+			if (it != actors->end())
 			{
-				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(((*m_actors)[name])->GetOriginalDataSet());
-				Context::instance().display().SelectActor(((*m_actors)[name]), APPEND_ALL, false);
+				vtkPolyData *inputPolyData = vtkPolyData::SafeDownCast(it->second->GetOriginalDataSet());
+				Context::instance().display().SelectActor(it->second, APPEND_ALL, false);
 
 				//Compute the center of mass
 				vtkSmartPointer<vtkCenterOfMass> centerOfMassFilter =
@@ -2081,5 +2114,5 @@ namespace piper {
 
 	}
 
-//}
+}
 

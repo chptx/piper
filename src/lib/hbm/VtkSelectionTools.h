@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef PIPER_VTK_SELECTIONTOOLS_H
 #define PIPER_VTK_SELECTIONTOOLS_H
 
@@ -19,9 +45,11 @@
 #include <vtkPolyData.h>
 #include <vtkCellData.h>
 #include <vtkBitArray.h>
-#include <boost/container/vector.hpp>
 #include <vtkOBBTree.h>
+
 #include <memory>
+
+#include <boost/container/vector.hpp>
 
 #define SELECTED_PRIMITIVES "selected_primitives"// macro for naming the scalar array (vtkBitArray) with boolean flags denoting which nodes/elements are selected (1) and which are not (0).
 #define ORIGINAL_CELL_IDS "vtkOriginalCellIds" // name of arrays for mapping indices between parent-child type of meshes (child = subset of parent mesh)
@@ -312,7 +340,7 @@ namespace piper {
             /// <summary>
             /// Separates the specified points into clusters by recursively splitting oriented bounding boxes in the middle.
             /// The two split children are considered different clusters if the distance between two closest points from each of them
-            /// is larger than <c>splitDistanceRatio * length of the bounding box edge along which it was splitted</c>.
+            /// is larger than <c>splitDistanceRatio * length of the bounding box edge along which it was split</c>.
             /// </summary>
             /// <param name="points">The points to assign to clusters.</param>
             /// <param name="splitDistanceRatio">A constant defining minimal distance (relative to the size of the bounding box of the points)
@@ -417,6 +445,7 @@ namespace piper {
 
             /// <summary>
             /// Culls all points that are "above" a given plane (i.e. normal points "inside" the culled points).
+            /// Points that are exactly on the boundary are treated are not culled.
             /// </summary>
             /// <param name="normal">The normal of the plane.</param>
             /// <param name="pointInPlane">Any point in the plane.</param>
@@ -430,6 +459,7 @@ namespace piper {
             /// <summary>
             /// NOT AN EXACT CLIPPING.
             /// Only culls all cells that have ALL vertices "above" a given plane (i.e. normal points in the direction of the points that create the cell).
+            /// Points that are exactly on the boundary are treated are not culled.
             /// </summary>
             /// <param name="normal">The normal of the clipping plane.</param>
             /// <param name="pointInPlane">Any point in the plane.</param>
@@ -472,6 +502,25 @@ namespace piper {
             /// <param name="searchPoint">Coordinates of the point to which find the closest one.</param>
             /// <returns>Index of the dataset point that is closest to the point.</returns>
             static vtkIdType FindClosestCellPointToPoint(vtkPointSet *data, vtkIdType cellID, double searchPoint[3]);
+            
+            /// <summary>
+            /// Splits the specified mesh into two based on a provided list of vertices.
+            /// It is assumed that the vertices form an enclosed ring around the polydata, i.e. form one connected polyline made of cell edges.
+            /// The edges and vertices on the splitting ring are duplicated and the newly created hole is closed 
+            /// by creating one new vertex for each of the two parts approximately in the middle of the hole and connecting it with each of the ring vertices.
+            /// The algorithm assumes that the input mesh is manifold and has only one component - it traverses all cells and vertices connected to the ring and adds them to one
+            /// or the other output, but any additional unconnected cells will be left out.
+            /// </summary>
+            /// <param name="data">The data to split.</param>
+            /// <param name="ring">The indices of vertices to use for splitting. Can be in a random order, but most form a closed polyline made of mesh's edges.</param>
+            /// <param name="extendRing">If set to <c>true</c>, elements that are around the ring and all their points will be added to both partitions,
+            /// effecitively creating a two cells wide overlap between the partitions.</param>
+            /// <returns>Two polydata, whose union is the input data. The cell and pointData vtkIdTypeArrays ORIGINAL_CELL_IDS and ORIGINAL_POINT_IDS
+            /// are added to each of them for mapping to the input mesh. 
+            /// WARNING - the newly created vertex and cells that fill the hole have these values mapped to -1, be sure to check for this when traversing these arrays.
+            /// Returns pair of NULL pointers if the decomposition was not found - happens in case the ring is not correctly defined or if the mesh is not manifold.</returns>
+            static std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> SplitMeshByVertexRing(
+                vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring, bool extendRing);
 
 
             /// <summary>
@@ -574,6 +623,17 @@ namespace piper {
             /// made of six VTK_QUAD cells, otherwise expect a crash.</param>
             /// <returns>True in case of intersection, false in case of no intersection</returns>
             bool intersectsCellEdgesWithOBB(vtkPointSet *data, int cellID, vtkPolyData *OBB);
+            
+            /// <summary>
+            /// Sorts the provided list of vertices that form a closed polyline according to their neighborhood.
+            /// </summary>
+            /// <param name="data">The data containing the mesh to which the ring belongs.</param>
+            /// <param name="ring">Indices of vertices forming a closed polyline.</param>
+            /// <param name="isRing">A map of the size of all points in the data, -1 for points that are on the ring, the index in the ring list if it is.</param>
+            /// <param name="sortedRing">Sorted indices of the ring so that vertex at index <c>i</c> has edge-neighbors <c>i - 1</c> and <c>i + 1</c>.</param>
+            /// <returns><c>False</c> in case of failure - ring must be closed, manifold.</returns>
+            static bool SortVertexRing(vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring,
+                std::vector<vtkIdType> &isRing, std::vector<vtkIdType> &sortedRing);
 
             vtkSmartPointer<vtkExtractSelection> output; // a concatenation of results of all the result querries since the last ResetResults() call
 

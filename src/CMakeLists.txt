@@ -226,14 +226,16 @@ if(DOXYGEN_FOUND)
     if (PYTHONINTERP_FOUND)
         if (UNIX)
             add_custom_target(doc-appendix-anatomyDB
-                              COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-                              WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-                              COMMENT "Generating documentation appendix from anatomyDB")
+				COMMAND "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+				WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+				COMMENT "Generating documentation appendix from anatomyDB")
         elseif(WIN32)
-            add_custom_target(doc-appendix-anatomyDB
-                              COMMAND set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/lib/python2.7/site-packages" ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
-                              WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-                              COMMENT "Generating documentation appendix from anatomyDB")
+            add_custom_target(doc-appendix-anatomyDB set "PYTHONPATH=${CMAKE_CURRENT_BINARY_DIR}/bin/lib/python2.7/site-packages"
+				# sets paths for dependency dlls of _anatomyDB.pyd...the dependency on SOFA is a bit strange, but does not work without it, there are perhaps some common system libraries found there that ideally should be fetched from the proper place, but don't know where that is...
+				COMMAND set "PATH=${PYTHON_DIR}/DLLs/;${SOFA_ROOT}/bin/;"
+                COMMAND ${PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/../script/make_doc_appendix_anatomyDB.py"
+                WORKING_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+                COMMENT "Generating documentation appendix from anatomyDB")
         endif()
         add_dependencies(doc-appendix-anatomyDB _anatomyDB) # doc generation requires anatomyDB python module
         add_dependencies(doc doc-appendix-anatomyDB)

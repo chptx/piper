@@ -1,3 +1,27 @@
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
 import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.2
 import QtQuick 2.3
@@ -12,7 +36,7 @@ import piper.AnthropoModelDisplay 1.0
 
 ModuleToolWindow
 {
-    title: "Anthropometric Model"
+    title: "Simplified Scalable Model"
     //width : childrenRect.width + 20
     height : childrenRect.height + 20
     id: window
@@ -265,15 +289,15 @@ ModuleToolWindow
 
     Action {
         id: importAnthropoModel
-        text: qsTr("Import Anthropo. Model")
-        tooltip: qsTr("Import Anthropometric model for a xml file.\n If one is alreday loaded, it will be deleted.")
+        text: qsTr("Import Simplified Scalable Model")
+        tooltip: qsTr("Import Simplified Scalable Model for a xml file.\n If one is alreday loaded, it will be deleted.")
         onTriggered: {
             openBodySectionDialog.open()
         }
     }
     FileDialog {
         id: openBodySectionDialog
-        title: qsTr("Import Anthropometric Model")
+        title: qsTr("Import Simplified Scalable Model")
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
             myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
@@ -288,14 +312,14 @@ ModuleToolWindow
     }
     Action {
         id: exportAction
-        text: qsTr("Export Anthropo. Model")
-        tooltip: qsTr("Export Anthropometric Model in a xml file.")
+        text: qsTr("Export Simplified Scalable Model")
+        tooltip: qsTr("Export Simplified Scalable Model in a xml file.")
         onTriggered: exportBodySectionDialog.open()
     }
 
     FileDialog {
         id: exportBodySectionDialog
-        title: qsTr("Export Anthropometric Model")
+        title: qsTr("Export Simplified Scalable Model")
         selectExisting: false
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{

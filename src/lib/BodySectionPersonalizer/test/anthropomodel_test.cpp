@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR                                                    *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR)                                  *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "anatomyDB/query.h"
 #include "hbm/target.h"
@@ -138,8 +161,8 @@ TEST(anthropomodel_test, segmentintersect2) {
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[1], -19.8438899, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoord(&hbm).col(1)[2], 72.5907399, 1e-4);
     EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[0], -28.3471239, 1e-4);
-    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.462967, 1e-4);
-    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 96.092008, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[1], -23.8885394, 1e-4);
+    EXPECT_NEAR(anthropomodel.getAnthropoComponent("compSegment2")->getComponentCoordTarget(&hbm).col(1)[2], 95.9371109, 1e-4);
 }
 
 

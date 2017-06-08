@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR                                                    *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR)                                  *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "HbmScalingParameter.h"
 
 #include "hbm/target.h"
@@ -7,42 +30,6 @@ namespace piper
 {
 namespace hbmscalingparameter
 {
-
-    void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, double const& value) {
-        std::vector<double> vvalue;
-        vvalue.push_back(value);
-        defineScalingParameterTarget(target, parameter, vvalue);
-    }
-    
-    void defineScalingParameterTarget(piper::hbm::TargetList& target, std::string const&  parameter, std::vector<double> const& value) {
-        std::vector<hbm::ScalingParameterTarget> newtargets;
-        if (target.scalingparameter.size() > 0) {
-            for (hbm::ScalingParameterTarget& ScalingParameter : target.scalingparameter) {
-                bool spy = false;
-                if (ScalingParameter.name() == parameter) {
-                    spy = true;
-                    ScalingParameter.setValue(value);
-                }
-                if (!spy) {// required to add a target
-                    // add target
-                    hbm::ScalingParameterTarget newtarget;
-                    newtarget.setName(parameter);
-                    newtarget.setValue(value);
-                    newtargets.push_back(newtarget);
-                }
-            }
-        }
-        else {
-            hbm::ScalingParameterTarget newtarget;
-            newtarget.setName(parameter);
-            newtarget.setValue(value);
-            newtargets.push_back(newtarget);
-        }
-        if (newtargets.size() > 0) {
-            for (hbm::ScalingParameterTarget& newtarget : newtargets)
-                target.scalingparameter.push_back(newtarget);
-        }
-    }
 
     void applyScalingParameterTarget(piper::hbm::HumanBodyModel& hbm, piper::hbm::TargetList const& target) {
         for (hbm::ScalingParameterTarget const& scalingParametertarget : target.scalingparameter) {

@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "Entity.h"
 
 #include <set>
@@ -163,7 +189,7 @@ void Entity::computeEntityEnvelop( const FEModel& femodel) const
 
 void Entity::getEntityNodesIds(const FEModel& femodel, VId & vecNodeId, bool skip1D, bool skip2D, bool skip3D) const
 {
-   vecNodeId =  getEntityNodesIds(femodel);
+   vecNodeId =  getEntityNodesIds(femodel, skip1D, skip2D, skip3D);
 }
 
 VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, bool skip3D) const
@@ -171,10 +197,10 @@ VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, 
     VId vecNodeId;
 	if (!skip1D)
 	{
-		for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-			const VId& sid = femodel.getGroupElements3D(*it).get();
+        for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
+			const VId& sid = femodel.getGroupElements1D(*it).get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
-		            vecNodeId.insert(vecNodeId.end(), femodel.getElement3D(*it).get().begin(), femodel.getElement3D(*it).get().end());
+		            vecNodeId.insert(vecNodeId.end(), femodel.getElement1D(*it).get().begin(), femodel.getElement1D(*it).get().end());
 			}
 		}
 	}
@@ -189,10 +215,10 @@ VId Entity::getEntityNodesIds(const FEModel& femodel, bool skip1D, bool skip2D, 
 	}
 	if (!skip3D)
 	{
-		for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-			const VId& sid = femodel.getGroupElements1D(*it).get();
+        for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
+			const VId& sid = femodel.getGroupElements3D(*it).get();
 			for (auto it = sid.begin(); it != sid.end(); ++it) {
-		            vecNodeId.insert(vecNodeId.end(), femodel.getElement1D(*it).get().begin(), femodel.getElement1D(*it).get().end());
+		            vecNodeId.insert(vecNodeId.end(), femodel.getElement3D(*it).get().begin(), femodel.getElement3D(*it).get().end());
 			}
 		}
 	}

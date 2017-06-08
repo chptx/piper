@@ -1,0 +1,7107 @@
+# Created by Octave 4.2.1, Thu Apr 27 15:58:56 2017 GMT <unknown@unknown>
+# name: model
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 4
+# name: name
+# type: sq_string
+# elements: 1
+# length: 5
+piper
+
+
+# name: Ext
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 2
+# name: dim
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 2
+# name: ext
+# type: sq_string
+# elements: 1
+# length: 4
+.exp
+
+
+# name: function
+# type: sq_string
+# elements: 1
+# length: 11
+compute_dim
+
+
+
+
+# name: mvt
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 3
+# name: ext
+# type: sq_string
+# elements: 1
+# length: 4
+.rmr
+
+
+# name: function
+# type: sq_string
+# elements: 1
+# length: 7
+loadrmr
+
+
+# name: savefunction
+# type: sq_string
+# elements: 1
+# length: 7
+savermr
+
+
+
+
+
+
+# name: Kinematic
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 37
+# name: ROOT
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 0
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 6
+Pelvis
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 15
+Pelvic_skeleton
+
+
+# name: Bones
+# type: cell
+# rows: 1
+# columns: 3
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+Hip_R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 6
+Sacrum
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+Hip_L
+
+
+
+
+
+# name: Codes
+# type: cell
+# rows: 1
+# columns: 3
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP151
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP255
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP152
+
+
+
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 23
+Right_acetabular_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 22
+Left_acetabular_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L5
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 12
+Pelvis-World
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: L5
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 4
+ROOT
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Lumbar_L5
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 21
+Fifth_lumbar_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+L5
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP053
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_L5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_L5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_L5
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 9
+L5-Sacrum
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: L4
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+L5
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Lumbar_L4
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 22
+Fourth_lumbar_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+L4
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP052
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_L4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_L4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_L4
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+L4-L5
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: L3
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+L4
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Lumbar_L3
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 21
+Third_lumbar_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+L3
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP051
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_L3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_L3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_L3
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+L3-L4
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: L2
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+L3
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Lumbar_L2
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 22
+Second_lumbar_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+L2
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP050
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_L2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_L2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_L2
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+L2-L3
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: L1
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+L2
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Lumbar_L1
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 21
+First_lumbar_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+L1
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP049
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_L1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_L1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_L1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_L1
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+L1-L2
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T12
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+L1
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T12
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 25
+Twelfth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T12
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP048
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Anterior_midpoint_of_the_body_of_T12
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 37
+Posterior_midpoint_of_the_body_of_T12
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Center_lower_plate_of_T12
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Center_upper_plate_of_T12
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 6
+T12-L1
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T11
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T12
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T11
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 26
+Eleventh_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T11
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP047
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Anterior_midpoint_of_the_body_of_T11
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 37
+Posterior_midpoint_of_the_body_of_T11
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Center_lower_plate_of_T11
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Center_upper_plate_of_T11
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T11-T12
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T10
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T11
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T10
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Tenth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T10
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP046
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Anterior_midpoint_of_the_body_of_T10
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 37
+Posterior_midpoint_of_the_body_of_T10
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Center_lower_plate_of_T10
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Center_upper_plate_of_T10
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T10-T11
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T09
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T10
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T09
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Ninth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T09
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP045
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T9
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T9
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T9
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T9
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T09-T10
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T08
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T09
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T08
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 24
+Eighth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T08
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP044
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T8
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T8
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T8
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T8
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T08-T09
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T07
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T08
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T07
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 25
+Seventh_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T07
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP043
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T7
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T07-T08
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T06
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T07
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T06
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Sixth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T06
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP042
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T6
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T6
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T6
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T6
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T06-T07
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T05
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T06
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T05
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Fifth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T05
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP041
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T5
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T05-T06
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T04
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T05
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T04
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 24
+Fourth_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T04
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP040
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 5
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Anterior_midpoint_of_the_body_of_T10
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T04-T05
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T03
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T04
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T03
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Third_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T03
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP039
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T3
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T03-T04
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T02
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T03
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T02
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 24
+Second_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T02
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP038
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T2
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T02-T03
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: T01
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T02
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Thoracic_T01
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+First_thoracic_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 3
+T01
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP037
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 6
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_T1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_T1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_T1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Right_sternum_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 44
+Ventral_point_of_left_sternoclavicular_joint
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 7
+T01-T02
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C7
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T01
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C7
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 25
+Seventh_cervical_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C7
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP036
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_C7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_C7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C7
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 6
+C7-T01
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C6
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C7
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C6
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Sixth_cervical_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C6
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP035
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_C6
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_C6
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C6
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C6
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+C6-C7
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C5
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C6
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C5
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Fifth_cervical_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C5
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP034
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_C5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_C5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C5
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C5
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+C5-C6
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C4
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C5
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C4
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 24
+Fourth_cervical_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C4
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP033
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_C4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_C4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C4
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+C4-C5
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C3
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C4
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C3
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 23
+Third_cervical_vertebra
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C3
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP032
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_C3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Posterior_midpoint_of_the_body_of_C3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C3
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C3
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+C3-C4
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C2
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C3
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C2
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 4
+Axis
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C2
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP031
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 42
+Anterior_point_of_the_inferior_plate_of_C2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 52
+Most_posterior_point_of_tip_of_spinous_process_of_C2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C2
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C2
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+C2-C3
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: C1
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C2
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 11
+Cervical_C1
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 5
+Atlas
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 2
+C1
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP030
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 5
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+VC1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+DC1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_lower_plate_of_C1
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 30
+Center_atlanto_occipital_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+Center_upper_plate_of_C2
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 5
+C1-C2
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Skull
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 2
+C1
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 5
+Skull
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 5
+Skull
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 5
+Skull
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP251
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 6
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 30
+Center_atlanto_occipital_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 11
+Left_porion
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 12
+Right_porion
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 6
+Nasion
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 15
+Right_jaw_angle
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 14
+Left_jaw_angle
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 8
+Skull-C1
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Mandible
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 5
+Skull
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 8
+Mandible
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 8
+Mandible
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 8
+Mandible
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP020
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 15
+Right_jaw_angle
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 14
+Left_jaw_angle
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Inferior_crest_of_the_jaw
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Incisive
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 14
+Skull-Mandible
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: ClavicleJ_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T01
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 10
+Clavicle_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 13
+Left_clavicle
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 10
+Clavicle_L
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP088
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 5
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 44
+Dorsal_point_of_left_acromioclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 44
+Ventral_point_of_left_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T8
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_C7
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 27
+Head_center_of_left_humerus
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 19
+left clavicle joint
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Sternoclavicular
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 11
+ClavicleJ_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 7
+Sternum
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 7
+Sternum
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 7
+Sternum
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP256
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 8
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 44
+Ventral_point_of_left_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Right_sternum_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Anterior_midpoint_of_the_body_of_T10
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Left_sternum_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Right_sternum_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 29
+Substernale_(xyphoid_process)
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 13
+Jugular_notch
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 16
+Sternum-Clavicle
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: RibCage
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 3
+T04
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 7
+RibCage
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 7
+RibCage
+
+
+# name: Bones
+# type: cell
+# rows: 1
+# columns: 24
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r01R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r02R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r03R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r04R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r05R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r06R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r07R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r08R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r09R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r10R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r11R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r12R
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r01L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r02L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r03L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r04L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r05L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r06L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r07L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r08L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r09L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r10L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r11L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Rib_r12L
+
+
+
+
+
+# name: Codes
+# type: cell
+# rows: 1
+# columns: 24
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP063
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP065
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP067
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP069
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP071
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP073
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP075
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP077
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP079
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP081
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP083
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP085
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP064
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP066
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP068
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP070
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP072
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP074
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP076
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP078
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP080
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP082
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP084
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP086
+
+
+
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 44
+Ventral_point_of_left_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Right_sternum_sternoclavicular_joint
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 35
+Anterior_midpoint_of_the_body_of_T4
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Anterior_midpoint_of_the_body_of_T10
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 16
+Sternum-Clavicle
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Hip_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 4
+ROOT
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 7
+Femur_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 10
+Left_femur
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 7
+Femur_L
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP154
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 5
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 31
+Medial_epicondyle_of_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 32
+Lateral_epicondyle_of_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 22
+Left_acetabular_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+PatellaL_posterior_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+PatellaL_anterior_center
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 14
+left hip joint
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: PatelloFemoral_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 5
+Hip_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Patella_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Left_patella
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 9
+Patella_L
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP156
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 11
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 31
+Medial_epicondyle_of_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 32
+Lateral_epicondyle_of_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 22
+Left_acetabular_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+PatellaL_posterior_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 15
+PatellaL_distal
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 16
+PatellaL_lateral
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 15
+PatellaL_medial
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 13
+Patella_PCE_L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 24
+PatellaL_anterior_center
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 56
+Upper_point_of_patellar_surface_groove_of_the_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 26
+PatellaL_anterior_proximal
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 13
+Patelofemoral
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: TibioFemoral_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 5
+Hip_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 7
+Tibia_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 10
+Left_tibia
+
+
+# name: Bones
+# type: cell
+# rows: 1
+# columns: 2
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 7
+Tibia_L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Fibula_L
+
+
+
+
+
+# name: Codes
+# type: cell
+# rows: 1
+# columns: 2
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP158
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP160
+
+
+
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 6
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 34
+Tip_medial_malleolus_of_left_tibia
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Tip_lateral_malleolus_of_left_fibula
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 41
+Medial_point_medial_condyle_of_left_tibia
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 43
+Lateral_point_lateral_condyle_of_left_tibia
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 31
+Medial_epicondyle_of_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 32
+Lateral_epicondyle_of_left_femur
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 15
+left knee joint
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Ankle_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 14
+TibioFemoral_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 6
+Foot_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 18
+Left_foot_skeleton
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 6
+Foot_L
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP244
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 6
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 34
+Tip_medial_malleolus_of_left_tibia
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 36
+Tip_lateral_malleolus_of_left_fibula
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 41
+Medial_point_medial_condyle_of_left_tibia
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 43
+Lateral_point_lateral_condyle_of_left_tibia
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 31
+Medial_epicondyle_of_left_femur
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 32
+Lateral_epicondyle_of_left_femur
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 16
+left ankle joint
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Acromioclavicular_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 11
+ClavicleJ_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Scapula_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Left_scapula
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 9
+Scapula_L
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP090
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 9
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 34
+Angulus_acromialis_of_left_scapula
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 31
+Trigonum_spinae_of_left_scapula
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 32
+Angulus_inferior_of_left_scapula
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 30
+Superior_angle_of_left_scapula
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 14
+Acromial_tip_L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 15
+Acromial_edge_L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 25
+Acromioclavicular_joint_L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 58
+Center_of_scapular_articulated_surface_to_the_left_humerus
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 44
+Dorsal_point_of_left_acromioclavicular_joint
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 8
+Shoulder
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Shoulder_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 11
+ClavicleJ_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Humerus_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 12
+Left_humerus
+
+
+# name: Bones
+# type: sq_string
+# elements: 1
+# length: 9
+Humerus_L
+
+
+# name: Codes
+# type: sq_string
+# elements: 1
+# length: 5
+BP092
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 3
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 33
+Medial_epicondyle_of_left_humerus
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 34
+Lateral_epicondyle_of_left_humerus
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 27
+Head_center_of_left_humerus
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 19
+left shoulder joint
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+# name: Elbow_L
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 12
+# name: ref_joint
+# type: sq_string
+# elements: 1
+# length: 10
+Shoulder_L
+
+
+# name: perm1
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: offset
+# type: matrix
+# rows: 1
+# columns: 3
+ 0 0 0
+
+
+# name: rotation
+# type: sq_string
+# elements: 1
+# length: 9
++rz+ry+rx
+
+
+# name: perm2
+# type: matrix
+# rows: 1
+# columns: 3
+ 1 2 3
+
+
+# name: BodyName
+# type: sq_string
+# elements: 1
+# length: 6
+Ulna_L
+
+
+# name: ShortBodyName
+# type: sq_string
+# elements: 1
+# length: 9
+Left_ulna
+
+
+# name: Bones
+# type: cell
+# rows: 1
+# columns: 2
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 6
+Ulna_L
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 8
+Radius_L
+
+
+
+
+
+# name: Codes
+# type: cell
+# rows: 1
+# columns: 2
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP094
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 5
+BP096
+
+
+
+
+
+# name: ALs
+# type: cell
+# rows: 1
+# columns: 4
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 28
+Styloid_process_of_left_ulna
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 30
+Styloid_process_of_left_radius
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 34
+Lateral_epicondyle_of_left_humerus
+
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 33
+Medial_epicondyle_of_left_humerus
+
+
+
+
+
+# name: JointName
+# type: sq_string
+# elements: 1
+# length: 16
+left elbow joint
+
+
+# name: BodyColor
+# type: matrix
+# rows: 1
+# columns: 3
+ 0.8 0.8 0.8
+
+
+
+
+
+
+# name: RoM
+# type: struct
+# ndims: 2
+ 25 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 25
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 4
+ROOT
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+L5
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+L4
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+L3
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+L2
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+L1
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T12
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T11
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T10
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T09
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T08
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T07
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T06
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T05
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T04
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T03
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T02
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 3
+T01
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C7
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C6
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C5
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C4
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C3
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C2
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+C1
+
+
+
+
+
+# name: Dof
+# type: cell
+# rows: 25
+# columns: 1
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 6 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 6
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 1
+x
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 1
+y
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 1
+z
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 6
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+# name: <cell-element>
+# type: struct
+# ndims: 2
+ 3 1
+# length: 2
+# name: Name
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rx
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+ry
+
+
+# name: <cell-element>
+# type: sq_string
+# elements: 1
+# length: 2
+rz
+
+
+
+
+
+# name: RoM
+# type: cell
+# rows: 3
+# columns: 1
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+# name: <cell-element>
+# type: matrix
+# rows: 1
+# columns: 2
+ -Inf Inf
+
+
+
+
+
+
+
+
+
+
+
+
+
+

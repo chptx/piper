@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef _PIPER_KRIGING_H
 #define _PIPER_KRIGING_H
 
@@ -25,9 +51,13 @@ namespace kriging {
             Q_PROPERTY(double nuggetScaleSkin READ nuggetScaleSkin WRITE setNuggetScaleSkin NOTIFY nuggetScaleSkinChanged)
             Q_PROPERTY(double nuggetScaleBones READ nuggetScaleBones WRITE setNuggetScaleBones NOTIFY nuggetScaleBonesChanged)
             Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
+            Q_PROPERTY(bool isNuggetComputed READ isNuggetComputed NOTIFY isNuggetComputedChanged)
+            Q_PROPERTY(bool isDecimationComputed READ isDecimationComputed NOTIFY isDecimationComputedChanged)
             Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
             Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
+            Q_PROPERTY(double nuggetRadius READ nuggetRadius WRITE setNuggetRadius NOTIFY nuggetRadiusChanged)
             Q_PROPERTY(bool fixBones READ fixBones WRITE setFixBones NOTIFY fixBonesChanged)
+            Q_PROPERTY(bool useDomains READ useDomains WRITE setUseDomains NOTIFY useDomainsChanged)
 
     public:
         Kriging();        
@@ -37,8 +67,7 @@ namespace kriging {
         /// <param name="display">The display component that will be used to display previews.</param>
         Kriging(std::shared_ptr<kriging::KrigingDisplay> display);
         ~Kriging();
-
-
+        
         /// <summary>
         /// Sets the display component for visualizing kriging related actors.
         /// </summary>
@@ -73,6 +102,7 @@ namespace kriging {
         Q_INVOKABLE void toggleBonePreview(bool visible);
         Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
         Q_INVOKABLE void setDecimationRadius(double radius);
+        Q_INVOKABLE void setNuggetRadius(double radius);
         Q_INVOKABLE void setDecimationDeviation(double deviation);
         Q_INVOKABLE void setNuggetScaleSkin(double scale);
         Q_INVOKABLE void setNuggetScaleBones(double scale);
@@ -83,6 +113,7 @@ namespace kriging {
         Q_INVOKABLE void setUseSkinThreshold(double threshold);
         Q_INVOKABLE void setUseBonesThreshold(double threshold);
         Q_INVOKABLE void setFixBones(bool fix);
+        Q_INVOKABLE void setUseDomains(bool useDomains);
 
         Q_INVOKABLE double getUseSkinThreshold() { return m_kriging->getUseSkinThreshold();}
         Q_INVOKABLE double getUseBonesThreshold() { return m_kriging->getUseBonesThreshold(); }
@@ -97,11 +128,15 @@ namespace kriging {
         bool useGeodesicSkin();
         double nuggetBoneWeight();
         double decimationRadius();
+        double nuggetRadius();
         double decimationDeviation();
         double nuggetScaleSkin();
         double nuggetScaleBones();
         bool useDefaultNugget();
+        bool isNuggetComputed();
+        bool isDecimationComputed();
         bool fixBones();
+        bool useDomains();
         // invalidates the anthropoModel's kriging interface, should be called if target is changed in some way (anthropoModel is not a Qobject so it can't have the slot itself)
         void resetKrigingTargets();
         // resets the kriging interface including the source control points, calls resetKrigingInterface in the end
@@ -118,21 +153,19 @@ namespace kriging {
         void useGeodesicSkinChanged();
         void nuggetBoneWeightChanged();
         void decimationRadiusChanged();
+        void nuggetRadiusChanged();
         void decimationDeviationChanged();
         void useDefaultNuggetChanged();
         void nuggetScaleSkinChanged();
         void nuggetScaleBonesChanged();
         void fixBonesChanged();
         void targetsReset();
+        void boneTargetReset();
         void sourcesReset();
+        void isDecimationComputedChanged();
+        void isNuggetComputedChanged();
+        void useDomainsChanged();
     private:
-        std::shared_ptr<IntermediateTargetsInterface> m_kriging;
-        piper::hbm::Nodes m_nodes;
-        std::shared_ptr<kriging::KrigingDisplay> m_krigingdisplay;
-
-        void doKrige(bool useKrigingWIntermediates);
-        void doSetResultinHistory(std::string const& historyName);
-        
         /// <summary>
         /// Calls the scaleSkin of anthropomodel and adds the result as a preview to the associated anthropo display.
         /// </summary>
@@ -144,6 +177,16 @@ namespace kriging {
         void transformBones();
         void doComputeIntermediatesNuggets();
         void doDecimateCtrlPoints();
+        void setOperationSignals(bool nuggetComputed, bool decimationComputed);
+        void cleanupOperationSignals();
+
+        std::shared_ptr<IntermediateTargetsInterface> m_kriging;
+        piper::hbm::Nodes m_nodes;
+        std::shared_ptr<kriging::KrigingDisplay> m_krigingdisplay;
+
+        void doKrige(bool useKrigingWIntermediates);
+        void doSetResultinHistory(std::string const& historyName);
+        
     };
 
 

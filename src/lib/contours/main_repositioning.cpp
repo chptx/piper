@@ -1,3 +1,27 @@
+/*******************************************************************************
+* Copyright (C) 2017 FITT                                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Aditya Chhabra, Sachiv Paruchuri, Dhruv Kaushik,        *
+* Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT)                           *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "main_repositioning.h"
 using namespace std;
 using namespace piper::hbm;
@@ -15,9 +39,9 @@ using namespace std::chrono;
 namespace piper {
 	namespace contours {
 
-
-
-
+        MainRepositioning::MainRepositioning(std::string tetGenDir) : dmp(tetGenDir)
+        {
+        }
 
 		void MainRepositioning::Personalization(FEModel const& fem, HBM_contours* m_hbm_contours, contour_detail cont_detail, std::vector<double> gebod_value, hbm::Metadata& meta_ent, std::string bodyDataFile){
 
@@ -8997,7 +9021,6 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			double axx, axy, axz;
 
 			//			axx = 19.895;
 			//			axy = -248.383;
@@ -9230,11 +9253,6 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			double axx, axy, axz;
-
-			//			axx = 19.895;
-			//			axy = -248.383;
-			//			axz = -224.504;
 
 			Coord flexion_axis_a;
 			flexion_axis_a = meta_ent.landmark("Lateral_epicondyle_of_left_humerus").position(fem);
@@ -9282,12 +9300,6 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			double axx, axy, axz;
-
-			//			axx = 19.895;
-			//			axy = -248.383;
-			//			axz = -224.504;
-
 			Coord flexion_axis_a;
 			//			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
 			flexion_axis_a = meta_ent.landmark("Medial_epicondyle_of_right_humerus").position(fem);
@@ -9408,11 +9420,6 @@ namespace piper {
 			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			double axx, axy, axz;
-
-			//			axx = 19.895;
-			//			axy = -248.383;
-			//			axz = -224.504;
 
 			Coord flexion_axis_a;
 //			flexion_axis_a = meta_ent.landmark("left_elbow_lateral_flexion_axis").position(fem);
@@ -9450,8 +9457,6 @@ namespace piper {
 					upperhand.at(i)->initial_contour_points.push_back(**it);
 				}
 
-
-
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
 					upperhand.at(i)->final_contour_points.push_back(**it);
@@ -9466,8 +9471,6 @@ namespace piper {
 					forearm.at(i)->initial_contour_points.push_back(**it);
 				}
 
-
-
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
 
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -9478,7 +9481,7 @@ namespace piper {
 
 			upperhand.insert(upperhand.end(), forearm.begin(), forearm.end());
 
-			for (int i = 0; i<elbow.size(); i++)
+			for (size_t i = 0; i < elbow.size(); i++)
 			{
 				vector<NodePtr> cur_contour = elbow.at(i)->contour_points;
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
@@ -9505,7 +9508,6 @@ namespace piper {
 				}
 			}
 
-
 			upperhand.insert(upperhand.end(), elbow.begin(), elbow.end());
 
 
@@ -9515,8 +9517,6 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					forehand.at(i)->initial_contour_points.push_back(**it);
 				}
-
-
 
 				vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, flexion_angle, axis1, axis2);
 
@@ -10729,7 +10729,8 @@ namespace piper {
 			repo.write_delaunay_input_file_contourCL(tmpPath + "/Neck_Flexion_Extension_final_run.k", true, true, head, all_bones_final);
 
 		}
-		void MainRepositioning::CervicalVertebraeEntityLateral2(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes, FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath)
+		void MainRepositioning::CervicalVertebraeEntityLateral2(double angle, vector<NodePtr>* cstore, vector<vector<NodePtr> >* all_nodes,
+            FEModel &fem1, FEModel const &fem, Metadata& meta_ent, std::string tmpPath)
 		{
 
 			Coord flexion_coorda, flexion_coordb;
@@ -10885,9 +10886,12 @@ namespace piper {
 			std::cout << "nn1 " << nn1->getCoordX() << "  " << nn1->getCoordY() << "  " << nn1->getCoordZ() << "  \n";
 			std::cout << "nn2 " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << "  \n";
 			//std::cout << "nn0 " << nn3->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "  \n";
-			for (int i = all_nodes->size() - 1; i >= 0; i--)
-			for (int j = 0; j < all_nodes->at(i).size(); j++)
-				all_bones_initial.push_back(*(all_nodes->at(i)[j]));
+            for (int i = all_nodes->size() - 1; i >= 0; i--)
+            {
+                for (NodePtr n : all_nodes->at(i))
+                    all_bones_initial.push_back(*n);
+            }
+
 			//		std::cout << "sizes " << all_nodes->at(i).size() << std::endl;
 			std::map<int, bool> visited;
 			double prev_tval = 0;
@@ -11006,8 +11010,8 @@ namespace piper {
 			//	all_bones_final.push_back(*skull[i]);
 
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
-			for (int j = 0; j < all_nodes->at(i).size(); j++)
-				all_bones_final.push_back(*(all_nodes->at(i)[j]));
+            for (NodePtr n : all_nodes->at(i))
+				all_bones_final.push_back(*n);
 			angle = -rot_angle;
 			/*****************ContourCL MOVEMENT*******************/
 
@@ -11211,8 +11215,8 @@ namespace piper {
 			std::cout << "nn2 " << nn2->getCoordX() << "  " << nn2->getCoordY() << "  " << nn2->getCoordZ() << "  \n";
 			//std::cout << "nn0 " << nn3->getCoordX() << "  " << nn0->getCoordY() << "  " << nn0->getCoordZ() << "  \n";
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
-			for (int j = 0; j < all_nodes->at(i).size(); j++)
-				all_bones_initial.push_back(*(all_nodes->at(i)[j]));
+			    for (NodePtr n : all_nodes->at(i))
+				    all_bones_initial.push_back(*n);
 		//		std::cout << "sizes " << all_nodes->at(i).size() << std::endl;
 			std::map<int, bool> visited;
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
@@ -11314,13 +11318,13 @@ namespace piper {
 			double anum = 1;
 			out << "*NODE";
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
-			for (int j = 0; j < all_nodes->at(i).size(); j++)
-				out << endl << setw(8) << anum++ << setw(16) << all_nodes->at(i)[j]->getCoordX() << setw(16) << all_nodes->at(i)[j]->getCoordY() << setw(16) << all_nodes->at(i)[j]->getCoordZ();
+			    for (NodePtr n : all_nodes->at(i))
+				    out << endl << setw(8) << anum++ << setw(16) << n->getCoordX() << setw(16) << n->getCoordY() << setw(16) << n->getCoordZ();
 			out << std::endl << "*END";
 
 			for (int i = all_nodes->size() - 1; i >= 0; i--)
-			for (int j = 0; j < all_nodes->at(i).size(); j++)
-				all_bones_final.push_back(*(all_nodes->at(i)[j]));
+			    for (NodePtr n : all_nodes->at(i))
+				    all_bones_final.push_back(*n);
 			
 
 			for (int i = 0; i < skull.size(); i++)

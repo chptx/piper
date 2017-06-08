@@ -33,6 +33,7 @@ set(HEADER_FILES
     ChildScaling.h
     KrigingDisplay.h
     MetadataQmlProxy.h
+    AnthropometryPredictor.h
 )
 
 set(SOURCE_FILES
@@ -47,6 +48,7 @@ set(SOURCE_FILES
     batch_sofaPositioning.cpp
     batch_scalingParameter.cpp
     batch_contourPositioning.cpp
+    batch_scaling.cpp
     QVTKFramebufferObjectItem.cpp
     VtkDisplay.cpp
     VtkMouseInteract.cpp
@@ -61,6 +63,7 @@ set(SOURCE_FILES
     ChildScaling.cpp
     KrigingDisplay.cpp
     MetadataQmlProxy.cpp
+    AnthropometryPredictor.cpp
 )
 
 if(WIN32) # TODO: move it to application/

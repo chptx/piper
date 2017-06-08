@@ -1,3 +1,27 @@
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
 import Qt.labs.settings 1.0
 import QtQuick.Dialogs 1.1
 import QtQuick 2.3
@@ -21,6 +45,8 @@ ModuleToolWindow
     {
         usedSkinComp.valueComponent = krigingIntrfc.getUseSkinThreshold()
         usedBoneComp.valueComponent = krigingIntrfc.getUseBonesThreshold()
+        visControlPointsCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isDecimationComputed })
+        visNuggetCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isNuggetComputed })
     }
 
     ColumnLayout
@@ -79,6 +105,11 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.toggleSkinPreview(checked)
+                                // enforce update of nugget and CP visualization if they are computed - otherwise toggleBonePreview will send neccessary signals to do the recomputation and updates
+                                if (checked && visNuggetCheckbox.checked && krigingIntrfc.isNuggetComputed)
+                                    krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                if (checked && visControlPointsCheckbox.checked && krigingIntrfc.isDecimationComputed)
+                                    krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
                             }
                             Connections
                             {
@@ -130,11 +161,23 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.toggleBonePreview(checked)
+                                // enforce update of nugget and CP visualization if they are computed - otherwise toggleBonePreview will send neccessary signals to do the recomputation and updates
+                                if (checked && visNuggetCheckbox.checked && krigingIntrfc.isNuggetComputed)
+                                {
+                                    krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    console.log("vis nugget after bone")
+                                }
+                                if (checked && visControlPointsCheckbox.checked && krigingIntrfc.isDecimationComputed)
+                                {
+                                    krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    console.log("vis deci after bone")
+                                }
                             }
                             Connections
                             {
                                 target: krigingIntrfc
                                 onTargetsReset: bonePreviewCheckbox.checked = false
+                                onBoneTargetReset: bonePreviewCheckbox.checked = false
                             }
                         }
                     }
@@ -192,9 +235,16 @@ ModuleToolWindow
                                     krigingIntrfc.decimationDeviation = parseFloat(text);
                             }
 				        }
+				        Button
+				        {
+				            Layout.row: 2
+				            action: decimateCtrlPointsAction
+				            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time. Note - this will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
+				            Layout.fillWidth: true
+				        }
                         CheckBox
                         {
-                            Layout.row: 2
+                            Layout.row: 3
                             Layout.columnSpan: 2
                             id: visControlPointsCheckbox
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
@@ -205,18 +255,24 @@ ModuleToolWindow
                                 if (krigingIntrfc)
                                 {
                                     if (checked)
-                                        krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                    {
+                                        if (krigingIntrfc.isDecimationComputed)
+                                            krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.decimateCtrlPoints() // will cause a change of the isDecimationComputed which will cause an update of visualization
+                                    }
                                     else
                                         krigingIntrfc.visualizeCtrlPointsOffInterm(true, true)
                                 }
                             }
+                            onEnabledChanged: // caused by update of isDecimationComputed -> refresh visualization
+                            {
+                                if (enabled && krigingIntrfc.isDecimationComputed && checked)
+                                    krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)                        
+                                else
+                                    krigingIntrfc.visualizeCtrlPointsOffInterm(true, true)
+                            }
                         } 
-                        Button
-                        {
-                            action: decimateCtrlPointsAction
-                            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time. Note - this will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
-                            Layout.fillWidth: true
-                        }
                     }
                 }
                 CheckBox
@@ -237,14 +293,37 @@ ModuleToolWindow
                     {
                         columns: 2
                         Label
-				        {
+                        {
                             Layout.row: 0
+                            Layout.column: 0
+                            id: nuggetRadius
+                            text : qsTr("Influence radius of points: ")
+                        }
+                        TextField
+                        {
+                            //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it will have low nugget")
+                            id: paramkrigingIntrfc_nuggetRadius
+                            Layout.row : 0
+                            Layout.column : 1
+                            validator : DoubleValidator{ bottom: 0; }
+                            font.pointSize : 9
+                            horizontalAlignment : Text.AlignRight
+                            text: qsTr("30")
+                            onTextChanged :
+                                {
+                                    if (acceptableInput && krigingIntrfc)
+                                        krigingIntrfc.nuggetRadius = parseFloat(text);
+                                }
+                        }
+                        Label
+				        {
+                            Layout.row: 1
                             Layout.column : 0
 					        text : qsTr("Skin scale (multiplies the nugget on skin points): ")
 				        }
 				        TextField
 				        {
-                            Layout.row: 0
+                            Layout.row: 1
                             Layout.column : 1
 					        id: paramkrigingIntrfc_nuggetScaleSkin
                             validator : DoubleValidator{ bottom: 0; }
@@ -259,13 +338,13 @@ ModuleToolWindow
 				        }
                         Label
 				        {
-                            Layout.row: 1
+                            Layout.row: 2
                             Layout.column : 0
 					        text : qsTr("Bones scale (multiplies the nugget on bones points): ")
 				        }
 				        TextField
 				        {
-                            Layout.row: 1
+                            Layout.row: 2
                             Layout.column : 1
 					        id: paramkrigingIntrfc_nuggetScaleBones
                             validator : DoubleValidator{ bottom: 0; }
@@ -282,7 +361,7 @@ ModuleToolWindow
                         {
                             //tooltip: qsTr("The importance of bone/skin, i.e. which should be respected more. At 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around.")
                             id : paramkrigingIntrfc_nuggetBoneWeight
-                            Layout.row: 2
+                            Layout.row: 3
 					        sliderMaxValue: 1
 					        sliderMinValue: 0.0
 					        sliderStep: 0.05
@@ -296,16 +375,15 @@ ModuleToolWindow
                         }
                         Button
                         {
-                            Layout.row: 3
+                            Layout.row: 4
                             action: computeNuggetsAction
                             tooltip: qsTr("Computes nuggets on control points of intermediate targets based on deviation from (local) mean of displacement - points with large deviation will be assigned high nugget (red color), small deviation low nugget (blue). White color is used for points that are not control points (were decimated).")
                             Layout.fillWidth: true
                         }
                         CheckBox
                         {
-                            Layout.row: 4
+                            Layout.row: 5
                             id: visNuggetCheckbox
-                            enabled: (bonePreviewCheckbox.checked || skinPreviewCheckbox.checked)
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
                             text : qsTr("Visualize nuggets on intermediate targets")
                             Layout.fillWidth: true
@@ -315,17 +393,21 @@ ModuleToolWindow
                                 {
                                     if (checked)
                                     {
-                                        krigingIntrfc.computeIntermNuggets()
-                                        krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        if (krigingIntrfc.isNuggetComputed)
+                                            krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
+                                        else
+                                            krigingIntrfc.computeIntermNuggets() // will cause a change of the isNuggetComputed which will cause an update of visualization
                                     }
                                     else
                                         krigingIntrfc.visualizeNuggetsOffInterm(true, true)
                                 }
                             }
-                            Connections
+                            onEnabledChanged: // caused by update of isNuggetComputed -> refresh visualization
                             {
-                                target: krigingIntrfc
-                                onTargetsReset: visNuggetCheckbox.enabled = false
+                                if (enabled && krigingIntrfc.isNuggetComputed && checked)
+                                    krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)                            
+                                else
+                                    krigingIntrfc.visualizeNuggetsOffInterm(true, true)
                             }
                         }
                     }
@@ -347,6 +429,15 @@ ModuleToolWindow
                //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
                     onCheckedChanged: krigingIntrfc.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
+                }
+                CheckBox
+                {
+                    id: useDomainDecomposition
+                    checked: true
+                    text : qsTr("Use domain decomposition")
+                    //     tooltip: qsTr("If set and the model contains the named metadata "***_decomposition", the model will be transformed per domain separately")
+                    Layout.fillWidth: true
+                    onCheckedChanged: krigingIntrfc.setUseDomains(checked)
                 }
                 Button
                 {
@@ -379,7 +470,6 @@ ModuleToolWindow
         text: "Apply - with intermediate targets"
         onTriggered: {
             krigingIntrfc.krige(true)
-            visNuggetCheckbox.enabled = true
         }
     }
 
@@ -388,7 +478,6 @@ ModuleToolWindow
         text: "Compute nuggets on skin and bones"
         onTriggered: {
             krigingIntrfc.computeIntermNuggets()
-            visNuggetCheckbox.enabled = true
         }
     }
     
@@ -397,7 +486,6 @@ ModuleToolWindow
         text: "Decimate control points"
         onTriggered: {
             krigingIntrfc.decimateCtrlPoints()
-            visNuggetCheckbox.enabled = false
         }
     }
 

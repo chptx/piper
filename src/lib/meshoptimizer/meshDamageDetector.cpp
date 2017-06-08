@@ -1,27 +1,44 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, UCBL-Ifsttar                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors to the mesh quality optimization module include: Mesquite       *
+* based: Erwan Jolivet (CEESAR); VTK, surface and kriging based: Tomas Janak   *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "meshDamageDetector.h"
-
-#include "vtkCellArray.h"
-#include "vtkSmartPointer.h"
-#include "vtkVector.h"
-#include "vtkDoubleArray.h"
-
-#include "vtkWindowedSincPolyDataFilter.h"
-
-#include "vtkFloatArray.h"
-#include "vtkMath.h"
-#include "vtkInformation.h"
-#include "vtkInformationVector.h"
-#include "vtkObjectFactory.h"
-#include "vtkPointData.h"
-#include "vtkTriangle.h"
-#include "vtkTriangleFilter.h"
-
 #include "lib/hbm/VtkSelectionTools.h"
-#include "vtkExtractSelectedIds.h"
-#include "vtkSelection.h"
-#include "vtkSelectionNode.h"
-#include <vtkBitArray.h>
 
+#include <vtkWindowedSincPolyDataFilter.h>
+
+#include <vtkFloatArray.h>
+#include <vtkInformation.h>
+#include <vtkInformationVector.h>
+#include <vtkObjectFactory.h>
+#include <vtkPointData.h>
+#include <vtkTriangle.h>
+#include <vtkTriangleFilter.h>
+
+#include <vtkExtractSelectedIds.h>
+#include <vtkSelection.h>
+#include <vtkSelectionNode.h>
 
 using namespace boost::container;
 
@@ -455,6 +472,23 @@ namespace piper {
 			std::cout << "no Of damaged clusters after merge: " << damagedClusters.size() << std::endl;
 		}
 
+// The following code region is an almost exact copy of a VTK library source code "vtkWindowedSincPolyDataFilter.cxx", with only several small changes.
+// As per VTK's copyright requirements, the VTK's copyright (see notice below) regarding source code re-distribution also applies on this code.
+
+/*=========================================================================
+
+Program:   Visualization Toolkit
+Module:    vtkWindowedSincPolyDataFilter.cxx
+
+Copyright (c) Ken Martin, Will Schroeder, Bill Lorensen
+All rights reserved.
+See Copyright.txt or http://www.kitware.com/Copyright.htm for details.
+
+This software is distributed WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE.  See the above copyright notice for more information.
+
+=========================================================================*/
 #pragma region vtkWindowedSincPolyDataFilterSelective
 
 

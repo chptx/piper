@@ -9,14 +9,34 @@ function [normal,surface1_centre, surface2_centre, centre] = plane_fittingXtof( 
 % Default : mode=2,draw=0
 %
 % Example : plane_fittingXtof( 'rotule1.stl','rotule2.stl',1,1 )
-%%
 
-% Code by Pierre Mailliez, Summer 2015
-% Corrections/modificatios by Christophe Lecomte (CL), Summer 2015.
-%       Note that the "new" (CL) normals differ from the original
-%       version and lead to smaller sum of square of distance
-%       (not sure if the original version was optimising another
-%        criteria or if there was an error).
+% Copyright (C) 2017 U Southampton
+% 
+% This file is part of the PIPER Framework
+%
+% The PIPER Framework is free software; you can redistribute it and/or
+% modify it under the terms of the GNU General Public License
+% as published by the Free Software Foundation; either version 2
+% of the License, or (at your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+% 
+% You should have received a copy of the GNU General Public License
+% along with this program; if not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors: 
+% Code by Pierre Mailliez, SOTON, Summer 2015
+% Corrections/modifications by Christophe Lecomte (CL), SOTON, Summer 2015.
+% 
+% This work has received funding from the European Union Seventh Framework 
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+%
+% Contact:
+% www.piper-project.org
+%%
 
 if nargin==2
     meshes=0;

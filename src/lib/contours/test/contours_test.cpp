@@ -1,11 +1,31 @@
-#include "hbm/HumanBodyModel.h"
+/*******************************************************************************
+* Copyright (C) 2017 FITT                                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Aditya Chhabra, Sachiv Paruchuri, Dhruv Kaushik,        *
+* Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT)                           *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "contours/main_repositioning.h"
 #include "contours/ContoursDeformation.h"
-#include "contours/ContoursHbmInterface.h"
 #include "contours/ParserContourFile.h"
-#include "contours/HbmSkeleton.h"
 
-#include <memory>
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
@@ -15,7 +35,12 @@ using namespace piper::contours;
 
 std::unique_ptr<HumanBodyModel> hbm_ptr;
 
-class ContoursTest : public::testing::Test{
+class ContoursTest : public ::testing::Test{
+
+public:
+    ContoursTest() : repo(".") // note - this probably works only because tetgen is not called by any of the tests. if that changes in the future, this needs to be updated to correct path
+    {}
+
 	protected:  // either public or protected cannot be private
 		MainRepositioning repo;
 		ContoursDeformation cont_deform;

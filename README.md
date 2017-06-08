@@ -1,0 +1,28 @@
+This folder contains the PIPER framework and application to position and
+personalize human body models for impact, along with some data and 
+documentation.
+
+This work has received funding from the European Union Seventh Framework 
+Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+
+More info online at http://piper-project.eu and http://piper-project.org
+
+License
+=======
+
+See the license file for details.
+Open Source libraries used for the PIPER framework and application are 
+under their own licenses. See Acknowledgement for the list.
+
+Documentation
+=============
+
+* pdf version: share/doc/refman.pdf
+* html version: share/doc/html/index.html
+* html online: http://piper.gforge.inria.fr/doc/
+* wiki and tutorials: https://gitlab.inria.fr/piper/application/wikis/home
+
+Installation
+============
+
+See the install file for details.

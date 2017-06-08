@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "Kriging.h"
 
 #include <functional>
@@ -13,7 +39,6 @@
 namespace piper {
     namespace kriging {
         using namespace hbm;
-
         
         Kriging::Kriging()
             : m_kriging(std::make_shared<IntermediateTargetsInterface>()),
@@ -23,6 +48,9 @@ namespace piper {
             m_krigingdisplay->init(m_kriging->getKrigingInterfaceEuclidSkin(), m_kriging->getKrigingInterfaceEuclidBones(), &Context::instance().display());
 
             connect(this, &Kriging::willPerformKriging, this, &Kriging::updateModuleParameters);
+            std::function<void(std::string const&)> infoLog = [&](std::string const& msg) { Context::instance().logInfo(msg); };
+            std::function<void(std::string const&)> warnLog = [&](std::string const& msg) { Context::instance().logWarning(msg); };
+            m_kriging->setMessageFunctions(infoLog, warnLog);
         }
 
         Kriging::Kriging(std::shared_ptr<kriging::KrigingDisplay> display)
@@ -33,16 +61,35 @@ namespace piper {
             m_krigingdisplay->init(m_kriging->getKrigingInterfaceEuclidSkin(), m_kriging->getKrigingInterfaceEuclidBones(), &Context::instance().display());
 
             connect(this, &Kriging::willPerformKriging, this, &Kriging::updateModuleParameters);
+            std::function<void(std::string const&)> infoLog = [&](std::string const& msg) { Context::instance().logInfo(msg); };
+            std::function<void(std::string const&)> warnLog = [&](std::string const& msg) { Context::instance().logWarning(msg); };
+            m_kriging->setMessageFunctions(infoLog, warnLog);
         }
 
         Kriging::~Kriging() {
             m_nodes.clear();
+        }
+
+        void Kriging::setOperationSignals(bool nuggetComputed, bool decimationComputed) {
+            if (decimationComputed)
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::isDecimationComputedChanged, Qt::ConnectionType::DirectConnection);
+            if (nuggetComputed || decimationComputed) // if decimation is recomputed, nugget will change as well
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::isNuggetComputedChanged, Qt::ConnectionType::DirectConnection);
+            connect(&Context::instance(), &Context::operationFinished, this, &Kriging::cleanupOperationSignals, Qt::ConnectionType::DirectConnection);
+        }
+
+        void Kriging::cleanupOperationSignals() {
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::isNuggetComputedChanged);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::isDecimationComputedChanged);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::cleanupOperationSignals);
         }
         
         void Kriging::updateModuleParameters()
         {
             m_kriging->setGeoDistancePrecision(
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
+            m_kriging->setSplitBoxOverlap(
+                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP));
         }
 
         void Kriging::resetKrigingTargets()
@@ -53,6 +100,8 @@ namespace piper {
             m_krigingdisplay->setBonePreviewValid(false);
             m_krigingdisplay->setSkinPreviewValid(false);
             emit targetsReset();
+            emit isDecimationComputedChanged();
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::resetKrigingSources()
@@ -80,6 +129,7 @@ namespace piper {
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
+            setOperationSignals(true, true);
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
                 false, true, true, false, false);
@@ -108,7 +158,8 @@ namespace piper {
             {
                 m_kriging->scaleHBMDenseWIntermediates(&m_nodes,
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
-                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP));
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP),
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
             }
             else
             {
@@ -126,7 +177,14 @@ namespace piper {
             if ((m_kriging->getIsSkinValid() || !visible) && m_krigingdisplay->getSkinPreviewValid())
             {
                 m_krigingdisplay->visibleSkinPreview(visible, false, false);
-                Context::instance().display().Render();
+                // turn off nuggets and points - if they are supposed to be turned on, it will be done from the qml right after this call
+                if (visible) // don't bother if it's not visible
+                {
+                    visualizeCtrlPointsOffInterm(true, false);
+                    visualizeNuggetsOffInterm(true, false);
+                }
+                else // if visible, render is called in visualizeNuggetsOffInterm / visualizeCtrlPointsOffInterm
+                    Context::instance().display().Render();
             }
             else if (visible)
             {
@@ -135,6 +193,7 @@ namespace piper {
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                     void(piper::kriging::Kriging::*)() >;
 
+                setOperationSignals(true, true);
                 Context::instance().performAsynchronousOperation(std::bind(transformSkinWrapper,
                     this, &piper::kriging::Kriging::transformSkin),
                     false, false, false, false, false);
@@ -156,7 +215,14 @@ namespace piper {
             if ((m_kriging->getIsBonesValid() || !visible) && m_krigingdisplay->getBonePreviewValid())
             {
                 m_krigingdisplay->visibleBonePreview(visible, false, false);
-                Context::instance().display().Render();
+                // turn off nuggets and points - if they are supposed to be turned on, it will be done from the qml right after this call
+                if (visible) // don't bother if it's not visible
+                {
+                    visualizeCtrlPointsOffInterm(false, true);
+                    visualizeNuggetsOffInterm(false, true);
+                }
+                else // if visible, render is called in visualizeNuggetsOffInterm / visualizeCtrlPointsOffInterm
+                    Context::instance().display().Render();
             }
             else if (visible)
             {
@@ -165,6 +231,7 @@ namespace piper {
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                     void(piper::kriging::Kriging::*)() >;
 
+                setOperationSignals(true, true);
                 Context::instance().performAsynchronousOperation(std::bind(transformBonesWrapper,
                     this, &piper::kriging::Kriging::transformBones),
                     false, false, false, false, false);
@@ -211,6 +278,11 @@ namespace piper {
             return m_kriging->getDecimationRadius();
         }
 
+        double Kriging::nuggetRadius()
+        {
+            return m_kriging->getNuggetRadius();
+        }
+
         double Kriging::decimationDeviation()
         {
             return m_kriging->getDecimationDeviation();
@@ -229,18 +301,28 @@ namespace piper {
         void Kriging::setNuggetScaleSkin(double scale)
         {
             m_kriging->setNuggetScaleSkin(scale);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setNuggetScaleBones(double scale)
         {
             m_kriging->setNuggetScaleBones(scale);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isNuggetComputedChanged();
         }
 
         bool Kriging::useDefaultNugget()
         {
             return m_kriging->getUseDefaultNugget();
+        }
+
+        bool Kriging::isNuggetComputed()
+        {
+            return m_kriging->getIsNuggetComputed();
+        }
+
+        bool Kriging::isDecimationComputed()
+        {
+            return m_kriging->getIsDecimationComputed();
         }
 
         bool Kriging::fixBones()
@@ -253,34 +335,58 @@ namespace piper {
             if (m_kriging->getFixBones() != fix)
             {
                 m_kriging->setFixBones(fix);
-                visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
-                visualizeCtrlPointsOffInterm(true, true);
                 toggleBonePreview(false);
+                emit boneTargetReset();
+                emit isNuggetComputedChanged(); // nuggets and decimation are no longer valid
+                emit isDecimationComputedChanged();
+            }
+        }
+
+        bool Kriging::useDomains()
+        {
+            return m_kriging->getUseIntermediateDomains();
+        }
+
+        void Kriging::setUseDomains(bool useDomains)
+        {
+            if (m_kriging->getUseIntermediateDomains() != useDomains)
+            {
+                m_kriging->setUseIntermediateDomains(useDomains);
+                emit isNuggetComputedChanged(); // nuggets and decimation are no longer valid
+                emit isDecimationComputedChanged();
             }
         }
 
         void Kriging::setUseDefaultNugget(bool useDefault)
         {
             m_kriging->setUseDefaultNugget(useDefault);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setDecimationRadius(double radius)
         {
             m_kriging->setDecimationRadius(radius);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isDecimationComputedChanged();
+            emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
+        }
+
+        void Kriging::setNuggetRadius(double radius)
+        {
+            m_kriging->setNuggetRadius(radius);
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setDecimationDeviation(double deviation)
         {
             m_kriging->setDecimationDeviation(deviation);
-            visualizeNuggetsOffInterm(true, true); // nuggets are no longer valid
+            emit isDecimationComputedChanged();
+            emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
         }
 
         void Kriging::setNuggetBoneWeight(const double &weight)
         {
             m_kriging->setNuggetBoneWeight(weight);
-            visualizeNuggetsOffInterm(true, true);
+            emit isNuggetComputedChanged();
         }
 
         void Kriging::setUseGeodesicSkin(bool usegeodesic)
@@ -313,6 +419,8 @@ namespace piper {
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                 void(piper::kriging::Kriging::*)() >;
 
+            emit willPerformKriging();
+            setOperationSignals(false, true);
             Context::instance().performAsynchronousOperation(std::bind(deciWrapper,
                 this, &piper::kriging::Kriging::doDecimateCtrlPoints),
                 false, false, false, false, false);
@@ -322,7 +430,6 @@ namespace piper {
         {
             pInfo() << START << "Decimating control points of intermediate targets";
             m_kriging->decimateCtrlPoints();
-            visualizeNuggetsOffInterm(true, true);
             pInfo() << DONE;
         }
 
@@ -333,6 +440,8 @@ namespace piper {
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                 void(piper::kriging::Kriging::*)() >;
 
+            emit willPerformKriging();
+            setOperationSignals(true, true);
             Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
                 this, &piper::kriging::Kriging::doComputeIntermediatesNuggets),
                 false, false, false, false, false);
@@ -375,6 +484,7 @@ namespace piper {
                             if (map->GetValue(i) < minVal)
                                 minVal = map->GetValue(i);
                         }
+                        pInfo() << INFO << "Visualizing automated nugget on skin intermediate target, highest (negative) nugget: " << minVal;
                         vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
                         ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
                         ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
@@ -399,10 +509,13 @@ namespace piper {
                     ctf->AddRGBPoint(minVal, 1, 0.3, 0.3); // min (highest variance allowed) -> Red
                     ctf->AddRGBPoint(0, 0.3, 0.3, 1); // 0 -> Blue
                     ctf->AddRGBPoint(1, 1, 1, 1); // points with no nugget white
+                    pInfo() << INFO << "Visualizing automated nugget on bones intermediate targets, highest (negative) nugget: " << minVal;
                     auto bonePrevMeshes = m_krigingdisplay->GetBonePreview();
                     for (auto &cur : *bonePrevMeshes)
                     {
-                        cur.second->GetPointData()->AddArray(map);
+                        // use SetScalars over AddArray to mark them on the parent unstructured grid 
+                        // (cur.second, which is not directly input of the actor's mapper) as active so they stay highlighted even when other array is added through AddArray
+                        cur.second->GetPointData()->SetScalars(map);
                         Context::instance().display().UpdateActor(cur.first);
                         Context::instance().display().HighlightElementsByScalars(_PIPER_NUGGET_MAP, true, cur.first, ctf);
                     }

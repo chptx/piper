@@ -1,0 +1,797 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<piper-target version="0.5">
+  <targetList>
+    <target type="Height">
+      <name>STATURE</name>
+      <units length="mm"/>
+      <value>2000</value>
+      <posture type="StandingANSUR88"/>
+    </target>
+    <target type="Weight">
+      <name>WEIGHT</name>
+      <units mass="hg"/>
+      <value>1000</value>
+      <posture type="NA"/>
+    </target>
+    <target type="BMI">
+      <name>BMI</name>
+      <units areaDensity="kg/m^2"/>
+      <value>25.371</value>
+      <posture type="StandingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>AB-EXT-DEPTH-SIT</name>
+      <units length="mm"/>
+      <value>259.946</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ACROMION_HT</name>
+      <units length="mm"/>
+      <value>1660.241</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ACR_HT-SIT</name>
+      <units length="mm"/>
+      <value>677.058</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ACR-RADL_LNTH</name>
+      <units length="mm"/>
+      <value>389.023</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ANKLE_CIRC</name>
+      <units length="mm"/>
+      <value>239.998</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>AXILLA_HT</name>
+      <units length="mm"/>
+      <value>1523.302</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ARM_CIRC-AXILLARY</name>
+      <units length="mm"/>
+      <value>357.691</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FOOT_CIRC</name>
+      <units length="mm"/>
+      <value>270.518</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>INSTEP_LNTH</name>
+      <units length="mm"/>
+      <value>217.18</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BIACROMIAL_BRTH</name>
+      <units length="mm"/>
+      <value>427.75</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ARMCIRCBCPS_FLEX</name>
+      <units length="mm"/>
+      <value>355.354</value>
+      <posture type="sittingANSUR88_ArmHorizFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BIDELTOID_BRTH</name>
+      <units length="mm"/>
+      <value>527.029</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BIMALLEOLAR_BRTH</name>
+      <units length="mm"/>
+      <value>79.804</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BISPINOUS_BRTH</name>
+      <units length="mm"/>
+      <value>259.45</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BITR_MENTON_ARC</name>
+      <units length="mm"/>
+      <value>340.676</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BITR-CORONAL_ARC</name>
+      <units length="mm"/>
+      <value>367.242</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BITR-CRINION_ARC</name>
+      <units length="mm"/>
+      <value>336.031</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BITR-MINIMUM_FRNTAL_ARC</name>
+      <units length="mm"/>
+      <value>314.764</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BITR_SUBMANDIBULAR_ARC</name>
+      <units length="mm"/>
+      <value>323.16</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BITR_SUBNASALE_ARC</name>
+      <units length="mm"/>
+      <value>299.767</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BIZYGOMATIC_BRTH</name>
+      <units length="mm"/>
+      <value>144.277</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BUSTPOINT_TO_BUSTPOINT_BRTH</name>
+      <units length="mm"/>
+      <value>234.75</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BUTTOCK_CIRC</name>
+      <units length="mm"/>
+      <value>1073.806</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BUTT_DEPTH</name>
+      <units length="mm"/>
+      <value>267.644</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BUTT_HT</name>
+      <units length="mm"/>
+      <value>1022.518</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BUTT_KNEE_LNTH</name>
+      <units length="mm"/>
+      <value>696.184</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>BUTT_POPLITEAL_LNTH</name>
+      <units length="mm"/>
+      <value>568.417</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CALF_CIRC</name>
+      <units length="mm"/>
+      <value>407.303</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CALF_HT</name>
+      <units length="mm"/>
+      <value>412.802</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CERVIC_HT</name>
+      <units length="mm"/>
+      <value>1742.965</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CERVIC_HT_SITTING</name>
+      <units length="mm"/>
+      <value>763.402</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CHEST_BRTH</name>
+      <units length="mm"/>
+      <value>350.031</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CHEST_CIRC</name>
+      <units length="mm"/>
+      <value>1073.125</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CHEST_CIRC_AT_SCYE</name>
+      <units length="mm"/>
+      <value>1104.639</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CHEST_CIRC-BELOW_BUST_</name>
+      <units length="mm"/>
+      <value>1001.806</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CHEST_DEPTH</name>
+      <units length="mm"/>
+      <value>264.438</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CHEST_HT</name>
+      <units length="mm"/>
+      <value>1467.059</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CROTCH_HT</name>
+      <units length="mm"/>
+      <value>971.455</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CROTCH_UMBILICUS</name>
+      <units length="mm"/>
+      <value>708.498</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CROTCH_NAT_WAIST</name>
+      <units length="mm"/>
+      <value>846.153</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CRTCH_PST_NATURAL</name>
+      <units length="mm"/>
+      <value>427.818</value>
+      <posture type="standingANSUR88_LegHorizFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>CRTCH_PST_OMPHALION</name>
+      <units length="mm"/>
+      <value>350.193</value>
+      <posture type="standingANSUR88_LegHorizFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>EAR_BRTH</name>
+      <units length="mm"/>
+      <value>40.088</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>EAR_LNTH</name>
+      <units length="mm"/>
+      <value>69.504</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>EAR_LNTH-ABOVE_TRAGION</name>
+      <units length="mm"/>
+      <value>33.458</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>EAR_PROTRUSION</name>
+      <units length="mm"/>
+      <value>24.104</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ELBOW_CIRC-EXTENDED</name>
+      <units length="mm"/>
+      <value>299.687</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ELBOW_REST_HT</name>
+      <units length="mm"/>
+      <value>256.49</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>EYE_HT-SITTING</name>
+      <units length="mm"/>
+      <value>891.919</value>
+      <posture type="sittingANSUR88_ArmFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FOOT_BRTH</name>
+      <units length="mm"/>
+      <value>109.176</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FOOT_LNTH</name>
+      <units length="mm"/>
+      <value>299.73</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FOREARM_CIRC-FLEXED</name>
+      <units length="mm"/>
+      <value>321.655</value>
+      <posture type="standingANSUR88_ArmHorizFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FOREARM_TO_FOREARM_BRTH</name>
+      <units length="mm"/>
+      <value>580.123</value>
+      <posture type="sittingANSUR88_ArmFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FOREARM-HAND_LENTH</name>
+      <units length="mm"/>
+      <value>540.482</value>
+      <posture type="standingANSUR88_ArmFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>FUNCTIONAL_LEG_LNTH</name>
+      <units length="mm"/>
+      <value>1233.742</value>
+      <posture type="sittingANSUR88_LegExtended"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>GLUTEAL_FURROW_HT</name>
+      <units length="mm"/>
+      <value>945.907</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HAND_BRTH_AT_METACARPALE</name>
+      <units length="mm"/>
+      <value>97.033</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HAND_CIRC_AT_METACARPALE</name>
+      <units length="mm"/>
+      <value>229.208</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HAND_LNTH</name>
+      <units length="mm"/>
+      <value>213.805</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HEAD_BRTH</name>
+      <units length="mm"/>
+      <value>153.29</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HEAD_CIRC</name>
+      <units length="mm"/>
+      <value>585.601</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HEAD_LNTH</name>
+      <units length="mm"/>
+      <value>205.759</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HEEL_ANKLE_CIRC</name>
+      <units length="mm"/>
+      <value>374.861</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HEEL_BRTH</name>
+      <units length="mm"/>
+      <value>74.648</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HIP_BRTH</name>
+      <units length="mm"/>
+      <value>377.789</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>HIP_BRTH_SITTING</name>
+      <units length="mm"/>
+      <value>407.834</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>ILIOCRISTALE_HT</name>
+      <units length="mm"/>
+      <value>1238.85</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>INTERPUPILLARY_DIST</name>
+      <units length="mm"/>
+      <value>65.329</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>INTRSCY_DIST</name>
+      <units length="mm"/>
+      <value>429.911</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>INTRSCY_MID_DIST</name>
+      <units length="mm"/>
+      <value>432.771</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>KNEE_CIRC</name>
+      <units length="mm"/>
+      <value>422.938</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>PATELLA-MID_HT</name>
+      <units length="mm"/>
+      <value>586.693</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>KNEE_HT_-_SITTING</name>
+      <units length="mm"/>
+      <value>644.867</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>LATERAL_FEMORAL_EPICONDYLE_HT</name>
+      <units length="mm"/>
+      <value>581.089</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>LATERAL-MALLEOUS_HT</name>
+      <units length="mm"/>
+      <value>77.199</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>THIGH_CIRC-DISTAL</name>
+      <units length="mm"/>
+      <value>424.901</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>MENTON_TO_NASAL_ROOT_DEP_LNTH</name>
+      <units length="mm"/>
+      <value>128.615</value>
+      <posture type="headANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>MIDSHOULDER_HT-SITTING</name>
+      <units length="mm"/>
+      <value>710.263</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>NECK_TO_BUSTPOINT_LNTH</name>
+      <units length="mm"/>
+      <value>301.418</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>NECK_CIRC-OVER_LARYNX</name>
+      <units length="mm"/>
+      <value>400.416</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>NECK_CIRC-BASE</name>
+      <units length="mm"/>
+      <value>433.547</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>NECK_HT-LATERAL</name>
+      <units length="mm"/>
+      <value>1729.538</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>OVRHD_REACH</name>
+      <units length="mm"/>
+      <value>2553.359</value>
+      <posture type="standingANSUR88_ArmUp"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>OVRHD_EXT_REACH</name>
+      <units length="mm"/>
+      <value>2658.875</value>
+      <posture type="standingANSUR88_ArmUpFeetUp"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>OVRHD_SIT_REACH</name>
+      <units length="mm"/>
+      <value>1619.146</value>
+      <posture type="standingANSUR88_ArmUp"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>POPLITEAL_HT-SITTING</name>
+      <units length="mm"/>
+      <value>507.675</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>RADIALE-STYLION_LNTH</name>
+      <units length="mm"/>
+      <value>304.747</value>
+      <posture type="standingANSUR88_HandPalmFrontal"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SCYE_CIRC_OVER_ACROMION</name>
+      <units length="mm"/>
+      <value>484.436</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SCYE_DEPTH</name>
+      <units length="mm"/>
+      <value>235.94</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SHOULDER_CIRC</name>
+      <units length="mm"/>
+      <value>1258.016</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SHOULDER_ELBOW_LNTH</name>
+      <units length="mm"/>
+      <value>420.387</value>
+      <posture type="standingANSUR88_ArmFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SHOULDER_LNTH</name>
+      <units length="mm"/>
+      <value>162.335</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SITTING_HT</name>
+      <units length="mm"/>
+      <value>1020.511</value>
+      <posture type="sittingANSUR88_ArmFlexed"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SPINE_TO_ELBOW_LNTH_(SL)</name>
+      <units length="mm"/>
+      <value>661.571</value>
+      <posture type="standingANSUR88_ArmLoop"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SPINE_TO_SCYE_LNTH_(SL)</name>
+      <units length="mm"/>
+      <value>241.893</value>
+      <posture type="standingANSUR88_ArmLoop"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SPINE_TO_WRIST_LNTH_(SL)</name>
+      <units length="mm"/>
+      <value>991.155</value>
+      <posture type="standingANSUR88_ArmLoop"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SLEEVE-OUTSEAM_LNTH</name>
+      <units length="mm"/>
+      <value>684.71</value>
+      <posture type="standingANSUR88_HandPalmFrontal"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SPAN</name>
+      <units length="mm"/>
+      <value>2045.321</value>
+      <posture type="standingANSUR88_ArmSpan"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>STRAP_LNTH</name>
+      <units length="mm"/>
+      <value>780.095</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>SUPRASTERNALE_HT</name>
+      <units length="mm"/>
+      <value>1648.523</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>TENTH_RIB</name>
+      <units length="mm"/>
+      <value>1288.743</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>THIGH_CIRC-PROXIMAL</name>
+      <units length="mm"/>
+      <value>644.501</value>
+      <posture type="StandingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>THIGH_CLEARANCE</name>
+      <units length="mm"/>
+      <value>179.219</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>THUMB_BRTH</name>
+      <units length="mm"/>
+      <value>25.569</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>THUMB-TIP_REACH</name>
+      <units length="mm"/>
+      <value>902.016</value>
+      <posture type="standingANSUR88_ThumbReach"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>TROCHANTERION_HT</name>
+      <units length="mm"/>
+      <value>1069.467</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>VERTICAL_TRUNK_CIRC</name>
+      <units length="mm"/>
+      <value>1825.862</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_NAT_LNTH</name>
+      <units length="mm"/>
+      <value>467.222</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_OMPH_LNTH</name>
+      <units length="mm"/>
+      <value>540.349</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_BRTH_OMPHALION</name>
+      <units length="mm"/>
+      <value>347.706</value>
+      <posture type="StandingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_CIRC_NATURAL</name>
+      <units length="mm"/>
+      <value>912.958</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_CIRC-OMPHALION</name>
+      <units length="mm"/>
+      <value>960.61</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_DEPTH-OMPHALION</name>
+      <units length="mm"/>
+      <value>246.405</value>
+      <posture type="StandingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WST_NAT_FRONT</name>
+      <units length="mm"/>
+      <value>392.179</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WST_OMP_FRONT</name>
+      <units length="mm"/>
+      <value>467.039</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_HT_NATURAL</name>
+      <units length="mm"/>
+      <value>1294.43</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_HT-OMPHALION</name>
+      <units length="mm"/>
+      <value>1221.524</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_HT_SIT_NATURAL</name>
+      <units length="mm"/>
+      <value>320.1</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_HT-UMBILICUS-SITTING</name>
+      <units length="mm"/>
+      <value>260.506</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_HIP_LNTH</name>
+      <units length="mm"/>
+      <value>204.457</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WAIST_NATURAL_TO_WAIST_UMBILICUS</name>
+      <units length="mm"/>
+      <value>76.11</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRIST_TO_CENTER_OF_GRIP_LNTH</name>
+      <units length="mm"/>
+      <value>74.698</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRIST_CIRC-STYLION</name>
+      <units length="mm"/>
+      <value>189.316</value>
+      <posture type="standingANSUR88_ArmExtendedPalmUp"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRIST_HT</name>
+      <units length="mm"/>
+      <value>981.173</value>
+      <posture type="standingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRIST_HT-SITTING</name>
+      <units length="mm"/>
+      <value>465.193</value>
+      <posture type="sittingANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRIST_TO_INDEX_FINGER_LNTH</name>
+      <units length="mm"/>
+      <value>201.066</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRIST_TO_THUMBTIP_LNTH</name>
+      <units length="mm"/>
+      <value>138.169</value>
+      <posture type="handANSUR88"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRST_LNTH_TO_WALL</name>
+      <units length="mm"/>
+      <value>768.384</value>
+      <posture type="standingANSUR88_ThumbReach"/>
+    </target>
+    <target type="AnthropometricDimension">
+      <name>WRST_EXT_TO_WALL</name>
+      <units length="mm"/>
+      <value>842.725</value>
+      <posture type="standingANSUR88_ThumbReachExtended"/>
+    </target>
+  </targetList>
+</piper-target>
