@@ -467,7 +467,7 @@ namespace piper {
 			smoother->Delete();
 		}
 
-        void meshOptimizer::optimizeTransformation_MovingAverageSmooth(vtkSmartPointer<vtkUnstructuredGrid> targetModel, vtkSmartPointer<vtkPoints> referencePoints,
+        void meshOptimizer::optimizeTransformation_LocalAverageSmooth(vtkSmartPointer<vtkUnstructuredGrid> targetModel, vtkSmartPointer<vtkPoints> referencePoints,
             std::vector<bool> &fixedNodes, bool useAutostop, double autostopThreshold, int maxNumberOfIterations, int noOfNeighbors)
         {
             vtkSmartPointer<vtkUnstructuredGrid> sourceModel = vtkSmartPointer<vtkUnstructuredGrid>::New(); // really just a holder for the reference points

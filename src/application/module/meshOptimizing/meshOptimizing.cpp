@@ -573,7 +573,7 @@ namespace piper {
                     {
                         pInfo() << INFO << "Applying mesh smoothing by Moving Average.";
 
-                        success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::MOVE_AVG, hbm,
+                        success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::LOCAL_AVG, hbm,
                             m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
                     }
                     else // all by-box methods

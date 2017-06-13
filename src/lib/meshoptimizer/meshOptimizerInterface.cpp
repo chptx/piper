@@ -270,12 +270,12 @@ namespace piper {
                         paramInt[SMOOTH_OPT_NO_OF_ITERATIONS], paramDouble[SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE]);
 				break;
 			}
-            case SURFSMOOTH_ALG::MOVE_AVG:
+            case SURFSMOOTH_ALG::LOCAL_AVG:
             {
-                if (paramDouble.find(SMOOTH_OPT_MOVE_AVG_AUTOSTOP_THRESHOLD) == paramDouble.end() ||
-                    paramBool.find(SMOOTH_OPT_MOVE_AVG_AUTSTOP) == paramBool.end() ||
-                    paramInt.find(SMOOTH_OPT_MOVE_AVG_MAXITER) == paramInt.end() ||
-                    paramInt.find(SMOOTH_OPT_MOVE_AVG_NEIGHBORS) == paramInt.end())
+                if (paramDouble.find(SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD) == paramDouble.end() ||
+                    paramBool.find(SMOOTH_OPT_LOCAL_AVG_AUTSTOP) == paramBool.end() ||
+                    paramInt.find(SMOOTH_OPT_LOCAL_AVG_MAXITER) == paramInt.end() ||
+                    paramInt.find(SMOOTH_OPT_LOCAL_AVG_NEIGHBORS) == paramInt.end())
                     return false;
 
                 std::vector<bool> fixedNodes = std::vector<bool>(wholeMesh->GetNumberOfPoints(), false);
@@ -290,9 +290,9 @@ namespace piper {
                     for (Id nodeId : temp)
                         fixedNodes[inverseNid[nodeId]] = true;
                 }
-                myoptimizer.optimizeTransformation_MovingAverageSmooth(wholeMesh, referencePoints, fixedNodes,
-                    paramBool[SMOOTH_OPT_MOVE_AVG_AUTSTOP], paramDouble[SMOOTH_OPT_MOVE_AVG_AUTOSTOP_THRESHOLD],
-                    paramInt[SMOOTH_OPT_MOVE_AVG_MAXITER], paramInt[SMOOTH_OPT_MOVE_AVG_NEIGHBORS]);
+                myoptimizer.optimizeTransformation_LocalAverageSmooth(wholeMesh, referencePoints, fixedNodes,
+                    paramBool[SMOOTH_OPT_LOCAL_AVG_AUTSTOP], paramDouble[SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD],
+                    paramInt[SMOOTH_OPT_LOCAL_AVG_MAXITER], paramInt[SMOOTH_OPT_LOCAL_AVG_NEIGHBORS]);
                 break;
             }
 			case SURFSMOOTH_ALG::KRIG_BOX:

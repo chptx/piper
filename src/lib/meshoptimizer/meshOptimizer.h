@@ -73,7 +73,7 @@ namespace piper {
             void optimizeMesh_SurfaceTaubinSmooth(vtkSmartPointer<vtkPolyData> mesh, bool useSelectiveSmoothing, int numberOfIterations, double passBandValue);
             
             /// <summary>
-            /// Smoothes the transformation using a moving average iterative approach on the displacement of the mesh:
+            /// Smoothes the transformation using a local average iterative approach on the displacement of the mesh:
             /// For each point of the mesh, a neighborhood is constructed based on the N nearest neighbors in the source mesh.
             /// In each iteration, the average displacement between the source and target positions is computed in this neighborhood and it replaces the current displacement.
             /// </summary>
@@ -86,7 +86,7 @@ namespace piper {
             /// <param name="autostopThreshold">The autostop criterion, see <c>useAutostop</c>.</param>
             /// <param name="maxNumberOfIterations">The maximum number of iterations that will be made, regardless of the autostop settings.</param>
             /// <param name="noOfNeighbors">The number of closest points to each point that will be used for the smoothing of each point.</param>
-            void optimizeTransformation_MovingAverageSmooth(vtkSmartPointer<vtkUnstructuredGrid> targetModel, vtkSmartPointer<vtkPoints> referencePoints,
+            void optimizeTransformation_LocalAverageSmooth(vtkSmartPointer<vtkUnstructuredGrid> targetModel, vtkSmartPointer<vtkPoints> referencePoints,
                 std::vector<bool> &fixedNodes, bool useAutostop, double autostopThreshold, int maxNumberOfIterations, int noOfNeighbors);
 
             meshOptimizer() : myTags(new MeshMesquiteTag){};

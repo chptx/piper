@@ -33,7 +33,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Smooth transformation using moving average"
+    title: "Smooth transformation using local average"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -72,7 +72,7 @@ ModuleToolWindow
         {
 		    id: rectKrigingOpt
             Layout.fillWidth: true
-            title: "Moving average options"
+            title: "Local average options"
 
             GridLayout
             {
@@ -200,7 +200,7 @@ ModuleToolWindow
 		onTriggered :
         {
             myMeshoptimizingSurfSmooth.setEntitiesToProcess(entityBrowser.itemSelected)
-            myModelValidator.text = context.getValidHistoryName("Transformation smooth by moving average")
+            myModelValidator.text = context.getValidHistoryName("Transformation smooth by local average")
             myModelValidator.open()
         }
     }

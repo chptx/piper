@@ -348,7 +348,7 @@ ModuleLayout
                         ModuleToolWindowButton 
                         {
                             text:"\&Moving average"
-                            toolWindow: movingAvgOptionWindow
+                            toolWindow: localAvgOptionWindow
                             shortcutChar: "A"
                             checkable: true
                             exclusiveGroup: exclusiveButtonGroup
@@ -401,9 +401,9 @@ ModuleLayout
     {
         id: krigingBoxOptionWindow
     }    
-    MovingAvgSmoothWindow
+    LocalAvgSmoothWindow
     {
-        id: movingAvgOptionWindow
+        id: localAvgOptionWindow
     }   
 
     Item
@@ -417,7 +417,7 @@ ModuleLayout
             creaseDetOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
             surfSmoothOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
             krigingBoxOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
-            movingAvgOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
+            localAvgOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
         }
     }
 }

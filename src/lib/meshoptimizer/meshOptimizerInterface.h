@@ -60,10 +60,10 @@ namespace piper {
         const std::string SMOOTH_OPT_KRIG_NUGGET_BONES = "nuggetForBones";
         const std::string SMOOTH_OPT_KRIG_NUGGET_SKIN = "nuggetForSkin";
         const std::string SMOOTH_OPT_KRIG_PROGRESSIVE = "useProgressiveBoxKriging";
-        const std::string SMOOTH_OPT_MOVE_AVG_AUTOSTOP_THRESHOLD = "autoStopThreshold";
-        const std::string SMOOTH_OPT_MOVE_AVG_AUTSTOP = "useAutoStop";
-        const std::string SMOOTH_OPT_MOVE_AVG_NEIGHBORS = "noOfNeighbors";
-        const std::string SMOOTH_OPT_MOVE_AVG_MAXITER = "maxIterations";
+        const std::string SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD = "autoStopThreshold";
+        const std::string SMOOTH_OPT_LOCAL_AVG_AUTSTOP = "useAutoStop";
+        const std::string SMOOTH_OPT_LOCAL_AVG_NEIGHBORS = "noOfNeighbors";
+        const std::string SMOOTH_OPT_LOCAL_AVG_MAXITER = "maxIterations";
 
         enum class METRIC_TYPE {
             MESQUITE = 0,
@@ -78,7 +78,7 @@ namespace piper {
 		enum class SURFSMOOTH_ALG {
             LAPLACE,
             TAUBIN_FIR,
-            MOVE_AVG,
+            LOCAL_AVG,
             KRIG_BOX,
             ELE_INV_KRIG
 		};
