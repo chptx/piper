@@ -1278,9 +1278,8 @@ ApplicationWindow {
         selectFolder: true
         onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentFEModelExportFolder))
-					folder= settings.recentFEModelExportFolder;
+            if(visible && context.doFolderExist(settings.recentFEModelExportFolder))
+                folder= settings.recentFEModelExportFolder;
 		}
         onAccepted: {
             settings.recentFEModelExportFolder = folder;

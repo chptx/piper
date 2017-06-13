@@ -1011,7 +1011,7 @@ namespace piper {
             {
                 hbm::vtkSelectionTools::SelectCellsByScalars(fem.getFEModelVTK()->getVTKMesh(), QUALITY_SCALAR_ARRAY, &ranges, true);
                 Context::instance().display().UpdateActor(name);
-                Context::instance().display().HighlightElementsByScalars(name, SELECTED_PRIMITIVES);
+                Context::instance().display().HighlightElementsByScalars(SELECTED_PRIMITIVES, false, name);
             }
             else
             {
@@ -1020,7 +1020,7 @@ namespace piper {
                 {
                     hbm::vtkSelectionTools::SelectCellsByScalars(it->second, QUALITY_SCALAR_ARRAY, &ranges, true);
                     Context::instance().display().UpdateActor(it->first);
-                    Context::instance().display().HighlightElementsByScalars(it->first, SELECTED_PRIMITIVES);
+                    Context::instance().display().HighlightElementsByScalars(SELECTED_PRIMITIVES, false, it->first);
                 }
             }
             //Update the scene
