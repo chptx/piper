@@ -137,42 +137,49 @@ Lastly, the two checkboxes below the sliders serve to automatically create selec
 
 \section meshoptimTranssmoothing Transformation smoothing
 \subsection meshoptimTranssmoothingoverview Overview
-Mesh smoothing algorithms usually smooth the mesh based on some general quality metrics. However, smoothing disconnected groups of elements independently could lead to penetrations between them if the boundary is not kept, and to insufficient correction if it is. In the case of positioning and personalization, the user has access to the mesh before the deformation that potentially caused the damaged (assuming the initial model quality is acceptable). This transformation smoothing method takes this "baseline model" and the target model obtained from positioning or personalization and creates a smooth transformation of the former to the latter. This has the advantage of working with the entire model at once while not generating penetrations (as long as the transformation is smooth). A publication on this approach is being prepared. PIPER currently provides one algorithm to perform this transformation smoothing. It is based on dual Kriging interpolation (see \ref modulekriging).
-
-\subsection meshoptimTranssmoothingbasic Basic smoothing with default parameters
-The first step is to select a baseline model (from file or model history. Please refer to the Surface crease detection section \ref baselineSelect "above" for details) as the transformation will be smoothed between the baseline and the current model.
-
-The region in which the transformation is smoothed is solely based on selection boxes. You can create the selection boxes manually using the "Picking" toolbox or with the \ref creasedetection. When using the "Picking" toolbox, it does not matter whether you are creating the boxes in the node selection or element selection mode - only the boxes themselves will be considered.\n
-<i>Hint: check the "See selection boxes" in order to visualize them. Hold CTRL when drawing the box to activate the de-selection mode. This way, nothing inside the box will actually be selected.</i>
-
-Surfaces of entities selected with "Select target entities" are used to constrain the transformation, i.e. taken as a target. This means that nodes on the selected entities will be considered as control points for the kriging (but of course only those that are in a selection box) and all other nodes will be transformed according to them.
-
-Once target entities and selection boxes have been selected, you can start the smoothing by pushing the "Smooth by kriging" button. <b>Please note that for larger models and/or selected areas, this action can take up to several minutes. </b>
-
+Mesh smoothing algorithms usually smooth the mesh based on some general quality metrics. However, smoothing disconnected groups of elements independently could lead to penetrations between them if the boundary is not kept, and to insufficient correction if it is. In the case of positioning and personalization, the user has access to the mesh before the deformation that potentially caused the damaged (assuming the initial model quality is acceptable). This transformation smoothing method takes this "baseline model" and the target model obtained from positioning or personalization and creates a smooth transformation of the former to the latter. This has the advantage of working with the entire model at once while not generating penetrations (as long as the transformation is smooth). A publication on this approach is being prepared. PIPER currently provides two algorithms to perform this transformation smoothing. One is based on dual Kriging interpolation (see \ref modulekriging) and the other on averaging local displacements of the smoothed points.
+\n
+Regardless of the method, the first step is always to select a baseline model (from file or model history; please refer to the Surface crease detection section \ref baselineSelect "above" for details) as the transformation will be smoothed between the baseline and the current model.
 
 \remarks 
-- it is advised to use other techniques such as \ref surfacesmooth or external surface editing to pre-process the surface of the entities selected for target until they are deemed acceptable (as transformation smoothing will not affect them)
-- for transformation smoothing after positioning, bones should be selected to ensure they are kept rigid. 
-- you only want to smooth the soft tissues between the bones and the skin, then both have to be selected as targets.
-- The "Smooth by kriging" button will not be available both current and baseline model are specified.
-- if you see the message "Smoothing not processed, check if all required parameters are set", may mean that some of the required parameters are not set or that there is no selection box.
+- It is advised to use other techniques such as \ref surfacesmooth or external surface editing to pre-process the surface of the entities selected for target until they are deemed acceptable (as transformation smoothing will not affect them)
+- For transformation smoothing after positioning, bones should be selected to ensure they are kept rigid. 
+- If you only want to smooth the soft tissues between the bones and the skin, then both have to be selected as targets.
+- The "Smooth" button will not be available until both current and baseline model are specified.
 
-Figure \ref VI "Smooth transformation" shows the option window.
+\subsection meshoptimTranssmoothingKrigBox Transformation smoothing by Kriging
+
+In case of transformation by kriging, the region in which the transformation is smoothed is solely based on selection boxes. You can create the selection boxes manually using the "Picking" toolbox or with the \ref creasedetection. When using the "Picking" toolbox, it does not matter whether you are creating the boxes in the node selection or element selection mode - only the boxes themselves will be considered. If you see the message "Smoothing not processed, check if all required parameters are set", it may mean, among other things, mean that there is no selection box.\n
+<i>Hint: check the "See selection boxes" in order to visualize them. Hold CTRL when drawing the box to activate the de-selection mode. This way, nothing inside the box will actually be selected.</i>\n
+\n
+Surfaces of entities selected with "Select target entities" are used to constrain the transformation, i.e. taken as a target. This means that nodes on the selected entities will be considered as control points for the kriging (but of course only those that are in a selection box) and all other nodes will be transformed according to them.\n
+Once target entities and selection boxes have been selected, you can start the smoothing by pushing the "Smooth" button. <b>Please note that for larger models and/or selected areas, this action can take up to several minutes.</b>
 
 <!-- pb: some of this should be moved to kriging as it is the same for different processes and makes it difficult to follow --> 
-\subsection meshoptimTranssmoothingadvanced Details and advanced parameters
+\subsubsection meshoptimTranssmoothingadvanced Details and advanced parameters
 Advanced parameters are related to (1) the "strength" of the smoothing allowed on both parts that are smoothed and on the entities selected for targets ("nugget" parameter), and (2) the strategy to deal with the large amount of control points typically used in the process (computing cost issues). The parameters and options are described below. Experimenting with a small model or region can be helpful to better understand their effects.
 
-Another three lines of controls serve to set up nuggets of skin control points and bone control points. 
+The first three lines of controls (see Figure \ref VI "Smooth transformation") serve to set up \ref secKrigingNugget of skin control points and bone control points. 
 - You can either check the "Compute nuggets of skin control points based on distance" to set the nuggets automatically (nugget will be equal to a negation of square of the shortest distance to a bone), or set it manually (if you uncheck the box) in the text box below. Note that the \ref secKrigingNugget must be a negative number.
 The skin control points are nodes of all skin entities from among the selected targets. By default, the nugget is set to be computed according to the distance to bones. Therefore, the skin nodes will be allowed to move a bit in order to improve the global result of the interpolation. However, if you pre-processed the skin somehow and you want the skin nodes to be preserved, set the nugget to zero.\n
 - The bone control points are the surface nodes of all selected bony target entities. By default it is zero, so the kriging will not change the coordinates of bone nodes at all. Setting this to a non-zero value can be useful if you are smoothing the results of some scaling process that changed the skeleton.
 - Progressive kriging: this checkbox controls how are treated nodes that belong to more than one box, you can read the explanation directly in the GUI. In most cases, this option will not have a large impact on the results, but feel free to experiment with it.
 
-\remark Box splitting options (available in the global parameter menu): the computation cost of the kriging grows rapidly with the number of control points, which makes the "divide and conquer" paradigm fit to apply here. By splitting a box that is too large, the computation time can be greatly enhanced without sacrificing much in terms of quality of the interpolation. This box splitting is automatic and should not be confused with the selection boxes. Parameters controlling this splitting are in the global parameter menu. The first two input text boxes allow you to specify a number of control points and total points allowed in a box. If the box has more, it will be recursively split into two until those thresholds are satisfied.\n
+\remark Box splitting options (available in the \ref secGuimoduleParam): the computation cost of the kriging grows rapidly with the number of control points, which makes the "divide and conquer" paradigm fit to apply here. By splitting a box that is too large, the computation time can be greatly enhanced without sacrificing much in terms of quality of the interpolation. This box splitting is automatic and should not be confused with the selection boxes. Parameters controlling this splitting are in the global parameter menu. The first two input text boxes allow you to specify a number of control points and total points allowed in a box. If the box has more, it will be recursively split into two until those thresholds are satisfied.\n
 The slider below allows to set some overlap between those split boxes. This was initially used to ensure that there are no large discrepancies on their boundary, i.e. so that the interpolation still behaves more or less as if it was only a single box. However, this can significantly increase the computation time. Therefore, a different method for preserving the smoothness across boxes was introduced in version 0.99 of Piper: a small, fixed number (although relative to the size of the box) of control points near the boundary of the box from surrounding boxes are added to each box. For now, it is still possible to use the overlap parameter, but its default value is now zero and it is expected that it will be removed in future version, once more thorough testing is done and it is confirmed that the continuity is sufficiently preserved using only the new method.
 
 \anchor VI \image html meshoptimKrigInBox.png "Kriging in a box GUI" width=0.7\textwidth
 \image latex meshoptimKrigInBox.png "Kriging in a box GUI" width=0.8\textwidth
+
+\subsection meshoptimTranssmoothingMoveAvg Transformation smoothing by moving average
+This method smooths directly the displacement of each point that was imposed by the transformation. Points that belong to entities selected as targets are not smoothed. For each other point, a specified number of nearest neighbors (based on the source positions) is found. Then, an average displacement within this neighborhood is computed and the current displacement of the point is replaced by this average. This is done in several iterations. Figure \ref VII "Moving average GUI" shows the parameters that can be set:\n
+- Maximum iterations: how many iterations of the displacement smoothing will be performed. Note that in conjuction with the automatic stopping (see below), less than this maximum can in theory be made.
+- Number of neighbours: the number of closest points that are used when computing the average displacement.
+- Automatic stop: If turned on, the magnitude of the previous and new displacements are compared in each iteration. If the difference is smaller than the specified threshold, the point will no longer be updated in the next iterations. This can significantly speed-up the process in case a large number of iterations is used. It is recommended to always use it at least with 0 as the threshold - that will make sure that points that did not move at all during the transformation (in case of very local transformation) will not be needlesly updated.
+.
+The moving average method currently works over the whole mesh, so no boxes, as in case of the previous method, are needed.
+
+\anchor VII \image html meshoptimMoveAvg.png "Moving average GUI" width=0.7\textwidth
+\image latex meshoptimMoveAvg.png "Moving average GUI" width=0.8\textwidth
 
 */

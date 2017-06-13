@@ -28,13 +28,12 @@ import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
-import piper.Check 1.0
 import VtkQuick 1.0
 
 
 ModuleToolWindow 
 {
-    title: "Smooth the transformation between a baseline and the current model"
+    title: "Smooth transformation using kriging in a box"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -82,7 +81,6 @@ ModuleToolWindow
                 anchors.leftMargin : 10
                 anchors.rightMargin : 10
                 anchors.right : parent.right
-                Layout.fillWidth: true
 
                 CheckBox
                 {
@@ -90,7 +88,7 @@ ModuleToolWindow
                     Layout.columnSpan : 2
                     id: checkboxSkinNuggetByDistance
                     text : qsTr("Compute nuggets of skin control points based on distance to bones")                 
-                    onClicked : 
+                    onCheckedChanged : 
                     {
                         internalSkinNodeNuggetInput.enabled = !checked
                         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeSkinNuggetByDistanceToBone"), checked)
@@ -194,6 +192,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
+        myMeshoptimizingSurfSmooth.optionMoveAvg = false
         // set default parameters 
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), -100)
         checkboxSkinNuggetByDistance.checked = true

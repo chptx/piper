@@ -194,6 +194,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
 	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
+    Q_PROPERTY(bool optionMoveAvg READ optionMoveAvg WRITE setOptionMoveAvg NOTIFY optionMoveAvgChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
     Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
@@ -245,6 +246,7 @@ public:
     void setOptionElementMeanRatio(const QVariant &value);
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
+    void setOptionMoveAvg(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
     void setOptionGenerateBoxesAndSelect(const QVariant &value);
     void setOptionMergeBoxes(const QVariant &value);
@@ -287,6 +289,7 @@ public slots:
     bool optionElementMeanRatio() const;
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
+    bool optionMoveAvg() const;
     bool optionElementInvertedKriging() const;
     bool optionGenerateBoxesAndSelect() const;
     bool optionMergeBoxes() const;
@@ -311,6 +314,7 @@ signals:
     void optionVisualizationOnChanged();
     void optionTaubinFIRChanged();
     void optionKrigBoxChanged();
+    void optionMoveAvgChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
@@ -367,6 +371,7 @@ private:
         evaluatedBone,
         TaubinFIR,
         KrigBox,
+        MoveAvg,
         ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;

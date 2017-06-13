@@ -537,17 +537,13 @@ namespace piper {
             pInfo() << START << "Apply mesh surface smoothing...";
             myoptimizer->initialize(hbm->fem());
             myoptimizer->setEntitiesToProcess(entitiesToProcessNames);
-
-            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP);
-            m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP);            
-            m_smoothOptionDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP);
             
             bool success = false;
             if (optionTaubinFIR()) {
                 pInfo() << INFO << "Applying mesh surface smoothing by Taubin FIR filter.";
                 success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::TAUBIN_FIR, hbm, m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes);
 			}
-			else if (optionKrigBox()) 
+			else // all transformation smoothing methods
             {
                 // load the reference points either from hbm_orig (loaded from file) or from history of current model
                 vtkSmartPointer<vtkPoints> referencePoints;
@@ -563,7 +559,7 @@ namespace piper {
                         success = true;
                     }
                     else
-                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
+                        pInfo() << WARNING << "The specified history name no longer exists, smoothing not performed.";
                 }
                 else
                 {
@@ -573,64 +569,39 @@ namespace piper {
 
                 if (success)
                 {
-                    pInfo() << INFO << "Applying mesh surface smoothing by Kriging-in-a-box.";
-                    // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNodePtr> concat;
-                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                        concat.push_back(it->second);
-                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                    if (!boxesUpToDate)
-                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
+                    if (optionMoveAvg())
+                    {
+                        pInfo() << INFO << "Applying mesh smoothing by Moving Average.";
 
+                        success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::MOVE_AVG, hbm,
+                            m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
+                    }
+                    else // all by-box methods
+                    {
+                        m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP);
+                        m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP);
+                        m_smoothOptionDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP);
+                        pInfo() << INFO << "Applying mesh smoothing by Kriging-in-a-box.";
+                        // concatenate the boxes created by the optmizer and those created in the context display by picking
+                        vector<vtkOBBNodePtr> concat;
+                        map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
+                        for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
+                            concat.push_back(it->second);
+                        // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
+                        // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
+                        if (!boxesUpToDate)
+                            concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
 
-                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
-                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
+                        
+                        if (optionKrigBox())
+                            success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::KRIG_BOX, hbm,
+                                m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, concat, referencePoints);
+                        else if (optionElementInvertedKriging())
+                            success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm,
+                                m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
+                    }
                 }
 			}
-			else if (optionElementInvertedKriging()) 
-            {
-                // load the reference points either from hbm_orig (loaded from file) or from history of current model
-                vtkSmartPointer<vtkPoints> referencePoints;
-
-                if (baselineModelFromHistory)
-                {
-                    if (hbm->history().isHistory(originalModelName.toStdString()))
-                    {
-                        referencePoints = vtkSmartPointer<vtkPoints>::New();
-                        std::string currHistory = hbm->history().getCurrent();
-                        hbm->history().setCurrentModel(originalModelName.toStdString());
-                        referencePoints->DeepCopy(hbm->fem().getFEModelVTK()->getVTKMesh()->GetPoints());
-                        hbm->history().setCurrentModel(currHistory);
-                        success = true;
-                    }
-                    else
-                        pInfo() << WARNING << "The specified history name no longer exists, kriging not performed.";
-                }
-                else
-                {
-                    referencePoints = hbm_orig.fem().getFEModelVTK()->getVTKMesh()->GetPoints();
-                    success = true;
-                }
-                if (success)
-                {
-                    pInfo() << INFO << "Removing inverted elements by Kriging-in-a-box.";
-
-                    // concatenate the boxes created by the optmizer and those created in the context display by picking
-                    vector<vtkOBBNodePtr> concat;
-                    map<int, vtkOBBNodePtr> *displayBoxes = Context::instance().display().highlights.GetSelectionBoxes();
-                    for (auto it = displayBoxes->begin(); it != displayBoxes->end(); it++)
-                        concat.push_back(it->second);
-                    // this variable controls if boxes are in the visualization. if it is true, contextVtkDisplay has a copy of all the boxes from curSelectionBoxes,
-                    // plus it has all the boxes create by picking, so we use only those from vtk display. if it is not up to date, we concatenate both lists
-                    if (!boxesUpToDate)
-                        concat.insert(concat.end(), curSelectionBoxes.begin(), curSelectionBoxes.end());
-
-                    success = myoptimizer->smoothMeshSurface(SURFSMOOTH_ALG::ELE_INV_KRIG, hbm,
-                        m_smoothOptionInt, m_smoothOptionDouble, m_smoothOptionBool, curSelectionBoxes, referencePoints);
-                }
-            }
             if (!success)
                 pInfo() << WARNING << "Smoothing not processed, check if all required parameters are set";
             pInfo() << DONE;
@@ -844,6 +815,11 @@ namespace piper {
 			m_option[QUALITY_OPT::KrigBox] = value.toBool();
 			emit optionKrigBoxChanged();
 		}
+
+        void MeshOptimizing::setOptionMoveAvg(const QVariant &value) {
+            m_option[QUALITY_OPT::MoveAvg] = value.toBool();
+            emit optionMoveAvgChanged();
+        }
 
 		void MeshOptimizing::setOptionElementInvertedKriging(const QVariant &value) {
 			m_option[QUALITY_OPT::ElementInvertedKriging] = value.toBool();
@@ -1310,6 +1286,10 @@ namespace piper {
 		bool MeshOptimizing::optionKrigBox() const {
 			return m_option.at(QUALITY_OPT::KrigBox);
 		}
+
+        bool MeshOptimizing::optionMoveAvg() const {
+            return m_option.at(QUALITY_OPT::MoveAvg);
+        }
 
 		bool MeshOptimizing::optionElementInvertedKriging() const {
 			return m_option.at(QUALITY_OPT::ElementInvertedKriging);

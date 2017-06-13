@@ -115,6 +115,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = true
         myMeshoptimizingSurfSmooth.optionKrigBox = false
+        myMeshoptimizingSurfSmooth.optionMoveAvg = false
         // set the default parameters
         optionSmoothSelected.checked = true
         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("smoothSelectedOnly"), true)
