@@ -170,6 +170,15 @@ namespace piper {
                 }
             }
 
+            // add thigh length = KNEE_HEIGHT_SEATED - BUTTOCK_DEPTH
+            double thigh_length_value = _lastTargetDimensionResult->at("KNEE_HEIGHT_SEATED") - _lastTargetDimensionResult->at("BUTTOCK_DEPTH");
+            AnthropometricDimensionTarget target;
+            target.setName("THIGH_LENGTH");
+            target.setValue(thigh_length_value);
+            target.setUnit(units::LengthUnit::strToUnit(_bodyDb->_conv.outputLengthUnit));
+            target.convertToUnit(Context::instance().project().model().metadata().lengthUnit());
+            Context::instance().project().target().anthropometricDimension.push_back(target);
+
             bool targetWasUpdated = Context::instance().project().target().anthropometricDimension.size() != tempOldTargetList.size();
             if (!targetWasUpdated){
                 auto oldIt = tempOldTargetList.begin();
