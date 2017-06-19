@@ -1920,21 +1920,22 @@ namespace piper {
 		vector<vector<vectors>> ProcessingFunc::parallilize(vector<vector<vectors>> contours, vector<vectors> center)
 		{
 			int moved = 1;
-
-			while (moved)
+			int iter = 0;
+			while ((iter <= 20))
 			{
+				iter += 1;
 				moved = 0;
 
 				for (int i = 0; i < contours.size() - 1; i += 1)
 				{
 					auto pairs = returnSets(contours[i + 1]);
-					std::cout << "at: " << i << "\n";
+
 					vector<vectors> side = intersection(pairs, contours[i]);
 
 					// find the two farthest points in the set side
 					pair<int, int> idx;
 					idx.first = 0;
-					idx.second = 1;
+					idx.second = 0;
 					for (int j = 0; j < side.size(); j += 1)
 					{
 						for (int k = 0; k < side.size(); k += 1)
@@ -1946,20 +1947,34 @@ namespace piper {
 							}
 						}
 					}
-					if (!side.size())
+					if (!side.size() || ((idx.first == 0) && (idx.second == 0)))
 						continue;
 					vectors ax1, ax2;
 					ax1 = side[idx.first];
 					ax2 = side[idx.second];
 					vector<int> cnts;
 					int last = 1e9;
-					for (int j = 0; j < 180; j += 1)
+					int times = 0;
+					int mod = 1;
+					for (int j = 0; j < 180 * mod; j += 1)
 					{
+						cout << i << "    " << j << endl;
 
 						vector<vectors> temp = perform_rotation_new(contours[i + 1], double(j), center[i + 1], center[i + 1].operator+(ax2.operator-(ax1)));
 						pairs = returnSets(temp);
 						cnts.push_back((intersection(pairs, contours[i])).size() / 2);
-						if (last >= cnts[cnts.size() - 1])
+						times += 1;
+
+						if (times >= 200)
+						{
+							if (mod == 1)
+							{
+								mod = 2;
+								j = 0;
+							}
+
+						}
+						if ((last >= (cnts[cnts.size() - 1] - 2)) || (times >= 200))
 						{
 							last = cnts[cnts.size() - 1];
 						}
@@ -1987,15 +2002,13 @@ namespace piper {
 							{
 								if (cnts.size() < 1)
 									continue;
-								if ((cnts[cnts.size() - 2] == 0) || (cnts[cnts.size() - 2] == contours[i + 1].size()))
-								{
-									contours[i + 1] = temp;
-									if ((i + 2)<contours.size())
-										contours = unique_sol(contours, center, i + 1, ax1, ax2, 180 - i);
-									break;
-								}
+
 							}
 
+						}
+						else
+						{
+							moved += 1;
 						}
 						//cout << "rot: " << j << "\n";
 					}
@@ -2003,6 +2016,7 @@ namespace piper {
 			}
 			return(contours);
 		}
+
 
 
 
