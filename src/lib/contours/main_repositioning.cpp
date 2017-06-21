@@ -1941,10 +1941,11 @@ namespace piper {
 		void MainRepositioning::Delaunay_neck_Repositioning(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 			/*******************************************Flesh Nodes*************************************************************************/
+			VId fleshID;
+			meta_ent.genericmetadata("Flesh_Head_Neck").getGMNodesIds(fem, fleshID);
 
-			VId fleshheadneck;
-			meta_ent.genericmetadata("Flesh_Head_Neck").getGMNodesIds(fem, fleshheadneck);
-			std::cout << " size of flesh head neck: " << fleshheadneck.size() << std::endl;
+			std::ofstream debug("debug.txt");
+			debug << "flesh size: " << fleshID.size();
 
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
@@ -1955,6 +1956,18 @@ namespace piper {
 			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
 			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
 			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
+			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+
+			VId::iterator it;
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				for (int i = 0; i < c1ID.size(); i++){
+					if (*it == c1ID.at(i)){
+						fleshID.erase(std::remove(fleshID.begin(), fleshID.end(), *it));
+						i--;
+					}
+				}
+			}
+
 
 			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
 			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
@@ -1964,6 +1977,28 @@ namespace piper {
 			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
 			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
 			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+
+
+			VId skin_head;
+			meta_ent.entity("Skin_of_head").getEntityNodesIds(fem, skin_head);
+
+			
+		
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				for (int i = 0; i < c1ID.size(); i++){
+					if (*it == c1ID.at(i)){
+						fleshID.erase(std::remove(fleshID.begin(), fleshID.end(), *it));
+						i--;
+					}
+				}
+			}
+
+
+			
+
+
+
+			
 
 
 /*			VId::iterator it;
@@ -1976,34 +2011,48 @@ namespace piper {
 				}
 			}
 */
-			VId::iterator it;
-			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
-				for (int i = 0; i < c1ID.size(); i++){
-					if (*it == c1ID.at(i)){
-						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
-					}
-				}
-			}
 
-			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
+
+			
+			
+
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
 				for (int i = 0; i < c3ID.size(); i++){
 					if (*it == c3ID.at(i)){
-						fleshheadneck.erase(std::remove(fleshheadneck.begin(), fleshheadneck.end(), *it));
+						fleshID.erase(std::remove(fleshID.begin(), fleshID.end(), *it));
+					}
+				}
+			}
+			
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				for (int i = 0; i < c2ID.size(); i++){
+					if (*it == c2ID.at(i)){
+						fleshID.erase(std::remove(fleshID.begin(), fleshID.end(), *it));
+					}
+				}
+			}
+			for (it = fleshID.begin(); it != fleshID.end(); it++) {
+				for (int i = 0; i < c4ID.size(); i++){
+					if (*it == c4ID.at(i)){
+						fleshID.erase(std::remove(fleshID.begin(), fleshID.end(), *it));
 					}
 				}
 			}
 
+			
+
 			std::vector<NodePtr> fleshnodesvec;
-			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
+			for (auto it = fleshID.begin(); it != fleshID.end(); it++)
 			{
 				fleshnodesvec.push_back(fem.get<Node>(*it));
 			}
-
+			
+		
 
 			std::vector<point> vec_point;
 
-			std::string tetgen_in_path = "Neck_Flexion_Extension.node";
-			std::string tetgen_out_path = "Neck_Flexion_Extension_final_run.node";
+			std::string tetgen_in_path = "Neck_twist_contour.node";
+			std::string tetgen_out_path = "Neck_twist_contour_final_run.node";
 
 			if (del_map == true){
 				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
@@ -2308,20 +2357,39 @@ namespace piper {
 		void MainRepositioning::Delaunay_neck_twisting(FEModel& fem, Metadata& meta_ent, bool del_map, string tmpPath){
 
 			/*******************************************Flesh Nodes*************************************************************************/
-
+			std::cout << "hey hi how are you" << std::endl;
+			std::ofstream file("check.txt");
+			std::cout << "file opened" << std::endl;
 			VId fleshheadneck;
 			meta_ent.genericmetadata("Flesh_Head_Neck").getGMNodesIds(fem, fleshheadneck);
+			file << "initial flesh size: " << fleshheadneck.size() << std::endl;
+			std::cout << "hey hi how are you1" << std::endl;
 
+			VId skin_head;
+			meta_ent.entity("Skin_of_head").getEntityNodesIds(fem, skin_head);
+
+			std::cout << "hey hi how are you12" << std::endl;
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, t1ID, skullID;
+			std::cout << "hey hi how are you13" << std::endl; 
 			meta_ent.entity("Atlas").getEntityNodesIds(fem, c1ID);
+			std::cout << "hey hi how are you14" << std::endl; 
 			meta_ent.entity("Axis").getEntityNodesIds(fem, c2ID);
+			std::cout << "hey hi how are you15" << std::endl; 
 			meta_ent.entity("Third_cervical_vertebra").getEntityNodesIds(fem, c3ID);
+			std::cout << "hey hi how are you16" << std::endl;
 			meta_ent.entity("Fourth_cervical_vertebra").getEntityNodesIds(fem, c4ID);
+			std::cout << "hey hi how are you17" << std::endl; 
 			meta_ent.entity("Fifth_cervical_vertebra").getEntityNodesIds(fem, c5ID);
+			std::cout << "hey hi how are you18" << std::endl; 
 			meta_ent.entity("Sixth_cervical_vertebra").getEntityNodesIds(fem, c6ID);
+			std::cout << "hey hi how are you19" << std::endl; 
 			meta_ent.entity("Seventh_cervical_vertebra").getEntityNodesIds(fem, c7ID);
+			std::cout << "hey hi how are you20" << std::endl; 
 			meta_ent.entity("First_thoracic_vertebra").getEntityNodesIds(fem, t1ID);
-			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+			std::cout << "hey hi how are you21" << std::endl;
+//			meta_ent.entity("Skull").getEntityNodesIds(fem, skullID);
+
+			std::cout << "hey hi how are you2" << std::endl;
 
 			c1ID.insert(c1ID.end(), c2ID.begin(), c2ID.end());
 			c1ID.insert(c1ID.end(), c3ID.begin(), c3ID.end());
@@ -2330,9 +2398,26 @@ namespace piper {
 			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
 			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
 			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
-			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+//			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+
+			std::cout << "hey hi how are you365" << std::endl;
 
 			VId::iterator it;
+			
+			for (it = skin_head.begin(); it != skin_head.end(); it++) {
+				int flagged = 0;
+				for (int i = 0; i < fleshheadneck.size(); i++){
+					if (*it == fleshheadneck.at(i)){
+						flagged = 1;
+					}
+				}
+				if (flagged == 0)
+				file << *it << endl;
+					fleshheadneck.push_back(*it);
+			}
+			file << skin_head.size() << " Size of skin head\n";
+			file << c1ID.size() << " Size of C1ID\n";
+//			file.close()
 			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
 				for (int i = 0; i < c1ID.size(); i++){
 					if (*it == c1ID.at(i)){
@@ -2340,6 +2425,8 @@ namespace piper {
 					}
 				}
 			}
+
+			std::cout << "hey hi how are you3" << std::endl;
 
 			for (it = fleshheadneck.begin(); it != fleshheadneck.end(); it++) {
 				for (int i = 0; i < c3ID.size(); i++){
@@ -2349,16 +2436,19 @@ namespace piper {
 				}
 			}
 
+			file << fleshheadneck.size() << " final flesh size\n";
 			std::vector<NodePtr> fleshnodesvec;
 			for (auto it = fleshheadneck.begin(); it != fleshheadneck.end(); it++)
 			{
 				fleshnodesvec.push_back(fem.get<Node>(*it));
 			}
-
+			file << fleshnodesvec.size() << " final flesh size\n";
 			std::vector<point> vec_point;
 
 			std::string tetgen_in_path = "Neck_twist_contour.node";
 			std::string tetgen_out_path = "Neck_twist_contour_final_run.node";
+
+			std::cout << "hey hi how are you4" << std::endl;
 
 			if (del_map == true){
 				vec_point = dmp.call_delaunay(tetgen_in_path, tetgen_out_path, fleshnodesvec);  	/*!< Do the preprocessing and generate three files usnig tetGen */
@@ -2368,6 +2458,8 @@ namespace piper {
 				vec_point = dmp.call_delaunay_2(tetgen_in_path, tetgen_out_path, fleshnodesvec);    	/*!< Do not do the preprocessing */
 
 			}
+
+			std::cout << "hey hi how are you5" << std::endl;
 
 			for (int i = 0; i < vec_point.size(); i++){
                 NodePtr p = fem.get<Node>(vec_point.at(i).point_id);
@@ -10690,11 +10782,11 @@ namespace piper {
 			vector<NodePtr> c7;
 			vector<NodePtr> t1;
 
-			for (auto it = skullID.begin(); it != skullID.end(); it++){
-				skull.push_back(fem1.get<Node>(*it));
-			}
-			cstore->push_back(cent(skull));
-			all_nodes->push_back(skull);
+//			for (auto it = skullID.begin(); it != skullID.end(); it++){
+//				skull.push_back(fem1.get<Node>(*it));
+//			}
+//			cstore->push_back(cent(skull));
+//			all_nodes->push_back(skull);
 
 			// we load all the vertebrae
 			for (auto it = c1ID.begin(); it != c1ID.end(); it++)
@@ -10761,7 +10853,7 @@ namespace piper {
 			c1ID.insert(c1ID.end(), c6ID.begin(), c6ID.end());
 			c1ID.insert(c1ID.end(), c7ID.begin(), c7ID.end());
 			c1ID.insert(c1ID.end(), t1ID.begin(), t1ID.end());
-			c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
+			//c1ID.insert(c1ID.end(), skullID.begin(), skullID.end());
 
 			for (size_t i = 0; i < c1ID.size(); i++){
 				all_bones_initial.push_back(*fem1.get<Node>(c1ID.at(i)));
@@ -10789,6 +10881,9 @@ namespace piper {
 			fracAngle.push_back(4);
 
 
+
+
+
 			for (size_t i = 0; i < cstore->size(); i++)
 			{
 				double y = 0;
@@ -10802,14 +10897,24 @@ namespace piper {
 			}
 			double rel_rotation = angle / disfrac;
 
+			
+			std::vector<hbm::Contour*> neck = meta_ent.ctrl_line.getBodyRegion("Neck")->brcont;
+			std::reverse(neck.begin(), neck.end());
 
+			Node aa = neck.at(14)->centroid_calculation();
+
+			auto axis2 = vectors(cent(all_nodes->at(0)));
+			auto axis1 = vectors(cent(all_nodes->at(all_nodes->size() - 1)));
 			for (size_t i = 1; i <= fracAngle.size(); i++)
 			{
 				for (size_t j = 0; j <= i - 1; j++)
 				{
 					for (size_t k = 0; k<all_nodes->at(j).size(); k++)
 					{
-						all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i - 1], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(vectors(0, 0, 2))); // comment here
+						//if (j != 0)
+							all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i - 1], vectors(cstore->at(i)), vectors(cstore->at(i)).operator+(axis2.operator-(axis1))); // comment here
+					//	if (j == 0)
+						//	all_nodes->at(j)[k] = repo.perform_rotation(all_nodes->at(j)[k], rel_rotation*fracAngle[i - 1], vectors(aa), vectors(aa).operator+(axis2.operator-(axis1))); // comment here
 
 					}
 				}
@@ -10818,10 +10923,6 @@ namespace piper {
 			for (size_t i = 0; i < c1ID.size(); i++){
 				all_bones_final.push_back(*fem1.get<Node>(c1ID.at(i)));
 			}
-
-			std::vector<hbm::Contour*> neck = meta_ent.ctrl_line.getBodyRegion("Neck")->brcont;
-			std::reverse(neck.begin(), neck.end());
-
 
 
 			for (int i = 0; i<neck.size() - 1; i++)
@@ -10834,14 +10935,14 @@ namespace piper {
 				}
 
 				if (i < 15){
-					Node a = neck.at(i)->centroid_calculation();
+					Node a = neck.at(15)->centroid_calculation();
 					std::vector<double> abcd;
 					abcd = repo.getAbcdOfContourPlane(*neck.at(i));
 					abcd.at(0) = abcd.at(0) / abcd.at(3);
 					abcd.at(1) = abcd.at(1) / abcd.at(3);
 					abcd.at(2) = abcd.at(2) / abcd.at(3);
 
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, (neck.size() - i)*angle / neck.size(), vectors(a), vectors(a).operator+(vectors(abcd.at(0), abcd.at(1), abcd.at(2))));
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * double(angle), vectors(a), vectors(a).operator+(axis1.operator-(axis2)));
 
 				}
 				else{
@@ -10851,7 +10952,7 @@ namespace piper {
 					abcd.at(0) = abcd.at(0) / abcd.at(3);
 					abcd.at(1) = abcd.at(1) / abcd.at(3);
 					abcd.at(2) = abcd.at(2) / abcd.at(3);
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, angle, vectors(a), vectors(a).operator+(vectors(abcd.at(0), abcd.at(1), abcd.at(2))));
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * double(neck.size() - i)*double(angle) / 5 * 1.0, vectors(a), vectors(a).operator+(axis1.operator-(axis2)));
 				}
 				
 
@@ -10859,7 +10960,8 @@ namespace piper {
 					neck.at(i)->final_contour_points.push_back(**it);
 				}
 			}
-
+			all_bones_initial.clear();
+			all_bones_final.clear();
 			repo.write_delaunay_input_file_contourCL("Neck_twist_contour.k", true, false, neck, all_bones_initial);
 			repo.write_delaunay_input_file_contourCL("Neck_twist_contour_final_run.k", true, true, neck, all_bones_final);
 
@@ -12269,11 +12371,11 @@ namespace piper {
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					neck.at(i)->initial_contour_points.push_back(**it);
 				}
-				if (neck.size() < 15){
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * angle, flexion_axis_a, flexion_axis_b);
+				if (i < 15){
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1.0 * angle/1.0, flexion_axis_a, flexion_axis_b);
 				}
 				else{
-					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * double((neck.size() - 1 - i)*angle / (neck.size() - 1)), flexion_axis_a, flexion_axis_b);
+					vector<NodePtr> rotated_contour = repo.rotate_this_contour(&cur_contour, -1 * double((neck.size() - 1 - i)*angle / double(5)), flexion_axis_a, flexion_axis_b);
 				}
 				for (std::vector<NodePtr>::iterator it = cur_contour.begin(); it != cur_contour.end(); ++it) {
 					//head_arr.push_back(**it);
@@ -12283,8 +12385,8 @@ namespace piper {
 
 
 
-			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension.k", true, false, neck, all_bones_initial);
-			repo.write_delaunay_input_file_contourCL("Neck_Flexion_Extension_final_run.k", true, true, neck, all_bones_final);
+			repo.write_delaunay_input_file_contourCL("Neck_twist_contour.k", true, false, neck, all_bones_initial);
+			repo.write_delaunay_input_file_contourCL("Neck_twist_contour_final_run.k", true, true, neck, all_bones_final);
 			std::cout << "Its all over \n";
 
 		}
