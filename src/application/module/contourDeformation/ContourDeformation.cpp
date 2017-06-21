@@ -2172,6 +2172,12 @@ namespace piper {
 											 }
 											 case 1: {
 														 // Right
+												 double angle = flexion_angle;
+
+												 std::cout << "shoulder flexionj starts:" << std::endl;
+												 main_repo.rightShoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+												 //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
+												 enableReposButton = true;
 														 break;
 											 }
 											 }
@@ -2182,8 +2188,8 @@ namespace piper {
 
 									  double angle = flexion_angle;
 
-									  std::cout << "shoulder flexionj starts:" << std::endl;
-									  main_repo.rightShoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
+									  std::cout << "shoulder flexionj 121212121212starts:" << std::endl;
+//									  main_repo.rightShoulderFlexion(angle, fem1, fem, m_meta, tmpPath);   /// Bone Repositioning
 									  //										main_repo.RightWristFlexionContourCL(angle, fem1, m_meta, tmpPath);  ///main repo
 									  enableReposButton = true;
 
@@ -2584,15 +2590,7 @@ namespace piper {
 					   case 0:{
 								  //Flexion
 								  pInfo() << "Flexion of neck";
-								  if (!m_meta.hasGenericmetadata("Flesh_Head_Neck"))
-								  {
-									  pCritical() << "Missing Flesh_Head_Neck genericmetadata";
-								  }
-								  else{
-
-									  //								main_repo.Delaunay_lumbarmotion(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
-									  pInfo() << " Flexion Finished ";
-								  }
+								  main_repo.DelaunayNeckFlexionExtension(fem1, m_meta, MAPPING_REPOSITIONING);
 								  break;
 					   }
 
@@ -2822,6 +2820,8 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+											 main_repo.Delaunay_Shoulder_right(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 											  break;
 								  }
 								  }
@@ -2839,6 +2839,7 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+									  main_repo.Delaunay_Shoulder_right(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
 											  break;
 								  }
 								  }
@@ -2858,6 +2859,8 @@ namespace piper {
 								  }
 								  case 1: {
 											  // Right
+									  main_repo.Delaunay_Shoulder_right(fem1, m_meta, MAPPING_REPOSITIONING, tmpPath);
+
 											  break;
 								  }
 								  }

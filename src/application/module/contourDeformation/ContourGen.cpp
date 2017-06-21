@@ -43,6 +43,7 @@
 #define SKIP_CONTOUR 4
 #define THORAX_CONTOUR_COUNT 12
 #define NECK_CONTOUR_COUNT 20
+#define HIP_CONTOUR_COUNT 12
 
 using namespace std;
 using namespace piper::hbm;

@@ -1929,9 +1929,13 @@ namespace piper {
 				for (int i = 0; i < contours.size() - 1; i += 1)
 				{
 					auto pairs = returnSets(contours[i + 1]);
+					if (i == 11)
+						cout << "yo";
 
 					vector<vectors> side = intersection(pairs, contours[i]);
 
+					if (side.size() == 0 || (side.size() >= (pairs.size() - 2)))
+						continue;
 					// find the two farthest points in the set side
 					pair<int, int> idx;
 					idx.first = 0;
@@ -1960,55 +1964,14 @@ namespace piper {
 					{
 						cout << i << "    " << j << endl;
 
-						vector<vectors> temp = perform_rotation_new(contours[i + 1], double(j), center[i + 1], center[i + 1].operator+(ax2.operator-(ax1)));
+						vectors axis = (contours[i][0].operator-(contours[i][contours[i].size() - 1])).cross(contours[i][0].operator-(contours[i][contours[i].size() / 2 - 1])).cross(contours[i + 1][0].operator-(contours[i + 1][contours[i + 1].size() - 1])).cross(contours[i + 1][0].operator-(contours[i + 1][contours[i + 1].size() / 2 - 1]));
+						axis = axis.mult(-1);
+						vector<vectors> temp = perform_rotation_new(contours[i + 1], double(j), center[i + 1], center[i + 1].operator+(axis));
 						pairs = returnSets(temp);
-						cnts.push_back((intersection(pairs, contours[i])).size() / 2);
-						times += 1;
-
-						if (times >= 200)
+						if ((!intersection(pairs, contours[i]).size()) || (intersection(pairs, contours[i]).size() == pairs.size()))
 						{
-							if (mod == 1)
-							{
-								mod = 2;
-								j = 0;
-							}
-
-						}
-						if ((last >= (cnts[cnts.size() - 1] - 2)) || (times >= 200))
-						{
-							last = cnts[cnts.size() - 1];
-						}
-						else
-						{
-							auto temp = ax2;
-							ax2 = ax1;
-							ax1 = temp;
-							j = 1;
-							cnts.clear();
-							last = 1e9;
-							continue;
-						}
-						if ((cnts[cnts.size() - 1] == 0) || (cnts[cnts.size() - 1] == contours[i + 1].size()))
-						{
-							if ((cnts.size() == 1) || last == 0)
-							{
-								moved += 0;
-								contours[i + 1] = temp;
-								if ((i + 2)<contours.size())
-									contours = unique_sol(contours, center, i + 1, ax1, ax2, 180 - i);
-								break;
-							}
-							else
-							{
-								if (cnts.size() < 1)
-									continue;
-
-							}
-
-						}
-						else
-						{
-							moved += 1;
+							contours[i + 1] = temp;
+							break;
 						}
 						//cout << "rot: " << j << "\n";
 					}
@@ -2061,10 +2024,14 @@ namespace piper {
 			ofstream otp("output.k");
 			otp << "*NODE\n";
 			int cnt = 0;
+			std::vector<Contour*> final_cont;
 			for (int i = 0; i < contours.size(); i += 1)
 				for (int j = 0; j < contours[i].size(); j += 1)
 				{
 					otp << setw(8) << cnt++ << setw(16) << result[i][j].a[0] << setw(16) << result[i][j].a[1] << setw(16) << result[i][j].a[2] << "\n";
+					contour_set[i]->contour_points[j]->getCoordX() = result[i][j].a[0];
+					contour_set[i]->contour_points[j]->getCoordY() = result[i][j].a[1];
+					contour_set[i]->contour_points[j]->getCoordZ() = result[i][j].a[2];
 					//otp<< "       "<< cnt++ << "        " << result[i][j].a[0] << "        " << result[i][j].a[1] << "        " << result[i][j].a[2] << "\n";
 				}
 			otp << "*END\n";
