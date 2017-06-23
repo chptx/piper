@@ -2118,7 +2118,8 @@ namespace piper {
 								  vector<vector<NodePtr> > all_nodes; ///all vertebrae nodes
 								  vector<NodePtr > cstore;  /// contains centroids of vertebrae
 
-								  main_repo.LumbarMotion(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+								  main_repo.LumbarMotion12(flexion_angle, &cstore, &all_nodes, fem1, fem, m_meta, tmpPath);
+//								  main_repo.hipcontourcorrection(fem1, m_meta);
 								  enableReposButton = true;
 								  break;
 					   }
