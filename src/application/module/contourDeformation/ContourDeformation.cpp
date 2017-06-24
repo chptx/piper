@@ -2399,31 +2399,41 @@ namespace piper {
 								  switch (reposSide){
 
 								  case 0:{
-									  /*
+									  
 											 VId sidnodes, tempselector;
 											 VId hip_test;
-											 if (!m_meta.hasGenericmetadata("hip_part_set"))
-											 {
-												 pCritical() << "Missing hip_part_set entity";
-											 }
-											 else if (!m_meta.hasGenericmetadata("lower_full_leg_hip"))
-											 {
-												 pCritical() << "Missing lower_full_leg_hip entity";
-											 }
-											 else{
 												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
-
 												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 m_meta.genericmetadata("lower_full_leg").getGMNodesIds(fem, tempselector);
 												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 pInfo() << "size of hip :" << sidnodes.size();
+												 pInfo() << "size of leg :" << tempselector.size();
+												 ////-11.9441, -107.935, -13.8835, -27.0299, -105.086, -59.8361, 8.68459, -111.163, -90.4454, 60.4249, -122.947, -81.2431
+												 // std::vector<hbm::NodePtr>
+												 NodePtr p1(new Node);
+												 p1->getCoordX() = -11.941;
+												 p1->getCoordY() = 0; 
+												 p1->getCoordZ() = -13.8835;
+												 
+												 NodePtr p2(new Node);
+												 p2->getCoordX() = -27.023;	 p2->getCoordY() = 0; p2->getCoordZ() = -59.8361;
 
+												 NodePtr p3(new Node);
+												 p3->getCoordX() = 8.68;	 p3->getCoordY() = 0; p3->getCoordZ() = -111.16;
+
+												 NodePtr p4(new Node);
+												 p4->getCoordX() = 60.4249;	 p4->getCoordY() = 0; p4->getCoordZ() = -81.2461;
+												 vec_spline_new.clear();
+												 vec_spline_new.push_back(p1);
+												 vec_spline_new.push_back(p2);
+												 vec_spline_new.push_back(p3);
+												 vec_spline_new.push_back(p4);
 												 main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
-											 }
-											 */
+											 
 									  std::cout << "finished";
 											 break;
 								  }
@@ -2479,13 +2489,15 @@ namespace piper {
 												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
 
 												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
-												 m_meta.genericmetadata("lower_full_leg_hip").getGMNodesIds(fem, tempselector);
+												 m_meta.genericmetadata("lower_full_leg").getGMNodesIds(fem, tempselector);
+												 pInfo() << "size of hip :" << sidnodes.size();
+												 pInfo() << "size of leg :" << tempselector.size();
 												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
 												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
-												 main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+//												 main_repo.ReposContourHipAbductionLeft(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
 
-												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
-
+//												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
+//
 												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
 											 }
 											 break;
