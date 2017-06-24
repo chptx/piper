@@ -264,6 +264,8 @@ ModuleLayout
             title: qsTr("Method")
             ColumnLayout 
             {
+                anchors.right: parent.right
+                anchors.left: parent.left
                 ModuleToolWindowButton 
                 {
                     text:"\&Mesquite"
@@ -309,30 +311,61 @@ ModuleLayout
                             myMeshoptimizing.metric = qsTr("Surface smoothing")
                             myMeshoptimizing.optionTaubinFIR = true
                             myMeshoptimizing.optionKrigBox = false
+                            myMeshoptimizing.optionMoveAvg = false
                             if (myMeshoptimizing.optionVisualizationOn === false) {
                                 root.content = surfSmoothTableContent
                             }
                         }
                     }
                 }  
-                ModuleToolWindowButton 
+                GroupBox
                 {
-                    text:"\&Smooth Transformation"
-                    toolWindow: krigingBoxOptionWindow
-                    shortcutChar: "K"
-                    checkable: true
-                    exclusiveGroup: exclusiveButtonGroup
-                    onCheckedChanged : {
-                        if (checked) {
-                            myMeshoptimizing.metric = qsTr("Surface smoothing")
-                            myMeshoptimizing.optionKrigBox = true
-                            myMeshoptimizing.optionTaubinFIR = false
-                            if (myMeshoptimizing.optionVisualizationOn === false) {
-                                root.content = surfSmoothTableContent
+                    Layout.fillWidth: true
+                    title: qsTr("Smooth Transformation")
+                    ColumnLayout
+                    {
+                        anchors.right: parent.right
+                        anchors.left: parent.left
+                        ModuleToolWindowButton 
+                        {
+                            text:"\&Kriging in a box"
+                            toolWindow: krigingBoxOptionWindow
+                            shortcutChar: "K"
+                            checkable: true
+                            exclusiveGroup: exclusiveButtonGroup
+                            onCheckedChanged : {
+                                if (checked) {
+                                    myMeshoptimizing.metric = qsTr("Surface smoothing")
+                                    myMeshoptimizing.optionKrigBox = true
+                                    myMeshoptimizing.optionTaubinFIR = false
+                                    myMeshoptimizing.optionMoveAvg = false
+                                    if (myMeshoptimizing.optionVisualizationOn === false) {
+                                        root.content = surfSmoothTableContent
+                                    }
+                                }
+                            }
+                        }    
+                        ModuleToolWindowButton 
+                        {
+                            text:"\&Moving average"
+                            toolWindow: localAvgOptionWindow
+                            shortcutChar: "A"
+                            checkable: true
+                            exclusiveGroup: exclusiveButtonGroup
+                            onCheckedChanged : {
+                                if (checked) {
+                                    myMeshoptimizing.metric = qsTr("Surface smoothing")
+                                    myMeshoptimizing.optionKrigBox = false
+                                    myMeshoptimizing.optionTaubinFIR = false
+                                    myMeshoptimizing.optionMoveAvg = true
+                                    if (myMeshoptimizing.optionVisualizationOn === false) {
+                                        root.content = surfSmoothTableContent
+                                    }
+                                }
                             }
                         }
                     }
-                }                
+                }
                 ExclusiveGroup 
                 {
                     id: exclusiveButtonGroup
@@ -368,6 +401,10 @@ ModuleLayout
     {
         id: krigingBoxOptionWindow
     }    
+    LocalAvgSmoothWindow
+    {
+        id: localAvgOptionWindow
+    }   
 
     Item
     {
@@ -380,6 +417,7 @@ ModuleLayout
             creaseDetOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
             surfSmoothOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
             krigingBoxOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
+            localAvgOptionWindow.myMeshoptimizingSurfSmooth = myMeshoptimizing
         }
     }
 }

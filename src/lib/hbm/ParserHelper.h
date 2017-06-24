@@ -306,11 +306,11 @@ namespace piper {
 
             void updateValueCoord(std::string& str, std::stringstream& ss, double& coord, const ParseParam& pp);
 
-            void updateValueinLineFixeFormat(std::string& str, std::stringstream& ss, std::vector<unsigned int>& coord, const ParseParam& pp);
+            void updateValueinLineFixedFormat(std::string& str, std::stringstream& ss, std::vector<unsigned int>& coord, const ParseParam& pp);
 
             void updateValueinLineSeparatorFormat(std::string& str, std::stringstream& ss, std::vector<unsigned int>& coord, const ParseParam& pp);
             
-            void updateValueinLineFixeFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
+            void updateValueinLineFixedFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 
 			void updateValueinLineSeparatorFormat(std::string& str, std::stringstream& ss, std::vector<double>& coord, const ParseParam& pp);
 

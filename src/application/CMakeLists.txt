@@ -194,6 +194,7 @@ set(QML_FILES
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml
     module/meshOptimizing/KrigingInABoxOptionWindow.qml
     module/meshOptimizing/BaseModelSelectGroupBox.qml    
+	module/meshOptimizing/LocalAvgSmoothWindow.qml
     module/anthropometry/AnthroPerso.qml
     module/anthropometry/AnthroPersoTool.qml
     module/anthropometry/AnthroPersoChild.qml

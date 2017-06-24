@@ -28,6 +28,9 @@
 #include <Eigen/Dense>
 #include <vtkSmoothPolyDataFilter.h>
 #include <vtkCellData.h>
+#include <vtkKdTreePointLocator.h>
+#include <vtkMath.h>
+
 #include "meshDamageDetector.h"
 
 namespace piper {
@@ -463,6 +466,64 @@ namespace piper {
 				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
 			smoother->Delete();
 		}
+
+        void meshOptimizer::optimizeTransformation_LocalAverageSmooth(vtkSmartPointer<vtkUnstructuredGrid> targetModel, vtkSmartPointer<vtkPoints> referencePoints,
+            std::vector<bool> &fixedNodes, bool useAutostop, double autostopThreshold, int maxNumberOfIterations, int noOfNeighbors)
+        {
+            vtkSmartPointer<vtkUnstructuredGrid> sourceModel = vtkSmartPointer<vtkUnstructuredGrid>::New(); // really just a holder for the reference points
+            sourceModel->SetPoints(referencePoints);
+            // do moving average smoothing
+            vtkSmartPointer<vtkIdList> *neiLists = new vtkSmartPointer<vtkIdList>[referencePoints->GetNumberOfPoints()];
+            double curPoint[3];
+            vtkSmartPointer<vtkKdTreePointLocator> sourceLoc = vtkSmartPointer<vtkKdTreePointLocator>::New();
+            sourceLoc->SetDataSet(sourceModel);
+            sourceLoc->BuildLocator();
+            // create neighbor lists for each point based on the source positions
+            for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+            {
+                if (!fixedNodes[i]) // do not process fixed nodes - waste of time
+                {
+                    neiLists[i] = vtkSmartPointer<vtkIdList>::New();
+                    sourceModel->GetPoint(i, curPoint);
+                    sourceLoc->FindClosestNPoints(noOfNeighbors, curPoint, neiLists[i]);
+                }
+            }
+            double temp[3], prevDispl[3];
+            bool goOn = true;
+            for (int iteration = 0; iteration < maxNumberOfIterations && goOn; iteration++)
+            {
+                goOn = !useAutostop; // if autostop is on, switch goOn to false, it will be switched to true only if some point is to be processed next iteration
+                for (vtkIdType i = 0; i < targetModel->GetNumberOfPoints(); i++)
+                {
+                    if (!fixedNodes[i])
+                    {
+                        // compute average displacement target-source
+                        targetModel->GetPoint(i, curPoint);
+                        vtkMath::Subtract(curPoint, sourceModel->GetPoint(i), curPoint);
+                        prevDispl[0] = curPoint[0];
+                        prevDispl[1] = curPoint[1];
+                        prevDispl[2] = curPoint[2];
+                        for (vtkIdType j = 0; j < neiLists[i]->GetNumberOfIds(); j++)
+                        {
+                            vtkMath::Subtract(targetModel->GetPoint(neiLists[i]->GetId(j)), sourceModel->GetPoint(neiLists[i]->GetId(j)), temp);
+                            vtkMath::Add(temp, curPoint, curPoint);
+                        }
+                        vtkMath::MultiplyScalar(curPoint, 1.0 / (1 + neiLists[i]->GetNumberOfIds()));
+                        if (useAutostop)// evaluate autostop criteria
+                        {
+                            vtkMath::Subtract(prevDispl, curPoint, prevDispl);
+                            if (vtkMath::Norm(prevDispl) > autostopThreshold)
+                                goOn = true; // displacement change is large, keep going
+                            else
+                                fixedNodes[i] = true; // displacement change is small, no longer update this point
+                        }
+                        vtkMath::Add(curPoint, sourceModel->GetPoint(i), curPoint); // add the displacement to the source
+                        targetModel->GetPoints()->SetPoint(i, curPoint);
+                    }
+                }
+            }
+            delete[] neiLists;
+        }
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
             for (size_t i = 0; i < max_vertex_index(); ++i) {

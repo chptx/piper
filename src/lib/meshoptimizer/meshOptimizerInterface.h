@@ -60,11 +60,15 @@ namespace piper {
         const std::string SMOOTH_OPT_KRIG_NUGGET_BONES = "nuggetForBones";
         const std::string SMOOTH_OPT_KRIG_NUGGET_SKIN = "nuggetForSkin";
         const std::string SMOOTH_OPT_KRIG_PROGRESSIVE = "useProgressiveBoxKriging";
+        const std::string SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD = "autoStopThreshold";
+        const std::string SMOOTH_OPT_LOCAL_AVG_AUTSTOP = "useAutoStop";
+        const std::string SMOOTH_OPT_LOCAL_AVG_NEIGHBORS = "noOfNeighbors";
+        const std::string SMOOTH_OPT_LOCAL_AVG_MAXITER = "maxIterations";
 
         enum class METRIC_TYPE {
             MESQUITE = 0,
             CREASEDET,
-			SURFSMOOTH,
+            SURFSMOOTH,
             SIZE,
         };
 		
@@ -72,10 +76,11 @@ namespace piper {
 		/// Algorithms used by the surface smoothing
 		/// </summary>
 		enum class SURFSMOOTH_ALG {
-			LAPLACE,
-			TAUBIN_FIR,
-			KRIG_BOX,
-			ELE_INV_KRIG
+            LAPLACE,
+            TAUBIN_FIR,
+            LOCAL_AVG,
+            KRIG_BOX,
+            ELE_INV_KRIG
 		};
 
         class MESHOPTIMIZER_EXPORT meshOptimizerInterface {

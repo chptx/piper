@@ -1012,7 +1012,7 @@ namespace piper
                 for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
                     targetModel->GetPoints()->SetPoint(domainToParent->GetValue(i), trgt->GetPoint(i));
             }
-        }
+        }   
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();
         outputNodes->makeCopy(src);

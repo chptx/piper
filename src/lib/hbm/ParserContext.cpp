@@ -793,8 +793,6 @@ namespace piper {
                         //updatecontext.reset();
                     }
                 }
-
-
                 else if (curobjtype == "Node") {
                     if (methodcontext.method_name == "setId") {
                         VId id;
