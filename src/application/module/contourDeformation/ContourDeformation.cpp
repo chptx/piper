@@ -1417,7 +1417,43 @@ namespace piper {
 									  //Left
 								  case 0:{
 
+
+
+
+
 												 main_repo.hipcontourcorrection(fem1, m_meta);
+
+												 VId sidnodes, tempselector;
+												 VId hip_test;
+												 pInfo() << "Left Hip Repositioning starts for angle " << flexion_angle;
+												 m_meta.genericmetadata("hip_part_set").getGMNodesIds(fem, sidnodes);
+												 m_meta.genericmetadata("lower_full_leg").getGMNodesIds(fem, tempselector);
+												 hip_test.insert(hip_test.end(), tempselector.begin(), tempselector.end());
+												 hip_test.insert(hip_test.end(), sidnodes.begin(), sidnodes.end());
+												 pInfo() << "size of hip :" << sidnodes.size();
+												 pInfo() << "size of leg :" << tempselector.size();
+												 ////-11.9441, -107.935, -13.8835, -27.0299, -105.086, -59.8361, 8.68459, -111.163, -90.4454, 60.4249, -122.947, -81.2431
+												 // std::vector<hbm::NodePtr>
+												 NodePtr p1(new Node);
+												 p1->getCoordX() = -11.941;
+												 p1->getCoordY() = 0;
+												 p1->getCoordZ() = -13.8835;
+
+												 NodePtr p2(new Node);
+												 p2->getCoordX() = -27.023;	 p2->getCoordY() = 0; p2->getCoordZ() = -59.8361;
+
+												 NodePtr p3(new Node);
+												 p3->getCoordX() = 8.68;	 p3->getCoordY() = 0; p3->getCoordZ() = -111.16;
+
+												 NodePtr p4(new Node);
+												 p4->getCoordX() = 60.4249;	 p4->getCoordY() = 0; p4->getCoordZ() = -81.2461;
+												 vec_spline_new.clear();
+												 vec_spline_new.push_back(p1);
+												 vec_spline_new.push_back(p2);
+												 vec_spline_new.push_back(p3);
+												 vec_spline_new.push_back(p4);
+												 main_repo.ReposContourHip2(flexion_angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+
 
 												 pInfo() << "hip contours correcting intersections";
 												 enableReposButton = true;
@@ -2411,7 +2447,7 @@ namespace piper {
 												 pInfo() << "size of leg :" << tempselector.size();
 												 ////-11.9441, -107.935, -13.8835, -27.0299, -105.086, -59.8361, 8.68459, -111.163, -90.4454, 60.4249, -122.947, -81.2431
 												 // std::vector<hbm::NodePtr>
-												 NodePtr p1(new Node);
+												/* NodePtr p1(new Node);
 												 p1->getCoordX() = -11.941;
 												 p1->getCoordY() = 0; 
 												 p1->getCoordZ() = -13.8835;
@@ -2430,6 +2466,7 @@ namespace piper {
 												 vec_spline_new.push_back(p3);
 												 vec_spline_new.push_back(p4);
 												 main_repo.ReposContourHip2(angle, vec_spline_new, sidnodes, tempselector, fem, fem1, &m_meta.map_mod_coord, m_meta, tmpPath);
+												*/
 												 main_repo.DelaunayPersonalizationHip(&hip_test, fem1, &m_meta.map_mod_coord, MAPPING_REPOSITIONING, tmpPath);
 
 												 pInfo() << "Left Hip Repositioning ends for angle " << flexion_angle;
@@ -3073,14 +3110,17 @@ namespace piper {
 
 		// Check if the file is a contourCl XML file or not
 		bool ContourDeformation::ui_validateContourCLXml(const QUrl& modelFile){
+			std::cout << "ui_validateContourCLXml called !!!";
 			std::string filename = modelFile.toLocalFile().toStdString();
 			ifstream infile(filename);
 
 			if (infile.good())
 			{
 				string sLine;
+				//do{
+				//	getline(infile, sLine);
+				//} while (sLine != "-->");
 				getline(infile, sLine);
-				infile.close();
 				if (sLine == "<hbmSkeleton>"){
 					pInfo() << "The file selected is a contourCl xml file." << endl;
 					return true;
@@ -3089,6 +3129,7 @@ namespace piper {
 					pInfo() << "The file selected is not a contourCL xml file." << endl;
 					return false;
 				}
+				infile.close();
 			}
 			else
 				return false;

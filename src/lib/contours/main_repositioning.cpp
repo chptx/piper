@@ -17764,15 +17764,15 @@ namespace piper {
 			std::vector<hbm::Contour*> ankler = meta_ent.ctrl_line.getJoint("ankler")->jointcont;
 
 			vector<Contour*> base;
-			//base.insert(base.end(), thighl.begin(), thighl.end());
-			//base.insert(base.end(), ankle_to_calfl.begin() , ankle_to_calfl.end());
-			//base.insert(base.end(), footl.begin(), footl.end());
-			//base.insert(base.end(), kneel.begin(), kneel.end());
+			base.insert(base.end(), thighl.begin(), thighl.end());
+			base.insert(base.end(), ankle_to_calfl.begin() , ankle_to_calfl.end());
+			base.insert(base.end(), footl.begin(), footl.end());
+			base.insert(base.end(), kneel.begin(), kneel.end());
 			base.insert(base.end(), anklel.begin(), anklel.end());
-			//base.insert(base.end(), thighr.begin(), thighr.end());
-			//base.insert(base.end(), ankle_to_calfr.begin(), ankle_to_calfr.end());
-			//base.insert(base.end(), footr.begin(), footr.end());
-			//base.insert(base.end(), kneer.begin(), kneer.end());
+			base.insert(base.end(), thighr.begin(), thighr.end());
+			base.insert(base.end(), ankle_to_calfr.begin(), ankle_to_calfr.end());
+			base.insert(base.end(), footr.begin(), footr.end());
+			base.insert(base.end(), kneer.begin(), kneer.end());
 			base.insert(base.end(), ankler.begin(), ankler.end());
 			
 			cout << "Till Hereeeeeee \n";
@@ -17798,16 +17798,14 @@ namespace piper {
 					//					meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ() = -meta_ent.m_hbm_contours.Hip.at(i)->contour_points.at(j)->getCoordZ();
 
 					hipn.push_back(hip_contours.at(i)->contour_points.at(j));
-
-
 				}
 			}
 			for (int j = 0; j <thighl.at(0)->contour_points.size(); j++){
-				hipn.push_back(thighl.at(0)->contour_points.at(j));
+//				hipn.push_back(thighl.at(0)->contour_points.at(j));
 
 			}
 			for (int j = 0; j < thighr.at(0)->contour_points.size(); j++){
-				hipn.push_back(thighr.at(0)->contour_points.at(j));
+//				hipn.push_back(thighr.at(0)->contour_points.at(j));
 
 			}
 
