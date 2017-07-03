@@ -1,3 +1,25 @@
+% Copyright (C) 2017 UCBL-Ifsttar
+% This file is part of the PIPER Framework.
+% Version: 1.0.0
+% 
+% The PIPER Framework is free software: you can redistribute it and/or
+% modify it under the terms of the GNU General Public License as published
+% by the Free Software Foundation, either version 2 of the License, or (at
+% your option) any later version.
+% 
+% The PIPER Framework is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+% General Public License for more details. You should have received a copy
+% of the GNU General Public License along with the PIPER Framework.
+% If not, see <http://www.gnu.org/licenses/>.
+% 
+% Contributors include Xuguang Wang, Ilias Theodorakos, Guillaume Pacquaut
+% (UCBL-Ifsttar)
+% 
+% This work has received funding from the European Union Seventh Framework
+% Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+% 
 function rcs=reconstract(model,dim,angles)
 
 kinematic=model.Kinematic;
@@ -16,7 +38,7 @@ for i_joint=1:num_joint
     else
         prev=rcs.(kinematic.(joints{i_joint}).ref_joint)(1:3,1:3);
     end
-    %%%%%%%%%%%%%%%%%%%première permutation entre le body precedent et le
+    %%%%%%%%%%%%%%%%%%%premiÃ¨re permutation entre le body precedent et le
     %%%%%%%%%%%%%%%%%%%systeme d'axe de rotation
     perm1=kinematic.(joints{i_joint}).perm1;
     Mperm1=eye(3); Mperm1=Mperm1(:,abs(perm1));
@@ -30,7 +52,7 @@ for i_joint=1:num_joint
     %%%%%%%%%%%%%%%%%%%rotation des angles articulaires
     angtmp=angles.(joints{i_joint});
     rot=kinematic.(joints{i_joint}).rotation;
-    %%%%%%%%%%%%%%%%%%%deuxième permutation entre le systeme d'axe de rotation
+    %%%%%%%%%%%%%%%%%%%deuxiÃ¨me permutation entre le systeme d'axe de rotation
     %%%%%%%%%%%%%%%%%%%et le body correspondant
     perm2=kinematic.(joints{i_joint}).perm2;
     Mperm2=eye(3); Mperm2=Mperm2(:,abs(perm2));

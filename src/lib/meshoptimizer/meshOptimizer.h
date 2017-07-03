@@ -1,3 +1,28 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, UCBL-Ifsttar                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors to the mesh quality optimization module include: Mesquite       *
+* based: Erwan Jolivet (CEESAR); VTK, surface and kriging based: Tomas Janak   *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef MESHOPTIMIZER_PIPER_H
 #define MESHOPTIMIZER_PIPER_H
 
@@ -46,7 +71,23 @@ namespace piper {
             /// <param name="numberOfIterations">The number of iterations.</param>
             /// <param name="passBandValue">The pass band value - should be between 0 - 2, the lower the smoother the result.</param>
             void optimizeMesh_SurfaceTaubinSmooth(vtkSmartPointer<vtkPolyData> mesh, bool useSelectiveSmoothing, int numberOfIterations, double passBandValue);
-
+            
+            /// <summary>
+            /// Smoothes the transformation using a local average iterative approach on the displacement of the mesh:
+            /// For each point of the mesh, a neighborhood is constructed based on the N nearest neighbors in the source mesh.
+            /// In each iteration, the average displacement between the source and target positions is computed in this neighborhood and it replaces the current displacement.
+            /// </summary>
+            /// <param name="targetModel">The mesh containing the positions after tranformation has been applied. After this finishes, this mesh will contain the final positions.</param>
+            /// <param name="referencePoints">The reference positions, i.e. before the transformation that is being smoothed.</param>
+            /// <param name="fixedNodes">For each node of the model, true if the node should not be modified. If <c>autostop</c> is on,
+            /// this array will also be used to mark nodes that were "stopped", so expect this array to change after the method finishes.</param>
+            /// <param name="useAutostop">If set to <c>true</c>, displacement will no longer be updated for points for which the displacement changed by less 
+            /// than <c>autostopThreshold</c>. If this is true for all points, the algorithm will end.</param>
+            /// <param name="autostopThreshold">The autostop criterion, see <c>useAutostop</c>.</param>
+            /// <param name="maxNumberOfIterations">The maximum number of iterations that will be made, regardless of the autostop settings.</param>
+            /// <param name="noOfNeighbors">The number of closest points to each point that will be used for the smoothing of each point.</param>
+            void optimizeTransformation_LocalAverageSmooth(vtkSmartPointer<vtkUnstructuredGrid> targetModel, vtkSmartPointer<vtkPoints> referencePoints,
+                std::vector<bool> &fixedNodes, bool useAutostop, double autostopThreshold, int maxNumberOfIterations, int noOfNeighbors);
 
             meshOptimizer() : myTags(new MeshMesquiteTag){};
             //meshOptimizer(hbm::FEModel& femodel, hbm::VId eidordering);

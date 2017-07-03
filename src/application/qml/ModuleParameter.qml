@@ -1,3 +1,27 @@
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
 import QtQuick 2.0
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.1
@@ -435,10 +459,10 @@ Dialog {
             active: true
             property var help_param_Kriging : [
                 "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
-                "Maximum amount of control points per box (box will be splitted if it has more)",
-                "Maximum amount of all points per box (box will be splitted if it has more)",
-                "Overlap of splitted boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
-                "Precision of the approximation of geodesic distance, the lower the more precise, but will take longer to compute. Takes values 1 to number of points on the skin.",
+                "Maximum amount of control points per box (box will be split if it has more)",
+                "Maximum amount of nodes on which the deformation will be performed per box (box will be split if it has more)",
+                "Overlap of split boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
+                "Lower precision reduces computation time, but if it is too low, some artifact can appear.\nThis parameter (PREC_P) is used to compute the precision (P) in conjuction with number of points in the mesh (NP) as: P = PREC / NP.\nThere are limits set to the result P: 10 < P < (NP - 1), therefore, at some point, decreasing the precision will not further decrease computation time.",
             ]
 
             ScrollView 
@@ -468,18 +492,25 @@ Dialog {
                         id: param_Kriging_defaultNugget
                         horizontalAlignment : Text.AlignLeft
                         textColor: acceptableInput ? "black" : "red"
-                        validator : DoubleValidator{ notation:DoubleValidator.ScientificNotation }
+                        validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
                         onTextChanged:
                         {
                             if (acceptableInput)
-                                moduleParameter.Kriging_defaultNugget = -1.*Math.abs(parseFloat(text));
+                                moduleParameter.Kriging_defaultNugget = parseFloat(text);
+                            else
+                            {
+                                var a = parseFloat(text)
+                                if (a == a) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
+                                    text = -a
+                                else text = 0
+                            }
                         }
                     }
                     Label
                     {
                         Layout.alignment: Qt.AlignRight
                         Layout.row: 1
-                        text : "Maximum points per box:"
+                        text : "Maximum control points per box:"
                     }
                     TextField
                     {
@@ -495,7 +526,7 @@ Dialog {
                     {
                         Layout.alignment: Qt.AlignRight
                         Layout.row: 2
-                        text : "Maximum total points:"
+                        text : "Maximum nodes per box:"
                     }
                     TextField
                     {
@@ -516,7 +547,7 @@ Dialog {
                         sliderMaxValue: 0.49
                         sliderMinValue: 0.0
                         sliderStep: 0.01
-                        sliderText: "Overlap of splitted boxes:"
+                        sliderText: "Overlap of split boxes:"
                         sliderValue:  moduleParameter.Kriging_splitBoxOverlap
                         onSliderValueModified:
                         {
@@ -532,7 +563,7 @@ Dialog {
                     TextField
                     {
                         id: param_Kriging_geoPrecision
-	                    validator: DoubleValidator {bottom: 1.01; }
+	                    validator: DoubleValidator {bottom: 0.01; }
                         onTextChanged :
                         {
                             if (acceptableInput)

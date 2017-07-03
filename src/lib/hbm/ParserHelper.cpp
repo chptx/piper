@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "ParserContext.h"
 #include "Metadata.h"
 
@@ -47,18 +73,8 @@ namespace piper {
                 , hasDefault(hasDefault) {}
 
             var::var(Type const& type, unsigned int const& value) {
-                switch (type) {
-                case Type::UIpos: {
-                    myinterface = new VarBase<unsigned int>();
-                    myinterface->setValue<unsigned int>(value);
-                    break;
-                }
-                case Type::UI: {
-                    myinterface = new VarBase<unsigned int>();
-                    myinterface->setValue<unsigned int>(value);
-                    break;
-                }
-                }
+                myinterface = new VarBase<unsigned int>();
+                myinterface->setValue<unsigned int>(value);
             }
 
             var::var(Type const& type, double const& value) {
@@ -72,18 +88,8 @@ namespace piper {
             }
 
             var::var(Type const& type, std::vector<unsigned int> const& value) {
-                switch (type) {
-                case Type::UIpos: {
-                    myinterface = new VarBase<unsigned int>();
-                    myinterface->setValue<unsigned int>(value);
-                    break;
-                }
-                case Type::UI: {
-                    myinterface = new VarBase<unsigned int>();
-                    myinterface->setValue<unsigned int>(value);
-                    break;
-                }
-                }
+                myinterface = new VarBase<unsigned int>();
+                myinterface->setValue<unsigned int>(value);
             }
 
             var::var(Type const& type, std::vector<double> const& value) {
@@ -98,11 +104,8 @@ namespace piper {
 
             var::var(Type const& type) {
                 switch (type) {
-                case Type::UIpos: {
-                    myinterface = new VarBase<unsigned int>();
-                    break;
-                }
-                case Type::UI: {
+                case Type::UIpos: 
+                case Type::UI:{
                     myinterface = new VarBase<unsigned int>();
                     break;
                 }
@@ -347,36 +350,44 @@ namespace piper {
                 }
             }
 
-
-
-       
             void updateValueInt(string& str, stringstream& ss, unsigned int& coord, const ParseParam& pp) {
                 std::vector<unsigned int> vcoord;
                 vcoord.push_back(coord);
                 if (pp.m_length>0) // fixed format
-                    updateValueinLineFixeFormat(str, ss, vcoord, pp);
+                    updateValueinLineFixedFormat(str, ss, vcoord, pp);
                 else
                     updateValueinLineSeparatorFormat(str, ss, vcoord, pp);
             }
 
             void updateValueInt(string& str, stringstream& ss, vector<unsigned int>& coord, const ParseParam& pp) {
                 if (pp.m_length>0) // fixed format
-                    updateValueinLineFixeFormat(str, ss, coord, pp);
+                    updateValueinLineFixedFormat(str, ss, coord, pp);
                 else
                     updateValueinLineSeparatorFormat(str, ss, coord, pp);
             }
 
-            void updateValueinLineFixeFormat(string& str, stringstream& ss, vector<unsigned int>& coord, const ParseParam& pp) {
+            void updateValueinLineFixedFormat(string& str, stringstream& ss, vector<unsigned int>& coord, const ParseParam& pp) {
                 if (pp.m_offset>0) {
                     ss << str.substr(0, pp.m_offset);
                     str.erase(0, pp.m_offset);
                 }
                 unsigned int n = 0;
-                // e.g. if we have 6-char format, reserve 1 for minus, 1 for decimal point-> max 4 characters-> 10^4 = 10000 
-                // -> -10000. is seven characters -> cannot write 10000, only lower numbers (9999 is fine). For bigger numbers, always use scientific notation
-                unsigned int writableFixNumberLimit = pow(10, (pp.m_length - 2));
+                // e.g. if we have 6-char format -> cannot write 1000000, only lower numbers (999999 is fine). For bigger numbers, always use scientific notation
+                unsigned int writableFixNumberLimit = pow(10, pp.m_length);
                 while (n<pp.m_repeat) {
-                    ss << setw(pp.m_length) << std::fixed << coord[n];
+                    // if the number is too large that it would not fit in the fixed format
+                    if (coord[n] >= writableFixNumberLimit)
+                    {
+                        // scientific precision is always one digit, decimal point, n digits set by setprecision(n),
+                        // e, minus or plus sign of the exponent and up to 3 exponent digits -> set precision to max allowed length:
+                        // we have to reserve 1 character for decimal point, 1 for the one digit before decimal point,
+                        // 1 for e-sign, 1 for the exponent sign and 3 for exponent values -> 7 characters that will always be used
+                        ss << setw(pp.m_length) << std::scientific << std::setprecision(pp.m_length - 7) << coord[n];
+                    }
+                    else // otherwise use fixed notation - this way we can have higher precision since we need not reserve 5 character for exponent
+                    {
+                        ss << setw(pp.m_length) << std::fixed << std::setprecision(pp.m_length - log10f(floor(coord[n]))) << coord[n];
+                    }
                     str.erase(0, pp.m_length);
                     //ss << str.substr(0, pp.m_length);
                     if (pp.m_offrepeat > 0) {
@@ -429,19 +440,19 @@ namespace piper {
                 std::vector<double> vcoord;
                 vcoord.push_back(coord);
                 if (pp.m_length>0) // fixed format
-                    updateValueinLineFixeFormat(str, ss, vcoord, pp);
+                    updateValueinLineFixedFormat(str, ss, vcoord, pp);
                 else
                     updateValueinLineSeparatorFormat(str, ss, vcoord, pp);
             }
 
 			void updateValueCoord( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
 				if (pp.m_length>0) // fixed format
-					updateValueinLineFixeFormat( str, ss, coord, pp);
+					updateValueinLineFixedFormat( str, ss, coord, pp);
 				else
 					updateValueinLineSeparatorFormat( str, ss, coord, pp);
 			}
 
-			void updateValueinLineFixeFormat( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
+			void updateValueinLineFixedFormat( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
 				if (pp.m_offset>0) {
 					ss << str.substr(0, pp.m_offset);
 					str.erase(0, pp.m_offset);
@@ -580,11 +591,6 @@ namespace piper {
                     return var.getVar(method_input[n]);
                 }
             }
-
-
-
-
-
 		}
 	}
 }

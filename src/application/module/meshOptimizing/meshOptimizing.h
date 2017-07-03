@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "common/Context.h"
 #include "meshoptimizer/meshOptimizerInterface.h"
 
@@ -168,6 +194,7 @@ class MeshOptimizing : public QObject
     Q_PROPERTY(bool optionElementMeanRatio READ optionElementMeanRatio WRITE setOptionElementMeanRatio NOTIFY optionElementMeanRatioChanged)
 	Q_PROPERTY(bool optionTaubinFIR READ optionTaubinFIR WRITE setOptionTaubinFIR NOTIFY optionTaubinFIRChanged)
 	Q_PROPERTY(bool optionKrigBox READ optionKrigBox WRITE setOptionKrigBox NOTIFY optionKrigBoxChanged)
+    Q_PROPERTY(bool optionMoveAvg READ optionMoveAvg WRITE setOptionMoveAvg NOTIFY optionMoveAvgChanged)
 	Q_PROPERTY(bool optionElementInvertedKriging READ optionElementInvertedKriging WRITE setOptionElementInvertedKriging NOTIFY optionElementInvertedKrigingChanged)
     Q_PROPERTY(bool optionVisualizationOn READ optionVisualizationOn WRITE setOptionVisualizationOn NOTIFY optionVisualizationOnChanged)
     Q_PROPERTY(bool optionGenerateBoxesAndSelect READ optionGenerateBoxesAndSelect WRITE setOptionGenerateBoxesAndSelect NOTIFY optionGenerateBoxesAndSelectChanged)
@@ -219,6 +246,7 @@ public:
     void setOptionElementMeanRatio(const QVariant &value);
 	void setOptionTaubinFIR(const QVariant &value);
 	void setOptionKrigBox(const QVariant &value);
+    void setOptionMoveAvg(const QVariant &value);
     void setOptionElementInvertedKriging(const QVariant &value);
     void setOptionGenerateBoxesAndSelect(const QVariant &value);
     void setOptionMergeBoxes(const QVariant &value);
@@ -261,6 +289,7 @@ public slots:
     bool optionElementMeanRatio() const;
 	bool optionTaubinFIR() const;
 	bool optionKrigBox() const;
+    bool optionMoveAvg() const;
     bool optionElementInvertedKriging() const;
     bool optionGenerateBoxesAndSelect() const;
     bool optionMergeBoxes() const;
@@ -285,6 +314,7 @@ signals:
     void optionVisualizationOnChanged();
     void optionTaubinFIRChanged();
     void optionKrigBoxChanged();
+    void optionMoveAvgChanged();
     void qualityStatusChanged();
     void optimStatusChanged();
 	void origModelLoadedChanged();
@@ -341,6 +371,7 @@ private:
         evaluatedBone,
         TaubinFIR,
         KrigBox,
+        MoveAvg,
         ElementInvertedKriging
     };
     std::map<QUALITY_OPT, bool> m_option;

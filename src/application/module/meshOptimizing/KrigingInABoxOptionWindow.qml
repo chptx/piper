@@ -1,16 +1,39 @@
+// Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar
+// This file is part of the PIPER Framework.
+// Version: 1.0.0
+// 
+// The PIPER Framework is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by the
+// Free Software Foundation, either version 2 of the License, or (at your
+// option) any later version.
+// 
+// The PIPER Framework is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+// or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
+// more details. You should have received a copy of the GNU General Public
+// License along with the PIPER Framework.
+// If not, see <http://www.gnu.org/licenses/>.
+// 
+// Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv
+// Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla (FITT);
+// Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear (UCBL-
+// Ifsttar)
+// 
+// This work has received funding from the European Union Seventh Framework
+// Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
+// 
 import QtQuick 2.3
 import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.2
 import Piper 1.0
 import piper.meshOptimizing 1.0
 
-import piper.Check 1.0
 import VtkQuick 1.0
 
 
 ModuleToolWindow 
 {
-    title: "Smooth the transformation between a baseline and the current model"
+    title: "Smooth transformation using kriging in a box"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth
@@ -58,7 +81,6 @@ ModuleToolWindow
                 anchors.leftMargin : 10
                 anchors.rightMargin : 10
                 anchors.right : parent.right
-                Layout.fillWidth: true
 
                 CheckBox
                 {
@@ -66,7 +88,7 @@ ModuleToolWindow
                     Layout.columnSpan : 2
                     id: checkboxSkinNuggetByDistance
                     text : qsTr("Compute nuggets of skin control points based on distance to bones")                 
-                    onClicked : 
+                    onCheckedChanged : 
                     {
                         internalSkinNodeNuggetInput.enabled = !checked
                         myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("computeSkinNuggetByDistanceToBone"), checked)
@@ -96,8 +118,9 @@ ModuleToolWindow
                         else
                         {
                             var a = parseFloat(text)
-                            if (a != NaN)
+                            if (a == a) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
                                 text = -a
+                            else text = 0
                         }
                     }
     	        }
@@ -125,8 +148,9 @@ ModuleToolWindow
                         else
                         {
                             var a = parseFloat(text)
-                            if (a != NaN)
+                            if (a == a) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
                                 text = -a
+                            else text = 0
                         }
                     }
     	        }
@@ -168,6 +192,7 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.metric = qsTr("Surface smoothing")
         myMeshoptimizingSurfSmooth.optionTaubinFIR = false
         myMeshoptimizingSurfSmooth.optionKrigBox = true
+        myMeshoptimizingSurfSmooth.optionMoveAvg = false
         // set default parameters 
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForInternalNodes"), -100)
         checkboxSkinNuggetByDistance.checked = true

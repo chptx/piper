@@ -1,3 +1,28 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, UCBL-Ifsttar                                      *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors to the mesh quality optimization module include: Mesquite       *
+* based: Erwan Jolivet (CEESAR); VTK, surface and kriging based: Tomas Janak   *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "meshOptimizerInterface.h"
 #include "meshQualityMesquite.h"
 #include "anatomyDB/query.h"
@@ -209,43 +234,67 @@ namespace piper {
         {
             meshOptimizer myoptimizer;
             std::list<std::string> controlEnts = m_quality->getEntitiesToProcess();
-            // create the surface mesh as a aggregation of 2D elements of all entities that were selected
-            vtkSmartPointer<vtkPolyData> surfaceMesh = vtkPolyData::New();
-            surfaceMesh->SetPoints(m_fem->getFEModelVTK()->getVTKMesh()->GetPoints()); // the points are the same across all entities
-            surfaceMesh->GetPointData()->AddArray(m_fem->getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray(SELECTED_PRIMITIVES)); // copy the pointer to selection array
-            surfaceMesh->Allocate();
-            for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
-            {
-                vtkSmartPointer<vtkPolyData> ent = m_fem->getFEModelVTK()->getEntity2DElements(*it);
-                if (ent != NULL)
-                {
-                    // push back the cells of the entity to "deformed"
-                    for (vtkIdType i = 0; i < ent->GetNumberOfCells(); i++)
-                    {
-                        vtkCell *cell = ent->GetCell(i);
-                        surfaceMesh->InsertNextCell(cell->GetCellType(), cell->GetPointIds());
-                    }
-                }
-            }
             vtkSmartPointer<vtkUnstructuredGrid> wholeMesh = m_fem->getFEModelVTK()->getVTKMesh();
 
 			switch (alg)
 			{
-			{
-			case SURFSMOOTH_ALG::LAPLACE:
-				myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(surfaceMesh); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
-				break;
-			}
-			case SURFSMOOTH_ALG::TAUBIN_FIR:
-			{
+            {
+            case SURFSMOOTH_ALG::TAUBIN_FIR:
                 if (paramBool.find(SMOOTH_OPT_SELECTED_ONLY) == paramBool.end() ||
                     paramInt.find(SMOOTH_OPT_NO_OF_ITERATIONS) == paramInt.end() ||
                     paramDouble.find(SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE) == paramDouble.end())
                     return false;
-				myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, paramBool[SMOOTH_OPT_SELECTED_ONLY],
-                    paramInt[SMOOTH_OPT_NO_OF_ITERATIONS] , paramDouble[SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE]);
+            case SURFSMOOTH_ALG::LAPLACE: // for both laplace and taubin, create the surface mesh
+                // create the surface mesh as a aggregation of 2D elements of all entities that were selected
+                vtkSmartPointer<vtkPolyData> surfaceMesh = vtkPolyData::New();
+                surfaceMesh->SetPoints(m_fem->getFEModelVTK()->getVTKMesh()->GetPoints()); // the points are the same across all entities
+                surfaceMesh->GetPointData()->AddArray(m_fem->getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray(SELECTED_PRIMITIVES)); // copy the pointer to selection array
+                surfaceMesh->Allocate();
+                for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
+                {
+                    vtkSmartPointer<vtkPolyData> ent = m_fem->getFEModelVTK()->getEntity2DElements(*it);
+                    if (ent != NULL)
+                    {
+                        // push back the cells of the entity to "deformed"
+                        for (vtkIdType i = 0; i < ent->GetNumberOfCells(); i++)
+                        {
+                            vtkCell *cell = ent->GetCell(i);
+                            surfaceMesh->InsertNextCell(cell->GetCellType(), cell->GetPointIds());
+                        }
+                    }
+                }
+                if (alg == SURFSMOOTH_ALG::LAPLACE)
+				    myoptimizer.optimizeMesh_SurfaceLaplaceSmooth(surfaceMesh); // assumes meshDamageDetector is used as the metric, if there are other modules developed have to change this
+                else // its taubin
+                    myoptimizer.optimizeMesh_SurfaceTaubinSmooth(surfaceMesh, paramBool[SMOOTH_OPT_SELECTED_ONLY],
+                        paramInt[SMOOTH_OPT_NO_OF_ITERATIONS], paramDouble[SMOOTH_OPT_TAUBIN_PASS_BAND_VALUE]);
 				break;
 			}
+            case SURFSMOOTH_ALG::LOCAL_AVG:
+            {
+                if (paramDouble.find(SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD) == paramDouble.end() ||
+                    paramBool.find(SMOOTH_OPT_LOCAL_AVG_AUTSTOP) == paramBool.end() ||
+                    paramInt.find(SMOOTH_OPT_LOCAL_AVG_MAXITER) == paramInt.end() ||
+                    paramInt.find(SMOOTH_OPT_LOCAL_AVG_NEIGHBORS) == paramInt.end())
+                    return false;
+
+                std::vector<bool> fixedNodes = std::vector<bool>(wholeMesh->GetNumberOfPoints(), false);
+                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(wholeMesh->GetPointData()->GetArray("nid"));
+                std::map<vtkIdType, vtkIdType> inverseNid;
+                for (vtkIdType i = 0; i < nid->GetNumberOfTuples(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
+                for (auto it = controlEnts.begin(); it != controlEnts.end(); it++)
+                {
+                    VId temp = hbm->metadata().entity(*it).getEntityNodesIds(*m_fem);
+                    // fix targets - smooth only the rest
+                    for (Id nodeId : temp)
+                        fixedNodes[inverseNid[nodeId]] = true;
+                }
+                myoptimizer.optimizeTransformation_LocalAverageSmooth(wholeMesh, referencePoints, fixedNodes,
+                    paramBool[SMOOTH_OPT_LOCAL_AVG_AUTSTOP], paramDouble[SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD],
+                    paramInt[SMOOTH_OPT_LOCAL_AVG_MAXITER], paramInt[SMOOTH_OPT_LOCAL_AVG_NEIGHBORS]);
+                break;
+            }
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
                 if (paramBool.find(SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||

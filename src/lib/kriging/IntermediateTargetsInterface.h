@@ -1,20 +1,54 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak, Thomas Dupeux (UCBL-Ifsttar)               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #ifndef _PIPER_INTERMEDIATE_KRIG_INTERFACE
 #define _PIPER_INTERMEDIATE_KRIG_INTERFACE
 
 #include "kriging/KrigingPiperInterface.h"
-#include "hbm/HumanBodyModel.h"
-
-#include "boost/container/vector.hpp"
-
-#include <vtkPolyData.h>
-#include <vtkSmartPointer.h>
 
 #define _PIPER_NUGGET_MAP "nuggetMap" // name of the scalar array containing nuggets
 #define _PIPER_DECIMATION_MAP "decimationMap" // name of the scalar array marking decimated points by IS_NOT_PRIMITIVE_SELECTED, not-decimated by IS_PRIMITIVE_SELECTED
 
 namespace piper
-{
-    
+{    
+    /// <summary>
+    /// Describes a subpart of some mesh that is defined by some closed surface.
+    /// </summary>
+    struct HBMKrigingDomain {
+        // Boundary surface of the domain. 
+        // Contains ORIGINAL_POINT_IDS and ORIGINAL_CELL_IDS data arrays mapping the mesh to the mesh from which it was created (e.g. skin obtainable through FEModelVTK::getSkin)
+        vtkSmartPointer<vtkPolyData> boundary;
+        // has points from the parent hbm's VTK mesh that belong to the domain - that is not only points of the domain itself, but also points inside it.
+        // ORIGINAL_POINT_IDS pointData array maps those points to the VTK IDs in the hbm's FEModelVTK mesh
+        // Can also contain points outside of the boundary in case some overlap with other domains is requested 
+        vtkSmartPointer<vtkUnstructuredGrid> pointsInDomain;
+
+        // locators build upon subset of the points that are control points. The input dataset is vtkPolyData with points that belong to this domain
+        // and also are control point candidates. The set has a ORIGINAL_POINT_IDS pointData array mapping its indices to the CP indices
+        vtkSmartPointer<vtkKdTreePointLocator> CPLocatorSource;
+        vtkSmartPointer<vtkKdTreePointLocator> CPLocatorTarget;
+    };
+
     /// <summary>
     /// Provides a high level kriging interface for processing multiple step kriging, namely transforming skin and bones separately 
     /// and using them as an intermediate target for the "final" dense kriging that uses all points of the intermediate targets as control points.
@@ -26,8 +60,17 @@ namespace piper
         IntermediateTargetsInterface() : m_hbm(nullptr) {}
         IntermediateTargetsInterface(piper::hbm::HumanBodyModel* hbmref);
         ~IntermediateTargetsInterface();
-        
+
         void setRefHBM(piper::hbm::HumanBodyModel* hbmref);
+
+        /// <summary>
+        /// Sets the functions that will be called when the interface wants to write out some message.
+        /// This mainly allows to indirectly set a stream to write messages about the execution to. By default, they will be written to std::cout.
+        /// </summary>
+        /// <param name="infoMessage">The function for processing messages regarding the progress of the work currently done by the interface,
+        /// such as what lenghty operation is currently being done, how many control points are being used etc.</param>
+        /// <param name="warningMessage">The function for processing warning messages, such as when part of the input is not correctly defined.</param>
+        void setMessageFunctions(std::function<void(std::string const&)> infoMessage, std::function<void(std::string const&)> warningMessage);
 
         /// <summary>
         /// Sets the control points for this kriging. Internally, all the points are divided into two groups, 
@@ -38,7 +81,7 @@ namespace piper
         /// <param name="cpsSource">The set of source control points to use for kriging.</param>
         /// <param name="cpsTarget">The set of target control points to use for kriging. Subsets must match (name, number of points) with the cpsSource's subsets.</param>
         void setControlPoints(hbm::InteractionControlPoint &cpsSource, hbm::InteractionControlPoint &cpsTarget);
-        
+
         /// <summary>
         /// Sets only the target control points. This assumes that setControlPoints was called before and provided the matching source control points.
         /// </summary>
@@ -49,12 +92,30 @@ namespace piper
         // should be called when source points of the model changed (components added/removed/modified)
         void sourcesReset();
         
+        /// <summary>
+        /// Indicates whether some control points are set.
+        /// </summary>
+        /// <returns><c>True</c> if some source points have already been loaded since the last time sourcesReset was called.</returns>
+        bool getSourcesAreLoaded();
+
         void setUseGeodesicSkin(bool usegeo);
 
         bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
+        
+        /// <summary>
+        /// Gets the status of automatic nugget computation (based on deviation from local average of displacement).
+        /// </summary>
+        /// <returns>True if and only if an automatic nugget was set to use AND computed according to the current parameters.</returns>
+        bool getIsNuggetComputed() { return m_nuggetsValid; }
+        
+        /// <summary>
+        /// Gets the status of automatic points decimation (based on deviation from local average of displacement).
+        /// </summary>
+        /// <returns>True if control points were decimated according to the current parameters.</returns>
+        bool getIsDecimationComputed() { return m_decimationValid; }
 
         double getNuggetBoneWeight();
-        
+
         /// <summary>
         /// Only control points with use_skin higher than this threshold will be used for creating the skin intermediate target.
         /// </summary>
@@ -85,6 +146,8 @@ namespace piper
         /// the average displacement of the points within that radius with the displacement of the candidate point when evaluating decimation and nugget.</param>
         void setDecimationRadius(double radius);
         double getDecimationRadius();
+        void setNuggetRadius(double radius);
+        double getNuggetRadius();
 
         /// <summary>
         /// Sets the decimation deviation.
@@ -116,6 +179,12 @@ namespace piper
         /// <param name="precision">Precision of geodesic distance computation (i.e. EigenPrecision of vtkSurfaceDistance).</param>
         void setGeoDistancePrecision(double precision);
         double getGeoDistancePrecision();
+
+        /// <summary>
+        /// Sets the overlap of boxes that are split during kriging.
+        /// </summary>
+        /// <param name="overlap">The overlap.</param>
+        void setSplitBoxOverlap(double overlap);
 
 
         /// <summary>
@@ -207,13 +276,27 @@ namespace piper
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
         void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; }
-        
+
         /// <summary>
         /// Sets whether skin should be used as an intermediate target.
         /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
         void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; }
+        
+        /// <summary>
+        /// Sets whether the domain decomposition should be used.
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, krigign will be preformed per domain (if they are defined on the model). 
+        /// If set to <c>false</c>, the whole model will be transformed at once.</param>
+        void setUseIntermediateDomains(bool flag);
+        
+        /// <summary>
+        /// Gets whether domain decomposition is currently used for kriging (and also decimation and nugget computations).
+        /// This does not check whether the domain metadata actually exist in the current model, so it can be set to <c>true</c> even when there are no domains.
+        /// </summary>
+        /// <returns>Flag if domain decomposition are currently being used.</returns>
+        bool getUseIntermediateDomains() { return m_intermUseDomains; }
 
 
         /// <summary>
@@ -238,29 +321,37 @@ namespace piper
         /// If decimation has not been done yet returns NULL.</returns>
         vtkSmartPointer<vtkBitArray> createDecimationMapBones();
         void createDecimationMapSkin(vtkSmartPointer<vtkPolyData> skinMesh);
-       
+
     private:
 
         piper::hbm::HumanBodyModel *m_hbm;
         KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
-        bool m_intermUseBones = true, m_intermUseSkin = true;
+        bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false, m_fixBones = false;
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
         bool m_useGeodesicSkin = false, m_useDefaultNugget = false;
-        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50;
+        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetRadius = 30,
+            m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50, m_splitBoxOverlap = 0;
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
         double m_UseBonesThreshold = 0.5, m_UseSkinThreshold = 0.5;
+        // contains the skin mesh split into domains by hbmDomainDecomposition. If empty -> has not been done, if has only one mesh, it is the skin mesh (unchanged)
+        std::list<HBMKrigingDomain> m_domains;
+        HBMKrigingDomain m_mainDomain; // this domain represents the whole mesh
+        std::function<void(std::string const&)> m_infoLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
+        std::function<void(std::string const&)> m_warningLog = [&](std::string const& msg){ std::cout << msg << std::endl; };
+        std::map<vtkIdType, vtkIdType> vtkIdToCPIndex; // maps the vtk ids of the hbm's VTK mesh to the control points ID, i.e. index in the m_skinAndBonesPOints, map_rejected etc.
+        std::map<hbm::Id, vtkIdType> inverseNid; // maps FE Ids of the whole mesh to vtk ids
 
         /// <summary>
-        /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the smart kriging.
+        /// Creates the data structures concatenating skin and bone targets needed for decimating points and computing nuggets for the intermediate targets used for kriging.
         /// </summary>
-        void preprocessSmartKriging();
+        void preprocessIntermediates();
 
         /// <summary>
         /// Initializes the kriging deformer.
@@ -273,6 +364,12 @@ namespace piper
         /// unless the control points are far from the surface - but in such a case, the surface distance should not be used in the first place.
         /// To use euclidean distance, keep this at the default (NULL) parameter.</param>
         void initDeformation(bool isSkin, vtkSmartPointer<vtkPolyData> surface = NULL);
+        
+        /// <summary>
+        /// Performs the domain decomposition on the current reference hbm model if it has not been done yet.
+        /// The decomposition is based on the named metadata "****_decomposition" - the skin will be split by vertex rings defined by these metadata.
+        /// </summary>
+        void hbmDomainDecomposition();
     };
 }
 

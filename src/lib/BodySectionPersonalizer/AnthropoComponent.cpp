@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR                                                    *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR)                                  *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "AnthropoComponent.h"
 #include "AnthropoModel.h"
 
@@ -72,6 +95,8 @@ AbstractAnthropoComponentNode::AbstractAnthropoComponentNode(double used_skin, d
     , m_fromParent(false)
     , m_used_bones(used_bone)
     , m_used_skin(used_skin )
+    , m_timeModifiedSource(-1)
+    , m_timeModifiedTarget(-1)
 {
     m_sectionentity.setIdentity();
 }
@@ -226,27 +251,46 @@ bool const& AbstractAnthropoComponentNode::isTargetComputed() const {
     return m_isTargetComputed;
 }
 
-void AbstractAnthropoComponentNode::setComputed(bool const& truefalse) {
-    m_isComputed = truefalse;
-    if (!truefalse) {//need to set childre not computed 
+void AbstractAnthropoComponentNode::setComputed(bool const& isComputed) {
+    m_isComputed = isComputed;
+    if (!isComputed) {//need to set childre not computed 
         for (auto & child : children)
-            child->setComputed(truefalse);
+            child->setComputed(isComputed);
     }
-    if (!m_isComputed)
+    if (m_isComputed)
+    {        
+        m_timeModifiedSource = clock();
+        m_timeModifiedTarget = -1;
+    }
+    else
         setTargetComputed(false);
 }
 
-void AbstractAnthropoComponentNode::setTargetComputed(bool const& truefalse) {
+void AbstractAnthropoComponentNode::setTargetComputed(bool const& isComputed) {
     // if components have landtargets, the target is fully described by them, if first via point is not defined on parent components
-    if (!truefalse && !m_fromParent && m_landtargets.size() != 0)
+    if (!isComputed && !m_fromParent && m_landtargets.size() != 0)
         m_isTargetComputed = true;
     else {
-        m_isTargetComputed = truefalse;
-        if (!truefalse) {
+        m_isTargetComputed = isComputed;
+        if (!isComputed) {
             for (auto & cur : children)
-                cur->setTargetComputed(truefalse);
+                cur->setTargetComputed(isComputed);
         }
     }
+    if (m_isTargetComputed)
+        m_timeModifiedTarget = clock();
+    else
+        m_timeModifiedTarget = -1;
+}
+
+clock_t AbstractAnthropoComponentNode::getSourceMTime()
+{
+    return m_timeModifiedSource;
+}
+
+clock_t AbstractAnthropoComponentNode::getTargetMTime()
+{
+    return m_timeModifiedTarget;
 }
 
 void AbstractAnthropoComponentNode::setCenterOnParent(bool const& truefalse) {
@@ -372,9 +416,18 @@ double const& AbstractAnthropoComponentNode::getControlPointParameter(AnthropoCo
 void AbstractAnthropoComponentNode::setControlPointParameter(AnthropoComponentParam const& paramtype, double const& value) {
     if (value < 0.0 || value > 1.0)
         throw std::runtime_error("Control point parameters must between 0.0 and 1.0");
-    if (paramtype == AnthropoComponentParam::USE_BONE)
+    if (paramtype == AnthropoComponentParam::USE_BONE && m_used_bones != value)
+    {
         m_used_bones = value;
-    else m_used_skin = value;
+        m_timeModifiedSource = clock();
+        m_timeModifiedTarget = -1;
+    }
+    else if (paramtype == AnthropoComponentParam::USE_SKIN && m_used_skin != value)
+    {
+        m_used_skin = value;
+        m_timeModifiedSource = clock();
+        m_timeModifiedTarget = -1;
+    }
 }
 
 void AbstractAnthropoComponentNode::resetComponent() {
@@ -382,6 +435,10 @@ void AbstractAnthropoComponentNode::resetComponent() {
     setComputed(false);
 }
 
+void AbstractAnthropoComponentNode::resetTarget()
+{
+    setTargetComputed(false);
+}
 
 #pragma region AnthropoBodySection
 
@@ -1120,7 +1177,7 @@ bool AnthropoBodyDimension::setType(AnthropoDimensionType const& type) {
         }
     }
     for (auto & cur : m_component)
-        cur.first->setTargetComputed(false);
+        cur.first->resetTarget();
     return true;
 }
 
@@ -1159,7 +1216,7 @@ bool AnthropoBodyDimension::setReferenceAnthropoComponent(AbstractAnthropoCompon
     if (!setAnthropoComponent(m_componentReference))
         return false;
     for (auto & cur : m_component)
-        cur.first->setTargetComputed(false);
+        cur.first->resetTarget();
     return true;
 }
 
@@ -1173,7 +1230,7 @@ std::string AnthropoBodyDimension::getReferenceAnthropoComponent() const {
 void AnthropoBodyDimension::removeReferenceAnthropoComponent() {
     m_componentReference = nullptr;
     for (auto & cur : m_component)
-        cur.first->setTargetComputed(false);
+        cur.first->resetTarget();
     //m_component.clear();
 }
 
@@ -1185,7 +1242,7 @@ bool AnthropoBodyDimension::setTargetValue(double const& value) {
             comp.first->clearLandmarksTarget();
     }
     for (auto & cur : m_component)
-        cur.first->setTargetComputed(false);
+        cur.first->resetTarget();
     return true;
 }
 
@@ -1201,7 +1258,7 @@ bool AnthropoBodyDimension::setTargetValue(piper::hbm::AnthropometricDimensionTa
         spy = true;
     }
     for (auto & cur : m_component)
-        cur.first->setTargetComputed(false);
+        cur.first->resetTarget();
     return spy;
 }
 

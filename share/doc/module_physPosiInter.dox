@@ -73,7 +73,7 @@ Enable/disable a distance constraint between the patella (center of gravity) and
 
 \section secModulePhysPosiInterGUI User interface
 
-This module UI is composed of a \ref secDisplay3D and several toolbox windows which are described in the following sections. On the left side a set of buttons let the user select the active mouse interaction, an other set to show/hide the different toolbox windows.
+This module UI is composed of a \ref secDisplay3D and several toolbox windows which are described in the following sections. On the right side a set of buttons let the user select the active mouse interaction, an other set to show/hide the different toolbox windows.
 
 \image html modulePhysPosi_overview.png "3D view, bone frames are displayed"
 \image latex modulePhysPosi_overview.png "3D view, bone frames are displayed" width=0.5\textwidth
@@ -135,11 +135,10 @@ The spine controller enables the user to draw a target Bezier curve for the spin
 \image html modulePhysPosi_spineController.png "Interactive spine controller, the target Bezier curves and controlled points are drawn in green, also the distance from the vertebra to the curve"
 \image latex modulePhysPosi_spineController.png "Interactive spine controller, the target Bezier curves and controlled points are drawn in green, also the distance from the vertebra to the curve" width=0.5\textwidth
 
-\subsection secModulePhysPosiInterPredictors Positioning predictors
+\subsection secModulePhysPosiInterPredictorsSpine Spine predictor
 
 The predictors exploit <em>a priori</em> knowledge (statistical, bibliography study,...) to produce realistic positioning targets. These targets are then used to drive the positioning process.
 
-\subsubsection secModulePhysPosiInterPredictorsSpine Spine predictor
 - \b Parameters: <em>Posture A, Posture B, Target posture, thoraco-lumbar lateral flexion angle, cervical lateral flexion angle, Align on gravity, gravity vector, Stiffness</em> 
 - \b Metadata: 
   - the ISB landmarks required to compute the vertebrae and the pelvis body coordinate system needs to be defined on the model (see \ref pageAppendixFrame). You can obtain a list of these landmarks by using the \c printFrameLandmarks.py standard script, running it with arguments <em>"Spine ISB_BCS"</em> and <em>"Pelvic_skeleton ISB_BCS"</em>
@@ -154,11 +153,11 @@ Thomas LEMAIRE - INRIA / Bertrand FRECHEDE - UCBL/IFSTTAR
 
 \b Overview
 
-The spine predictor computes a likely shape of the spine by interpolating splines between known physiological end-postures. These end-postures represent average postures obtained from published postural in-vivo data in the sagittal plane. As of Piper version 1.0.0 the following end-postures can be chosen by the user: supine, standing erect, seated erect, seated slouch, seated driving, forward-flexed (seated). Lateral bending is controlled separately by the user by defining target angles, but relies on similar interpolations between a reference sagittal posture and published in-vivo Range of Motion (RoM) in lateral bending.
+The spine predictor computes a likely shape of the spine by interpolating splines between known physiological end-postures. These end-postures represent average postures obtained from published postural in-vivo data in the sagittal plane. As of Piper version 1.0.0 the following end-postures can be chosen by the user: supine, standing erect, standing slouch, seated erect, seated driving, forward-flexed (seated). Lateral bending is controlled separately by the user by defining target angles, but relies on similar interpolations between a reference sagittal posture and published in-vivo Range of Motion (RoM) in lateral bending.
 
 <b>Using the tool</b>
 
-Upon opening the tool the user selects (i) two end-postures (<em>Posture A</em> and <em>Posture B</em>) and (ii) a  postural parameter (<em>Target posture</em> cursor in the range [-0.2 1.2]). This parameter represents a percentage of transformation between the two known physiological  end-postures. As the end-postures’ global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
+Upon opening the tool the user selects (i) two end-postures (<em>Posture A</em> and <em>Posture B</em>) and (ii) a  postural parameter (<em>Target posture</em> cursor in the range [-0.2 1.2]). This parameter represents a percentage of transformation between the two known physiological  end-postures. As the end-postures’ global orientation (as defined by their pelvis orientation) is defined relative to the gravity vector, so is the resulting posture by default (<em>align on gravity</em> option \e on). In practice, this is performed automatically by adding a \ref secPhysPosiInterFrame to constrain the pelvis absolute orientation and by rotating the pelvis by its target interpolated value between the two end postures. The vertical is taken as the gravity vector.
 
 Alternatively, the spine resulting from the <em>Target posture</em> value can be aligned to the initial L5 vertebra (<em>align on gravity</em> option \e off). In this case, the resulting posture is not ‘likely’ in the sense that the spinal shape is not associated with a likely global orientation of the pelvis. Nevertheless, it remains a physiologically acceptable solution among others, thus allowing to define a range of possible spinal postures while keeping the pelvis in its initial orientation.
 
@@ -208,7 +207,12 @@ Several types of targets can be created in the application target list:
 
 \section secModulePhysPosiInterUpdate Model nodes update
 
-The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose. 
+The computation of model nodes must be activated first, then the PIPER model nodes coordinate can be updated. 
+
+\image html modulePhysPosi_nodesUpdate.png "HBM nodes update"
+\image latex modulePhysPosi_nodesUpdate.png "HBM nodes update" width=0.2\textwidth
+
+This module main functionality is \b not to compute a precise deformation field for the HBM, consider using the \ref modulePhysPosiDeform or the \ref moduleContourDeformation for this purpose. 
 
 The \e Deformation button sends you directly to the \ref modulePhysPosiDeform executing the following sequence:
 -# the current user-defined targets are saved to the application target list

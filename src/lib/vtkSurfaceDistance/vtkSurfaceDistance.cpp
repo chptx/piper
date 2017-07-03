@@ -1,3 +1,26 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak (UCBL-Ifsttar)                              *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "vtkSurfaceDistance.h"
 
 #include <vtkObjectFactory.h>
@@ -95,10 +118,7 @@ void vtkSurfaceDistance::SetEigenPrecision(double _arg)
 {
     if (_arg != EigenPrecision)
     {
-        if (_arg <= 1) // TODO - implement the "precise" mode and activate it if this condition is satisfied
-            EigenPrecision = 100;
-        else
-            EigenPrecision = _arg;
+        EigenPrecision = _arg;
         Modified();
     }
 }
@@ -455,7 +475,7 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
     // Construct matrix operation object using the wrapper class DenseGenMatProd
     SparseSymMatProd<double> op(laplacian);
     // Construct eigen solver object, requesting the largest three eigenvalues
-    vtkIdType n = vtkMath::Max((vtkIdType)(npts / EigenPrecision), vtkMath::Min((vtkIdType)10, npts));
+    vtkIdType n = vtkMath::Max((vtkIdType)(EigenPrecision / npts), vtkMath::Min((vtkIdType)10, npts));
     SymEigsSolver< double, SMALLEST_ALGE, SparseSymMatProd<double> > eigs(&op, n, vtkMath::Min(npts, n * 3));
     // Initialize and compute
     eigs.init();
@@ -481,7 +501,6 @@ void vtkSurfaceDistance::buildMatricesBiharmonic()
             counter++;
         }
     }
-
     matricesBuilt = true;
 }
 

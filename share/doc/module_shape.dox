@@ -16,7 +16,7 @@ This module implements a physics simulation where the whole skeleton is a fixed 
 \subsection secModulePhysShapeParamNbPoint Points handle
 Controls the number of points degrees of freedom sampled on the skin.
 
-\subsection secModulePhysShapeParamNbPoint Default target stiffness
+\subsection secModulePhysShapeParamStiffness Default target stiffness
 Default stiffness for the point handles target. The current value can be changed in the module.
 
 \subsection secModulePhysShapeSkinYM Skin young modulus

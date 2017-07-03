@@ -1,7 +1,30 @@
+/*******************************************************************************
+* Copyright (C) 2017 UCBL-Ifsttar                                              *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Tomas Janak, Thomas Dupeux (UCBL-Ifsttar)               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "KrigingPiperInterface.h"
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
-#define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are splitted and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
+#define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
 #if PIPER_KRIG_BOXES_DEBUGVIS
 #include <vtkOpenGLActor.h>
 #include <vtkPolyDataMapper.h>
@@ -861,7 +884,7 @@ namespace piper
     }
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
-        VId &controlNodesCandidates, std::vector<bool> fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
+        VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
         bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
@@ -1188,7 +1211,7 @@ namespace piper
                 }
                 std::cout << "added " << counter << " extra control points" << std::endl;*/
 
-                // add boundary control nodes to each splitted bounding box (based on connectivity - will not work with e.g. domain decomposed models)
+                // add boundary control nodes to each split bounding box (based on connectivity - will not work with e.g. domain decomposed models)
          /*       for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 {
                     if (sel_nodes->GetValue(i) == IS_PRIMITIVE_SELECTED // if it is selected...

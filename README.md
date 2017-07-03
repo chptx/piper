@@ -25,4 +25,4 @@ Documentation
 Installation
 ============
 
-See the install file for details.
+See the install page of the PIPER wiki: https://gitlab.inria.fr/piper/application/wikis/installation

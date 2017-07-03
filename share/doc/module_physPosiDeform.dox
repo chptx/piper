@@ -12,15 +12,34 @@ This module implements the same simulation as in the \ref modulePhysPosiInter. C
 
 \author Thomas Lemaire - INRIA
 
+\tableofcontents
+
 \section secModulePhysPosiDeformParam Parameters
 - <b>voxel size</b>: decrease this value to have more precise deformation field, increase it to have faster loading time
 - <b>affine density</b>: increase this value to get a better quality deformation, decrease it to have faster loading and faster simulation
 
 \section secModulePhysPosiDeformGUI User interface
 
-This module UI share is similar to the \ref modulePhysPosiInter UI, with less components since it does not provide user interaction with the model.
+This module UI has a lot in common with the \ref modulePhysPosiInter UI, with less components since it does not provide user interaction with the model. The available toolbox windows are described in the following sections.
 
-\image html modulePhysPosiDeform_overview.png "3D view, model nodes are computed"
-\image latex modulePhysPosiDeform_overview.png "3D view, model nodes are computed" width=0.5\textwidth
+\image html modulePhysPosiDeform_overview.png "3D view, model nodes are computed, affine frames are displayed"
+\image latex modulePhysPosiDeform_overview.png "3D view, model nodes are computed, affine frames are displayed" width=0.5\textwidth
+
+\section secPhysPosiDefoControl Simulation control
+
+See \ref secPhysPosiInterControl
+
+\section secModulePhysPosiDefoDisplay Display settings
+
+See \ref secModulePhysPosiInterDisplay
+
+\section secModulePhysPosiDefoTarget Targets
+
+This tool windows let the user load targets in the simulation. The <em>Import targets...</em> button is a shortcut for the menu <em>Target &rarr; Import targets</em> to import targets from a target file into the project. The \em Load button loads the project targets, a status message is printed in the log. While the simulation is running the targets accumulated error can be checked, and target stiffness can be adjusted :
+- decrease the value if the simulation becomes unstable
+- increase the value if the targets are not reached closely enough
+
+\image html modulePhysPosiDeform_target.png "Targets loading and monitoring"
+\image latex modulePhysPosiDeform_target.png "Targets loading and monitoring" width=0.3\textwidth
 
 */

@@ -1,3 +1,29 @@
+/*******************************************************************************
+* Copyright (C) 2017 CEESAR, FITT, INRIA, UCBL-Ifsttar                         *
+* This file is part of the PIPER Framework.                                    *
+* Version: 1.0.0                                                               *
+*                                                                              *
+* The PIPER Framework is free software: you can redistribute it and/or modify  *
+* it under the terms of the GNU General Public License as published by the     *
+* Free Software Foundation, either version 2 of the License, or (at your       *
+* option) any later version.                                                   *
+*                                                                              *
+* The PIPER Framework is distributed in the hope that it will be useful, but   *
+* WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY   *
+* or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License     *
+* for more details. You should have received a copy of the GNU General Public  *
+* License along with the PIPER Framework.                                      *
+* If not, see <http://www.gnu.org/licenses/>.                                  *
+*                                                                              *
+* Contributors include Erwan Jolivet (CEESAR); Aditya Chhabra, Sachiv          *
+* Paruchuri, Dhruv Kaushik, Sukhraj Singh, Kshitij Mishra, Anoop Chawla        *
+* (FITT); Thomas Lemaire (INRIA); Tomas Janak, Thomas Dupeux, Matthieu Mear    *
+* (UCBL-Ifsttar)                                                               *
+*                                                                              *
+* This work has received funding from the European Union Seventh Framework     *
+* Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
+*                                                                              *
+*******************************************************************************/
 #include "ControlPoint.h"
 #include "xmlTools.h"
 #include <sstream>
@@ -218,6 +244,15 @@ void GenericControlPoint::clear(FEModel& fem) {
         groupNodeId=ctrlPtSId;
     }
 
+
+    void InteractionControlPoint::clear(FEModel& fem)
+    {
+        GenericControlPoint::clear(fem);
+        as_skin.clear();
+        as_bones.clear();
+        weightCont.clear();
+    }
+
     void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     {
         if (element && element->Attribute("role")){
@@ -307,8 +342,10 @@ void GenericControlPoint::clear(FEModel& fem) {
 
     void InteractionControlPoint::setAssociation(std::vector<double> as_bones, std::vector<double> as_skin)
     {
-        this->as_bones = as_bones;
-        this->as_skin = as_skin;
+        this->as_bones.clear();
+        this->as_bones.insert(this->as_bones.begin(), as_bones.begin(), as_bones.end());
+        this->as_skin.clear();
+        this->as_skin.insert(this->as_skin.begin(), as_skin.begin(), as_skin.end());
     }
 
     void InteractionControlPoint::setWeights(std::vector<double> weight)
