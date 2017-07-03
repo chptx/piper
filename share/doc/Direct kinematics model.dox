@@ -1,0 +1,349 @@
+/*! \page pageDirect kinematics model
+
+\section Overview
+The direct kinematics model (DK) provides the relative location of segments and their landmarks for specific joint angles defined by the user. 
+
+\section The The model
+The DK model was developed consisting of a specific set of articulated segments. The DK model is described by an articulation chain of segments and the individual joints between them. 
+For each joint a coordinate system (JCS) is defined that connects two adjacent segments and describes the joint rotation axes and their rotation sequence. 
+Each segment is a rigid body that represents one or more bones (see following table). The DK model is positioned by changing the angles of these joints. Local coordinate systems (LCS) of the segments, 
+were essentially constructed using anatomical landmarks, following the ISB recommendations [Wu 2002; Wu 2005], and they are used to define the relative angles of the joints. 
+The following tables summarize the segments and the joints defined into the DK model and the anatomical landmarks employed for the definition of the local coordinate systems.
+
+<center>
+<table>
+<caption>Segments and the respective body parts included in the DK model</caption>
+<tr><th>Segment<th>Alias<th>Body parts
+<tr><td>Pelvis<td>Pelvis<td>Pelvic_skeleton, Sacrum, Left_hip_bone, Right_hip_bone
+<tr><td>Thigh*<td>Femur_L<td>Left_femur
+<tr><td>Lower leg*<td>Tibia_L<td>Left_tibia, Left_fibula
+<tr><td>Foot*<td>Foot_L<td>Left_foot
+<tr><td>Patella*<td>Patella_L<td>Left_patella
+<tr><td>Lumbar vertebrae (L5-L1)**<td>Lumbar_L5,..., Lumbar_L1<td>Fifth_lumbar,...,First_lumbar
+<tr><td>Thoracic vertebrae (T12-T01)**<td>Thoracic_T12,..., Thoracic_T01<td>Twelfth_thoracic,..., First_thoracic
+<tr><td>Cervical vertebrae (C7-C1)**<td>Cervical_C7,..., Cervical_C1<td>Seventh_cervical,..., First_cervical
+<tr><td>Skull 	<td>Skull 	<td>Skull 
+<tr><td>Mandible	<td>Mandible	<td>Mandible
+<tr><td>Clavicle*	<td>Clavicle_L	<td>Left_clavicle
+<tr><td>Scapula*	<td>Scapula_L	<td>Scapula_L
+<tr><td>Arm*	<td>Humerus_L	<td>Left_humerus
+<tr><td>Forearm*	<td>Ulna_L	<td>Left_ulna, Left_radius
+<tr><td>Sternum	<td>Sternum	<td>Sternum
+<tr><td>Rib cage<td>RibCage<td>Left_first_rib-Right_twelfth_rib
+</table>
+
+\n
+&lowast; only the left side is presented  
+\n
+&lowast; &lowast; each vertebral bone is represented by an individual entity
+
+
+\n
+
+<table>
+<caption>List of joints and articulated segments defined in the DK model</caption>
+<tr><th>Joint<th>Segment 1<th>Segment 2
+<tr><td>Reference <td>Pelvis<td>Environment 
+<tr><td>L5-Sacrum<td>Pelvis<td>Fifth lumbar vertebra
+<tr><td>L4-L5 vertebral arch<td>Fifth lumbar vertebra<td>Fourth lumbar vertebra
+<tr><td>L3-L4 vertebral arch<td>Fourth lumbar vertebra<td>Third lumbar vertebra
+<tr><td>L2-L3 vertebral arch<td>Third lumbar vertebra<td>Second lumbar vertebra
+<tr><td>L1-L2 vertebral arch<td>Second lumbar vertebra<td>First lumbar vertebra
+<tr><td>T12-L1 vertebral arch<td>First lumbar vertebra<td>Twelfth thoracic vertebra
+<tr><td>T11-T12 vertebral arch<td>Twelfth thoracic vertebra<td>Eleventh thoracic vertebra
+<tr><td>T10-T11 vertebral arch<td>Eleventh thoracic vertebra<td>Tenth thoracic vertebra
+<tr><td>T9-T10 vertebral arch<td>Tenth thoracic vertebra<td>Ninth thoracic vertebra
+<tr><td>T8-T9 vertebral arch<td>Ninth thoracic vertebra<td>Eighth thoracic vertebra
+<tr><td>T7-T8 vertebral arch<td>Eighth thoracic vertebra<td>Seventh thoracic vertebra
+<tr><td>T6-T7 vertebral arch<td>Seventh thoracic vertebra<td>Sixth thoracic vertebra
+<tr><td>T5-T6 vertebral arch<td>Sixth thoracic vertebra<td>Fifth thoracic vertebra
+<tr><td>T4-T5 vertebral arch<td>Fifth thoracic vertebra<td>Fourth thoracic vertebra
+<tr><td>T3-T4 vertebral arch<td>Fourth thoracic vertebra<td>Third thoracic vertebra
+<tr><td>T2-T3 vertebral arch<td>Third thoracic vertebra<td>Second thoracic vertebra
+<tr><td>T1-T2 vertebral arch<td>Second thoracic vertebra<td>First thoracic vertebra
+<tr><td>C7-T1 vertebral arch<td>First thoracic vertebra<td>Seventh cervical vertebra
+<tr><td>C6-C7 vertebral arch<td>Seventh cervical vertebra<td>Sixth cervical vertebra
+<tr><td>C5-C6 vertebral arch<td>Sixth cervical vertebra<td>Fifth cervical vertebra
+<tr><td>C4-C5 vertebral arch<td>Fifth cervical vertebra<td>Fourth cervical vertebra
+<tr><td>C3-C4 vertebral arch<td>Fourth cervical vertebra<td>Third cervical vertebra
+<tr><td>C2-C3 vertebral arch<td>Third cervical vertebra<td>Second cervical vertebra (Axis)
+<tr><td>C1-C2 vertebral arch<td>Second cervical vertebra (Axis)<td>First cervical vertebra (Atlas)
+<tr><td>C1-Skull<td>First cervical vertebra (Atlas)<td>Skull
+<tr><td>Skull-Mandible<td>Skull<td>Mandible
+<tr><td>Left hip<td>Pelvis <td>Left femur
+<tr><td>Left tibiofemoral<td>Left femur <td>Left lower leg
+<tr><td>Left ankle<td>Left lower leg<td>Left foot
+<tr><td>Left patellofemoral<td>Left femur<td>Left patella
+<tr><td>Left sternoclavicular<td>T1<td>Left clavicle
+<tr><td>Scapula-Clavicle<td>Left clavicle<td>Left scapula
+<tr><td>Left glenohumeral<td>Left clavicle<td>Left arm
+<tr><td>Left elbow<td>Left arm<td>Left forearm
+<tr><td>Left clavicle-sternum<td>Left cleavicle<td>Sternum
+<tr><td>T4-rib cage<td>T4<td>Rib cage
+</table>
+
+\n
+\n
+
+<table>
+<caption>Anatomical landmarks used for the definition of the local coordinate systems</caption>
+<tr><th>Segment<th>LM 1<th>LM 2<th>LM 3<th>LM 4
+<tr><td>Pelvis<td>Right_acetabular_center<td>Left_acetabular_center<td>Center_lower_plate_of_L5<td> 
+<tr><td>Lumbar L5<td>Anterior_midpoint_of_the_body_of_L5<td>Posterior_midpoint_of_the_body_of_L5<td>Center_lower_plate_of_L5<td>Center_upper_plate_of_L5
+<tr><td>Lumbar L4<td>Anterior_midpoint_of_the_body_of_L4<td>Posterior_midpoint_of_the_body_of_L4<td>Center_lower_plate_of_L4<td>Center_upper_plate_of_L4
+<tr><td>Lumbar L3<td>Anterior_midpoint_of_the_body_of_L3<td>Posterior_midpoint_of_the_body_of_L3<td>Center_lower_plate_of_L3<td>Center_upper_plate_of_L3
+<tr><td>Lumbar L2<td>Anterior_midpoint_of_the_body_of_L2<td>Posterior_midpoint_of_the_body_of_L2<td>Center_lower_plate_of_L2<td>Center_upper_plate_of_L2
+<tr><td>Lumbar L1<td>Anterior_midpoint_of_the_body_of_L1<td>Posterior_midpoint_of_the_body_of_L1<td>Center_lower_plate_of_L1<td>Center_upper_plate_of_L1
+<tr><td>Thoracic T12<td>Anterior_midpoint_of_the_body_of_T12<td>Posterior_midpoint_of_the_body_of_T12<td>Center_lower_plate_of_T12<td>Center_upper_plate_of_T12
+<tr><td>Thoracic T11<td>Anterior_midpoint_of_the_body_of_T11<td>Posterior_midpoint_of_the_body_of_T11<td>Center_lower_plate_of_T11<td>Center_upper_plate_of_T11
+<tr><td>Thoracic T10<td>Anterior_midpoint_of_the_body_of_T10<td>Posterior_midpoint_of_the_body_of_T10<td>Center_lower_plate_of_T10<td>Center_upper_plate_of_T10
+<tr><td>Thoracic T09<td>Anterior_midpoint_of_the_body_of_T9<td>Posterior_midpoint_of_the_body_of_T9<td>Center_lower_plate_of_T9<td>Center_upper_plate_of_T9
+<tr><td>Thoracic T08<td>Anterior_midpoint_of_the_body_of_T8<td>Posterior_midpoint_of_the_body_of_T8<td>Center_lower_plate_of_T8<td>Center_upper_plate_of_T8
+<tr><td>Thoracic T07<td>Anterior_midpoint_of_the_body_of_T7<td>Posterior_midpoint_of_the_body_of_T7<td>Center_lower_plate_of_T7<td>Center_upper_plate_of_T7
+<tr><td>Thoracic T06<td>Anterior_midpoint_of_the_body_of_T6<td>Posterior_midpoint_of_the_body_of_T6<td>Center_lower_plate_of_T6<td>Center_upper_plate_of_T6
+<tr><td>Thoracic T05<td>Anterior_midpoint_of_the_body_of_T5<td>Posterior_midpoint_of_the_body_of_T5<td>Center_lower_plate_of_T5<td>Center_upper_plate_of_T5
+<tr><td>Thoracic T04<td>Anterior_midpoint_of_the_body_of_T4<td>Posterior_midpoint_of_the_body_of_T4<td>Center_lower_plate_of_T4<td>Center_upper_plate_of_T4
+<tr><td>Thoracic T03<td>Anterior_midpoint_of_the_body_of_T3<td>Posterior_midpoint_of_the_body_of_T3<td>Center_lower_plate_of_T3<td>Center_upper_plate_of_T3
+<tr><td>Thoracic T02<td>Anterior_midpoint_of_the_body_of_T2<td>Posterior_midpoint_of_the_body_of_T2<td>Center_lower_plate_of_T2<td>Center_upper_plate_of_T2
+<tr><td>Thoracic T01<td>Anterior_midpoint_of_the_body_of_T1<td>Posterior_midpoint_of_the_body_of_T1<td>Center_lower_plate_of_T1<td>Center_upper_plate_of_T1
+<tr><td>Cervical C7<td>Anterior_midpoint_of_the_body_of_C7<td>Posterior_midpoint_of_the_body_of_C7<td>Center_lower_plate_of_C7<td>Center_upper_plate_of_C7
+<tr><td>Cervical C6<td>Anterior_midpoint_of_the_body_of_C6<td>Posterior_midpoint_of_the_body_of_C6<td>Center_lower_plate_of_C6<td>Center_upper_plate_of_C6
+<tr><td>Cervical C5<td>Anterior_midpoint_of_the_body_of_C5<td>Posterior_midpoint_of_the_body_of_C5<td>Center_lower_plate_of_C5<td>Center_upper_plate_of_C5
+<tr><td>Cervical C4<td>Anterior_midpoint_of_the_body_of_C4<td>Posterior_midpoint_of_the_body_of_C4<td>Center_lower_plate_of_C4<td>Center_upper_plate_of_C4
+<tr><td>Cervical C3<td>Anterior_midpoint_of_the_body_of_C3<td>Posterior_midpoint_of_the_body_of_C3<td>Center_lower_plate_of_C3<td>Center_upper_plate_of_C3
+<tr><td>Cervical C2<td>Anterior_midpoint_of_the_body_of_C2<td>Posterior_midpoint_of_the_body_of_C2<td>Center_lower_plate_of_C2<td>Center_upper_plate_of_C2
+<tr><td>Cervical C1<td>VC1<td>DC1<td>Center_lower_plate_of_C1<td>Center_atlanto_occipital_joint
+<tr><td>Scull<td>Center_atlanto_occipital_joint<td>Left_porion<td>Right_porion<td>Nasion
+<tr><td>Mandible<td>Left_jaw_angle<td>Right_jaw_angle<td>Inferior_crest_of_the_jaw<td> 
+<tr><td>Thigh L<td>Medial_epicondyle_of_left_femur<td>Lateral_epicondyle_of_left_femur<td>Left_acetabular_center<td>
+<tr><td>Lower leg L<td>Lateral_point_lateral_condyle_of_left_tibia<td>Medial_point_medial_condyle_of_left_tibia<td>Tip_lateral_malleolus_of_left_fibula<td>Tip_medial_malleolus_of_left_tibia
+<tr><td>Foot L<td>Lateral_point_lateral_condyle_of_left_tibia<td>Medial_point_medial_condyle_of_left_tibia<td>Tip_lateral_malleolus_of_left_fibula<td>Tip_medial_malleolus_of_left_tibia
+<tr><td>Patella L<td>PatellaL_anterior_center<td>PatellaL_lateral<td>PatellaL_medial<td>PatellaL_distal
+<tr><td>Clavicle L<td>Dorsal_point_of_left_acromioclavicular_joint<td>Ventral_point_of_left_sternoclavicular_joint<td>Anterior_midpoint_of_the_body_of_T8<td>Anterior_midpoint_of_the_body_of_C7
+<tr><td>Scapula L<td>Dorsal_point_of_left_acromioclavicular_joint<td>Angulus_acromialis_of_left_scapula<td>Angulus_inferior_of_left_scapula<td>Trigonum_spinae_of_left_scapula
+<tr><td>Arm L<td>Lateral_epicondyle_of_left_humerus<td>Medial_epicondyle_of_left_humerus<td>Head_center_of_left_humerus<td>
+<tr><td>Forearm L<td>Lateral_epicondyle_of_left_humerus<td>Medial_epicondyle_of_left_humerus<td>Styloid_process_of_left_radius<td>Styloid_process_of_left_ulna
+<tr><td>Sternum<td>Left_sternum_sternoclavicular_joint<td>Right_sternum_sternoclavicular_joint<td>Substernale_(xyphoid_process)<td>Jugular_notch
+<tr><td>Rib cage<td>Ventral_point_of_left_sternoclavicular_joint<td>Right_sternum_sternoclavicular_joint<td>Anterior_midpoint_of_the_body_of_T4<td>Anterior_midpoint_of_the_body_of_T10
+</table>
+</center>
+
+
+\section Structure
+The segments are articulated to each other following a tree structure, with the pelvis being the root of this structure (see following figure). 
+Three rotational degrees of freedom (DOF) are allowed for each joint, with the exception of the joint connecting the pelvis with the environment that three additional translational DOF are allowed.
+ The orientation of each segment is computed relative to its predecessor in the tree structure, taking into account the rotational angles of the joint connecting the segments.
+
+
+\image html KinChain.png "Structure tree of the segments and the joints connecting them."
+<center>
+
+&lowast; the vertebral segments are connected to each other as described in table 5.
+
+</center>
+
+\section Examples
+The following figure demonstares two examples of positioning the reference model, by using joint angles defined by the user. 
+Initially, the DK model is constructed by calling the function "CreatePiperModel.m". The model structure in .txt format and anatomical landmarks coordinates in .csv format serve as inputs for this function.
+ This function computes LCS using the anatomical landmarks coordinates, articulates the segments using the model structure and computes the local coordinate systems (figure bellow, gray skeleton). 
+The function provides the dimensions of the articulated model and the anatomical landmarks coordinates both in global coordinate system and in LCS.
+The function "RepositionSkeletonByDK.m" is used to re-position the skeleton. The dimensions and the structure of the articulated model and the joint angles corresponding the desired posture serve as input 
+for this function. The function computes the new position of each segment using the position of its predecessor in the tree structure and the angles of the joint connecting the segments as defined by the user. 
+The function provides the anatomical landmarks coordinates in the new posture, expressed in both the global coordinate system and in LCS (figure bellow, red skeleton).
+For the first example the flexion angles of the right hip, right knee, right glenohumeral and right elbow were increased 60, -80, 80 and -60&deg; respectively. 
+These flexion angles resulted in the posture represented with the red skeleton (figure bellow left, red skeleton). 
+Although only flexion angles were defined, it can be noticed that the forearm is also internally rotated relative to the spine. 
+This occurred because the computation of the position of the forearm segment is based on the position and orientation of the arm and the angles defined for the elbow joint. 
+As the arm is inverted the elbow flexion causes the forearm to move internally relatively to the spine.
+For the second example, the joint angles of the driving posture were employed (figure bellow right).
+
+
+\image html Examples.png "Re-positioning of the reference model (gray skeleton). 1. Right hip, knee, glenohumeral and elbow flexion. 2. Joint angles of driving posture."
+
+
+\n
+\section the Description of the program scripts
+
+\n
+<center>
+<table>
+<caption>Workflow and respective scripts</caption>
+<tr><th>Step <th>Action <th>Script
+<tr><td>1 <td>Symmetrize skeleton <td> SymLMs
+<tr><td>2 <td>Compute joint angles of the driving posture (target posture)  <td> CreatePersonalizedPiperModel
+<tr><td>3 <td>Compute joint coordinate systems and express anatomical landmarks with repect to LCS for source skeletons <td> CreatePersonalizedPiperModel
+<tr><td>4 <td>Compute the coordinates of the anatomical landmarks on the target posture<td> RepositionSkeletonByDK
+</table>
+\n
+<center>
+<table>
+<caption>Description of the main scripts of the kinematic model</caption>
+<tr><th>Script <th>Input <th>Output <th>Description
+<tr><td>CreatePersonalizedPiperModel(sbj) <td>Piper.Model.txt \n (sbj)_LMsImport.csv \n ZeroJointAngles.txt\n 
+					<td>(sbj).ScannedPosture.LMs.csv \n (sbj).ScannedPosture.JointAngles.csv\n (sbj).JointCenters.csv\n (sbj).Dimensions.mat\n (sbj).Body.mat
+					<td>Computes local coordinate systems for each segment\n and computes the positions of the anatomical landmarks\n with respect to the GCS and LCS\n 
+<tr><td>RepositionSkeletonByDK(sbj)	<td>Piper.Model.txt \n	(sbj).Dimensions.mat \n	(sbj).Body.mat \n DrivingPosture.JointAngles.csv
+					<td>(sbj).DrivingPosture.LMs.csv		
+					<td>Positions the articulated model based on joint angles\n defined by the user and computes the positions of the\n anatomical landmarks in the target posture with respect\n to the GCS and LCS
+<tr><td>SymLMs				<td>(sbj)_lm.csv <td>(sbj)_LMsSym.csv	
+					<td>i) Creates symmetrized to the left extremities anatomical landmarks on the respective right extrimities \n 
+					ii) Modifies the input landmarks set such as the headers are\n capitalized and landmarks are registered to segments instead\n 
+ 					of body parts (Alias table 1)\n ex. Styloid_process_of_left_radius Left_radius Ulna_L\n Left_ischial_tuberosity Left_hip_bone Pelvis
+<tr><td>Segment_(segment name)	<td>Previous segment in the\n 	kinematic chain, anatomical\n landmarks\n 
+				<td>LCS\n A structure variable including the\n 	the segment, body parts, LCS,\n axes rotation sequence,\n distal and proximal joints
+				<td>Defines\n i) the LCS of the (segment name)\n ii) the proximal and the distal joints of the (segment name)
+				
+</table>
+\n
+\n
+<table>
+<caption>Description of batch process scripts</caption>
+<tr><th>Script	<th>Description
+<tr><td>BatchProcess4ComputingLMsInScannedAndDrivingPostures<td>Executes the CreatePersonalizedPiperModel and RepositionSkeletonByDK scripts for all the selected sbj
+<tr><td>BatchProcess4SymLMs<td>Executes the SymLMs script for all the selected sbj
+</table>
+\n
+\n
+<table>
+<caption>Description of input/output files</caption>
+<tr><th>File<th>Description
+<tr><td>Piper.Model.txt <td>Defines the structure of the model: Joints, segments and containing body parts, anatomical landmarks to be used for LCS
+<tr><td>(sbj)_lm.csv <td>Anatomical landmarks coordinates (name, body part, x, y, z)
+<tr><td>(sbj)_LMsSym.csv <td>Anatomical landmarks coordinates (name, segment, x, y, z)
+<tr><td>ZeroJointAngles.txt <td>Zero values for all the joint angles
+<tr><td>(sbj).ScannedPosture.LMs.csv <td>Anatomical landmarks coordinates for the scan posture (name, segment, x, y, z, X, Y, Z)
+<tr><td>(sbj).DrivingPosture.LMs.csv <td>Anatomical landmarks coordinates for the driving posture (name, segment, x, y, z, X, Y, Z)
+<tr><td>(sbj).ScannedPosture.JointAngles.csv <td>Joint angles for the articulated model
+<tr><td>(sbj).JointCenters.csv <td>Coordinates of the joint centers 
+</table>	
+\n
+\n
+<table>
+<caption>Definitions of the joint coordinate systems</caption>
+<tr><th>Joint<th>Definition <th>Anterior view<th>Lateral view
+<tr><td>Pelvis-Environment<td>
+  <table>
+<tr><td>O: midpoint of left and right acetabular centers 
+<tr><td>Z: the line crossing the right and left acetabular centers, pointing to the right
+<tr><td>Y: the line crossing the center of the fifth lumbar vertebral lower plate and the origin, pointing cranially
+<tr><td>X: the common line perpendicular to the Z and Y axes, pointing anteriorly 
+  </table>
+  <td> \image html PelvisAnt.png 
+  <td> \image html PelvisLat.png 
+<tr><td>Hip<td>
+  <table>
+<tr><td>O: the acetabular center
+<tr><td>Y: the line connecting the acetabular with the knee center, pointing proximally
+<tr><td>X: the common line perpendicular to the line connecting the lateral and medial femoral epicondyles and the Y axis, pointing anteriorly
+<tr><td>Z: the common line perpendicular to the X and Y axes, pointing to the right 
+  </table>
+  <td> \image html HipAnt.png 
+  <td> \image html HipLat.png 
+<tr><td>Knee<td>
+  <table>
+<tr><td>O: the midpoint of the femoral epicondyles
+<tr><td>Z: the line connecting the medial and lateral malleoli, pointing to the right
+<tr><td>X: the common line perpendicular to the line connecting the lateral malleolus with the midpoint of the lateral and medial tibial condyles and the line connecting the medial malleolus with the midpoint of the tibial condyles, pointing anteriorly
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing proximally
+  </table>
+  <td> \image html KneeAnt.png 
+  <td> \image html KneeLat.png 
+<tr><td>C2-C3<td>
+  <table>
+<tr><td>O: center of distal vertebral segment 
+<tr><td>Y: the line connecting the centers of the proximal and distal vertebral plates, pointing cranially
+<tr><td>Z: the common perpendicular line to the line connecting the ventral and the dorsal points of the vertebral and the Y axis, pointing to the right 
+<tr><td>X: the common line perpendicular to the Y and Z axes, pointing anteriorly
+  </table>
+  <td> \image html C2Ant.png 
+  <td> \image html C2Lat.png 
+<tr><td>Sternoclavicular<td>
+  <table>
+<tr><td>O: the most ventral point of the clavicle
+<tr><td>Z: the line connecting the origin with the most dorsal point of the clavicle, pointing laterally 
+<tr><td>X: the common line perpendicular to the Z axis and the line connecting the most anterior point of the superior plate of C7 and the most anterior point of the superior plate of T8, pointing anteriorly
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing caudally
+  </table>
+  <td> \image html SternoclavicularAnt.png
+  <td> \image html SternoclavicularLat.png
+<tr><td>Glenohumeral<td>
+  <table>
+<tr><td>O: the center of the humerus
+<tr><td>Y: the line connecting the center of the humerus with the elbow center, pointing cranially
+<tr><td>X: the common line perpendicular to the the Y axis and the line connecting the epicondyles of the humerus, pointing anteriorly
+<tr><td>Z: the common line perpendicular to the Y and X axes, pointing laterally
+  </table>
+  <td> \image html ShoulderAnt.png 
+  <td> \image html ShoulderLat.png 
+<tr><td>Skull<td>
+  <table>
+<tr><td>O: the center of the atlanto-occipital joint 
+<tr><td>Z: the line connecting the left with the right porion, pointing to the right
+<tr><td>X: the line perpendicular to plane defined by the nasion, the left and the right porion, pointing caudally
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing anteriorly
+  </table>
+  <td> \image html SkullAnt.png 
+  <td> \image html SkullLat.png 
+<tr><td>Mandible<td>
+  <table>
+<tr><td>O: the midpoint of the right and the left jaw angles
+<tr><td>Z: the line connecting the left and the right jaw angles,pointing right
+<tr><td>X: the line perpendicular to plane defined by the incisive, the left and the right jaw angles, pointing caudally
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing anteriorly
+  </table>
+  <td> \image html MandibleAnt.png 
+  <td> \image html MandibleLat.png 
+<tr><td>Patella<td>
+  <table>
+<tr><td>O: the anterior center of the patella
+<tr><td>Z: the line connecting the most medial with the most lateral points of the patella, pointing laterally
+<tr><td>X: the common line perpendicular to the X axis and the line connecting the most proximal with most distal points on the anterior surface of the patella, pointing posteriorly
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing distally
+  </table>
+  <td> \image html PatellaAnt.png 
+  <td> \image html PatellaLat.png 
+<tr><td>Scapula<td>
+  <table>
+<tr><td>O:  the most dorsal point of the left acromioclavicular joint
+<tr><td>Z: the line connecting the angulus acromialis with the trigonum spinae, pointing laterally
+<tr><td>X: the line perpenticular to plane defined by the angulus acromialis, trigonum spinae and the angulus inferior, pointing anteriorly
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing caudally
+  </table>
+  <td> \image html ScapulaAnt.png 
+  <td> \image html ScapulaLat.png 
+<tr><td>Sternum<td>
+  <table>
+<tr><td>O: the most ventral point of the left clavicle
+<tr><td>Z: the line connecting the points of the left and right sternoclavicular joints, pointing laterally 
+<tr><td>X: the common line perpendicular to axis Z and the line connecting the xyphoid process and jugular notch, pointing anteriorly
+<tr><td>Y: the common line perpendicular to the Z and X axes, pointing caudally
+  </table>
+  <td> \image html SternumAnt.png 
+  <td> \image html SternumLat.png 
+<tr><td>RibCage<td>
+  <table>
+<tr><td>O: anterior midpoint of T4
+<tr><td>Z: the line connecting the most ventral point of the the left sternoclavicular joint with the right point of the right sternoclavicular joint, pointing right
+<tr><td>X: the common line perpendicular to axis Z and the line connecting the anterior midpoints of T4 and T10, pointing posteriorly
+<tr><td>Y: the common line perpendicular to the X and Z axes, pointing cranially
+  </table>
+  <td> \image html RibCageAnt.png 
+  <td> \image html RibCageLat.png 
+<tr><td>Elbow<td>
+  <table>
+<tr><td>O: the midpoint of the epicondyles of the humerus
+<tr><td>Y: the line connecting the lateral epicondyle of the humerus with the most lateral point on the radial styloid, pointing proximally
+<tr><td>X: the common line perpendicular to the line connecting the most lateral point of the radial styloid with the most medial point of the ulnar styloid and the Y axis
+<tr><td>Z: the common line perpendicular to the X and Y axes
+  </table>
+  <td> \image html ElbowAnt.png 
+  <td> \image html ElbowLat.png 
+</table>
+</center>
+
+\n
+\section References
+Wu G et al., 2002. ISB recommendation on definitions of joint coordinate system of various joints for the reporting of human joint motion - Part I: ankle, hip, and spine. Journal of Biomechanics 35: 543 - 548. \n
+Wu G et al., 2005. ISB recommendation on definitions of joint coordinate systems of various joints for the reporting of human joint motion - Part II: shoulder, elbow, wrist and hand. Journal of Biomechanics 38: 981 - 992.
+
+*/
