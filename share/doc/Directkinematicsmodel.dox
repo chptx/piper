@@ -1,4 +1,4 @@
-/*! \page pageDirect kinematics model
+/*! \page pageDirectkinematicsmodel
 
 \section Overview
 The direct kinematics model (DK) provides the relative location of segments and their landmarks for specific joint angles defined by the user. 
