@@ -36,10 +36,7 @@ The following tables summarize the segments and the joints defined into the DK m
 &lowast; only the left side is presented  
 \n
 &lowast; &lowast; each vertebral bone is represented by an individual entity
-
-
 \n
-
 <table>
 <caption>List of joints and articulated segments defined in the DK model</caption>
 <tr><th>Joint<th>Segment 1<th>Segment 2
@@ -144,8 +141,7 @@ Three rotational degrees of freedom (DOF) are allowed for each joint, with the e
 
 \section Examples
 The following figure demonstares two examples of positioning the reference model, by using joint angles defined by the user. 
-Initially, the DK model is constructed by calling the function "CreatePiperModel.m". The model structure in .txt format and anatomical landmarks coordinates in .csv format serve as inputs for this function.
- This function computes LCS using the anatomical landmarks coordinates, articulates the segments using the model structure and computes the local coordinate systems (figure bellow, gray skeleton). 
+Initially, the DK model is constructed by calling the function "CreatePiperModel.m". The model structure in .txt format and anatomical landmarks coordinates in .csv format serve as inputs for this function. This function computes LCS using the anatomical landmarks coordinates, articulates the segments using the model structure and computes the local coordinate systems (figure bellow, gray skeleton). 
 The function provides the dimensions of the articulated model and the anatomical landmarks coordinates both in global coordinate system and in LCS.
 The function "RepositionSkeletonByDK.m" is used to re-position the skeleton. The dimensions and the structure of the articulated model and the joint angles corresponding the desired posture serve as input 
 for this function. The function computes the new position of each segment using the position of its predecessor in the tree structure and the angles of the joint connecting the segments as defined by the user. 
@@ -345,5 +341,4 @@ For the second example, the joint angles of the driving posture were employed (f
 \section References
 Wu G et al., 2002. ISB recommendation on definitions of joint coordinate system of various joints for the reporting of human joint motion - Part I: ankle, hip, and spine. Journal of Biomechanics 35: 543 - 548. \n
 Wu G et al., 2005. ISB recommendation on definitions of joint coordinate systems of various joints for the reporting of human joint motion - Part II: shoulder, elbow, wrist and hand. Journal of Biomechanics 38: 981 - 992.
-
 */
