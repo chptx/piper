@@ -135,7 +135,7 @@ Three rotational degrees of freedom (DOF) are allowed for each joint, with the e
 \image html KinChain.png "Structure tree of the segments and the joints connecting them."
 <center>
 
-&lowast; the vertebral segments are connected to each other as described in table 5.
+&lowast; the vertebral segments are connected to each other as described in the first table.
 
 </center>
 
