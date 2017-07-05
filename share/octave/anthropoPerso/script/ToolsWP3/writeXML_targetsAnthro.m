@@ -13,15 +13,16 @@
 % General Public License for more details. You should have received a copy
 % of the GNU General Public License along with the PIPER Framework.
 % If not, see <http://www.gnu.org/licenses/>.
-% 
+%
 % Contributors include Christophe Lecomte (University of Southampton)
-% 
+%
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
-% 
+%
 function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
                                     originalDatabase,...
-                                    referenceFilename,referenceHeading)
+                                    referenceFilename,referenceHeading,...
+                                    requestU,internalU)
 %
 % generate a piper target file of anthropometric measurements in XML format 
 %
@@ -32,9 +33,17 @@ function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
 %              data has been extracted.  Currently supported are 'ANSUR'
 %              and 'SNYDER'.
 %        referenceFilename, name of the (CSV) reference file that contains
-%              the description of the anthropometric measurement variables
+%              the description of the anthropometric measurement variables.
 %        referenceHeading, name of the column containing the reference
-%              codes in the reference file
+%              codes in the reference file.
+%        requestU, list of measurement reference codes used for internal flag 
+%              handling (see "internalU" below).
+%        internalU, internal flags are stored as an array "internalU" related 
+%              to the measurements in requestU.  Any flag InternalU(j)=1 means 
+%              that the measurement variable requestU{j} should not be exported
+%              in the target files...  By default, every measurement is exported
+%              in the target file.
+
 % Output: the content of the target file follows the following structure:
 %         <?xml version="1.0" encoding="UTF-8"?>
 %         <piper-target version="0.5">
@@ -65,7 +74,16 @@ function docNode=writeXML_targetsAnthro(targetfile,u,uheadings,...
 % University of Southampton
 % Work funded by the EU FP7 PIPER project
 %
-
+% update, April 2017, CL
+% support for "internal" flags (requestU,internalU) 
+%
+if nargin<7
+   requestU=cell(1,0);
+end
+%
+if nargin<8
+   internalU=zeros(size(requestU));
+end
 % % NEW VERSION (SUPPORTED BY OCTAVE) BELOW
 %[~,~, M]=myCSVread();
 [~,~, M]=myCSVread(referenceFilename);
@@ -90,14 +108,22 @@ tgtList_node=docNode.child{indList};
 %
 for j=1:length(u)
     RefCode=uheadings{j};
-    valueTarget=u(j);
-    unitTarget=M(strcmp(M(:,colREF),RefCode),colUNIT);
-    unitTarget=unitTarget{1};
-    postureTarget=M(strcmp(M(:,colREF),RefCode),colPOSTURE);
-    postureTarget=postureTarget{1};
-    %
-    [tgtList_node]=add_tgt_node(RefCode,valueTarget,unitTarget,...
+    indRefU=find(strcmp(requestU,RefCode));
+    internal=0;
+    if ~isempty(indRefU)
+       indRefU=indRefU(1);
+       internal=internalU(indRefU);
+    end
+    if ~internal
+       valueTarget=u(j);
+       unitTarget=M(strcmp(M(:,colREF),RefCode),colUNIT);
+       unitTarget=unitTarget{1};
+       postureTarget=M(strcmp(M(:,colREF),RefCode),colPOSTURE);
+       postureTarget=postureTarget{1};
+       %
+       [tgtList_node]=add_tgt_node(RefCode,valueTarget,unitTarget,...
                    postureTarget,tgtList_node,originalDatabase);
+    end
 end
 %
 docNode.child{indList}=tgtList_node;
@@ -119,21 +145,24 @@ tgt_node=tgtList_node.child{indTarget};
 % Exception of target types for stature, weight, BMI, and age
 if (strcmp(RefCode,'STATURE') && strcmp(originalDatabase,'ANSUR')) || ...
    (strcmp(RefCode,'Stature') && strcmp(originalDatabase,'SNYDER')) || ...
-   (strcmp(RefCode,'Taille') && strcmp(originalDatabase,'CCTANTHRO'))
+   (strcmp(RefCode,'Stature') && strcmp(originalDatabase,'CCTANTHRO'))
+    tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
+elseif strcmp(RefCode,'Sitting_Height')&&strcmp(originalDatabase,'SNYDER')
     tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
 elseif strcmp(RefCode,'Eye_Height_Sitting')&&...
         strcmp(originalDatabase,'SNYDER')
     tgt_node=xml_assignAttribute(tgt_node,'type','"Height"');
 elseif (strcmp(RefCode,'WEIGHT')&& strcmp(originalDatabase,'ANSUR')) || ...
        (strcmp(RefCode,'Weight')&& strcmp(originalDatabase,'SNYDER'))|| ...
-       (strcmp(RefCode,'Poids')&& strcmp(originalDatabase,'CCTANTHRO'))
+       (strcmp(RefCode,'Weight')&& strcmp(originalDatabase,'CCTANTHRO'))
     tgt_node=xml_assignAttribute(tgt_node,'type','"Weight"');
 elseif (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'ANSUR')) || ...
        (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'SNYDER'))|| ...
        (strcmp(RefCode,'BMI')&& strcmp(originalDatabase,'CCTANTHRO'))
     tgt_node=xml_assignAttribute(tgt_node,'type','"BMI"');
 elseif (strcmp(RefCode,'AGE-ANSUR88')&&strcmp(originalDatabase,'ANSUR'))...
-    || (strcmp(RefCode,'Age_in_Years')&&strcmp(originalDatabase,'SNYDER'))
+    || (strcmp(RefCode,'Age_in_Years')&&strcmp(originalDatabase,'SNYDER'))...
+    || (strcmp(RefCode,'Age')&&strcmp(originalDatabase,'CCTANTHRO'))
     tgt_node=xml_assignAttribute(tgt_node,'type','"Age"');
 else
 % Default anthropometric type...
