@@ -60,14 +60,14 @@ addpath([Scripts 'LCS\']);
 addpath([Scripts 'Tools\']);
 
 %--read the kinematic model
-load('-text',[Path_Model 'Piper.Model.txt'],'model')
-Right_Side = 0;
+load('-text',[Path_Model 'PiperModel.txt'],'model')
+Right_Side = 1;
 
 %---define the body structure
 ListOfJoints = fieldnames(model.Kinematic); %short joint name
 
 %--read landmarks
-file = [Path_In, Subject,'_LMsImport.csv'];
+file = [Path_In, Subject,'_LMsSym.csv'];
 [temp,Aheading,A]=myCSVread(file,1,',');
 for i =1:length(temp)
   tmp{i,3} = str2num(temp{i,3});
@@ -159,7 +159,8 @@ for i=1:length(ListOfJoints)
         if strcmpi(Joint,'Hip_L')
             dim.(Joint)=ske.(BodyP).JointCenterDistal2(1:3);
         elseif strcmpi(Joint,'ClavicleJ_L')|| strcmpi(Joint,'Acromioclavicular_L') ...
-                || strcmpi(Joint,'PatelloFemoral_L') || strcmpi(Joint,'RibCage')
+                || strcmpi(Joint,'PatelloFemoral_L') || strcmpi(Joint,'RibCage')...
+                || strcmpi(Joint,'PatelloFemoral_R') || strcmpi(Joint,'Acromioclavicular_R')
             dim.(Joint)=ske.(BodyP).JointCenterDistal2(1:3);
         elseif strcmpi(Joint,'ClavicleJ_R') || strcmpi(Joint,'Sternoclavicular')
             dim.(Joint)=ske.(BodyP).JointCenterDistal3(1:3);
@@ -264,10 +265,11 @@ r2d=180/pi;
 
 % %Step 3: calculate the joint angles of the scan posture
 ListOfSegments=fieldnames(ske);
+% %--right lower limb
 if Right_Side == 1
-    % %--right lower limb
     ListOfSegments={'Pelvis','Femur_R','Tibia_R'};
     angles=UpdatePosture(ListOfSegments,angles,ske,Q0);
+    angles=UpdatePosture({'Patella_R'},angles,ske,ske.Femur_R.Toisb(1:3,1:3));
 end
 % % %--left lower limb
 ListOfSegments={'Pelvis','Femur_L','Tibia_L'};
@@ -291,6 +293,7 @@ if Right_Side == 1
     Q0=ske.Thoracic_T01.Toisb(1:3,1:3);
     ListOfSegments={'Clavicle_R','Humerus_R','Ulna_R'};
     angles=UpdatePosture(ListOfSegments,angles,ske,Q0);
+    angles=UpdatePosture({'Scapula_R'},angles,ske,ske.Clavicle_R.Toisb(1:3,1:3));
 end
 % % %--left upper limb
 Q0=ske.Thoracic_T01.Toisb(1:3,1:3);
@@ -319,7 +322,7 @@ fclose(fid);
 %--calculate 4*4 passage matrice for the present model, which is used to
 %put all local coordinates of skeleton into global coordinate system
 
-ToG=reconstract(model,dim,angles);
+ToG=Positioning(model,dim,angles);
 
 file=[Path_Out Subject '\' Subject '.ScannedPosture.LMs.csv'];
 LMs_Final = LandMarksPosition(dim,ske,ToG,file);

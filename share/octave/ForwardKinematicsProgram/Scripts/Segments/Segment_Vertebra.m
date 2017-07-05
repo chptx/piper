@@ -28,15 +28,13 @@ function Segment = Segment_Vertebra(L52C1,joint,jointP,jointS, model, ALs, Listo
 %
 %Input:
 %   joint: current joint name
-%   jointP: joint PrÃ©cÃ©dent
+%   jointP: joint Précédent
 %   jointS: joint Suivant
 %   model: kinematic model
 %   ALs: all anatomical landmarks
-%   stl: bone mesh points in the GCS
 %
 %  04/01/2017
 %  Xuguang WANG (IFSTTAR/UCBL)
-%
 %
 
 body=model.Kinematic.(joint).BodyName;

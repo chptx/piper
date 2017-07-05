@@ -44,7 +44,7 @@ addpath([Scripts 'Tools\']);
 
 % Steps 1 & 2: read the kinematic model and body structure
 %--read the kinematic model
-load('-text',[Path_Model 'Piper.Model.txt'],'model')
+load('-text',[Path_Model 'PiperModel.txt'],'model')
 Right_Side = 0;
 
 ListOfJoints = fieldnames(model.Kinematic);
@@ -70,7 +70,7 @@ for i = 1:size(temp,1)
     angles.(temp{i,1}).rz = str2num(temp{i,4});
 end
 
-ToG=reconstract(model,dim,angles);
+ToG=Positioning(model,dim,angles);
 
 file=[Path_Out Subject '\' Subject '.DrivingPosture.LMs.csv'];
 LMs_Final = LandMarksPosition(dim,ske,ToG,file);

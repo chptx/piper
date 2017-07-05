@@ -47,11 +47,14 @@ Orig=SCR;
 
 %---local coordinates of joint centers
 v1=Center_Humerus_R-Orig; Center_Humerus_R=v1*Q;
+v1=ACR-Orig; ACR=v1*Q;
 
 Segment.JointCenterProximal=[Orig, 1];
 Segment.JointCenterDistal=[Center_Humerus_R, 1];
 Segment.PointProximal='ClavicleJ_R';
 Segment.PointDistal='Shoulder_R';
+Segment.JointCenterDistal2=[ACR, 1];
+Segment.PointDistal2='Acromioclavicular_R';
 Segment.Toisb=[Q Orig'; 0,0,0,1];
 
 end
