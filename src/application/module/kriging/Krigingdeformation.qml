@@ -288,7 +288,7 @@ ModuleToolWindow
                 {
                     id: nuggetGroupBox
                     Layout.fillWidth: true
-                    title: qsTr("Nugget")                    
+                    title: qsTr("Automatic nugget - EXPERIMENTAL")
                     GridLayout
                     {
                         columns: 2
