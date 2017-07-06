@@ -275,7 +275,7 @@ end
 %
 % 1. LOAD THE (LANDMARK) CONFIGURATIONS
 % ======================================
-% % addpath([databaseDir,'/Tools']);
+% % addpath([databaseDir,filesep,'Tools']);
 %
 [X,modelBP,splitIndex,landmarkCodesXRows,subjectSRNXCols,dataDRNXCols]=...
     loadConfigLMKTypeBP(consideredTypes,consideredBP,...

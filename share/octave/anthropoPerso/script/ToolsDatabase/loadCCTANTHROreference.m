@@ -40,6 +40,7 @@ if nargin<1
 end
 %
 strrep(CCTANTHROdir,'/',filesep);
+strrep(CCTANTHROdir,'\',filesep);
 %
 if nargin<2
     withBMI=1;

@@ -1,3 +1,7 @@
+function [Adata,Aheading]=loadCCTANTHROdata(CCTANTHROdir,loadMat,withBMI)
+% loadCCTANTHROdata - Load the CCTANTHRO data.
+%
+% =========================================================================
 % Copyright (C) 2017 Christophe Lecomte (University of Southampton)
 % This file is part of the PIPER Framework.
 % Version: 1.0.0
@@ -19,11 +23,12 @@
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 % 
-function [Adata,Aheading]=loadCCTANTHROdata(CCTANTHROdir,loadMat,withBMI)
-% loadCCTANTHROdata - Load the CCTANTHRO data.
+% =========================================================================
 %
 % [Adata,Aheading]=loadCCTANTHROdata(CCTANTHROdir);
 % [Adata,Aheading]=loadCCTANTHROdata(CCTANTHROdir,loadMat);
+%
+% Load the CCTANTHRO data.
 %
 % Input: - CCTANTHROdir, location of the CCTANTHRO directory.
 %        - loadMat, optional argument.  If loadMat, the data is loaded from 
@@ -50,10 +55,14 @@ if nargin<1
 end
 %
 strrep(CCTANTHROdir,'/',filesep);
+strrep(CCTANTHROdir,'\',filesep);
 %
 if nargin<2
     loadMat=0;
 end
+% forces loadMat to zero (this could be updated if needed and
+%                         if the *.mat is made available)
+% loadMat = 0
 %
 if nargin<3
     withBMI=1;
@@ -66,7 +75,6 @@ else
     filenameCSV='cctanthro.csv';
 end
 %
-loadMat = 0
 if loadMat
     %
     filenameMAT=regexprep(filenameCSV,'.csv$','.mat');
@@ -79,4 +87,8 @@ else
     isnumData=1;     % data is numeric
     [Adata,Aheading]=myCSVread([CCTANTHROdir,filesep,filenameCSV],...
                     nHeadRows,separator,alphaBnd,isnumData);
+    %    
+    filenameMAT=regexprep(filenameCSV,'.csv$','.mat');
+    save('-mat-binary',[CCTANTHROdir,filesep,filenameMAT],'Adata','Aheading');
+    %   
 end

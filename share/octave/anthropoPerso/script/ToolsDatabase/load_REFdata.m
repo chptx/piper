@@ -40,7 +40,7 @@ function [REFdata] = load_REFdata(fileName,inputField,inputValue,request)
 %
 % Example:
 % ========
-%   fileName='DataReference/Piper_WP2_Data_Reference_Landmarks_Rev1.1.xlsx';
+%   fileName=['DataReference',filesep,'Piper_WP2_Data_Reference_Landmarks_Rev1.1.xlsx'];
 %   inputField='Reference Code';
 %   inputValue={'LMK_RASIS','LMK_RPSIS','LMK_RHJCPEL'};
 %   request={'Type','Version','Body Part'}

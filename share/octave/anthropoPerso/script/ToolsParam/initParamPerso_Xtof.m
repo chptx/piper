@@ -19,9 +19,9 @@
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 % 
-function []=initParamPerso_Xtof()
+function []=initParamPerso_Xtof(piperRoot)
 %
-% function initParamPerso_Xtof();
+% function initParamPerso_Xtof(piperRoot);
 %
 % Example of initialisation of personalisation tools of the PIPER project
 %
@@ -31,27 +31,17 @@ function []=initParamPerso_Xtof()
 %
 % See also: start, paramPerso, initParamPerso_Xtof
 %
-[~,hostname]= system('hostname');
-%
-% TODO remove all this local path
-if strfind(hostname,'UOS')
-    piperRoot='C:\local\LecomtePiper';
-elseif strfind(hostname,'Darios')
-    piperRoot='C:\Data\Clocal\LecomtePiper';
-elseif strfind(hostname,'DESKTOP-MOJG0P2')
-    piperRoot='E:\Data\Clocal\LecomtePiper';
-elseif strfind(hostname,'DESKTOP-43EQ0O2')
-    piperRoot='C:\Data\Clocal\LecomtePiper';
-else
-    error('Unsupported host for this script')
-end
-%
 initParamPerso('databaseDir',...
-    [piperRoot,filesep,'Piper_Deliverables',filesep,'Piper_Database']);
+    [piperRoot,filesep,'anthropoPerso',filesep,'dataBase']);
 initParamPerso('codeDir',...
-    [piperRoot,filesep,'Piper_Codes']);
+    [piperRoot,filesep,'anthropoPerso',filesep,'script']);
 initParamPerso('resultsDir',...
-    [piperRoot,filesep,'Piper_Results']);
+    [piperRoot,filesep,'anthropoPerso',filesep,'samples']);
+%
+initParamPerso('DKdir',...
+    [piperRoot,filesep,'ForwardKinematicsProgram']);
+initParamPerso('DKmodelDir',...
+    [paramPerso('DKdir'),filesep,'Input',filesep,'ModelStructure']);    
 %
 initParamPerso('ANSURdir',...
     [paramPerso('databaseDir'),filesep,'Dataset_Ansur_1989']);
@@ -59,5 +49,8 @@ initParamPerso('SNYDERdir',...
     [paramPerso('databaseDir'),filesep,'Dataset_Snyder_1977']);
 initParamPerso('CCTANTHROdir',...
     [paramPerso('databaseDir'),filesep,'Dataset_CCTanthro_2017']);
-%
+initParamPerso('CCTLANDMARKSdir',...
+    [paramPerso('databaseDir'),filesep,'Dataset_CCTlandmarks_2017']);
+initParamPerso('CCTCIRCUMFdir',...
+    [paramPerso('databaseDir'),filesep,'Dataset_CCTlandmarks_2017']);
 %

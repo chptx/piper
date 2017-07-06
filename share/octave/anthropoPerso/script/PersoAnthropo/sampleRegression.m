@@ -110,7 +110,6 @@ if isfield(regression,'Slave')
               'sampleRegression_Slaves'])
 end
 %
-Xs_sorted=zeros(size(Xs));
 treatedXs=zeros(size(Xsheadings));
 XUheadings=regression.XUheadings;
 for j=1:length(XUheadings)
@@ -119,7 +118,6 @@ for j=1:length(XUheadings)
     error('Not all predictor values are specified when sampling the regression')
   end
   treatedXs(index_Xs)=1;
-  Xs_Master(:,j)=Xs(:,index_Xs);
   %
 end
 if sum(~treatedXs)

@@ -1,3 +1,7 @@
+function [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,...
+                                                alphaBnd,isnumData,noTrim)
+%
+% =========================================================================
 % Copyright (C) 2017 Christophe Lecomte (University of Southampton)
 % This file is part of the PIPER Framework.
 % Version: 1.0.0
@@ -19,7 +23,7 @@
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 % 
-function [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnumData)
+% =========================================================================
 %
 % [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator);
 % [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnumData);
@@ -48,6 +52,10 @@ function [Adata,Aheading,A]=myCSVread(fileName,nHeadRows,separator,alphaBnd,isnu
 % University of Southampton
 %
 
+%
+if nargin<6
+    noTrim=0;
+end
 %
 if nargin<5
     isnumData=0;
@@ -80,7 +88,7 @@ A=cell(1,0);
 for j=1:nHeadRows
     tline = fgetl(fid);
     row=regexp(tline,separator,'split');
-    row=checkAlpha(row,alphaBnd,separator);
+    row=checkAlpha(row,alphaBnd,separator,noTrim);
     A(j,1:length(row))=row;
 end
 %
@@ -90,7 +98,7 @@ while(~feof(fid))
     tline = fgetl(fid);
     row=regexp(tline,separator,'split');
     %    if ischar(row{1})
-    row=checkAlpha(row,alphaBnd,separator);
+    row=checkAlpha(row,alphaBnd,separator,noTrim);
     %    end
     A(j,1:length(row))=row;
 end
@@ -118,7 +126,11 @@ end
 %
 % ===================================================================
 %
-function row=checkAlpha(row,alphaBnd,separator)
+function row=checkAlpha(row,alphaBnd,separator,noTrim)
+%
+if nargin<4
+    noTrim=0;
+end
 %
 separator=strrep(separator,'\','');
 %
@@ -138,7 +150,7 @@ while j<length(row)
                 if distAlphaBnd(countBeg)==1  % count the number of
                     %  sequential bound characters.  This is to support
                     %  the case where double quotes, ", are included in
-                    %  the tring of characters.
+                    %  the string of characters.
                     countBeg=countBeg+1;
                     if countBeg>length(distAlphaBnd)
                         testChar=0;  % exhausted the string of chars
@@ -184,6 +196,11 @@ while j<length(row)
             end
         end
     end
+    %
+    if ~noTrim
+        row{j}=strtrim(row{j});
+    end
+    %
     j=j+1;
 end
 %

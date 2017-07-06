@@ -19,10 +19,10 @@
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 % 
-function [XU_vrt,YU_vrt,CU_vrt]=...
+function [XU_vrt,YU_vrt,CU_vrt,tableDupli]=...
     populationUpsample(XU,YU,CU,CUheadings,sourceBin,targetBin)
 %
-% function [XU_vrt,YU_vrt,CU_vrt]=...
+% function [XU_vrt,YU_vrt,CU_vrt,tableDupli]=...
 %        populationUpsample(XU,YU,CU,CUheadings,sourceBin,targetBin);
 %
 % Generate a virtual population through (population bin) upsampling
@@ -64,6 +64,14 @@ function [XU_vrt,YU_vrt,CU_vrt]=...
 %                   case, the several values are separated by commas.
 %                   Percentages are not specified for the source bins (as
 %                   they can be evaluated).
+% Output: - XU_vrt,YU_vrt,CU_vrt: list of values of respectively, predictors,
+%                   measurements of interest, criteria/characteristics of
+%                   the generated virtual population members.
+%                   Each column corresponds to one of these values (a field
+%                   of values), each row corresponds to one (possibly 
+%                   duplicated) subject.
+%         - tableDupli, list of the location of duplicated subjects in the new
+%                   virtual population. 
 %
 % Christophe Lecomte, 2015
 % University of Southampton
@@ -196,28 +204,36 @@ XU_vrt=zeros(NU_vrt,size(XU,2));
 YU_vrt=zeros(NU_vrt,size(YU,2));
 CU_vrt= cell(NU_vrt,size(CU,2));
 %
+tableDupli=zeros(NU_vrt,1);
+%
 ind=0;
 for i=1:Nbins
     XUi=XU(binU==i,:);
     YUi=YU(binU==i,:);
     CUi=CU(binU==i,:);
     NUi=length(XUi);
+    indInU=find(binU==i);
     %
     XU_vrt(ind+(1:NBinSamplesSource(i)),:)=XUi;
     YU_vrt(ind+(1:NBinSamplesSource(i)),:)=YUi;
     CU_vrt(ind+(1:NBinSamplesSource(i)),:)=CUi;
+    tableDupli(ind+(1:NBinSamplesSource(i)))=indInU;
+    %
     ind=ind+NUi;
     % add missing subjects one by one (upsampling)
     for j=1:(NBinSamplesTarget(i)-NBinSamplesSource(i));
         % 
         if NUi==0
-            error('The ',num2str(i),'-th bin is empty.  Upsampling is impossible.');
+            error(['The ',num2str(i),...
+                      '-th bin is empty.  Upsampling is impossible.']);
         end
         %
         sampleUi=ceil(rand*NUi);
         XU_vrt(ind+1,:)=XUi(sampleUi,:);
         YU_vrt(ind+1,:)=YUi(sampleUi,:);
         CU_vrt(ind+1,:)=CUi(sampleUi,:);
+        tableDupli(ind+1)=indInU(sampleUi);
+        %        
         ind=ind+1;
     end
 end

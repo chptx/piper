@@ -1,3 +1,7 @@
+function Input=decodeRowInput(rowInput,Input)
+%
+% ============================================================================== 
+%
 % Copyright (C) 2017 Christophe Lecomte (University of Southampton)
 % This file is part of the PIPER Framework.
 % Version: 1.0.0
@@ -18,9 +22,8 @@
 % 
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
-% 
-function Input=decodeRowInput(rowInput,Input)
 %
+% ============================================================================== 
 %
 continueCheck=1;
 while continueCheck
@@ -53,6 +56,16 @@ if length(rowInput)>=1
             Input.SampleDir=rowInput{3};
         elseif strcmp(rowInput{2},'ResultsDir')
             Input.ResultsDir=rowInput{3};
+        elseif strcmp(rowInput{2},'useLandmarks')
+            Input.useLandmarks=rowInput{3};
+        elseif strcmp(rowInput{2},'SSM_maxIter')
+            Input.SSM_maxIter=rowInput{3};
+        elseif strcmp(rowInput{2},'SSM_toler')
+            Input.SSM_toler=rowInput{3};
+        elseif strcmp(rowInput{2},'SSM_scaleCirc')
+            Input.SSM_scaleCirc=rowInput{3};
+        elseif strcmp(rowInput{2},'SSM_scaleXP')
+            Input.SSM_scaleXP=rowInput{3};
         end
         %
         %%
@@ -74,24 +87,50 @@ if length(rowInput)>=1
             end
             Input.RegressionMatFilename=rowInput{3};
             %
+        elseif strcmp(rowInput{2},'PopulationMatFilename')
+            if length(rowInput)~=3
+                error('Check PopulationMatFilename row of input file')
+            end
+            Input.PopulationMatFilename=rowInput{3};
+            %
         elseif strcmp(rowInput{2},'Predictor')
             if length(rowInput)~=3
-                error('Check Predictor row of input file')
+                if length(rowInput)~=4
+                   error('Check Predictor row of input file')
+                elseif ~strcmp(rowInput{4},'Internal')
+                   error('Check 4th item in Predictor row of input file')
+                else
+                   flagInternal=1;
+                end
+            else
+               flagInternal=0;
             end
             if isfield(Input,'Predictor')
                 Input.Predictor{end+1}=rowInput{3};
+                Input.Predictor_InternalFlag(end+1)=flagInternal;
             else
                 Input.Predictor{1}=rowInput{3};
+                Input.Predictor_InternalFlag(1)=flagInternal;
             end
             %
         elseif strcmp(rowInput{2},'MeasurementOfInterest')
             if length(rowInput)~=3
-                error('Check MeasurementOfInterest row of input file')
+                if length(rowInput)~=4
+                   error('Check MeasurementOfInterest row of input file')
+                elseif ~strcmp(rowInput{4},'Internal')
+                   error('Check 4th item in MeasurementOfInterest row of input file')
+                else
+                   flagInternal=1;
+                end
+            else
+               flagInternal=0;
             end
             if isfield(Input,'MeasurementOfInterest')
                 Input.MeasurementOfInterest{end+1}=rowInput{3};
+                Input.MOI_InternalFlag(end+1)=flagInternal;
             else
                 Input.MeasurementOfInterest{1}=rowInput{3};
+                Input.MOI_InternalFlag(1)=flagInternal;
             end
             %
             %
@@ -228,6 +267,12 @@ if length(rowInput)>=1
                 error('Check SampleInputReferencePopulationMatFilename row of input file')
             end
             Input.SampleInputReferencePopulationMatFilename=rowInput{3};
+            %
+        elseif strcmp(rowInput{2},'PopulationMatFilename')
+            if length(rowInput)~=3
+                error('Check PopulationMatFilename row of input file')
+            end
+            Input.SamplePopulationMatFilename=rowInput{3};
             %
         elseif strcmp(rowInput{2},'NbInputSamples')
             if length(rowInput)~=3
