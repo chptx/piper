@@ -171,7 +171,6 @@ For the second example, the joint angles of the driving posture were employed (f
 <tr><td>4 <td>Compute the coordinates of the anatomical landmarks on the target posture<td> RepositionSkeletonByDK
 </table>
 \n
-<center>
 <table>
 <caption>Description of the main scripts of the kinematic model</caption>
 <tr><th>Script <th>Input <th>Output <th>Description
