@@ -606,7 +606,8 @@ ModuleToolWindow
 
 							}
 						}
-                        CheckBox
+					    /*          NOT YET FULLY IMPLEMENTED; WAITING FOR SCRIPTS BY CHRISTOPHE
+                        CheckBox 
                         {
                             id: useLandmarkscheck
 //                            visible: selectCeesarDataset_radio.checked
@@ -617,7 +618,7 @@ ModuleToolWindow
                                 if (selectCeesarDataset_radio.checked !== true)
                                     useLandmarkscheck.checked = false
                             }
-                        }
+                        }*/
 					}
 					RowLayout
 					{
