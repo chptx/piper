@@ -30,8 +30,8 @@ function [Ys,Ysheadings,Xs_actual,Alpha,Beta]=...
 %               sampleRegressionOpti(regression,Xs,Xsheadings,...
 %                                               PCdeficiency,averageOnly);
 %
-% Sampling of measurements for some values of predictors, following
-%     regression information.  Parkinson&Reed (PR) approach [2010].
+% Sampling of measurements and generation of the regression parameters
+%                                        for some values of predictors.
 %
 % Input: regression, is a structure containing the regression information,
 %       Xs, values of the desired predictors
@@ -66,6 +66,12 @@ function [Ys,Ysheadings,Xs_actual,Alpha,Beta]=...
 if nargin<4
     averageOnly=1;
 end
+%
+if ~averageOnly
+    warning(['The current version of sampleRegressionOpti does not yet',...
+        ' support regression error'])
+end
+%
 if isfield(regression,'Slave')
   warning(['Slave regressions are not sampled.  Rather consider using ',...
               'sampleRegressionOpti_Slaves'])
@@ -73,6 +79,7 @@ end
 %
 treatedXs=zeros(length(Xsheadings),1);
 XYUheadings=regression.XYUheadings;
+index_Xs=zeros(size(Xsheadings));
 for j=1:length(Xsheadings)
   indFound=find(strcmp(XYUheadings,Xsheadings{j}));
   if ~isempty(indFound)
@@ -126,7 +133,6 @@ XYs=ones(size(Xs,1),1)*regression.XYU_mean*diag(regression.scaleInv)+Zs;
 %
 %
 Xs_actual=XYs(:,index_Xs(treatedXs==1));
-Xsheadings_actual=XYUheadings(index_Xs(treatedXs==1));
 %
 Ys=XYs(:,setdiff(1:length(XYs),index_Xs(treatedXs==1)));
 Ysheadings=XYUheadings(setdiff(1:length(XYs),index_Xs(treatedXs==1)));
