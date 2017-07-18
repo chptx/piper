@@ -1547,7 +1547,7 @@ namespace piper {
                 return eResult;
 			}
 
-			XMLNode * pRoot = xmldoc.FirstChild();
+            XMLNode * pRoot = xmldoc.FirstChildElement("hbmSkeleton");
 			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;
 			}
@@ -1568,7 +1568,7 @@ namespace piper {
                 return eResult;
 			}
 
-			XMLNode * pRoot = xmldoc.FirstChild();
+			XMLNode * pRoot = xmldoc.FirstChildElement("hbmSkeleton");
 			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;
 			}
