@@ -48,7 +48,7 @@ namespace piper {
             ~ContourGen();
             static ContourGen* getInstance();
             void Init();
-            bool ReadContourCL(std::string file);
+            tinyxml2::XMLError ReadContourCL(std::string file);
             bool ComputeSkeleton();
             void RemoveSkeletonActors();
             void SetScalingValue(double scale_value, std::string circum_element);

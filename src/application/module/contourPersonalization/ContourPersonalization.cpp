@@ -55,7 +55,7 @@ namespace piper {
 			pskeleton = ContourGen::getInstance();
 			pskeleton->Init();  // set display mode and refresh actors
 			if (main_repo.is_file_exist(file.c_str())){
-				if (pskeleton->ReadContourCL(file) == true)
+				if (pskeleton->ReadContourCL(file) == tinyxml2::XML_SUCCESS)
 				{
 					pskeleton->ComputeSkeleton();
 					getDimensions();

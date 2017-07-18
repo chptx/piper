@@ -150,11 +150,10 @@ namespace piper {
 
 
 
-	bool ContourGen::ReadContourCL(string file)
+    tinyxml2::XMLError ContourGen::ReadContourCL(string file)
 	{
-		bool status = false;
 		std::cout << std::endl << "ContourCL Parsing starts";
-		status = parsecontcl.readContourCLxml(m_fem, m_meta, file.c_str());
+        tinyxml2::XMLError status = parsecontcl.readContourCLxml(m_fem, m_meta, file.c_str());
 		std::cout << std::endl << "Parsing status " << status;
 		return status;
 	}

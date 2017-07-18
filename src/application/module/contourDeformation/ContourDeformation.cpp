@@ -3353,7 +3353,7 @@ namespace piper {
 			pskeleton->Init();  // set display mode and refresh actors
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
-				if (pskeleton->ReadContourCL(file) == true)
+                if (pskeleton->ReadContourCL(file) == tinyxml2::XML_SUCCESS)
 				{
 					pskeleton->ComputeSkeleton();
 					//Mark All regions as unprocessed when contours are loaded
