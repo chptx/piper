@@ -1544,7 +1544,6 @@ namespace piper {
 				element1 = element1->NextSiblingElement("joint");
 			}
 
-
 			return true;
 		}
 
@@ -1568,9 +1567,7 @@ namespace piper {
 			if (pElement == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-			bool k = populateInfo(pElement, c_meta, c_fem);
-
-			return k;
+            return populateInfo(pElement, c_meta, c_fem);
 		}
 
 		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
@@ -1592,9 +1589,7 @@ namespace piper {
 			if (pElement == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-			bool k = populateInfo(pElement, c_meta, c_fem);
-
-			return k;
+            return populateInfo(pElement, c_meta, c_fem);
 		}
 
 

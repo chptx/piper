@@ -87,10 +87,8 @@ ModuleToolWindow {
                 nameFilters: ["Contour files (*.xml)"]
                 onAccepted: {
                     console.log(openContourCLXMLDialog.fileUrl.toString())
-                    if (myMetaEditor.ui_validateContourCLXml(
-                                openContourCLXMLDialog.fileUrl)) {
-                        myMetaEditor.ui_loadContourCLXml(
-                                    openContourCLXMLDialog.fileUrl)
+                    if (myMetaEditor.ui_loadContourCLXml(
+                                    openContourCLXMLDialog.fileUrl)) {                       
                         getMap.enabled = true
                         refreshCLDisplayButton.enabled = true
                     } else {

@@ -48,29 +48,8 @@ namespace piper {
 		}
 
 #pragma region UICalls
-		bool ContourPersonalization::validateContourCLXml(const QUrl& modelFile){
-			std::string filename = modelFile.toLocalFile().toStdString();
-			ifstream infile(filename);
 
-			if (infile.good())
-			{
-				string sLine;
-				getline(infile, sLine);
-				infile.close();
-				if (sLine == "<hbmSkeleton>"){
-					pInfo() << "The file selected is a contourCl xml file." << endl;
-					return true;
-				}
-				else{
-					pInfo() << "The file selected is not a contourCL xml file." << endl;
-					return false;
-				}
-			}
-			else
-				return false;
-		}
-
-		void  ContourPersonalization::loadContourCLXml(const QUrl& modelFile){
+		bool ContourPersonalization::loadContourCLXml(const QUrl& modelFile){
 			m_meta.ctrl_line.undefinedCLElements.clear();
 			std::string file = modelFile.toLocalFile().toStdString();
 			pskeleton = ContourGen::getInstance();
@@ -82,12 +61,17 @@ namespace piper {
 					getDimensions();
 					loadTargets();
 				}
-				else
-					pCritical() << "file parsing error";
+                else
+                {
+                    pCritical() << "file parsing error";
+                    return false;
+                }
 			}
 			else{
 				pCritical() << "file does not exist";
+                return false;
 			}
+            return true;
 		}
 
 		void ContourPersonalization::setOpacity(float value){

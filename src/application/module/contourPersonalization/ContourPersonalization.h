@@ -47,17 +47,11 @@ namespace piper {
 			public slots:
 
 			/// <summary>
-			/// Validates countourCL file
-			/// </summary>
-			/// <param name="modelFile">XML file path</param>
-			/// <returns>Returns Boolean indicating the validity of the contourCL file <c>false</c>: Invalid contourCL file, <c>true</c>: Valid contourCL file.</returns>
-			bool validateContourCLXml(const QUrl& modelFile);
-
-			/// <summary>
 			/// Parse the contourCL file and load the respective data structures.
 			/// </summary>
 			/// <param name="modelFile">XML file path</param>
-			void loadContourCLXml(const QUrl& modelFile);
+			/// <returns>Returns Boolean indicating the validity of the contourCL file <c>false</c>: Invalid contourCL file, <c>true</c>: Valid contourCL file.</returns>
+			bool loadContourCLXml(const QUrl& modelFile);
 
 			/// <summary>
 			/// Set opacity of the model.

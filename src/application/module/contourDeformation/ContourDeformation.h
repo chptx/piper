@@ -113,8 +113,7 @@ namespace piper {
 			void ui_useLandmarkTargets();
 
 
-			bool ui_validateContourCLXml(const QUrl& modelFile);
-			void ui_loadContourCLXml(const QUrl& modelFile);
+			bool ui_loadContourCLXml(const QUrl& modelFile);
 
 			bool ui_validateBodyDataFile(const QUrl& modelFile);
 			bool ui_validateFile(const QUrl& modelFile, QString  starttext);
