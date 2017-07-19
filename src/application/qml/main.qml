@@ -186,7 +186,8 @@ ApplicationWindow {
 
     Action {
         id: openRecentAction
-        onTriggered: {
+        onTriggered: {            
+            context.operationFinished.connect(importHBMmodelDialog.postImport);
             context.openProject(source.text.toString())
         }
     }
@@ -1205,7 +1206,8 @@ ApplicationWindow {
 					folder = settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            settings.recentModelFolder = folder;
+            context.operationFinished.connect(importHBMmodelDialog.postImport);
             context.openProject(openDialog.fileUrl)
         }
     }
