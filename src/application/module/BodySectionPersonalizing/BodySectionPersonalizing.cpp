@@ -446,7 +446,6 @@ namespace piper {
 
             connect(this, &BodySectionPersonalizing::anthropoModelChanged, this, &BodySectionPersonalizing::updateCurrentSelection);
 
-
             m_anthropoModel.setModel(&Context::instance().project().model());
             m_anthropoModel.setKrigingInterface(m_kriging.getKrigingInterface());
 
@@ -640,6 +639,16 @@ namespace piper {
             // init current
             m_currentComponent = "";
             // clean model
+            try
+            {
+                m_anthropoModel.check();
+            }
+            catch (std::runtime_error e)
+            {
+                pWarning() << "Current Scalable Model is incompatible with the current HBM, the Scalable Model will be unloaded. Error message: " << e.what();
+                return;
+            }
+            
             m_anthropoModel.clearTargetsValue();
             m_anthropoModel.resetModel();
        }
