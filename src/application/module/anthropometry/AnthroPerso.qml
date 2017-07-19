@@ -606,11 +606,11 @@ ModuleToolWindow
 
 							}
 						}
-					    /*          NOT YET FULLY IMPLEMENTED; WAITING FOR SCRIPTS BY CHRISTOPHE
+					              
                         CheckBox 
                         {
                             id: useLandmarkscheck
-//                            visible: selectCeesarDataset_radio.checked
+                            visible: false //selectCeesarDataset_radio.checked //NOT YET FULLY IMPLEMENTED; WAITING FOR SCRIPTS BY CHRISTOPHE -> make it invisible
                             enabled: context.hasModel
                             text: "Generate regressions for landmarks.\nOption available only for CCTANTHRO dataset and requires to have a model loaded in PIPER application."
 //                            ToolTip: "Option available only CCTANTHRO datasets and required to load a model in PIPER application"
@@ -618,7 +618,7 @@ ModuleToolWindow
                                 if (selectCeesarDataset_radio.checked !== true)
                                     useLandmarkscheck.checked = false
                             }
-                        }*/
+                        }
 					}
 					RowLayout
 					{
