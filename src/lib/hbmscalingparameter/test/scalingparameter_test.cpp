@@ -105,6 +105,6 @@ TEST(ScalingParameter_test, applyScalingValue) {
     valuesupdated2 = hbmexport.fem().get<FEModelParameter>(idparam2)->get(source2);
     EXPECT_TRUE(VectorMatchNear(valuesupdated2, valuescheck2,1e-5));
     valuesupdated3 = hbmexport.fem().get<FEModelParameter>(idparam3)->get(source3);
-    EXPECT_TRUE(VectorMatchNear(valuesupdated3, valuescheck3, 1e-5));
+    EXPECT_FALSE(VectorMatchNear(valuesupdated3, valuescheck3, 1e-5));
 
 }
