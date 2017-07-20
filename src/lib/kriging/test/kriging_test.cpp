@@ -23,10 +23,27 @@
 *******************************************************************************/
 #include "hbm/HumanBodyModel.h"
 #include "kriging/KrigingPiperInterface.h"
+#include <vtkMath.h>
 
 #include <boost/filesystem.hpp>
 
 #include "gtest/gtest.h"
+
+#define PIPER_TRANS_TEST_DEBUGVIS 1 // debug visualization for transformation tests
+#if PIPER_TRANS_TEST_DEBUGVIS
+#include <vtkOpenGLActor.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkProperty.h>
+#include <vtkRenderWindow.h>
+#include <vtkRenderWindowInteractor.h>
+#include <vtkRenderer.h>
+#include <vtkGlyph3DMapper.h>
+#include <vtkSphereSource.h>
+#include <vtkInteractorStyleTrackballCamera.h>
+#include <vtkDataSetSurfaceFilter.h>
+#endif
+
+#include <vtkMeshQuality.h>
 
 using namespace piper::hbm;
 
@@ -127,6 +144,633 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
     m2.clear();
 }
 
+int evaluateMeshNegVolumes(vtkSmartPointer<vtkUnstructuredGrid> mesh)
+{
+    vtkSmartPointer<vtkMeshQuality> qual = vtkSmartPointer<vtkMeshQuality>::New();
+    qual->SetInputData(mesh);
+    qual->SetHexQualityMeasureToScaledJacobian();
+    qual->Update();
+    vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(qual->GetOutput()->GetCellData()->GetArray("Quality"));
+    int nNeg = 0;
+    for (vtkIdType i = 0; i < quality->GetNumberOfTuples(); i++)
+    {
+      //  std::cout << quality->GetValue(i) << " ";
+        if (quality->GetValue(i) < 0)
+            nNeg++;
+    }
+    return nNeg;
+}
+
+
+TEST(Kriging_test, hollowCylinderTransformation){
+    vtkIdType nEleHeight = 20;
+    vtkIdType nEleDepth = 10;
+    vtkIdType nEleCirc = 20;
+    double rInternal = 10, rExternal = 50; // radiuses
+    double height = 200;
+    vtkIdType id = 0;
+
+    double dR = 2 * vtkMath::Pi() / nEleCirc;
+    double dDepth = (rExternal - rInternal) / nEleDepth;
+    double dHeight = height / nEleHeight;
+  //  if opt_rep>0 then w = r + (R - r)*linspace(0, 1, n_int).^opt_rep;
+  //  if opt_rep<0 then w = R + (r - R)*linspace(0, 1, n_int).^abs(opt_rep); w = w($:-1 : 1);
+    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+    // assemble the cylinder from bottom to top
+    for (int curHeight = 0; curHeight <= nEleHeight; curHeight++) // <= because we need to build the top as well - there is nEleHeight+1 "levels"
+    {
+        double y = curHeight * dHeight;
+        for (int i = 0; i <= nEleDepth; i++) // from inside to outside; <= because there is nEleDepth+1 circles on each level
+        {
+            double curRadius = rInternal + i * dDepth;
+            for (int j = 0; j < nEleCirc; j++) // along the circle
+            {
+                double curAngle = j * dR;
+                points->InsertNextPoint(curRadius * cos(curAngle), y, curRadius * sin(curAngle));
+            }
+        }
+    }
+    // create the elements
+    vtkSmartPointer<vtkUnstructuredGrid> cylinder = vtkSmartPointer<vtkUnstructuredGrid>::New();
+    cylinder->Allocate();
+    cylinder->SetPoints(points);
+    vtkIdType ptIds[8];
+    vtkIdType nVertPerLevel = nEleCirc * (nEleDepth + 1);
+    vtkIdType levelOffset = 0;
+    for (int curLevel = 0; curLevel < nEleHeight; curLevel++, levelOffset += nVertPerLevel)
+    {
+        vtkIdType circleOffset = 0;
+        for (int curDepth = 0; curDepth < nEleDepth; curDepth++, circleOffset += nEleCirc) // nEleCirc == number of vertices per one circle
+        {
+            vtkIdType offset = circleOffset + levelOffset;
+            for (int curEle = 0; curEle < nEleCirc; curEle++)
+            {
+                bool isLast = curEle == (nEleCirc - 1);
+                // orientation is important for computing quality metrics
+                ptIds[0] = offset + curEle; // bottom front left corner
+                ptIds[1] = ptIds[0] + nEleCirc; // bottom front right - it's on the next circle
+                ptIds[2] = ptIds[1] + nVertPerLevel; // top front right
+                ptIds[3] = ptIds[0] + nVertPerLevel; // top front left
+                ptIds[4] = isLast ? offset : ptIds[0] + 1; // bottom left rear - the next one; if its the last, the index on the circle (curEle) is 0
+                ptIds[5] = isLast ? offset + nEleCirc : ptIds[1] + 1; // bottom rear right - on the next circle, one dR ahead; if its the last, the index on the circle (curEle) is 0
+                ptIds[6] = ptIds[5] + nVertPerLevel; // top rear right
+                ptIds[7] = ptIds[4] + nVertPerLevel; // top rear left
+                cylinder->InsertNextCell(VTK_HEXAHEDRON, 8, ptIds);
+            }
+        }
+    }
+
+    // get control point indices - take two sets, the surface points on two halves of the cylinder (+ and - z coordintes)
+    vtkSmartPointer<vtkIdList> CPs1Inner = vtkSmartPointer<vtkIdList>::New();
+    vtkSmartPointer<vtkIdList> CPs1Outer = vtkSmartPointer<vtkIdList>::New();
+    vtkSmartPointer<vtkIdList> CPs2Inner = vtkSmartPointer<vtkIdList>::New();
+    vtkSmartPointer<vtkIdList> CPs2Outer = vtkSmartPointer<vtkIdList>::New();
+    levelOffset = 0;
+    vtkIdType lastCircleOffset = nEleCirc * nEleDepth;
+    vtkIdType nEleCircHalf = nEleCirc / 2;
+    for (int curLevel = 0; curLevel <= nEleHeight; curLevel++, levelOffset += nVertPerLevel)
+    {    
+        for (vtkIdType curEle = 0; curEle < nEleCircHalf; curEle++)
+            CPs1Inner->InsertNextId(levelOffset + curEle);
+        for (vtkIdType curEle = 0; curEle < nEleCircHalf; curEle++)
+            CPs1Outer->InsertNextId(lastCircleOffset + levelOffset + curEle);
+
+        for (vtkIdType curEle = nEleCircHalf; curEle < nEleCirc; curEle++)
+            CPs2Inner->InsertNextId(levelOffset + curEle);
+        for (vtkIdType curEle = nEleCircHalf; curEle < nEleCirc; curEle++)
+            CPs2Outer->InsertNextId(lastCircleOffset + levelOffset + curEle);
+    }
+    
+    // TEST 1 - fix half of the points, move the other half
+    // set the control points for transformation
+    VCoord source, target;
+    for (vtkIdType i = 0; i < CPs1Inner->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs1Inner->GetId(i)));
+        source.push_back(c);
+        target.push_back(c); // first test = fix half of the points, move the other half
+    }
+    for (vtkIdType i = 0; i < CPs2Inner->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs2Inner->GetId(i)));
+        source.push_back(c);
+        target.push_back(c); // first test = fix half of the points, move the other half
+    }
+    for (vtkIdType i = 0; i < CPs1Outer->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs1Outer->GetId(i)));
+        source.push_back(c);
+        target.push_back(c); // first test = fix half of the points, move the other half
+    }
+    for (vtkIdType i = 0; i < CPs2Outer->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs2Outer->GetId(i)));
+        source.push_back(c);
+        c[2] -= 20;// the second half points are in the negative Z direction (in regards to the center of the cylinder) -> move them even further away from the center
+        target.push_back(c); // first test = fix half of the points, move the other half
+    }
+
+#if PIPER_TRANS_TEST_DEBUGVIS
+    vtkSmartPointer<vtkRenderer> renderer =
+        vtkSmartPointer<vtkRenderer>::New();
+    vtkSmartPointer<vtkRenderWindow> renderWindow =
+        vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+        vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+    vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+    vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+    extractor->UseStripsOff();
+    extractor->SetInputDataObject(cylinder);
+    extractor->Update();
+
+    actor1mapper->SetInputData(extractor->GetOutput());
+    actor1->SetMapper(actor1mapper);
+    actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+    actor1->GetProperty()->SetOpacity(0.5);
+    actor1->GetProperty()->EdgeVisibilityOn();
+    renderer->AddActor(actor1);
+
+    vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+        vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+    sphereSource->SetCenter(0, 0, 0);
+    sphereSource->SetRadius(1);
+
+    vtkSmartPointer<vtkGlyph3DMapper> pointHighlightSrc = vtkSmartPointer<vtkGlyph3DMapper>::New();
+    pointHighlightSrc->OrientOff();
+    pointHighlightSrc->SetSourceConnection(sphereSource->GetOutputPort());
+    pointHighlightSrc->SetScaleModeToNoDataScaling();
+
+    vtkSmartPointer<vtkPolyData> pointHolderSrc = vtkSmartPointer<vtkPolyData>::New();
+    vtkSmartPointer<vtkPoints> tPSrc = vtkSmartPointer<vtkPoints>::New();
+    for (Coord &c : source)
+        tPSrc->InsertNextPoint(c[0], c[1], c[2]);
+    pointHolderSrc->SetPoints(tPSrc);
+    pointHighlightSrc->SetInputData(pointHolderSrc); // uncomment to see only target control points
+
+    vtkSmartPointer<vtkOpenGLActor> pointactorSrc = vtkSmartPointer<vtkOpenGLActor>::New();
+    pointactorSrc->SetMapper(pointHighlightSrc);
+    pointactorSrc->GetProperty()->SetDiffuseColor(1, 1, 1);
+    pointactorSrc->GetProperty()->SetOpacity(1);
+    renderer->AddActor(pointactorSrc);
+
+    vtkSmartPointer<vtkGlyph3DMapper> pointHighlightTrgt = vtkSmartPointer<vtkGlyph3DMapper>::New();
+    pointHighlightTrgt->OrientOff();
+    pointHighlightTrgt->SetSourceConnection(sphereSource->GetOutputPort());
+    pointHighlightTrgt->SetScaleModeToNoDataScaling();
+
+    vtkSmartPointer<vtkPolyData> pointHolderTrgt = vtkSmartPointer<vtkPolyData>::New();
+    vtkSmartPointer<vtkPoints> tPTrgt = vtkSmartPointer<vtkPoints>::New();
+    for (Coord &c : target)
+        tPTrgt->InsertNextPoint(c[0], c[1], c[2]);
+    pointHolderTrgt->SetPoints(tPTrgt);
+    pointHighlightTrgt->SetInputData(pointHolderTrgt); // uncomment to see only target control points
+
+    vtkSmartPointer<vtkOpenGLActor> pointactorTrgt = vtkSmartPointer<vtkOpenGLActor>::New();
+    pointactorTrgt->SetMapper(pointHighlightTrgt);
+    pointactorTrgt->GetProperty()->SetDiffuseColor(0, 0xCC / 255.0, 1);
+    pointactorTrgt->GetProperty()->SetOpacity(1);
+    renderer->AddActor(pointactorTrgt);
+
+    renderWindow->Render();
+
+    // Begin mouse interaction
+    renderWindowInteractor->Start();
+#endif
+
+    KrigingPiperInterface kriging;
+    kriging.setControlPoints(source, target, 0);
+    kriging.compute();
+    VCoord cylinderCoords, output;
+    for (vtkIdType i = 0; i < points->GetNumberOfPoints(); i++)
+        cylinderCoords.push_back(Coord(points->GetPoint(i)));
+    output.resize(cylinderCoords.size());
+    kriging.applyDeformation(cylinderCoords, &output);
+    vtkSmartPointer<vtkPoints> pointsTransformed = vtkSmartPointer<vtkPoints>::New();
+    for (Coord &c : output)
+        pointsTransformed->InsertNextPoint(c[0], c[1], c[2]);
+    cylinder->SetPoints(pointsTransformed);
+
+    EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
+
+#if PIPER_TRANS_TEST_DEBUGVIS
+    renderer = vtkSmartPointer<vtkRenderer>::New();
+    renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    extractor->Update();
+
+    renderer->AddActor(actor1);
+    renderWindow->Render();
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    renderWindowInteractor->Start();
+#endif
+
+    // TEST 2 - compression
+    target.clear();
+    for (vtkIdType i = 0; i < CPs1Inner->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs1Inner->GetId(i)));
+        target.push_back(c); // keep inner 
+    }
+    for (vtkIdType i = 0; i < CPs2Inner->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs2Inner->GetId(i)));
+        target.push_back(c); // keep inner
+    }
+    for (vtkIdType i = 0; i < CPs1Outer->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs1Outer->GetId(i)));
+        target.push_back(c); // keep inner
+    }
+    // move outer nodes towards the center of the circle by 1/2 of the depth
+    double compressThird = (rExternal - rInternal) / 2;
+    double displacement[3];
+    vtkSmartPointer<vtkIdList> &cpSet = CPs2Outer;
+  //  for (int set = 0; set < 2; set++)
+   // {
+        for (vtkIdType i = 0; i < cpSet->GetNumberOfIds(); i++)
+        {
+            Coord c(points->GetPoint(cpSet->GetId(i)));
+            // the vector towards center == -coordinates of the point -> normalize -> multiply by the distance (compressThird), add to source position
+            displacement[0] = -c[0];
+            displacement[1] = 0; // the height does not change
+            displacement[2] = -c[2];
+            vtkMath::Normalize(displacement);
+            vtkMath::MultiplyScalar(displacement, compressThird);
+            c[0] += displacement[0];
+            c[2] += displacement[2];
+            target.push_back(c); // compress outer
+        }
+   //     cpSet = CPs2Outer;
+ //   }
+
+#if PIPER_TRANS_TEST_DEBUGVIS
+    renderer = vtkSmartPointer<vtkRenderer>::New();
+    renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    cylinder->SetPoints(points);
+    extractor->Update();
+
+    renderer->AddActor(actor1);
+
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    renderer->AddActor(pointactorSrc);
+
+    id = 0;
+    for (Coord &c : target)
+        tPTrgt->SetPoint(id++, c[0], c[1], c[2]);
+    pointHolderTrgt->SetPoints(tPTrgt);
+    pointHolderTrgt->Modified();
+    pointHighlightTrgt->SetInputData(pointHolderTrgt); // uncomment to see only target control points
+    renderer->AddActor(pointactorTrgt);
+
+    renderWindow->Render();
+
+    // Begin mouse interaction
+    renderWindowInteractor->Start();
+#endif
+
+    kriging.clearSystemMatrix();
+    kriging.setControlPoints(source, target, 0);
+    kriging.compute();
+    kriging.applyDeformation(cylinderCoords, &output);
+    id = 0;
+    for (Coord &c : output)
+        pointsTransformed->SetPoint(id++, c[0], c[1], c[2]);
+    cylinder->SetPoints(pointsTransformed);
+
+    EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
+
+#if PIPER_TRANS_TEST_DEBUGVIS
+    renderer = vtkSmartPointer<vtkRenderer>::New();
+    renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    extractor->Update();
+
+    renderer->AddActor(actor1);
+    renderWindow->Render();
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    renderWindowInteractor->Start();
+#endif
+}
+
+TEST(Kriging_test, UShapeTransformation){
+    vtkIdType nEleHeight = 20;
+    vtkIdType nEleDepth = 5;
+    vtkIdType nEleCirc = 5;
+    double rInternal = 20, rExternal = 50; // radiuses
+    double height = 200;
+    vtkIdType id = 0;
+
+    double dR = vtkMath::Pi() / nEleCirc; // only half a cylinder
+    double dDepth = (rExternal - rInternal) / nEleDepth;
+    double dHeight = height / nEleHeight;
+    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+    // assemble half of a cylinder from bottom to top
+    for (int curHeight = 0; curHeight <= nEleHeight; curHeight++) // <= because we need to build the top as well - there is nEleHeight+1 "levels"
+    {
+        double y = curHeight * dHeight;
+        for (int i = 0; i <= nEleDepth; i++) // from inside to outside; <= because there is nEleDepth+1 circles on each level
+        {
+            double curRadius = rInternal + i * dDepth;
+            for (int j = 0; j <= nEleCirc; j++) // along the circle - unlike the full cylinder, the first point is not the last point -> must be nEleCirc+1 points
+            {
+                double curAngle = j * dR;
+                points->InsertNextPoint(curRadius * cos(curAngle), y, curRadius * sin(curAngle));
+            }
+        }
+    }
+    // create the elements
+    vtkSmartPointer<vtkUnstructuredGrid> cylinder = vtkSmartPointer<vtkUnstructuredGrid>::New();
+    cylinder->Allocate();
+    cylinder->SetPoints(points);
+    vtkIdType ptIds[8];
+    vtkIdType nVertPerLevel = (nEleCirc + 1) * (nEleDepth + 1);
+    vtkIdType levelOffset = 0;
+    for (int curLevel = 0; curLevel < nEleHeight; curLevel++, levelOffset += nVertPerLevel)
+    {
+        vtkIdType circleOffset = 0;
+        for (int curDepth = 0; curDepth < nEleDepth; curDepth++, circleOffset += (nEleCirc + 1)) // nEleCirc + 1 == number of vertices per one circle
+        {
+            vtkIdType offset = circleOffset + levelOffset;
+            for (int curEle = 0; curEle < nEleCirc; curEle++)
+            {
+                ptIds[0] = offset + curEle; // bottom front left corner
+                ptIds[1] = ptIds[0] + nEleCirc + 1; // bottom front right - it's on the next circle
+                ptIds[2] = ptIds[1] + nVertPerLevel; // top front right
+                ptIds[3] = ptIds[0] + nVertPerLevel; // top front left
+                ptIds[4] = ptIds[0] + 1; // bottom rear left - on the next circle, one dR ahead; if its the last, the index on the circle (curEle) is 0
+                ptIds[5] = ptIds[1] + 1; // bottom rear right - the next one; if its the last, the index on the circle (curEle) is 0
+                ptIds[6] = ptIds[5] + nVertPerLevel; // top rear right
+                ptIds[7] = ptIds[4] + nVertPerLevel; // top rear left
+                cylinder->InsertNextCell(VTK_HEXAHEDRON, 8, ptIds);
+            }
+        }
+    }
+
+    // now prolong both endings of the half-cylinder to make a U-shape by appending new points and elements
+    vtkIdType nEleU = 5; // the number of elements of the prolonged part
+    double uHeight = (rExternal - rInternal) * 3; // make the size of the appended part 3x the width of the U
+    double dU = uHeight / nEleU;
+
+    for (int curHeight = 0; curHeight <= nEleHeight; curHeight++) // <= because we need to build the top as well - there is nEleHeight+1 "levels"
+    {
+        double y = curHeight * dHeight;
+        for (int leg = 0; leg < 2; leg++) // for each of the two "legs" of the U
+        {
+            int legXCoeff = (1 - 2 * leg); // one leg is on the positive and the other on the negative X-side of the coordinate system
+            for (int i = 0; i <= nEleDepth; i++) // from inside to outside; <= because there is nEleDepth+1 circles on each level
+            {
+                double x = (rInternal + i * dDepth) * legXCoeff;
+                for (int j = 1; j <= nEleU; j++) // from the cylinder outside - the first added point is the "end" of the first added element - the element's other points are on the cylinder
+                {
+                    points->InsertNextPoint(x, y, -j * dU); // the U grows in the negative Z coordinate
+                }
+            }
+        }
+    }
+
+    vtkIdType cylinderPointsOffset = nVertPerLevel * (nEleHeight + 1); // (nEleHeight + 1) == number of point-levels
+    vtkIdType nUPointsPerLevel = nEleU * (nEleDepth + 1) * 2;
+    levelOffset = cylinderPointsOffset;
+    for (int curLevel = 0; curLevel < nEleHeight; curLevel++, levelOffset += nUPointsPerLevel)
+    {
+        vtkIdType circleOffset = 0;
+        for (int curLeg = 0; curLeg < 2; curLeg++, circleOffset += nEleU) // we need to offset one more row of U-verts - otherwise the next line of elements would begin right at the end of the last line of the previous leg
+        {
+            for (int curDepth = 0; curDepth < nEleDepth; curDepth++, circleOffset += nEleU) // nEleU == number of vertices per one "circle extension"
+            {
+                vtkIdType offset = circleOffset + levelOffset;
+                // build the first element in each row of the leg specially - half of its elements are on the cylinder
+                vtkIdType boundaryNodeID = curLevel * nVertPerLevel + curLeg * nEleCirc + curDepth * (nEleCirc + 1);
+                ptIds[curLeg] = offset; // to keep the same "orientation" - bottom left node as 0 etc., since the added elements are going in the negative Z, the bottom left is the newly added node
+                ptIds[1 - curLeg] = offset + nEleU; // bottom front right
+                ptIds[2 + curLeg] = ptIds[1 - curLeg] + nUPointsPerLevel; // top front right
+                ptIds[3 - curLeg] = ptIds[curLeg] + nUPointsPerLevel; // top front left
+                ptIds[4 + curLeg] = boundaryNodeID; // bottom rear left
+                ptIds[5 - curLeg] = boundaryNodeID + nEleCirc + 1; // bottom rear right
+                ptIds[6 + curLeg] = ptIds[5 - curLeg] + nVertPerLevel; // top rear right
+                ptIds[7 - curLeg] = ptIds[4 + curLeg] + nVertPerLevel; // top rear left
+                cylinder->InsertNextCell(VTK_HEXAHEDRON, 8, ptIds);
+                for (int curEle = 1; curEle < nEleU; curEle++)
+                {
+                    ptIds[curLeg] = offset + curEle; // bottom front left corner
+                    ptIds[1 - curLeg] = ptIds[curLeg] + nEleU; // bottom front right - it's on the next added line
+                    ptIds[2 + curLeg] = ptIds[1 - curLeg] + nUPointsPerLevel; // top front right
+                    ptIds[3 - curLeg] = ptIds[curLeg] + nUPointsPerLevel; // top front left
+                    ptIds[4 + curLeg] = ptIds[curLeg] - 1; // bottom rear left - the previous one
+                    ptIds[5 - curLeg] = ptIds[1 - curLeg] - 1; // bottom rear right - on the next line, one point behind
+                    ptIds[6 + curLeg] = ptIds[5 - curLeg] + nUPointsPerLevel; // top rear right
+                    ptIds[7 - curLeg] = ptIds[4 + curLeg] + nUPointsPerLevel; // top rear left
+                    cylinder->InsertNextCell(VTK_HEXAHEDRON, 8, ptIds);
+                }
+            }
+        }
+    }
+    // get control point indices - take two sets, the end points of each of the U-"legs"
+    vtkSmartPointer<vtkIdList> CPs1 = vtkSmartPointer<vtkIdList>::New();
+    vtkSmartPointer<vtkIdList> CPs2 = vtkSmartPointer<vtkIdList>::New();
+    levelOffset = cylinderPointsOffset;
+    for (int curLevel = 0; curLevel <= nEleHeight; curLevel++, levelOffset += nUPointsPerLevel)
+    {
+        for (vtkIdType curRow = 0; curRow < nEleDepth; curRow++)
+        {
+            CPs1->InsertNextId(levelOffset + (curRow + 1) * nEleU - 1);
+            CPs2->InsertNextId(levelOffset + (curRow + 1) * nEleU - 1 + (nUPointsPerLevel / 2));
+        }
+    }
+
+    // TEST 1 - move endpoints of both legs towards each other
+    // set the control points for transformation
+    VCoord source, target;
+    for (vtkIdType i = 0; i < CPs1->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs1->GetId(i)));
+        source.push_back(c);
+        c[0] -= 20;
+        target.push_back(c);
+    }
+    for (vtkIdType i = 0; i < CPs2->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs2->GetId(i)));
+        source.push_back(c);
+        c[0] += 20; 
+        target.push_back(c);
+    }
+    
+#if PIPER_TRANS_TEST_DEBUGVIS
+    vtkSmartPointer<vtkRenderer> renderer =
+        vtkSmartPointer<vtkRenderer>::New();
+    vtkSmartPointer<vtkRenderWindow> renderWindow =
+        vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
+        vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
+    vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+    vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+    extractor->UseStripsOff();
+    extractor->SetInputDataObject(cylinder);
+    extractor->Update();
+
+    actor1mapper->SetInputData(extractor->GetOutput());
+    actor1->SetMapper(actor1mapper);
+    actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
+    actor1->GetProperty()->SetOpacity(0.5);
+    actor1->GetProperty()->EdgeVisibilityOn();
+    renderer->AddActor(actor1);
+
+    vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
+        vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    vtkSmartPointer<vtkSphereSource> sphereSource = vtkSmartPointer<vtkSphereSource>::New();
+    sphereSource->SetCenter(0, 0, 0);
+    sphereSource->SetRadius(1);
+
+    vtkSmartPointer<vtkGlyph3DMapper> pointHighlightSrc = vtkSmartPointer<vtkGlyph3DMapper>::New();
+    pointHighlightSrc->OrientOff();
+    pointHighlightSrc->SetSourceConnection(sphereSource->GetOutputPort());
+    pointHighlightSrc->SetScaleModeToNoDataScaling();
+
+    vtkSmartPointer<vtkPolyData> pointHolderSrc = vtkSmartPointer<vtkPolyData>::New();
+    vtkSmartPointer<vtkPoints> tPSrc = vtkSmartPointer<vtkPoints>::New();
+    for (Coord &c : source)
+        tPSrc->InsertNextPoint(c[0], c[1], c[2]);
+    pointHolderSrc->SetPoints(tPSrc);
+    pointHighlightSrc->SetInputData(pointHolderSrc); // uncomment to see only target control points
+
+    vtkSmartPointer<vtkOpenGLActor> pointactorSrc = vtkSmartPointer<vtkOpenGLActor>::New();
+    pointactorSrc->SetMapper(pointHighlightSrc);
+    pointactorSrc->GetProperty()->SetDiffuseColor(1, 1, 1);
+    pointactorSrc->GetProperty()->SetOpacity(1);
+    renderer->AddActor(pointactorSrc);
+
+    vtkSmartPointer<vtkGlyph3DMapper> pointHighlightTrgt = vtkSmartPointer<vtkGlyph3DMapper>::New();
+    pointHighlightTrgt->OrientOff();
+    pointHighlightTrgt->SetSourceConnection(sphereSource->GetOutputPort());
+    pointHighlightTrgt->SetScaleModeToNoDataScaling();
+
+    vtkSmartPointer<vtkPolyData> pointHolderTrgt = vtkSmartPointer<vtkPolyData>::New();
+    vtkSmartPointer<vtkPoints> tPTrgt = vtkSmartPointer<vtkPoints>::New();
+    for (Coord &c : target)
+        tPTrgt->InsertNextPoint(c[0], c[1], c[2]);
+    pointHolderTrgt->SetPoints(tPTrgt);
+    pointHighlightTrgt->SetInputData(pointHolderTrgt); // uncomment to see only target control points
+
+    vtkSmartPointer<vtkOpenGLActor> pointactorTrgt = vtkSmartPointer<vtkOpenGLActor>::New();
+    pointactorTrgt->SetMapper(pointHighlightTrgt);
+    pointactorTrgt->GetProperty()->SetDiffuseColor(0, 0xCC / 255.0, 1);
+    pointactorTrgt->GetProperty()->SetOpacity(1);
+    renderer->AddActor(pointactorTrgt);
+    
+    renderWindow->Render();
+
+    // Begin mouse interaction
+    renderWindowInteractor->Start();
+#endif
+    
+    KrigingPiperInterface kriging;
+    kriging.setControlPoints(source, target, 0);
+    kriging.compute();
+    VCoord cylinderCoords, output;
+    for (vtkIdType i = 0; i < points->GetNumberOfPoints(); i++)
+        cylinderCoords.push_back(Coord(points->GetPoint(i)));
+    output.resize(cylinderCoords.size());
+    kriging.applyDeformation(cylinderCoords, &output);
+    vtkSmartPointer<vtkPoints> pointsTransformed = vtkSmartPointer<vtkPoints>::New();
+    for (Coord &c : output)
+        pointsTransformed->InsertNextPoint(c[0], c[1], c[2]);
+    cylinder->SetPoints(pointsTransformed);
+
+    EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
+
+#if PIPER_TRANS_TEST_DEBUGVIS
+    renderer = vtkSmartPointer<vtkRenderer>::New();
+    renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    extractor->Update();
+
+    renderer->AddActor(actor1);
+    renderWindow->Render();
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    renderWindowInteractor->Start();
+#endif
+}
 
 
 int main(int argc, char **argv) {
