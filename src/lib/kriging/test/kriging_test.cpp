@@ -29,7 +29,8 @@
 
 #include "gtest/gtest.h"
 
-#define PIPER_TRANS_TEST_DEBUGVIS 1 // debug visualization for transformation tests
+#define PIPER_TRANS_TEST_ALLOWFILEWRITE 0 // turn on to allow the results of transformation test to be writte to files; make sure to modify the output paths to suit you (in code; search for this macro...)
+#define PIPER_TRANS_TEST_DEBUGVIS 0 // debug visualization for transformation tests
 #if PIPER_TRANS_TEST_DEBUGVIS
 #include <vtkOpenGLActor.h>
 #include <vtkPolyDataMapper.h>
@@ -161,10 +162,31 @@ int evaluateMeshNegVolumes(vtkSmartPointer<vtkUnstructuredGrid> mesh)
     return nNeg;
 }
 
+void meshDisplacementMap(vtkSmartPointer<vtkPoints> reference, vtkSmartPointer<vtkPoints> transformed, std::string filepath)
+{
+    std::map < vtkIdType, std::pair<double, double>> histogramDx, histogramDy, histogramDz; // displacements of each node coupled with their distance to the center
+    double refPoint[3], transPoint[3];
+    ofstream histogramFile;
+    histogramFile.open(filepath);
+    for (vtkIdType i = 0; i < reference->GetNumberOfPoints(); i++)
+    {
+        reference->GetPoint(i, refPoint);
+        if (refPoint[2] < 0 || (refPoint[0] > 0.05 || refPoint[0] < -0.05))
+            continue;
+        transformed->GetPoint(i, transPoint);
+        double distToCenter = refPoint[2];
+        histogramDx[i] = std::pair<double, double>(distToCenter, refPoint[0] - transPoint[0]);
+        histogramDy[i] = std::pair<double, double>(distToCenter, refPoint[1] - transPoint[1]);
+        histogramDz[i] = std::pair<double, double>(distToCenter, refPoint[2] - transPoint[2]);
+        histogramFile << distToCenter << " " << histogramDx[i].second << " " << histogramDy[i].second << " " << histogramDz[i].second << std::endl;
+    }
+    histogramFile.close();
+}
+
 
 TEST(Kriging_test, hollowCylinderTransformation){
     vtkIdType nEleHeight = 20;
-    vtkIdType nEleDepth = 10;
+    vtkIdType nEleDepth = 20;
     vtkIdType nEleCirc = 20;
     double rInternal = 10, rExternal = 50; // radiuses
     double height = 200;
@@ -367,7 +389,9 @@ TEST(Kriging_test, hollowCylinderTransformation){
     cylinder->SetPoints(pointsTransformed);
 
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
-
+#if PIPER_TRANS_TEST_ALLOWFILEWRITE
+    meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST1.csv");.
+#endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
     renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
@@ -410,26 +434,21 @@ TEST(Kriging_test, hollowCylinderTransformation){
         target.push_back(c); // keep inner
     }
     // move outer nodes towards the center of the circle by 1/2 of the depth
-    double compressThird = (rExternal - rInternal) / 2;
+    double compressLength = (rExternal - rInternal) / 1.3;
     double displacement[3];
-    vtkSmartPointer<vtkIdList> &cpSet = CPs2Outer;
-  //  for (int set = 0; set < 2; set++)
-   // {
-        for (vtkIdType i = 0; i < cpSet->GetNumberOfIds(); i++)
-        {
-            Coord c(points->GetPoint(cpSet->GetId(i)));
-            // the vector towards center == -coordinates of the point -> normalize -> multiply by the distance (compressThird), add to source position
-            displacement[0] = -c[0];
-            displacement[1] = 0; // the height does not change
-            displacement[2] = -c[2];
-            vtkMath::Normalize(displacement);
-            vtkMath::MultiplyScalar(displacement, compressThird);
-            c[0] += displacement[0];
-            c[2] += displacement[2];
-            target.push_back(c); // compress outer
-        }
-   //     cpSet = CPs2Outer;
- //   }
+    for (vtkIdType i = 0; i < CPs2Outer->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs2Outer->GetId(i)));
+        // the vector towards center == -coordinates of the point -> normalize -> multiply by the distance (compressThird), add to source position
+        displacement[0] = -c[0];
+        displacement[1] = 0; // the height does not change
+        displacement[2] = -c[2];
+        vtkMath::Normalize(displacement);
+        vtkMath::MultiplyScalar(displacement, compressLength);
+        c[0] += displacement[0];
+        c[2] += displacement[2];
+        target.push_back(c); // compress outer
+    }
 
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
@@ -479,7 +498,119 @@ TEST(Kriging_test, hollowCylinderTransformation){
     cylinder->SetPoints(pointsTransformed);
 
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
+#if PIPER_TRANS_TEST_ALLOWFILEWRITE
+    meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST2.csv");
+#endif
+#if PIPER_TRANS_TEST_DEBUGVIS
+    renderer = vtkSmartPointer<vtkRenderer>::New();
+    renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
 
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    extractor->Update();
+
+    renderer->AddActor(actor1);
+    renderWindow->Render();
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    renderWindowInteractor->Start();
+#endif
+
+    // TEST 3 - uniform compression of outer
+    target.clear();
+    for (vtkIdType i = 0; i < CPs1Inner->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs1Inner->GetId(i)));
+        target.push_back(c); // keep inner 
+    }
+    for (vtkIdType i = 0; i < CPs2Inner->GetNumberOfIds(); i++)
+    {
+        Coord c(points->GetPoint(CPs2Inner->GetId(i)));
+        target.push_back(c); // keep inner
+    }
+    // move outer nodes towards the center of the circle by 1/2 of the depth
+    vtkSmartPointer<vtkIdList> &cpSet = CPs1Outer;
+    compressLength = (rExternal - rInternal) / 1.5;
+    for (int set = 0; set < 2; set++)
+    {
+        for (vtkIdType i = 0; i < cpSet->GetNumberOfIds(); i++)
+        {
+            Coord c(points->GetPoint(cpSet->GetId(i)));
+            // the vector towards center == -coordinates of the point -> normalize -> multiply by the distance (compressThird), add to source position
+            displacement[0] = -c[0];
+            displacement[1] = 0; // the height does not change
+            displacement[2] = -c[2];
+            vtkMath::Normalize(displacement);
+            vtkMath::MultiplyScalar(displacement, compressLength);
+            c[0] += displacement[0];
+            c[2] += displacement[2];
+            target.push_back(c); // compress outer
+        }
+        cpSet = CPs2Outer;
+    }
+
+#if PIPER_TRANS_TEST_DEBUGVIS
+    renderer = vtkSmartPointer<vtkRenderer>::New();
+    renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    renderWindow->AddRenderer(renderer);
+
+    renderWindow->SetAlphaBitPlanes(1);
+    renderWindow->SetMultiSamples(0);
+    renderer->SetUseDepthPeeling(1);
+    renderer->SetMaximumNumberOfPeels(10);
+    renderer->SetOcclusionRatio(0.01);
+
+    // An interactor
+    renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+    renderWindowInteractor->SetRenderWindow(renderWindow);
+
+    cylinder->SetPoints(points);
+    extractor->Update();
+
+    renderer->AddActor(actor1);
+
+    renderWindowInteractor->SetInteractorStyle(style);
+
+    renderer->AddActor(pointactorSrc);
+
+    id = 0;
+    tPTrgt->Initialize();
+    tPTrgt->SetNumberOfPoints(target.size());
+    for (Coord &c : target)
+        tPTrgt->SetPoint(id++, c[0], c[1], c[2]);
+    pointHolderTrgt->SetPoints(tPTrgt);
+    pointHolderTrgt->Modified();
+    pointHighlightTrgt->SetInputData(pointHolderTrgt); // uncomment to see only source control points
+    renderer->AddActor(pointactorTrgt);
+
+    renderWindow->Render();
+
+    // Begin mouse interaction
+    renderWindowInteractor->Start();
+#endif
+
+    kriging.clearSystemMatrix();
+    kriging.setControlPoints(source, target, 0);
+    kriging.compute();
+    kriging.applyDeformation(cylinderCoords, &output);
+    id = 0;
+    for (Coord &c : output)
+        pointsTransformed->SetPoint(id++, c[0], c[1], c[2]);
+    cylinder->SetPoints(pointsTransformed);
+
+    EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
+#if PIPER_TRANS_TEST_ALLOWFILEWRITE
+    meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST3.csv");
+#endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
     renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
@@ -746,7 +877,9 @@ TEST(Kriging_test, UShapeTransformation){
     cylinder->SetPoints(pointsTransformed);
 
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
-
+#if PIPER_TRANS_TEST_ALLOWFILEWRITE
+    meshDisplacementMap(points, pointsTransformed, "D:\\UShape-TEST1.csv");
+#endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
     renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
