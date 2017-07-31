@@ -153,7 +153,7 @@ namespace piper
             std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt / srcMesh in function " + std::string(__func__) + " in " + std::string(__FILE__));
             throw std::runtime_error(msg.c_str());
         }
-        krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt);
+        krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, true, false);
         compute();
     }
 
@@ -219,7 +219,7 @@ namespace piper
                 if (_surfaceGeodesicMesh)
                     krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
             }
         }
         catch (std::bad_alloc e)
@@ -260,7 +260,7 @@ namespace piper
                 }
             }
             _surfaceGeodesicMesh = NULL;
-            krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+            krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
         }
         catch (std::bad_alloc e)
         {
@@ -352,7 +352,7 @@ namespace piper
                 if (_surfaceGeodesicMesh)
                     krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
             }
         }
         catch (std::bad_alloc e)
@@ -458,7 +458,7 @@ namespace piper
                 if (_surfaceGeodesicMesh)
                     krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
                 else
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
             }
 
         }

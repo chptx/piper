@@ -35,8 +35,9 @@ public :
     enum class SolverType { partialPivLU , fullPivLU, sparseLU } ;
   //  enum class MatrixType { dense, sparse } ;
 
-    KrigingDeformation (std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt);
-    KrigingDeformation (std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight);
+    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, bool useDrift, bool interpolateDisplacement);
+    KrigingDeformation (std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, 
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, bool useDrift, bool interpolateDisplacement);
     
     /// <summary>
     /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
@@ -133,7 +134,10 @@ protected:
     std::set<unsigned int> _identicalCtrlPtId;
     //enum class kernel
     std::size_t _nbCtrlPt, _nbDim, _nbHomogeneousDim;
-    bool autoRemoveCtrlPtDuplicates = false;
+    bool autoRemoveCtrlPtDuplicates = false,
+        _interpolateDisplacement = true, // if set to true, the interpolated quality of the points is displacement, if set to false, it is position
+        _useDrift = false; // if set to true, the method is dual kriging, i.e. the transformation has the drift part, if set to false, it does not. 
+                           // setting this to false sets interpolateDisplacement to true; using geodesic distance also makes this false and _interpolateDisplacement true
     double minDuplicationDist = 0.0;
     vtkSmartPointer<vtkSurfaceDistance> _geoDist; // filter used to compute the correlation and deformation matrices if geodesic distance is being used
     unsigned long _lastGeoCorrelationTime = 0, _lastGeoDeformationTime = 0; // the MTime of the _srcSurface when it was last used to compute the correlation matrix
