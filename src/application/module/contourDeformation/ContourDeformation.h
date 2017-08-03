@@ -112,7 +112,6 @@ namespace piper {
 			void ui_markUnprocessed();
 			void ui_useLandmarkTargets();
 
-			bool ui_validateContourCLXml(const QUrl& modelFile);
 			bool ui_loadContourCLXml(const QUrl& modelFile);
 
 

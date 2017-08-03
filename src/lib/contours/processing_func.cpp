@@ -1851,7 +1851,6 @@ namespace piper {
 			for (int i = 0; i < ps.size(); i += 1)
 			{
 				vectors p = ps[i];
-				double u1, u2, u3;
 				double x, y, z;
 				x = p.a[0];
 				y = p.a[1];

@@ -3103,38 +3103,6 @@ namespace piper {
 			//map.insert(QString::fromStdString(keys.at(3)), QVariant::fromValue(values[3]));
 			infile.close();
 			return map;
-
-
-		}
-
-
-		// Check if the file is a contourCl XML file or not
-		bool ContourDeformation::ui_validateContourCLXml(const QUrl& modelFile){
-			std::cout << "ui_validateContourCLXml called !!!";
-			std::string filename = modelFile.toLocalFile().toStdString();
-			ifstream infile(filename);
-
-			if (infile.good())
-			{
-				string sLine;
-				//do{
-				//	getline(infile, sLine);
-				//} while (sLine != "-->");
-				getline(infile, sLine);
-				if (sLine == "<hbmSkeleton>"){
-					pInfo() << "The file selected is a contourCl xml file." << endl;
-					return true;
-				}
-				else{
-					pInfo() << "The file selected is not a contourCL xml file." << endl;
-					return false;
-				}
-				infile.close();
-			}
-			else
-				return false;
-
-
 		}
 
 		bool ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){

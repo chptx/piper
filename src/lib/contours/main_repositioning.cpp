@@ -6260,7 +6260,6 @@ namespace piper {
 			std::vector<hbm::Contour*> SkinT;
 			SkinT = meta_ent.ctrl_line.getBodyRegion("lumbar")->brcont;
 
-			vector<vector<NodePtr> >* all_nodes;
 			VId c1ID, c2ID, c3ID, c4ID, c5ID, c6ID, c7ID, skullID;
 			meta_ent.entity("Skull").getEntityNodesIds(fem1, skullID);
 			meta_ent.entity("Atlas").getEntityNodesIds(fem1, c1ID);
@@ -10075,7 +10074,6 @@ namespace piper {
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			Id id;
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
 			std::vector<Node> all_bones_initial;
@@ -10239,7 +10237,6 @@ namespace piper {
 			*/
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
-			Id id;
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
 			std::vector<Node> all_bones_initial;
