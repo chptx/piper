@@ -3509,11 +3509,7 @@ namespace piper {
         void MainRepositioning::Left_Leg_Repositioning(double flexion_angle, FEModel& fem,
                                                        Metadata& meta_ent, string tmpPath){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 
@@ -3850,11 +3846,7 @@ namespace piper {
 		}
 
 		void MainRepositioning::LeftKneeFlexionContourCL(double flexion_angle, FEModel& fem, Metadata& meta_ent){
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			std::vector<Node> flexion_lknee_nodes;
@@ -4278,11 +4270,7 @@ namespace piper {
 
 		void MainRepositioning::srrfootLeft_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 
@@ -4378,11 +4366,7 @@ namespace piper {
 
 		void MainRepositioning::srrankle2calfLeft_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 
@@ -4505,11 +4489,7 @@ namespace piper {
 
 		void MainRepositioning::srrkneeLeft_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 
@@ -4694,11 +4674,7 @@ namespace piper {
 
 		void MainRepositioning::srrrLeft_Leg_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 
@@ -4875,11 +4851,7 @@ namespace piper {
 
 		void MainRepositioning::Left_Knee_Spline_Repositioning(double flexion_angle, FEModel& fem, Metadata& meta_ent){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			Id id;
@@ -10100,11 +10072,6 @@ namespace piper {
 			std::reverse(knee.begin(), knee.end());
 			std::vector<hbm::Contour*> ankle = meta_ent.ctrl_line.getJoint("anklel")->jointcont;
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-//			flexion_angle = 58.328 - flexion_angle;
 
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
@@ -14485,11 +14452,6 @@ namespace piper {
 
 		void MainRepositioning::generic_repos_hinge_joint(double flexion_angle, FEModel& fem, Metadata& meta_ent, std::vector<hbm::NodePtr> input_spline_points){
 
-			/**
-			* In full GHBMC Model initial angle of knee is 58.328 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which fibula/tibia makes with the traverse plane in anterior region.
-			*/
-			flexion_angle = 58.328 - flexion_angle;
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			std::vector<Node> flexion_nodes;
@@ -14778,7 +14740,7 @@ namespace piper {
 
 			/*****************************************Step 1***************************************/
 
-			flexion_angle = 58.328 - flexion_angle;
+			
 			flexion_angle = -flexion_angle;
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
@@ -22673,11 +22635,7 @@ namespace piper {
 		void MainRepositioning::rightFootRepos(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent) {
 
 
-			/**
-			* In full GHBMC Model initial angle of foot is 0 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which foot makes with the traverse plane in anterior region. current(0degree)
-			*/
-//			flexion_angle = 58.328 - flexion_angle;
+			
 			SId nid_content;	/*!< set of those nodeids which are obtained from Landmark */
 			Coord coord;	/*!< To store the coordinates of a Node */
 			std::vector<Node> flexion_lknee_nodes;
@@ -22993,11 +22951,7 @@ namespace piper {
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
 
-			/**
-			* In full GHBMC Model initial angle of foot is 0 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which foot makes with the traverse plane in anterior region. current(0degree)
-			*/
-			//			flexion_angle = 58.328 - flexion_angle;
+			
 
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
@@ -23294,11 +23248,7 @@ namespace piper {
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
 
-			/**
-			* In full GHBMC Model initial angle of foot is 0 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which foot makes with the traverse plane in anterior region. current(0degree)
-			*/
-			//			flexion_angle = 58.328 - flexion_angle;
+			
 
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
@@ -23582,11 +23532,7 @@ namespace piper {
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
 
-			/**
-			* In full GHBMC Model initial angle of foot is 0 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which foot makes with the traverse plane in anterior region. current(0degree)
-			*/
-			//			flexion_angle = 58.328 - flexion_angle;
+			
 
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;
@@ -23891,11 +23837,7 @@ namespace piper {
 			tangent2_node->setCoord(diffx, diffy, diffz);
 
 
-			/**
-			* In full GHBMC Model initial angle of foot is 0 degrees with respect to the traverse plane in the anterior region of Human Body.
-			* flexion angle variable is therefore the variable which denotes the aboslute angle which foot makes with the traverse plane in anterior region. current(0degree)
-			*/
-			//			flexion_angle = 58.328 - flexion_angle;
+			
 			
 			std::vector<Node> flexion_lknee_nodes;
 			std::vector<Node> flexion_lknee_nodes_final;

@@ -82,6 +82,7 @@ ModuleToolWindow {
                         }
                     }
                     Button {
+                        visible: false
                         text :"Load Spline Info"
                         onClicked: {
                             openContourDialog.open()
@@ -628,23 +629,23 @@ ModuleToolWindow {
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
                                 root.functionTag = 2
                                 myContourDeformation.generateContBusyIndicator(1);
-                                if( jointComboBox.currentText == "Hip" || (useTargetSwitch.checked==true && generateFullBodyContours.joint ==3) ){
-                                    if(root.contoursLoaded === false){
-                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours and click on \"Generate contours\" button again"
-                                        messageDialog.visible = true
-                                    }else if(myContourDeformation.ui_getHipProcess()==true){
-                                        messageDialog.text = "Hip positioning is not possible now."
-                                        messageDialog.visible = true
-                                    }else{
-                                        deformContoursButton.enabled = true
-                                        if(useTargetSwitch.checked==true)
-                                            generateFullBodyContours.enabled = false
-                                    }
-                                } else{
+//                                if( jointComboBox.currentText == "Hip" || (useTargetSwitch.checked==true && generateFullBodyContours.joint ==3) ){
+//                                    if(root.contoursLoaded === false){
+//                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours and click on \"Generate contours\" button again"
+//                                        messageDialog.visible = true
+//                                    }else if(myContourDeformation.ui_getHipProcess()==true){
+//                                        messageDialog.text = "Hip positioning is not possible now."
+//                                        messageDialog.visible = true
+//                                    }else{
+//                                        deformContoursButton.enabled = true
+//                                        if(useTargetSwitch.checked==true)
+//                                            generateFullBodyContours.enabled = false
+//                                    }
+//                                } else{
                                     deformContoursButton.enabled = true
                                     if(useTargetSwitch.checked==true)
                                         generateFullBodyContours.enabled = false
-                                }
+//                                }
 
                         }
                       }
@@ -940,7 +941,7 @@ ModuleToolWindow {
             }
         }
         GroupBoxNoTitle{
-            //visible: false
+            visible: false
             ColumnLayout{
                 anchors.centerIn: parent
                     Button{
