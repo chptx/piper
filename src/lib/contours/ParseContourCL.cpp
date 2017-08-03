@@ -24,10 +24,6 @@
 *******************************************************************************/
 #include "ParseContourCL.h"
 
-
-#ifndef XMLCheckResult
-#define XMLCheckResult(a_eResult) if (a_eResult != XML_SUCCESS) { printf("Error: %i\n", a_eResult); return a_eResult; }
-#endif
 using namespace tinyxml2;
 
 using namespace std;
@@ -43,7 +39,7 @@ namespace piper {
 		}
 
 
-		bool  ParseContourCL::skeleParse(tinyxml2::XMLElement* element, ContourCLj* temprj, hbm::Metadata& c_meta){
+        tinyxml2::XMLError ParseContourCL::skeleParse(tinyxml2::XMLElement* element, ContourCLj* temprj, hbm::Metadata& c_meta){
 
 			cout << "internal func starts" << endl;
 
@@ -79,11 +75,7 @@ namespace piper {
 			}
 
 			element1 = element->FirstChildElement("joint");
-
-
-
-
-
+            
 			while (element1 != nullptr){
 				cout << element1->Attribute("name");
 				jtname = element1->Attribute("name");
@@ -101,15 +93,15 @@ namespace piper {
 
 				tempbr->addChildJoint(tempj);
 				tempj->setParentBodyRegion(tempbr);
-				bool k = skeleParse(element2, tempj, c_meta);
-				if (k != true){
-					return false;
-				}
+                tinyxml2::XMLError eResult = skeleParse(element2, tempj, c_meta);
+                if (eResult != tinyxml2::XML_SUCCESS){
+                    return eResult;
+                }
 				element1 = element1->NextSiblingElement("joint");
 			}
 
 
-			return true;
+			return tinyxml2::XML_SUCCESS;
 		}
 
 		ContourCLbr* ParseContourCL::parseSkeleInfo(tinyxml2::XMLElement * element){
@@ -165,18 +157,15 @@ namespace piper {
 			}
 			return tempbr;
 		}
-
-
-
-
-		bool ParseContourCL::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
+        
+        tinyxml2::XMLError ParseContourCL::readSkeletonXml(FEModel& c_fem, hbm::Metadata& c_meta){
 
 			c_meta.ctrl_line.root = NULL;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile("testxml.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
-				return false;
+                return eResult;
 			}
 
 			XMLNode * pRoot = xmldoc.FirstChild();
@@ -191,15 +180,17 @@ namespace piper {
 			}
 
 			ContourCLj* temprj = new  ContourCLj;
-			bool k = skeleParse(pElement, temprj, c_meta);
+            eResult = skeleParse(pElement, temprj, c_meta);
+            if (eResult != tinyxml2::XML_SUCCESS){
+                return eResult;
+            }
 
 			c_meta.ctrl_line.printSkele();
 
-			//cout << "hey" << endl;
-			return k;
+            return XML_SUCCESS;
 		}
 
-		bool ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
+        tinyxml2::XMLError ParseContourCL::populateInfo(tinyxml2::XMLElement* element, hbm::Metadata& c_meta, hbm::FEModel& c_fem, ContourCLj* tj = NULL){
 
 			ContourCLbr* tempbr = new ContourCLbr;
 			if (tj != NULL){
@@ -229,7 +220,7 @@ namespace piper {
 			vector<string> dofb_info;
 			vector<string> dofc_info;
 			string joint_type;
-			std::vector<string> taxis_info;
+			vector<string> taxis_info;
 
 			std::map<std::string, std::map<std::string, std::string>> dimensions;
 
@@ -1536,68 +1527,57 @@ namespace piper {
 				//std::cout << "\n 8";
 
 
-				bool k = populateInfo(element2, c_meta, c_fem, tempj);
-				if (k != true){
-					return false;
-				}
+                tinyxml2::XMLError eResult = populateInfo(element2, c_meta, c_fem, tempj);
+                if (eResult != tinyxml2::XML_SUCCESS){
+                    return eResult;
+                }
 				//std::cout << "\n 9";
 				element1 = element1->NextSiblingElement("joint");
 			}
 
-
-			return true;
+            return tinyxml2::XML_SUCCESS;
 		}
-
-
-		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
+        
+        tinyxml2::XMLError ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta){
 			c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile("contourCL.xml");
 			if (eResult != tinyxml2::XML_SUCCESS){
-				return false;
+                return eResult;
 			}
 
-			XMLNode * pRoot = xmldoc.FirstChild();
+            XMLNode * pRoot = xmldoc.FirstChildElement("hbmSkeleton");
 			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;
 			}
-
 
 			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
 			if (pElement == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-			bool k = populateInfo(pElement, c_meta, c_fem);
-
-			return k;
+            return populateInfo(pElement, c_meta, c_fem);
 		}
 
-		bool ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
+        tinyxml2::XMLError ParseContourCL::readContourCLxml(FEModel& c_fem, hbm::Metadata& c_meta, const char* file){
 			c_meta.ctrl_line.root = nullptr;
 			tinyxml2::XMLDocument xmldoc;
 
 			tinyxml2::XMLError eResult = xmldoc.LoadFile(file);
 			if (eResult != tinyxml2::XML_SUCCESS){
-				return false;
+                return eResult;
 			}
 
-			XMLNode * pRoot = xmldoc.FirstChild();
+			XMLNode * pRoot = xmldoc.FirstChildElement("hbmSkeleton");
 			if (pRoot == nullptr){
 				return XML_ERROR_FILE_READ_ERROR;
 			}
-
 
 			XMLElement * pElement = pRoot->FirstChildElement("bodyregion");
 			if (pElement == nullptr){
 				return XML_ERROR_PARSING_ELEMENT;
 			}
-			bool k = populateInfo(pElement, c_meta, c_fem);
-
-			return k;
+            return populateInfo(pElement, c_meta, c_fem);
 		}
-
-
-
 	}
 }

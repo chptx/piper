@@ -54,16 +54,16 @@ namespace piper {
 
 			ProcessingFunc process_func;
 			ComputeTarget comptargets;
-            bool readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
+            tinyxml2::XMLError readSkeletonXml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
-			bool skeleParse(tinyxml2::XMLElement*, hbm::ContourCLj*, hbm::Metadata& c_meta);
+            tinyxml2::XMLError skeleParse(tinyxml2::XMLElement*, hbm::ContourCLj*, hbm::Metadata& c_meta);
 
 			hbm::ContourCLbr* parseSkeleInfo(tinyxml2::XMLElement*);
 
-			bool readContourCLxml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
-			bool readContourCLxml(hbm::FEModel& c_fem, hbm::Metadata& c_meta, const char* file);
+            tinyxml2::XMLError readContourCLxml(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
+            tinyxml2::XMLError readContourCLxml(hbm::FEModel& c_fem, hbm::Metadata& c_meta, const char* file);
 
-			bool populateInfo(tinyxml2::XMLElement*, hbm::Metadata& c_meta, hbm::FEModel& c_fem, hbm::ContourCLj*);                
+            tinyxml2::XMLError populateInfo(tinyxml2::XMLElement*, hbm::Metadata& c_meta, hbm::FEModel& c_fem, hbm::ContourCLj*);
     };
 	}
 }

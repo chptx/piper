@@ -328,7 +328,7 @@ end
 %
 % 1. LOAD THE (MESHES) CONFIGURATIONS
 % ======================================
-% % addpath([databaseDir,'/Tools']);
+% % addpath([databaseDir,filesep,'Tools']);
 %
 if isOctave
     if ~existPackage('io')
@@ -398,7 +398,7 @@ end
 %
 indexBPGroup=1:length(modelBP);
 % Split indices are regrouped if the BP's are parts of subconfigurations,
-%        i.e. sets of body parts that are threated as a single entity 
+%        i.e. sets of body parts that are treated as a single entity 
 %        during alignment.
 for i=1:length(modelBP)
     if linkedGroupBP(i)
@@ -413,7 +413,23 @@ splitIndexGroup=I(splitIndex);
     XP,gammaShift,Gamma,beta,converged,iter,G,Gprec,C]=...
     shapeModel(X,splitIndexGroup,maxIter,toler,tolerVar,...
     centered,verbose,partial);
+% ------
+% output gammaShift, Gamma, and beta for the modelBP distribution (rather
+%       than for the linked groups of BP)
+gammaShiftModel=zeros(size(gammaShift,1),size(gammaShift,2),length(modelBP));
+GammaModel=zeros(size(Gamma,1),size(Gamma,2),size(Gamma,3),length(modelBP));
+betaModel=zeros(size(beta,1),length(modelBP));
+for j=1:length(modelBP)
+    gammaShiftModel(:,:,j)=gammaShift(:,:,I(j));
+    GammaModel(:,:,:,j)=Gamma(:,:,:,I(j));
+    betaModel(:,j)=beta(:,I(j));    
+end
 %
+gammaShift=gammaShiftModel;
+Gamma=GammaModel;
+beta=betaModel;
+%
+% ------
 if verbose
     disp('Results are Xmu for the mean shape, P for the variance modes,')
     disp('Sigma_hat for the standard deviation - i.e. square root of')

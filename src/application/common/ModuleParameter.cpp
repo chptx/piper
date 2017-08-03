@@ -28,6 +28,7 @@
 
 #include <stdexcept>
 #include <cassert>
+#include <cmath>
 
 namespace piper {
 

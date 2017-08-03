@@ -124,7 +124,6 @@ void Project::read(std::string const& projectFile)
     m_target.convertToUnit(model().metadata().ageUnit());
 
     // BodySectionDimension
-    m_anthropomodel.clearAnthropoModel();
     m_anthropomodel.parseXml(project.RootElement(), m_anthropomodel);
 
     // modules parameters

@@ -96,8 +96,13 @@ t(:)=1:c;
 
 %now we have to keep unique points from vertex
 % CL - change below
-% [p,i,j]=unique(v,'rows','stable'); %now v=p(j) p=v(i);
-[p,i,j]=unique(v,'rows');
+isOctave = exist('OCTAVE_VERSION', 'builtin') ~= 0;
+if isOctave
+    [p,i,j]=unique(v,'rows','first');
+else
+    % [p,i,j]=unique(v,'rows','stable'); %now v=p(j) p=v(i);
+    [p,i,j]=unique(v,'rows');
+end
 %
 [~,ind]=sort(i);
 p=p(ind,:);  % "PSTAR"

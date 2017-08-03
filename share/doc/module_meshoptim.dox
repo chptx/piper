@@ -172,6 +172,8 @@ The slider below allows to set some overlap between those split boxes. This was 
 \image latex meshoptimKrigInBox.png "Kriging in a box GUI" width=0.8\textwidth
 
 \subsection meshoptimTranssmoothingMoveAvg Transformation smoothing by moving average
+WARNING - This method has not been tested thoroughly yet (as of version 1.0.0), it might not work as expected in some cases.
+\n
 This method smooths directly the displacement of each point that was imposed by the transformation. Points that belong to entities selected as targets are not smoothed. For each other point, a specified number of nearest neighbors (based on the source positions) is found. Then, an average displacement within this neighborhood is computed and the current displacement of the point is replaced by this average. This is done in several iterations. Figure \ref VII "Moving average GUI" shows the parameters that can be set:\n
 - Maximum iterations: how many iterations of the displacement smoothing will be performed. Note that in conjuction with the automatic stopping (see below), less than this maximum can in theory be made.
 - Number of neighbours: the number of closest points that are used when computing the average displacement.

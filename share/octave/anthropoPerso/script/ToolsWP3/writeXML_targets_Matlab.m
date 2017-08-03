@@ -30,7 +30,7 @@ function writeXML_targets_Matlab(targetfile,xs,xuheadings,ys,yuheadings,ANSURdir
 %         <name>ANSUR_CODE_NAME</name>
 %         <units length="m" />
 %         <value>300</value>
-%         <posture type=â€sittingâ€ />
+%         <posture type=”sitting” />
 % </targetList>
 % </piper-target>
 %

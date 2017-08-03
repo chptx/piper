@@ -45,15 +45,23 @@
 load(filenameRegression)
 %
 XUheadings=regression.XUheadings;
+YUheadings=regression.YUheadings;
 %
 nX=length(XUheadings);
+nY=length(YUheadings);
 %
-A=cell(nX,1);
+A=cell(nX+nY,3);
 %
-
+A(:,1)={'RegressionInformation'}
+A(1:nX,2)={'Predictor'};
+A(nX+1:nX+nY,2)={'MeasurementOfInterest'};
 %
 for j=1:nX
-    A(j,1)=XUheadings(j);
+    A(j,3)=XUheadings(j);
+end
+%
+for j=1:nY
+    A(j+nX,3)=YUheadings(j);
 end
 %
 myCSVwrite(filenameInfo,A,{});

@@ -33,7 +33,7 @@ import VtkQuick 1.0
 
 ModuleToolWindow 
 {
-    title: "Smooth transformation using local average"
+    title: "Smooth transformation using local average - EXPERIMENTAL"
     width : childrenRect.width + widthMargin
     height : childrenRect.height + heightMargin
     property MeshOptimizing myMeshoptimizingSurfSmooth

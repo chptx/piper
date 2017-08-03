@@ -34,14 +34,18 @@ if nargin>=2
     addpath([CodeDir,filesep,'ToolsWP3'])
 end
 %
+% ==============================================================================
 % 1) Load the input and parameter data
+% -------------------------------------
 if nargin>1
     Input=loadAnthropoInputCSV(inputFile,CodeDir);
 else
     Input=loadAnthropoInputCSV(inputFile);
 end
 %
+% ==============================================================================
 % 2) Assign the paths and parameters
+% -----------------------------------
 if ~isfield(Input,'CodeDir')
     error('Please indicate the location of the code')
 end
@@ -79,7 +83,50 @@ end
 %
 addpathPerso;
 %
+% - non directory parameters...
+if ~isfield(Input,'useLandmarks')
+    % default value
+    Input.useLandmarks=0;
+end
+%
+initParamPerso('useLandmarks',Input.useLandmarks);
+%
+%  
+%  SSM and optimisation parameters...
+% =====================================
+%  These should ideally be passed as parameters in the Input file
+%     (otherwise, default values are used)
+if ~isfield(Input,'SSM_maxIter')
+    % default value
+    Input.SSM_maxIter=20;
+end
+%
+initParamPerso('SSM_maxIter',Input.SSM_maxIter);
+%
+if ~isfield(Input,'SSM_toler')
+    % default value
+    Input.SSM_toler=1e-6;
+end
+%
+initParamPerso('SSM_toler',Input.SSM_toler);
+%
+if ~isfield(Input,'SSM_scaleCirc')
+    % default value
+    Input.SSM_scaleCirc=1;
+end
+%
+initParamPerso('SSM_scaleCirc',Input.SSM_scaleCirc);
+%
+if ~isfield(Input,'SSM_scaleXP')
+    % default value
+    Input.SSM_scaleXP=1/1000;
+end
+%
+initParamPerso('SSM_scaleXP',Input.SSM_scaleXP);
+%
+% ==============================================================================
 % 3) Evaluate or load the regression
+% -----------------------------------
 %   (The regression is chosen to be evaluated if predictors are given;
 %    It is otherwise chosen to be loaded if RegressionMatFilename is
 %                 specified)
@@ -95,9 +142,35 @@ if isfield(Input,'Predictor')
                       ~strcmp(Input.MeasurementOfInterest,predictor));
     end    
     %
-    % predictors - Measurements of interest
+    % Requested predictors - Measurements of interest
     requestX=Input.Predictor;
     requestY=Input.MeasurementOfInterest;
+    % ... and information about their internal flag (if they should be exported
+    %                      as target or not) 
+    % 
+    % INTERNAL FLAGS are handled this way:
+    % --------------------------------------
+    %    They are stored as an array "internalU" related to the measurements
+    %    "requestU".  Those are stored in the generated regression as
+    %    regression.requestU and regression.internalU...
+    %    Any flag InternalU(j)=1 means that the measurement variable 
+    %    requestU{j} should not be exported in the target files...
+    %    By default, every measurement is exported in the target file.
+    %    Internal usage is thus:
+    %        - the values of requestU and internalU are read below
+    %        - they are only saved when the regression is 
+    %           generated;
+    %        - they are only used when the target file is written
+    %    
+    if isfield(Input,'Predictor_InternalFlag')
+        internalX=Input.Predictor_InternalFlag;
+    end
+    if isfield(Input,'MOI_InternalFlag')
+        internalY=Input.MOI_InternalFlag;
+    end
+    %
+    requestU=[requestX,requestY];
+    internalU=[internalX,internalY];
     %
     if ~isfield(Input,'Population')
         error('Unspecified population for generating the regression')
@@ -123,15 +196,24 @@ if isfield(Input,'Predictor')
     end
     requestC=unique(requestC);
     %
+    % 3.1.1 Evaluate the regression
+    % ------------------------------
     databaseDir=paramPerso('databaseDir');
     labelPRRun='PRRun';
     saveResults=0;
     RegressionDir=paramPerso('RegressionDir');
+    useLandmarks=paramPerso('useLandmarks');
     regression=persoAnthropo_WP3(...
         databaseDir,Input.AnthropometricDataset,...
         sourceBin,targetBin,requestX,requestY,requestC,...
-        labelPRRun,saveResults,RegressionDir);
+        labelPRRun,saveResults,RegressionDir,useLandmarks);
     %
+    % -> Internal flags...
+    regression.requestU=requestU;
+    regression.internalU=internalU;    
+    %
+    % 3.1.2 Save the regression
+    % --------------------------
     if isfield(Input,'RegressionMatFilename')
         RegressionDir=paramPerso('RegressionDir');
         save(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
@@ -143,14 +225,19 @@ if isfield(Input,'Predictor')
     end
     %
 elseif isfield(Input,'RegressionMatFilename')
+    % 3.2 Load the regression
+    % ------------------------
     RegressionDir=paramPerso('RegressionDir');
     load(strcat(RegressionDir,filesep,Input.RegressionMatFilename),'regression','-mat');
 end
 %
+% ==============================================================================
 % 4) Sample subjects measurements from the regression
+% ----------------------------------------------------
 %   (the regression may have been generated in a previous run)
 %
-% 4.1 reference file information for exporting 
+% 4.1 reference file information for exporting
+% --------------------------------------------- 
 if strcmp(regression.originalDatabase,'SNYDER')
             referenceFilename=[paramPerso('SNYDERdir'),filesep,...
                 'Reference_snyder_withBMI.csv'];
@@ -165,8 +252,11 @@ elseif strcmp(regression.originalDatabase,'CCTANTHRO')
             referenceHeading='Reference Code, CCTANTHRO17';
 else
     error(['Currently unsupported target export for database ',...
-                                     regression.originalDatabase]);end
+                                     regression.originalDatabase]);
+end
 %
+% 4.2 sort out different types of sampling
+% ----------------------------------------- 
 if isfield(Input,'SampleOutputType')
     if ~exist('regression','var')
         error('A regression to sample from is not defined')
@@ -178,7 +268,8 @@ if isfield(Input,'SampleOutputType')
         error('Please define the regression sampling input type')
     end
     %
-    % First organise the input
+    % 4.2.1 First organise the input
+    % -------------------------------
     fixedPredictor=0;
     sampledPredictor=0;
     if strcmp(Input.SampleInputType,'FixedPredictor')
@@ -244,6 +335,8 @@ if isfield(Input,'SampleOutputType')
 %   ---------------------------------------
     Xsheadings=XNames;
 %   %
+    % 4.2.2 Then, organise the output
+    % --------------------------------
     meanOnly=0;
     sampledOutput=0;
     if find(strcmp(Input.SampleOutputType,'MeanOnly'))
@@ -281,15 +374,38 @@ if isfield(Input,'SampleOutputType')
         SampleSampledOutputXMLFilename=Input.SampleSampledOutputXMLFilename;
     end
     %
+    if ~isfield(regression,'requestU')
+       requestU=cell(1,0);
+    else
+       requestU=regression.requestU;
+    end
+    if ~isfield(regression,'internalU')
+       internalU=zeros(size(requestU));   
+    else
+       internalU=regression.internalU;
+    end
+    %
+    % 4.3 Generate samples and save them in target files
+    % ---------------------------------------------------
     if fixedPredictor
         %
         if meanOnly
             [Ys,Ysheadings]=sampleRegression_Slaves(regression,Xs,...
                 Xsheadings,meanOnly);
+            isCoord=zeros(size(Ysheadings));
+            for j=1:length(Ysheadings)
+                if strcmp(Ysheadings{j}(end-1:end),'_x')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_y')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_z')
+                   isCoord(j)=1;
+                end
+            end                
             if size(Ys,1)>1
-               negSamples=find(min(Ys,[],2)<0);
+               negSamples=find(min(Ys(:,~isCoord),[],2)<0);
             else
-               negSamples=find(Ys<0);
+               negSamples=find(Ys(~isCoord)<0);
             end
 % %             while ~isempty(negSamples)
             if ~isempty(negSamples)
@@ -302,10 +418,12 @@ if isfield(Input,'SampleOutputType')
             %     measurements
             U=[Xs,Ys];
             Uheadings=[XNames,Ysheadings];
+            
             writeXML_targetsAnthro([SampleDir,filesep,...
                 SampleMeanOnlyXMLFilename],U,Uheadings,...
                 regression.originalDatabase,...
-                referenceFilename,referenceHeading);
+                referenceFilename,referenceHeading,...
+                requestU,internalU);
             %
         end
         %
@@ -315,9 +433,19 @@ if isfield(Input,'SampleOutputType')
             %
             inputXs=ones(NbOutputSamples,1)*Xs;
             [Ys,Ysheadings]=sampleRegression_Slaves(regression,...
-                inputXs,Xsheadings,0);            
+                inputXs,Xsheadings,0); 
+            isCoord=zeros(size(Ysheadings));
+            for j=1:length(Ysheadings)
+                if strcmp(Ysheadings{j}(end-1:end),'_x')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_y')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_z')
+                   isCoord(j)=1;
+                end
+            end                            
             % 
-            negSamples=find(min(Ys,[],2)<0);
+            negSamples=find(min(Ys(:,~isCoord),[],2)<0);
             warningIssued=0;
             while ~isempty(negSamples)
                 if ~warningIssued
@@ -325,9 +453,10 @@ if isfield(Input,'SampleOutputType')
                     warningIssued=1;
                 end
                 %
-                [Ys(negSamples,:)]=sampleRegression_Slaves(regression,...
+                [Ys(negSamples,:)]=...
+                    sampleRegression_Slaves(regression,...
                     inputXs(negSamples,:),Xsheadings,0);
-                negSamples=find(min(Ys,[],2)<0);
+                negSamples=find(min(Ys(:,~isCoord),[],2)<0);
             end
             % Predictors and samples regrouped in a single set of
             %     measurements
@@ -342,14 +471,16 @@ if isfield(Input,'SampleOutputType')
                     writeXML_targetsAnthro([SampleDir,filesep,...
                       SampleFilenameNbOj],U(j,:),Uheadings,...
                       regression.originalDatabase,...
-                      referenceFilename,referenceHeading);
+                      referenceFilename,referenceHeading,...
+                      requestU,internalU);
                     
                 end
             else
                 writeXML_targetsAnthro([SampleDir,filesep,...
                     SampleSampledOutputXMLFilename],U,Uheadings,...
                     regression.originalDatabase,...
-                    referenceFilename,referenceHeading);
+                    referenceFilename,referenceHeading,...
+                    requestU,internalU);
             end
             %
         end
@@ -360,7 +491,17 @@ if isfield(Input,'SampleOutputType')
             NbInputSamples=str2double(Input.NbInputSamples);
             [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
                 regression,Xref,Xsheadings,NbInputSamples,meanOnly);
-            negSamples=find(min([Ys,Xs],[],2)<0);
+            isCoord=zeros(size(Ysheadings));
+            for j=1:length(Ysheadings)
+                if strcmp(Ysheadings{j}(end-1:end),'_x')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_y')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_z')
+                   isCoord(j)=1;
+                end
+            end                
+            negSamples=find(min([Ys(:,~isCoord),Xs],[],2)<0);
             warningIssued=0;
             while ~isempty(negSamples)
                 if ~warningIssued
@@ -370,7 +511,7 @@ if isfield(Input,'SampleOutputType')
                 [Ys(negSamples,:),~,Xs(negSamples,:)]=...
                 sampleRegression_XrefNormal_Slaves(...
                 regression,Xref,Xsheadings,length(negSamples),meanOnly);
-                negSamples=find(min([Ys,Xs],[],2)<0);
+                negSamples=find(min([Ys(:,~isCoord),Xs],[],2)<0);
             end
             % Predictors and samples regrouped in a single set of
             %     measurements
@@ -383,14 +524,16 @@ if isfield(Input,'SampleOutputType')
                     writeXML_targetsAnthro([SampleDir,filesep,...
                       SampleFilenameNbIj],U(j,:),Uheadings,...
                       regression.originalDatabase,...
-                      referenceFilename,referenceHeading);
+                      referenceFilename,referenceHeading,...
+                      requestU,internalU);
                 end                    %
                 
             else
                 writeXML_targetsAnthro([SampleDir,filesep,...
                     SampleMeanOnlyXMLFilename],U,Uheadings,...
                     regression.originalDatabase,...
-                    referenceFilename,referenceHeading);
+                    referenceFilename,referenceHeading,...
+                    requestU,internalU);
             end
             %
         end
@@ -403,7 +546,17 @@ if isfield(Input,'SampleOutputType')
             Nsamples=NbInputSamples*NbOutputSamples;
             [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
                 regression,Xref,Xsheadings,Nsamples,0);
-            negSamples=find(min([Ys,Xs],[],2)<0);
+            isCoord=zeros(size(Ysheadings));
+            for j=1:length(Ysheadings)
+                if strcmp(Ysheadings{j}(end-1:end),'_x')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_y')
+                   isCoord(j)=1;
+                elseif strcmp(Ysheadings{j}(end-1:end),'_z')
+                   isCoord(j)=1;
+                end
+            end                
+            negSamples=find(min([Ys(:,~isCoord),Xs],[],2)<0);
             warningIssued=0;
             while ~isempty(negSamples)
                 if ~warningIssued
@@ -413,7 +566,7 @@ if isfield(Input,'SampleOutputType')
                [Ys(negSamples,:),~,Xs(negSamples,:)]=...
                      sampleRegression_XrefNormal_Slaves(...
                 regression,Xref,Xsheadings,length(negSamples),0);
-                negSamples=find(min([Ys,Xs],[],2)<0);
+                negSamples=find(min([Ys(:,~isCoord),Xs],[],2)<0);
             end            
             % Predictors and samples regrouped in a single set of
             %     measurements
@@ -426,13 +579,15 @@ if isfield(Input,'SampleOutputType')
                     writeXML_targetsAnthro([SampleDir,filesep,...
                       SampleFilenameNbIOj],U(j,:),Uheadings,...
                       regression.originalDatabase,...
-                      referenceFilename,referenceHeading);
+                      referenceFilename,referenceHeading,...
+                      requestU,internalU);
                 end
             else
                 writeXML_targetsAnthro([SampleDir,filesep,...
                     SampleSampledOutputXMLFilename],U,Uheadings,...
                     regression.originalDatabase,...
-                    referenceFilename,referenceHeading);
+                    referenceFilename,referenceHeading,...
+                    requestU,internalU);
             end
         end
         %

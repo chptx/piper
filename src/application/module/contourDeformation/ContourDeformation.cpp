@@ -3137,31 +3137,33 @@ namespace piper {
 
 		}
 
-		void  ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){
+		bool ContourDeformation::ui_loadContourCLXml(const QUrl& modelFile){
 			m_meta.ctrl_line.undefinedCLElements.clear();
 			std::string file = modelFile.toLocalFile().toStdString();
 			pskeleton = ContourGen::getInstance();
 			pskeleton->Init();  // set display mode and refresh actors
 			//Context::instance().performAsynchronousOperation(std::bind(&AnthropometryModule::doCreateTargets, this, userInputArray), false, false, false, false, false);
 			if (main_repo.is_file_exist(file.c_str())){
-				if (pskeleton->ReadContourCL(file) == true)
+                if (pskeleton->ReadContourCL(file) == tinyxml2::XML_SUCCESS)
 				{
 					pskeleton->ComputeSkeleton();
 					//Mark All regions as unprocessed when contours are loaded
 					//                    m_tsynth.markUnprocessed(m_meta.ctrl_line.root);
 				}
-				else
-					pCritical() << "file parsing error";
-
+                else
+                {
+                    pCritical() << "file parsing error";
+                    return false;
+                }
 			}
 			else{
 				pCritical() << "file does not exist";
+                return false;
 			}
 
 			if (m_meta.hasEntity("Skin_of_neck") && m_meta.hasEntity("Skin_of_head"))
 				createSkinHeadNeck();
-
-
+            return true;
 		}
 
 		void ContourDeformation::ui_loadAnthropometicTargetFile(const QUrl& modelFile){

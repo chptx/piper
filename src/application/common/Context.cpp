@@ -351,16 +351,17 @@ namespace piper {
 		//        else {
 		//            // TODO find a way to ask the windowing system to raise the assistant window above other windows
 		//        }
-		QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/html/index.html");
-		if (!QDesktopServices::openUrl(docUrl))
-			pWarning() << "Documentation is not found, check your installation";
+        QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/html/index.html");
+        docUrl = QUrl::fromLocalFile(docUrl.toString(QUrl::NormalizePathSegments));
+        if (!QDesktopServices::openUrl(docUrl))
+            pWarning() << "Documentation was not found in " << docUrl.toString() << ", check your installation";
 	}
 
     void Context::showUserGuidePDF() {
-
         QUrl docUrl(QCoreApplication::applicationDirPath() + "/../share/doc/user-guide.pdf");
+        docUrl = QUrl::fromLocalFile(docUrl.toString(QUrl::NormalizePathSegments));
         if (!QDesktopServices::openUrl(docUrl))
-            pWarning() << "Documentation is not found, check your installation";
+            pWarning() << "Documentation was not found in " << docUrl.toString() << ", check your installation";
     }
 
 	void Context::newEmptyProject()

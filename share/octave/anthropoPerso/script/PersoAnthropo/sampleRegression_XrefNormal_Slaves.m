@@ -20,16 +20,13 @@
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 % 
 function [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
-               regression,Xref,Xsheadings,Nsamples,averageOnly,mixNonSig)
+               regression,Xref,Xsheadings,Nsamples,averageOnly)
 %
 % function [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(regression,Xref,...
 %                                   Xsheadings,Nsamples);
 %
 % function [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
 %              regression,Xref,Xsheadings,Nsamples,averageOnly);
-%
-% function [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
-%              regression,Xref,Xsheadings,Nsamples,averageOnly,mixNonSig);
 %
 % Sampling of measurements for sampled random values of predictors,
 %   following regression information.
@@ -72,10 +69,6 @@ function [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
 %
 %        - averageOnly, optional flag that indicates if the error Es are
 %            forced to be zero or not.  [default:averageOnly=0]
-%        - mixNonSig, optional flag that indicates if the columns of Qs
-%            corresponding to the principal components of Q that do not
-%            depend significantly on the predictors are sampled differently
-%            than as described above (see description of input regression).
 %
 % --------------------------------
 % Example
@@ -105,9 +98,6 @@ function [Ys,Ysheadings,Xs]=sampleRegression_XrefNormal_Slaves(...
 if nargin<5
     averageOnly=0;
 end
-if nargin<6
-    mixNonSig=0;
-end
 %
 %
 Xref_mean=mean(Xref,1);    % based on the reference population
@@ -133,7 +123,7 @@ Xs=Xs_centred+repmat(Xref_mean,Nsamples,1);
 %
 %
 [Ys,Ysheadings]=sampleRegression_Slaves(regression,Xs,Xsheadings,...
-                                  averageOnly,mixNonSig);
+                                  averageOnly);
 %
 %
 %

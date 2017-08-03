@@ -21,21 +21,38 @@
 % 
 function regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
                  sourceBin,targetBin,requestX,requestY,requestC,...
-                 labelPRRun,saveResults,resultsDir)
+                 labelRegressionRun,saveResults,resultsDir,useLandmarks,...
+                 maxIter,toler)
 %
 % function regression=persoAnthropo_WP3;
 %          regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
 %                     sourceBin,targetBin,...
 %                     requestX,requestY,requestC,...
-%                     labelPRRun,saveResults,resultsDir);
+%                     labelRegressionRun,saveResults,resultsDir,useLandmarks,...
+%                     maxIter,toler);
 %
-% Application of Parkinson & Reed's approach (script "ParkinsonReed.m")
-%      for personalisation of anthropometric measurements using 
-%      one or more datasets, specified in Ldatasets, to personalise 
-%      the WP3 existing FE model.
+% Generate a PIPER regression, based on anthropometric data, using 
+%      one dataset, specified in Ldatasets, to personalise 
+%      the WP3 existing FE model... A single dataset at a time is currently
+%      supported.
 %
 % The anthropometric measurements are generated in terms of a few 
-%      predictors/descriptors, based on a multiple regression model.
+%      predictors/descriptors.
+%
+% Landmarks and associated measurements can also be considered, if useLandmarks.
+% Dependening on that, one or another approach is used to generate the 
+% regression.
+% 
+% => If NOT useLandmarks...
+% Parkinson & Reed's approach (script "ParkinsonReed.m") is applied, and
+%     the regression is based on a multiple regression model, for each of the
+%     principal components of the output, i.e. measurement of interest, data.
+%
+% => If useLandmarks...
+% A PCA is first evaluated for the whole data, input and output.  A constrained
+%     optimisation approach is then used to match the desired values of the 
+%     predictors, only for a few main PC modes.  (This is currently only
+%     supported for the older PMHS subjects dataset, CCTANTHRO.) 
 %
 % The regression is built from a virtual population, whose composition 
 %      is defined by the user, in terms of a number of 
@@ -70,7 +87,7 @@ function regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
 %           by requestX and the measurements of interest specified by 
 %           requestY.  This is a structure that contains the following 
 %           fields:
-%                regression.label, label of the run, see input labelPRRun
+%                regression.label, label of the run, see input labelRegressionRun
 %                regression.approach, version of the algorithm used
 %                regression.originalDatabase, label of the anthropometric 
 %                          database used 
@@ -117,11 +134,20 @@ function regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
 %              criteria.  
 %              RequestC must include the criteria used to define
 %              the population.  
-%         - labelPRRun, a (user defined) label for the analysis run.
+%         - labelRegressionRun, a (user defined) label for the analysis run.
 %         - saveResults, tag that indicates if the evaluated regression is 
-%              saved as a mat file named ['regression_',labelPRRun,'.mat']
+%              saved as a mat file named ['regression_',labelRegressionRun,'.mat']
 %         - resultsDir, directory in which the mat file containing the 
 %              regression information is saved. 
+%         - useLandmarks, flag that indicates if bone landmarks are to be
+%              used in conjunction with anthropometric measurements.  This is
+%              only supported for the CCTanthro dataset of older subjects.
+%              [default=No]
+%         - maxIter, maximum number of iterations; [default=20]
+%         - toler, relative difference between the Procrustes sums of
+%               squares during iterations, used as tolerance criteria
+%               to stop iterations, both during the rotations -step 2-
+%               and scaling -step3-; [default=1e-6]
 %
 % Version 1.0 (based on "runParkinsonReed")
 %
@@ -210,7 +236,7 @@ function regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
 %
 % % c) label for the regression and storage info
 % % --------------------------------------------
-% labelPRRun='demoPersoAnthroWP3';
+% labelRegressionRun='demoPersoAnthroWP3';
 % saveResults=1;
 % resultsDir='Results';
 %
@@ -268,7 +294,7 @@ function regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
 %  regression=persoAnthropo_WP3(databaseDir,Ldatasets,...
 %                     sourceBin,targetBin,...
 %                     requestX,requestY,requestC,...
-%                     labelPRRun,saveResults,resultsDir);
+%                     labelRegressionRun,saveResults,resultsDir);
 % % ---------------------
 % Ref [1] 1988 ANTHROPOMETRIC SURVEY U.S. ARMY - FEMALE WORKING DATA BASE
 %
@@ -292,7 +318,11 @@ end
 %
 if nargin<8
     % Label to the run for the identification of analysis and output...
-    labelPRRun='PRRun';
+    if ~useLandmarks
+        labelRegressionRun='PRRun';
+    else
+        labelRegressionRun='OptiRun_withLandmarks';
+    end
 end
 if nargin<9
     saveResults=0;
@@ -304,6 +334,34 @@ if nargin<10
         initParamPerso('resultsDir',resultsDir);
     end
 end
+if nargin<11
+    [useLandmarks,errorCode,~]=paramPerso('useLandmarks');
+    if errorCode
+        useLandmarks='0';
+        initParamPerso('useLandmarks',useLandmarks);
+    end
+end
+%
+if ~useLandmarks
+    regressionApproach='multiLinear';
+else
+    regressionApproach='constrainedOptimisation';
+end
+%
+if nargin<13
+    toler=paramPerso('SSM_toler');
+    if isempty(toler)
+        toler=1e-6;
+    end
+end
+%
+if nargin<12
+    maxIter=paramPerso('SSM_maxIter');
+    if isempty(maxIter)
+        maxIter=20;
+    end
+end
+%
 % 1) load source data
 % --------------------
 % load anthropometric data
@@ -354,6 +412,15 @@ end
 % --------------------------------------------------------------
 % (1. select and extract requested data; 2. put it in "X,Y,C" format ,i.e.
 %    in the format of a list of predictors, measurements and criteria.)
+if useLandmarks
+    % make sure that the subject numbers/ID are kept for matching the 
+    %                          landmark info
+    if useCCTANTHRO
+        requestC=myUniqueRowsStable(vertcat(requestC(:),{'Subject Number'}));
+    else
+        error('Unsupported dataset for additional landmarks')
+    end
+end
 [XU,XUheadings,YU,YUheadings,CU,CUheadings]=...
     XYCdataANTHROPO(Adata,Aheading,...
     requestX,requestY,requestC);
@@ -376,9 +443,23 @@ end
 %
 % Kept subjects are evaluated and selected after the identification of 
 %    groups below...
+%
+if useLandmarks
+    if useCCTANTHRO
+        CCTLANDMARKSdir=paramPerso('CCTLANDMARKSdir');
+        CCTCIRCUMFdir=paramPerso('CCTCIRCUMFdir');
+        [X,dataBP,landmarkCodesXRows,subjectSRNXCols,...
+        A_circ,dataBP_circ]=loadCCTANTHROlandmarks(CCTLANDMARKSdir,...
+                                                     CCTCIRCUMFdir);
+    else
+        error('The use of landmarks is only supported with CCTANTHRO')
+    end
+end
 %          
-% 3) Apply the Parkinson-Reed approach
-% -------------------------------------
+% 3) Apply the regression approach   
+% ---------------------------------
+% Parkinson-Reed approach
+% -----------------------
 % (1. generates a virtual population; 2. build a multiple regression model)
 % (New steps to work with a master set of measures of interest, together 
 %     with one or more slave sets of measures of interest.)
@@ -419,7 +500,6 @@ end
 % Generate the regression for the master group and remove subjects with values 
 %       (for this group of measurements) that are not numeric, etc. 
 %
-psig=0.05;      % threshold for significance
 %
 iGroup=1;       % master group
 referenceGroup=groupY.referenceCode(groupY.groupNo==iGroup);
@@ -442,16 +522,44 @@ for j=1:length(YUheadings)
 end
 jKeptYfields_Master=find(jKeptYfields);
 %
-[regression,~,~,~,iKeptSubjects]=...
+if ~useLandmarks
+    % ParkinsonReed
+    psig=0.05;      % threshold for significance
+    [regression,~,~,~,iKeptSubjects]=...
                   ParkinsonReed_Wrapper(XU,XUheadings,...
                   YU(:,jKeptYfields_Master),YUheadings(jKeptYfields_Master),...
-                  CU,CUheadings,targetBin,sourceBin,psig,labelPRRun,...
+                  CU,CUheadings,targetBin,sourceBin,psig,labelRegressionRun,...
                   Ldatasets);
-%
-% Update the full set of inputs and outputs, Xu, YU, CU 
-XU=XU(iKeptSubjects,:);
-YU=YU(iKeptSubjects,:);
-CU=CU(iKeptSubjects,:);
+else
+    % Adding landmark info and evaluating PC modes (for further PC score eval.)
+    if useCCTANTHRO
+        colSubjectID=find(strcmp(CUheadings,'Subject Number'));
+        if ~isempty(colSubjectID)
+            subjectSRNURows=CU(:,colSubjectID);
+            for j=1:length(subjectSRNURows)
+                subjectSRNURows{j}=num2str(subjectSRNURows{j});
+                while (length(subjectSRNURows{j})<3)
+                    subjectSRNURows{j}=strcat('0',subjectSRNURows{j});
+                end
+                subjectSRNURows{j}=strcat('LTE',subjectSRNURows{j});
+            end    
+        else
+            error('The subject ID is not identified in the ANTHROPO dataset')
+        end
+    else
+        error('Landmark anthropometric is only supported with CCTANTHRO')
+    end
+    % %     [regression,XU_out,YU_out,CU_out,iKeptSubjects]=...
+    [regression,~,~,~,iKeptSubjects]=...
+                  RegressionOpti_Wrapper(XU,XUheadings,...
+                  YU(:,jKeptYfields_Master),YUheadings(jKeptYfields_Master),...
+                  CU,CUheadings,subjectSRNURows,targetBin,sourceBin,...
+                  labelRegressionRun,Ldatasets,...                  
+                  X,dataBP,landmarkCodesXRows,subjectSRNXCols,...
+                  A_circ,dataBP_circ,...
+                  maxIter,toler);
+    %              
+end
 %
 % Loop on slaves...
 %
@@ -486,20 +594,26 @@ for iGroupMinus1=1:max(groupY.groupNo)-1
                                           XUheadings(iKeptXfields_Slave),...
                                           YUheadings(jKeptYfields_Master)];
     %
-    
-    
-    
     disp(['DEBUG/TEST: iGroup:',num2str(iGroup)])
-
-
-    
-    
-    [regression_Slave,~,~,~,iKeptSubjects]=...
-                      ParkinsonReed_Wrapper(XU_Slave,XUheadings_Slave,...
-                      YU(:,jKeptYfields_Slave),YUheadings(jKeptYfields_Slave),...
-                      CU,CUheadings,targetBin,sourceBin,psig,labelPRRun,...
-                      Ldatasets);
+    if ~useLandmarks
+       [regression_Slave,~,~,~,iKeptSubjects]=...
+                   ParkinsonReed_Wrapper(XU_Slave,XUheadings_Slave,...
+                   YU(:,jKeptYfields_Slave),YUheadings(jKeptYfields_Slave),...
+                   CU,CUheadings,targetBin,sourceBin,psig,labelRegressionRun,...
+                   Ldatasets);
     %
+    else
+    % %     [regression,XU_out,YU_out,CU_out,iKeptSubjects]=...
+       [regression,~,~,~,iKeptSubjects]=...
+                  RegressionOpti_Wrapper(XU_Slave,XUheadings_Slave,...
+                  YU(:,jKeptYfields_Slave),YUheadings(jKeptYfields_Slave),...
+                  CU,CUheadings,subjectSRNURows,targetBin,sourceBin,...
+                  labelRegressionRun,Ldatasets,...                  
+                  X,dataBP,landmarkCodesXRows,subjectSRNXCols,...
+                  A_circ,dataBP_circ,...
+                  maxIter,toler);
+    %              
+    end
     regression.Slave{iSlave}.group=iGroup;
     regression.Slave{iSlave}.regression=regression_Slave;
   end
@@ -509,7 +623,7 @@ if saveResults
     if ~exist(resultsDir,'dir')
         mkdir(resultsDir);
     end
-    save(strcat(resultsDir,filesep,'regression_',labelPRRun,'.mat'),'regression','-mat');
+    save(strcat(resultsDir,filesep,'regression_',labelRegressionRun,'.mat'),'regression','-mat');
 end
 %
 %

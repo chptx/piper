@@ -50,7 +50,7 @@ template<typename T>
     const std::vector<T>&  actual,double const& precision) {
     size_t size = expected.size();
     for (size_t i(0); i < size; ++i){
-        if (std::abs(expected[i] - actual[i])>precision){
+        if (std::fabs(expected[i] - actual[i])>precision){
             return ::testing::AssertionFailure() << "actual[" << i
                 << "] (" << actual[i] << ") != expected[" << i
                 << "] (" << expected[i] << ")";

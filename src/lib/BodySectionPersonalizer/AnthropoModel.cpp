@@ -117,7 +117,7 @@ namespace piper
             }
 
             std::stringstream ss;
-            ss << "Error while importing Anthropometric Model file: " << std::endl;
+            ss << "Error while importing Scalable Model file: " << std::endl;
             bool spyerror = false;
 
             // check if body dimensions refer to existing anthropo component 
@@ -198,7 +198,7 @@ namespace piper
             xmlDocument.SaveFile(file.c_str());
             if (xmlDocument.Error()) {
                 std::stringstream ss;
-                ss << "Error while saving Anthropometric Model file: " << file << std::endl;
+                ss << "Error while saving Scalable Model file: " << file << std::endl;
                 if (xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
                 if (xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
                 if (xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
@@ -212,7 +212,7 @@ namespace piper
             model.LoadFile(file.c_str());
             if (model.Error()) {
                 std::stringstream str;
-                str << "Failed to load Anthropometric Model file: " << file << std::endl;
+                str << "Failed to load Scalable Model file: " << file << std::endl;
                 if (model.ErrorName())	    str << model.ErrorName() << std::endl;
                 if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
                 if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
@@ -228,22 +228,26 @@ namespace piper
                 if (!cur.second->checkComponentDimensions()) {
                     std::stringstream str;
                     str << "[FAILED]  Anthropometric component " << cur.second->name() << " is over constrained." << std::endl;
-                    throw std::runtime_error(str.str().c_str());
                     clearAnthropoModel();
-                    return;
+                    throw std::runtime_error(str.str().c_str());
                 }
             }
-            if (m_hbm != nullptr) {
-            std::stringstream ss;
-            ss << "Error while checking the Anthropometric Model: " << std::endl;
-            bool spyerror = false;
-
-            // for each section & segment, check metadata, check also component overconstrained
-            for (auto & cur : m_components) {
-                cur.second->checkmetadata(m_hbm);            
-            }
-                for (auto & cur : m_bodydimension)
-                    cur.second->checkmetadata(m_hbm);
+            if (m_hbm != nullptr) 
+            {
+                try
+                {
+                    // for each section & segment, check metadata, check also component overconstrained
+                    for (auto & cur : m_components) {
+                        cur.second->checkmetadata(m_hbm);
+                    }
+                    for (auto & cur : m_bodydimension)
+                        cur.second->checkmetadata(m_hbm);
+                }
+                catch (std::runtime_error e)
+                {
+                    clearAnthropoModel();
+                    throw e;
+                }
             }
         }
 
@@ -273,10 +277,7 @@ namespace piper
             m_bodysegment.clear();
             m_components.clear();
             m_roots.clear();
-            m_krigingInterface->sourcesReset();
-            freeland_source.clear();
-            freeland_target.clear();
-            m_lastSourceMTime = -1;
+            resetModel();
         }
 
         std::set<std::string> const& AnthropoModel::listAnthropoBodySegment() const {

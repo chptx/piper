@@ -189,6 +189,8 @@ set(QML_FILES
     module/contourDeformation/PersonalizationWindow.qml
     module/contourDeformation/RepositioningWindow.qml
     module/contourPersonalization/ContourPersonalization.qml
+    module/contourPersonalization/TargetsWindow.qml	
+    module/contourPersonalization/ContourCLWindow.qml
     module/meshOptimizing/MesquiteOptionWindow.qml
     module/meshOptimizing/CreaseDetectionOptionWindow.qml
     module/meshOptimizing/SurfaceSmoothingOptionWindow.qml

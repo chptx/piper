@@ -1,0 +1,38 @@
+Anthro_CCTc,Unit_CCTc,Anthro_CCTc_EN,Anthro_ANSUR,Unit_ANSUR,Report_ANSUR
+Gender,,Gender,GENDER,,
+Age,year,Age,AGE-ANSUR88,year,
+Taille,mm,Stature,STATURE,mm,99
+Poids,kg,Weight,WEIGHT,kg,124
+o Largeur bassin,mm,Pelvic breadth (iliac crest),,,
+*Distance bitrochantérienne,mm,Bitrochanteric breadth,HIP_BRTH,mm,65
+*Périmètre hanches,mm,Hip circumference,WAIST_CIRC-OMPHALION,mm,114
+Périmètre tête,mm,Head circumference,HEAD_CIRC,mm,61
+Diamètre transverse tête,mm,Head breadth,HEAD_BRTH,mm,60
+Diamètre ant-post tête,mm,Head depth,HEAD_LNTH,mm,62
+Hauteur vertex siège,mm,Chest height (vertex-seat),SITTING_HT,mm,93
+Hauteur acromion siège,mm,Acromion-seat height,ACR_HT-SIT,mm,3
+**Diam ant-post thorax (aisselles),mm,Chest depth (axilla ),CHEST_DEPTH,mm,36
+**Diam trans thorax (aisselles),mm,Transverse chest diameter (axilla ),INTERSCYE I,mm,69
+Péri thorax (aisselles),mm,Chest circumference (axilla ),CHEST_CIRC_AT_SCYE,mm,34
+* Diam ant post thorax (ap xiph),mm,Chest depth (xiphoid process),CHEST_DEPTH,mm,36
+Diam trans thorax (ap xiph),mm,Chest breadth (xiphoid process),CHEST_BRTH,mm,32
+Péri thorax (ap xiph),mm,Chest circumference (xiphoid process ),CHEST_CIRC-BELOW_BUST_,mm,35
+Longueur bras,mm,Arm length,SHOULDER_ELBOW_LNTH,mm,91
+o Longueur av-bras,mm,Forearm length,,,
+Longueur av-bras + main,mm,Hand + forearm length,FOREARM-HAND_LENTH,mm,54
+** Longueur cuisse,mm,Upper leg length,TROCHANTERION_HT minus PATELLA-MID_HT,mm,"107, 72"
+Longueur jambe,mm,Lower leg length,KNEE_HT_-_SITTING,mm,73
+* Largeur épaules,mm,Shoulder breadth,BIDELTOID_BRTH,mm,12
+o Hauteur tête cou,mm,Chest height (vertex-seat) MINUS Acromion-seat height,SITTING_HT minus ACR_HT-SIT,mm,"93,3"
+o Longueur main,mm,Hand + forearm length MINUS Forearm Length,,,
+o Longueur membre sup,mm,Arm length PLUS (Hand + forearm length),SHOULDER_ELBOW_LNTH plus FOREARM-HAND_LENTH,mm,"91,54"
+,,,,,
+,,,,,
+,,,,,
+,In bold = no definition in pdf file,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+Subject Number,,,,,

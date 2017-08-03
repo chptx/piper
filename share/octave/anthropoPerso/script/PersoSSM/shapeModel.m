@@ -21,13 +21,19 @@
 % 
 function [Xmu,P,Sigma_hat,...
    XP,gammaShift,Gamma,beta,converged,iter,G,Gprec,C]=...
-   shapeModel(X,splitIndex,maxIter,toler,tolerVar,centered,verbose,partial)
+   shapeModel(X,splitIndex,maxIter,toler,tolerVar,centered,verbose,partial,...
+              alignOnly)
 %
 % [Xmu,P,Sigma_hat]=...
 % shapeModel(X,splitIndex,maxIter,toler,tolerVar,centered,verbose,partial);
 %
 % [Xmu,P,Sigma_hat,XP,gammaShift,Gamma,beta,converged,iter,G,Gprec,C]=...
 % shapeModel(X,splitIndex,maxIter,toler,tolerVar,centered,verbose,partial);
+%
+% alignOnly=1;
+% [Xmu,~,~,XP,gammaShift,Gamma,beta,converged,iter,G,Gprec]=...
+% shapeModel(X,splitIndex,maxIter,toler,tolerVar,centered,verbose,partial,...
+%                                                         alignOnly);
 %
 % Generate a statistical shape model (SSM) of configurations, with 
 %          possible differentiated alignment for sub-configurations (i.e
@@ -63,6 +69,10 @@ function [Xmu,P,Sigma_hat,...
 %                   i.e. an alignment that operates without or with
 %                   scaling (partial=1 corresponds to *partial* Prorustes
 %                   and no scaling).   [default=0]
+%        - alignOnly: flag to choose if the analysis is limited to alignment
+%                   only, i.e. if the variance modes and magnitudes are 
+%                   evaluated or not.  If alignOnly, no P, Sigma_hat and C
+%                   is evaluated.      [default=0]
 % Output: - Xmu: arithmetic mean of the Procrustes fits (it is centered
 %            and has the same shape as the Procrustes mean. [1,pg89])
 %            Xmu(i,j) is the j-th coordinate of the i-th landmark.
@@ -150,6 +160,9 @@ end
 if nargin<8
     partial=0;
 end
+if nargin<9
+    alignOnly=0;
+end
 %
 if isempty(splitIndex)
     splitIndex=ones(size(X,1),1);
@@ -198,6 +211,7 @@ if n==0
 else
     % b. Loop on each of the sub-configurations (e.g. body parts)
     for j=1:nSplit
+%         disp(['Split index=',num2str(j)]);
         ind=find(splitIndex==j);
         [Xmu(ind,:),XP(ind,:,:),...
             gammaShift(:,:,j),Gamma(:,:,:,j),beta(:,j),...
@@ -205,38 +219,40 @@ else
             GPA(X(ind,:,:),maxIter,toler,centered,verbose,partial);
     end
     %
-    DX=zeros(size(XP));
-    for i=1:n
-        DX(:,:,i)=XP(:,:,i)-Xmu;
+    if ~alignOnly
+        DX=zeros(size(XP));
+        for i=1:n
+            DX(:,:,i)=XP(:,:,i)-Xmu;
+        end
+        %
+        dX=reshape(DX,k*m,n);
+        %
+        % Matrix of covariance... (could be expressed as)
+        % S=dX*dX.';
+        %
+        % its eigenvalues are the columns of P such that
+        %    S * P = P *diag(Lambda)
+        % where Lambda is diagonal.
+        %
+        % One evaluates this modal decomposition through SVD:
+        %   dX = U * s * V.'   where U.' * U = I; V.'*V=I; s is diagonal.
+        %   1) the eigenvectors of S are the singular vectors columns of U as
+        %   S * U = (U * s * V.') * (V * s * U.') * U = U s^2.
+        %   2) the eigenvalues of S are therefore given by Lambda = diag(s).^2.
+        %
+        [P,s,V]=svd(dX,0);
+        kept=find(diag(s)>tolerVar*s(1,1));
+        P=P(:,kept);
+        s=s(kept,kept);
+        V=V(:,kept);
+        % Lambda=diag(s(1:size(P,2),1:size(P,2))).^2;
+        % "for all j", Sigma_hat(j)=sqrt(Lambda(j)/(n-1));
+        Sigma_hat=diag(s(1:size(P,2),1:size(P,2)))/sqrt(n-1);
+        P=reshape(P,k,m,size(P,2));
+        %
+        C=V*diag(diag(s).^(-1));
+        % ------
     end
-    %
-    dX=reshape(DX,k*m,n);
-    %
-    % Matrix of covariance... (could be expressed as)
-    % S=dX*dX.';
-    %
-    % its eigenvalues are the columns of P such that
-    %    S * P = P *diag(Lambda)
-    % where Lambda is diagonal.
-    %
-    % One evaluates this modal decomposition through SVD:
-    %   dX = U * s * V.'   where U.' * U = I; V.'*V=I; s is diagonal.
-    %   1) the eigenvectors of S are the singular vectors columns of U as
-    %   S * U = (U * s * V.') * (V * s * U.') * U = U s^2.
-    %   2) the eigenvalues of S are therefore given by Lambda = diag(s).^2.
-    %
-    [P,s,V]=svd(dX,0);
-    kept=find(diag(s)>tolerVar*s(1,1));
-    P=P(:,kept);
-    s=s(kept,kept);
-    V=V(:,kept);
-    % Lambda=diag(s(1:size(P,2),1:size(P,2))).^2;
-    % "for all j", Sigma_hat(j)=sqrt(Lambda(j)/(n-1));
-    Sigma_hat=diag(s(1:size(P,2),1:size(P,2)))/sqrt(n-1);
-    P=reshape(P,k,m,size(P,2));
-    %
-    C=V*diag(diag(s).^(-1));
-    % ------
     %
 end
 %

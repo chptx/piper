@@ -29,47 +29,47 @@ function [X,modelBP,splitIndex,...
 %     loadConfigRMeshBP(desiredBP,...
 %     LDatasetName,databaseDir,loadmat,savemat,verbose)
 %
-% load configurations (i.e. sets of nodes' coordinates) from PIPER 
+% load configurations (i.e. sets of nodes' coordinates) from PIPER
 %      database's surface meshes.
 %
 %      The surfaces are chosen based on the body parte they are
-%      attached to. 
+%      attached to.
 %
-% Input: - desiredBP, list of desired body parts (as indicated in the 
+% Input: - desiredBP, list of desired body parts (as indicated in the
 %               meshes dataset inventory file or in the sets of body
-%               parts, as 'Body_LowerLimb', defined in the "allSubBP.m" 
-%               script), in the format of a cell array of strings.  
+%               parts, as 'Body_LowerLimb', defined in the "allSubBP.m"
+%               script), in the format of a cell array of strings.
 %        - LDatasetName, (cell array) list of names of datasets of interest.
 %        - databaseDir, location of the PIPER database (root directory);
 %        - loadmat: flag that indicates if data is loaded directly from
 %               a "*.mat" file (as opposed to being read from a *.CSV,
 %               *.STL, or *.XLS file).  [default=0]
 %        - savemat: flag that indicates if data is saved in
-%               a "*.mat" file after having been read from inventory, 
+%               a "*.mat" file after having been read from inventory,
 %               STL or data reference files.  [default=0]
 %               For example, the arrays of nodes and elements read from
-%               a particulat *.STL file are saved in two files with 
-%               names that have "_nodes.mat" and "_elems.mat" 
+%               a particulat *.STL file are saved in two files with
+%               names that have "_nodes.mat" and "_elems.mat"
 %               extensions.
-%        - verbose: flag that indicates if information is 
-%                   displayed during loading. 
+%        - verbose: flag that indicates if information is
+%                   displayed during loading.
 % Output: - X: configurations where X(i,j,k) is the j-th coordinate
 %                   of the i-th node of the k-th configuration;
-%         - modelBP, actual list of body parts (as indicated in the 
-%               meshes dataset inventory file) for which a mesh is 
-%               returned. This is a cell array of strings.  
-%               These actual body parts are included in the list of 
-%               desiredBP (for example, the actual body part, 
-%               'Body_Femur_R', is included in the desired body part 
+%         - modelBP, actual list of body parts (as indicated in the
+%               meshes dataset inventory file) for which a mesh is
+%               returned. This is a cell array of strings.
+%               These actual body parts are included in the list of
+%               desiredBP (for example, the actual body part,
+%               'Body_Femur_R', is included in the desired body part
 %               'Body_LowerLimb');
-%         - splitIndex: contains indices indicating which body part 
+%         - splitIndex: contains indices indicating which body part
 %               (splitIndex(k)=j indicates that k-th conf is part of
 %                modelBP{j}) configurations are attached to.
-%         - RMeshCoordXRows, reference mesh(es) associated to the 
-%               configurations.  (Note that in the current version, it 
+%         - RMeshCoordXRows, reference mesh(es) associated to the
+%               configurations.  (Note that in the current version, it
 %               is the first configuration...)
 %         - RMeshElem, indices of the nodes of the elements associated to
-%               the various body parts.  RMeshElem{k} contains the 
+%               the various body parts.  RMeshElem{k} contains the
 %               node numbers of the k-th body part.  (i-th node number is
 %               stored in the i-th row of X.)
 %         - subjectSRNXCols: contains the Subject Reference Codes
@@ -78,7 +78,7 @@ function [X,modelBP,splitIndex,...
 %               which all nodes X(i,:,k) where measured.
 %         - dataDRNXCols: contains the Data Reference Codes
 %               (DRN) associated with the columns of the configurations,
-%               i.e. dataDRNXCols{k} is the DRN of the data item 
+%               i.e. dataDRNXCols{k} is the DRN of the data item
 %               corresponding to all nodes X(i,:,k).
 %
 % ---------------------
@@ -88,7 +88,7 @@ function [X,modelBP,splitIndex,...
 %    cd piperCodesDir;
 %    start
 %    %
-%    databaseDir=paramPerso('databaseDir'); 
+%    databaseDir=paramPerso('databaseDir');
 %    %
 %    desiredBP=cell(1,2);
 %    desiredBP{1}={'Body_Tibia_R'};
@@ -153,8 +153,8 @@ for iDataset=1:length(LDatasetName)
     datasetName=LDatasetName{iDataset};
     % 1. LOAD THE RAW DATA
     % =====================
-% % %     % a) allocate the database address and tools
-% % %     addpath([databaseDir,'/Tools']);
+    % % %     % a) allocate the database address and tools
+    % % %     addpath([databaseDir,filesep,'Tools']);
     % b) load the dataset data:
     inventoryName=findInventoryName(databaseDir,datasetName);
     fullInventoryName=[databaseDir,filesep,inventoryName];
@@ -171,17 +171,17 @@ for iDataset=1:length(LDatasetName)
                 warning('Please check that octave reads the ''xls'' file:')
                 warning([' ',fullInventoryName])
             end
-% %  % reading of CSV in octave is now supported (using myCSVread.m)
-% %         elseif strfind(fullInventoryName,'.csv')==lengthName-3
-% %             ftest=strrep(fullInventoryName,'.csv','.xlsx');
-% %             if exist(ftest,'file')
-% %                 fullInventoryName=ftest;
-% %                 warning('Read data from ''xlsx'' instead of ''csv'' file:')
-% %                 warning([' ',fullInventoryName])
-% %             else
-% %                 warning('Please check that octave reads the ''csv'' file:')
-% %                 warning([' ',fullInventoryName])
-% %             end
+            % %  % reading of CSV in octave is now supported (using myCSVread.m)
+            % %         elseif strfind(fullInventoryName,'.csv')==lengthName-3
+            % %             ftest=strrep(fullInventoryName,'.csv','.xlsx');
+            % %             if exist(ftest,'file')
+            % %                 fullInventoryName=ftest;
+            % %                 warning('Read data from ''xlsx'' instead of ''csv'' file:')
+            % %                 warning([' ',fullInventoryName])
+            % %             else
+            % %                 warning('Please check that octave reads the ''csv'' file:')
+            % %                 warning([' ',fullInventoryName])
+            % %             end
         end
     end
     %
@@ -227,7 +227,7 @@ for iDataset=1:length(LDatasetName)
         %
         if iDataset==1
             % Build the list of model Body Parts on the first dataset...
-            %      indBP 
+            %      indBP
             modelBP={};
             indBP=zeros(length(modelBP),1);
             nModelBP=0;
@@ -236,43 +236,46 @@ for iDataset=1:length(LDatasetName)
                     if includesBP(desiredBP{ind},BP{j})
                         % Found body part of interest...
                         % Check if it was already found:
-                        if sum(strcmp(modelBP,BP{j}))
-                warning(['Check the multiple presence of body part:',...
-                    BP{j},' in dataset ',datasetName,...
-                    '. First occurence is used.']);
-                        %
+                        foundBP=strcmp(modelBP,BP{j});
+                        if sum(foundBP)
+                            warning(['Check the multiple presence of body part:',...
+                                BP{j},' in dataset ',datasetName,...
+                                '. Last occurence is used.']);
+                            %
+                            iBP=find(foundBP,1,'first');
                         else
                             nModelBP=nModelBP+1;
-                            modelBP{nModelBP}=BP{j};
-                            %
-                            indBP(nModelBP)=j;
-                            if nModelBP==1
-                                SRNdataset=dataset{j}.B1_SRN;
-                            else
-                                if ~strcmp(SRNdataset,dataset{j}.B1_SRN)
-                                    error('One and only one subject per dataset is currently supported by this script')
-                                end
+                            iBP=nModelBP;
+                        end
+                        modelBP{iBP}=BP{j};
+                        %
+                        indBP(iBP)=j;
+                        if nModelBP==1
+                            SRNdataset=dataset{j}.B1_SRN;
+                        else
+                            if ~strcmp(SRNdataset,dataset{j}.B1_SRN)
+                                error('One and only one subject per dataset is currently supported by this script')
                             end
-                            %
                         end
                         %
                     end
+                    %
                 end
             end
         else
             %
             for k=1:length(modelBP)
-                indk=find(strcmp(modelBP{k},BP));
-                if length(indk)>1
+                foundBP=strcmp(modelBP{k},BP);
+                if sum(foundBP)>1
                     warning(['Check the multiple presence of body part:',...
                         modelBP{k},' in dataset ',datasetName,...
-                        '. First occurence is used.']);
+                        '. Last occurence is used.']);
                 end
-                if length(indk)<1
+                if sum(foundBP)<1
                     error(['Check the absence of body part:',...
                         modelBP{k},' in dataset ',datasetName]);
                 end
-                indBP(k)=indk(1);
+                indBP(k)=find(foundBP,1,'last');
                 % check that there is one and only one subject in this dataset
                 %      for these body parts
                 if k==1
@@ -292,7 +295,7 @@ for iDataset=1:length(LDatasetName)
         for k=1:length(modelBP)
             iItem=indBP(k);
             dataset=load_dataItem(inventoryDir,dataset,iItem,verbose,...
-                                          savemat,loadmat);
+                savemat,loadmat);
             sizeNodesBP(k,:,iDataset)=size(dataset{iItem}.nodes);
         end
         if iDataset==1
@@ -305,7 +308,7 @@ for iDataset=1:length(LDatasetName)
                 % Note the shift of node numbers as the configurations
                 %                   may include several body parts...
                 RMeshElem{k}=dataset{iItem}.elems+...
-                      sum(sizeNodesBP(1:(k-1),1,iDataset));
+                    sum(sizeNodesBP(1:(k-1),1,iDataset));
             end
         else
             if nNodes~=sum(sizeNodesBP(:,1,iDataset))
@@ -325,7 +328,7 @@ for iDataset=1:length(LDatasetName)
             dataDRNXCols{iDataset}{end+1}=dataset{iItem}.D1_DRN{:};
         end
         %
-        subjectSRNXCols{iDataset}=SRNdataset;
+        subjectSRNXCols(iDataset)=SRNdataset;
         %
     end
     %

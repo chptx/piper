@@ -82,10 +82,8 @@ ModuleToolWindow {
                     nameFilters: ["Contour files (*.xml)"]
                     onAccepted: {
                         console.log(openContourCLXMLDialog.fileUrl.toString())
-                        if (myContourPersonalization.validateContourCLXml(
-                                    openContourCLXMLDialog.fileUrl)) {
-                            myContourPersonalization.loadContourCLXml(
-                                        openContourCLXMLDialog.fileUrl)
+                        if (myContourPersonalization.loadContourCLXml(
+                                        openContourCLXMLDialog.fileUrl)) {                            
                             fullModelOpacity.value = 0.2
                             generateFullBodyContours.enabled = true
                             messageDialog.text = "ContourCL File Loaded."

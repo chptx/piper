@@ -156,14 +156,18 @@ regressionFemale=persoAnthropo_ANSUR_WP3(ANSURdir,...
 Xs=[1800,30;...
     1600,30;
     1600,25];
+Xsheadings=regressionMale.XUheadings;
 %
 averageOnly=1;
 %
-[YsMale]=sampleRegression(regressionMale,Xs);
-[YsMaleAverageOnly]=sampleRegression(regressionMale,Xs,averageOnly);
+[YsMale]=sampleRegression(regressionMale,Xs,Xsheadings);
+[YsMaleAverageOnly]=sampleRegression(regressionMale,Xs,Xsheadings,...
+                                                         averageOnly);
 %
-[YsFemale]=sampleRegression(regressionFemale,Xs);
-[YsFemaleAverageOnly]=sampleRegression(regressionFemale,Xs,averageOnly);
+Xsheadings=regressionFemale.XUheadings;
+[YsFemale]=sampleRegression(regressionFemale,Xs,Xsheadings);
+[YsFemaleAverageOnly]=sampleRegression(regressionFemale,Xs,Xsheadings,...
+                                                         averageOnly);
 %
 % C - Export the sample to WP3
 % ----------------------------

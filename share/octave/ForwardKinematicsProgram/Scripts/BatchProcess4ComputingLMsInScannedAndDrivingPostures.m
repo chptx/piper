@@ -20,7 +20,7 @@
 % This work has received funding from the European Union Seventh Framework
 % Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 % 
-sbj={'CCTs635', '687', '693', '695', '709', '712'};
+sbj={'CCTs635','687', '693', '695', '709', '712'};
 for i_sbj = 1:length(sbj)
     CreatePersonalizedPiperModel(sbj{i_sbj})
     RepositionSkeletonByDK(sbj{i_sbj})

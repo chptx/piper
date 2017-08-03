@@ -97,36 +97,34 @@ ModuleToolWindow {
                         onAccepted: {
                             console.log(openContourCLXMLDialog.fileUrl.toString());
                             root.contoursLoaded = false
-                            if(myContourDeformation.ui_validateContourCLXml(openContourCLXMLDialog.fileUrl)){
-
-                                   myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl)
-                                   useTargets.enabled = true
-                                   fullModelOpacity.value = 0.2
-                                   repositioningParametersGroupBox.enabled = true
-                                   myContourDeformation.ui_setReposAngle(0.0);
-                                   // Performing pre-processing at all times
-                                   myContourDeformation.ui_setReposMap(true)
-                                   angle.value = 0.0
-                                   messageDialog.text = "ContourCL File Loaded."
-                                   var vals = contextMetaManager.ui_getUndefinedContourCLElements()
-                                   var complete = true
-                                   var message = "The following metadata are missing , please create them in the metaeditor for proper functioning :\n\nMETADATA\t\t\t\tTYPE\n"
-                                   for(var elem in vals){
-                                        if(elem ==  "")
-                                            elem = "Missing name"+"\t"+vals[elem][0]+"\n"
-                                        else
-                                            message += elem+"\t"+vals[elem][0]+"\n"
-                                        complete = false
-                                   }
-                                   if(complete==false){
-                                       messageDialog.text = message
-                                       messageDialog.visible = true
-                                   }
-                                   if( contextMetaManager.getIsModelChanged() === false){
-                                       contextMetaManager.setIsModelChanged(true)
-                                       myContourDeformation.setResultinHistory("Init_ContourDeformation")
-                                   }
-
+                            if(myContourDeformation.ui_loadContourCLXml(openContourCLXMLDialog.fileUrl))
+                            {
+                                useTargets.enabled = true
+                                fullModelOpacity.value = 0.2
+                                repositioningParametersGroupBox.enabled = true
+                                myContourDeformation.ui_setReposAngle(0.0);
+                                // Performing pre-processing at all times
+                                myContourDeformation.ui_setReposMap(true)
+                                angle.value = 0.0
+                                messageDialog.text = "ContourCL File Loaded."
+                                var vals = contextMetaManager.ui_getUndefinedContourCLElements()
+                                var complete = true
+                                var message = "The following metadata are missing , please create them in the metaeditor for proper functioning :\n\nMETADATA\t\t\t\tTYPE\n"
+                                for(var elem in vals){
+                                    if(elem ==  "")
+                                        elem = "Missing name"+"\t"+vals[elem][0]+"\n"
+                                    else
+                                        message += elem+"\t"+vals[elem][0]+"\n"
+                                    complete = false
+                                }
+                                if(complete==false){
+                                    messageDialog.text = message
+                                    messageDialog.visible = true
+                                }
+                                if( contextMetaManager.getIsModelChanged() === false){
+                                    contextMetaManager.setIsModelChanged(true)
+                                    myContourDeformation.setResultinHistory("Init_ContourDeformation")
+                                }
                             }else{
                                    messageDialog.text = "Invalid contourCL xml file!"
                                    messageDialog.visible = true

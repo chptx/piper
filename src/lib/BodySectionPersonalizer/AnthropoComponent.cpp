@@ -846,7 +846,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
         // combine skin regions entioty meshes
         for (auto const& cur : m_entities) {
             if (anatomydb::isSkin(cur)) {
-                appendFilter->AddInputData(model->fem().getFEModelVTK()->getVTKEntityMesh()->at(cur));
+                appendFilter->AddInputData(model->fem().getFEModelVTK()->getEntity(cur));
             }
             else { // need to extract "real env" in a VTK mesh
                 std::vector<ElemDef> elemdef;
@@ -858,7 +858,6 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
                 curentityVTKenv->Allocate();
                 vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
                 curentityVTKenv->SetPoints(points);
-                points = curentityVTKenv->GetPoints();
                 points->SetNumberOfPoints(envNodeId.size());
                 int i = 0;
                 std::map<Id, Id> inverseNid;
@@ -878,7 +877,7 @@ void AnthropoBodySection::doCompute(piper::hbm::HumanBodyModel *const model) {
                 for (auto & cur : elemdef) {
                     for (auto n = 0; n < cur.size(); ++n)
                         list[n] = isMeshDefIndex ? cur[n] : inverseNid[cur[n]];
-                    curentityVTKenv->InsertNextCell(VTK_TRIANGLE, cur.size(), list);
+                    curentityVTKenv->InsertNextCell(cur.size() == 3 ? VTK_TRIANGLE : VTK_QUAD, cur.size(), list);
                 }
                 appendFilter->AddInputData(curentityVTKenv);
             }
