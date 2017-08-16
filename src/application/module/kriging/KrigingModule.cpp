@@ -652,6 +652,17 @@ namespace piper {
             emit this->targetPointsChanged();
         }
 
+        void KrigingModule::toggleVisibilityCPSource(QString const& name)
+        {
+            m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(),
+                !m_kriging.getDisplay()->GetCPSourceVisible(name.toStdString()), true);
+        }
+
+        void KrigingModule::toggleVisibilityCPTarget(QString const& name)
+        {
+            m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(),
+                !m_kriging.getDisplay()->GetCPTargetVisible(name.toStdString()), true);
+        }
 
         void KrigingModule::updateDisplay() {
             m_kriging.getDisplay()->reset();

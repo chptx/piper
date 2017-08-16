@@ -156,6 +156,7 @@ namespace kriging {
         Q_INVOKABLE void addControlPointsSource(QString const& name);
         Q_INVOKABLE void removeControlPointsSource(QString const& name);
         Q_INVOKABLE void setCurrentControlPointSource(QString const& name);
+        Q_INVOKABLE void toggleVisibilityCPSource(QString const& name);
 
         Q_INVOKABLE QStringList currentListSourcePoints() const;
 
@@ -164,6 +165,7 @@ namespace kriging {
         Q_INVOKABLE ModelTableTarget* targetPoints() const;
         Q_INVOKABLE void addTargetPoints(QString const& name);
         Q_INVOKABLE void removeTargetPoints(QString const& name);
+        Q_INVOKABLE void toggleVisibilityCPTarget(QString const& name);
         Q_INVOKABLE void setCurrentTargetPoints(QString const& name);
 
         Q_INVOKABLE QString getValidControlPointSetName() const;

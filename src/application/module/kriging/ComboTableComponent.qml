@@ -41,6 +41,7 @@ ColumnLayout {
     signal addInTable(string  comboItem)
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
+    signal hideShowCurrentItem(string tableItem)
 
     property real indexTable: -1
 
@@ -94,9 +95,13 @@ ColumnLayout {
             resizable: false
         }
 
-        Menu { id: contextMenu
+        Menu {
+            id: contextMenu
             MenuItem {
                 action: removeAction
+            }
+            MenuItem {
+                action: hideAction
             }
         }
         rowDelegate: Item {
@@ -137,6 +142,14 @@ ColumnLayout {
         onTriggered: {
             myComboTable.removeCurrentItem(myTable.model.get(myTable.currentRow))
             myTable.selection.clear()
+        }
+    }
+
+    Action {
+        id: hideAction
+        text: qsTr("Hide/Show")
+        onTriggered: {
+            myComboTable.hideShowCurrentItem(myTable.model.get(myTable.currentRow))
         }
     }
 }

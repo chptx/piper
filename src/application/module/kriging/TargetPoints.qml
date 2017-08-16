@@ -67,6 +67,7 @@ ModuleToolWindow
             onRemoveCurrentItem: _kriging.removeTargetPoints( tableItem)
             onSetAsso: _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
             onRemoveAsso: _kriging.removeAssoSourceTarget(tableItem)
+            onHideShowCurrentItem: _kriging.toggleVisibilityCPTarget(tableItem)
             Connections
             {
                 target: _kriging

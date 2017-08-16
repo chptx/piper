@@ -70,6 +70,7 @@ ModuleToolWindow
             onAddInTable: _kriging.addControlPointsSource( comboItem)
             onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
             onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
+            onHideShowCurrentItem: _kriging.toggleVisibilityCPSource(tableItem)
             Connections
             {
                 target: _kriging

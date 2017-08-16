@@ -109,6 +109,16 @@ namespace piper {
                 m_display->Refresh();
         }
 
+        bool KrigingDisplay::GetCPSourceVisible(std::string const& setname)
+        {
+            return m_display->IsActorVisible("cpsource_" + setname);
+        }
+
+        bool KrigingDisplay::GetCPTargetVisible(std::string const& setname)
+        {
+            return m_display->IsActorVisible("cptarget_" + setname);
+        }
+
         void KrigingDisplay::HighlightControlPointsSource(std::string const& setname, bool refreshDisplay) {
             // reset color
             if (drawnControlPointsSource.size() > 0) {

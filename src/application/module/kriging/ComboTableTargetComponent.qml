@@ -44,6 +44,7 @@ ColumnLayout {
     signal removeCurrentItem(string tableItem)
     signal setAsso(string  tableItem, string  sourceComboItem)
     signal removeAsso(string  tableItem)
+    signal hideShowCurrentItem(string tableItem)
 
     property real indexTable: -1
 
@@ -137,9 +138,13 @@ ColumnLayout {
                 myComboTable.setCurrentItem(model.get(currentRow))
         }
 
-        Menu { id: contextMenu
+        Menu { 
+            id: contextMenu
             MenuItem {
                 action: removeAction
+            }
+            MenuItem {
+                action: hideAction
             }
         }
         rowDelegate: Item {
@@ -174,6 +179,14 @@ ColumnLayout {
         onTriggered: {
             myComboTable.removeCurrentItem(myTable.model.get(myTable.currentRow))
             myTable.selection.clear()
+        }
+    }
+
+    Action {
+        id: hideAction
+        text: qsTr("Hide/Show")
+        onTriggered: {
+            myComboTable.hideShowCurrentItem(myTable.model.get(myTable.currentRow))
         }
     }
 }

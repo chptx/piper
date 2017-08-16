@@ -84,6 +84,19 @@ namespace piper {
             Q_INVOKABLE void visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
             Q_INVOKABLE void visibleBonePreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
 
+            /// <summary>
+            /// Returns the visibility of source control points with the provided name.
+            /// </summary>
+            /// <param name="setname">Name of the control point set.</param>
+            /// <returns><c>False</c> in case the set is currently hidden in the display OR if it does not exist, <c>true</c> otherwise.</returns>
+            bool KrigingDisplay::GetCPSourceVisible(std::string const& setname);
+
+            /// <summary>
+            /// Returns the visibility of target control points with the provided name.
+            /// </summary>
+            /// <param name="setname">Name of the control point set.</param>
+            /// <returns><c>False</c> in case the set is currently hidden in the display OR if it does not exist, <c>true</c> otherwise.</returns>
+            bool KrigingDisplay::GetCPTargetVisible(std::string const& setname);
             
             /// <summary>
             /// Assigns the provided mesh as the skin preview for this display - this bypasses creation of the preview
