@@ -110,6 +110,8 @@ public:
     void read(std::string const& projectFile);
     void write(std::string const& projectFile);
 
+    void loadTarget(std::string const& targetFile);
+
     void importModel(std::string const& modelrulesFile);
     void exportModel(std::string const& directory);
 

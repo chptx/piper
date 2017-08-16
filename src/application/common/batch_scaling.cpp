@@ -40,7 +40,9 @@ namespace piper {
         project.anthropoModel().setModel(&project.model());
     }
 
-    void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates) {
+    void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates,
+        bool const& useGeodesicForSkin, bool const& useBoneIntermediates, bool const& useSkinIntermediates, bool const& useDomains)
+    {
         // Load targets
         piper::anthropometricmodel::AnthropoModel& modelanthropo = project.anthropoModel();
         piper::hbm::HumanBodyModel& hbmref = project.model();
@@ -120,11 +122,17 @@ namespace piper {
         project.anthropoModel().updateControlPoints();        
 
         //Apply transformation
-        project.anthropoModel().getKrigingInterface()->setUseGeodesicSkin(true);
         if (useKrigingWIntermediates)
         {
-            project.anthropoModel().getKrigingInterface()->setUseIntermediateBones(true);
-            project.anthropoModel().getKrigingInterface()->setUseIntermediateSkin(true);
+            project.anthropoModel().getKrigingInterface()->setUseGeodesicSkin(useGeodesicForSkin);
+            project.anthropoModel().getKrigingInterface()->setUseIntermediateDomains(useDomains);
+            if (!useBoneIntermediates && !useSkinIntermediates)
+                project.anthropoModel().getKrigingInterface()->setUseIntermediateSkin(true);
+            else
+            {
+                project.anthropoModel().getKrigingInterface()->setUseIntermediateBones(useBoneIntermediates);
+                project.anthropoModel().getKrigingInterface()->setUseIntermediateSkin(useSkinIntermediates);
+            }
 
             project.anthropoModel().getKrigingInterface()->scaleHBMDenseWIntermediates(&project.model().fem().getNodes(),
                 project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
