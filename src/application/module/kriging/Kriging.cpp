@@ -164,8 +164,9 @@ namespace piper {
             else
             {
                 // copy fem nodes
-                m_nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
-                m_kriging->scaleSparseAllCPs(hbmref.fem().getNodes(), &m_nodes);
+                m_kriging->scaleSparseAllCPs(&m_nodes,
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP));
             }
 
             pInfo() << DONE;
@@ -250,16 +251,8 @@ namespace piper {
         
         void Kriging::setIntermediateKrigingTarget(bool useSkin, bool useBones)
         {
-            if (useBones == useSkin)
-            {
-                m_kriging->setUseIntermediateBones(true);
-                m_kriging->setUseIntermediateSkin(true);
-            }
-            else
-            {
-                m_kriging->setUseIntermediateBones(useBones);
-                m_kriging->setUseIntermediateSkin(useSkin);
-            }
+            m_kriging->setUseIntermediateBones(useBones);
+            m_kriging->setUseIntermediateSkin(useSkin);
             resetKrigingTargets();
         }
 

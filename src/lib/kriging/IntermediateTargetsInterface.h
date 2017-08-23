@@ -258,6 +258,16 @@ namespace piper
         /// the order and number of the output nodes must exactly match the order and number of the srcNodes!</param>
         /// <seealso cref="scaleHBMDenseSmartKriging"/>
         void scaleSparseAllCPs(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes);
+        
+        /// <summary>
+        /// Scales the whole HBM model (set through setRefHBM) using the box-splitting kriging strategy.
+        /// </summary>
+        /// <param name="outputNodes">Upon completion, these nodes will hold the deformed coordinates of the HBM's nodes.
+        /// This will be filled by the method, you only need to provide a valid pointer.
+        /// The nodes coordinates of the hbm instance set as reference model will not be directly changed - do it yourself using this container.</param>
+        /// <param name="splitBoxThresholdCP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
+        /// <param name="splitBoxThresholdTP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
+        void scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, unsigned int boxSplitAll);
 
         bool getIsSkinValid() { return m_skinTransValid; }
 

@@ -988,14 +988,93 @@ namespace piper
             n->setCoord(point[0], point[1], point[2]);
         }
     }
+
+    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, unsigned int boxSplitAll) {
+        m_sourceValidEuclidBones = false; // ensure the control points will be set in initDeformation
+        VCoord concatCPsSource, concatCPsTarget;
+        boost::container::vector<double> concatNuggets;
+        m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
+        m_skinAndBonesPointsSrc->SetNumberOfPoints(m_cpSkinSource.size() + m_cpBonesSource.size());
+        vtkIdType i = 0;
+        for (Coord &c : m_cpBonesSource)
+            m_skinAndBonesPointsSrc->SetPoint(i++, c(0), c(1), c(2));
+        for (Coord &c : m_cpSkinSource)
+            m_skinAndBonesPointsSrc->SetPoint(i++, c(0), c(1), c(2));
+        // set the size of these containers - it is used to determine 
+        m_bonesTransformed.getContainer().resize(m_cpBonesSource.size());
+        m_skinTransformed.getContainer().resize(m_cpSkinSource.size());
+        decimateCtrlPoints();
+        vtkSmartPointer<vtkUnstructuredGrid> trgt = vtkSmartPointer<vtkUnstructuredGrid>::New();
+        vtkSmartPointer<vtkPoints> trgtPoints = vtkSmartPointer<vtkPoints>::New();
+        vtkSmartPointer<vtkPoints> referencePoints = vtkSmartPointer<vtkPoints>::New();
+        VId controlNodeCandidates;
+        for (size_t i = 0; i < mapRejected.size(); i++)
+        {
+            if (!mapRejected[i])
+            {
+                if (i > m_cpBonesSource.size())
+                {
+                    Coord &t = m_cpSkinTarget[i - m_cpBonesSource.size()];
+                    Coord &s = m_cpSkinSource[i - m_cpBonesSource.size()];
+                    referencePoints->InsertNextPoint(s(0), s(1), s(2));
+                    controlNodeCandidates.push_back(trgtPoints->InsertNextPoint(t(0), t(1), t(2)));
+                    concatNuggets.push_back(m_skinNugget[i - m_cpBonesSource.size()]);
+                }
+                else
+                {
+                    Coord &t = m_cpBonesTarget[i];
+                    Coord &s = m_cpBonesSource[i];
+                    referencePoints->InsertNextPoint(s(0), s(1), s(2));
+                    controlNodeCandidates.push_back(trgtPoints->InsertNextPoint(t(0), t(1), t(2)));
+                    concatNuggets.push_back(m_bonesNugget[i]);
+                }
+            }
+        }
+
+        vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+        vtkIdType realPointsOffset = referencePoints->GetNumberOfPoints();
+        for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+        {
+            referencePoints->InsertNextPoint(sourceModel->GetPoint(i));
+            trgtPoints->InsertNextPoint(sourceModel->GetPoint(i));
+            concatNuggets.push_back(concatNuggets[0]);
+        }
+        std::vector<bool> fixNodes;
+        fixNodes.resize(referencePoints->GetNumberOfPoints());
+        std::fill(fixNodes.begin(), fixNodes.end(), false);
+        trgt->SetPoints(trgtPoints);
+
+        vtkOBBNodePtr OBB = std::make_shared<vtkOBBNodeWNeighbors>();
+        boost::container::vector<vtkOBBNodePtr> OBBNodes;
+        OBBNodes.push_back(OBB);
+        double *bounds = referencePoints->GetBounds();
+        for (int i = 0; i < 3; i++)
+        {
+            OBB->Corner[i] = bounds[i * 2];
+            OBB->Axes[i][0] = i == 0 ? (bounds[1] - bounds[0]) : 0;
+            OBB->Axes[i][1] = i == 1 ? (bounds[3] - bounds[2]) : 0;
+            OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
+        }
+        m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
+            controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap, trgt);
+
+        Nodes src = m_hbm->fem().getNodes();
+        outputNodes->clear();
+        outputNodes->makeCopy(src);
+        double point[3];
         for (std::shared_ptr<Node> n : *outputNodes)
         {
-            double *point = targetModel->GetPoint(inverseNid[n->getId()]);
+            trgt->GetPoint(inverseNid[n->getId()] + realPointsOffset, point);
             n->setCoord(point[0], point[1], point[2]);
         }
+
+        m_bonesTransformed.clear();
+        m_skinTransformed.clear();
+        m_skinAndBonesPointsSrc->Reset();
     }
 
-    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes) {
+    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes)
+    {
         m_sourceValidEuclidBones = false; // ensure the control points will be set in initDeformation
         VCoord concatCPsSource, concatCPsTarget;
         std::vector<double> concatNuggets;
@@ -1063,6 +1142,7 @@ namespace piper
         if (m_domains.empty())
         {
             preprocessIntermediates();
+
             vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
             vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
             vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
