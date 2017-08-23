@@ -528,133 +528,88 @@ namespace piper
     {
         if (m_skinAndBonesPointsSrc == NULL || m_skinAndBonesTargetPoints == NULL)
         {
-            if (m_intermUseSkin)
-                scaleSkin();
-            else
+            vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
+            vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
+            vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
+            vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
+            if (inverseNid.empty()) // it could have already been created in scaleBones
             {
-                m_skinSource.clear();
-                m_skinTransformed.clear();
+                inverseNid.clear();
+                for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                    inverseNid[nid->GetValue(i)] = i;
             }
-            if (m_intermUseBones)
-                scaleBones();
-            else
+            if (m_intermUseSkin || m_intermUseBones)
             {
-                m_bonesSource.clear();
-                m_bonesTransformed.clear();
-            }
-            if (m_skinAndBonesPointsSrc == NULL)
-            {
-                // we have to create a vtk representation for the bone nodes
-                m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
-                m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
-
-                vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
-                vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid")); // get nid of all the points now
-                vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
-                vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
-                if (inverseNid.empty()) // it could have already been created in scaleBones
-                {
-                    inverseNid.clear();
-                    for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
-                        inverseNid[nid->GetValue(i)] = i;
-                }
-                vtkIdType id = 0;
-                vtkIdToCPIndex.clear();
-                for (NodePtr n : m_bonesSource)
-                {
-                    m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                    vtkIdToCPIndex[inverseNid[n->getId()]] = id++;
-                }
-                for (NodePtr n : m_skinSource)
-                {
-                    m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                    vtkIdToCPIndex[inverseNid[skinNid->GetValue(n->getId())]] = id++;
-                }
-
-                hbmDomainDecomposition();
-
-                vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
-                cpHolder->SetPoints(m_skinAndBonesPointsSrc);
-                m_mainDomain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                m_mainDomain.CPLocatorSource->SetDataSet(cpHolder);
-                m_mainDomain.CPLocatorSource->BuildLocator();
-
-                // create control point locators for domains - used by both nugget computation and decimation
-                for (HBMKrigingDomain &domain : m_domains)
-                {
-                    if (m_domains.size() == 1)
-                        domain.CPLocatorSource = m_mainDomain.CPLocatorSource;
-                    else
-                    {
-                        cpHolder = vtkSmartPointer<vtkPolyData>::New();
-                        // create a subset of points of the domain points that contain only points that are potential control points
-                        vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkSmartPointer<vtkIdTypeArray>::New(); // map indices of the reduced domain pointset (that contain only CPs) directly to the global CP index
-                        domToGlobalCP->SetNumberOfComponents(1);
-                        vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
-                        vtkSmartPointer<vtkIdTypeArray> origPoints = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                        for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
-                        {
-                            auto iter = vtkIdToCPIndex.find(origPoints->GetValue(i));
-                            if (iter != vtkIdToCPIndex.end()) // this node is a control node (candidate)
-                            {
-                                p->InsertNextPoint(domain.pointsInDomain->GetPoint(i));
-                                domToGlobalCP->InsertNextValue(iter->second);
-                            }
-                        }
-                        cpHolder->SetPoints(p);
-                        domToGlobalCP->SetName(ORIGINAL_POINT_IDS);
-                        cpHolder->GetPointData()->AddArray(domToGlobalCP);
-
-                        domain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                        domain.CPLocatorSource->SetDataSet(cpHolder);
-                        domain.CPLocatorSource->BuildLocator();
-                    }
-                }
-            }
-            // create also the target points
-            m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
-            m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
-            vtkIdType id = 0;
-            // write down target positions to the target mesh
-            for (NodePtr n : m_bonesTransformed)
-                m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-            for (NodePtr n : m_skinTransformed)
-                m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-
-            // build locators on target for the domains
-            vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
-            cpHolder->SetPoints(m_skinAndBonesTargetPoints);
-            m_mainDomain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
-            m_mainDomain.CPLocatorTarget->SetDataSet(cpHolder);
-            m_mainDomain.CPLocatorTarget->BuildLocator();
-            for (HBMKrigingDomain &domain : m_domains)
-            {
-                if (m_domains.size() == 1)
-                    domain.CPLocatorTarget = m_mainDomain.CPLocatorTarget;
+                if (m_intermUseSkin)
+                    scaleSkin();
                 else
                 {
-                    cpHolder = vtkSmartPointer<vtkPolyData>::New();
-                    // create a subset of points of the domain points that contain only points that are potential control points
-                    vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
-                    // utilize the fact that already have the locator for source - it's the same points, just fetch them from the target arrays
-                    vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(domain.CPLocatorSource->GetDataSet()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                    for (vtkIdType i = 0; i < domToGlobalCP->GetNumberOfTuples(); i++)
-                        p->InsertNextPoint(m_skinAndBonesTargetPoints->GetPoint(domToGlobalCP->GetValue(i)));
-                    cpHolder->SetPoints(p);
-                    cpHolder->GetPointData()->AddArray(domToGlobalCP);
-
-                    domain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                    domain.CPLocatorTarget->SetDataSet(cpHolder);
-                    domain.CPLocatorTarget->BuildLocator();
+                    m_skinSource.clear();
+                    m_skinTransformed.clear();
                 }
+                if (m_intermUseBones)
+                    scaleBones();
+                else
+                {
+                    m_bonesSource.clear();
+                    m_bonesTransformed.clear();
+                }
+                if (m_skinAndBonesPointsSrc == NULL)
+                {
+                    // we have to create a vtk representation for the bone nodes
+                    m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
+                    m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
+
+                    vtkIdType id = 0;
+                    vtkIdToCPIndex.clear();
+                    for (NodePtr n : m_bonesSource)
+                    {
+                        m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                        vtkIdToCPIndex[inverseNid[n->getId()]] = id++;
+                    }
+                    for (NodePtr n : m_skinSource)
+                    {
+                        m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                        vtkIdToCPIndex[inverseNid[skinNid->GetValue(n->getId())]] = id++;
+                    }
+
+                    // build locators for the main domain - is used even if other domains are not
+                    m_mainDomain.boundary = skinMesh;
+                    m_mainDomain.pointsInDomain = sourceModel;
+                    vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                    cpHolder->SetPoints(m_skinAndBonesPointsSrc);
+                    m_mainDomain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                    m_mainDomain.CPLocatorSource->SetDataSet(cpHolder);
+                    m_mainDomain.CPLocatorSource->BuildLocator();
+                }
+                // create also the target points
+                m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
+                m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
+                vtkIdType id = 0;
+                // write down target positions to the target mesh
+                for (NodePtr n : m_bonesTransformed)
+                    m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                for (NodePtr n : m_skinTransformed)
+                    m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+
+
+                vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                cpHolder->SetPoints(m_skinAndBonesTargetPoints);
+                m_mainDomain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                m_mainDomain.CPLocatorTarget->SetDataSet(cpHolder);
+                m_mainDomain.CPLocatorTarget->BuildLocator();
+
+
+                if (m_intermUseDomains)
+                    hbmDomainDecomposition();
             }
 
             mapRejected.clear();
-            mapRejected.resize(m_skinAndBonesTargetPoints->GetNumberOfPoints());
+            mapRejected.resize(m_bonesTransformed.size() + m_skinTransformed.size());
             std::fill(mapRejected.begin(), mapRejected.end(), false);
 
             smartNuggets.clear();
-            smartNuggets.resize(m_skinAndBonesTargetPoints->GetNumberOfPoints());
+            smartNuggets.resize(m_bonesTransformed.size() + m_skinTransformed.size());
             std::fill(smartNuggets.begin(), smartNuggets.end(), 0);
         }
     }
@@ -664,6 +619,8 @@ namespace piper
         if (!m_decimationValid)
         {
             preprocessIntermediates();
+            if (m_intermUseDomains)
+                hbmDomainDecomposition();
             m_infoLog("Decimating control points...");
 
             double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
@@ -952,7 +909,7 @@ namespace piper
             renderWindowInteractor->SetRenderWindow(renderWindow);
             vtkSmartPointer<vtkOpenGLActor> actor1 = vtkSmartPointer<vtkOpenGLActor>::New();
             vtkSmartPointer<vtkPolyDataMapper> actor1mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-            actor1mapper->SetInputData(domain.boundary);
+            actor1mapper->SetInputData(useMainDomain ? m_mainDomain.boundary : domain.boundary);
             actor1->SetMapper(actor1mapper);
             actor1->GetProperty()->SetDiffuseColor(vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1), vtkMath::Random(0.4, 1));
             actor1->GetProperty()->SetOpacity(0.5);
@@ -1090,6 +1047,7 @@ namespace piper
     {
         if (m_domains.empty())
         {
+            preprocessIntermediates();
             vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
             vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
             vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
@@ -1099,9 +1057,13 @@ namespace piper
 
             
             Metadata::GenericMetadataCont namedMeta = m_hbm->metadata().genericmetadatas();
-            m_mainDomain.boundary = skinMesh;
-            m_mainDomain.pointsInDomain = sourceModel;
-            m_domains.push_back(m_mainDomain);
+
+            HBMKrigingDomain startDomain;
+            startDomain.boundary = vtkSmartPointer<vtkPolyData>::New();
+            startDomain.boundary->DeepCopy(skinMesh);
+            startDomain.pointsInDomain = vtkSmartPointer<vtkUnstructuredGrid>::New();
+            startDomain.pointsInDomain->DeepCopy(sourceModel);
+            m_domains.push_back(startDomain);
             bool useOverlap = true; // could be a GUI parameter, let's see if it should be always on or not in testing
             for (auto &domain : namedMeta)
             {
@@ -1457,7 +1419,7 @@ namespace piper
                         if (!isAssigned[i])
                         {
                             double distance = VTK_DOUBLE_MAX;
-                            HBMKrigingDomain &closestDomain = m_mainDomain;
+                            HBMKrigingDomain &closestDomain = *m_domains.begin();
                             std::list<vtkSmartPointer<vtkKdTreePointLocator>>::iterator locIter = locators.begin();
                             double *curPoint = sourceModel->GetPoint(i);
                             for (HBMKrigingDomain &domain : m_domains)
@@ -1480,6 +1442,60 @@ namespace piper
             }
             else
                 m_domains.begin()->pointsInDomain = sourceModel; // the whole model is only one domain -> assign all it's points to it
+
+            // create control point locators for domains - used by both nugget computation and decimation
+            for (HBMKrigingDomain &domain : m_domains)
+            {
+                if (m_domains.size() == 1)
+                    domain.CPLocatorSource = m_mainDomain.CPLocatorSource;
+                else
+                {
+                    vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                    // create a subset of points of the domain points that contain only points that are potential control points
+                    vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkSmartPointer<vtkIdTypeArray>::New(); // map indices of the reduced domain pointset (that contain only CPs) directly to the global CP index
+                    domToGlobalCP->SetNumberOfComponents(1);
+                    vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
+                    vtkSmartPointer<vtkIdTypeArray> origPoints = vtkIdTypeArray::SafeDownCast(domain.pointsInDomain->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                    for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
+                    {
+                        auto iter = vtkIdToCPIndex.find(origPoints->GetValue(i));
+                        if (iter != vtkIdToCPIndex.end()) // this node is a control node (candidate)
+                        {
+                            p->InsertNextPoint(domain.pointsInDomain->GetPoint(i));
+                            domToGlobalCP->InsertNextValue(iter->second);
+                        }
+                    }
+                    cpHolder->SetPoints(p);
+                    domToGlobalCP->SetName(ORIGINAL_POINT_IDS);
+                    cpHolder->GetPointData()->AddArray(domToGlobalCP);
+
+                    domain.CPLocatorSource = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                    domain.CPLocatorSource->SetDataSet(cpHolder);
+                    domain.CPLocatorSource->BuildLocator();
+                }
+            }
+            // build locators on target for the domains
+            for (HBMKrigingDomain &domain : m_domains)
+            {
+                if (m_domains.size() == 1)
+                    domain.CPLocatorTarget = m_mainDomain.CPLocatorTarget;
+                else
+                {
+                    vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
+                    // create a subset of points of the domain points that contain only points that are potential control points
+                    vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
+                    // utilize the fact that already have the locator for source - it's the same points, just fetch them from the target arrays
+                    vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(domain.CPLocatorSource->GetDataSet()->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                    for (vtkIdType i = 0; i < domToGlobalCP->GetNumberOfTuples(); i++)
+                        p->InsertNextPoint(m_skinAndBonesTargetPoints->GetPoint(domToGlobalCP->GetValue(i)));
+                    cpHolder->SetPoints(p);
+                    cpHolder->GetPointData()->AddArray(domToGlobalCP);
+
+                    domain.CPLocatorTarget = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                    domain.CPLocatorTarget->SetDataSet(cpHolder);
+                    domain.CPLocatorTarget->BuildLocator();
+                }
+            }
         }
     }
 }
