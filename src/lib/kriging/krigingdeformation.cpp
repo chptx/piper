@@ -584,11 +584,10 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     else
     {
         MatrixXd matDistanceRow;
-        #pragma omp parallel shared(subsetSize,srcMesh,destMesh) private(matDistanceRow,srcOffsetI) 
-        #pragma omp for nowait schedule(dynamic) 
+        #pragma omp parallel for shared(subsetSize,srcMesh,destMesh) private(matDistanceRow,srcOffsetI) 
         for (int i = 0; i < subsetSize; i++){
             srcOffsetI = i + srcOffset;
-            matDistanceRow.resize(1, _nbCtrlPt + driftPartSize); //Beware not to forget to resize in parallelized loop //Beware to use row vector 
+            matDistanceRow.resize(1, _nbCtrlPt + driftPartSize);
             if (_useDrift)
                 matDistanceRow.topRightCorner(1, _nbHomogeneousDim) << 1.0, srcMesh->row(srcOffsetI);
             for (int j = 0; j < _nbCtrlPt; j++){

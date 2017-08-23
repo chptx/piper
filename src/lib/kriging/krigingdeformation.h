@@ -124,7 +124,7 @@ protected:
 
     //TODOThomasD : selon la methode de mise a jour des noeuds, le mesh est ou pas un matrixXd ou un node de hbm
     //TODOThomasD : reflechir egalement si les ctrlpt sont des matrixXd ou des node hbm (copie memoire ou pas vs question d'alignement)
-    std::shared_ptr<Eigen::MatrixXd>  _destCtrlPt, _srcCtrlPt, _srcMesh, _destMesh;
+    std::shared_ptr<Eigen::MatrixXd>  _destCtrlPt, _srcCtrlPt;
     std::shared_ptr<Eigen::MatrixXd>  _systemMatEuclid, _systemMatGeodesic, _solutionMat, _deformationGeodesicMat; //TODOThomasD : voir comment eviter d'avoir plusieurs copie memoire du meme jeu de points (eigen mat * 2 pour ctrlPt, hbm..)
     std::shared_ptr<Eigen::ArrayXd> _ctrlPtWeightArray;
     Eigen::MatrixXd _systDestCtrlPt;

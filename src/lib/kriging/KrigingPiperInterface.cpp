@@ -888,19 +888,16 @@ namespace piper
         bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
-        // selected points will be kriged - obtain the sel_prim array
-        vtkSmartPointer<vtkBitArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(deformedMesh, false);
-
-        // make a backup of the selection and revert to the previously selected nodes after the kriging
-        vtkSmartPointer<vtkBitArray> sel_nodesBackup = vtkSmartPointer<vtkBitArray>::New();
-        sel_nodesBackup->DeepCopy(sel_nodes); // copies coordinates, name, everything
+        
+        vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
+        vtkSmartPointer<vtkUnstructuredGrid> refPointsGrid = vtkSmartPointer<vtkUnstructuredGrid>::New();
+        refPointsGrid->SetPoints(referencePoints);
+        vtkSmartPointer<vtkBitArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(refPointsGrid, false);
+        st->AddInputData(refPointsGrid); // the original boxes are built over the reference points -> do selection in the split boxes over them as well
+        st->SetSelectionTargetType(SELECTION_TARGET::NODES);
 
         vtkSmartPointer<vtkBitArray> control_nodes = vtkSmartPointer<vtkBitArray>::New();
-        control_nodes->SetNumberOfValues(sel_nodesBackup->GetNumberOfTuples());
-
-        vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
-        st->AddInputData(deformedMesh); // set the data on which to perform the selection
-        st->SetSelectionTargetType(SELECTION_TARGET::NODES);
+        control_nodes->SetNumberOfValues(sel_nodes->GetNumberOfTuples());
 
         // an array to contain the cummulative results of the kriging - each time a per-part kriging is invoked,
         // the results are cummulated (added) to this array. the timesModified then holds the count of how many times was a certain point
@@ -942,7 +939,7 @@ namespace piper
             st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
             st->Update();
             // copy the selection to control nodes, then remove all non-skin nodes from it
-            control_nodes->DeepCopy(sel_nodes);
+            control_nodes->CopyComponent(0, sel_nodes, 0);
 
             // the controlNodesCandidates list is sorted, use that to combine it with the selection array
             vtkIdType i = 0;
@@ -956,9 +953,9 @@ namespace piper
             for (; i < control_nodes->GetNumberOfTuples(); i++)
                 control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
-            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
      /*    
             // THIS IS NOT USED ANYMORE RIGHT NOW, ASSUMES NUGGETS ARE SET TO ALL NODES BEFORE THIS -> IF EVER THIS GETS RE-INTRODUCED, FILL THE NUGGETS
+            vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
             // select nodes on the boundary of the box as control points
             // do it by checking if they have a neighbour outside the box
             for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
@@ -1005,7 +1002,7 @@ namespace piper
             nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, splitBoxThresholdCP));
             nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdTP));
             boost::container::vector<std::pair<vtkOBBNodePtr, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
-                st->SplitOBBRecursivelyByPoints((*it), deformedMesh->GetPoints(), nodesAndLimits, splitBoxOverlap);
+                st->SplitOBBRecursivelyByPoints((*it), referencePoints, nodesAndLimits, splitBoxOverlap);
 
 #if PIPER_KRIGING_PROFILING
             time_t end = clock();
@@ -1325,16 +1322,15 @@ namespace piper
                     sel_nodes, control_nodes, ctrlPtWeight))
                 {
                     // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
-                    // or write the new points to the mesh in case of progressive smoothing being active
+                    // or write the new points to the mesh in case of progressive mode being active
                     for (vtkIdType ctrlIter = 0; ctrlIter < sel_nodes->GetNumberOfTuples(); ctrlIter++)
                     {
                         if (sel_nodes->GetValue(ctrlIter) == IS_PRIMITIVE_SELECTED)
                         {
                             if (useProgressiveKriging)
                             {
-                                double *point = result->GetPoint(ctrlIter);
                                 // write the results now - progressive smoothing
-                                deformedMesh->GetPoints()->SetPoint(ctrlIter, point[0], point[1], point[2]);
+                                deformedMesh->GetPoints()->SetPoint(ctrlIter, result->GetPoint(ctrlIter));
                                 result->SetPoint(ctrlIter, 0, 0, 0);
                             }
                             else
@@ -1393,7 +1389,6 @@ namespace piper
         renderWindowInteractor->Start();
 #endif
 
-        sel_nodes->DeepCopy(sel_nodesBackup); // return the original selection
     }
 
     bool KrigingPiperInterface::applyDeformationSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,

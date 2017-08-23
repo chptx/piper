@@ -779,6 +779,7 @@ namespace piper
     {
         decimateCtrlPoints();
         computeNuggetsInterm();
+        bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
         // now use the obtained out-points as control points and deform everything
         vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
         vtkSmartPointer<vtkUnstructuredGrid> targetModel = vtkSmartPointer<vtkUnstructuredGrid>::New();
@@ -820,7 +821,6 @@ namespace piper
 
         for (auto &domain : m_domains)
         {
-            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
             VId controlNodeCandidates;
             boost::container::vector<double> ctrlPtWeight;
             // build a bounding box of the entire geometry. The simplest solution would be to use minDouble/maxDouble as boundaries,
@@ -837,9 +837,10 @@ namespace piper
                 OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
             }
 
-            vtkSmartPointer<vtkUnstructuredGrid> trgt = targetModel;
+            vtkSmartPointer<vtkUnstructuredGrid> trgt;
             std::vector<bool> *fixNodesDomain = &fixedNodes;
             std::vector<bool> fixedTemp;
+            vtkSmartPointer<vtkPoints> referencePoints;
             if (useMainDomain) // if the whole mesh is in one domain, no need for any extra mapping, directly extract the information from the already made structures
             {
                 ctrlPtWeight.resize(targetModel->GetNumberOfPoints());
@@ -853,6 +854,8 @@ namespace piper
                             ctrlPtWeight[indicesInOrigMesh[i]] = smartNuggets[i];
                     }
                 }
+                trgt = targetModel;
+                referencePoints = sourceModel->GetPoints();
             }
             else
             {
@@ -862,11 +865,15 @@ namespace piper
                 fixedTemp.resize(domain.pointsInDomain->GetNumberOfPoints());
                 // copy the source domain and update target positions
                 trgt = vtkSmartPointer<vtkUnstructuredGrid>::New();
-                trgt->DeepCopy(domain.pointsInDomain);
+                vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
+                p->SetNumberOfPoints(domain.pointsInDomain->GetNumberOfPoints());
+                referencePoints = vtkSmartPointer<vtkPoints>::New();
+                referencePoints->SetNumberOfPoints(domain.pointsInDomain->GetNumberOfPoints());
                 for (vtkIdType i = 0; i < domain.pointsInDomain->GetNumberOfPoints(); i++)
                 {
                     vtkIdType vtkID = domainToParent->GetValue(i);
-                    trgt->GetPoints()->SetPoint(i, targetModel->GetPoint(vtkID));
+                    p->SetPoint(i, targetModel->GetPoint(vtkID));
+                    referencePoints->SetPoint(i, sourceModel->GetPoint(vtkID));
                     fixedTemp[i] = fixedNodes[vtkID];
                     auto iter = vtkIdToCPIndex.find(vtkID); // this maps only control node candidates - check that the current point in domain is one
                     if (iter != vtkIdToCPIndex.end() && !mapRejected[iter->second])
@@ -876,6 +883,7 @@ namespace piper
                             ctrlPtWeight[i] = smartNuggets[iter->second];
                     }
                 }
+                trgt->SetPoints(p);
                 fixNodesDomain = &fixedTemp;
             }
             std::stringstream s;
@@ -886,9 +894,9 @@ namespace piper
                 s << "Applying kriging based on the intermediate targets to domain with " << controlNodeCandidates.size() << " control points (after decimation).";
 
             m_infoLog(s.str());
-            m_krigingEuclidBones.applyDeformationInABox(trgt, (useMainDomain ? sourceModel->GetPoints() : domain.pointsInDomain->GetPoints()),
-                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, true, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
-
+           
+            m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
+                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap, targetModel);
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
             vtkSmartPointer<vtkRenderer> renderer =
@@ -973,6 +981,13 @@ namespace piper
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();
         outputNodes->makeCopy(src);
+        double point[3];
+        for (std::shared_ptr<Node> n : *outputNodes)
+        {
+            targetModel->GetPoint(inverseNid[n->getId()], point);
+            n->setCoord(point[0], point[1], point[2]);
+        }
+    }
         for (std::shared_ptr<Node> n : *outputNodes)
         {
             double *point = targetModel->GetPoint(inverseNid[n->getId()]);
