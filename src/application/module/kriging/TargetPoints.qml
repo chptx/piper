@@ -42,6 +42,13 @@ ModuleToolWindow
     property int sizeWidth
     property alias tableHeight: targetpoints.tableHeight
 
+    Settings {
+        id: settings
+        category: "krigingTrgtPoints"
+
+        property url recentFolder
+    }
+
     ColumnLayout
     {
         anchors.fill: parent
@@ -78,13 +85,18 @@ ModuleToolWindow
         }
     }
 
-    ImportTargetPointsDialog {
+    ImportControlPointsDialog {
         id: importTargetPointsDialog
         onAccepted: {
+            settings.recentFolder = importTargetPointsDialog.folder;
             _kriging.loadTargetPoint(importTargetPointsDialog.selectedFilePath, importTargetPointsDialog.name)
         }
+        onVisibleChanged: {            
+            importTargetPointsDialog.name = _kriging.getValidTargetPointName()
+            if(context.doFolderExist(settings.recentFolder))
+                importTargetPointsDialog.folder = settings.recentFolder;
+        }
     }
-
 
     Action{
         id: importTargetPointsAction

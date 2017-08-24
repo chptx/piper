@@ -40,13 +40,12 @@ Dialog {
     property url selectedFilePath
     property alias name: setname.text
     property KrigingModule _kriging
+    property alias folder: selectControlPointDialog.folder
 
     Component.onCompleted: {
         height= 120;
         width=500;
     }
-
-    onVisibleChanged: setname.text = _kriging.getValidControlPointSetName()
 
     GridLayout {
         anchors.left: parent.left

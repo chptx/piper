@@ -164,7 +164,6 @@ set(QML_FILES
 	module/kriging/TargetPoints.qml
     module/kriging/SourcePoints.qml
 	module/kriging/ImportControlPointsDialog.qml
-    module/kriging/ImportTargetPointsDialog.qml
     module/kriging/ComboTableComponent.qml
     module/kriging/ComboTableTargetComponent.qml
     module/scalingParameter/scalingParameter.qml
