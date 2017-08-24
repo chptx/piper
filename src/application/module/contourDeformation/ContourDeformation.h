@@ -112,11 +112,13 @@ namespace piper {
 			void ui_markUnprocessed();
 			void ui_useLandmarkTargets();
 
-
 			bool ui_loadContourCLXml(const QUrl& modelFile);
+
 
 			bool ui_validateBodyDataFile(const QUrl& modelFile);
 			bool ui_validateFile(const QUrl& modelFile, QString  starttext);
+
+
 			QVariantMap ui_populateGebodPercentileMap(const QUrl& modelFile);
 
 

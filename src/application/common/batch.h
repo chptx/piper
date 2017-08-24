@@ -67,9 +67,15 @@ PIPERCOMMON_EXPORT void importSimplifiedScalableModel(piper::Project & project, 
 
 /** This function applies anthropometric dimension target and landmark targets in \a target to model \a project
  * \a useKrigingWIntermediates: set true if intermediates target skin and bones are used for transformation.
+ * \a useGeodesicForSkin: set true to use geodesic distance to scale the skin intermediate target. not relevant if useKrigingWIntermediates is false.
+ * \a useBoneIntermediates: set true to use bones as intermediate target for the transformation. not relevant if useKrigingWIntermediates is false.
+ * \a useSkinIntermediates: set true to use skin as intermediate target for the transformation. not relevant if useKrigingWIntermediates is false.
+*  !! if both this and useBoneIntermediates is set to false, this will be reset to true - there must be at least one intermediate target.
+ * \a useDomains: set true if intermediates target skin and bones are used for transformation. not relevant if useKrigingWIntermediates is false.
 * \ingroup piper_app
 */
-PIPERCOMMON_EXPORT void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates=true);
+PIPERCOMMON_EXPORT void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates = true,
+    bool const& useGeodesicForSkin = true, bool const& useBoneIntermediates = true, bool const& useSkinIntermediates = true, bool const& useDomains = true);
 /// \}
 
 }

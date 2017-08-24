@@ -70,9 +70,12 @@ namespace piper {
             /// display a set of control points defined in medata
             Q_INVOKABLE void displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay);
             Q_INVOKABLE void HighlightControlPointsSource(std::string const& setname, bool refreshDisplay);
-            /// display a set of control points defined in target
+            /// creates actors for displaying a set of control points defined in target
             Q_INVOKABLE void displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay, std::string const& sourceasso = "");
+            /// creates actors for displaying association between source and target control points as yellow lines
+            void displayAsso(std::string const& setname, bool refreshDisplay, std::string const& sourceasso);
+            /// renders all target points by the default color and only the specified "setname" ones by the highlight color
+            Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay);
             /// udpate the preview (only skin entitites are deformed), according to current state of the kriging system
             Q_INVOKABLE void updateSkinPreview(bool forcereset);
             Q_INVOKABLE void updateBonePreview(bool forcereset);
@@ -84,6 +87,23 @@ namespace piper {
             Q_INVOKABLE void visibleSkinPreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
             Q_INVOKABLE void visibleBonePreview(bool const& visible, bool refreshDisplay, bool forcereset = false);
 
+            /// <summary>
+            /// Returns the visibility of source control points with the provided name.
+            /// </summary>
+            /// <param name="setname">Name of the control point set.</param>
+            /// <returns><c>False</c> in case the set is currently hidden in the display OR if it does not exist, <c>true</c> otherwise.</returns>
+            bool KrigingDisplay::GetCPSourceVisible(std::string const& setname);
+
+            /// <summary>
+            /// Returns the visibility of target control points with the provided name.
+            /// </summary>
+            /// <param name="setname">Name of the control point set.</param>
+            /// <returns><c>False</c> in case the set is currently hidden in the display OR if it does not exist, <c>true</c> otherwise.</returns>
+            bool KrigingDisplay::GetCPTargetVisible(std::string const& setname);
+
+            void removeControlPointsTarget(std::string const& setname, bool refreshDisplay);
+            void removeControlPointsSource(std::string const& setname, bool refreshDisplay);
+            void removeAsso(std::string const& setname, bool refreshDisplay);
             
             /// <summary>
             /// Assigns the provided mesh as the skin preview for this display - this bypasses creation of the preview

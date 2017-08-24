@@ -271,11 +271,15 @@ namespace piper {
 
 			void CervicalVertebraeEntityFlexion2(double angle, vector<hbm::NodePtr>* cstore, vector<vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void Neck_head_flexion(double angle, vector<hbm::NodePtr>* cstore, vector<vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+
 
 			void ThoraxFlexion(double angle, vector<hbm::NodePtr>* cstore, vector<vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath, hbm::ContourCLbr* tempbr);
 
 
 			void CervicalVertebraeTwist(double angle, vector<hbm::NodePtr>* cstore, vector<vector<hbm::NodePtr> >* all_nodes, hbm::FEModel& fem1, hbm::Metadata& meta_ent, std::string tmpPath);
+
+			void CervicalVertebraeTwist12(double angle, vector<hbm::NodePtr>* cstore, vector<vector<hbm::NodePtr> >* all_nodes, hbm::FEModel& fem1, hbm::Metadata& meta_ent, std::string tmpPath);
 
 			void CervicalVertebraeEntityLateral(double angle, vector<hbm::NodePtr>* cstore, vector<vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
@@ -283,9 +287,14 @@ namespace piper {
 
 			void LeftElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 
+			void LeftElbowBoneRepos12(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+
+
 			void LeftElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
 			void RightElbowBoneRepos(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
+
+			void RightElbowBoneRepos12(double flexion_angle, hbm::FEModel& fem1, hbm::FEModel const& fem, hbm::Metadata& meta_ent);
 
 			void RightElbowContourCL(double flexion_angle, hbm::FEModel& fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
@@ -325,6 +334,7 @@ namespace piper {
 
 			void Delaunay_Shoulder(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
+			void Delaunay_Shoulder_right(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 			void Delaunay_neck_twisting(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
@@ -332,7 +342,11 @@ namespace piper {
 
 			void DelaunayLeftElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
+			void DelaunayLeftElbow12(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
 			void DelaunayRightElbow(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
+
+			void DelaunayRightElbow12(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
 			void DelaunayLeftElbowTwist(hbm::FEModel& fem, hbm::Metadata& meta_ent, bool del_map, std::string tmpPath);
 
@@ -344,6 +358,8 @@ namespace piper {
 
 			void LumbarMotion(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 			
+			void LumbarMotion12(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
+
 			void LumbarLateral(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
 
@@ -363,6 +379,7 @@ namespace piper {
 
 			void ThoraxLateral(double angle, std::vector<hbm::NodePtr>* cstore, std::vector<std::vector<hbm::NodePtr> >* all_nodes, hbm::FEModel &fem1, hbm::FEModel const &fem, hbm::Metadata& meta_ent, std::string tmpPath);
 
+			void hipcontourcorrection(hbm::FEModel &fem1, hbm::Metadata& meta_ent);
 
         private:
             DelaunnayFunc dmp;

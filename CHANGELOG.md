@@ -1,6 +1,10 @@
 Change Log     {#pageChangelog}
 ==========
 
+v1.0.2 - in progress
+----------------
+- [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
+
 v1.0.1 - 07/2017
 ----------------
 - [framework] The application will now automatically go to check module upon opening a project (as it does upon importing a new model)

@@ -219,7 +219,6 @@ namespace piper {
             , m_currentTargetPoints("")
         {
             connect(&Context::instance(), &Context::modelChanged, this, &KrigingModule::reset);
-            connect(&Context::instance(), &Context::modelUpdated, this, &KrigingModule::updateDisplay);
             connect(&Context::instance(), &Context::targetChanged, this, &KrigingModule::updateTargets);
 
             connect(this, &KrigingModule::controlPointsSourceChanged, this, &KrigingModule::availableControlPointsChanged);
@@ -255,7 +254,7 @@ namespace piper {
             m_currentTargetPoints = "";
             m_kriging.getKrigingInterface()->setRefHBM(&Context::instance().project().model());
 
-            updateDisplay();
+            m_kriging.getDisplay()->reset();
         }
 
         void KrigingModule::InitModuleData(QString const& initdata) {
@@ -284,7 +283,7 @@ namespace piper {
                 addTargetPoints(s);
                 setAssoSourceTarget(s, s);
             }
-            updateDisplay();
+            updateDisplayHighlights();
             pInfo() << DONE;
         }
 
@@ -613,6 +612,7 @@ namespace piper {
             if (set)
             {
                 m_controlPointsSource[name.toStdString()] = set->getNbControlPt();
+                m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(), true, false);
                 setCurrentControlPointSource(name);
                 emit this->controlPointsSourceChanged();
             }
@@ -627,17 +627,22 @@ namespace piper {
                 }
             }
             m_targetPoints[name.toStdString()] = n;
+            m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(), true, false);
             setCurrentTargetPoints(name);
             emit this->targetPointsChanged();
         }
 
         void KrigingModule::removeControlPointsSource(QString const& name) {
             m_controlPointsSource.erase(name.toStdString());
-            for (auto & cur : m_assoSourceTargetPoints) {
+            for (auto & cur : m_assoSourceTargetPoints) 
+            {
                 if (cur.second == name.toStdString())
+                {
+                    m_kriging.getDisplay()->removeAsso(cur.first, false);
                     m_assoSourceTargetPoints.erase(cur.first);
-                //removeAssoSourceTarget(QString::fromStdString(cur.first));
+                }
             }
+            m_kriging.getDisplay()->removeControlPointsSource(name.toStdString(), false);
 
             setCurrentControlPointSource("");
             emit this->controlPointsSourceChanged();
@@ -648,48 +653,34 @@ namespace piper {
             m_targetPoints.erase(name.toStdString());
             if (m_assoSourceTargetPoints.find(name.toStdString()) != m_assoSourceTargetPoints.end())
                 m_assoSourceTargetPoints.erase(name.toStdString());
+            m_kriging.getDisplay()->removeControlPointsTarget(name.toStdString(), true);
             setCurrentTargetPoints("");
             emit this->targetPointsChanged();
         }
 
+        void KrigingModule::toggleVisibilityCPSource(QString const& name)
+        {
+            m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(),
+                !m_kriging.getDisplay()->GetCPSourceVisible(name.toStdString()), true);
+        }
 
-        void KrigingModule::updateDisplay() {
-            m_kriging.getDisplay()->reset();
+        void KrigingModule::toggleVisibilityCPTarget(QString const& name)
+        {
+            m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(),
+                !m_kriging.getDisplay()->GetCPTargetVisible(name.toStdString()), true);
+        }
+
+        void KrigingModule::updateDisplayHighlights() {
             // source
-            for (auto const& curset : m_controlPointsSource)  {
-                m_kriging.getDisplay()->displayControlPointsSource(curset.first, true, false);
-            }
-            if (m_currentControlPointSource.size() > 0)
-                m_kriging.getDisplay()->HighlightControlPointsSource(m_currentControlPointSource, false);
+            m_kriging.getDisplay()->HighlightControlPointsSource(m_currentControlPointSource, false);
             // target
-            piper::hbm::TargetList const& target = Context::instance().project().target();
-            std::map<std::string, bool> displayed; // to avoid displayControlPointTarget being called multiple times for the same name for each subset
-            for (auto const& curset : target.controlPoint) 
-            {
-                if (m_targetPoints.find(curset.name()) != m_targetPoints.end() && displayed.find(curset.name()) == displayed.end()) {
-                    m_kriging.getDisplay()->displayControlPointsTarget(curset.name(), true, false);
-                    displayed[curset.name()] = true;
-                }
-            }
-            if (m_currentTargetPoints.size() > 0) {
-                if (m_assoSourceTargetPoints.find(m_currentTargetPoints) == m_assoSourceTargetPoints.end())
-                    m_kriging.getDisplay()->HighlightControlPointsTarget(m_currentTargetPoints, false);
-                else
-                    m_kriging.getDisplay()->HighlightControlPointsTarget(m_currentTargetPoints, false, m_assoSourceTargetPoints[m_currentTargetPoints]);
-            }
-            //
-            //updateDisplayControlPointsSource();
-            //updateDisplayTargetPoints();
-            //updateDisplayCurrentControlPointsSource();
-            //updateDisplayCurrentTargetPoints();
-            Context::instance().display().Refresh();
+            m_kriging.getDisplay()->HighlightControlPointsTarget(m_currentTargetPoints, true);
         }
 
         void KrigingModule::setCurrentControlPointSource(QString const& name) {
             if (m_currentControlPointSource != name.toStdString()) {
                 m_currentControlPointSource = name.toStdString();
-                m_currentTargetPoints = "";
-                updateDisplay();
+                updateDisplayHighlights();
                 emit this->currentControlPointsSourceChanged();
                 emit this->currentTargetPointsChanged();
             }
@@ -698,25 +689,27 @@ namespace piper {
         void KrigingModule::setCurrentTargetPoints(QString const& name) {
             if (m_currentTargetPoints != name.toStdString()) {
                 m_currentTargetPoints = name.toStdString();
-                m_currentControlPointSource = "";
-                updateDisplay();
+                updateDisplayHighlights();
                 emit this->currentTargetPointsChanged();
                 emit this->currentControlPointsSourceChanged();
             }
         }
 
         void KrigingModule::setAssoSourceTarget(QString const& target, QString const& source){
+            // first remove existing association if there is some
+            if (m_assoSourceTargetPoints.find(target.toStdString()) != m_assoSourceTargetPoints.end())
+                m_kriging.getDisplay()->removeAsso(target.toStdString(), false);
             m_assoSourceTargetPoints[target.toStdString()] = source.toStdString();
             setUpKrigingSystem();
-            updateDisplay();
+            m_kriging.getDisplay()->displayAsso(target.toStdString(), true, source.toStdString());
             emit this->targetPointsChanged();
         }
 
         void KrigingModule::removeAssoSourceTarget(QString const& target) {
             if (m_assoSourceTargetPoints.find(target.toStdString()) != m_assoSourceTargetPoints.end()) {
                 m_assoSourceTargetPoints.erase(target.toStdString());
+                m_kriging.getDisplay()->removeAsso(target.toStdString(), true);
                 setUpKrigingSystem();
-                updateDisplay();
             }
             emit this->targetPointsChanged();
         }

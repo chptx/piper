@@ -1786,8 +1786,257 @@ namespace piper {
 		}
 	
 
+		Coord ProcessingFunc::getKeyPointCoord(hbm::FEModel& fem, hbm::Metadata& m_meta, const std::string name){
+			Coord c(0, 0, 0);
+			if (m_meta.hasLandmark(name))
+				c = m_meta.landmark(name).position(fem);
+			else if (m_meta.hasGenericmetadata(name)){
+				VId nodeIds = m_meta.genericmetadata(name).getNodeIdVec(fem);
+				if (nodeIds.size() > 1){
+					std::cout << "This named-meta data has more than one nodes ";
+				}
+				NodePtr p;
+				for (auto it = nodeIds.begin(); it != nodeIds.end(); it++){
+					p = fem.get<Node>(*it);
+					c[0] = p->getCoordX();
+					c[1] = p->getCoordY();
+					c[2] = p->getCoordZ();
+				}
+			}
+			else
+				std::cout << std::endl << name << " is neither defined as a landmark or as a named-metadata ";
+			return c;
+			//std::cout << "Coordinates :" << c[0] << "," << c[1] << "," << c[2] << std::endl;
+		}
 
 
+		vector<vectors> ProcessingFunc::intersection(vector<vector<vectors>> pairs, vector<vectors> plane)
+		{
+			vector<vectors> side;
+			for (int i = 0; i < pairs.size(); i += 1)
+			{
+				double pt1 = (pairs[i][0].operator-(plane[0])).dot((plane[2].operator-(plane[0])).cross(plane[1].operator-(plane[0])));
+				double pt2 = (pairs[i][1].operator-(plane[0])).dot((plane[2].operator-(plane[0])).cross(plane[1].operator-(plane[0])));
+				if (pt1*pt2 < 0.000)
+				{
+					side.push_back((pt1>1e-9) ? pairs[i][0] : pairs[i][1]);
+				}
+			}
+			return(side);
+		}
+
+		vector<vector<vectors>> ProcessingFunc::returnSets(vector<vectors> cnt)
+		{
+			vector<vector<vectors>> sol;
+			for (int i = 0; i < cnt.size(); i += 1)
+			{
+				vector<vectors> ret;
+				vectors paired = cnt[i];
+				for (int j = 0; j < cnt.size(); j += 1)
+				{
+					if ((cnt[i].operator-(cnt[j])).mod()>(cnt[i].operator-(paired)).mod())
+						paired = cnt[j];
+				}
+				ret.push_back(cnt[i]);
+				ret.push_back(paired);
+				sol.push_back(ret);
+			}
+			return(sol);
+		}
+
+
+		vector<vectors> ProcessingFunc::perform_rotation_new(vector<vectors> ps, double theta, vectors A, vectors B)
+		{
+			vector<vectors> ans;
+			for (int i = 0; i < ps.size(); i += 1)
+			{
+				vectors p = ps[i];
+				double x, y, z;
+				x = p.a[0];
+				y = p.a[1];
+				z = p.a[2];
+
+				double x1 = A.a[0], y1 = A.a[1], z1 = A.a[2];
+				double x2 = B.a[0], y2 = B.a[1], z2 = B.a[2];
+
+				double u = x2 - x1, v = y2 - y1, w = z2 - z1;
+				double t = double(theta)*3.14159 / 180;
+				//Node p;
+				p.a[0] = (x1*(v*v + w*w) + u*(-y1*v - z1*w + u*x + v*y + w*z) + (-x1*(v*v + w*w) + u*(y1*v + z1*w - v*y - w*z) + (v*v + w*w)*x)*cos(t) + sqrt(u*u + v*v + w*w)*(-z1*v + y1*w - w*y + v*z)*sin(t)) / (u*u + v*v + w*w);
+				p.a[1] = (y1*(u*u + w*w) + v*(-x1*u - z1*w + u*x + v*y + w*z) + (-y1*(u*u + w*w) + v*(x1*u + z1*w - u*x - w*z) + (u*u + w*w)*y)*cos(t) + sqrt(u*u + v*v + w*w)*(z1*u - x1*w + w*x - u*z)*sin(t)) / (u*u + v*v + w*w);
+				p.a[2] = (z1*(u*u + v*v) + w*(-x1*u - y1*v + u*x + v*y + w*z) + (-z1*(u*u + v*v) + w*(x1*u + y1*v - u*x - v*y) + (u*u + v*v)*z)*cos(t) + sqrt(u*u + v*v + w*w)*(-y1*u + x1*v - v*x + u*y)*sin(t)) / (u*u + v*v + w*w);
+				ans.push_back(p);
+				//vectors(u1, u2, u3);
+			}
+			return(ans);
+
+		}
+
+
+		vector<vector<vectors>> ProcessingFunc::unique_sol(vector<vector<vectors>> contours, vector<vectors>center, int i, vectors ax1, vectors ax2, int max_rot)
+		{
+			auto pairs = returnSets(contours[i]);
+
+			vector<vectors> side = intersection(pairs, contours[i + 1]);
+
+
+			vector<int> cnts;
+			for (int j = 0; j <= max_rot; j += 1)
+			{
+
+				vector<vectors> temp = perform_rotation_new(contours[i], double(j), center[i], center[i].operator+(ax2.operator-(ax1)));
+				pairs = returnSets(temp);
+				cnts.push_back((intersection(pairs, contours[i + 1])).size() / 2);
+
+				if ((cnts[cnts.size() - 1] == 0) || (cnts[cnts.size() - 1] == contours[i].size()))
+				{
+					if ((cnts.size() == 1))
+					{
+
+						contours[i + 1] = temp;
+
+						break;
+					}
+					else
+					{
+						if (cnts.size() < 1)
+							continue;
+						if ((cnts[cnts.size() - 2] == 0) || (cnts[cnts.size() - 2] == contours[i].size()))
+						{
+							contours[i + 1] = temp;
+
+							break;
+						}
+					}
+
+				}
+				//	cout << " fixrot: " << j << "\n";
+			}
+			return(contours);
+		}
+
+
+		vector<vector<vectors>> ProcessingFunc::parallilize(vector<vector<vectors>> contours, vector<vectors> center)
+		{
+			int moved = 1;
+			int iter = 0;
+			while ((iter <= 20))
+			{
+				iter += 1;
+				moved = 0;
+
+				for (int i = 0; i < contours.size() - 1; i += 1)
+				{
+					auto pairs = returnSets(contours[i + 1]);
+					if (i == 11)
+						cout << "yo";
+
+					vector<vectors> side = intersection(pairs, contours[i]);
+
+					if (side.size() == 0 || (side.size() >= (pairs.size() - 2)))
+						continue;
+					// find the two farthest points in the set side
+					pair<int, int> idx;
+					idx.first = 0;
+					idx.second = 0;
+					for (int j = 0; j < side.size(); j += 1)
+					{
+						for (int k = 0; k < side.size(); k += 1)
+						{
+							if ((side[idx.first].operator-(side[idx.second])).mod() < (side[j].operator-(side[k])).mod())
+							{
+								idx.first = j;
+								idx.second = k;
+							}
+						}
+					}
+					if (!side.size() || ((idx.first == 0) && (idx.second == 0)))
+						continue;
+					vectors ax1, ax2;
+					ax1 = side[idx.first];
+					ax2 = side[idx.second];
+					vector<int> cnts;
+					int last = 1e9;
+					int times = 0;
+					int mod = 1;
+					for (int j = 0; j < 180 * mod; j += 1)
+					{
+						cout << i << "    " << j << endl;
+
+						vectors axis = (contours[i][0].operator-(contours[i][contours[i].size() - 1])).cross(contours[i][0].operator-(contours[i][contours[i].size() / 2 - 1])).cross(contours[i + 1][0].operator-(contours[i + 1][contours[i + 1].size() - 1])).cross(contours[i + 1][0].operator-(contours[i + 1][contours[i + 1].size() / 2 - 1]));
+						axis = axis.mult(-1);
+						vector<vectors> temp = perform_rotation_new(contours[i + 1], double(j), center[i + 1], center[i + 1].operator+(axis));
+						pairs = returnSets(temp);
+						if ((!intersection(pairs, contours[i]).size()) || (intersection(pairs, contours[i]).size() == pairs.size()))
+						{
+							contours[i + 1] = temp;
+							break;
+						}
+						//cout << "rot: " << j << "\n";
+					}
+				}
+			}
+			return(contours);
+		}
+
+
+
+
+		void ProcessingFunc::correct_intersections(std::vector<hbm::Contour*> contour_set){
+
+			vector<vectors> center;
+			vector<vector<vectors>> contours;
+			ofstream deleteme("sample2.txt");
+			deleteme << contour_set.size() << "\n";
+			for (int i = 0; i < contour_set.size(); i += 1)
+			{
+				
+				vector<NodePtr> res;
+				res.clear();
+
+				res = contour_set.at(i)->contour_points;
+				vector<vectors> cont;
+				deleteme << res.size() << "\n";
+				for (unsigned int j = 0; j<res.size(); j++)
+				{
+					cont.push_back(vectors(res.at(j)->getCoordX(), res.at(j)->getCoordY(), res.at(j)->getCoordZ()));
+					deleteme << res.at(j)->getCoordX() << setw(16) << res.at(j)->getCoordY() << setw(16) << res.at(j)->getCoordZ() << "\n";
+//					res.push_back(perform_rotation(v->at(i), theta, A, B));
+				}
+
+				contours.push_back(cont);
+				double centx = contour_set.at(i)->centroid.getCoordX();
+				double centy = contour_set.at(i)->centroid.getCoordY();
+				double centz = contour_set.at(i)->centroid.getCoordZ();
+				//vectors cent()
+				center.push_back(vectors(centx, centy, centz));// << centx << setw(16) << centy << setw(16) << centz << "\n";
+
+			}
+			deleteme.close();
+//			vector<vector<vectors>> contours;
+
+//			vector<vectors> temp;
+//			vector<vectors> center;
+			std::cout << "Start here:\n";
+			vector<vector<vectors>> result = parallilize(contours, center);
+			std::cout << "End here\n";
+			ofstream otp("output.k");
+			otp << "*NODE\n";
+			int cnt = 0;
+			std::vector<Contour*> final_cont;
+			for (int i = 0; i < contours.size(); i += 1)
+				for (int j = 0; j < contours[i].size(); j += 1)
+				{
+					otp << setw(8) << cnt++ << setw(16) << result[i][j].a[0] << setw(16) << result[i][j].a[1] << setw(16) << result[i][j].a[2] << "\n";
+					contour_set[i]->contour_points[j]->getCoordX() = result[i][j].a[0];
+					contour_set[i]->contour_points[j]->getCoordY() = result[i][j].a[1];
+					contour_set[i]->contour_points[j]->getCoordZ() = result[i][j].a[2];
+					//otp<< "       "<< cnt++ << "        " << result[i][j].a[0] << "        " << result[i][j].a[1] << "        " << result[i][j].a[2] << "\n";
+				}
+			otp << "*END\n";
+
+
+		}
 
 	}
 }

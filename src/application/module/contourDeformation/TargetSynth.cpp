@@ -1048,6 +1048,10 @@ namespace piper {
 					  std::cout << "Flexion-Extension";
 					  std::cout << "\nVector sizes : reference = " << br->dof1_ref.size() << ", target = " << br->dof1_target.size() << ", normal = " << br->dof1_normal.size();
 					  reposType = 0;
+					  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
+					  // if the landmark information is not mentioned in CL, skip all calculations for this movement and move on to the next
+					  if (br->dof1_ref.size() < 2 || br->dof1_target.size() < 2 || br->dof1_normal.size() < 2)
+						  return;
 					  angleLimitMin = br->dof1_limit_min;
 					  angleLimitMax = br->dof1_limit_max;
 					  reference1 = br->dof1_ref.at(0); 	  reference2 = br->dof1_ref.at(1);
@@ -1060,6 +1064,10 @@ namespace piper {
 					  std::cout << "Lateral Flexion OR Abduction ";
 					  std::cout << "\nVector sizes : reference = " << br->dof3_ref.size() << ", target = " << br->dof3_target.size() << ", normal = " << br->dof3_normal.size();
 					  reposType = 1;
+					  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
+					  // if the landmark information is not mentioned in CL, skip all calculations for this movement and move on to the next
+					  if (br->dof3_ref.size() < 2 || br->dof3_target.size() < 2 || br->dof3_normal.size() < 2)
+						  return;
 					  angleLimitMin = br->dof3_limit_min;
 					  angleLimitMax = br->dof3_limit_max;
 					  reference1 = br->dof3_ref.at(0); 	  reference2 = br->dof3_ref.at(1);
@@ -1072,6 +1080,10 @@ namespace piper {
 					  std::cout << "Twisting";
 					  std::cout << "\nVector sizes : reference = " << br->dof2_ref.size() << ", target = " << br->dof2_target.size() << ", normal = " << br->dof2_normal.size();
 					  reposType = 2;
+					  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
+					  // if the landmark information is not mentioned in CL, skip all calculations for this movement and move on to the next
+					  if (br->dof2_ref.size() < 2 || br->dof2_target.size() < 2 || br->dof2_normal.size() < 2)
+						  return;
 					  angleLimitMin = br->dof2_limit_min;
 					  angleLimitMax = br->dof2_limit_max;
 					  reference1 = br->dof2_ref.at(0); 	  reference2 = br->dof2_ref.at(1);
@@ -1089,6 +1101,10 @@ namespace piper {
 					  std::cout << "Flexion-Extension";
 					  std::cout << "\nVector sizes : reference = " << joint->dof1_ref.size() << ", target = " << joint->dof1_target.size() << ", normal = " << joint->dof1_normal.size();
 					  reposType = 0;
+					  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
+					  // if the landmark information is not mentioned in CL, skip all calculations for this movement and move on to the next
+					  if (joint->dof1_ref.size() < 2 || joint->dof1_target.size() < 2 || joint->dof1_normal.size() < 2)
+						  return;
 					  angleLimitMin = joint->dof1_limit_min;
 					  angleLimitMax = joint->dof1_limit_max;
 					  reference1 = joint->dof1_ref.at(0); 	  reference2 = joint->dof1_ref.at(1);
@@ -1101,6 +1117,10 @@ namespace piper {
 					  std::cout << "Lateral Flexion OR Abduction ";
 					  std::cout << "\nVector sizes : reference = " << joint->dof3_ref.size() << ", target = " << joint->dof3_target.size() << ", normal = " << joint->dof3_normal.size();
 					  reposType = 1;
+					  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
+					  // if the landmark information is not mentioned in CL, skip all calculations for this movement and move on to the next
+					  if (joint->dof3_ref.size() < 2 || joint->dof3_target.size() < 2 || joint->dof3_normal.size() < 2)
+						  return;
 					  angleLimitMin = joint->dof3_limit_min;
 					  angleLimitMax = joint->dof3_limit_max;
 					  reference1 = joint->dof3_ref.at(0); 	  reference2 = joint->dof3_ref.at(1);
@@ -1113,6 +1133,10 @@ namespace piper {
 					  std::cout << "Twisting";
 					  std::cout << "\nVector sizes : reference = " << joint->dof2_ref.size() << ", target = " << joint->dof2_target.size() << ", normal = " << joint->dof2_normal.size();
 					  reposType = 2;
+					  reposParameters = { reposFunc, reposType, reposSide, reposPossibleAngle, reposComputedAngle, currentAngle, reposAngleLimit };
+					  // if the landmark information is not mentioned in CL, skip all calculations for this movement and move on to the next
+					  if (joint->dof2_ref.size() < 2 || joint->dof2_target.size() < 2 || joint->dof2_normal.size() < 2)
+						  return;
 					  angleLimitMin = joint->dof2_limit_min;
 					  angleLimitMax = joint->dof2_limit_max;
 					  reference1 = joint->dof2_ref.at(0); 	  reference2 = joint->dof2_ref.at(1);
@@ -1135,16 +1159,24 @@ namespace piper {
 		  }
 		
 		  std::vector<std::string> reference_landmarks = { reference1, reference2 };
-		  std::vector<Coord> reference_landmarks_coords = { m_meta.landmark(reference1).position(m_fem), m_meta.landmark(reference2).position(m_fem) };
-		  
 		  std::vector<std::string> nomral_vector_landmarks = { normal1, normal2 };
-          std::vector<Coord> nomral_vector_landmarks_coords = { m_meta.landmark(normal1).position(m_fem), m_meta.landmark(normal2).position(m_fem) };
-
 		  std::vector<std::string> target_landmarks = { target1, target2 };
-		  std::vector<Coord> target_landmarks_initial_coords = { m_meta.landmark(target1).position(m_fem), m_meta.landmark(target2).position(m_fem) };
-          std::vector<Coord> target_landmarks_final_coords = { getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2) };
-		  angleTarget = calculateAngle(target_landmarks_final_coords, reference_landmarks_coords, nomral_vector_landmarks_coords);
+
+		  std::vector<Coord> reference_landmarks_coords, nomral_vector_landmarks_coords, target_landmarks_initial_coords, target_landmarks_final_coords;
+
+		  reference_landmarks_coords = { m_meta.landmark(reference1).position(m_fem), m_meta.landmark(reference2).position(m_fem) };
+		  nomral_vector_landmarks_coords = { m_meta.landmark(normal1).position(m_fem), m_meta.landmark(normal2).position(m_fem) };
+		  target_landmarks_initial_coords = { m_meta.landmark(target1).position(m_fem), m_meta.landmark(target2).position(m_fem) };
+		  
 		  currentAngle = calculateAngle(target_landmarks_initial_coords, reference_landmarks_coords, nomral_vector_landmarks_coords);
+		  
+		  reference_landmarks_coords = { getLandmarkTargetCoordinates(reference1), getLandmarkTargetCoordinates(reference2) };
+		  nomral_vector_landmarks_coords = { getLandmarkTargetCoordinates(normal1), getLandmarkTargetCoordinates(normal2) };
+		  target_landmarks_final_coords = { getLandmarkTargetCoordinates(target1), getLandmarkTargetCoordinates(target2) };
+
+		  angleTarget = calculateAngle(target_landmarks_final_coords, reference_landmarks_coords, nomral_vector_landmarks_coords);
+		  
+		  std::cout << std::endl << " Target angle = " << angleTarget << "\t Current angle = " << currentAngle << reposComputedAngle;
 		  reposComputedAngle = angleTarget - currentAngle;
 		  // If the angle limits for the max and min angle are equal then they are not defined in the contour Cl, hence just calculating the angle without cosidering the limits
 		  if (angleLimitMax == angleLimitMin){

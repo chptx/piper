@@ -81,6 +81,14 @@ ModuleToolWindow {
                             openContourCLXMLDialog.open()
                         }
                     }
+                    Button {
+                        visible: false
+                        text :"Load Spline Info"
+                        onClicked: {
+                            openContourDialog.open()
+                        }
+                    }
+
 
                     FileDialog {
                         id: openContourCLXMLDialog
@@ -121,6 +129,21 @@ ModuleToolWindow {
                                    messageDialog.text = "Invalid contourCL xml file!"
                                    messageDialog.visible = true
                             }
+                        }
+                    }
+                    FileDialog {
+                        id: openContourDialog
+                        title: qsTr("Open Contour File...")
+                        nameFilters: ["Contour files (*.txt *.xml)"]
+                        onAccepted: {
+                            if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
+                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
+                                root.contoursLoaded = true
+                            }else{
+                                messageDialog.text = "Invalid hip Contours File";
+                                messageDialog.visible = true;
+                            }
+
                         }
                     }
 
@@ -210,58 +233,6 @@ ModuleToolWindow {
             }
 
 
-        }
-
-        Rectangle{
-            height:groupBox.height; width: 75
-            color: "transparent"
-            GroupBox{
-                title: "Load Contours(for hip positioning)"
-                height:parent.height;
-                RowLayout {
-                    id: buttonsColumn
-                    width:childrenRect.width
-                    Action {
-                        id: openContourAction
-                        text: qsTr("Open Contour file")
-                        tooltip: qsTr("Open contour file")
-                        iconSource: "qrc:///icon/document-open.png"
-                        onTriggered: openContourDialog.open()
-                    }
-                    ToolButton { action: openContourAction }
-                    FileDialog {
-                        id: openContourDialog
-                        title: qsTr("Open Contour File...")
-                        nameFilters: ["Contour files (*.txt *.xml)"]
-                        onAccepted: {
-                            if(myContourDeformation.ui_validateFile(openContourDialog.fileUrl,"*POINT")){
-                                myContourDeformation.ui_openContour(openContourDialog.fileUrl);
-                                root.contoursLoaded = true
-                            }else{
-                                messageDialog.text = "Invalid hip Contours File";
-                                messageDialog.visible = true;
-                            }
-
-                        }
-                    }
-                    Action {
-                        id: saveConotourAction
-                        text: qsTr("Save Contour as")
-                        iconSource: "qrc:///icon/document-save.png"
-                        onTriggered: saveAsDialog.open()
-                    }
-                    ToolButton { visible: false; action: saveConotourAction }
-                    FileDialog {
-                        id: saveAsDialog
-                        title: qsTr("Save contour as...")
-                        selectExisting: false
-                        nameFilters: ["Contour files (*.xml)"]
-                        onAccepted: {
-                            myContourDeformation.ui_saveContour(saveAsDialog.fileUrl)
-                        }
-                    }
-                }
-            }
         }
 
 
@@ -656,23 +627,23 @@ ModuleToolWindow {
                                 console.log("sideComboBox.currentIndex = "+sideComboBox.currentIndex)
                                 root.functionTag = 2
                                 myContourDeformation.generateContBusyIndicator(1);
-                                if( jointComboBox.currentText == "Hip" || (useTargetSwitch.checked==true && generateFullBodyContours.joint ==3) ){
-                                    if(root.contoursLoaded === false){
-                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours and click on \"Generate contours\" button again"
-                                        messageDialog.visible = true
-                                    }else if(myContourDeformation.ui_getHipProcess()==true){
-                                        messageDialog.text = "Hip positioning is not possible now."
-                                        messageDialog.visible = true
-                                    }else{
-                                        deformContoursButton.enabled = true
-                                        if(useTargetSwitch.checked==true)
-                                            generateFullBodyContours.enabled = false
-                                    }
-                                } else{
+//                                if( jointComboBox.currentText == "Hip" || (useTargetSwitch.checked==true && generateFullBodyContours.joint ==3) ){
+//                                    if(root.contoursLoaded === false){
+//                                        messageDialog.text = "Hip contours are not loaded, please load the hip contours and click on \"Generate contours\" button again"
+//                                        messageDialog.visible = true
+//                                    }else if(myContourDeformation.ui_getHipProcess()==true){
+//                                        messageDialog.text = "Hip positioning is not possible now."
+//                                        messageDialog.visible = true
+//                                    }else{
+//                                        deformContoursButton.enabled = true
+//                                        if(useTargetSwitch.checked==true)
+//                                            generateFullBodyContours.enabled = false
+//                                    }
+//                                } else{
                                     deformContoursButton.enabled = true
                                     if(useTargetSwitch.checked==true)
                                         generateFullBodyContours.enabled = false
-                                }
+//                                }
 
                         }
                       }
@@ -968,7 +939,7 @@ ModuleToolWindow {
             }
         }
         GroupBoxNoTitle{
-            //visible: false
+            visible: false
             ColumnLayout{
                 anchors.centerIn: parent
                     Button{
@@ -1191,7 +1162,7 @@ ModuleToolWindow {
                         typeList = [ "Flexion/Extension", "Abduction/Adduction","Internal/External Rotation" ]
                         break;
                     case 3:
-                        typeListl = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
+                        typeList = [ "Flexion/Extension", "Lateral Rotation", "Lateral Flexion" ]
                         break;
                     case 4:
                         typeList = [ "Flexion/Extension", "Pronation/Supination" ]

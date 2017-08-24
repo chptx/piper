@@ -41,8 +41,9 @@
 #define CALF_CONTOUR_COUNT 18
 #define FOOT_CONTOUR_COUNT 20
 #define SKIP_CONTOUR 4
-#define THORAX_CONTOUR_COUNT 12
-#define NECK_CONTOUR_COUNT 7
+#define THORAX_CONTOUR_COUNT 18
+#define NECK_CONTOUR_COUNT 20
+#define HIP_CONTOUR_COUNT 12
 
 using namespace std;
 using namespace piper::hbm;
@@ -409,22 +410,25 @@ namespace piper {
 			)
 		{
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinep0))
-				p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
+//				p0 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep0).position(m_fem);
+				p0 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep0);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinep1))
-				p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
+//				p1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinep1).position(m_fem);
+				p1 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinep1);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinet1))
-				z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
+//				z1 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet1).position(m_fem);
+				z1 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet1);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
 			if (m_meta.hasLandmark(current_br->childrenjts.at(iter)->joint_splinet2))
-				z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
+//				z2 = m_meta.landmark(current_br->childrenjts.at(iter)->joint_splinet2).position(m_fem);
+				z2 = process_func.getKeyPointCoord(m_fem, m_meta, current_br->childrenjts.at(iter)->joint_splinet2);
 			else
 				std::cout << std::endl << "landmark not found !!!!!";
-
 		}
 
 		if (current_br->childrenjts.at(iter)->spline_tangent.size() == 2){
@@ -704,12 +708,14 @@ namespace piper {
 				!current_br->cplandmarks.at(1).empty())
 			{
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
-					distal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+//					distal = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+					distal = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(0));
 				else
 					std::cout << std::endl << "landmark not found !!!!!";
 
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(1)))
-					proximal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+//					proximal = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+					proximal = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(1));
 				else
 					std::cout << std::endl << "landmark not found !!!!!";
 
@@ -1107,7 +1113,8 @@ namespace piper {
 				//Get Proximal Landmark
 				Coord prox;
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
-					prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+//					prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+					prox = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(0));
 				else
 					std::cout << std::endl << "landmark not found !!!!!";
 
@@ -1115,7 +1122,8 @@ namespace piper {
 				//Get Distal Landmark
 				Coord dist;
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(1)))
-					dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+//					dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+					dist = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(1));
 				else
 					std::cout << std::endl << "landmark not found !!!!!";
 
@@ -1222,7 +1230,8 @@ namespace piper {
 			{
 				Coord point;
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(i)))
-					point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+//					point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+					point = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(i));
 				else
 					std::cout << std::endl << "landmark not found !!!!!";
 
@@ -1537,7 +1546,8 @@ namespace piper {
 			if (!current_br->cplandmarks.at(i).empty())
 			{
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(i)))
-					point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+//					point = m_meta.landmark(current_br->cplandmarks.at(i)).position(m_fem);
+					point = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(i));
 				else
 					std::cout << std::endl << current_br->cplandmarks.at(i) << " landmark not found !!!";
 				double p[3];
@@ -1581,7 +1591,8 @@ namespace piper {
         if ( !current_br->cplandmarks.at(0).empty())
         {
 			if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
-				prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+//				prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+				prox = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(0));
 			else
 				std::cout << std::endl << current_br->cplandmarks.at(0) << " landmark not present!\n";
 			//std::cout << std::endl << "{{{{{{{{{{{2";
@@ -1616,11 +1627,13 @@ namespace piper {
 			if (!current_br->cplandmarks.at(0).empty() && !current_br->cplandmarks.at(1).empty())
 			{
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(0)))
-					prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+//					prox = m_meta.landmark(current_br->cplandmarks.at(0)).position(m_fem);
+					prox = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(0));
 				else
 					std::cout << std::endl << "landmark not found !!!";
 				if (m_meta.hasLandmark(current_br->cplandmarks.at(1)))
-					dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+//					dist = m_meta.landmark(current_br->cplandmarks.at(1)).position(m_fem);
+					dist = process_func.getKeyPointCoord(m_fem, m_meta, current_br->cplandmarks.at(1));
 				else
 					std::cout << std::endl << "landmark not found !!!";
 				proximal[0] = prox(0);
@@ -1759,13 +1772,15 @@ namespace piper {
              {
 				 Coord l1, l2;
 				 if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(0)))
-					 l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
+//					 l1 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(0)).position(m_fem);
+					 l1 = process_func.getKeyPointCoord(m_fem, m_meta, p_joint->flexionaxeslandmarks.at(0));
 				 else
 					 std::cout << std::endl << "landmark not found !!!!!";
 				 
 
 				 if (m_meta.hasLandmark(p_joint->flexionaxeslandmarks.at(1)))
-					 l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
+//					 l2 = m_meta.landmark(p_joint->flexionaxeslandmarks.at(1)).position(m_fem);
+					 l2 = process_func.getKeyPointCoord(m_fem, m_meta, p_joint->flexionaxeslandmarks.at(1));
 				 else
 					 std::cout << std::endl << "landmark not found !!!!!";
                  
@@ -1796,12 +1811,14 @@ namespace piper {
          {
 			 Coord l1, l2;
 			 if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(0)))
-				 l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
+//				 l1 = m_meta.landmark(p_joint->twistaxeslandmarks.at(0)).position(m_fem);
+				 l1 = process_func.getKeyPointCoord(m_fem, m_meta, p_joint->twistaxeslandmarks.at(0));
 			 else
 				 std::cout << std::endl << "landmark not found !!!!!";
              
 			 if (m_meta.hasLandmark(p_joint->twistaxeslandmarks.at(1)))
-				 l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
+//				 l2 = m_meta.landmark(p_joint->twistaxeslandmarks.at(1)).position(m_fem);
+				 l2 = process_func.getKeyPointCoord(m_fem, m_meta, p_joint->twistaxeslandmarks.at(1));
 			 else
 				 std::cout << std::endl << "landmark not found !!!!!";
 

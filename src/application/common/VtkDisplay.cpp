@@ -840,6 +840,8 @@ namespace piper {
             actors[name]->GetBaseColor()->Set(r, g, b, alpha); // store the original color - for selection purposes
             actors[name]->GetProperty()->SetOpacity(alpha);
             actors[name]->GetBaseColor()->SetAlpha(alpha); // store the opacity
+            actors[name]->GetProperty()->Modified();
+            actors[name]->GetMapper()->Modified(); // seems to be required for vtkGlyph-based actors in order to correctly update the color
 		}
 	}
 
