@@ -44,7 +44,7 @@ XMLValidationProcess::XMLValidationProcess()
 void XMLValidationProcess::setInput(QString const& file, QString const& fileDTD)
 {
     QStringList args;
-    args << "--noout";
+    args << "--noout" << "--huge";
     args << "--dtdvalid" << QCoreApplication::applicationDirPath() + "/" + fileDTD;
     args << file;
     setArguments(args);
