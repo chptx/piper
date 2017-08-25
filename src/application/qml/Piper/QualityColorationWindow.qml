@@ -72,7 +72,7 @@ ModuleToolWindow
                         ComboBox 
                         {
                             id: chooseMetricFunction
-                            model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","ScaledJacobian","Relative Size Squared","Shape","Shape and Size","Distortion", "Area", "Edge Ratio", "Aspect Ratio", "Radius Ratio"]
+                            model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","Scaled Jacobian","Relative Size Squared","Shape","Shape and Size", "Distortion", "Area", "Edge Ratio", "Aspect Ratio", "Radius Ratio", "Volume(3D) / Area(2D)"]
                             currentIndex: 4
                             onActivated:
                             {

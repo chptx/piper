@@ -1251,6 +1251,12 @@ namespace piper {
                     meshQuality->SetQuadQualityMeasureToRadiusRatio();
                     meshQuality->SetTetQualityMeasureToRadiusRatio();
                     break;
+                case METRIC_FUNCTION::VOLUMEorAREA:
+                    meshQuality->SetTriangleQualityMeasureToArea();
+                    meshQuality->SetQuadQualityMeasureToArea();
+                    meshQuality->SetTetQualityMeasureToVolume();
+                    meshQuality->SetHexQualityMeasureToVolume();
+                    break;
                 default:
                     meshQuality->SetTriangleQualityMeasureToScaledJacobian();
                     meshQuality->SetQuadQualityMeasureToScaledJacobian();

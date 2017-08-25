@@ -1257,7 +1257,7 @@ namespace piper {
                     pInfo() << INFO << "There is : " << nbCellsInRange3 << " elements in the third quality range";
                 pInfo() << INFO << "There is : " << nbCellsAboveMaximalRange << " elements above the maximal quality range";
                 if (nbCellsUnderMinimalRange + nbCellsAboveMaximalRange != 0)
-                    pWarning() << WARNING << "There is : " << nbCellsUnderMinimalRange + nbCellsAboveMaximalRange << " elements outside the quality range";
+                    pWarning() << "There is : " << nbCellsUnderMinimalRange + nbCellsAboveMaximalRange << " elements outside the quality range";
             }
             else
             {
