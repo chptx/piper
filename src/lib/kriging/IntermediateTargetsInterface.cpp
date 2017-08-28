@@ -896,7 +896,7 @@ namespace piper
             m_infoLog(s.str());
            
             m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap, targetModel);
+                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
             vtkSmartPointer<vtkRenderer> renderer =
@@ -1056,7 +1056,7 @@ namespace piper
             OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
         }
         m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-            controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap, trgt);
+            controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
 
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();
@@ -1514,7 +1514,7 @@ namespace piper
                         if (!isAssigned[i])
                         {
                             double distance = VTK_DOUBLE_MAX;
-                            HBMKrigingDomain &closestDomain = *m_domains.begin();
+                            HBMKrigingDomain &closestDomain = m_mainDomain;
                             std::list<vtkSmartPointer<vtkKdTreePointLocator>>::iterator locIter = locators.begin();
                             double *curPoint = sourceModel->GetPoint(i);
                             for (HBMKrigingDomain &domain : m_domains)
