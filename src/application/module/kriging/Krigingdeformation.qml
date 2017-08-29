@@ -165,12 +165,10 @@ ModuleToolWindow
                                 if (checked && visNuggetCheckbox.checked && krigingIntrfc.isNuggetComputed)
                                 {
                                     krigingIntrfc.visualizeNuggetsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
-                                    console.log("vis nugget after bone")
                                 }
                                 if (checked && visControlPointsCheckbox.checked && krigingIntrfc.isDecimationComputed)
                                 {
                                     krigingIntrfc.visualizeCtrlPointsInterm(skinPreviewCheckbox.checked, bonePreviewCheckbox.checked)
-                                    console.log("vis deci after bone")
                                 }
                             }
                             Connections
@@ -281,6 +279,7 @@ ModuleToolWindow
                     checked: false
                     onCheckedChanged:
                     {
+                        krigingIntrfc.useDefaultNugget = checked
                         nuggetGroupBox.enabled = !checked
                     }
                 }

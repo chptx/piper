@@ -988,6 +988,8 @@ namespace piper
         }
     }
 
+    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP)
+    {
         m_sourceValidEuclidBones = false; // ensure the control points will be set in initDeformation
         VCoord concatCPsSource, concatCPsTarget;
         boost::container::vector<double> concatNuggets;
@@ -1007,8 +1009,6 @@ namespace piper
         vtkSmartPointer<vtkPoints> referencePoints = vtkSmartPointer<vtkPoints>::New();
         VId controlNodeCandidates;
         for (size_t i = 0; i < mapRejected.size(); i++)
-    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, vtkSmartPointer<vtkPoints> transCPs)
-    {
         {
             if (!mapRejected[i])
             {
@@ -1056,7 +1056,7 @@ namespace piper
             OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
         }
         m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-            controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
+            controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap);
 
         Nodes src = m_hbm->fem().getNodes();
         outputNodes->clear();

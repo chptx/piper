@@ -390,7 +390,7 @@ namespace piper {
                 // ==== perform the actual kriging ====
                 KrigingPiperInterface k;
                 k.applyDeformationInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
-                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP], wholeMesh);
+                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
                 if (spy) hbm->fem().setMeshDef_NID();
 				break;
