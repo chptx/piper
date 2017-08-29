@@ -135,8 +135,7 @@ namespace piper {
             }
 
             project.anthropoModel().getKrigingInterface()->scaleHBMDenseWIntermediates(&project.model().fem().getNodes(),
-                project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
-                project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP));
+                project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP), 0);
         }
         else
         {

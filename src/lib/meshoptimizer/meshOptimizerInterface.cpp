@@ -300,7 +300,6 @@ namespace piper {
                 if (paramBool.find(SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
                     paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
-                    paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_BONES) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_SKIN) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP) == paramDouble.end() ||
@@ -391,8 +390,7 @@ namespace piper {
                 // ==== perform the actual kriging ====
                 KrigingPiperInterface k;
                 k.applyDeformationInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
-                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
-                    paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
+                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP], wholeMesh);
 
                 if (spy) hbm->fem().setMeshDef_NID();
 				break;

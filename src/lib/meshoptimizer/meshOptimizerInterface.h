@@ -55,7 +55,6 @@ namespace piper {
         const std::string SMOOTH_OPT_SELECTED_ONLY = "smoothSelectedOnly";
         const std::string SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP = "overlapOfSplittedBoxes";
         const std::string SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP = "controlPointsCountToSplitBox";
-        const std::string SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP = "totalPointsCountToSplitBox";
         const std::string SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE = "computeSkinNuggetByDistanceToBone";
         const std::string SMOOTH_OPT_KRIG_NUGGET_BONES = "nuggetForBones";
         const std::string SMOOTH_OPT_KRIG_NUGGET_SKIN = "nuggetForSkin";

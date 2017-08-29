@@ -885,7 +885,7 @@ namespace piper
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
         VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap)
+        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
         
@@ -1000,7 +1000,7 @@ namespace piper
 
             boost::container::vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
             nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, splitBoxThresholdCP));
-            nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdTP));
+            nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdCP * splitBoxThresholdCP)); // allow virtually any number of nodes per box
             boost::container::vector<std::pair<vtkOBBNodePtr, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
                 st->SplitOBBRecursivelyByPoints((*it), referencePoints, nodesAndLimits, splitBoxOverlap);
 

@@ -140,14 +140,13 @@ namespace piper
         /// Progressive handling = position computed in one box will be used as the target for the next box.
         /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
         /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be split if it has more).</param>
-        /// <param name="splitBoxThresholdTP">Maximum amount of all points per box (box will be split if it has more).</param>
         /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are split,
         /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double splitBoxOverlap);
+            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);
 

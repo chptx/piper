@@ -774,8 +774,7 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::scaleHBMDenseWIntermediates(piper::hbm::Nodes* outputNodes,
-        unsigned int boxSplitCP, unsigned int boxSplitAll, double globalNugget)
+    void IntermediateTargetsInterface::scaleHBMDenseWIntermediates(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, double globalNugget)
     {
         decimateCtrlPoints();
         computeNuggetsInterm();
@@ -896,7 +895,7 @@ namespace piper
             m_infoLog(s.str());
            
             m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, boxSplitAll, m_splitBoxOverlap);
+                controlNodeCandidates, *fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap);
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
             vtkSmartPointer<vtkRenderer> renderer =
@@ -989,7 +988,6 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, unsigned int boxSplitAll) {
         m_sourceValidEuclidBones = false; // ensure the control points will be set in initDeformation
         VCoord concatCPsSource, concatCPsTarget;
         boost::container::vector<double> concatNuggets;
@@ -1009,6 +1007,8 @@ namespace piper
         vtkSmartPointer<vtkPoints> referencePoints = vtkSmartPointer<vtkPoints>::New();
         VId controlNodeCandidates;
         for (size_t i = 0; i < mapRejected.size(); i++)
+    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, vtkSmartPointer<vtkPoints> transCPs)
+    {
         {
             if (!mapRejected[i])
             {

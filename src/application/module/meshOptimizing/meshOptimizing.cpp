@@ -579,7 +579,6 @@ namespace piper {
                     else // all by-box methods
                     {
                         m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP);
-                        m_smoothOptionInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP] = Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP);
                         m_smoothOptionDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP] = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP);
                         pInfo() << INFO << "Applying mesh smoothing by Kriging-in-a-box.";
                         // concatenate the boxes created by the optmizer and those created in the context display by picking

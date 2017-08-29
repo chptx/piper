@@ -460,7 +460,6 @@ Dialog {
             property var help_param_Kriging : [
                 "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
                 "Maximum amount of control points per box (box will be split if it has more)",
-                "Maximum amount of nodes on which the deformation will be performed per box (box will be split if it has more)",
                 "Overlap of split boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
                 "Lower precision reduces computation time, but if it is too low, some artifact can appear.\nThis parameter (PREC_P) is used to compute the precision (P) in conjuction with number of points in the mesh (NP) as: P = PREC / NP.\nThere are limits set to the result P: 10 < P < (NP - 1), therefore, at some point, decreasing the precision will not further decrease computation time.",
             ]
@@ -473,7 +472,6 @@ Dialog {
                 function initParameterValue() {
                     param_Kriging_defaultNugget.text = moduleParameter.Kriging_defaultNugget;
                     param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
-                    param_Kriging_splitThresholdAP.text = moduleParameter.Kriging_splitThresholdAP;
                     param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
                     param_Kriging_geoPrecision.text = moduleParameter.Kriging_geoPrecision;
                 }
@@ -522,27 +520,11 @@ Dialog {
                                 moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
                         }
                     }
-                    Label
-                    {
-                        Layout.alignment: Qt.AlignRight
-                        Layout.row: 2
-                        text : "Maximum nodes per box:"
-                    }
-                    TextField
-                    {
-                        id: param_Kriging_splitThresholdAP
-                        validator: IntValidator {bottom: 0; }
-                        onTextChanged :
-                        {
-                            if (acceptableInput)
-                                moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
-                        }
-                    }
                     LabeledSlider
                     {
                         id : param_Kriging_splitBoxOverlap
                         Layout.alignment: Qt.AlignRight
-                        Layout.row: 3
+                        Layout.row: 2
                         Layout.columnSpan : 2
                         sliderMaxValue: 0.49
                         sliderMinValue: 0.0
@@ -557,7 +539,7 @@ Dialog {
                     Label
                     {
                         Layout.alignment: Qt.AlignRight
-                        Layout.row: 4
+                        Layout.row: 3
                         text : "Topological distance precision:"
                     }
                     TextField
@@ -571,7 +553,7 @@ Dialog {
                         }
                     }
                     Item{
-                        Layout.row: 5
+                        Layout.row: 4
                         Layout.fillHeight : true
                     }
                     Component.onCompleted: {
