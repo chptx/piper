@@ -45,6 +45,8 @@ ModuleToolWindow
     {
         usedSkinComp.valueComponent = krigingIntrfc.getUseSkinThreshold()
         usedBoneComp.valueComponent = krigingIntrfc.getUseBonesThreshold()
+        checkUseDeciDisp.checked = krigingIntrfc.decimationUseDisplacement
+        checkDeciUseHomogenous.checked =  krigingIntrfc.decimationUseHomogenous
         visControlPointsCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isDecimationComputed })
         visNuggetCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isNuggetComputed })
     }
@@ -54,6 +56,118 @@ ModuleToolWindow
         anchors.fill: parent
         anchors.margins : itemMargin
 
+        GroupBox
+        {
+            Layout.fillWidth: true
+            title: qsTr("Control points decimation settings")
+            ColumnLayout
+            {
+                CheckBox
+                {
+                    id: checkUseDeciDisp
+                    text: qsTr("Use decimation based on relative displacement")
+                 //   tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
+                    checked: true
+                    onCheckedChanged:
+                    {
+                        krigingIntrfc.decimationUseDisplacement = checked
+                        deciByDisplacement.enabled = checked
+                    }
+                }
+                GridLayout
+                {      
+                    id: deciByDisplacement
+                    columns: 2
+                    Label
+                    {
+                        Layout.row: 0
+                        Layout.column: 0
+                        id: deciRadius
+                        text : qsTr("Influence radius of points: ")
+                    }
+                    TextField
+                    {
+                        //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated")
+                        id: paramkrigingIntrfc_decimationRadius
+                        Layout.row : 0
+                        Layout.column : 1
+                        validator : DoubleValidator{ bottom: 0; }
+                        font.pointSize : 9
+                        horizontalAlignment : Text.AlignRight
+                        text: qsTr("30")
+                        onTextChanged :
+                        {
+                            if (acceptableInput && krigingIntrfc)
+                                krigingIntrfc.decimationRadius = parseFloat(text);
+                        }
+                    }
+                    Label
+                    {
+                        Layout.row: 1
+                        Layout.column : 0
+                        id: deciDeviation
+                        text : qsTr("Max. deviation from average displacement: ")
+                    }
+                    TextField
+                    {
+                        Layout.row: 1
+                        Layout.column : 1
+                        id: paramkrigingIntrfc_decimationDeviation
+                        //tooltip : qsTr("Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter")
+                        validator : DoubleValidator{ bottom: 0; }
+                        font.pointSize : 9
+                        horizontalAlignment : Text.AlignRight
+                        text: qsTr("0.15")
+                        onTextChanged :
+                        {
+                            if (acceptableInput && krigingIntrfc)
+                                krigingIntrfc.decimationDeviation = parseFloat(text);
+                        }
+                    }
+                }
+                CheckBox
+                {
+                    id: checkDeciUseHomogenous
+                    text: qsTr("Use homogenous decimation")
+            //        tooltip: qsTr("Ensures homogenous distribution of control points within the bounding box of all the control points. If decimation by displacement is enabled, this will be done after it")
+                    checked: false
+                    onCheckedChanged:
+                    {
+                        krigingIntrfc.decimationUseHomogenous = checked
+                        deciHomogenous.enabled = checked
+                    }
+                }
+                GridLayout
+                {      
+                    id: deciHomogenous
+                    enabled: false
+                    columns: 2
+                    Label
+                    {
+                        Layout.row: 0
+                        Layout.column: 0
+                        id: deciGridSizeX
+                        text : qsTr("Max. control points along X axis: ")
+                    }
+                    TextField
+                    {
+                        //tooltip: qsTr("The bounding box of the control points will be divided into regular cubical grid, with this amount of cells per axis X. Each cell will be assigned at most one CP (closest to center), rest will be decimated")
+                        id: paramkrigingIntrfc_decimationGridSizeX
+                        Layout.row : 0
+                        Layout.column : 1
+                        validator : IntValidator{ bottom: 0; }
+                        font.pointSize : 9
+                        horizontalAlignment : Text.AlignRight
+                        text: qsTr("40")
+                        onTextChanged :
+                        {
+                            if (acceptableInput && krigingIntrfc)
+                                krigingIntrfc.decimationGridSizeX = parseInt(text);
+                        }
+                    }
+                }
+            }
+        }
         GroupBox
         {
             id: smartKrigingOptions
@@ -186,64 +300,16 @@ ModuleToolWindow
                     title: qsTr("Control points decimation")
                     GridLayout
                     {      
-                        columns: 2
-                        Label
-				        {
-                            Layout.row: 0
-                            Layout.column: 0
-					        id: deciRadius
-					        text : qsTr("Influence radius of points: ")
-				        }
-				        TextField
-				        {
-                            //tooltip: qsTr("Points around each point within this radius will be used to compute the overall displacement of the tested point; if the point has similar movement, it is insignificant and will be decimated")
-                            id: paramkrigingIntrfc_decimationRadius
-                            Layout.row : 0
-                            Layout.column : 1
-                            validator : DoubleValidator{ bottom: 0; }
-					        font.pointSize : 9
-                            horizontalAlignment : Text.AlignRight
-                            text: qsTr("30")
-                            onTextChanged :
-                            {
-                                if (acceptableInput && krigingIntrfc)
-                                    krigingIntrfc.decimationRadius = parseFloat(text);
-                            }
-				        }
-                        Label
-				        {
-                            Layout.row: 1
-                            Layout.column : 0
-					        id: deciDeviation
-					        text : qsTr("Max. deviation from average displacement: ")
-				        }
-				        TextField
-				        {
-                            Layout.row: 1
-                            Layout.column : 1
-					        id: paramkrigingIntrfc_decimationDeviation
-                            //tooltip : qsTr("Point will be decimated if the deviation is lower than this threshold. The average is computed in the vicinity of the point based on the influence radius parameter")
-                            validator : DoubleValidator{ bottom: 0; }
-					        font.pointSize : 9
-                            horizontalAlignment : Text.AlignRight
-                            text: qsTr("0.15")
-                            onTextChanged :
-                            {
-                                if (acceptableInput && krigingIntrfc)
-                                    krigingIntrfc.decimationDeviation = parseFloat(text);
-                            }
-				        }
 				        Button
 				        {
-				            Layout.row: 2
+				            Layout.row: 0
 				            action: decimateCtrlPointsAction
-				            tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time. Note - this will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
+				            tooltip: qsTr("Control points on intermediate targets will be decimated based on the decimation settings above. This will be finally done regardless of whether you press this button or not, this is only so that you can see the decimation result on the preview.")
 				            Layout.fillWidth: true
 				        }
                         CheckBox
                         {
-                            Layout.row: 3
-                            Layout.columnSpan: 2
+                            Layout.row: 1
                             id: visControlPointsCheckbox
                             //tooltip: qsTr("The preview models will be colored based on the nugget assigned to them")
                             text : qsTr("Visualize control points on intermediate targets")

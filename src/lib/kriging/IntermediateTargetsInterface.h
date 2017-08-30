@@ -97,8 +97,13 @@ namespace piper
         /// </summary>
         /// <returns><c>True</c> if some source points have already been loaded since the last time sourcesReset was called.</returns>
         bool getSourcesAreLoaded();
-
-        void setUseGeodesicSkin(bool usegeo);
+        
+        /// <summary>
+        /// Sets whether kriging based on geodesic distance should be used for skin intermediate target.
+        /// </summary>
+        /// <param name="usegeo">If set to <c>true</c>, kriging based on geodesic distance will be used to create the skin intermediate target.</param>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setUseGeodesicSkin(bool usegeo);
 
         bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
         
@@ -125,7 +130,8 @@ namespace piper
         /// Only control points with use_skin higher than this threshold will be used for creating the skin intermediate target.
         /// </summary>
         /// <param name="threshold">Used skin threshold.</param>
-        void setUseSkinThreshold(double threshold);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setUseSkinThreshold(double threshold);
 
         /// <summary>
         /// Only control points with use_bones higher than this threshold will be used for creating the bone intermediate target.
@@ -137,16 +143,57 @@ namespace piper
         /// Only control points with use_bones higher than this threshold will be used for creating the bones intermediate target.
         /// </summary>
         /// <param name="threshold">Used bones threshold.</param>
-        void setUseBonesThreshold(double threshold);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setUseBonesThreshold(double threshold);
 
         /// <summary>
         /// Sets the decimation radius.
         /// </summary>
         /// <param name="radius">What radius is considered around each control node candidate to compare
-        /// the average displacement of the points within that radius with the displacement of the candidate point when evaluating decimation and nugget.</param>
-        void setDecimationRadius(double radius);
+        /// the average displacement of the points within that radius with the displacement of the candidate point when evaluating decimation.</param>
+        /// <seealso cref="setDecimationUseDisplacement"/>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setDecimationRadius(double radius);
         double getDecimationRadius();
-        void setNuggetRadius(double radius);
+
+        /// <summary>
+        /// Turns on decimation by relative displacement.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, the control points will be decimated based on the relative displacement of the surroundings
+        /// of each point - if CPs in neighborhood have similar displacement, the candidate point will be decimated.</param>
+        /// <seealso cref="setDecimationRadius"/>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setDecimationUseDisplacement(bool value);
+        bool getDecimationUseDisplacement();
+
+        /// <summary>
+        /// Turns on homogenous decimation of control points.
+        /// </summary>
+        /// <param name="value">If set to <c>true</c>, the control points will be decimated homogenously.</param>
+        /// <seealso cref="setDecimationGridSize"/>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setDecimationUseHomogenous(bool value);
+        bool getDecimationUseHomogenous();
+
+        /// <summary>
+        /// Sets the parameter controlling density of control points decimation if the homogenous decimation is turned on.
+        /// </summary>
+        /// <param name="sizeX">The bounding box of the CPs will be subdivided into a cubical grid. This parameter is the number
+        /// of cells along the X axis - the number along other axes is given based on the fact that the grid is cubical, not rectangular.
+        /// The algorithm will than ensure that there is at most one CP inside each cells (the closest one to the center of the cell),
+        /// remaining CPs will be decimated.</param>
+        /// <seealso cref="setDecimationUseHomogenous"/>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setDecimationGridSize(unsigned int sizeX);
+        unsigned int getDecimationGridSize();
+
+        /// <summary>
+        /// Sets the nugget radius.
+        /// </summary>
+        /// <param name="radius">What radius is considered around each control node candidate to compare
+        /// the average displacement of the points within that radius with the displacement of the candidate point when evaluating nugget.</param>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setNuggetRadius(double radius);
         double getNuggetRadius();
 
         /// <summary>
@@ -154,16 +201,18 @@ namespace piper
         /// </summary>
         /// <param name="deviation">The maximum deviation between the average displacement of points in surroundings
         /// of a given point and the displacement of that point for which the point is considered inconsequential for kriging (and therefore is not used).</param>
-        void setDecimationDeviation(double deviation);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setDecimationDeviation(double deviation);
         double getDecimationDeviation();
 
         /// <summary>
         /// Sets the nugget scale.
         /// </summary>
         /// <param name="scale">The multiplier that will be applied to the nugget after it has been automatically computed.</param>
-        void setNuggetScaleSkin(double scale);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setNuggetScaleSkin(double scale);
         double getNuggetScaleSkin();
-        void setNuggetScaleBones(double scale);
+        bool setNuggetScaleBones(double scale);
         double getNuggetScaleBones();
 
         /// <summary>
@@ -177,7 +226,8 @@ namespace piper
         /// Sets the precision to use when topology aware distance is used for scaling the skin.
         /// </summary>
         /// <param name="precision">Precision of geodesic distance computation (i.e. EigenPrecision of vtkSurfaceDistance).</param>
-        void setGeoDistancePrecision(double precision);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setGeoDistancePrecision(double precision);
         double getGeoDistancePrecision();
 
         /// <summary>
@@ -185,15 +235,15 @@ namespace piper
         /// </summary>
         /// <param name="overlap">The overlap.</param>
         void setSplitBoxOverlap(double overlap);
-
-
+        
         /// <summary>
         /// Sets the nugget bone weight.
         /// </summary>
         /// <param name="weight">The bone to skin importance weight - takes value 0-1:
         /// if it is 0.5, both are treated equally, 1 = bones are assigned 0 nugget (are perfectly respected) while
         /// skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around..</param>
-        void setNuggetBoneWeight(double weight);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setNuggetBoneWeight(double weight);
 
         /// <summary>
         /// Scales only skin of the HBM using geodesic distance-based kriging or standard kriging based on the useGeodesicSkin flag and all SECTION components as control points.
@@ -269,8 +319,14 @@ namespace piper
         bool getIsSkinValid() { return m_skinTransValid; }
 
         bool getIsBonesValid() { return m_bonesTransValid; }
-
-        void setFixBones(bool fix);
+        
+        /// <summary>
+        /// Sets the fix bones parameters. When bones are fixed, they will not be transformed during the intermediate targets kriging,
+        /// but they can still be used as control points (in fact, they should be, otherwise if they are fixed and not used as constraint, they are likely to get penetrated).
+        /// </summary>
+        /// <param name="fix">If set to <c>true</c>, bones will not be transformed during kriging with intermediate targets.</param>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setFixBones(bool fix);
         bool getFixBones();
 
         KrigingPiperInterface *getKrigingInterfaceEuclidSkin() { return &m_krigingEuclidSkin; }
@@ -296,7 +352,8 @@ namespace piper
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, krigign will be preformed per domain (if they are defined on the model). 
         /// If set to <c>false</c>, the whole model will be transformed at once.</param>
-        void setUseIntermediateDomains(bool flag);
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setUseIntermediateDomains(bool flag);
         
         /// <summary>
         /// Gets whether domain decomposition is currently used for kriging (and also decimation and nugget computations).
@@ -337,12 +394,17 @@ namespace piper
 
         bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
-        bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false, m_fixBones = false;
+        bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false;
+        // decimation parameters
+        bool m_deciUseHomogenous = false, m_deciUseDisplacement = true, m_decimationValid = false;
+        double m_deciDeviation = 0.15, m_deciRadius = 30;
+        unsigned int m_deciGridSizeX = 40;
+
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
         bool m_useGeodesicSkin = false, m_useDefaultNugget = false;
-        double m_nuggetBoneWeight = 0.5, m_deciDeviation = 0.15, m_deciRadius = 30, m_nuggetRadius = 30,
+        double m_nuggetBoneWeight = 0.5, m_nuggetRadius = 30,
             m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50, m_splitBoxOverlap = 0;
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;
         std::vector<double> m_bonesNugget, m_skinNugget; // nuggets associated with m_cpBones and m_cpSkin
@@ -377,6 +439,14 @@ namespace piper
         /// The decomposition is based on the named metadata "****_decomposition" - the skin will be split by vertex rings defined by these metadata.
         /// </summary>
         void hbmDomainDecomposition();
+        
+        /// <summary>
+        /// Performs the decimation of control points in a given domain based on relative displacement.
+        /// The CPLocators for source of that domain MUST be built.
+        /// </summary>
+        /// <param name="domain">The domain.</param>
+        /// <seealso cref="setDecimationUseDisplacement"/>
+        void decimateByDisplacement(HBMKrigingDomain &domain);
     };
 }
 

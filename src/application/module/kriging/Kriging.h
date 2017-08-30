@@ -53,8 +53,11 @@ namespace kriging {
             Q_PROPERTY(bool useDefaultNugget READ useDefaultNugget WRITE setUseDefaultNugget NOTIFY useDefaultNuggetChanged)
             Q_PROPERTY(bool isNuggetComputed READ isNuggetComputed NOTIFY isNuggetComputedChanged)
             Q_PROPERTY(bool isDecimationComputed READ isDecimationComputed NOTIFY isDecimationComputedChanged)
+            Q_PROPERTY(bool decimationUseDisplacement READ decimationUseDisplacement WRITE setDecimationUseDisplacement NOTIFY decimationUseDisplacementChanged)
+            Q_PROPERTY(bool decimationUseHomogenous READ decimationUseHomogenous WRITE setDecimationUseHomogenous NOTIFY decimationUseHomogenousChanged)
             Q_PROPERTY(double decimationRadius READ decimationRadius WRITE setDecimationRadius NOTIFY decimationRadiusChanged)
             Q_PROPERTY(double decimationDeviation READ decimationDeviation WRITE setDecimationDeviation NOTIFY decimationDeviationChanged)
+            Q_PROPERTY(unsigned int decimationGridSizeX READ decimationGridSizeX WRITE setDecimationGridSizeX NOTIFY decimationGridSizeXChanged)
             Q_PROPERTY(double nuggetRadius READ nuggetRadius WRITE setNuggetRadius NOTIFY nuggetRadiusChanged)
             Q_PROPERTY(bool fixBones READ fixBones WRITE setFixBones NOTIFY fixBonesChanged)
             Q_PROPERTY(bool useDomains READ useDomains WRITE setUseDomains NOTIFY useDomainsChanged)
@@ -102,8 +105,11 @@ namespace kriging {
         Q_INVOKABLE void toggleBonePreview(bool visible);
         Q_INVOKABLE void setUseGeodesicSkin(bool geoSkin);
         Q_INVOKABLE void setDecimationRadius(double radius);
-        Q_INVOKABLE void setNuggetRadius(double radius);
         Q_INVOKABLE void setDecimationDeviation(double deviation);
+        Q_INVOKABLE void setDecimationUseDisplacement(bool use);
+        Q_INVOKABLE void setDecimationUseHomogenous(bool use);
+        Q_INVOKABLE void setDecimationGridSizeX(unsigned int sizeX);
+        Q_INVOKABLE void setNuggetRadius(double radius);        
         Q_INVOKABLE void setNuggetScaleSkin(double scale);
         Q_INVOKABLE void setNuggetScaleBones(double scale);
         Q_INVOKABLE void setUseDefaultNugget(bool useDefault);
@@ -128,8 +134,11 @@ namespace kriging {
         bool useGeodesicSkin();
         double nuggetBoneWeight();
         double decimationRadius();
-        double nuggetRadius();
         double decimationDeviation();
+        bool decimationUseDisplacement();
+        bool decimationUseHomogenous();
+        unsigned int decimationGridSizeX();
+        double nuggetRadius();
         double nuggetScaleSkin();
         double nuggetScaleBones();
         bool useDefaultNugget();
@@ -153,8 +162,11 @@ namespace kriging {
         void useGeodesicSkinChanged();
         void nuggetBoneWeightChanged();
         void decimationRadiusChanged();
-        void nuggetRadiusChanged();
         void decimationDeviationChanged();
+        void decimationUseDisplacementChanged();
+        void decimationUseHomogenousChanged();
+        void decimationGridSizeXChanged();
+        void nuggetRadiusChanged();
         void useDefaultNuggetChanged();
         void nuggetScaleSkinChanged();
         void nuggetScaleBonesChanged();

@@ -169,18 +169,66 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::setUseGeodesicSkin(bool usegeo)
+    bool IntermediateTargetsInterface::setUseGeodesicSkin(bool usegeo)
     {
         if (usegeo != m_useGeodesicSkin)
         {
             m_useGeodesicSkin = usegeo;
             m_skinTransValid = false;
+            return true;
         }
+        return false;
     }
 
-    double IntermediateTargetsInterface::getNuggetBoneWeight()
+    bool IntermediateTargetsInterface::setDecimationUseDisplacement(bool value)
     {
-        return m_nuggetBoneWeight;
+        if (m_deciUseDisplacement != value)
+        {
+            m_deciUseDisplacement = value;
+            m_decimationValid = false;
+            m_nuggetsValid = false;
+            return true;
+        }
+        return false;
+    }
+
+    bool IntermediateTargetsInterface::getDecimationUseDisplacement()
+    {
+        return m_deciUseDisplacement;
+    }
+
+    bool IntermediateTargetsInterface::setDecimationUseHomogenous(bool value)
+    {
+        if (m_deciUseHomogenous != value)
+        {
+            m_deciUseHomogenous = value;
+            m_decimationValid = false;
+            m_nuggetsValid = false;
+            return true;
+        }
+        return false;
+    }
+
+    bool IntermediateTargetsInterface::getDecimationUseHomogenous()
+    {
+        return m_deciUseHomogenous;
+    }
+
+    bool IntermediateTargetsInterface::setDecimationGridSize(unsigned int sizeX)
+    {
+        if (sizeX != m_deciGridSizeX)
+        {
+            m_deciGridSizeX = sizeX;
+            m_decimationValid = false;
+            m_nuggetsValid = false;
+            return true;
+        }
+        return false;
+    }
+
+    unsigned int IntermediateTargetsInterface::getDecimationGridSize()
+    {
+        return m_deciGridSizeX;
     }
 
     double IntermediateTargetsInterface::getDecimationRadius()
@@ -188,61 +236,77 @@ namespace piper
         return m_deciRadius;
     }
 
-    double IntermediateTargetsInterface::getNuggetRadius()
-    {
-        return m_nuggetRadius;
-    }
-
     double IntermediateTargetsInterface::getDecimationDeviation()
     {
         return m_deciDeviation;
     }
 
-    void IntermediateTargetsInterface::setDecimationRadius(double radius)
+    bool IntermediateTargetsInterface::setDecimationRadius(double radius)
     {
         if (radius != m_deciRadius)
         {
             m_deciRadius = radius;
             m_decimationValid = false;
             m_nuggetsValid = false;
+            return true;
         }
+        return false;
     }
 
-    void IntermediateTargetsInterface::setNuggetRadius(double radius)
-    {
-        if (radius != m_nuggetRadius)
-        {
-            m_nuggetRadius = radius;
-            m_nuggetsValid = false;
-        }
-    }
 
-    void IntermediateTargetsInterface::setDecimationDeviation(double deviation)
+    bool IntermediateTargetsInterface::setDecimationDeviation(double deviation)
     {
         if (deviation != m_deciDeviation)
         {
             m_deciDeviation = deviation;
             m_decimationValid = false;
             m_nuggetsValid = false;
+            return true;
         }
+        return false;
+    }
+    
+    double IntermediateTargetsInterface::getNuggetBoneWeight()
+    {
+        return m_nuggetBoneWeight;
     }
 
-    void IntermediateTargetsInterface::setNuggetBoneWeight(double weight)
+    double IntermediateTargetsInterface::getNuggetRadius()
+    {
+        return m_nuggetRadius;
+    }
+
+    bool IntermediateTargetsInterface::setNuggetRadius(double radius)
+    {
+        if (radius != m_nuggetRadius)
+        {
+            m_nuggetRadius = radius;
+            m_nuggetsValid = false;
+            return true;
+        }
+        return false;
+    }
+
+    bool IntermediateTargetsInterface::setNuggetBoneWeight(double weight)
     {
         if (weight >= 0 && weight <= 1)
         {
             m_nuggetBoneWeight = weight;
             m_nuggetsValid = false;
+            return true;
         }
+        return false;
     }
 
-    void IntermediateTargetsInterface::setNuggetScaleSkin(double scale)
+    bool IntermediateTargetsInterface::setNuggetScaleSkin(double scale)
     {
         if (m_nuggetScaleSkin != scale)
         {
             m_nuggetScaleSkin = scale;
             m_nuggetsValid = false;
+            return true;
         }
+        return false;
     }
 
     double IntermediateTargetsInterface::getNuggetScaleSkin()
@@ -250,13 +314,15 @@ namespace piper
         return m_nuggetScaleSkin;
     }
 
-    void IntermediateTargetsInterface::setNuggetScaleBones(double scale)
+    bool IntermediateTargetsInterface::setNuggetScaleBones(double scale)
     {
         if (m_nuggetScaleBones != scale)
         {
             m_nuggetScaleBones = scale;
             m_nuggetsValid = false;
+            return true;
         }
+        return false;
     }
 
     double IntermediateTargetsInterface::getNuggetScaleBones()
@@ -279,13 +345,15 @@ namespace piper
         m_splitBoxOverlap = overlap;
     }
 
-    void IntermediateTargetsInterface::setGeoDistancePrecision(double precision)
+    bool IntermediateTargetsInterface::setGeoDistancePrecision(double precision)
     {
         if (precision != m_geodesicPrecision)
         {
             m_geodesicPrecision = precision;
             m_krigingGeodesic.SetGeodesicPrecision(precision);
+            return true;
         }
+        return false;
     }
 
     double IntermediateTargetsInterface::getGeoDistancePrecision()
@@ -303,27 +371,39 @@ namespace piper
         return m_UseBonesThreshold;
     }
 
-    void IntermediateTargetsInterface::setUseBonesThreshold(double threshold)
+    bool IntermediateTargetsInterface::setUseBonesThreshold(double threshold)
     {
-        m_UseBonesThreshold = threshold;
+        if (m_UseBonesThreshold != threshold)
+        {
+            m_UseBonesThreshold = threshold;
+            return true;
+        }
+        return false;
     }
 
-    void IntermediateTargetsInterface::setUseSkinThreshold(double threshold)
+    bool IntermediateTargetsInterface::setUseSkinThreshold(double threshold)
     {
-        m_UseSkinThreshold = threshold;
+        if (m_UseSkinThreshold != threshold)
+        {
+            m_UseSkinThreshold = threshold;
+            return true;
+        }
+        return false;
     }
 
-    void IntermediateTargetsInterface::setUseIntermediateDomains(bool flag)
+    bool IntermediateTargetsInterface::setUseIntermediateDomains(bool flag)
     {
         if (m_intermUseDomains != flag)
         {
             m_intermUseDomains = flag;
             m_nuggetsValid = false;
             m_decimationValid = false;
+            return true;
         }
+        return false;
     }
 
-    void IntermediateTargetsInterface::setFixBones(bool fix)
+    bool IntermediateTargetsInterface::setFixBones(bool fix)
     {
         if (fix != m_fixBones)
         {
@@ -331,7 +411,9 @@ namespace piper
             m_bonesTransValid = false;
             m_decimationValid = false;
             m_nuggetsValid = false;
+            return true;
         }
+        return false;
     }
 
     bool IntermediateTargetsInterface::getFixBones()
@@ -614,6 +696,56 @@ namespace piper
         }
     }
 
+    void IntermediateTargetsInterface::decimateByDisplacement(HBMKrigingDomain &domain)
+    {
+        double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
+        vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
+        vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast(domain.CPLocatorSource->GetDataSet());
+        vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+        vtkIdType *randomOrder = new vtkIdType[cpHolder->GetNumberOfPoints()];
+        for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
+            randomOrder[i] = i;
+        std::random_shuffle(&randomOrder[0], &randomOrder[cpHolder->GetNumberOfPoints()]);
+        for (vtkIdType k = 0; k < cpHolder->GetNumberOfPoints(); k++)
+        {
+            vtkIdType i = randomOrder[k];
+            vtkIdType CPIndex = domToGlobalCP == NULL ? i : domToGlobalCP->GetValue(i);
+            m_skinAndBonesPointsSrc->GetPoint(CPIndex, curPointSrc);
+            m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
+            vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
+            domain.CPLocatorSource->FindPointsWithinRadius(m_deciRadius, curPointSrc, neighbors);
+            for (int axis = 0; axis < 3; axis++)
+                avgDisplacement[axis] = 0;
+            double distSum = 0;
+            for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+            {
+                vtkIdType neiCPIndex = domToGlobalCP == NULL ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
+                if (!mapRejected[neiCPIndex] && neiCPIndex != CPIndex)
+                {
+                    m_skinAndBonesPointsSrc->GetPoint(neiCPIndex, tempSource);
+                    m_skinAndBonesTargetPoints->GetPoint(neiCPIndex, tempTarget);
+                    double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
+                    if (distWeight >= DBL_EPSILON)
+                    {
+                        distWeight = 1 / distWeight;
+                        vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
+                        distSum += distWeight;
+                        vtkMath::MultiplyScalar(tempDisplacement, distWeight);
+                        vtkMath::Add(avgDisplacement, tempDisplacement, avgDisplacement);
+                    }
+                }
+            }
+            if (distSum != 0)
+            {
+                vtkMath::MultiplyScalar(avgDisplacement, 1 / distSum); // average the weights
+                double deviationFromAvg = sqrt(vtkMath::Distance2BetweenPoints(avgDisplacement, curPointDisplacement));
+                if (deviationFromAvg <= m_deciDeviation)
+                    mapRejected[CPIndex] = true;
+            }
+        }
+        delete[]randomOrder;
+    }
+
     void IntermediateTargetsInterface::decimateCtrlPoints()
     {
         if (!m_decimationValid)
@@ -621,24 +753,76 @@ namespace piper
             preprocessIntermediates();
             if (m_intermUseDomains)
                 hbmDomainDecomposition();
-            m_infoLog("Decimating control points...");
 
-            double curPointSrc[3], curPointTarget[3], curPointDisplacement[3], avgDisplacement[3], tempTarget[3], tempSource[3], tempDisplacement[3];
-            vtkSmartPointer<vtkIdList> neighbors = vtkSmartPointer<vtkIdList>::New();
-            bool useMainDomain = m_domains.size() == 1 || !m_intermUseDomains;
-            for (HBMKrigingDomain &domain : m_domains)
+            if (m_deciUseDisplacement)
             {
-                vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast((useMainDomain ? 
-                    m_mainDomain.CPLocatorSource->GetDataSet() : domain.CPLocatorSource->GetDataSet()));
-                vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
-                vtkIdType *randomOrder = new vtkIdType[cpHolder->GetNumberOfPoints()];
-                for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
-                    randomOrder[i] = i;
-                std::random_shuffle(&randomOrder[0], &randomOrder[cpHolder->GetNumberOfPoints()]);
-                for (vtkIdType k = 0; k < cpHolder->GetNumberOfPoints(); k++)
+                m_infoLog("Decimating control points based on relative displacement...");
+                if (m_domains.size() < 2 || !m_intermUseDomains)
+                    decimateByDisplacement(m_mainDomain);
+                else
                 {
-                    vtkIdType i = randomOrder[k];
-                    vtkIdType CPIndex = useMainDomain ? i : domToGlobalCP->GetValue(i);
+                    for (HBMKrigingDomain &domain : m_domains)
+                        decimateByDisplacement(domain);
+                }
+            }
+            if (m_deciUseHomogenous)
+            {
+                m_infoLog("Decimating control points homogenously...");
+                m_hbm->fem().getFEModelVTK()->getVTKMesh()->ComputeBounds();
+                double *bounds = m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetBounds();
+                // set the size of the voxel by portion of width
+                double xRange = bounds[1] - bounds[0];
+                double yRange = bounds[3] - bounds[2];
+                double voxelSize = xRange / m_deciGridSizeX;
+                if (voxelSize > 0)
+                {
+                    int voxelsAlongY = (int)(yRange / voxelSize);
+                    double curPoint[3], prevPoint[3], center[3];
+                    // each voxel will contain only one node; this table will hash the IDs of those nodes as x + y * voxelsAlongX + z * voxelsAlongX * voxelsAlongY
+                    size_t i = 0;
+                    size_t s = m_bonesTransformed.size();
+                    for (int v = 0; v < 2; v++) // do the decimation separately for skin and for bones
+                    {
+                        std::map<long, vtkIdType> voxels;
+                        for (; i < s; i++)
+                        {
+                            if (!mapRejected[i])
+                            {
+                                // compute which voxel this point belongs to
+                                m_skinAndBonesPointsSrc->GetPoint(i, curPoint);
+                                int x = (int)((curPoint[0] - bounds[0]) / voxelSize);
+                                int y = (int)((curPoint[1] - bounds[2]) / voxelSize);
+                                int z = (int)((curPoint[2] - bounds[4]) / voxelSize);
+                                long hash = x + y * m_deciGridSizeX + z * m_deciGridSizeX * voxelsAlongY;
+                                auto prev = voxels.find(hash);
+                                // other point has already been added to this voxel; keep the one that is closer to center
+                                if (prev != voxels.end())
+                                {
+                                    m_skinAndBonesPointsSrc->GetPoint(prev->second, prevPoint);
+                                    center[0] = x * voxelSize + voxelSize / 2;
+                                    center[1] = y * voxelSize + voxelSize / 2;
+                                    center[2] = z * voxelSize + voxelSize / 2;
+                                    double prevDist = vtkMath::Distance2BetweenPoints(prevPoint, center);
+                                    if (prevDist > vtkMath::Distance2BetweenPoints(curPoint, center)) // if curPoint is closer to center, keep it and decimate the previous point
+                                    {
+                                        voxels[hash] = i;
+                                        mapRejected[prev->second] = true;
+                                    }
+                                    else
+                                        mapRejected[i] = true; // otherwise decimate the curPoint
+                                }
+                                else
+                                    voxels[hash] = i;
+                            }
+                        }
+                        s += m_skinTransformed.size();
+                    }
+                }
+            }
+            m_decimationValid = true;
+            m_nuggetsValid = false;
+        }
+    }
                     m_skinAndBonesPointsSrc->GetPoint(CPIndex, curPointSrc);
                     m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
                     vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);

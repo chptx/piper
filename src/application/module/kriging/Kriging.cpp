@@ -258,10 +258,20 @@ namespace piper {
         {
             return m_kriging->getUseGeodesicSkin();
         }
-
-        double Kriging::nuggetBoneWeight()
+        
+        bool Kriging::decimationUseDisplacement()
         {
-            return m_kriging->getNuggetBoneWeight();
+            return m_kriging->getDecimationUseDisplacement();
+        }
+
+        bool Kriging::decimationUseHomogenous()
+        {
+            return m_kriging->getDecimationUseHomogenous();
+        }
+
+        unsigned int Kriging::decimationGridSizeX()
+        {
+            return m_kriging->getDecimationGridSize();
         }
 
         double Kriging::decimationRadius()
@@ -269,15 +279,21 @@ namespace piper {
             return m_kriging->getDecimationRadius();
         }
 
+        double Kriging::decimationDeviation()
+        {
+            return m_kriging->getDecimationDeviation();
+        }
+
+        double Kriging::nuggetBoneWeight()
+        {
+            return m_kriging->getNuggetBoneWeight();
+        }
+
         double Kriging::nuggetRadius()
         {
             return m_kriging->getNuggetRadius();
         }
 
-        double Kriging::decimationDeviation()
-        {
-            return m_kriging->getDecimationDeviation();
-        }
 
         double Kriging::nuggetScaleSkin()
         {
@@ -291,14 +307,14 @@ namespace piper {
 
         void Kriging::setNuggetScaleSkin(double scale)
         {
-            m_kriging->setNuggetScaleSkin(scale);
-            emit isNuggetComputedChanged();
+            if (m_kriging->setNuggetScaleSkin(scale))
+                emit isNuggetComputedChanged();
         }
 
         void Kriging::setNuggetScaleBones(double scale)
         {
-            m_kriging->setNuggetScaleBones(scale);
-            emit isNuggetComputedChanged();
+            if (m_kriging->setNuggetScaleBones(scale))
+                emit isNuggetComputedChanged();
         }
 
         bool Kriging::useDefaultNugget()
@@ -323,9 +339,8 @@ namespace piper {
 
         void Kriging::setFixBones(bool fix)
         {
-            if (m_kriging->getFixBones() != fix)
+            if (m_kriging->setFixBones(fix))
             {
-                m_kriging->setFixBones(fix);
                 toggleBonePreview(false);
                 emit boneTargetReset();
                 emit isNuggetComputedChanged(); // nuggets and decimation are no longer valid
@@ -340,12 +355,62 @@ namespace piper {
 
         void Kriging::setUseDomains(bool useDomains)
         {
-            if (m_kriging->getUseIntermediateDomains() != useDomains)
+            if (m_kriging->setUseIntermediateDomains(useDomains))
             {
-                m_kriging->setUseIntermediateDomains(useDomains);
                 emit isNuggetComputedChanged(); // nuggets and decimation are no longer valid
                 emit isDecimationComputedChanged();
             }
+        }
+        
+        void Kriging::setDecimationUseDisplacement(bool use)
+        {
+            if (m_kriging->setDecimationUseDisplacement(use))
+            {
+                emit isDecimationComputedChanged();
+                emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
+            }
+        }
+
+        void Kriging::setDecimationUseHomogenous(bool use)
+        {
+            if (m_kriging->setDecimationUseHomogenous(use))
+            {
+                emit isDecimationComputedChanged();
+                emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
+            }
+        }
+
+        void Kriging::setDecimationGridSizeX(unsigned int sizeX)
+        {
+            if (m_kriging->setDecimationGridSize(sizeX))
+            {
+                emit isDecimationComputedChanged();
+                emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
+            }
+        }
+
+        void Kriging::setDecimationRadius(double radius)
+        {
+            if (m_kriging->setDecimationRadius(radius))
+            {
+                emit isDecimationComputedChanged();
+                emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
+            }
+        }
+
+        void Kriging::setDecimationDeviation(double deviation)
+        {
+            if (m_kriging->setDecimationDeviation(deviation))
+            {
+                emit isDecimationComputedChanged();
+                emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
+            }
+        }
+
+        void Kriging::setNuggetRadius(double radius)
+        {
+            if (m_kriging->setNuggetRadius(radius))
+                emit isNuggetComputedChanged();
         }
 
         void Kriging::setUseDefaultNugget(bool useDefault)
@@ -354,30 +419,10 @@ namespace piper {
             emit isNuggetComputedChanged();
         }
 
-        void Kriging::setDecimationRadius(double radius)
-        {
-            m_kriging->setDecimationRadius(radius);
-            emit isDecimationComputedChanged();
-            emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
-        }
-
-        void Kriging::setNuggetRadius(double radius)
-        {
-            m_kriging->setNuggetRadius(radius);
-            emit isNuggetComputedChanged();
-        }
-
-        void Kriging::setDecimationDeviation(double deviation)
-        {
-            m_kriging->setDecimationDeviation(deviation);
-            emit isDecimationComputedChanged();
-            emit isNuggetComputedChanged(); // if decimation changes, so do nuggets
-        }
-
         void Kriging::setNuggetBoneWeight(const double &weight)
         {
-            m_kriging->setNuggetBoneWeight(weight);
-            emit isNuggetComputedChanged();
+            if (m_kriging->setNuggetBoneWeight(weight))
+                emit isNuggetComputedChanged();
         }
 
         void Kriging::setUseGeodesicSkin(bool usegeodesic)
@@ -387,20 +432,14 @@ namespace piper {
 
         void Kriging::setUseSkinThreshold(double threshold)
         {
-            if (m_kriging->getUseSkinThreshold() != threshold)
-            {
-                m_kriging->setUseSkinThreshold(threshold);
+            if (m_kriging->setUseSkinThreshold(threshold))
                 resetKrigingSources();
-            }
         }
 
         void Kriging::setUseBonesThreshold(double threshold)
         {
-            if (m_kriging->getUseBonesThreshold() != threshold)
-            {
-                m_kriging->setUseBonesThreshold(threshold);
+            if (m_kriging->setUseBonesThreshold(threshold))
                 resetKrigingSources();
-            }
         }
 
         void Kriging::decimateCtrlPoints()
