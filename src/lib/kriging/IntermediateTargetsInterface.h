@@ -447,6 +447,12 @@ namespace piper
         /// <param name="domain">The domain.</param>
         /// <seealso cref="setDecimationUseDisplacement"/>
         void decimateByDisplacement(HBMKrigingDomain &domain);
+        
+        /// <summary>
+        /// Computes the nuggets for control points in the given domain based on deviation from local displacement.
+        /// </summary>
+        /// <param name="domain">The domain.</param>
+        void computeNuggetsDispDeviation(HBMKrigingDomain &domain);
     };
 }
 
