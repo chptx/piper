@@ -46,7 +46,8 @@ ModuleToolWindow
         usedSkinComp.valueComponent = krigingIntrfc.getUseSkinThreshold()
         usedBoneComp.valueComponent = krigingIntrfc.getUseBonesThreshold()
         checkUseDeciDisp.checked = krigingIntrfc.decimationUseDisplacement
-        checkDeciUseHomogenous.checked =  krigingIntrfc.decimationUseHomogenous
+        checkDeciUseHomogenous.checked = krigingIntrfc.decimationUseHomogenous
+        useDomainDecomposition.checked = krigingIntrfc.useDomains
         visControlPointsCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isDecimationComputed })
         visNuggetCheckbox.enabled = Qt.binding(function() { return krigingIntrfc.isNuggetComputed })
     }
@@ -167,6 +168,14 @@ ModuleToolWindow
                     }
                 }
             }
+        }
+        CheckBox
+        {
+            id: useDomainDecomposition
+            text : qsTr("Use domain decomposition")
+            //     tooltip: qsTr("If set and the model contains the named metadata "***_decomposition", the model will be transformed per domain separately")
+            Layout.fillWidth: true
+            onCheckedChanged: krigingIntrfc.setUseDomains(checked)
         }
         GroupBox
         {
@@ -494,15 +503,6 @@ ModuleToolWindow
                //     tooltip: qsTr("If set, bones will first be transformed based on the segments and then used as a target for the final kriging step, i.e. everything is transformed according to the bones")
                     Layout.fillWidth: true
                     onCheckedChanged: krigingIntrfc.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
-                }
-                CheckBox
-                {
-                    id: useDomainDecomposition
-                    checked: true
-                    text : qsTr("Use domain decomposition")
-                    //     tooltip: qsTr("If set and the model contains the named metadata "***_decomposition", the model will be transformed per domain separately")
-                    Layout.fillWidth: true
-                    onCheckedChanged: krigingIntrfc.setUseDomains(checked)
                 }
                 Button
                 {

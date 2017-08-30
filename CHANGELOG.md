@@ -6,6 +6,7 @@ v1.0.2 - in progress
 - [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
 - [kriging] Dialogs for loading control points now remember last used folder paths
 - [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
+- [kriging] Domain decomposition is now applicable to control points used through Kriging module as well
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 
 v1.0.1 - 07/2017
