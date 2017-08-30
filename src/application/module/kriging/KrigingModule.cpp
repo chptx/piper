@@ -827,7 +827,7 @@ namespace piper {
             // export control point in basic csv format
 
             QString filepath = QString::fromStdString(piper::tempDirectoryPath() + "/controlpointsSource.txt");
-            exportControlPointsSource(m_currentControlPointSource, filepath);
+            exportControlPointsSource(QString::fromStdString(m_currentControlPointSource), QUrl::fromLocalFile(filepath), true);
 
 
 
@@ -857,51 +857,106 @@ namespace piper {
             pInfo() << DONE;
         }
 
-        void KrigingModule::exportControlPointsSource(std::string const& controlPointSource, QString const& filepath) {
-            if (m_currentControlPointSource == "") {
-                pCritical() << "No control points are selected: script is not applied!";
+        void KrigingModule::exportControlPointsTarget(QString const& controlPointName, QUrl const& filepath, bool exportIDs)
+        {
+            std::string cpName = controlPointName.toStdString();
+            if (cpName == "") {
+                pCritical() << "No control points are selected: points not exported!";
                 return;
             }
-
             piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
-            InteractionControlPoint *set = hbm.metadata().interactionControlPoint(m_currentControlPointSource);
+            piper::hbm::TargetList const& targetlist = Context::instance().project().target();
+            for (auto const& curset : targetlist.controlPoint)
+            {
+                if (curset.name() == cpName) // find the matched target
+                {
+                    QString path = filepath.toLocalFile();
+                    QFileInfo infofile(path);
+                    QFile file(filepath.path());
+                    if (infofile.exists())
+                        file.remove();
+                    //Stream declaration to write in a csv file
+                    ofstream myfile;
+                    //create the csv input file in the piper temp folder
+                    myfile.open(path.toStdString());
+
+                    std::vector<Coord> const& set = curset.value();
+                    if (exportIDs)
+                    {
+                        int count = 1; // give IDs to the non-FE control points after the FE ones
+                        for (auto const& coord : set)
+                            myfile << count++ << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                    }
+                    else
+                    {
+                        for (auto const& coord : set)
+                            myfile << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                    }
+                    myfile.close();
+                    return;
+                }
+            }
+            pCritical() << "Control point set \"" << cpName << "\" not found.";
+        }
+
+        void KrigingModule::exportControlPointsSource(QString const& controlPointName, QUrl const& filepath, bool exportIDs)
+        {
+            std::string cpName = controlPointName.toStdString();
+            std::cout << "saving " << cpName << " as " << filepath.toLocalFile().toStdString() << std::endl;
+            if (cpName == "")
+                cpName = m_currentControlPointSource;
+            if (cpName == "") {
+                pCritical() << "No control points are selected: points not exported!";
+                return;
+            }
+            piper::hbm::HumanBodyModel& hbm = Context::instance().project().model();
+            InteractionControlPoint *set = hbm.metadata().interactionControlPoint(cpName);
             if (set)
             {
-                QFileInfo infofile(filepath);
-                QUrl urlfile = QUrl::fromLocalFile(filepath);
-                QFile file(urlfile.path());
+                QString path = filepath.toLocalFile();
+                QFileInfo infofile(path);
+                QFile file(filepath.path());
                 if (infofile.exists())
                     file.remove();
                 //Stream declaration to write in a csv file
                 ofstream myfile;
                 //create the csv input file in the piper temp folder
-                myfile.open(filepath.toStdString());
+                myfile.open(path.toStdString());
 
                 VId vid = set->getGroupNodeId();
-                if (vid.size() > 0) {
-                    for (auto const& id : vid) {
-                        Coord const& coord = hbm.fem().getNode(id).get();
-                        std::string key;
+                int maxID = 0;
+                for (auto const& id : vid)
+                {
+                    Coord const& coord = hbm.fem().getNode(id).get();
+                    if (exportIDs)
+                    {
                         IdKey idfe;
+                        std::string key;
                         hbm.fem().getInfoId<Node>(id, key, idfe);
                         myfile << idfe.id << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                        if (idfe.id > maxID)
+                            maxID = idfe.id;
                     }
+                    else
+                        myfile << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
                 }
-                else { //the set of control points has been imported in kriging module
-                    VCoord const& vcoord = set->getControlPt3dCont();
-                    int count = 1;
-                    for (auto const& coord : vcoord) {
-                        myfile << count << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
-                        count++;
-                    }
+                VCoord const& vcoord = set->getControlPt3dCont();
+                if (exportIDs)
+                {
+                    maxID++; // give IDs to the non-FE control points after the FE ones
+                    for (auto const& coord : vcoord)
+                        myfile << maxID++ << " " << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
                 }
+                else
+                {
+                    for (auto const& coord : vcoord)
+                        myfile << coord[0] << " " << coord[1] << " " << coord[2] << std::endl;
+                }
+
                 myfile.close();
             }
             else
-            {
-                pCritical() << "Control point set \"" << m_currentControlPointSource << "\" not found.";
-                m_currentControlPointSource = "";
-            }
+                pCritical() << "Control point set \"" << cpName << "\" not found.";
         }
     }
 }

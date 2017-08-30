@@ -52,6 +52,7 @@ ModuleToolWindow
         category: "krigingSrcPoints"
 
         property url recentFolder
+        property url recentExportFolder
     }
 
     ColumnLayout
@@ -73,10 +74,15 @@ ModuleToolWindow
             Layout.fillWidth : true
             internalComboList: _kriging.availableControlPoints
             internalTableModel: _kriging.controlPointsSource
-            onAddInTable: _kriging.addControlPointsSource( comboItem)
-            onSetCurrentItem: _kriging.setCurrentControlPointSource( tableItem)
-            onRemoveCurrentItem: _kriging.removeControlPointsSource( tableItem)
+            onAddInTable: _kriging.addControlPointsSource(comboItem)
+            onSetCurrentItem: _kriging.setCurrentControlPointSource(tableItem)
+            onRemoveCurrentItem: _kriging.removeControlPointsSource(tableItem)
             onHideShowCurrentItem: _kriging.toggleVisibilityCPSource(tableItem)
+            onExportPoints: 
+            {
+                exportPointsDialog.curPointsName = tableItem
+                exportPointsDialog.open()
+            }
             Connections
             {
                 target: _kriging
@@ -110,6 +116,25 @@ ModuleToolWindow
         id: importControlPointsAction
         text: qsTr("Import Control Points")
         onTriggered : importControlPointsDialog.open()
+    }
+
+    FileDialog 
+    {
+        id: exportPointsDialog
+        property string curPointsName: ""
+        selectExisting: false
+        onAccepted: {
+            settings.recentExportFolder = folder;
+            _kriging.exportControlPointsSource(curPointsName, fileUrl, false);
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+            {
+                if(context.doFolderExist(settings.recentExportFolder))
+                    folder = settings.recentExportFolder;
+            }
+        }
     }
 
     Component.onCompleted: {

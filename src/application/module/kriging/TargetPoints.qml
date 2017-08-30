@@ -47,6 +47,7 @@ ModuleToolWindow
         category: "krigingTrgtPoints"
 
         property url recentFolder
+        property url recentExportFolder
     }
 
     ColumnLayout
@@ -75,6 +76,11 @@ ModuleToolWindow
             onSetAsso: _kriging.setAssoSourceTarget(tableItem, sourceComboItem)
             onRemoveAsso: _kriging.removeAssoSourceTarget(tableItem)
             onHideShowCurrentItem: _kriging.toggleVisibilityCPTarget(tableItem)
+            onExportPoints: 
+            {
+                exportPointsDialog.curPointsName = tableItem
+                exportPointsDialog.open()
+            }
             Connections
             {
                 target: _kriging
@@ -95,6 +101,25 @@ ModuleToolWindow
             importTargetPointsDialog.name = _kriging.getValidTargetPointName()
             if(context.doFolderExist(settings.recentFolder))
                 importTargetPointsDialog.folder = settings.recentFolder;
+        }
+    }
+
+    FileDialog 
+    {
+        id: exportPointsDialog
+        property string curPointsName: ""
+        selectExisting: false
+        onAccepted: {
+            settings.recentExportFolder = folder;
+            _kriging.exportControlPointsTarget(curPointsName, fileUrl, false);
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+            {
+                if(context.doFolderExist(settings.recentExportFolder))
+                    folder = settings.recentExportFolder;
+            }
         }
     }
 

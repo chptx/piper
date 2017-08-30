@@ -177,6 +177,27 @@ namespace kriging {
         //Q_INVOKABLE void InitModuleDisplayWithEmptyModel();
         Q_INVOKABLE void InitModuleData(QString const& initdata = "none");
         Q_INVOKABLE void generateTargetPoints(QUrl  scriptpath);
+                
+        /// <summary>
+        /// Exports the specified source control points set to a file.
+        /// </summary>
+        /// <param name="controlPointName">The name of the control point set. If it is empty, the current control points will be exported. 
+        /// If no control points are current, nothing will be exported.</param>
+        /// <param name="filepath">The path to the file to which the control points will be written.</param>
+        /// <param name="exportIDs">If set to <c>true</c>, the file will be in a four column format - ID in first, coordinates in the next three.
+        /// If this is set to <c>false</c>, there will be only coordinates. If a control point set has both FE nodes AND free nodes as control points,
+        /// the free nodes will be assigned ascending IDs starting from the max+1, where max is the maximal ID among those of the FE nodes.
+        /// If there are only free nodes, they will be assigned IDs starting from 1 (not 0).</param>
+        Q_INVOKABLE void exportControlPointsSource(QString const& controlPointName, QUrl const& filepath, bool exportIDs);
+
+        /// <summary>
+        /// Exports the specified target control points set to a file.
+        /// </summary>
+        /// <param name="controlPointName">The name of the control point set. If it is empty, nothing will be exported.</param>
+        /// <param name="filepath">The path to the file to which the control points will be written.</param>
+        /// <param name="exportIDs">If set to <c>true</c>, the file will be in a four column format - ID in first, coordinates in the next three.
+        /// The nodes will be assigned IDs starting from 1 (not 0).</param>
+        Q_INVOKABLE void exportControlPointsTarget(QString const& controlPointName, QUrl const& filepath, bool exportIDs);
         void doGenerateTargetPoints(std::string const& scriptpath);
 
         //Q_INVOKABLE void generateChidScalingTargetPoints();
@@ -230,7 +251,6 @@ namespace kriging {
         void collectControlPoints(piper::hbm::InteractionControlPoint& source, piper::hbm::InteractionControlPoint& target) const;
         void initModuleGUI();
         void doInitModuleData(std::string const& initdate="none");
-        void exportControlPointsSource(std::string const& controlPointSource, QString const& filepath);
     };
 
 

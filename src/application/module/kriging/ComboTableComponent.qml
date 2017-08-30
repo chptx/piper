@@ -42,6 +42,7 @@ ColumnLayout {
     signal setCurrentItem(string tableItem)
     signal removeCurrentItem(string tableItem)
     signal hideShowCurrentItem(string tableItem)
+    signal exportPoints(string tableItem)
 
     property real indexTable: -1
 
@@ -103,6 +104,9 @@ ColumnLayout {
             MenuItem {
                 action: hideAction
             }
+            MenuItem {
+                action: exportAction
+            }
         }
         rowDelegate: Item {
             Rectangle {
@@ -150,6 +154,14 @@ ColumnLayout {
         text: qsTr("Hide/Show")
         onTriggered: {
             myComboTable.hideShowCurrentItem(myTable.model.get(myTable.currentRow))
+        }
+    }
+
+    Action {
+        id: exportAction
+        text: qsTr("Export")
+        onTriggered: {
+            myComboTable.exportPoints(myTable.model.get(myTable.currentRow))
         }
     }
 }
