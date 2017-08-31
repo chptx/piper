@@ -1218,7 +1218,6 @@ namespace piper
 
             m_intermUseBones = backupUseBones;
             m_intermUseSkin = backupUseSkin;
-            m_infoLog("Domain decomposition done...");
             if (m_intermUseDomains && m_domains.size() > 1) // use domains
             {
                 m_infoLog("Assigning control points to domains...");

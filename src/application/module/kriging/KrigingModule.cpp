@@ -902,7 +902,6 @@ namespace piper {
         void KrigingModule::exportControlPointsSource(QString const& controlPointName, QUrl const& filepath, bool exportIDs)
         {
             std::string cpName = controlPointName.toStdString();
-            std::cout << "saving " << cpName << " as " << filepath.toLocalFile().toStdString() << std::endl;
             if (cpName == "")
                 cpName = m_currentControlPointSource;
             if (cpName == "") {
