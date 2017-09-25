@@ -690,7 +690,6 @@ namespace piper
 
             mapRejected.clear();
             mapRejected.resize(m_bonesTransformed.size() + m_skinTransformed.size());
-            std::fill(mapRejected.begin(), mapRejected.end(), false);
 
             smartNuggets.clear();
             smartNuggets.resize(m_bonesTransformed.size() + m_skinTransformed.size());
@@ -756,6 +755,7 @@ namespace piper
             if (m_intermUseDomains)
                 hbmDomainDecomposition();
 
+            std::fill(mapRejected.begin(), mapRejected.end(), false); // reset decimation - nothing is decimated
             if (m_deciUseDisplacement)
             {
                 m_infoLog("Decimating control points based on relative displacement...");
