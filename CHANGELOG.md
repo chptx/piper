@@ -3,6 +3,7 @@ Change Log     {#pageChangelog}
 
 v1.0.2 - in progress
 ----------------
+New or modified features:
 - [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
 - [kriging] Dialogs for loading control points now remember last used folder paths
 - [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
@@ -10,6 +11,10 @@ v1.0.2 - in progress
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
 - [kriging] Removed the "max nodes per box" kriging parameter - large amount of nodes per box is not an issue, only large amount of control points is
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
+
+Bug-fixes:
+- [pre-posi] The target values of controllers of all types are no longer limited to <-1000;1000>, but can have arbitrary values
+
 
 v1.0.1 - 07/2017
 ----------------
