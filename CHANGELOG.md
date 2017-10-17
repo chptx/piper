@@ -3,7 +3,12 @@ Change Log     {#pageChangelog}
 
 v1.0.2 - in progress
 ----------------
+New or modified features:
 - [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
+
+Bug-fixes:
+- [pre-posi] The target values of controllers of all types are no longer limited to <-1000;1000>, but can have arbitrary values
+
 
 v1.0.1 - 07/2017
 ----------------
