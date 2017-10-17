@@ -1,13 +1,11 @@
 @echo off
-set DEMODIR=%cd%
-set PATH=%DEMODIR%\bin\;%DEMODIR%\Python27\;%DEMODIR%\Octave\bin\;%PATH%
-set PYTHONPATH=%DEMODIR%\Python27\
-set PYTHONHOME=%DEMODIR%\Python27\
-set PYTHONUSERBASE=%DEMODIR%\Python27\
-cd Octave
-octavePathSetter.exe share\octave\template_octave_packages share\octave\octave_packages "%cd%"
-cd ..
-cd %DEMODIR%\bin
-piper.exe
-cd \
-cd %DEMODIR%
+pushd %~dp0.
+set PIPERDIR=%cd%
+set PATH=%PIPERDIR%\bin\;%PIPERDIR%\Python27\;%PIPERDIR%\Octave\bin\;%PATH%
+set PYTHONPATH=%PIPERDIR%\Python27\
+set PYTHONHOME=%PIPERDIR%\Python27\
+set PYTHONUSERBASE=%PIPERDIR%\Python27\
+set OCTAVEPIPERPATH=%PIPERDIR%\Octave
+"%OCTAVEPIPERPATH%\octavePathSetter.exe" "%OCTAVEPIPERPATH%\share\octave\template_octave_packages" "%OCTAVEPIPERPATH%\share\octave\octave_packages" %OCTAVEPIPERPATH%
+"%PIPERDIR%\bin\piper.exe"
+popd
