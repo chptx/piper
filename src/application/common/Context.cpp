@@ -376,7 +376,9 @@ namespace piper {
 			true, false, false, false, false);
 	}
 
-	void Context::openProject(const QUrl& projectFile) {
+    void Context::openProject(const QUrl& projectFile) {
+        m_display.RemoveAllActors();
+        loadedModelActors.clear();
 		setProjectFile(projectFile);
 
 		void(*readProjectWrapper)(piper::Project*, void (Project::*)(std::string const&), std::string const&)
