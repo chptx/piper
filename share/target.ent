@@ -36,6 +36,7 @@
 
 <!ELEMENT frameSource (#PCDATA)>
 <!ELEMENT frameTarget (#PCDATA)>
+<!ELEMENT isRelative EMPTY>
 
 
 <!-- target type AnthropometricDimension -->
