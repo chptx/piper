@@ -164,11 +164,11 @@ namespace piper {
 			units::convert(units::Length::m, project().model().metadata().lengthUnit(), m_display.FRAME_LENGTH); });
 
 		// connections for environment display
-		connect(this, &Context::envScaled, &display(), &VtkDisplay::SetActorScale);
+		connect(this, &Context::envScaled, &display(), &VtkDisplay::SetActorScale_qt);
 		connect(this, &Context::envScaled, &display(), &VtkDisplay::Render);
-		connect(this, &Context::envTranslated, &display(), &VtkDisplay::SetActorTranslation);
+		connect(this, &Context::envTranslated, &display(), &VtkDisplay::SetActorTranslation_qt);
 		connect(this, &Context::envTranslated, &display(), &VtkDisplay::Render);
-		connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation);
+		connect(this, &Context::envRotated, &display(), &VtkDisplay::SetActorRotation_qt);
 		connect(this, &Context::envRotated, &display(), &VtkDisplay::Render);
 		connect(this, &Context::envVisibleChanged, &display(), static_cast<void (VtkDisplay::*)(QString, bool visible)>(&VtkDisplay::SetActorVisible));
 		connect(this, &Context::envVisibleChanged, &display(), &VtkDisplay::Render);
