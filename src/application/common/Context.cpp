@@ -799,6 +799,12 @@ namespace piper {
 						m_display.AddVtkPointSet(m->envmodel().getFEModelVTK()->getVTKMesh(),
 							name, true, DISPLAY_MODE::ENVIRONMENT, false, true); // if at least one adding fails, stop the process
 						m_display.SetObjectColor(name, _p_defaultEnviroColor);
+                        Coord const& scale = m->envmodel().getScale();
+                        m_display.SetActorScale(name, scale.x(), scale.y(), scale.z());
+                        Coord const& rotation = m->envmodel().getRotation();
+                        m_display.SetActorRotation(name, rotation.x(), rotation.y(), rotation.z());
+                        Coord const& translation = m->envmodel().getTranslation();
+                        m_display.SetActorTranslation(name, translation.x(), translation.y(), translation.z());
 					}
 				}
 			}

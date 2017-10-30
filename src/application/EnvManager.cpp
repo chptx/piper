@@ -195,7 +195,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setScale(x, y, z);
-                    emit Context::instance().envScaled(name, x, y, z);
+                    emit Context::instance().envScaled(name.toStdString(), x, y, z);
                 }
             }
         }
@@ -208,7 +208,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setTranslation(x, y, z);
-                    emit Context::instance().envTranslated(name, x, y, z);
+                    emit Context::instance().envTranslated(name.toStdString(), x, y, z);
                 }
             }
         }
@@ -221,7 +221,7 @@ namespace piper {
                 if (model != NULL)
                 {
                     model->envmodel().setRotation(x, y, z);
-                    emit Context::instance().envRotated(name, x, y, z);
+                    emit Context::instance().envRotated(name.toStdString(), x, y, z);
                 }
             }
         }
