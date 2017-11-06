@@ -92,14 +92,14 @@ namespace piper {
             /// </summary>
             /// <param name="setname">Name of the control point set.</param>
             /// <returns><c>False</c> in case the set is currently hidden in the display OR if it does not exist, <c>true</c> otherwise.</returns>
-            bool KrigingDisplay::GetCPSourceVisible(std::string const& setname);
+            bool GetCPSourceVisible(std::string const& setname);
 
             /// <summary>
             /// Returns the visibility of target control points with the provided name.
             /// </summary>
             /// <param name="setname">Name of the control point set.</param>
             /// <returns><c>False</c> in case the set is currently hidden in the display OR if it does not exist, <c>true</c> otherwise.</returns>
-            bool KrigingDisplay::GetCPTargetVisible(std::string const& setname);
+            bool GetCPTargetVisible(std::string const& setname);
 
             void removeControlPointsTarget(std::string const& setname, bool refreshDisplay);
             void removeControlPointsSource(std::string const& setname, bool refreshDisplay);
