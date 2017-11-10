@@ -8,6 +8,7 @@ New or modified features:
 
 Bug-fixes:
 - [pre-posi] The target values of controllers of all types are no longer limited to <-1000;1000>, but can have arbitrary values
+- [app] Piper should no longer crash when UI is scaled through operating system - some parts of the GUI can still be scaled improperly though
 
 
 v1.0.1 - 07/2017

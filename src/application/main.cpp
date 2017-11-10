@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
     // TODO: this command disable the multithreaded render loop, currently we need this on Linux/OSX because our implementation of the sofa interface is not thread-safe
     qputenv("QSG_RENDER_LOOP", "basic");
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
-
+    QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
