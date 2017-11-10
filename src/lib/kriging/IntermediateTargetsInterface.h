@@ -223,11 +223,25 @@ namespace piper
         double getNuggetScaleBones();
 
         /// <summary>
-        /// Sets the if default nugget should be used or not.
+        /// Sets if default nugget should be used or not.
         /// </summary>
         /// <param name="useDefault">If set to <c>true</c>, no smart nugget will be computed, instead the default nugget will be used for all points.</param>
         void setUseDefaultNugget(bool useDefault);
         bool getUseDefaultNugget();
+        
+        /// <summary>
+        /// Sets whether to use displacement or position for interpolation.
+        /// </summary>
+        /// <param name="displacement">If set to <c>true</c>, displacement will be used as the quality to interpolate, otherwise position.</param>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setInterpolateDisplacement(bool displacement);
+
+        /// <summary>
+        /// Sets whether to use the drift part of Kriging or only fluctuation.
+        /// </summary>
+        /// <param name="useDrift">If set to <c>true</c>, drift will be used during Kriging.</param>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setUseDrift(bool useDrift);
 
         /// <summary>
         /// Sets the precision to use when topology aware distance is used for scaling the skin.
@@ -400,6 +414,7 @@ namespace piper
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
         SurfaceDistance m_geodesicDistanceType;
 
+        bool m_useDrift, m_interpolateDisplacement;
         bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false;

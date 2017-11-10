@@ -33,7 +33,7 @@
 
 #include "hbm/HumanBodyModel.h"
 
-#define PIPER_KRIGING_PROFILING 0 // macro to turn on (1) / off (0) computing and printing of computation times of kriging 
+#define PIPER_KRIGING_PROFILING 1 // macro to turn on (1) / off (0) computing and printing of computation times of kriging 
 
 namespace piper
 {
@@ -46,9 +46,11 @@ namespace piper
 
         void testWithRandomValues(int nbCtrlPt, int nbDim);
 
-        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight);
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+            bool interpolateDisplacement, bool useDrift);
 
-        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, double nuggetForAllPoints);
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, double nuggetForAllPoints,
+            bool interpolateDisplacement, bool useDrift);
 
         /// <summary>
         /// Sets the control points for kriging.
@@ -64,21 +66,24 @@ namespace piper
         /// <param name="distanceType">The type of geodesic distance to compute.</param>
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
             hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+            bool interpolateDisplacement, bool useDrift,
             vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
             std::vector<hbm::Coord> const& piperTargetCtrlPt, double nuggetForAllPoints,
+            bool interpolateDisplacement, bool useDrift,
             vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
             std::vector<hbm::Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+            bool interpolateDisplacement, bool useDrift,
             vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
-        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt,
-            double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType);
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, double nuggetForAllPoints,
+            vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType);
 
-        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt,
-            std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType);
+        void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+            vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType);
 
         /// <summary>
         /// Sets the control points for kriging.
@@ -93,6 +98,7 @@ namespace piper
         /// If this array is not present, euclidean distance will be used - i.e. this surface mesh will be ignored.</param>
         /// <param name="distanceType">The type of geodesic distance to compute.</param>
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt, hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, 
+            bool interpolateDisplacement, bool useDrift,
             vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
 
@@ -154,10 +160,13 @@ namespace piper
         /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are split,
         /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
+        /// <param name="interpolateDisplacement">If set to <c>true</c>, displacement will be used as the quality to interpolate, otherwise position.</param>
+        /// <param name="useDrift">If set to <c>true</c>, drift will be used during Kriging.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap);
+            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift,
+            vtkUnstructuredGrid *refMesh);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);
 
@@ -209,10 +218,12 @@ namespace piper
         /// denoting which points to use as control points: 1 for control points, 0 for all else.</param>
         /// <param name="ctrlPtWeight">The weights for all points in the mesh. 
         /// Weights relevant only for the subset that is selected will be extracted inside this method, so provide the full weight array.</param>
+        /// <param name="interpolateDisplacement">If set to <c>true</c>, displacement will be used as the quality to interpolate, otherwise position.</param>
+        /// <param name="useDrift">If set to <c>true</c>, drift will be used during Kriging.</param>
         /// <returns>True if kriging was performed, false if it was not (due to low amount of nodes / control points).</returns>
         bool applyDeformationSelectedOnly(vtkSmartPointer<vtkPoints> originalMeshPoints,
             vtkSmartPointer<vtkPoints> targetMeshPoints, vtkSmartPointer<vtkPoints> resultCummulative, vtkSmartPointer<vtkBitArray> selectedIDs,
-            vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight);
+            vtkSmartPointer<vtkBitArray> controlIDs, boost::container::vector<double> ctrlPtWeight, bool interpolateDisplacement, bool useDrift);
 
         
         /// <summary>

@@ -546,13 +546,19 @@ namespace piper {
                     nug = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
                 if (coord_target_skin.empty())
                 {
-                    m_kriging.setControlPoints(coord_source, coord_target_inner, nug);
+                    m_kriging.setControlPoints(coord_source, coord_target_inner, nug,
+                        Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_INTERP_DISPLACEMENT),
+                        Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_USE_DRIFT));
                     m_kriging.compute();
                 }
                 else // setup skin kriging for the preview
                 {
                     vtkSmartPointer<vtkPolyData> skin = hbmodel.fem().getFEModelVTK()->getSkin(false, hbmodel.metadata().entities(), hbmodel.fem());
-                    m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, nug, skin);
+                    m_kriging.setControlPoints(hbmodel.fem(), id_source_skin, coord_target_skin, nug,
+                        Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_INTERP_DISPLACEMENT),
+                        Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_USE_DRIFT),
+                        skin, (SurfaceDistance)Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_TYPE));
+
                     m_kriging.compute();
                 }
             }
@@ -751,7 +757,9 @@ namespace piper {
             double nug = hbmref.metadata().interactionControlPoint(m_setname)->getGlobalWeight();
             if (std::isnan(nug))
                 nug = Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT);
-            m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nug); // use euclidean kriging
+            m_kriging.setControlPoints(hbmref.fem(), concatCtrlPointsIDs, concatCtrlPointCoords, nug,
+                Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_INTERP_DISPLACEMENT),
+                Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_USE_DRIFT)); // use euclidean kriging
             m_kriging.compute();
             pInfo() << INFO << "System built, applying dense control points.";
             // now run the deformation again using the dense control points

@@ -352,6 +352,36 @@ namespace piper
         return m_useDefaultNugget;
     }
 
+    bool IntermediateTargetsInterface::setInterpolateDisplacement(bool displacement)
+    {
+        if (displacement != m_interpolateDisplacement)
+        {
+            m_interpolateDisplacement = displacement;
+            if (!m_useGeodesicSkin) // the displacement setting does not affect geodesic distance computation
+                m_skinTransValid = false;
+            m_bonesTransValid = false;
+            m_sourceValidEuclidSkin = false;
+            m_sourceValidEuclidBones = false;
+            return true;
+        }
+        return false;
+    }
+
+    bool IntermediateTargetsInterface::setUseDrift(bool useDrift)
+    {
+        if (useDrift != m_useDrift)
+        {
+            m_useDrift = useDrift;
+            if (!m_useGeodesicSkin) // the drift setting does not affect geodesic distance computation
+                m_skinTransValid = false;
+            m_bonesTransValid = false;
+            m_sourceValidEuclidSkin = false;
+            m_sourceValidEuclidBones = false;
+            return true;
+        }
+        return false;
+    }
+
     void IntermediateTargetsInterface::setSplitBoxOverlap(double overlap)
     {
         m_splitBoxOverlap = overlap;
@@ -1018,7 +1048,7 @@ namespace piper
             m_infoLog(s.str());
 
             m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                controlNodeCandidates, fixedNodes, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap);
+                controlNodeCandidates, fixedNodes, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
         }
         else
         {
@@ -1067,7 +1097,7 @@ namespace piper
                 s.str("");
 
                 m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                    controlNodeCandidates, fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap);
+                    controlNodeCandidates, fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
                 vtkSmartPointer<vtkRenderer> renderer =
@@ -1328,7 +1358,7 @@ namespace piper
                     m_infoLog(s.str());
 
                     m_krigingEuclidBones.applyDeformationInABox(domTrgt, domRefPoints,
-                        domCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap);
+                        domCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
                     // write the results into the global target buffer 
                     if (transCPs)
                     {
@@ -1374,10 +1404,10 @@ namespace piper
                     OBB->Axes[i][2] = i == 2 ? (bounds[5] - bounds[4]) : 0;
                 }
                 std::stringstream s;
-                m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                    controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap);
                 s << "Applying direct kriging using  " << controlNodeCandidates.size() << " control points after decimation...";
                 m_infoLog(s.str());
+                m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
+                    controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
 
                 double point[3];
                 if (transCPs)
@@ -1412,7 +1442,7 @@ namespace piper
         concatCPsTarget.insert(concatCPsTarget.end(), m_cpSkinTarget.begin(), m_cpSkinTarget.end());
         concatNuggets.insert(concatNuggets.begin(), m_bonesNugget.begin(), m_bonesNugget.end());
         concatNuggets.insert(concatNuggets.end(), m_skinNugget.begin(), m_skinNugget.end());
-        m_krigingEuclidBones.setControlPoints(concatCPsSource, concatCPsTarget, concatNuggets);
+        m_krigingEuclidBones.setControlPoints(concatCPsSource, concatCPsTarget, concatNuggets, m_interpolateDisplacement, m_useDrift);
         m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
         m_krigingEuclidBones.applyDeformation(srcNodes, outputNodes);
     }
@@ -1428,7 +1458,7 @@ namespace piper
                     m_krigingEuclidSkin.setTargetControlPoints(m_cpSkinTarget);
                 else
                 {
-                    m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget);
+                    m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, m_interpolateDisplacement, m_useDrift);
                     m_sourceValidEuclidSkin = true;
                 }
                 info << "Computing skin deformation field (euclidean kernel), number of control points: " << m_cpSkinSource.size();
@@ -1441,7 +1471,7 @@ namespace piper
                     m_krigingEuclidBones.setTargetControlPoints(m_cpBonesTarget);
                 else
                 {
-                    m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget);
+                    m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget, m_interpolateDisplacement, m_useDrift);
                     m_sourceValidEuclidBones = true;
                 }
                 info << "Computing bone deformation field (euclidean kernel), number of control points: " << m_cpBonesSource.size();

@@ -59,6 +59,8 @@ namespace piper {
         const std::string SMOOTH_OPT_KRIG_NUGGET_BONES = "nuggetForBones";
         const std::string SMOOTH_OPT_KRIG_NUGGET_SKIN = "nuggetForSkin";
         const std::string SMOOTH_OPT_KRIG_PROGRESSIVE = "useProgressiveBoxKriging";
+        const std::string SMOOTH_OPT_KRIG_INTERP_DISPLACEMENT = "interpolateDisplacement";
+        const std::string SMOOTH_OPT_KRIG_USE_DRIFT = "useDrift";
         const std::string SMOOTH_OPT_LOCAL_AVG_AUTOSTOP_THRESHOLD = "autoStopThreshold";
         const std::string SMOOTH_OPT_LOCAL_AVG_AUTSTOP = "useAutoStop";
         const std::string SMOOTH_OPT_LOCAL_AVG_NEIGHBORS = "noOfNeighbors";

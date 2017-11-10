@@ -73,6 +73,8 @@ void ModuleParameter::setDefault()
     init(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT, static_cast<double>(0.));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP, static_cast<unsigned int>(8000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP, static_cast<double>(0));
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_INTERP_DISPLACEMENT, false);
+    init(PARAM_MODULE_KRIG, PARAM_KRIG_USE_DRIFT, true);
     init(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION, static_cast<double>(1000000));
     init(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_TYPE, static_cast<unsigned int>(0));
 

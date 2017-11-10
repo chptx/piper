@@ -35,9 +35,9 @@ public :
     enum class SolverType { partialPivLU , fullPivLU, sparseLU } ;
   //  enum class MatrixType { dense, sparse } ;
 
-    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, bool useDrift, bool interpolateDisplacement);
+    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, bool interpolateDisplacement, bool useDrift);
     KrigingDeformation (std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, 
-        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, bool useDrift, bool interpolateDisplacement);
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, bool interpolateDisplacement, bool useDrift);
     
     /// <summary>
     /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
@@ -63,7 +63,8 @@ public :
     /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
     /// points in the mesh must match the number of source control points.</param>
     /// <param name="distanceType">The type of geodesic distance to compute.</param>
-    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface, SurfaceDistance distanceType);
+    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt,
+        vtkSmartPointer<vtkPolyData> geodesicSurface, SurfaceDistance distanceType);
     //~KrigingDeformation()
 
     /// <summary>

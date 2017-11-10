@@ -40,7 +40,7 @@
 
 using namespace Eigen;
 
-KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt, bool useDrift, bool interpolateDisplacement)
+KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd> destCtrlPt, bool interpolateDisplacement, bool useDrift)
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt), _solverState(SolverSystemState::systemCleared),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(NULL)
 {
@@ -54,7 +54,7 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, st
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
-    std::shared_ptr< ArrayXd > ctrlPtWeight, bool useDrift, bool interpolateDisplacement)
+    std::shared_ptr< ArrayXd > ctrlPtWeight, bool interpolateDisplacement, bool useDrift)
     :_srcCtrlPt(srcCtrlPt),_destCtrlPt(destCtrlPt),_ctrlPtWeightArray(ctrlPtWeight),
     _solverState(SolverSystemState::systemCleared),_kernelType(KernelType::euclidian), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(NULL)
@@ -77,6 +77,8 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _geoDist = vtkSmartPointer<vtkSurfaceDistance>::New();
     _geoDist->SetComputeDistance(distanceType);
     _geoDist->SetInputData(_srcSurface);
+    _interpolateDisplacement = true;
+    _useDrift = false;
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, 
@@ -89,6 +91,8 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
     _geoDist = vtkSmartPointer<vtkSurfaceDistance>::New();
     _geoDist->SetComputeDistance(distanceType);
     _geoDist->SetInputData(_srcSurface);
+    _interpolateDisplacement = true;
+    _useDrift = false;
 }
 
 void KrigingDeformation::SetGeodesicPrecision(double geoDistanceEigenPrecision)
@@ -250,7 +254,11 @@ void KrigingDeformation::initSystem()
             << _nbCtrlPt << ", required memory at least: " << requestedSize << " MB.";
         throw std::runtime_error(s.str());
     }
-    _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
+    if (_interpolateDisplacement)
+        _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt - *_srcCtrlPt;
+    else
+        _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
+
     if (_useDrift)
         _systDestCtrlPt.bottomRows(_nbHomogeneousDim) = MatrixXd::Zero(_nbHomogeneousDim,_nbDim);
     _solverState = SolverSystemState::systemCleared;
@@ -410,7 +418,11 @@ bool KrigingDeformation::autoRemoveIdenticalCtrlPt()
             _systDestCtrlPt.resize(_nbCtrlPt + driftPartSize, _nbDim);
             if (_useDrift)
                 _systDestCtrlPt.bottomRows(driftPartSize) = MatrixXd::Zero(driftPartSize, _nbDim);
-            _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
+
+            if (_interpolateDisplacement)
+                _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt - *_srcCtrlPt;
+            else
+                _systDestCtrlPt.topRows(_nbCtrlPt) = *_destCtrlPt;
 
             _systemMatEuclid = newSystemMatEuclid;
         }
@@ -517,11 +529,6 @@ bool KrigingDeformation::SolveSystemMatrixDense(){
         if (_kernelType == KernelType::geodesic)
             systemMat = _systemMatGeodesic;
 
-        if (_interpolateDisplacement)
-        {
-            for (int i = 0; i < _nbCtrlPt; i++)
-                _systDestCtrlPt.row(i) = (_systDestCtrlPt.row(i) - _srcCtrlPt->row(i));
-        }
         switch (_solverType){
             case SolverType::fullPivLU: {
                 *_solutionMat = systemMat->fullPivLu().solve(_systDestCtrlPt);
@@ -579,7 +586,6 @@ bool KrigingDeformation::ApplyDeformationDense(std::shared_ptr<MatrixXd > srcMes
     int srcOffsetI;
     if (_kernelType == KernelType::geodesic)
     {
-        vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(_srcSurface->GetPointData()->GetArray(_GEODESIC_CHOSENPOINTS));
         if (_lastGeoDeformationTime < _srcSurface->GetMTime())
         {
             _geoDist->SetMode(DistanceComputeSubset::EachChosenToAll);

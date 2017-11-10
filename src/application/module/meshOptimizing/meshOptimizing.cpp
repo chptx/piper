@@ -545,6 +545,10 @@ namespace piper {
 			}
 			else // all transformation smoothing methods
             {
+                m_smoothOptionBool[SMOOTH_OPT_KRIG_INTERP_DISPLACEMENT] = 
+                    Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_INTERP_DISPLACEMENT);
+                m_smoothOptionBool[SMOOTH_OPT_KRIG_USE_DRIFT] =
+                    Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_USE_DRIFT);
                 // load the reference points either from hbm_orig (loaded from file) or from history of current model
                 vtkSmartPointer<vtkPoints> referencePoints;
                 if (baselineModelFromHistory)

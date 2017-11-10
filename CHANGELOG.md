@@ -10,7 +10,8 @@ New or modified features:
 - [kriging] Domain decomposition is now applicable to control points used through Kriging module as well
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
 - [kriging] Removed the "max nodes per box" kriging parameter - large amount of nodes per box is not an issue, only large amount of control points is
-- [kriging] Four geodesic distances can now be chosen through the "Module Parameters" as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
+- [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
+- [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 
 Bug-fixes:

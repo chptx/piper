@@ -461,6 +461,8 @@ Dialog {
                 "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
                 "Maximum amount of control points per box (box will be split if it has more)",
                 "Overlap of split boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
+                "If turned on, kriging will interpolate the displacement of source and target points, otherwise it will use the position of the points. Displacement should be preferred when the deformation consists only of \"fluctuation\", i.e. only small-scale non-rigid deformation. When using geodesic distance, displacement is always interpolated, regardless of this setting.",
+                "Drift part represents the rigid, affine part of the transformation created by Kriging. Automatically turned off if displacement is used as the interpolated quality.",
                 "Biharmonic Distance by Yaron Lipman, Raif Rustamov, Thomas Funkhouser, published in ACM Transactions on Graphics 29, issue 3, 2010",
                 "Biharmonic Distance by Yaron Lipman, Raif Rustamov, Thomas Funkhouser, published in ACM Transactions on Graphics 29, issue 3, 2010",
                 "Interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic",
@@ -478,6 +480,8 @@ Dialog {
                     param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
                     param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
                     param_Kriging_geoPrecision.text = moduleParameter.Kriging_geoPrecision;
+                    param_Kriging_interpDisplacement.checked = moduleParameter.Kriging_interpolateDisplacement
+                    param_Kriging_useDrift.checked = moduleParameter.Kriging_useDrift
                     var geoType = moduleParameter.Kriging_geoType;
                     if (geoType == 0)
                         param_Kriging_geoGreen.checked = true
@@ -550,15 +554,33 @@ Dialog {
                             moduleParameter.Kriging_splitBoxOverlap = sliderValue
                         }
                     }
+                    Label {
+                        Layout.alignment: Qt.AlignLeft
+                        Layout.row: 3
+                        text: "Interpolate displacement:"
+                    }
+                    Switch {
+                        id: param_Kriging_interpDisplacement
+                        onCheckedChanged: { moduleParameter.Kriging_interpDisplacement = checked; }
+                    }
+                    Label {
+                        Layout.alignment: Qt.AlignLeft
+                        Layout.row: 4
+                        text: "Use drift:"
+                    }
+                    Switch {
+                        id: param_Kriging_useDrift
+                        onCheckedChanged: { moduleParameter.Kriging_useDrift = checked; }
+                    }
                     Label
                     {
                         Layout.alignment: Qt.AlignLeft
-                        Layout.row: 3
+                        Layout.row: 5
                         text : "Geodesic distance:"
                     }
                     RadioButton {
                         id: param_Kriging_geoGreen
-                        Layout.row: 3
+                        Layout.row: 5
                         Layout.column: 1
                         text: "Green's"
                         exclusiveGroup: geodesicTypes
@@ -566,7 +588,7 @@ Dialog {
                     }
                     RadioButton {
                         id: param_Kriging_geoBiharmonic
-                        Layout.row: 4
+                        Layout.row: 6
                         Layout.column: 1
                         text: "Biharmonic"
                         exclusiveGroup: geodesicTypes
@@ -574,7 +596,7 @@ Dialog {
                     }
                     RadioButton {
                         id: param_Kriging_geoBiharmonicGreen
-                        Layout.row: 5
+                        Layout.row: 7
                         Layout.column: 1
                         text: "Biharmonic-Green combined"
                         exclusiveGroup: geodesicTypes
@@ -582,7 +604,7 @@ Dialog {
                     }
                     RadioButton {
                         id: param_Kriging_geoHeat
-                        Layout.row: 6
+                        Layout.row: 8
                         Layout.column: 1
                         text: "Geodesic by heat"
                         exclusiveGroup: geodesicTypes
@@ -594,7 +616,7 @@ Dialog {
                     Label
                     {
                         Layout.alignment: Qt.AlignLeft
-                        Layout.row: 7
+                        Layout.row: 9
                         text : "Topological distance precision:"
                     }
                     TextField

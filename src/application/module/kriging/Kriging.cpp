@@ -91,6 +91,8 @@ namespace piper {
             m_kriging->setSplitBoxOverlap(
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP));
             m_kriging->setGeodesicDistanceType((SurfaceDistance)Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_TYPE));
+            m_kriging->setInterpolateDisplacement(Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_INTERP_DISPLACEMENT));
+            m_kriging->setUseDrift(Context::instance().project().moduleParameter().getBool(PARAM_MODULE_KRIG, PARAM_KRIG_USE_DRIFT));
         }
 
         void Kriging::resetKrigingTargets()
@@ -175,7 +177,7 @@ namespace piper {
         void Kriging::toggleSkinPreview(bool visible)
         {
             if (visible) 
-                updateModuleParameters();// test kriging parameters has changed, skin might become invalid
+                updateModuleParameters();// if kriging parameters has changed, skin might become invalid
             if ((m_kriging->getIsSkinValid() || !visible) && m_krigingdisplay->getSkinPreviewValid())
             {
                 m_krigingdisplay->visibleSkinPreview(visible, false, false);
@@ -214,6 +216,8 @@ namespace piper {
 
         void Kriging::toggleBonePreview(bool visible)
         {
+            if (visible)
+                updateModuleParameters();// if kriging parameters has changed, bones might become invalid
             if ((m_kriging->getIsBonesValid() || !visible) && m_krigingdisplay->getBonePreviewValid())
             {
                 m_krigingdisplay->visibleBonePreview(visible, false, false);
