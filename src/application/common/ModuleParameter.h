@@ -45,7 +45,6 @@
 
 #include <tinyxml/tinyxml2.h>
 
-
 namespace piper {
 
     const std::string PARAM_MODULE_KRIG = "Kriging";
@@ -54,6 +53,7 @@ namespace piper {
     // kriging in a box parameters - see KrigingPiperInterface::applyDeformationInABox
     const std::string PARAM_KRIG_SPLIT_THRESHOLD_CP = "splitThresholdCP";
     const std::string PARAM_KRIG_SPLIT_OVERLAP = "splitBoxOverlap";
+    const std::string PARAM_KRIG_GEODESIC_TYPE = "geoType";
     const std::string PARAM_KRIG_GEODESIC_PRECISION = "geoPrecision";
 
 /** Parameters for the piper modules.

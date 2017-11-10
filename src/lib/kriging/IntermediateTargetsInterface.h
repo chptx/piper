@@ -108,6 +108,13 @@ namespace piper
         bool getUseGeodesicSkin() { return m_useGeodesicSkin; }
         
         /// <summary>
+        /// Sets the geodesic distance to be used when UseGeodesicSkin is set to true.
+        /// </summary>
+        /// <param name="geoDistType">Type of the geodesic distance.</param>
+        /// <returns><c>True</c> in case this caused some changed, i.e. the set value is different than the value that was already there, <c>false</c> otherwise.</returns>
+        bool setGeodesicDistanceType(SurfaceDistance geoDistType);
+        
+        /// <summary>
         /// Gets the status of automatic nugget computation (based on deviation from local average of displacement).
         /// </summary>
         /// <returns>True if and only if an automatic nugget was set to use AND computed according to the current parameters.</returns>
@@ -391,6 +398,7 @@ namespace piper
         piper::hbm::HumanBodyModel *m_hbm;
         KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
+        SurfaceDistance m_geodesicDistanceType;
 
         bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true

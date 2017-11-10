@@ -61,20 +61,24 @@ namespace piper
         /// The control points must be points on this mesh. Furthermore, the mesh must contain "nid" pointData array
         /// (vtkIdTypeArray) which for each point of the surfaceMeshGeodesic contains the original piper ID in the FE model. 
         /// If this array is not present, euclidean distance will be used - i.e. this surface mesh will be ignored.</param>
+        /// <param name="distanceType">The type of geodesic distance to compute.</param>
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
-            hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+            hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+            vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
-            std::vector<hbm::Coord> const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+            std::vector<hbm::Coord> const& piperTargetCtrlPt, double nuggetForAllPoints,
+            vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
         void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
-            std::vector<hbm::Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+            std::vector<hbm::Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight,
+            vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
         void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt,
-            double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic);
+            double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType);
 
         void setControlPoints(hbm::VCoord const& piperSrcCtrlPt, hbm::VCoord const& piperTargetCtrlPt,
-            std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic);
+            std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType);
 
         /// <summary>
         /// Sets the control points for kriging.
@@ -87,8 +91,9 @@ namespace piper
         /// The control points must be points on this mesh. Furthermore, the mesh must contain "nid" pointData array
         /// (vtkIdTypeArray) which for each point of the surfaceMeshGeodesic contains the original piper ID in the FE model.
         /// If this array is not present, euclidean distance will be used - i.e. this surface mesh will be ignored.</param>
-        void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt,
-            hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL);
+        /// <param name="distanceType">The type of geodesic distance to compute.</param>
+        void setControlPoints(hbm::FEModel const& model, hbm::VId const& piperSrcCtrlPt, hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, 
+            vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic = NULL, SurfaceDistance distanceType = SurfaceDistance::Biharmonic);
 
 
         /// <summary>
@@ -105,6 +110,12 @@ namespace piper
         /// <param name="geoDistanceEigenPrecision">The precision to use when computing geodesic distance using the vtkSurfaceDistance filter - this is it's
         /// <c>EigenPrecision</c> parameter.</param>
         void SetGeodesicPrecision(double geoDistanceEigenPrecision);
+
+        /// <summary>
+        /// Sets the type of geodesic distance. Only relevant if <c>surfaceMeshGeodesic</c> was specified when setting control points.
+        /// </summary>
+        /// <param name="geoDistanceType">The geodesic distance to use (set through vtkSurfaceDistance::ComputeDistance).</param>
+        void SetGeodesicType(SurfaceDistance geoDistanceType);
 
         void setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight);
 

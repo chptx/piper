@@ -180,6 +180,18 @@ namespace piper
         return false;
     }
 
+    bool IntermediateTargetsInterface::setGeodesicDistanceType(SurfaceDistance geoDistType)
+    {
+        if (m_geodesicDistanceType != geoDistType)
+        {
+            m_geodesicDistanceType = geoDistType;
+            if (m_useGeodesicSkin)
+                m_skinTransValid = false;
+            return true;
+        }
+        return false;
+    }
+
     bool IntermediateTargetsInterface::setDecimationUseDisplacement(bool value)
     {
         if (m_deciUseDisplacement != value)
@@ -351,6 +363,8 @@ namespace piper
         {
             m_geodesicPrecision = precision;
             m_krigingGeodesic.SetGeodesicPrecision(precision);
+            if (m_useGeodesicSkin)
+                m_skinTransValid = false;
             return true;
         }
         return false;
@@ -1441,12 +1455,13 @@ namespace piper
                 m_krigingGeodesic.setTargetControlPoints(m_cpSkinTarget);
             else
             {
-                m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface);
+                m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface, m_geodesicDistanceType);
                 m_sourceValidGeodesic = true;
             }
             info << "Computing skin deformation field (surface distance kernel), number of control points: " << m_cpSkinSource.size();
             m_infoLog(info.str());
             m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
+            m_krigingGeodesic.SetGeodesicType(m_geodesicDistanceType);
             m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
         }
     }

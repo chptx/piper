@@ -169,7 +169,7 @@ namespace piper
     }
 
     void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt,
-        double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
+        double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType)
     {
         if (nuggetForAllPoints != 0)
         {
@@ -177,11 +177,11 @@ namespace piper
             for (int i = 0; i < piperSrcCtrlPt.size(); ++i)
                 (*ctrlPtWeight)(i) = nuggetForAllPoints;
         }
-        setControlPoints(piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic);
+        setControlPoints(piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic, distanceType);
     }
 
     void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt,
-        std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
+        std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType)
     {
         try{
             if (piperSrcCtrlPt.size() != 0 && piperTargetCtrlPt.size() != 0)
@@ -217,7 +217,7 @@ namespace piper
                     }
                 }
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh, distanceType);
                 else
                     krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
             }
@@ -271,7 +271,7 @@ namespace piper
     }
 
     void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
-        std::vector<Coord> const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
+        std::vector<Coord> const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType)
     {
         if (nuggetForAllPoints)
         {
@@ -279,11 +279,11 @@ namespace piper
             for (int i = 0; i < piperSrcCtrlPt.size(); ++i)
                 (*ctrlPtWeight)(i) = nuggetForAllPoints;
         }
-        setControlPoints(model, piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic);
+        setControlPoints(model, piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic, distanceType);
     }
 
     void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
-        std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
+        std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType)
     {
         try{
             size_t npts = piperSrcCtrlPt.size();
@@ -350,7 +350,7 @@ namespace piper
                     }
                 }
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh, distanceType);
                 else
                     krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
             }
@@ -363,7 +363,7 @@ namespace piper
     }
 
     void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
-        piper::hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
+        piper::hbm::VId const& piperTargetCtrlPt, double nuggetForAllPoints, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType)
     {
         if (nuggetForAllPoints)
         {
@@ -371,11 +371,11 @@ namespace piper
             for (int i = 0; i < piperSrcCtrlPt.size(); ++i)
                 (*ctrlPtWeight)(i) = nuggetForAllPoints;
         }
-        setControlPoints(model, piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic);
+        setControlPoints(model, piperSrcCtrlPt, piperTargetCtrlPt, std::vector<double>(), surfaceMeshGeodesic, distanceType);
     }
 
     void KrigingPiperInterface::setControlPoints(piper::hbm::FEModel const& model, piper::hbm::VId const& piperSrcCtrlPt,
-        piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
+        piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic, SurfaceDistance distanceType)
     {
         try{
             size_t npts = piperSrcCtrlPt.size();
@@ -456,7 +456,7 @@ namespace piper
                     }
                 }
                 if (_surfaceGeodesicMesh)
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh, distanceType);
                 else
                     krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, true, false);
             }
@@ -730,6 +730,12 @@ namespace piper
     {
         if (krigingDeformer)
             krigingDeformer->SetGeodesicPrecision(geoDistanceEigenPrecision);
+    }
+
+    void KrigingPiperInterface::SetGeodesicType(SurfaceDistance geoDistanceType)
+    {
+        if (krigingDeformer)
+            krigingDeformer->SetGeodesicType(geoDistanceType);
     }
 
     void KrigingPiperInterface::setControlPointsWeight(std::vector<double> const& piperCtrlPtWeight)

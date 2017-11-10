@@ -68,25 +68,26 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
 }
 
 KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt,
-        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface)
+        std::shared_ptr< ArrayXd > ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface, SurfaceDistance distanceType)
     :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _ctrlPtWeightArray(ctrlPtWeight), 
     _solverState(SolverSystemState::systemCleared), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
     initCtrlPt();
     _geoDist = vtkSmartPointer<vtkSurfaceDistance>::New();
-    _geoDist->SetComputeDistance(SurfaceDistance::Green);
+    _geoDist->SetComputeDistance(distanceType);
     _geoDist->SetInputData(_srcSurface);
 }
 
-KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface)
+KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std::shared_ptr< MatrixXd > destCtrlPt, 
+    vtkSmartPointer<vtkPolyData> geodesicSurface, SurfaceDistance distanceType)
     :_srcCtrlPt(srcCtrlPt), _destCtrlPt(destCtrlPt), _solverState(SolverSystemState::systemCleared), _kernelType(KernelType::geodesic), _solverType(SolverType::partialPivLU),
     _systemMatEuclid(NULL), _systemMatGeodesic(NULL), _solutionMat(NULL), _srcSurface(geodesicSurface)
 {
     _ctrlPtWeightArray = std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     initCtrlPt();
     _geoDist = vtkSmartPointer<vtkSurfaceDistance>::New();
-    _geoDist->SetComputeDistance(SurfaceDistance::Green);
+    _geoDist->SetComputeDistance(distanceType);
     _geoDist->SetInputData(_srcSurface);
 }
 
@@ -95,6 +96,16 @@ void KrigingDeformation::SetGeodesicPrecision(double geoDistanceEigenPrecision)
     if (_geoDist && _geoDist->GetEigenPrecision() != geoDistanceEigenPrecision)
     {
         _geoDist->SetEigenPrecision(geoDistanceEigenPrecision);
+        _lastGeoCorrelationTime = 0;
+        _lastGeoDeformationTime = 0; // ensure the filter will get updated
+    }
+}
+
+void KrigingDeformation::SetGeodesicType(SurfaceDistance geoDistanceType)
+{
+    if (_geoDist && _geoDist->GetComputeDistance() != geoDistanceType)
+    {
+        _geoDist->SetComputeDistance(geoDistanceType);
         _lastGeoCorrelationTime = 0;
         _lastGeoDeformationTime = 0; // ensure the filter will get updated
     }

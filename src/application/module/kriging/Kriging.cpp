@@ -90,6 +90,7 @@ namespace piper {
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_PRECISION));
             m_kriging->setSplitBoxOverlap(
                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_OVERLAP));
+            m_kriging->setGeodesicDistanceType((SurfaceDistance)Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_GEODESIC_TYPE));
         }
 
         void Kriging::resetKrigingTargets()
@@ -173,6 +174,8 @@ namespace piper {
         
         void Kriging::toggleSkinPreview(bool visible)
         {
+            if (visible) 
+                updateModuleParameters();// test kriging parameters has changed, skin might become invalid
             if ((m_kriging->getIsSkinValid() || !visible) && m_krigingdisplay->getSkinPreviewValid())
             {
                 m_krigingdisplay->visibleSkinPreview(visible, false, false);

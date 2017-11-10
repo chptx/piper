@@ -49,8 +49,9 @@ public :
     /// of the points in this mesh. If the _GEODESIC_CHOSENPOINTS pointData vtkBitArray is specified, only the marked points are taken into account -
     /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
     /// points in the mesh must match the number of source control points.</param>
+    /// <param name="distanceType">The type of geodesic distance to compute.</param>
     KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt,
-        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface);
+        std::shared_ptr<Eigen::ArrayXd> ctrlPtWeight, vtkSmartPointer<vtkPolyData> geodesicSurface, SurfaceDistance distanceType);
 
     /// <summary>
     /// Initializes a new instance of the <see cref="KrigingDeformation"/> class.
@@ -61,7 +62,8 @@ public :
     /// of the points in this mesh. If the _GEODESIC_CHOSENPOINTS pointData vtkBitArray is specified, only the marked points are taken into account -
     /// the order must still match after leaving out the unmarked points! If it is not specified, all points will be used. The number of (marked)
     /// points in the mesh must match the number of source control points.</param>
-    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface);
+    /// <param name="distanceType">The type of geodesic distance to compute.</param>
+    KrigingDeformation(std::shared_ptr<Eigen::MatrixXd> srcCtrlPt, std::shared_ptr<Eigen::MatrixXd> destCtrlPt, vtkSmartPointer<vtkPolyData> geodesicSurface, SurfaceDistance distanceType);
     //~KrigingDeformation()
 
     /// <summary>
@@ -70,6 +72,12 @@ public :
     /// <param name="geoDistanceEigenPrecision">The precision to use when computing geodesic distance using the vtkSurfaceDistance filter - this is it's
     /// <c>EigenPrecision</c> parameter.</param>
     void SetGeodesicPrecision(double geoDistanceEigenPrecision);
+
+    /// <summary>
+    /// Sets the type of geodesic distance. Only relevant if one of the constructors <c>accepting geodesicSurface</c> was used.
+    /// </summary>
+    /// <param name="geoDistanceType">The geodesic distance to use (set through vtkSurfaceDistance::ComputeDistance).</param>
+    void SetGeodesicType(SurfaceDistance geoDistanceType);
 
     // resets the systems without having to call a new constructor
     bool FillSystemMatrixDense();

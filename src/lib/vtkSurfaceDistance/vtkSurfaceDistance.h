@@ -33,10 +33,11 @@
 
 #define _GEODESIC_CHOSENPOINTS "_geodesic_chosenpoints" // name of the pointdata vtkBitArray that marks for which point to compute the distance
 
-enum SurfaceDistance { GeodesicByHeat,
-    Biharmonic,
-    Green,
-    BiharmGreenCombined // distance is an interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic
+enum SurfaceDistance {
+    Green = 0,
+    Biharmonic = 1,
+    BiharmGreenCombined = 2, // distance is an interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic
+    GeodesicByHeat = 3
 };
 
 enum DistanceComputeSubset { 

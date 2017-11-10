@@ -156,7 +156,7 @@ Dialog {
                         text: "Common"
                     }
                     Label {
-                        Layout.alignment: Qt.AlignRight
+                        Layout.alignment: Qt.AlignLeft
                         Layout.row: 1
                         text: "Max iterations:"
                     }
@@ -169,7 +169,7 @@ Dialog {
                         onValueChanged: { moduleParameter.PhysPosi_autoStopNbIterationMax=value; }
                     }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 2
                          text: "Stop Velocity (m/s):"
                      }
@@ -184,7 +184,7 @@ Dialog {
                          }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 3
                          text: "Voxel size:"
                      }
@@ -198,7 +198,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysPosi_voxelSize=value; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 4
                          text: "Scale voxel:"
                      }
@@ -208,7 +208,7 @@ Dialog {
                      }
                      Label {
                          enabled: param_PhysPosi_scaleVoxelSize.checked
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 5
                          text: "Scale reference (m):"
                      }
@@ -225,7 +225,7 @@ Dialog {
                      }
 
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 6
                          text: "Collision vertices:"
                      }
@@ -239,7 +239,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysPosi_boneCollisionNbVertex = parseInt(value); }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 7
                          text: "Collision offset (m):"
                      }
@@ -254,7 +254,7 @@ Dialog {
                          }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 8
                          text: "Frames per capsule:"
                      }
@@ -268,7 +268,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysPosi_nbAffinePerCapsule = parseInt(value); }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 9
                          text: "Tibia/Patella constraint:"
                      }
@@ -277,7 +277,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosi_tibiaPatellaConstraintEnabled = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 10
                          text: "Soft joint stiffness:"
                      }
@@ -295,7 +295,7 @@ Dialog {
                          text: "Pre-Position"
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 12
                          text: "Bone collision:"
                      }
@@ -304,7 +304,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiInter_boneCollisionEnabled = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 13
                          text: "Articular capsule:"
                      }
@@ -313,7 +313,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiInter_capsuleEnabled = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 14
                          text: "Voxel coarsening:"
                      }
@@ -327,7 +327,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysPosiInter_voxelCoarsening=value; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 15
                          text: "Affine density:"
                      }
@@ -340,7 +340,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysPosiInter_affineDensity = value; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 16
                          text: "Custom affine:"
                      }
@@ -349,7 +349,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiInter_customAffine = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 17
                          text: "Nodes update:"
                      }
@@ -358,7 +358,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiInter_modelUpdateEnabled = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 18
                          text: "Target stiffness:"
                      }
@@ -369,7 +369,7 @@ Dialog {
                          }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 19
                          text: "Spine stiffness:"
                      }
@@ -387,7 +387,7 @@ Dialog {
                          text: "Fine-Position"
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 21
                          text: "Bone collision:"
                      }
@@ -396,7 +396,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiDefo_boneCollisionEnabled = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 22
                          text: "Articular capsule:"
                      }
@@ -405,7 +405,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiDefo_capsuleEnabled = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 23
                          text: "Affine density:"
                      }
@@ -418,7 +418,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysPosiDefo_affineDensity = value; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 24
                          text: "Custom affine:"
                      }
@@ -427,7 +427,7 @@ Dialog {
                          onCheckedChanged: { moduleParameter.PhysPosiDefo_customAffine = checked; }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 25
                          text: "Target stiffness:"
                      }
@@ -461,7 +461,11 @@ Dialog {
                 "Default nugget to assign to all points when doing kriging - note that individual tools might override this setting e.g. by automatic calculation of the nugget",
                 "Maximum amount of control points per box (box will be split if it has more)",
                 "Overlap of split boxes (0 = no overlap, 0.49 = the two boxes will share 98% of volume)",
-                "Lower precision reduces computation time, but if it is too low, some artifact can appear.\nThis parameter (PREC_P) is used to compute the precision (P) in conjuction with number of points in the mesh (NP) as: P = PREC / NP.\nThere are limits set to the result P: 10 < P < (NP - 1), therefore, at some point, decreasing the precision will not further decrease computation time.",
+                "Biharmonic Distance by Yaron Lipman, Raif Rustamov, Thomas Funkhouser, published in ACM Transactions on Graphics 29, issue 3, 2010",
+                "Biharmonic Distance by Yaron Lipman, Raif Rustamov, Thomas Funkhouser, published in ACM Transactions on Graphics 29, issue 3, 2010",
+                "Interpolation between Green and Biharmonic computed as a (1-w(i,j)) * Green(i,j) + w(i,j) * Biharmonic(i,j), where w(i,k) = Biharmonic(i, j) / maxBiharmonic",
+                "Geodesics in Heat: A New Approach to Computing Distance Based on Heat Flow by Keenan Crane and Clarisse Weischedel and Max Wardetzky, published in ACM Transactions on Graphics 32, issue 5, 2013.",
+                "Lower precision reduces computation time, but if it is too low, some artifact can appear.\nThis parameter (PREC_P) is used to compute the precision (P) in conjuction with number of points in the mesh (NP) as: P = PREC / NP.\nThere are limits set to the result P: 10 < P < (NP - 1), therefore, at some point, decreasing the precision will not further decrease computation time. Does not influence Geodesic By Heat."
             ]
 
             ScrollView 
@@ -474,14 +478,24 @@ Dialog {
                     param_Kriging_splitThresholdCP.text = moduleParameter.Kriging_splitThresholdCP;
                     param_Kriging_splitBoxOverlap.sliderValue = moduleParameter.Kriging_splitBoxOverlap;
                     param_Kriging_geoPrecision.text = moduleParameter.Kriging_geoPrecision;
+                    var geoType = moduleParameter.Kriging_geoType;
+                    if (geoType == 0)
+                        param_Kriging_geoGreen.checked = true
+                    else if (geoType == 1)
+                        param_Kriging_geoBiharmonic.checked = true
+                    else if (geoType == 2)
+                        param_Kriging_geoBiharmonicGreen.checked = true
+                    else if (geoType == 3)
+                        param_Kriging_geoHeat.checked = true
                 }
                 GridLayout
                 {
                     id: layout_param_kriging
                     columns: 3
+                    ExclusiveGroup { id: geodesicTypes }
                     Label
                     {
-                        Layout.alignment: Qt.AlignRight
+                        Layout.alignment: Qt.AlignLeft
                         Layout.row: 0
                         text : qsTr("Default nugget:")
                     }
@@ -506,7 +520,7 @@ Dialog {
                     }
                     Label
                     {
-                        Layout.alignment: Qt.AlignRight
+                        Layout.alignment: Qt.AlignLeft
                         Layout.row: 1
                         text : "Maximum control points per box:"
                     }
@@ -523,7 +537,7 @@ Dialog {
                     LabeledSlider
                     {
                         id : param_Kriging_splitBoxOverlap
-                        Layout.alignment: Qt.AlignRight
+                        Layout.alignment: Qt.AlignLeft
                         Layout.row: 2
                         Layout.columnSpan : 2
                         sliderMaxValue: 0.49
@@ -538,23 +552,60 @@ Dialog {
                     }
                     Label
                     {
-                        Layout.alignment: Qt.AlignRight
+                        Layout.alignment: Qt.AlignLeft
                         Layout.row: 3
+                        text : "Geodesic distance:"
+                    }
+                    RadioButton {
+                        id: param_Kriging_geoGreen
+                        Layout.row: 3
+                        Layout.column: 1
+                        text: "Green's"
+                        exclusiveGroup: geodesicTypes
+                        onCheckedChanged: if (checked) moduleParameter.Kriging_geoType = 0
+                    }
+                    RadioButton {
+                        id: param_Kriging_geoBiharmonic
+                        Layout.row: 4
+                        Layout.column: 1
+                        text: "Biharmonic"
+                        exclusiveGroup: geodesicTypes
+                        onCheckedChanged: if (checked) moduleParameter.Kriging_geoType = 1
+                    }
+                    RadioButton {
+                        id: param_Kriging_geoBiharmonicGreen
+                        Layout.row: 5
+                        Layout.column: 1
+                        text: "Biharmonic-Green combined"
+                        exclusiveGroup: geodesicTypes
+                        onCheckedChanged: if (checked) moduleParameter.Kriging_geoType = 2
+                    }
+                    RadioButton {
+                        id: param_Kriging_geoHeat
+                        Layout.row: 6
+                        Layout.column: 1
+                        text: "Geodesic by heat"
+                        exclusiveGroup: geodesicTypes
+                        onCheckedChanged: {
+                            param_Kriging_geoPrecision.enabled = !checked                            
+                            if (checked) moduleParameter.Kriging_geoType = 3
+                        }
+                    }
+                    Label
+                    {
+                        Layout.alignment: Qt.AlignLeft
+                        Layout.row: 7
                         text : "Topological distance precision:"
                     }
                     TextField
                     {
                         id: param_Kriging_geoPrecision
-	                    validator: DoubleValidator {bottom: 0.01; }
+                        validator: DoubleValidator {bottom: 0.01; }
                         onTextChanged :
                         {
                             if (acceptableInput)
                                 moduleParameter.Kriging_geoPrecision = parseFloat(text);
                         }
-                    }
-                    Item{
-                        Layout.row: 4
-                        Layout.fillHeight : true
                     }
                     Component.onCompleted: {
                         initParameterHelp(layout_param_kriging, help_param_Kriging, 0);
@@ -590,7 +641,7 @@ Dialog {
                     id: layout_param_shape
                      columns: 3
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 0
                          text : "Points handle:"
                      }
@@ -604,7 +655,7 @@ Dialog {
                          onValueChanged: { moduleParameter.PhysScale_nbPointHandles = parseInt(value); }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 1
                          text : "Default target stiffness:"
                      }
@@ -615,7 +666,7 @@ Dialog {
                          }
                      }
                      Label {
-                         Layout.alignment: Qt.AlignRight
+                         Layout.alignment: Qt.AlignLeft
                          Layout.row: 2
                          text : "Skin young modulus:"
                      }
