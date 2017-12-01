@@ -206,12 +206,12 @@ ModuleToolWindow {
     		        title: qsTr("Select environment model file...")
                     nameFilters: ["LS-Dyna (*.dyn *.k *.key)", "Pamcrash (*.pc *.inc)", "*.*"]
                     onVisibleChanged: {
-                        if(visible)
-							if(context.doFolderExist(settings.recentEnvModelFolder))
-								folder = settings.recentEnvModelFolder;
+                        if(visible && context.doFolderExist(settings.recentEnvModelFolder))
+                            folder = settings.recentEnvModelFolder;
                     }
-    		        onAccepted: {
-                        settings.recentEnvModelFolder = folder;
+    	            onAccepted: {
+    	                if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                            settings.recentEnvModelFolder = folder;
     			        envFileText.text = selectEnvModelDialog.fileUrl
     		        }
     	        }

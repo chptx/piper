@@ -301,13 +301,13 @@ ModuleToolWindow
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
             myBodySectionPersonalizing.importAnthropoModel(openBodySectionDialog.fileUrl)
-            settings.recentAnthroModelImportFolder = folder
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentAnthroModelImportFolder = folder
         }
         onVisibleChanged:
         {
-            if(visible)
-                if(context.doFolderExist(settings.recentAnthroModelImportFolder))
-                    folder = settings.recentAnthroModelImportFolder
+            if(visible && context.doFolderExist(settings.recentAnthroModelImportFolder))
+                folder = settings.recentAnthroModelImportFolder
         }
     }
     Action {
@@ -323,14 +323,14 @@ ModuleToolWindow
         selectExisting: false
         nameFilters: [ "xml files (*.xml)" ]
         onAccepted:{
-            settings.recentAnthroModelImportFolder = folder
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentAnthroModelImportFolder = folder
             myBodySectionPersonalizing.exportAnthropoModel(exportBodySectionDialog.fileUrl)
         }
         onVisibleChanged:
         {
-            if(visible)
-                if(context.doFolderExist(settings.recentAnthroModelImportFolder))
-                    folder = settings.recentAnthroModelImportFolder
+            if(visible && context.doFolderExist(settings.recentAnthroModelImportFolder))
+                folder = settings.recentAnthroModelImportFolder
         }
     }
 

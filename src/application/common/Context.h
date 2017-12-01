@@ -261,7 +261,8 @@ namespace piper {
 		bool isTargetLoaded();
 		void reloadLandmarkDisplay();
         bool doFolderExist(QUrl folderUrl);
-
+        // checks if the absolute path starts with "\\", returns false if does not or if it does not exist
+        bool isUNCPath(QUrl folderUrl);
     
 	signals:
 		void busyChanged(bool isBusy);

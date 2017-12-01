@@ -903,8 +903,17 @@ namespace piper {
         QFileInfo folder(folderUrl.toLocalFile());
         if (folder.exists())
             return true;
-        else
-            return false;
+        return false;
+    }
+
+    bool Context::isUNCPath(QUrl folderUrl)
+    {
+        QFileInfo folder(folderUrl.toLocalFile());
+        if (folder.exists())
+            return (folder.absolutePath().startsWith("\\")
+                ||
+                folder.absolutePath().startsWith("//"));// according to qt documentation the backslashes are converted into forward slashes...let's just check for both
+        return false;
     }
 
 }

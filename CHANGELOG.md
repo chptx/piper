@@ -10,6 +10,7 @@ New or modified features:
 Bug-fixes:
 - [pre-posi] The target values of controllers of all types are no longer limited to <-1000;1000>, but can have arbitrary values
 - [app] Piper should no longer crash when UI is scaled through operating system - some parts of the GUI can still be scaled improperly though
+- [app] Temporarily disabled storing the last used folder for various dialogues if the last used folder was on a network (UNC) path as that currently causes crashes due to a bug in an external library used by PIPER.
 - [kriging] Skin/bone associations should correctly from the .pmr files and correctly applied in the Kriging module
 - [kriging] Control points defined in metadata with the "target" role will now correctly show up in the "Target Control Points" menu in Kriging module
 
