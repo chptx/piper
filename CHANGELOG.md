@@ -5,10 +5,13 @@ v1.0.2 - in progress
 ----------------
 New or modified features:
 - [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
+- [kriging] Control point parameters (nugget, skin/bone association) can now be defined in the metadata either through a per-point list, or through global values
 
 Bug-fixes:
 - [pre-posi] The target values of controllers of all types are no longer limited to <-1000;1000>, but can have arbitrary values
 - [app] Piper should no longer crash when UI is scaled through operating system - some parts of the GUI can still be scaled improperly though
+- [kriging] Skin/bone associations should correctly from the .pmr files and correctly applied in the Kriging module
+- [kriging] Control points defined in metadata with the "target" role will now correctly show up in the "Target Control Points" menu in Kriging module
 
 
 v1.0.1 - 07/2017

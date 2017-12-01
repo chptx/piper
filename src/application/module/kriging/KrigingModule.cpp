@@ -253,7 +253,6 @@ namespace piper {
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
             m_kriging.getKrigingInterface()->setRefHBM(&Context::instance().project().model());
-
             m_kriging.getDisplay()->reset();
         }
 
@@ -300,14 +299,16 @@ namespace piper {
             if (m_controlPointsSource.size() > 0) {
                 // chekck it exists in metadata
                 std::vector<std::string> removed, removed_asso;
-                for (auto const& cur : m_controlPointsSource) {
-                    if (!Context::instance().project().model().metadata().hasInteractionControlPoint(cur.first))
+                for (auto const& cur : m_controlPointsSource) 
+                {
+                    InteractionControlPoint *s = Context::instance().project().model().metadata().interactionControlPoint(cur.first);
+                    if (s == NULL || s->getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET)
                         removed.push_back(cur.first);
                 }
                 if (removed.size() > 0) {
                     for (auto const& cur : removed) {
                         m_controlPointsSource.erase(cur);
-                        pWarning() << "Control point: " << cur << " has been removed from current control points selection as it is not existing in the model!";
+                        pWarning() << "Control points " << cur << " has been removed from current control points selection as they do not exist in the model!";
                         if (cur == m_currentControlPointSource)
                             setCurrentControlPointSource("");
                     }
@@ -337,15 +338,14 @@ namespace piper {
                 std::vector<std::string> removed;
                 for (auto const& cur : Context::instance().project().target().controlPoint)
                     targetname.insert(cur.name());
-                for (auto const& cur : m_targetPoints) {
-                    if (Context::instance().project().model().metadata().hasInteractionControlPoint(cur.first) &&
-                        Context::instance().project().model().metadata().interactionControlPoint(cur.first)->getControlPointRole() != InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE)
-                        targetname.insert(cur.first);
-                }
-                for (auto const& cur : m_targetPoints) {
-                    if (targetname.find(cur.first) == targetname.end()) {
+                for (auto const& cur : m_targetPoints) 
+                {
+                    InteractionControlPoint *t = Context::instance().project().model().metadata().interactionControlPoint(cur.first);
+                    if (targetname.find(cur.first) == targetname.end() && 
+                        (t == NULL || t->getControlPointRole() == InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE)) 
+                    {
                         removed.push_back(cur.first);
-                        pWarning() << "Target Control point: " << cur.first << " has been removed from current target control points selection as it is not extist in the model!";
+                        pWarning() << "Target Control points " << cur.first << " has been removed from current target control points selection as they do not exist in the model!";
                         setCurrentTargetPoints("");
                     }
                 }
@@ -776,7 +776,7 @@ namespace piper {
                     }
                     if (targetValue.size() != set->getNbControlPt())
                         pWarning() << "The number of target points, " << targetValue.size() << ", for target " << cur.first
-                        << " does not match the number of source points (" << set->getNbControlPt() << "). Target ignored.";
+                            << " does not match the number of source points (" << set->getNbControlPt() << "). Target ignored.";
                     else
                     {
                         // concat coordinates
@@ -788,23 +788,42 @@ namespace piper {
                         // concat associations - only for source, in the end copy to target
                         std::vector<double> asBones = set->getAssociationBones();
                         if (asBones.size() != s.size())
-                            asBones.insert(asBones.begin(), s.size(), 1); // if it is not set, consider it a bone
-                        as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
+                        {
+                            if (asBones.size() > 0)
+                                pWarning() << "Per-point bones association for control point set " << cur.first <<
+                                    " will be ignored, amount of values (" << asBones.size() << ") does not match number of control points (" << s.size() << ").";
+                            double asBonesGlobal = set->getAssociationBonesGlobal();
+                            as_bones.insert(as_bones.end(), s.size(), std::isnan(asBonesGlobal) ? 1 : asBonesGlobal); // if it is not set, consider it a bone
+                        }
+                        else
+                            as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
 
                         std::vector<double> asSkin = set->getAssociationSkin();
                         if (asSkin.size() != s.size())
-                            asSkin.insert(asSkin.begin(), s.size(), 0);
-                        as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
-
+                        {
+                            if (asSkin.size() > 0)
+                                pWarning() << "Per-point skin association for control point set " << cur.first << 
+                                    " will be ignored, amount of values (" << asSkin.size() << ") does not match number of control points (" << s.size() << ").";
+                            double asSkinGlobal = set->getAssociationSkinGlobal();
+                            as_skin.insert(as_skin.end(), s.size(), std::isnan(asSkinGlobal) ? 0 : asSkinGlobal);
+                        }
+                        else
+                            as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
                         // concat nuggets
                         std::vector<double> const& n = set->getWeight();
-                        if (n.size() == s.size())
-                            nuggets.insert(nuggets.end(), n.begin(), n.end());
-                        else if (std::isnan(set->getGlobalWeight()))
-                            nuggets.insert(nuggets.end(), s.size(), 
+                        if (n.size() != s.size())
+                        {
+                            if (n.size() > 0)
+                                pWarning() << "Per-point nuggets for control point set " << cur.first <<
+                                    " will be ignored, amount of values (" << n.size() << ") does not match number of control points (" << s.size() << ").";
+                            if (std::isnan(set->getGlobalWeight()))
+                                nuggets.insert(nuggets.end(), s.size(),
                                 Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+                            else
+                                nuggets.insert(nuggets.end(), s.size(), set->getGlobalWeight());
+                        }
                         else
-                            nuggets.insert(nuggets.end(), s.size(), set->getGlobalWeight());
+                            nuggets.insert(nuggets.end(), n.begin(), n.end());
                     }
                 }
             }

@@ -615,6 +615,15 @@ namespace piper {
                 parseValueCont(weightsCont, element->FirstChildElement("weight"));
                 parseValueCont(as_bone, element->FirstChildElement("as_bones"));
                 parseValueCont(as_skin, element->FirstChildElement("as_skin"));
+                const char* w = element->Attribute("weight"); // global weight is set as attribute
+                if (w)
+                    weight = std::stod(w);
+                const char* b = element->Attribute("as_bones");
+                if (b)
+                    globalAs_bones = std::stod(b);
+                const char* s = element->Attribute("as_skin");
+                if (s)
+                    globalAs_skin = std::stod(s);
 				return true;
 			}
 
@@ -662,6 +671,8 @@ namespace piper {
                 set.setAssociation(as_bone, as_skin);
                 // all points have been set, set the weight
                 set.setGlobalWeight(weight);
+                set.setGlobalAssociationBones(globalAs_bones);
+                set.setGlobalAssociationSkin(globalAs_skin);
                 //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);
                 //ctrlPt.setControlPointRole(_ctrlPtRole.c_str());
                 //ctrlPt.duplicateCtrlPtFromFEModel(*femodel);

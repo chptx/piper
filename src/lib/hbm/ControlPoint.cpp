@@ -228,18 +228,18 @@ void GenericControlPoint::clear(FEModel& fem) {
     }
 
 
-    InteractionControlPoint::InteractionControlPoint() :  globalWeight(NAN) {}
+    InteractionControlPoint::InteractionControlPoint() : globalWeight(NAN), globalAs_bones(NAN), globalAs_skin(NAN) {}
 
     InteractionControlPoint::InteractionControlPoint(std::string const& name) 
-        : GenericControlPoint(name), globalWeight(NAN) {}
+        : GenericControlPoint(name), globalWeight(NAN), globalAs_bones(NAN), globalAs_skin(NAN) {}
 
-    InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) : globalWeight(NAN) 
+    InteractionControlPoint::InteractionControlPoint(tinyxml2::XMLElement* element) : globalWeight(NAN), globalAs_bones(NAN), globalAs_skin(NAN)
     {
         parseXml(element);
     }
 
     InteractionControlPoint::InteractionControlPoint(std::string const& name, VId const& ctrlPtSId) 
-        : GenericControlPoint(name), globalWeight(NAN)  
+        : GenericControlPoint(name), globalWeight(NAN), globalAs_bones(NAN), globalAs_skin(NAN)
     {
         groupNodeId=ctrlPtSId;
     }
@@ -255,16 +255,26 @@ void GenericControlPoint::clear(FEModel& fem) {
 
     void InteractionControlPoint::doParseXml(tinyxml2::XMLElement* element)
     {
-        if (element && element->Attribute("role")){
-            setControlPointRole(element->Attribute("role"));
+        if (element)
+        {
+            if (element->Attribute("role"))
+                setControlPointRole(element->Attribute("role"));
+            globalWeight = NAN;
+            globalAs_bones = NAN;
+            globalAs_skin = NAN;
+            parseValueCont(as_bones, element->FirstChildElement("as_bones"));
+            parseValueCont(as_skin, element->FirstChildElement("as_skin"));
+            parseValueCont(weightCont, element->FirstChildElement("weight")); // individual weights are set as element
+            const char* w = element->Attribute("weight"); // global weight is set as attribute
+            if (w)
+                globalWeight = std::stod(w);
+            const char* b = element->Attribute("as_bones");
+            if (b)
+                globalAs_bones = std::stod(b);
+            const char* s = element->Attribute("as_skin");
+            if (s)
+                globalAs_skin = std::stod(s);
         }
-        globalWeight = NAN;
-        parseValueCont(weightCont, element->FirstChildElement("as_bones"));
-        parseValueCont(weightCont, element->FirstChildElement("as_skin"));
-        parseValueCont(weightCont, element->FirstChildElement("weight")); // individual weights are set as element
-        const char* w = element->Attribute("weight"); // global weight is set as attribute
-        if (w)
-            globalWeight = std::stod(w);
     }
 
     void InteractionControlPoint::doSerializeXml(tinyxml2::XMLElement* element) const
@@ -273,7 +283,7 @@ void GenericControlPoint::clear(FEModel& fem) {
         if (getControlPointRoleString(role)){
             element->SetAttribute("role", role.c_str());
         }
-        if(weightCont.size() > 0){
+        if (weightCont.size() > 0){
             tinyxml2::XMLElement* xmlWeight;
             xmlWeight = element->GetDocument()->NewElement("weight");
             serializeValueCont(xmlWeight, weightCont);
@@ -285,43 +295,50 @@ void GenericControlPoint::clear(FEModel& fem) {
             serializeValueCont(xmlBones, as_bones);
             element->InsertEndChild(xmlBones);
         }
-        if (as_bones.size() > 0){
+        if (as_skin.size() > 0){
             tinyxml2::XMLElement* xmlSkin;
             xmlSkin = element->GetDocument()->NewElement("as_skin");
-            serializeValueCont(xmlSkin, as_bones);
+            serializeValueCont(xmlSkin, as_skin);
             element->InsertEndChild(xmlSkin);
         }
 
         if (!std::isnan(globalWeight))
             element->SetAttribute("weight",globalWeight);
+        if (!std::isnan(globalAs_bones))
+            element->SetAttribute("as_bones", globalAs_bones);
+        if (!std::isnan(globalAs_skin))
+            element->SetAttribute("as_skin", globalAs_skin);
     }
 
     void InteractionControlPoint::doSerializePmr(tinyxml2::XMLElement* element, FEModel& fem) const
     {
         std::string role;
-        if (getControlPointRoleString(role)){
+        if (getControlPointRoleString(role))
             element->SetAttribute("role", role.c_str());
-        }
-      /* if (weightCont.size() > 0){
+        if (weightCont.size() > 0){
             tinyxml2::XMLElement* xmlWeight;
             xmlWeight = element->GetDocument()->NewElement("weight");
             serializeValueCont(xmlWeight, weightCont);
             element->InsertEndChild(xmlWeight);
-        }
+       }
        if (as_bones.size() > 0){
            tinyxml2::XMLElement* xmlBones;
            xmlBones = element->GetDocument()->NewElement("as_bones");
            serializeValueCont(xmlBones, as_bones);
            element->InsertEndChild(xmlBones);
        }
-       if (as_bones.size() > 0){
+       if (as_skin.size() > 0){
            tinyxml2::XMLElement* xmlSkin;
            xmlSkin = element->GetDocument()->NewElement("as_skin");
-           serializeValueCont(xmlSkin, as_bones);
+           serializeValueCont(xmlSkin, as_skin);
            element->InsertEndChild(xmlSkin);
-       }*/
-        if (!std::isnan(globalWeight))
-            element->SetAttribute("weight", globalWeight);
+       }
+       if (!std::isnan(globalWeight))
+           element->SetAttribute("weight", globalWeight);
+       if (!std::isnan(globalAs_bones))
+           element->SetAttribute("as_bones", globalAs_bones);
+       if (!std::isnan(globalAs_skin))
+           element->SetAttribute("as_skin", globalAs_skin);
     }
 
     void InteractionControlPoint::setGlobalWeight(double weight)
@@ -371,6 +388,26 @@ void GenericControlPoint::clear(FEModel& fem) {
     std::vector<double> const&InteractionControlPoint::getAssociationBones() const
     {
         return as_bones;
+    }
+
+    void InteractionControlPoint::setGlobalAssociationBones(double association)
+    {
+        globalAs_bones = association;
+    }
+
+    void InteractionControlPoint::setGlobalAssociationSkin(double association)
+    {
+        globalAs_skin = association;
+    }
+
+    double InteractionControlPoint::getAssociationSkinGlobal() const
+    {
+        return globalAs_skin;
+    }
+
+    double InteractionControlPoint::getAssociationBonesGlobal() const
+    {
+        return globalAs_bones;
     }
 
     std::vector<double> const& InteractionControlPoint::getWeight() const{

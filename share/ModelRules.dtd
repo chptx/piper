@@ -67,7 +67,7 @@
 <!-- ************************************* -->
 <!-- ASSOCIATION CONTROL POINT-->
 <!-- ************************************* -->
-<!ELEMENT controlPoint			(keyword*|coord|coordfix)>
+<!ELEMENT controlPoint			((keyword*|coord|coordfix),weight?,as_bones?,as_skin?)>
 <!ATTLIST controlPoint
 		  name					CDATA			#REQUIRED
 		  role					(source|target)	#REQUIRED
@@ -77,6 +77,9 @@
 >
 <!ELEMENT coord				(#PCDATA)>
 <!ELEMENT coordfix      	(#PCDATA)>
+<!ELEMENT as_bones      	(#PCDATA)>
+<!ELEMENT as_skin         	(#PCDATA)>
+<!ELEMENT weight         	(#PCDATA)>
 
 <!-- ************************************* -->
 <!-- ASSOCIATION JOINT-->

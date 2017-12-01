@@ -139,6 +139,8 @@ namespace piper {
 			public:
 				AssociationControlPoint(){
                     weight = NAN;// set weight as NAN - a flag that will be interpreted as "no weight specified, using the default weight"
+                    globalAs_bones = NAN;
+                    globalAs_skin = NAN;
                 }                
 
                 bool parseXml(tinyxml2::XMLElement* element);
@@ -151,8 +153,8 @@ namespace piper {
                 std::vector<std::string> key;
                 std::vector<std::vector<IdKey>> vidkey;
                 VCoord vcoord;
-                double weight;
-                std::vector<double> weightsCont, as_bone, as_skin;
+                double weight, globalAs_bones, globalAs_skin; // global values (per CP-set)
+                std::vector<double> weightsCont, as_bone, as_skin; // per-point values
 			};
 
             /// \todo test it in FEModel_test

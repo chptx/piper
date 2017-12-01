@@ -322,7 +322,8 @@ There is no specific model preparation for this element.
 
 \subsection secHbmControlpoints "Control Points" element
 
-To define an ordered set of control points to be used as source control points in \ref modulekriging. Each set of control points must have a name (any unique string) and role ("source" or "target") attributes. There are several allowed formats for defining the coordinates of the control points, as shown on the example below: they can be defined either by a keyword or directly as a set of point coordinates, with or without IDs. Regardless of the coordinate definition, each set can also have a weight (\ref secKrigingNugget) and a \ref secKrigingAssociation parameters, as shown on the "control_points_2" set. 
+To define an ordered set of control points to be used as source control points in \ref modulekriging. Each set of control points must have a name (any unique string) and role ("source" or "target") attributes. There are several allowed formats for defining the coordinates of the control points, as shown on the example below: they can be defined either by a keyword or directly as a set of point coordinates, with or without IDs. Regardless of the coordinate definition, each set can also have a weight (\ref secKrigingNugget) and a \ref secKrigingAssociation parameters, as shown on the "control_points_2" set. Note that the number of weights and/or association parameters must be equal to the total number of points in the set, otherwise they will be ignored. This holds even for cases when the points are defined by part ids (as in "control_point_0/1") - for example, if there are 3 parts defining the point, each containing 100 points, the weight/association tags will have to contain 300 values, otherwise they will be ignored. The parameters can also be specified as global parameters as shown on "control_points_3". In this case the single value will be applied to all the points in the set. If both the global and the per-point parameters are defined, the per-point parameters will be given priority over the global ones.\n
+Note that in case multiple per-points parameters are used, the order of elements in the file must be 1. weights, 2. as_bones, 3. as_skin.
 \code{.xml}	
 <controlPoint name="control_point_0" role="source">
     <keyword kw="*NODE">
@@ -346,7 +347,7 @@ To define an ordered set of control points to be used as source control points i
     <as_bones>1 1 1 0 0</as_bones>
     <as_skin> 0 0 0 1 1</as_skin>
 </controlPoint> 
-<controlPoint name="control_point_3" role="target">
+<controlPoint name="control_point_3" role="target" as_skin="1" as_bones="0.3" weight="-20">
     <coordfix>
     -10 20 30
     -20 30 40

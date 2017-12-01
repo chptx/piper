@@ -42,7 +42,7 @@
 <!ELEMENT landmark (name,node?,groupNode?)>
 <!ATTLIST landmark type (point|sphere|barycenter) #IMPLIED>
 
-<!ELEMENT controlPoint (name,(weight*,((nodeId+)|(point3d+))))>
+<!ELEMENT controlPoint (weight?, as_bones?,as_skin?,name,((nodeId+)|(point3d+)))>
 <!ATTLIST controlPoint role (source|target) #IMPLIED
 		  as_bones  			CDATA	        #IMPLIED		
           as_skin   			CDATA	        #IMPLIED		
