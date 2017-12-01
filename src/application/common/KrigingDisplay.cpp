@@ -131,6 +131,23 @@ namespace piper {
                             controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
                     }
                 }
+
+                if (controlPointPoints->GetNumberOfPoints() == 0) // try to look among the control point sets if there is some with "target" association with this name
+                {
+                    piper::hbm::Metadata metadata = Context::instance().project().model().metadata();
+                    piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+                    if (metadata.hasInteractionControlPoint(setname))
+                    {
+                        InteractionControlPoint *s = metadata.interactionControlPoint(setname);
+                        if (s->getControlPointRole() != InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE)
+                        {
+                            std::vector<Coord> curvcoord;
+                            s->getCoordControlPoint(fem, curvcoord);
+                            for (auto const& cur : curvcoord)
+                                controlPointPoints->InsertNextPoint(cur[0], cur[1], cur[2]);
+                        }
+                    }
+                }
                 vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
                 controlPointMesh->SetPoints(controlPointPoints);
                 if (controlPointPoints->GetNumberOfPoints() > 0)

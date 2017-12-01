@@ -338,6 +338,11 @@ namespace piper {
                 for (auto const& cur : Context::instance().project().target().controlPoint)
                     targetname.insert(cur.name());
                 for (auto const& cur : m_targetPoints) {
+                    if (Context::instance().project().model().metadata().hasInteractionControlPoint(cur.first) &&
+                        Context::instance().project().model().metadata().interactionControlPoint(cur.first)->getControlPointRole() != InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE)
+                        targetname.insert(cur.first);
+                }
+                for (auto const& cur : m_targetPoints) {
                     if (targetname.find(cur.first) == targetname.end()) {
                         removed.push_back(cur.first);
                         pWarning() << "Target Control point: " << cur.first << " has been removed from current target control points selection as it is not extist in the model!";
@@ -567,7 +572,8 @@ namespace piper {
             list.append("Select");
             if (ctrlPtCont.size() > 0) {
                 for (auto const& cur : ctrlPtCont) {
-                    if (m_controlPointsSource.find(cur.first) == m_controlPointsSource.end())
+                    if (cur.second.getControlPointRole() != InteractionControlPoint::ControlPointRole::CONTROLPOINT_TARGET
+                        && m_controlPointsSource.find(cur.first) == m_controlPointsSource.end())
                         list.append(QString::fromStdString(cur.first));
                 }
             }
@@ -585,9 +591,17 @@ namespace piper {
         QStringList KrigingModule::availableTargetPoints() const {
             QStringList list;
             list.append("Select");
+            Metadata::InteractionControlPointCont & ctrlPtCont = Context::instance().project().model().metadata().interactionControlPoints();
+            if (ctrlPtCont.size() > 0) {
+                for (auto const& cur : ctrlPtCont) {
+                    if (cur.second.getControlPointRole() != InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE
+                        && m_targetPoints.find(cur.first) == m_targetPoints.end())
+                        list.append(QString::fromStdString(cur.first));
+                }
+            }
             for (auto const& cur : Context::instance().project().target().controlPoint) {
                 if (m_targetPoints.find(cur.name()) == m_targetPoints.end() 
-                    && !list.contains(QString::fromStdString(cur.name()))) // to account for multiple subsets
+                    && !list.contains(QString::fromStdString(cur.name())))
                     list.append(QString::fromStdString(cur.name()));
             }
             return list;
@@ -625,6 +639,12 @@ namespace piper {
                     n = cur.value().size();
                     break;
                 }
+            }
+            if (n == 0) // look for the set within the control poitns, not among targets
+            {
+                InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
+                if (set)
+                    n = set->getNbControlPt();
             }
             m_targetPoints[name.toStdString()] = n;
             m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(), true, false);
@@ -739,44 +759,52 @@ namespace piper {
                 InteractionControlPoint const* set = metadata.interactionControlPoint(cur.second);
                 if (set)
                 {
+                    std::vector<Coord> targetValue;
                     for (auto const& curset : targetlist.controlPoint)
                     {
                         if (curset.name() == cur.first) // find the matched target
                         {
-                            if (curset.value().size() != set->getNbControlPt())
-                                pWarning() << "The number of target points, " << curset.value().size() << ", for target " << cur.first
-                                << " does not match the number of source points (" << set->getNbControlPt() << "). Target ignored.";
-                            else
-                            {
-                                // concat coordinates
-                                VCoord s;
-                                set->getCoordControlPoint(fem, s);
-                                pointsS.insert(pointsS.end(), s.begin(), s.end());
-                                pointsT.insert(pointsT.end(), curset.value().begin(), curset.value().end());
-
-                                // concat associations - only for source, in the end copy to target
-                                std::vector<double> asBones = set->getAssociationBones();
-                                if (asBones.size() != s.size())
-                                    asBones.insert(asBones.begin(), s.size(), 1); // if it is not set, consider it a bone
-                                as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
-
-                                std::vector<double> asSkin = set->getAssociationSkin();
-                                if (asSkin.size() != s.size())
-                                    asSkin.insert(asSkin.begin(), s.size(), 0);
-                                as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
-
-                                // concat nuggets
-                                std::vector<double> const& n = set->getWeight();
-                                if (n.size() == s.size())
-                                    nuggets.insert(nuggets.end(), n.begin(), n.end());
-                                else if (std::isnan(set->getGlobalWeight()))
-                                    nuggets.insert(nuggets.end(), s.size(), 
-                                        Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
-                                else
-                                    nuggets.insert(nuggets.end(), s.size(), set->getGlobalWeight());
-                            }
+                            targetValue = curset.value();
                             break;
                         }
+                    }
+                    if (targetValue.empty()) // look for the target among control points in metadata
+                    {
+                        InteractionControlPoint const* targetSet = metadata.interactionControlPoint(cur.first);
+                        if (targetSet && targetSet->getControlPointRole() != InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE)
+                            targetSet->getCoordControlPoint(fem, targetValue);
+                    }
+                    if (targetValue.size() != set->getNbControlPt())
+                        pWarning() << "The number of target points, " << targetValue.size() << ", for target " << cur.first
+                        << " does not match the number of source points (" << set->getNbControlPt() << "). Target ignored.";
+                    else
+                    {
+                        // concat coordinates
+                        VCoord s;
+                        set->getCoordControlPoint(fem, s);
+                        pointsS.insert(pointsS.end(), s.begin(), s.end());
+                        pointsT.insert(pointsT.end(), targetValue.begin(), targetValue.end());
+
+                        // concat associations - only for source, in the end copy to target
+                        std::vector<double> asBones = set->getAssociationBones();
+                        if (asBones.size() != s.size())
+                            asBones.insert(asBones.begin(), s.size(), 1); // if it is not set, consider it a bone
+                        as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
+
+                        std::vector<double> asSkin = set->getAssociationSkin();
+                        if (asSkin.size() != s.size())
+                            asSkin.insert(asSkin.begin(), s.size(), 0);
+                        as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
+
+                        // concat nuggets
+                        std::vector<double> const& n = set->getWeight();
+                        if (n.size() == s.size())
+                            nuggets.insert(nuggets.end(), n.begin(), n.end());
+                        else if (std::isnan(set->getGlobalWeight()))
+                            nuggets.insert(nuggets.end(), s.size(), 
+                                Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+                        else
+                            nuggets.insert(nuggets.end(), s.size(), set->getGlobalWeight());
                     }
                 }
             }
