@@ -47,6 +47,12 @@ ModuleToolWindow
 
     property var rootPath: ""
 
+    Settings {
+        id: settings
+        category: "krigingSrcPoints"
+
+        property url recentFolder
+    }
 
     ColumnLayout
     {
@@ -85,7 +91,17 @@ ModuleToolWindow
     ImportControlPointsDialog {
         id: importControlPointsDialog
         onAccepted: {
+            settings.recentFolder = importControlPointsDialog.folder;
             _kriging.loadCtrlPtSrc(importControlPointsDialog.selectedFilePath, importControlPointsDialog.name)
+        }
+        onVisibleChanged:
+        {
+            if(visible)
+            {
+                importControlPointsDialog.name = _kriging.getValidControlPointSetName()
+                if(context.doFolderExist(settings.recentFolder))
+                    importControlPointsDialog.folder = settings.recentFolder;
+            }
         }
     }
 

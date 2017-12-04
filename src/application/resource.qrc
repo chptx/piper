@@ -7,7 +7,6 @@
         <file>module/kriging/Krigingdeformation.qml</file>
         <file>module/kriging/KrigingModule.qml</file>
         <file>module/kriging/ImportControlPointsDialog.qml</file>
-        <file>module/kriging/ImportTargetPointsDialog.qml</file>
         <file>module/kriging/TargetPoints.qml</file>
         <file>module/kriging/SourcePoints.qml</file>
         <file>module/kriging/ComboTableComponent.qml</file>
