@@ -184,47 +184,43 @@ namespace piper
         std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
     {
         try{
-            if (piperSrcCtrlPt.size() != 0 && piperTargetCtrlPt.size() != 0)
-            {
-                std::vector<Coord> reorderedSrcCtrlPt;
-                std::vector<Coord> reorderedTargetCtrlPt;
-                std::vector<double> reorderedCtrlPtWeight;
-                preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight,
-                    &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
+            std::vector<Coord> reorderedSrcCtrlPt;
+            std::vector<Coord> reorderedTargetCtrlPt;
+            std::vector<double> reorderedCtrlPtWeight;
+            preprocessGeodesicMesh(surfaceMeshGeodesic, piperSrcCtrlPt, piperTargetCtrlPt, piperCtrlPtWeight,
+                &reorderedSrcCtrlPt, &reorderedTargetCtrlPt, &reorderedCtrlPtWeight);
 
-                srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
-                destCtrlPt->resize(reorderedTargetCtrlPt.size(), 3);
-                if (reorderedCtrlPtWeight.size() != 0)
-                    ctrlPtWeight->resize(reorderedCtrlPtWeight.size());
+            srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
+            destCtrlPt->resize(reorderedTargetCtrlPt.size(), 3);
+            ctrlPtWeight->resize(reorderedCtrlPtWeight.size());
 
 #pragma omp parallel
-                {
+            {
 #pragma omp for schedule(dynamic)
-                    for (int i = 0; i < reorderedSrcCtrlPt.size(); ++i){
-                        (*srcCtrlPt)(i, 0) = reorderedSrcCtrlPt[i][0];
-                        (*srcCtrlPt)(i, 1) = reorderedSrcCtrlPt[i][1];
-                        (*srcCtrlPt)(i, 2) = reorderedSrcCtrlPt[i][2];
-                    }
-#pragma omp for schedule(dynamic)
-                    for (int i = 0; i < reorderedTargetCtrlPt.size(); ++i){
-                        (*destCtrlPt)(i, 0) = reorderedTargetCtrlPt[i][0];
-                        (*destCtrlPt)(i, 1) = reorderedTargetCtrlPt[i][1];
-                        (*destCtrlPt)(i, 2) = reorderedTargetCtrlPt[i][2];
-                    }
-#pragma omp for schedule(dynamic)
-                    for (int i = 0; i < reorderedCtrlPtWeight.size(); ++i){
-                        (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
-                    }
+                for (int i = 0; i < reorderedSrcCtrlPt.size(); ++i){
+                    (*srcCtrlPt)(i, 0) = reorderedSrcCtrlPt[i][0];
+                    (*srcCtrlPt)(i, 1) = reorderedSrcCtrlPt[i][1];
+                    (*srcCtrlPt)(i, 2) = reorderedSrcCtrlPt[i][2];
                 }
-                if (_surfaceGeodesicMesh)
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
-                else
-                    krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
+#pragma omp for schedule(dynamic)
+                for (int i = 0; i < reorderedTargetCtrlPt.size(); ++i){
+                    (*destCtrlPt)(i, 0) = reorderedTargetCtrlPt[i][0];
+                    (*destCtrlPt)(i, 1) = reorderedTargetCtrlPt[i][1];
+                    (*destCtrlPt)(i, 2) = reorderedTargetCtrlPt[i][2];
+                }
+#pragma omp for schedule(dynamic)
+                for (int i = 0; i < reorderedCtrlPtWeight.size(); ++i){
+                    (*ctrlPtWeight)(i) = reorderedCtrlPtWeight[i];
+                }
             }
+            if (_surfaceGeodesicMesh)
+                krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight, _surfaceGeodesicMesh);
+            else
+                krigingDeformer = util::make_unique<KrigingDeformation>(srcCtrlPt, destCtrlPt, ctrlPtWeight);
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
     }
@@ -233,30 +229,27 @@ namespace piper
     void KrigingPiperInterface::setControlPoints(VCoord const& piperSrcCtrlPt, VCoord const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight)
     {
         try{
-            if (piperSrcCtrlPt.size() != 0 && piperTargetCtrlPt.size() != 0){
-                srcCtrlPt->resize(piperSrcCtrlPt.size(), 3);
-                destCtrlPt->resize(piperTargetCtrlPt.size(), 3);
-                if (piperCtrlPtWeight.size() != 0)
-                    ctrlPtWeight->resize(piperCtrlPtWeight.size());
+            srcCtrlPt->resize(piperSrcCtrlPt.size(), 3);
+            destCtrlPt->resize(piperTargetCtrlPt.size(), 3);
+            ctrlPtWeight->resize(piperCtrlPtWeight.size());
 
 #pragma omp parallel
-                {
+            {
 #pragma omp for schedule(dynamic)
-                    for (int i = 0; i < piperSrcCtrlPt.size(); ++i){
-                        (*srcCtrlPt)(i, 0) = piperSrcCtrlPt[i](0);
-                        (*srcCtrlPt)(i, 1) = piperSrcCtrlPt[i](1);
-                        (*srcCtrlPt)(i, 2) = piperSrcCtrlPt[i](2);
-                    }
+                for (int i = 0; i < piperSrcCtrlPt.size(); ++i){
+                    (*srcCtrlPt)(i, 0) = piperSrcCtrlPt[i](0);
+                    (*srcCtrlPt)(i, 1) = piperSrcCtrlPt[i](1);
+                    (*srcCtrlPt)(i, 2) = piperSrcCtrlPt[i](2);
+                }
 #pragma omp for schedule(dynamic)
-                    for (int i = 0; i < piperTargetCtrlPt.size(); ++i){
-                        (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i](0);
-                        (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i](1);
-                        (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i](2);
-                    }
+                for (int i = 0; i < piperTargetCtrlPt.size(); ++i){
+                    (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i](0);
+                    (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i](1);
+                    (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i](2);
+                }
 #pragma omp for schedule(dynamic)
-                    for (int i = 0; i < piperCtrlPtWeight.size(); ++i){
-                        (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
-                    }
+                for (int i = 0; i < piperCtrlPtWeight.size(); ++i){
+                    (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
                 }
             }
             _surfaceGeodesicMesh = NULL;
@@ -264,7 +257,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -286,8 +279,7 @@ namespace piper
         std::vector<Coord> const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
     {
         try{
-            size_t npts = piperSrcCtrlPt.size();
-            if (npts != 0 && piperTargetCtrlPt.size() != 0 && npts == piperTargetCtrlPt.size())
+            if (piperSrcCtrlPt.size() == piperTargetCtrlPt.size())
             {
                 piper::hbm::VId reorderedSrcCtrlPt;
                 std::vector<Coord> reorderedTargetCtrlPt;
@@ -357,7 +349,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
     }
@@ -378,8 +370,7 @@ namespace piper
         piper::hbm::VId const& piperTargetCtrlPt, std::vector<double> const& piperCtrlPtWeight, vtkSmartPointer<vtkPolyData> surfaceMeshGeodesic)
     {
         try{
-            size_t npts = piperSrcCtrlPt.size();
-            if (npts != 0 && piperTargetCtrlPt.size() != 0 && npts == piperTargetCtrlPt.size())
+            if (piperSrcCtrlPt.size() == piperTargetCtrlPt.size())
             {
                 piper::hbm::VId reorderedSrcCtrlPt;
                 piper::hbm::VId reorderedTargetCtrlPt;
@@ -464,7 +455,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -751,7 +742,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating ctrlPtWeights in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Nuggets not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -765,7 +756,7 @@ namespace piper
     void KrigingPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double minDuplicationDist)
     {
         if (srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size() == 0){
-            std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Error, Source and Target ControlPoints number do not match or are empty");
             throw std::runtime_error(msg.c_str());
         }
         try
