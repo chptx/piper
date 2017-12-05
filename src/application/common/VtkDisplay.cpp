@@ -434,7 +434,7 @@ namespace piper {
                 actorIt->second->GetSelectedPointHighlights()->SetVisibility(visible);
             if (actorIt->second->GetNormalHighlights())
                 actorIt->second->GetNormalHighlights()->SetVisibility(visible);
-            if (rw)
+            if (rw && actorIt->second->GetPickable())
                 rw->scenePickerUpToDate = false;
         }
     }

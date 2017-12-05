@@ -51,7 +51,6 @@ namespace piper {
         }
 
         KrigingDisplay::~KrigingDisplay() {
-            deleteModuleActors();
             m_display->DeactivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
         }
 
@@ -84,7 +83,8 @@ namespace piper {
 
         void KrigingDisplay::displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay) {
             std::string name = "cpsource_" + setname;
-            if (!m_display->HasActor(name)){
+            if (!m_display->HasActor(name))
+            {
                 piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
                 piper::hbm::Metadata metadata = Context::instance().project().model().metadata();
                 //
@@ -115,8 +115,8 @@ namespace piper {
         void KrigingDisplay::displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay)
         {
             std::string name = "cptarget_" + setname;
-            if (!m_display->HasActor(name)){
-
+            if (!m_display->HasActor(name))
+            {
                 piper::hbm::TargetList const& target = Context::instance().project().target();
 
                 // create a vtk polydata for cotrol points
@@ -148,11 +148,11 @@ namespace piper {
                         }
                     }
                 }
-                vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
-                controlPointMesh->SetPoints(controlPointPoints);
                 if (controlPointPoints->GetNumberOfPoints() > 0)
                 {
                     drawnControlPointsTarget.push_back(name);
+                    vtkSmartPointer<vtkPolyData> controlPointMesh = vtkSmartPointer<vtkPolyData>::New();
+                    controlPointMesh->SetPoints(controlPointPoints);
                     m_TargetPointsMesh[name] = controlPointMesh;
                     m_display->AddGroupOfPoints(controlPointMesh, name, false, m_display->POINTHIGHLIGHT_RADIUS, "",
                         DISPLAY_MODE::ENTITIES | DISPLAY_MODE::FULL_MESH | DISPLAY_MODE::POINTS, false, false);
@@ -300,7 +300,7 @@ namespace piper {
         void KrigingDisplay::SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh)
         {
             m_skinPreview = skinMesh;
-            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, true, DISPLAY_MODE::HIGHLIGHTERS, false, true);
+            m_display->AddVtkPointSet(m_skinPreview, previewSkinName, false, DISPLAY_MODE::HIGHLIGHTERS, false, true);
             m_display->ActivateDisplayMode(DISPLAY_MODE::HIGHLIGHTERS);
             // change color and opacity
             m_display->SetObjectColor(previewSkinName, 1, 0, 0, 0.5);

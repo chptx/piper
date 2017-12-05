@@ -655,6 +655,7 @@ namespace piper {
             addtarget.setValue(coord_target_inner);
             addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
             ControlPointTarget.push_back(addtarget);
+            m_krigingdisplay.removeControlPointsTarget(name, false);
             pInfo() << SUCCESS << "loaded target points: " << name << " with " << coord_target_inner.size() << " points.";
         }
 

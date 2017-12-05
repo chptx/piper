@@ -108,23 +108,23 @@ ModuleLayout
             Component.onCompleted: {
                 sourcePoints._kriging = krigingmodule
                 targetPoints._kriging = krigingmodule
-                krigingmodule.InitModuleData(krigingAutoLoaControlPointsName);
                 if (krigingAutoLoaControlPointsName !== "none") {
                     controlPointsButton.checked=true
                     targetPointsButton.checked=true
-                    krigingAutoLoaControlPointsName="none"
                 }
+                krigingmodule.InitModuleData(krigingAutoLoaControlPointsName);
+                krigingAutoLoaControlPointsName="none"
             }
             Connections
             {
                 target: context
                 onVisDataLoaded: {
-                    krigingmodule.InitModuleData(krigingAutoLoaControlPointsName);
                     if (krigingAutoLoaControlPointsName !== "none") {
                         controlPointsButton.checked=true
                         targetPointsButton.checked=true
-                        krigingAutoLoaControlPointsName="none"
                     }
+                    krigingmodule.InitModuleData(krigingAutoLoaControlPointsName);
+                    krigingAutoLoaControlPointsName="none"
                 }
             }
         }        
