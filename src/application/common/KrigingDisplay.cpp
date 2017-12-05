@@ -29,7 +29,6 @@
 #include "common/Context.h"
 #include "anatomyDB/query.h"
 
-#include <vtkAppendFilter.h>
 #include <vtkPointData.h>
 
 using namespace piper::hbm;
@@ -170,29 +169,33 @@ namespace piper {
 
         void KrigingDisplay::displayAsso(std::string const& setname, bool refreshDisplay, std::string const& sourceasso)
         {
-            if (m_TargetAssoMesh.find(setname) == m_TargetAssoMesh.end()) {
-                size_t n_target, n_source;
+            if (m_TargetAssoMesh.find(setname) == m_TargetAssoMesh.end()) 
+            {
                 std::string name = "cptarget_" + setname;
-                n_target = m_TargetPointsMesh[name]->GetPoints()->GetNumberOfPoints();
-                n_source = m_ControlPointsMesh["cpsource_" + sourceasso]->GetPoints()->GetNumberOfPoints();
-                size_t n_points = std::min(n_target, n_source);
-                vtkSmartPointer<vtkAppendFilter> appendFilter = vtkSmartPointer<vtkAppendFilter>::New();
-                appendFilter->AddInputData(m_ControlPointsMesh["cpsource_" + sourceasso]);
-                appendFilter->AddInputData(m_TargetPointsMesh[name]);
-                appendFilter->Update();
-                vtkSmartPointer<vtkUnstructuredGrid> assoMesh = appendFilter->GetOutput();
-                vtkIdType list[8];
-                for (size_t n = 0; n < n_points; n++) {
-                    list[0] = n;
-                    list[1] = n + n_source;
-                    assoMesh->InsertNextCell(VTK_LINE, 2, list);
+                vtkPoints *sourcePoints = m_ControlPointsMesh["cpsource_" + sourceasso]->GetPoints();
+                vtkPoints *targetPoints = m_TargetPointsMesh[name]->GetPoints();
+                vtkIdType nPoints = sourcePoints->GetNumberOfPoints();
+                if (nPoints == targetPoints->GetNumberOfPoints())
+                {
+                    vtkSmartPointer<vtkUnstructuredGrid> assoMesh = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                    vtkSmartPointer<vtkPoints> assoPoints = vtkSmartPointer<vtkPoints>::New();
+                    assoPoints->SetNumberOfPoints(2 * nPoints);
+                    assoMesh->SetPoints(assoPoints);
+                    vtkIdType list[2];
+                    for (vtkIdType n = 0; n < nPoints; n++) 
+                    {
+                        assoPoints->SetPoint(n, sourcePoints->GetPoint(n));
+                        assoPoints->SetPoint(n + nPoints, targetPoints->GetPoint(n));
+                        list[0] = n;
+                        list[1] = n + nPoints;
+                        assoMesh->InsertNextCell(VTK_LINE, 2, list);
+                    }
+                    m_TargetAssoMesh[setname] = assoMesh;
+                    Context::instance().display().AddVtkPointSet(assoMesh, "Asso_" + setname, false, DISPLAY_MODE::ALL, false, false);
+                    Context::instance().display().SetObjectColor("Asso_" + setname, 255.0 / 255.0, 255.0 / 255.0, 0.0 / 255.0);
+                    if (refreshDisplay)
+                        m_display->Refresh();
                 }
-                m_TargetAssoMesh[setname] = assoMesh;
-                Context::instance().display().AddVtkPointSet(assoMesh, "Asso_" + setname,
-                    false, DISPLAY_MODE::ALL, false, false);
-                Context::instance().display().SetObjectColor("Asso_" + setname, 255.0 / 255.0, 255.0 / 255.0, 0.0 / 255.0);
-                if (refreshDisplay)
-                    m_display->Refresh();
             }
         }
 
@@ -203,9 +206,9 @@ namespace piper {
             {
                 if (*it == name)
                 {
-                    auto meshIt = m_ControlPointsMesh.find(name);
-                    if (meshIt != m_ControlPointsMesh.end()) // should always be true, but just to be safe
-                        m_ControlPointsMesh.erase(meshIt);
+                    auto meshIt = m_TargetPointsMesh.find(name);
+                    if (meshIt != m_TargetPointsMesh.end()) // should always be true, but just to be safe
+                        m_TargetPointsMesh.erase(meshIt);
                     drawnControlPointsTarget.erase(it);
                     m_display->RemoveActor(name);
                     removeAsso(setname, false);
@@ -257,7 +260,7 @@ namespace piper {
             return m_display->IsActorVisible("cptarget_" + setname);
         }
 
-        void KrigingDisplay::HighlightControlPointsSource(std::string const& setname, bool refreshDisplay) {
+        void KrigingDisplay::HighlightControlPointsSource(std::string const& setname) {
             // reset color
             if (drawnControlPointsSource.size() > 0) {
                 piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
@@ -273,11 +276,10 @@ namespace piper {
                     Context::instance().display().UpdateActor(name);
                 }
             }
-            if (refreshDisplay)
-                m_display->Refresh();
+            m_display->Render();
         }
 
-        void KrigingDisplay::HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay) {
+        void KrigingDisplay::HighlightControlPointsTarget(std::string const& setname) {
             // reset color
             if (drawnControlPointsTarget.size() > 0) 
             {
@@ -292,9 +294,8 @@ namespace piper {
                     Context::instance().display().SetObjectColor(name, 0, 1, 0);
                     Context::instance().display().UpdateActor(name);
                 }
-            }
-            if (refreshDisplay)
-                m_display->Refresh();
+            }            
+            m_display->Render();
         }
 
         void KrigingDisplay::SetSkinPreview(vtkSmartPointer<vtkPolyData> skinMesh)

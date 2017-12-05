@@ -690,28 +690,21 @@ namespace piper {
                 !m_kriging.getDisplay()->GetCPTargetVisible(name.toStdString()), true);
         }
 
-        void KrigingModule::updateDisplayHighlights() {
-            // source
-            m_kriging.getDisplay()->HighlightControlPointsSource(m_currentControlPointSource, false);
-            // target
-            m_kriging.getDisplay()->HighlightControlPointsTarget(m_currentTargetPoints, true);
         }
 
         void KrigingModule::setCurrentControlPointSource(QString const& name) {
             if (m_currentControlPointSource != name.toStdString()) {
                 m_currentControlPointSource = name.toStdString();
-                updateDisplayHighlights();
+                m_kriging.getDisplay()->HighlightControlPointsSource(m_currentControlPointSource);
                 emit this->currentControlPointsSourceChanged();
-                emit this->currentTargetPointsChanged();
             }
         }
 
         void KrigingModule::setCurrentTargetPoints(QString const& name) {
             if (m_currentTargetPoints != name.toStdString()) {
                 m_currentTargetPoints = name.toStdString();
-                updateDisplayHighlights();
+                m_kriging.getDisplay()->HighlightControlPointsTarget(m_currentTargetPoints);
                 emit this->currentTargetPointsChanged();
-                emit this->currentControlPointsSourceChanged();
             }
         }
 

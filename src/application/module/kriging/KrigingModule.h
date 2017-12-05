@@ -183,10 +183,7 @@ namespace kriging {
         //void doGenerateChidScalingTargetPoints();
         
         /// <summary>
-        /// Updates the highlighting of current source and target points - call after doing something that might change that.
-        /// Also calls Refresh on the display.
         /// </summary>
-        void updateDisplayHighlights();
 
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
         void doLoadTargetPoint(std::string const& filename, std::string const& name);

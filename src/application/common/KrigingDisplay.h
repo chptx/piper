@@ -67,15 +67,15 @@ namespace piper {
             // deletes all actors, reset all to default
             void reset();
             // set refreshDisplay to false if you are using more display*** calls in a row for better performance - refresh only on the last call
-            /// display a set of control points defined in medata
+            /// display a set of control points defined in metadata
             Q_INVOKABLE void displayControlPointsSource(std::string const& setname, bool const& visible, bool refreshDisplay);
-            Q_INVOKABLE void HighlightControlPointsSource(std::string const& setname, bool refreshDisplay);
+            Q_INVOKABLE void HighlightControlPointsSource(std::string const& setname);
             /// creates actors for displaying a set of control points defined in target
             Q_INVOKABLE void displayControlPointsTarget(std::string const& setname, bool const& visible, bool refreshDisplay);
             /// creates actors for displaying association between source and target control points as yellow lines
             void displayAsso(std::string const& setname, bool refreshDisplay, std::string const& sourceasso);
             /// renders all target points by the default color and only the specified "setname" ones by the highlight color
-            Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname, bool refreshDisplay);
+            Q_INVOKABLE void HighlightControlPointsTarget(std::string const& setname);
             /// udpate the preview (only skin entitites are deformed), according to current state of the kriging system
             Q_INVOKABLE void updateSkinPreview(bool forcereset);
             Q_INVOKABLE void updateBonePreview(bool forcereset);
