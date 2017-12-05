@@ -90,13 +90,13 @@ ModuleLayout
         {
             id: targetPoints
             sizeWidth: 500
-            tableHeight: 130
+            tableHeight: 180
         }
 
         SourcePoints
         {
             id: sourcePoints
-            sizeWidth: 200
+            sizeWidth: 500
             tableHeight: 180
         }
         Item

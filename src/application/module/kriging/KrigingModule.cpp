@@ -46,74 +46,102 @@ namespace piper {
         using namespace hbm;
 
 
-        ModelTableSimple::ModelTableSimple(std::map<std::string, size_t> const& listnames, QObject *parent) : QAbstractListModel(parent) {
+        ModelTableSource::ModelTableSource(std::map<std::string, ModeItemSource> const& listnames, QObject *parent) : QAbstractListModel(parent) {
             construct(listnames);
         }
 
-        int ModelTableSimple::columnCount(const QModelIndex &parent) const {
+        int ModelTableSource::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
-            return 2;
+            return 4;
         }
 
-        int ModelTableSimple::rowCount(const QModelIndex &parent) const {
+        int ModelTableSource::rowCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
             return items.count();
         }
 
-        QVariant ModelTableSimple::data(const QModelIndex &index, int role) const {
+        QVariant ModelTableSource::data(const QModelIndex &index, int role) const {
             switch (role) {
-            case NameRole:
-            default:
-                return items[index.row()]->m_name;
-            case NbRole:
-                return (unsigned int)items[index.row()]->m_nb;
+                case NbRole:
+                    return (unsigned int)items[index.row()].m_nb;
+                case AsBonesRole:
+                    return (double)items[index.row()].m_as_bones;
+                case AsSkinRole:
+                    return (double)items[index.row()].m_as_skin;
+                case NameRole:
+                default:
+                    return items[index.row()].m_name;
             }
         }
 
-        QHash<int, QByteArray> ModelTableSimple::roleNames() const {
+        QVariant ModelTableSource::getAsSkin(const QVariant &index) const {
+            int i = index.toInt();
+            if (i >= 0 && i < items.size())
+            {
+                double val = (double)items[index.toInt()].m_as_skin;
+                if (!std::isnan(val))
+                    return val;
+            }
+            return KRIGMODULE_DEF_AS_SKINGLOBAL;
+        }
+
+
+        QVariant ModelTableSource::getAsBones(const QVariant &index) const {
+            int i = index.toInt();
+            if (i >= 0 && i < items.size())
+            {
+                double val = (double)items[index.toInt()].m_as_bones;
+                if (!std::isnan(val))
+                    return val;
+            }
+            return KRIGMODULE_DEF_AS_BONESGLOBAL;
+        }
+
+        QHash<int, QByteArray> ModelTableSource::roleNames() const {
             QHash<int, QByteArray> roles;
             roles[NameRole] = "NameRole";
             roles[NbRole] = "NbRole";
+            roles[AsSkinRole] = "AsSkinRole";
+            roles[AsBonesRole] = "AsBonesRole";
             return roles;
         }
 
-        bool ModelTableSimple::setData(const QModelIndex &index, const QVariant &value, int role) {
+        bool ModelTableSource::setData(const QModelIndex &index, const QVariant &value, int role) {
             switch (role) {
-            case NameRole: items[index.row()]->m_name = value.toString(); break;
-            case NbRole: items[index.row()]->m_nb = value.toInt(); break;
+                case NameRole: items[index.row()].m_name = value.toString(); break;
+                case NbRole: items[index.row()].m_nb = value.toInt(); break;
+                case AsBonesRole: items[index.row()].m_as_bones = value.toDouble(); break;
+                case AsSkinRole: items[index.row()].m_as_skin = value.toDouble(); break;
             }
             emit dataChanged(index, index);
             return true;
         }
 
-        void ModelTableSimple::construct(std::map<std::string, size_t> const& listnames) {
+        void ModelTableSource::construct(std::map<std::string, ModeItemSource> const& listnames) {
             items.clear();
             this->beginResetModel();
-            if (listnames.size() > 0) {
-                for (auto const& cur : listnames)
-                    items.append(new ModeItem(QString::fromStdString(cur.first), cur.second));
-            }
+            for (auto &cur : listnames)
+                items.append(cur.second);
             this->endResetModel();
         }
-
-
-        Qt::ItemFlags ModelTableSimple::flags(const QModelIndex &index) const {
+        
+        Qt::ItemFlags ModelTableSource::flags(const QModelIndex &index) const {
             Qt::ItemFlags flags = QAbstractItemModel::flags(index);
             if (index.column() > 0)
                 flags |= Qt::ItemIsEditable;
             return flags;
         }
 
-        void ModelTableSimple::clear() {
+        void ModelTableSource::clear() {
             items.clear();
             this->beginResetModel();
             this->endResetModel();
         }
 
-        QVariant const ModelTableSimple::get(QString const& value) const {
+        QVariant const ModelTableSource::get(QString const& value) const {
             int count = 0;
             for (auto const& cur : items) {
-                if (cur->m_name == value)
+                if (cur.m_name == value)
                     return count;
                 else count++;
             }
@@ -213,7 +241,7 @@ namespace piper {
 
 
         KrigingModule::KrigingModule()
-            : model_controlPointsSource(new ModelTableSimple())
+            : model_controlPointsSource(new ModelTableSource())
             , m_currentControlPointSource("")
             , model_targetPoints(new ModelTableTarget())
             , m_currentTargetPoints("")
@@ -223,8 +251,10 @@ namespace piper {
 
             connect(this, &KrigingModule::controlPointsSourceChanged, this, &KrigingModule::availableControlPointsChanged);
             connect(this, &KrigingModule::controlPointsSourceChanged, this, &KrigingModule::currentListSourcePointsChanged);
+            connect(this, &KrigingModule::controlPointsSourceChanged, this, &KrigingModule::reconstructSourceTable);
 
             connect(this, &KrigingModule::targetPointsChanged, this, &KrigingModule::availableTargetPointsChanged);
+            connect(this, &KrigingModule::targetPointsChanged, this, &KrigingModule::reconstructTargetTable);
 
             m_kriging.getKrigingInterface()->setRefHBM(&Context::instance().project().model());
 
@@ -257,38 +287,19 @@ namespace piper {
         }
 
         void KrigingModule::InitModuleData(QString const& initdata) {
-            setOperationSignals(true);
-            void(*initModuleDataWrapper)(piper::kriging::KrigingModule*, void (KrigingModule::*)(std::string const&), std::string const&)
-                = &piper::wrapClassMethodCall < KrigingModule, void (KrigingModule::*)(std::string const&), std::string const& >;
-
-            Context::instance().performAsynchronousOperation(std::bind(initModuleDataWrapper,
-                this, &piper::kriging::KrigingModule::doInitModuleData, initdata.toStdString()),
-                false, false, false, false, false);
-        }
-
-        void KrigingModule::doInitModuleData(std::string const& initdata) {
-            pInfo() << START << "Module Kriging initialization ";
-            //m_controlPointsSource.clear();
-            //m_targetPoints.clear();
-            //m_assoSourceTargetPoints.clear();
-            //
             m_currentControlPointSource = "";
             m_currentTargetPoints = "";
             checkControlsourcePoints();
             checkTargetPoints();
             if (initdata != "none") {
-                QString s = QString::fromStdString(initdata);
-                addControlPointsSource(s);
-                addTargetPoints(s);
-                setAssoSourceTarget(s, s);
+                addControlPointsSource(initdata);
+                addTargetPoints(initdata);
+                setAssoSourceTarget(initdata, initdata);
             }
-            updateDisplayHighlights();
-            pInfo() << DONE;
         }
 
         void KrigingModule::updateTargets() {
             checkTargetPoints();
-            emit this->targetPointsChanged();
         }
 
         void KrigingModule::checkControlsourcePoints() {
@@ -324,6 +335,7 @@ namespace piper {
                         }
                     }
                 }
+                model_controlPointsSource->construct(m_controlPointsSource);
             }
         }
 
@@ -356,6 +368,7 @@ namespace piper {
                             m_assoSourceTargetPoints.erase(cur);
                     }
                 }
+                emit this->targetPointsChanged();
             }
         }
 
@@ -410,7 +423,7 @@ namespace piper {
 
         void KrigingModule::loadCtrlPtSrc(QUrl filename, QString const& name){
             if (filename.toLocalFile().toStdString().size() > 0) {
-                setOperationSignals(true);
+                setOperationSignals(true, true);
                 void(*loadCtrlPtSrcWrapper)(piper::kriging::KrigingModule*, void (piper::kriging::KrigingModule::*)(std::string const&, std::string const&), 
                     std::string const&, std::string const&)
                     = &piper::wrapClassMethodCall < piper::kriging::KrigingModule,
@@ -474,7 +487,7 @@ namespace piper {
 
         void  KrigingModule::loadTargetPoint(QUrl filename, QString const& name){
             if (filename.toLocalFile().toStdString().size() > 0) {
-                setOperationSignals(true);
+                setOperationSignals(true, false);
                 void(*loadTargetPointWrapper)(piper::kriging::KrigingModule*, void (piper::kriging::KrigingModule::*)(std::string const&, std::string const&), 
                     std::string const&, std::string const&)
                     = &piper::wrapClassMethodCall < piper::kriging::KrigingModule, 
@@ -584,7 +597,7 @@ namespace piper {
             QStringList list;
             list.append("Select");
             for (auto const& cur : m_controlPointsSource)
-                list.append(QString::fromStdString(cur.first));
+                list.append(cur.second.m_name);
             return list;
         }
 
@@ -607,29 +620,34 @@ namespace piper {
             return list;
         }
 
-        ModelTableSimple* KrigingModule::controlPointsSource() const {
-            model_controlPointsSource->clear();
-            if (m_controlPointsSource.size() > 0)
-                model_controlPointsSource->construct(m_controlPointsSource);
+        ModelTableSource* KrigingModule::controlPointsSource() const {
             return model_controlPointsSource;
         }
 
         ModelTableTarget* KrigingModule::targetPoints() const {
-            model_targetPoints->clear();
-            if (m_targetPoints.size() > 0)
-                model_targetPoints->construct(m_targetPoints, m_assoSourceTargetPoints);
             return model_targetPoints;
         }
 
         void KrigingModule::addControlPointsSource(QString const& name) {
             InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
             if (set)
-            {
-                m_controlPointsSource[name.toStdString()] = set->getNbControlPt();
-                m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(), true, false);
+            {                
+                ModeItemSource m = ModeItemSource(name, set->getNbControlPt(), set->getAssociationBonesGlobal(), set->getAssociationSkinGlobal());
+                m_controlPointsSource.insert({ name.toStdString(), m });
+                m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(), true, true);
                 setCurrentControlPointSource(name);
                 emit this->controlPointsSourceChanged();
             }
+        }
+
+        void KrigingModule::reconstructSourceTable()
+        {
+            model_controlPointsSource->construct(m_controlPointsSource);
+        }
+
+        void KrigingModule::reconstructTargetTable()
+        {
+            model_targetPoints->construct(m_targetPoints, m_assoSourceTargetPoints);
         }
 
         void KrigingModule::addTargetPoints(QString const& name) {
@@ -647,7 +665,7 @@ namespace piper {
                     n = set->getNbControlPt();
             }
             m_targetPoints[name.toStdString()] = n;
-            m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(), true, false);
+            m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(), true, true);
             setCurrentTargetPoints(name);
             emit this->targetPointsChanged();
         }
@@ -681,15 +699,16 @@ namespace piper {
         void KrigingModule::toggleVisibilityCPSource(QString const& name)
         {
             m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(),
-                !m_kriging.getDisplay()->GetCPSourceVisible(name.toStdString()), true);
+                !m_kriging.getDisplay()->GetCPSourceVisible(name.toStdString()), false);
+            Context::instance().display().Render();
+
         }
 
         void KrigingModule::toggleVisibilityCPTarget(QString const& name)
         {
             m_kriging.getDisplay()->displayControlPointsTarget(name.toStdString(),
-                !m_kriging.getDisplay()->GetCPTargetVisible(name.toStdString()), true);
-        }
-
+                !m_kriging.getDisplay()->GetCPTargetVisible(name.toStdString()), false);
+            Context::instance().display().Render();
         }
 
         void KrigingModule::setCurrentControlPointSource(QString const& name) {
@@ -786,7 +805,7 @@ namespace piper {
                                 pWarning() << "Per-point bones association for control point set " << cur.first <<
                                     " will be ignored, amount of values (" << asBones.size() << ") does not match number of control points (" << s.size() << ").";
                             double asBonesGlobal = set->getAssociationBonesGlobal();
-                            as_bones.insert(as_bones.end(), s.size(), std::isnan(asBonesGlobal) ? 1 : asBonesGlobal); // if it is not set, consider it a bone
+                            as_bones.insert(as_bones.end(), s.size(), std::isnan(asBonesGlobal) ? KRIGMODULE_DEF_AS_BONESGLOBAL : asBonesGlobal); // if it is not set, consider it a bone
                         }
                         else
                             as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
@@ -798,7 +817,7 @@ namespace piper {
                                 pWarning() << "Per-point skin association for control point set " << cur.first << 
                                     " will be ignored, amount of values (" << asSkin.size() << ") does not match number of control points (" << s.size() << ").";
                             double asSkinGlobal = set->getAssociationSkinGlobal();
-                            as_skin.insert(as_skin.end(), s.size(), std::isnan(asSkinGlobal) ? 0 : asSkinGlobal);
+                            as_skin.insert(as_skin.end(), s.size(), std::isnan(asSkinGlobal) ? KRIGMODULE_DEF_AS_SKINGLOBAL : asSkinGlobal);
                         }
                         else
                             as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
@@ -825,11 +844,13 @@ namespace piper {
             target.setWeights(nuggets);
         }
         
-        void KrigingModule::setOperationSignals(bool initModuleGUI)
+        void KrigingModule::setOperationSignals(bool initModuleGUI, bool sourcePointsTableUpdated)
         {
             disconnect(&Context::instance(), &Context::operationFinished, 0, 0);
             if (initModuleGUI)
                 connect(&Context::instance(), &Context::operationFinished, this, &KrigingModule::initModuleGUI);
+            if (sourcePointsTableUpdated)
+                connect(&Context::instance(), &Context::operationFinished, this, &KrigingModule::reconstructSourceTable);
         }
 
         void KrigingModule::initModuleGUI() {
@@ -941,6 +962,40 @@ namespace piper {
             {
                 pCritical() << "Control point set \"" << m_currentControlPointSource << "\" not found.";
                 m_currentControlPointSource = "";
+            }
+        }
+
+        void KrigingModule::setAsSkinGlobal(QString const& name, QVariant const& value)
+        {
+            InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
+            if (set)
+            {
+                double as_skin = value.toDouble();
+                if (set->getAssociationSkinGlobal() != as_skin) // only update if this actually changes something
+                {
+                    set->setGlobalAssociationSkin(as_skin);
+                    auto entry = m_controlPointsSource.find(name.toStdString());
+                    if (entry != m_controlPointsSource.end())
+                        entry->second.m_as_skin = as_skin;
+                    m_kriging.resetKrigingSources();
+                }
+            }
+        }
+
+        void KrigingModule::setAsBonesGlobal(QString const& name, QVariant const& value)
+        {
+            InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
+            if (set)
+            {
+                double as_bones = value.toDouble();
+                if (set->getAssociationBonesGlobal() != as_bones) // only update if this actually changes something
+                {
+                    set->setGlobalAssociationBones(as_bones);
+                    auto entry = m_controlPointsSource.find(name.toStdString());
+                    if (entry != m_controlPointsSource.end())
+                        entry->second.m_as_bones = as_bones;
+                    m_kriging.resetKrigingSources();
+                }
             }
         }
     }

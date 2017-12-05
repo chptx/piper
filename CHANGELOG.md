@@ -6,6 +6,7 @@ v1.0.2 - in progress
 New or modified features:
 - [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
 - [kriging] Control point parameters (nugget, skin/bone association) can now be defined in the metadata either through a per-point list, or through global values
+- [kriging] The Kriging module now enables to enter global skin/bone association parameters for individual source control point sets
 - [kriging] Dialogs for loading control points now remember last used folder paths
 
 Bug-fixes:

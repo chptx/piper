@@ -84,6 +84,16 @@ ModuleToolWindow
                     controlpoints.indexTable = _kriging.controlPointsSource.get(_kriging.currentControlPoints)
                 }
             }
+    
+            function setAsSkin(item, as_skin)
+            {
+                _kriging.setAsSkinGlobal(item, as_skin)
+            }
+
+            function setAsBones(item, as_bones)
+            {
+                _kriging.setAsBonesGlobal(item, as_bones)
+            }
         }
 
     }
@@ -104,7 +114,6 @@ ModuleToolWindow
             }
         }
     }
-
 
     Action{
         id: importControlPointsAction

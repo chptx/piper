@@ -195,7 +195,7 @@ int main(int argc, char *argv[])
 		qRegisterMetaType<piper::scalingparameter::TableParameterModel*>("TableParameterModel*");
 
         qmlRegisterType<piper::kriging::KrigingModule>("piper.Kriging", 1, 0, "KrigingModule");
-        qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableSimple*");
+        qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableSource*");
         qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableTarget*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging", 1, 0, "Kriging");
 
