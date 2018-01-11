@@ -1013,7 +1013,7 @@ namespace piper
 
             boost::container::vector < std::pair<vtkSmartPointer<vtkIntArray>, int>> nodesAndLimits;
             nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(controlNodesSqueezed, splitBoxThresholdCP));
-            nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, splitBoxThresholdCP * splitBoxThresholdCP)); // allow virtually any number of nodes per box
+            nodesAndLimits.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>(selNodesSqueezed, std::numeric_limits<int>::max())); // allow virtually any number of nodes per box
             boost::container::vector<std::pair<vtkOBBNodePtr, boost::container::vector<vtkSmartPointer<vtkIntArray>>>> splittedBoxes =
                 st->SplitOBBRecursivelyByPoints((*it), referencePoints, nodesAndLimits, splitBoxOverlap);
 
