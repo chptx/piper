@@ -228,24 +228,18 @@ void KrigingDeformation::initSystem()
     try{
         _systemMatEuclid = std::make_shared<MatrixXd>();
         if (_useDrift)
-        {
             _systemMatEuclid->resize(_nbCtrlPt + _nbHomogeneousDim, _nbCtrlPt + _nbHomogeneousDim);
-            MatrixXd temp(_nbCtrlPt + _nbHomogeneousDim, _nbCtrlPt + _nbHomogeneousDim); // testing to instanciate a second system matrix to check if memory is available since it will be required by solver later
-        }
         else
-        {
             _systemMatEuclid->resize(_nbCtrlPt, _nbCtrlPt);
-            MatrixXd temp(_nbCtrlPt, _nbCtrlPt);
-        }
         // geodesic kernel needs the euclidean one in one step anyway, so create the euclidean one always,
         // geodesic matrix is created inside the vtkSurfaceDistance class, no need to allocate it here
     }
     catch(std::bad_alloc e)
     {
         std::stringstream s;
-        size_t requestedSize = _nbCtrlPt * _nbCtrlPt * 2; // we need two of these matrices
+        size_t requestedSize = _nbCtrlPt * _nbCtrlPt; // we need two of these matrices
         if (_useDrift)
-            requestedSize += (2 * _nbHomogeneousDim * _nbCtrlPt + _nbHomogeneousDim * _nbHomogeneousDim) * 2;
+            requestedSize += (2 * _nbHomogeneousDim * _nbCtrlPt + _nbHomogeneousDim * _nbHomogeneousDim);
         if (_kernelType == KernelType::geodesic)
             requestedSize += _nbCtrlPt * _nbCtrlPt;
         requestedSize *= sizeof(double); // convert to how many bytes
