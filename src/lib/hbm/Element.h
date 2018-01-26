@@ -199,7 +199,7 @@ namespace piper {
         };
 
         struct OrderElemDef {
-			inline bool operator () (const ElemDef& e1, const ElemDef& e2) {
+			bool operator () (const ElemDef& e1, const ElemDef& e2) const {
 				if (e1.size() == e2.size() &&
 					std::is_permutation(e1.begin(), e1.end(), e2.begin()))
 					return false;

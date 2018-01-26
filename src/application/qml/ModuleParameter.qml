@@ -561,7 +561,7 @@ Dialog {
                     }
                     Switch {
                         id: param_Kriging_interpDisplacement
-                        onCheckedChanged: { moduleParameter.Kriging_interpDisplacement = checked; }
+                        onCheckedChanged: { moduleParameter.Kriging_interpolateDisplacement = checked; }
                     }
                     Label {
                         Layout.alignment: Qt.AlignLeft

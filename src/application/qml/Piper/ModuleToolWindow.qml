@@ -87,8 +87,10 @@ Window {
             settings.x = applicationWindow.x+0.5*applicationWindow.width-root.width
         else
             settings.x=settings.x;
-        if (x < 0) x = 0
-        if (y < 0) y = 0
+        // make sure window will not render off the screen and be unavailable to drag back (at least part of the title bar must be clickable
+        // but getting size of the title bar is not trivial to do platform-independently, so let's just use some very small margins
+        if (y < 10) y = 10;
+        if (x < -width + 2) x = -width + 2;
     }
 
     onActiveFocusItemChanged: {
