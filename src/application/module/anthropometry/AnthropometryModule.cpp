@@ -582,16 +582,10 @@ namespace piper {
         }
         //pInfo() << START << "Load target points (" << name << "): " << filename;
 
-        std::vector<double>::iterator scriptResults;
-        try
+        kriging::CtrlPtLoader myLoader;
+        if (!myLoader.loadData(filename))
         {
-            kriging::CtrlPtLoader myLoader(filename);
-            //store data in a ctrlptset
-            scriptResults = myLoader.getData().begin();
-        }
-        catch (std::exception e)
-        {
-            pCritical() << "Error while loading child scaling script results: " << e.what() << "\nCheck that you are using a correct set of control points.";
+            pCritical() << "Error while loading child scaling script results, " << filename << " could not be read.\nCheck that you are using a correct set of control points.";
             return;
         }
         HumanBodyModel& hbmref = Context::instance().project().model();
@@ -605,10 +599,11 @@ namespace piper {
         std::vector<double> &as_skin = ctrlPtCont[m_setname].getAssociationSkin();
         if (as_skin.size() != ctrlPtCont[m_setname].getNbControlPt())
             as_skin.insert(as_skin.begin(), ctrlPtCont[m_setname].getNbControlPt(), 0); // if association does not exist, set it to "associated with bone" for all points
+        std::vector<double>::iterator scriptIter = myLoader.getData().begin();
         for (size_t i = 0; i < ctrlPtCont[m_setname].getNbControlPt(); i++) // read the amount of control points that was in the source
         {
-            for (int j = 0; j < 3; j++, scriptResults++)
-                tempCoord[j] = *scriptResults;
+            for (int j = 0; j < 3; j++, scriptIter++)
+                tempCoord[j] = *scriptIter;
 
             if (as_skin[i] == 1)
                 coord_target_skin.push_back(tempCoord);

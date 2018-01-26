@@ -1,6 +1,13 @@
 Change Log     {#pageChangelog}
 ==========
 
+v1.xx.yy - ??/2018
+----------------
+New or modified features:
+
+Bug-fixes:
+- [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
+
 v1.0.2 - 12/2017
 ----------------
 New or modified features:

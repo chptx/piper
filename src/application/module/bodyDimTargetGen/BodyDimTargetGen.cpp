@@ -43,7 +43,6 @@
 //#include "bodyDimPers/bodyDimPersPiperInterface.h"
 
 #include "kriging/KrigingPiperInterface.h"
-#include "kriging/CtrlPtLoader.h"
 #include "hbm/Metadata.h"
 #include "hbm/Landmark.h"
 

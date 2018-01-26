@@ -381,43 +381,48 @@ namespace piper {
 
             pInfo() << START << "Load control points (" << name << "): " << filename;
 
-            CtrlPtLoader myLoader(filename);
-            HumanBodyModel& hbmref = Context::instance().project().model();
-            Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+            CtrlPtLoader myLoader;
+            if (myLoader.loadData(filename))
+            {
+                HumanBodyModel& hbmref = Context::instance().project().model();
+                Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
-            //store data in a ctrlptset
-            InteractionControlPoint ctrlPt;
-            ctrlPt.setName(name);
-            ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
-            auto it = myLoader.getData().begin();
-            int i = 0;
-            hbm::Coord tempCoord;
-            while (it != myLoader.getData().end()){
-                if (i == 0){
-                    tempCoord[0] = *it;
-                }
-                else if (i == 1){
-                    tempCoord[1] = *it;
-                }
-                else if (i >= 2){
-                    tempCoord[2] = *it;
-                    ctrlPt.getControlPt3dCont().push_back(tempCoord);
-                }
+                //store data in a ctrlptset
+                InteractionControlPoint ctrlPt;
+                ctrlPt.setName(name);
+                ctrlPt.setControlPointRole(InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+                auto it = myLoader.getData().begin();
+                int i = 0;
+                hbm::Coord tempCoord;
+                while (it != myLoader.getData().end()){
+                    if (i == 0){
+                        tempCoord[0] = *it;
+                    }
+                    else if (i == 1){
+                        tempCoord[1] = *it;
+                    }
+                    else if (i >= 2){
+                        tempCoord[2] = *it;
+                        ctrlPt.getControlPt3dCont().push_back(tempCoord);
+                    }
 
-                if (i >= 2)
-                    i = 0;
-                else
-                    ++i;
-                ++it;
+                    if (i >= 2)
+                        i = 0;
+                    else
+                        ++i;
+                    ++it;
+                }
+                if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
+                    addControlPointsSource(QString::fromStdString(name));
+                    pInfo() << DONE << " loaded source control points: " << name << " with " <<
+                        Context::instance().project().model().metadata().interactionControlPoint(name)->getNbControlPt() << " control points.";
+                }
+                else {
+                    pCritical() << "Control points with name " << name << " already exist in metadata.";
+                }
             }
-            if (hbmref.metadata().addInteractionControlPoint(ctrlPt)) {
-                addControlPointsSource(QString::fromStdString(name));
-                pInfo() << DONE << " loaded source control points: " << name << " with " << 
-                    Context::instance().project().model().metadata().interactionControlPoint(name)->getNbControlPt() << " control points.";
-            }
-            else {
-                pCritical() << "Control points with name " << name << " already exist in metadata.";
-            }
+            else
+                pCritical() << "Failed reading from " << filename << ".";
         }
 
 
@@ -443,45 +448,50 @@ namespace piper {
             }
             pInfo() << START << "Load target points (" << name << "): " << filename;
 
-            CtrlPtLoader myLoader(filename);
-            HumanBodyModel& hbmref = Context::instance().project().model();
-            Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+            CtrlPtLoader myLoader;
+            if (myLoader.loadData(filename))
+            {
+                HumanBodyModel& hbmref = Context::instance().project().model();
+                Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
-            //store data in a ctrlptset
-            auto it = myLoader.getData().begin();
-            int i = 0;
-            hbm::Coord tempCoord;
-            std::vector<hbm::Coord> vcoord;
-            while (it != myLoader.getData().end()){
-                if (i == 0){
-                    tempCoord[0] = *it;
-                }
-                else if (i == 1){
-                    tempCoord[1] = *it;
-                }
-                else if (i >= 2){
-                    tempCoord[2] = *it;
-                    vcoord.push_back(tempCoord);
-                }
+                //store data in a ctrlptset
+                auto it = myLoader.getData().begin();
+                int i = 0;
+                hbm::Coord tempCoord;
+                std::vector<hbm::Coord> vcoord;
+                while (it != myLoader.getData().end()){
+                    if (i == 0){
+                        tempCoord[0] = *it;
+                    }
+                    else if (i == 1){
+                        tempCoord[1] = *it;
+                    }
+                    else if (i >= 2){
+                        tempCoord[2] = *it;
+                        vcoord.push_back(tempCoord);
+                    }
 
-                if (i >= 2)
-                    i = 0;
-                else
-                    ++i;
-                ++it;
+                    if (i >= 2)
+                        i = 0;
+                    else
+                        ++i;
+                    ++it;
+                }
+                // define target
+                ControlPoint addtarget;
+                addtarget.setName(name);
+                addtarget.setSubsetName(name);
+                addtarget.setValue(vcoord);
+                addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
+                Context::instance().project().target().add(addtarget);
+
+
+                addTargetPoints(QString::fromStdString(name));
+
+                pInfo() << SUCCESS << "loaded target points: " << name << " with " << vcoord.size() << " points.";
             }
-            // define target
-            ControlPoint addtarget;
-            addtarget.setName(name);
-            addtarget.setSubsetName(name);
-            addtarget.setValue(vcoord);
-            addtarget.setUnit(Context::instance().project().model().metadata().lengthUnit());
-            Context::instance().project().target().add(addtarget);
-
-
-            addTargetPoints(QString::fromStdString(name));
-
-            pInfo() << SUCCESS << "loaded target points: " << name << " with " << vcoord.size() << " points.";
+            else
+                pCritical() << "Failed reading from " << filename << ".";
 
         }
 
@@ -506,46 +516,49 @@ namespace piper {
                 pCritical() << QStringLiteral("while loading control points : no  model.");
                 return;
             }
-            CtrlPtLoader myLoader(filename.toLocalFile().toStdString());
+            CtrlPtLoader myLoader;
+            if (myLoader.loadData(filename.toLocalFile().toStdString()))
+            {
+                HumanBodyModel& hbmref = Context::instance().project().model();
+                Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
 
+                std::vector<double> * ctrlPtWeight = nullptr;
+                auto itFirstCtrlPt = ctrlPtCont.begin();
+                auto itSecondCtrlPt = ctrlPtCont.begin();
+                if (ctrlPtCont.size() > 1)
+                    ++itSecondCtrlPt;
+                else
+                    itSecondCtrlPt = ctrlPtCont.end();
 
-            HumanBodyModel& hbmref = Context::instance().project().model();
-            Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
-
-            std::vector<double> * ctrlPtWeight = nullptr;
-            auto itFirstCtrlPt = ctrlPtCont.begin();
-            auto itSecondCtrlPt = ctrlPtCont.begin();
-            if (ctrlPtCont.size() > 1)
-                ++itSecondCtrlPt;
-            else
-                itSecondCtrlPt = ctrlPtCont.end();
-
-            if (itFirstCtrlPt == ctrlPtCont.end() && itSecondCtrlPt == ctrlPtCont.end()){
-                pInfo() << FAILEDMSG << "Cannot set weight if no control points defined.";
-                return;
-            }
-            else if (itSecondCtrlPt != ctrlPtCont.end())
-            { //second control point defined 
-                if (itSecondCtrlPt->second.getWeight().size() > 0){ // reset its weight if defined
-                    ctrlPtWeight = &itSecondCtrlPt->second.getWeight();
+                if (itFirstCtrlPt == ctrlPtCont.end() && itSecondCtrlPt == ctrlPtCont.end()){
+                    pInfo() << FAILEDMSG << "Cannot set weight if no control points defined.";
+                    return;
                 }
-                else{ //otherwise reset first control points weight
+                else if (itSecondCtrlPt != ctrlPtCont.end())
+                { //second control point defined 
+                    if (itSecondCtrlPt->second.getWeight().size() > 0){ // reset its weight if defined
+                        ctrlPtWeight = &itSecondCtrlPt->second.getWeight();
+                    }
+                    else{ //otherwise reset first control points weight
+                        ctrlPtWeight = &itFirstCtrlPt->second.getWeight();
+                    }
+                }
+                else{ //only one first control point defined
                     ctrlPtWeight = &itFirstCtrlPt->second.getWeight();
                 }
-            }
-            else{ //only one first control point defined
-                ctrlPtWeight = &itFirstCtrlPt->second.getWeight();
-            }
 
-            //store data in a ctrlptset
-            auto it = myLoader.getData().begin();
-            ctrlPtWeight->clear();
-            while (it != myLoader.getData().end()){
-                ctrlPtWeight->push_back(*it);
-                ++it;
-            }
+                //store data in a ctrlptset
+                auto it = myLoader.getData().begin();
+                ctrlPtWeight->clear();
+                while (it != myLoader.getData().end()){
+                    ctrlPtWeight->push_back(*it);
+                    ++it;
+                }
 
-            pInfo() << SUCCESS << "Loaded model and control points.";
+                pInfo() << SUCCESS << "Loaded model and control points.";
+            }
+            else
+                pCritical() << "Failed reading from " << filename.toLocalFile().toStdString() << ".";
         }
 
         QString KrigingModule::getValidControlPointSetName() const {
