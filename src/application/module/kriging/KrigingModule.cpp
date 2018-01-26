@@ -693,7 +693,7 @@ namespace piper {
                     m_assoSourceTargetPoints.erase(cur.first);
                 }
             }
-            m_kriging.getDisplay()->removeControlPointsSource(name.toStdString(), false);
+            m_kriging.getDisplay()->removeControlPointsSource(name.toStdString(), true);
 
             setCurrentControlPointSource("");
             emit this->controlPointsSourceChanged();

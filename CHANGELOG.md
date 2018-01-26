@@ -7,6 +7,7 @@ New or modified features:
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
+- [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
 
 v1.0.2 - 12/2017
 ----------------
