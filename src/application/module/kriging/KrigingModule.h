@@ -249,6 +249,8 @@ namespace kriging {
         void checkTargetPoints();
 
         void collectControlPoints(piper::hbm::InteractionControlPoint& source, piper::hbm::InteractionControlPoint& target) const;
+        // loads the deformed control points from the kriging interface and create new set of control points that are the deformed ones
+        void createDeformedCPs();
         void initModuleGUI();
         void doInitModuleData(std::string const& initdate="none");
     };

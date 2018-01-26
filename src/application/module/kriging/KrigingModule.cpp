@@ -230,6 +230,7 @@ namespace piper {
 
             connect(&m_kriging, &Kriging::willPerformKriging, this, &KrigingModule::setUpKrigingSystem,
                 Qt::ConnectionType::DirectConnection);
+            connect(&m_kriging, &Kriging::transformedCPs, this, &KrigingModule::createDeformedCPs);
         }
 
         KrigingModule::~KrigingModule() {
@@ -783,6 +784,60 @@ namespace piper {
 
             target.setAssociation(as_bones, as_skin);
             target.setWeights(nuggets);
+        }
+
+        void KrigingModule::createDeformedCPs()
+        {
+            piper::hbm::FEModel const& fem = Context::instance().project().model().fem();
+            piper::hbm::Metadata & metadata = Context::instance().project().model().metadata();
+            piper::hbm::TargetList const& targetlist = Context::instance().project().target();
+            vtkSmartPointer<vtkPoints> transCPs = m_kriging.getTransformedCPs();
+            if (transCPs == NULL || transCPs->GetNumberOfPoints() == 0)
+                return;
+            vtkIdType currentCP = 0;
+            for (auto const& cur : m_assoSourceTargetPoints) // concatenate all matched pairs of control points into one set of control points
+            {
+                InteractionControlPoint * set = metadata.interactionControlPoint(cur.second);
+                if (set)
+                {
+                    for (auto const& curset : targetlist.controlPoint)
+                    {
+                        if (curset.name() == cur.first) // find the matched target
+                        {
+                            if (curset.value().size() == set->getNbControlPt())
+                            {
+                                std::stringstream newName;
+                                newName << cur.second << "_transformedBy_" << cur.first;
+                                // ensure unique name
+                                int counter = 1;
+                                while (metadata.hasInteractionControlPoint(newName.str()))
+                                {
+                                    newName.clear();
+                                    newName.str("");
+                                    newName << cur.second << "_transformedBy_" << cur.first << "_" << counter++;
+                                }
+                                // the nodes coming from FE ids are first, add them
+                                VId const& feIDs = set->getGroupNodeId();
+                                VId transFeIDs(feIDs);
+                                currentCP += feIDs.size();
+                                InteractionControlPoint transformed(newName.str(), transFeIDs);
+                                // now update the coord container
+                                std::vector<Coord> &cont = set->getControlPt3dCont();
+                                std::vector<Coord> &contTrans = transformed.getControlPt3dCont();
+                                for (size_t i = 0; i < cont.size(); i++)
+                                {
+                                    double *point = transCPs->GetPoint(currentCP++);
+                                    contTrans.push_back(Coord(point[0], point[1], point[2]));
+                                }
+                                if (metadata.addInteractionControlPoint(transformed)) 
+                                    addControlPointsSource(QString::fromStdString(transformed.name()));
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            emit this->controlPointsSourceChanged();
         }
         
         void KrigingModule::setOperationSignals(bool initModuleGUI)

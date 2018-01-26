@@ -77,6 +77,12 @@ namespace kriging {
         /// <param name="display">The display component that will be used to display previews.</param>
         void setDisplay(std::shared_ptr<kriging::KrigingDisplay> display) { this->m_krigingdisplay = display; }
         std::shared_ptr<kriging::KrigingDisplay> getDisplay() { return m_krigingdisplay; }
+        
+        /// <summary>
+        /// After a transformation is finished, this will contain transformed control points, BUT only works for the kriging without intermediate targets.
+        /// </summary>
+        /// <returns>Transformed control points in the same order as they were provided to the kriging interface.</returns>
+        vtkSmartPointer<vtkPoints> getTransformedCPs() { return m_transformedCPs; }
 
         /// <summary>
         /// Performs kriging transformation of the HBM.
@@ -159,6 +165,13 @@ namespace kriging {
         void willPerformKriging();
         void deformed();
         
+
+        /// <summary>
+        /// This signal will be emitted after the source control points have been updated
+        /// </summary>
+        /// <seealso cref=getTransformedCPs />        
+        void transformedCPs();
+
         void useGeodesicSkinChanged();
         void nuggetBoneWeightChanged();
         void decimationRadiusChanged();
@@ -194,6 +207,7 @@ namespace kriging {
 
         std::shared_ptr<IntermediateTargetsInterface> m_kriging;
         piper::hbm::Nodes m_nodes;
+        vtkSmartPointer<vtkPoints> m_transformedCPs = NULL; // after transformation will contain transformed control points
         std::shared_ptr<kriging::KrigingDisplay> m_krigingdisplay;
 
         void doKrige(bool useKrigingWIntermediates);

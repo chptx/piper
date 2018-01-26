@@ -360,14 +360,14 @@ namespace piper
         /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
-        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; }
+        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; m_skinAndBonesPointsSrc = NULL; m_skinAndBonesTargetPoints = NULL; }
 
         /// <summary>
         /// Sets whether skin should be used as an intermediate target.
         /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
-        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; }
+        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; m_skinAndBonesPointsSrc = NULL; m_skinAndBonesTargetPoints = NULL; }
         
         /// <summary>
         /// Sets whether the domain decomposition should be used.
@@ -418,7 +418,7 @@ namespace piper
         bool m_useDrift, m_interpolateDisplacement;
         bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
         piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
-        bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false;
+        bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false, m_lockSkinTarget = false, m_lockBonesTarget = false;
         // decimation parameters
         bool m_deciUseHomogenous = false, m_deciUseDisplacement = true, m_decimationValid = false;
         double m_deciDeviation = 0.15, m_deciRadius = 30;

@@ -97,6 +97,7 @@ namespace piper {
 
         void Kriging::resetKrigingTargets()
         {
+            m_transformedCPs = NULL;
             toggleBonePreview(false);
             toggleSkinPreview(false);
             m_kriging->resetKrigingInterface();
@@ -109,6 +110,7 @@ namespace piper {
 
         void Kriging::resetKrigingSources()
         {
+            m_transformedCPs = NULL;
             m_kriging->sourcesReset();
             resetKrigingTargets();
             emit sourcesReset();
@@ -159,15 +161,18 @@ namespace piper {
 
             if (useKrigingWIntermediates)
             {
+                m_transformedCPs = NULL;
                 m_kriging->scaleHBMDenseWIntermediates(&m_nodes,
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
                     Context::instance().project().moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
             }
             else
             {
+                m_transformedCPs = vtkSmartPointer<vtkPoints>::New();
                 // copy fem nodes
                 m_kriging->scaleSparseAllCPs(&m_nodes,
-                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP));
+                    Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP), m_transformedCPs);
+                emit this->transformedCPs();
             }
 
             pInfo() << DONE;

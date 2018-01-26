@@ -101,7 +101,7 @@ TEST(Kriging_test, testKrigingRandomData) {
 TEST(Kriging_test, solveKrigingSystem){
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoint("controlpoint_0")->getControlPt3dCont(),
-        hbm_ptr->metadata().interactionControlPoint("controlpoint_1")->getControlPt3dCont(), 0);
+        hbm_ptr->metadata().interactionControlPoint("controlpoint_1")->getControlPt3dCont(), 0, false, true);
     kriging.compute();
     EXPECT_GE(4e-14,kriging.getReprojectionRelativeError());
 }
@@ -109,7 +109,7 @@ TEST(Kriging_test, solveKrigingSystem){
 TEST(Kriging_test, applyDeformationKrigingSystem){
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm_ptr->metadata().interactionControlPoint("controlpoint_0")->getControlPt3dCont(),
-        hbm_ptr->metadata().interactionControlPoint("controlpoint_1")->getControlPt3dCont(), 0);
+        hbm_ptr->metadata().interactionControlPoint("controlpoint_1")->getControlPt3dCont(), 0, false, true);
     kriging.compute();
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm_ptr->fem().getNodes(),&hbm_ptr->fem().getNodes());
@@ -134,7 +134,7 @@ TEST(Kriging_test, applyDeformationKrigingSystemWithDuplicatedCtrlPt){
  
     KrigingPiperInterface kriging;
     kriging.setControlPoints(hbm.metadata().interactionControlPoint("controlpoint_0")->getControlPt3dCont(),
-        hbm.metadata().interactionControlPoint("controlpoint_1")->getControlPt3dCont(), 0);
+        hbm.metadata().interactionControlPoint("controlpoint_1")->getControlPt3dCont(), 0, false, true);
     kriging.compute(true,1e-04);
     kriging.clearSystemMatrix();
     kriging.applyDeformation(hbm.fem().getNodes(),&hbm.fem().getNodes());
@@ -376,7 +376,7 @@ TEST(Kriging_test, hollowCylinderTransformation){
 #endif
 
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(source, target, 0);
+    kriging.setControlPoints(source, target, 0, false, true);
     kriging.compute();
     VCoord cylinderCoords, output;
     for (vtkIdType i = 0; i < points->GetNumberOfPoints(); i++)
@@ -489,7 +489,7 @@ TEST(Kriging_test, hollowCylinderTransformation){
 #endif
 
     kriging.clearSystemMatrix();
-    kriging.setControlPoints(source, target, 0);
+    kriging.setControlPoints(source, target, 0, false, true);
     kriging.compute();
     kriging.applyDeformation(cylinderCoords, &output);
     id = 0;
@@ -599,7 +599,7 @@ TEST(Kriging_test, hollowCylinderTransformation){
 #endif
 
     kriging.clearSystemMatrix();
-    kriging.setControlPoints(source, target, 0);
+    kriging.setControlPoints(source, target, 0, false, true);
     kriging.compute();
     kriging.applyDeformation(cylinderCoords, &output);
     id = 0;
@@ -770,6 +770,7 @@ TEST(Kriging_test, UShapeTransformation){
         Coord c(points->GetPoint(CPs1->GetId(i)));
         source.push_back(c);
         c[0] -= 20;
+        c[1] -= 1; // to avoid having deformation in only one axis
         target.push_back(c);
     }
     for (vtkIdType i = 0; i < CPs2->GetNumberOfIds(); i++)
@@ -777,6 +778,7 @@ TEST(Kriging_test, UShapeTransformation){
         Coord c(points->GetPoint(CPs2->GetId(i)));
         source.push_back(c);
         c[0] += 20; 
+        c[1] += 1;
         target.push_back(c);
     }
     
@@ -864,7 +866,7 @@ TEST(Kriging_test, UShapeTransformation){
 #endif
     
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(source, target, 0);
+    kriging.setControlPoints(source, target, 0, false, true);
     kriging.compute();
     VCoord cylinderCoords, output;
     for (vtkIdType i = 0; i < points->GetNumberOfPoints(); i++)

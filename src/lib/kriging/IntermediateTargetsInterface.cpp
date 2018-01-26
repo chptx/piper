@@ -84,7 +84,10 @@ namespace piper
         m_bonesTransValid = false;
         m_decimationValid = false;
         m_nuggetsValid = false;
-        m_skinAndBonesTargetPoints = NULL;
+        if (!m_lockSkinTarget)
+            m_skinTransformed.clear();
+        if (!m_lockBonesTarget)
+            m_bonesTransformed.clear();
         m_cpSkinTarget.clear();
         m_cpBonesTarget.clear();
     }
@@ -485,13 +488,20 @@ namespace piper
                     m_skinSource.setEntity(n);
                 }
             }
-            m_skinTransformed.clear();
-            m_skinTransformed.makeCopy(m_skinSource);
-            m_infoLog("Scaling skin...");
-            if (m_useGeodesicSkin)
-                m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
+            if (!m_lockSkinTarget || m_skinTransformed.size() != m_skinSource.size())
+            {
+                m_skinTransformed.clear();
+                m_skinTransformed.makeCopy(m_skinSource);
+                m_infoLog("Scaling skin...");
+                if (m_useGeodesicSkin)
+                    m_krigingGeodesic.applyDeformation(m_skinSource, &m_skinTransformed);
+                else
+                    m_krigingEuclidSkin.applyDeformation(m_skinSource, &m_skinTransformed);
+
+                m_skinAndBonesTargetPoints = NULL;
+            }
             else
-                m_krigingEuclidSkin.applyDeformation(m_skinSource, &m_skinTransformed);
+                m_infoLog("Re-using locked skin target");
             m_skinTransValid = true;
         }
     }
@@ -517,10 +527,11 @@ namespace piper
             nuggetMap->FillComponent(0, 1);
             skinMesh->GetPointData()->AddArray(nuggetMap);
             size_t i = 0;
+            vtkIdType boneOffset = m_intermUseBones ? m_bonesTransformed.size() : 0;
             for (NodePtr n : m_skinTransformed)
             {
-                if (!mapRejected[i + m_bonesTransformed.size()])
-                    nuggetMap->SetValue(n->getId(), smartNuggets[i + m_bonesTransformed.size()]); // skin nuggets are after bone nuggets -> offset by number of bone control points
+                if (!mapRejected[i + boneOffset])
+                    nuggetMap->SetValue(n->getId(), smartNuggets[i + boneOffset]); // skin nuggets are after bone nuggets -> offset by number of bone control points
                 i++;
             }
         }
@@ -537,9 +548,10 @@ namespace piper
             deciMap->FillComponent(0, IS_PRIMITIVE_SELECTED);
             skinMesh->GetPointData()->AddArray(deciMap);
             size_t i = 0;
+            vtkIdType boneOffset = m_intermUseBones ? m_bonesTransformed.size() : 0;
             for (NodePtr n : m_skinTransformed)
             {
-                if (mapRejected[i + m_bonesTransformed.size()])// skin nodes are after bone -> offset by number of bone control points
+                if (mapRejected[i + boneOffset])// skin nodes are after bone -> offset by number of bone control points
                     deciMap->SetValue(n->getId(), IS_NOT_PRIMITIVE_SELECTED);
                 i++;
             }
@@ -638,14 +650,20 @@ namespace piper
                         m_bonesSource.setEntity(node);
                 }
             }
-            m_bonesTransformed.clear();
-            m_bonesTransformed.makeCopy(m_bonesSource);
-            if (!m_fixBones)
+            if (!m_lockBonesTarget || m_bonesTransformed.size() != m_bonesSource.size())
             {
-                initDeformation(false);
-                m_infoLog("Scaling bones...");
-                m_krigingEuclidBones.applyDeformation(m_bonesSource, &m_bonesTransformed);
+                m_bonesTransformed.clear();
+                m_bonesTransformed.makeCopy(m_bonesSource);
+                if (!m_fixBones)
+                {
+                    initDeformation(false);
+                    m_infoLog("Scaling bones...");
+                    m_krigingEuclidBones.applyDeformation(m_bonesSource, &m_bonesTransformed);
+                }
+                m_skinAndBonesTargetPoints = NULL;
             }
+            else
+                m_infoLog("Re-using locked bones target");
             m_bonesTransValid = true;
         }
     }
@@ -664,39 +682,48 @@ namespace piper
                 for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
                     inverseNid[nid->GetValue(i)] = i;
             }
+            vtkIdType noOfCPs = m_bonesTransformed.size() + m_skinTransformed.size();
             if (m_intermUseSkin || m_intermUseBones)
             {
                 if (m_intermUseSkin)
                     scaleSkin();
-                else
+                else if (!m_lockSkinTarget)
                 {
                     m_skinSource.clear();
                     m_skinTransformed.clear();
                 }
                 if (m_intermUseBones)
                     scaleBones();
-                else
+                else if (!m_lockBonesTarget)
                 {
                     m_bonesSource.clear();
                     m_bonesTransformed.clear();
                 }
+                noOfCPs = m_intermUseSkin ? m_skinSource.size() : 0;
+                noOfCPs += m_intermUseBones ? m_bonesSource.size() : 0;
                 if (m_skinAndBonesPointsSrc == NULL)
                 {
                     // we have to create a vtk representation for the bone nodes
                     m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
-                    m_skinAndBonesPointsSrc->SetNumberOfPoints(m_bonesSource.size() + m_skinSource.size());
+                    m_skinAndBonesPointsSrc->SetNumberOfPoints(noOfCPs);
 
                     vtkIdType id = 0;
                     vtkIdToCPIndex.clear();
-                    for (NodePtr n : m_bonesSource)
+                    if (m_intermUseBones)
                     {
-                        m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                        vtkIdToCPIndex[inverseNid[n->getId()]] = id++;
+                        for (NodePtr n : m_bonesSource)
+                        {
+                            m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                            vtkIdToCPIndex[inverseNid[n->getId()]] = id++;
+                        }
                     }
-                    for (NodePtr n : m_skinSource)
+                    if (m_intermUseSkin)
                     {
-                        m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                        vtkIdToCPIndex[inverseNid[skinNid->GetValue(n->getId())]] = id++;
+                        for (NodePtr n : m_skinSource)
+                        {
+                            m_skinAndBonesPointsSrc->SetPoint(id, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                            vtkIdToCPIndex[inverseNid[skinNid->GetValue(n->getId())]] = id++;
+                        }
                     }
 
                     // build locators for the main domain - is used even if other domains are not
@@ -712,16 +739,21 @@ namespace piper
                     }
                     m_domains.clear();// reset the domains
                 }
-                // create also the target points
+
                 m_skinAndBonesTargetPoints = vtkSmartPointer<vtkPoints>::New();
-                m_skinAndBonesTargetPoints->SetNumberOfPoints(m_bonesTransformed.size() + m_skinTransformed.size());
+                m_skinAndBonesTargetPoints->SetNumberOfPoints(noOfCPs);
                 vtkIdType id = 0;
                 // write down target positions to the target mesh
-                for (NodePtr n : m_bonesTransformed)
-                    m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-                for (NodePtr n : m_skinTransformed)
-                    m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
-
+                if (m_intermUseBones)
+                {
+                    for (NodePtr n : m_bonesTransformed)
+                        m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                }
+                if (m_intermUseSkin)
+                {
+                    for (NodePtr n : m_skinTransformed)
+                        m_skinAndBonesTargetPoints->SetPoint(id++, n->getCoordX(), n->getCoordY(), n->getCoordZ());
+                }
                 if (m_skinAndBonesTargetPoints->GetNumberOfPoints() > 0)
                 {
                     vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
@@ -733,10 +765,10 @@ namespace piper
             }
 
             mapRejected.clear();
-            mapRejected.resize(m_bonesTransformed.size() + m_skinTransformed.size());
+            mapRejected.resize(noOfCPs);
 
             smartNuggets.clear();
-            smartNuggets.resize(m_bonesTransformed.size() + m_skinTransformed.size());
+            smartNuggets.resize(noOfCPs);
             std::fill(smartNuggets.begin(), smartNuggets.end(), 0);
         }
     }
@@ -826,7 +858,9 @@ namespace piper
                     double curPoint[3], prevPoint[3], center[3];
                     // each voxel will contain only one node; this table will hash the IDs of those nodes as x + y * voxelsAlongX + z * voxelsAlongX * voxelsAlongY
                     size_t i = 0;
-                    size_t s = m_bonesTransformed.size();
+                    size_t s = m_intermUseBones ? m_bonesTransformed.size() : 0;
+                    std::cout << "maprejected size: " << mapRejected.size() << ", skin size = "
+                        << m_skinTransformed.size() << ", m_skinAndBonesPointsSrc = " << m_skinAndBonesPointsSrc->GetNumberOfPoints() << ", s = " << s << std::endl;
                     for (int v = 0; v < 2; v++) // do the decimation separately for skin and for bones
                     {
                         std::map<long, vtkIdType> voxels;
@@ -861,7 +895,7 @@ namespace piper
                                     voxels[hash] = i;
                             }
                         }
-                        s += m_skinTransformed.size();
+                        s += m_intermUseSkin ? m_skinTransformed.size() : 0;
                     }
                 }
             }
@@ -877,12 +911,13 @@ namespace piper
         vtkSmartPointer<vtkPolyData> cpHolder = vtkPolyData::SafeDownCast(domain.CPLocatorTarget->GetDataSet());
         vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
 
+        vtkIdType boneOffset = m_intermUseBones ? m_bonesTransformed.size() : 0;
         for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
         {
             vtkIdType CPIndex = domToGlobalCP == NULL ? i : domToGlobalCP->GetValue(i);
             if (!mapRejected[CPIndex])
             {
-                bool iIsBone = CPIndex < (vtkIdType)m_bonesTransformed.size();
+                bool iIsBone = CPIndex < boneOffset;
                 if (m_fixBones && iIsBone)
                     smartNuggets[CPIndex] = 0;
                 else
@@ -908,7 +943,7 @@ namespace piper
                         double distWeight = vtkMath::Distance2BetweenPoints(tempSource, curPointSrc); // weigh by inverse distance
                         if (distWeight < DBL_EPSILON)
                             continue;
-                        bool isABone = neiCPIndex < (vtkIdType)m_bonesTransformed.size();
+                        bool isABone = neiCPIndex < boneOffset;
                         distWeight = 1 / distWeight;
                         vtkMath::Subtract(tempTarget, tempSource, tempDisplacement);
                         if (isABone)
@@ -990,9 +1025,10 @@ namespace piper
         std::fill(fixedNodes.begin(), fixedNodes.end(), false); // don't fix anything
         // map the indices used by m_skinTransformed etc. to the vtk indices. also mark fixed nodes
         std::map<size_t, vtkIdType> indicesInOrigMesh;
+        size_t boneOffset = m_intermUseBones ? m_bonesTransformed.size() : 0;
         for (size_t i = 0; i < mapRejected.size(); i++)
         {
-            if (i < m_bonesTransformed.size()) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
+            if (i < boneOffset) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
             {
                 auto iter = m_bonesTransformed.begin();
                 std::advance(iter, i);
@@ -1003,7 +1039,7 @@ namespace piper
             else // it's a skin
             {
                 auto iter = m_skinTransformed.begin();
-                std::advance(iter, i - m_bonesTransformed.size());
+                std::advance(iter, i - boneOffset);
                 indicesInOrigMesh[i] = inverseNid[skinNid->GetValue(iter->get()->getId())];
             }
         }
@@ -1222,7 +1258,7 @@ namespace piper
                 m_mainDomain.CPLocatorSource->SetDataSet(cpHolder);
                 m_mainDomain.CPLocatorSource->BuildLocator();
             }
-            
+            m_intermUseBones = true; // a bit of a hack - the homogenous decimation code looks for this to decide whether the bone points should be used
             decimateCtrlPoints();
             m_intermUseDomains = backupDomains;
             vtkSmartPointer<vtkPoints> trgtPoints = vtkSmartPointer<vtkPoints>::New();
