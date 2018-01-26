@@ -335,7 +335,8 @@ namespace piper
         /// This will be filled by the method, you only need to provide a valid pointer.
         /// The nodes coordinates of the hbm instance set as reference model will not be directly changed - do it yourself using this container.</param>
         /// <param name="splitBoxThresholdCP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
-        void scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP);
+        /// <param name="transCPs">If it is not NULL, the transformed control points will be filled into this array in the same order as they were provided.</param>
+        void scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, vtkSmartPointer<vtkPoints> transCPs = NULL);
 
         bool getIsSkinValid() { return m_skinTransValid; }
 

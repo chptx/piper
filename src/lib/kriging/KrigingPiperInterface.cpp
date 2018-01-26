@@ -25,7 +25,7 @@
 #include "vtkSurfaceDistance/vtkSurfaceDistance.h"
 
 #define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
-#if PIPER_KRIG_BOXES_DEBUGVIS
+#if (PIPER_KRIG_BOXES_DEBUGVIS)
 #include <vtkOpenGLActor.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
@@ -36,6 +36,7 @@
 #include <vtkSphereSource.h>
 #include <vtkInteractorStyleTrackballCamera.h>
 #include <vtkDataSetSurfaceFilter.h>
+#include "hbm/VtkSelectionTools.h"
 #endif
 
 #ifdef _OPENMP
@@ -896,9 +897,85 @@ namespace piper
         }
     }
 
+    vtkSmartPointer<vtkPolyData> buildGrid(double *bounds, double step)
+    {
+        // create a regular grid over the whole bounding box to see the deformation on a regular grid
+        vtkIdType gridX = (bounds[1] - bounds[0]) / step;
+        vtkIdType gridY = (bounds[3] - bounds[2]) / step;
+        vtkIdType gridZ = (bounds[5] - bounds[4]) / step;
+        vtkSmartPointer<vtkPoints> gridPoints = vtkSmartPointer<vtkPoints>::New();
+        for (vtkIdType i = 0; i <= gridX; i++)
+        {
+            double x = bounds[0] + i * step;
+            for (vtkIdType j = 0; j <= gridY; j++)
+            {
+                double y = bounds[2] + j * step;
+                for (vtkIdType k = 0; k <= gridZ; k++)
+                {
+                    gridPoints->InsertNextPoint(x, y, bounds[4] + k * step);
+                }
+            }
+        }
+
+        vtkSmartPointer<vtkPolyData> grid = vtkSmartPointer<vtkPolyData>::New();
+        grid->Allocate();
+        grid->SetPoints(gridPoints);
+        vtkIdType line[2];
+        for (vtkIdType i = 0; i <= gridX; i++)
+        {
+            vtkIdType offset = (gridZ + 1) * (gridY + 1) * i; // point index offset
+            for (vtkIdType j = 0; j < gridY; j++)
+            {
+                for (vtkIdType k = 0; k < gridZ; k++)
+                {
+                    // add three lines from the current vertex - one in each axis direction
+                    line[0] = offset + k;
+                    line[1] = line[0] + 1;
+                    grid->InsertNextCell(VTK_LINE, 2, line);
+                    line[1] = line[0] + gridZ + 1;
+                    grid->InsertNextCell(VTK_LINE, 2, line);
+                    if (i < gridX)
+                    {
+                        line[1] = line[0] + (gridZ + 1) * (gridY + 1);
+                        grid->InsertNextCell(VTK_LINE, 2, line);
+                    }
+                }
+                // add the last line up (edge of the box)
+                line[0] = offset + gridZ;
+                line[1] = line[0] + gridZ + 1;
+                grid->InsertNextCell(VTK_LINE, 2, line);
+                if (i < gridX)
+                {
+                    line[1] = line[0] + (gridZ + 1) * (gridY + 1);
+                    grid->InsertNextCell(VTK_LINE, 2, line);
+                }
+                offset += gridZ + 1;
+            }
+            // add the lines on the top
+            for (vtkIdType k = 0; k < gridZ; k++)
+            {
+                line[0] = offset + k;
+                line[1] = line[0] + 1;
+                grid->InsertNextCell(VTK_LINE, 2, line);
+                if (i < gridX)
+                {
+                    line[1] = line[0] + (gridZ + 1) * (gridY + 1);
+                    grid->InsertNextCell(VTK_LINE, 2, line);
+                }
+            }
+            if (i < gridX)
+            {
+                line[0] = offset + gridZ;
+                line[1] = line[0] + (gridZ + 1) * (gridY + 1);
+                grid->InsertNextCell(VTK_LINE, 2, line);
+            }
+        }
+        return grid;
+    }
+
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
         VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap)
+        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, vtkUnstructuredGrid *refMesh)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
         
@@ -938,6 +1015,10 @@ namespace piper
         vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
             vtkSmartPointer<vtkRenderWindowInteractor>::New();
         renderWindowInteractor->SetRenderWindow(renderWindow);
+
+        double rootMidPoint[3];
+        for (int i = 0; i < 3; i++)
+            rootMidPoint[i] = OBBNodes[0]->Corner[i] + (OBBNodes[0]->Axes[0][i] + OBBNodes[0]->Axes[1][i] + OBBNodes[0]->Axes[2][i]) / 2;
 #endif
 
         for (auto it = OBBNodes.begin(); it != OBBNodes.end(); it++) // for each OBB, do separate kriging
@@ -1027,6 +1108,7 @@ namespace piper
             time_t krigingTime = 0;
             krigDeformTime = 0;
             krigMatrixTime = 0;
+            krigMatrixPreprocessTime = 0;
 #endif
 
             // build point locators for finding relevant control points and regular points near boundaries
@@ -1283,8 +1365,9 @@ namespace piper
 #endif
 #if PIPER_KRIG_BOXES_DEBUGVIS
                 vtkSmartPointer<vtkOpenGLActor> actor = SelectionBox(iter->first);
+               // actor->GetProperty()->SetRepresentationToWireframe();
+                actor->GetProperty()->SetOpacity(0.1);
                 renderer->AddActor(actor);
-                actor->GetProperty()->SetRepresentationToWireframe();
                 vtkSmartPointer<vtkPolyData> poi = vtkSmartPointer<vtkPolyData>::New();
                 vtkSmartPointer<vtkPoints> p = vtkSmartPointer<vtkPoints>::New();
                 vtkSmartPointer<vtkPolyData> poiT = vtkSmartPointer<vtkPolyData>::New();
@@ -1314,13 +1397,13 @@ namespace piper
                 pointactor->SetMapper(pointmapper);
                 pointactor->GetProperty()->SetDiffuseColor(actor->GetProperty()->GetDiffuseColor());
                 pointactor->GetProperty()->SetOpacity(1);
-                renderer->AddActor(pointactor);
+          //      renderer->AddActor(pointactor);
 
                 vtkSmartPointer<vtkOpenGLActor> pointactorT = vtkSmartPointer<vtkOpenGLActor>::New();
                 pointactorT->SetMapper(pointmapperT);
                 pointactorT->GetProperty()->SetDiffuseColor(actor->GetProperty()->GetDiffuseColor());
                 pointactorT->GetProperty()->SetOpacity(1);
-                renderer->AddActor(pointactorT);
+        //        renderer->AddActor(pointactorT);
 
                 vtkSmartPointer<vtkOpenGLActor> linksactor = vtkSmartPointer<vtkOpenGLActor>::New();
                 vtkSmartPointer<vtkPolyDataMapper> linksmaper = vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -1328,11 +1411,11 @@ namespace piper
                 linksactor->SetMapper(linksmaper);
                 linksactor->GetProperty()->SetDiffuseColor(actor->GetProperty()->GetDiffuseColor());
                 
-                renderer->AddActor(linksactor);
+      //          renderer->AddActor(linksactor);
 #endif
                 // now perform the kriging
                 if (applyDeformationSelectedOnly(referencePoints, deformedMesh->GetPoints(), result,
-                    sel_nodes, control_nodes, ctrlPtWeight))
+                    sel_nodes, control_nodes, ctrlPtWeight, interpolateDisplacement, useDrift))
                 {
                     // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
                     // or write the new points to the mesh in case of progressive mode being active
@@ -1359,8 +1442,9 @@ namespace piper
             }
 #if PIPER_KRIGING_PROFILING
             std::cout << "Preprocessing: " << (preprocTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
-                << "Kriging matrix: " << (krigMatrixTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
-                << "Kriging deform: " << (krigDeformTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
+                << "Kriging matrix allocation: " << (krigMatrixPreprocessTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
+                << "Kriging matrix computation: " << (krigMatrixTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
+                << "Kriging deformation: " << (krigDeformTime / (double)CLOCKS_PER_SEC) << "s" << std::endl
                 << "Kriging total: " << (krigingTime / (double)CLOCKS_PER_SEC) << "s" << std::endl;
 #endif
         }
@@ -1380,21 +1464,34 @@ namespace piper
             }
         }
 #if PIPER_KRIG_BOXES_DEBUGVIS
+        // blank half of the mesh
+        vtkSmartPointer<vtkSelectionTools> blanker = vtkSmartPointer<vtkSelectionTools>::New();
+        blanker->SetBlankSelected(true, true);
+        blanker->SetSelectionTargetType(SELECTION_TARGET::ELEMENTS);
+        double normal[3] = { 0, 1, 0 };
+        blanker->UseSelectByPlane(rootMidPoint, normal);
+        int prefixPoints = deformedMesh->GetNumberOfPoints() - refMesh->GetNumberOfPoints();
+        for (vtkIdType i = 0; i < refMesh->GetNumberOfPoints(); i++)
+        {
+            refMesh->GetPoints()->SetPoint(i, deformedMesh->GetPoint(i + prefixPoints));
+        }
+        blanker->SetInputData(refMesh);
+        blanker->Update();
         vtkSmartPointer<vtkDataSetSurfaceFilter> extractor = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
         extractor->SetPassThroughCellIds(true);
         extractor->SetPassThroughPointIds(true);
         extractor->UseStripsOff();
-        extractor->SetInputDataObject(deformedMesh);
+        extractor->SetInputDataObject(blanker->GetUnstructuredGridOutput());
         vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
         mapper->SetInputConnection(extractor->GetOutputPort());
         vtkSmartPointer<vtkOpenGLActor> actor = vtkSmartPointer<vtkOpenGLActor>::New();
         actor->SetMapper(mapper);
-        actor->GetProperty()->SetOpacity(0.1);
+        actor->GetProperty()->EdgeVisibilityOn();
+        //actor->GetProperty()->SetOpacity(0.1);
         renderer->AddActor(actor);
         renderWindow->Render();
 
-        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style =
-            vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New(); //like paraview
+        vtkSmartPointer<vtkInteractorStyleTrackballCamera> style = vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New();
 
         renderWindowInteractor->SetInteractorStyle(style);
 
@@ -1443,9 +1540,14 @@ namespace piper
         time_t start = clock();
 #endif
         setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered, interpolateDisplacement, useDrift);
-        compute(true);
 #if PIPER_KRIGING_PROFILING
         time_t end = clock();
+        krigMatrixPreprocessTime += end - start;
+        start = clock();
+#endif
+        compute(true);
+#if PIPER_KRIGING_PROFILING
+        end = clock();
         krigMatrixTime += end - start;
         start = clock();
 #endif

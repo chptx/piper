@@ -1048,7 +1048,7 @@ namespace piper
             m_infoLog(s.str());
 
             m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                controlNodeCandidates, fixedNodes, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
+                controlNodeCandidates, fixedNodes, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, trgt);
         }
         else
         {
@@ -1097,7 +1097,7 @@ namespace piper
                 s.str("");
 
                 m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                    controlNodeCandidates, fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
+                    controlNodeCandidates, fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, trgt);
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
                 vtkSmartPointer<vtkRenderer> renderer =
@@ -1186,7 +1186,7 @@ namespace piper
         }
     }
 
-    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP)
+    void IntermediateTargetsInterface::scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, vtkSmartPointer<vtkPoints> transCPs)
     {
         if (m_cpBonesSource.size() > 0 || m_cpSkinSource.size() > 0)
         {
@@ -1354,11 +1354,11 @@ namespace piper
                     }
 
                     std::stringstream s;
-                    s << "Applying kriging to domain with " << domainCPs[domainIndex].size() << " control points...";
+                    s << "Applying kriging to domain with " << domCandidates.size() << " control points...";
                     m_infoLog(s.str());
 
                     m_krigingEuclidBones.applyDeformationInABox(domTrgt, domRefPoints,
-                        domCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
+                        domCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, domTrgt);
                     // write the results into the global target buffer 
                     if (transCPs)
                     {
@@ -1407,7 +1407,8 @@ namespace piper
                 s << "Applying direct kriging using  " << controlNodeCandidates.size() << " control points after decimation...";
                 m_infoLog(s.str());
                 m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                    controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift);
+                    controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift,
+                    sourceModel);
 
                 double point[3];
                 if (transCPs)

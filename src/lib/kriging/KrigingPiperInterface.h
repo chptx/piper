@@ -162,11 +162,12 @@ namespace piper
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
         /// <param name="interpolateDisplacement">If set to <c>true</c>, displacement will be used as the quality to interpolate, otherwise position.</param>
         /// <param name="useDrift">If set to <c>true</c>, drift will be used during Kriging.</param>
+        /// <param name="refMesh">Used only for debugging - can safely remain NULL in release code.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
             bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift,
-            vtkUnstructuredGrid *refMesh);
+            vtkUnstructuredGrid *refMesh = NULL);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);
 
@@ -176,6 +177,7 @@ namespace piper
 
 #if PIPER_KRIGING_PROFILING
         time_t krigMatrixTime;
+        time_t krigMatrixPreprocessTime;
         time_t krigDeformTime;
 #endif
 
