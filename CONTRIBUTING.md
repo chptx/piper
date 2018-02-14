@@ -1,4 +1,5 @@
 # Contributing for the first time
+
 The PIPER application is maintained by members of the piper-project.org Open Source project. If you would like to contribute, first you need to create an account at gitlab.inria.fr, then send us an e-mail to contact@piper-project.org containing your username at gitlab.inria.fr and tell us what are planning to contribute (it would also be nice if you can tell us a bit about yourself, what are you using PIPER for etc.). We will then grant you the "developer" privileges. As a "developer", you will be able to create new branches containing your contributions. However, you will not be allowed to make changes to the master branch, that is the branch that is considered the "official release" of PIPER. In order to do that, you will need to create a merge request that will be reviewed by members of the piper-project.org before it will be included in the master branch.
 
 A step-by-step procedure for getting your contributions to the master brach follows. Especially if you are not very familiar with git, we recommend using a graphical interface such as Git Extensions (https://sourceforge.net/projects/gitextensions/) instead of command line.
@@ -13,6 +14,8 @@ Using https:
 
 	git clone https://gitlab.inria.fr/piper/application.git
 
+
+# Submitting contributions
 
 ## Create a new branch and make your changes:
 
