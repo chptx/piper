@@ -33,12 +33,7 @@ namespace piper {
         CtrlPtLoader::CtrlPtLoader(const std::string &filename)
         {
             if (!loadData(filename))
-            {
-                std::stringstream ss;
-                ss << "Failed to read " << filename;
-                std::exception e(ss.str().c_str());
-                throw e;
-            }
+                throw std::exception();
         }
         
         bool CtrlPtLoader::loadData(std::string const& filename)
