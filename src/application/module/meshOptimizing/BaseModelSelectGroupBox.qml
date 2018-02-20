@@ -29,12 +29,19 @@ import QtQuick.Dialogs 1.2
 import Piper 1.0
 import piper.meshOptimizing 1.0
 import QtQml.Models 2.2
+import Qt.labs.settings 1.0
 
 GroupBox 
 {
     title: "Select baseline model"
     property MeshOptimizing myMeshoptimizing
     signal baseModelChanged();
+
+    Settings {
+        id: settings
+        category: "baseModelSelection"
+        property url recentBaseModelFolder
+    }
 
     ColumnLayout
     {
@@ -90,7 +97,13 @@ GroupBox
         id: openDialog
         title : qsTr("Load the model before deformation")
         nameFilters : ["Piper model files (*.pmd)"]
+        onVisibleChanged:
+        {
+            if(visible && context.doFolderExist(settings.recentBaseModelFolder))
+                folder = settings.recentBaseModelFolder;
+        }
         onAccepted : {
+            settings.recentBaseModelFolder = folder;
             myMeshoptimizing.loadBaselineMeshFromFile(openDialog.fileUrl)
         }
     }
