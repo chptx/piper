@@ -41,12 +41,22 @@ namespace kriging {
     static const double KRIGMODULE_DEF_AS_BONESGLOBAL = 1;
     static const double KRIGMODULE_DEF_AS_SKINGLOBAL = 0;
 
-    struct ModeItemSource {
-        ModeItemSource(QString const& name, size_t const& n, double as_bones, double as_skin)
-            : m_name(name), m_nb(n), m_as_bones(as_bones), m_as_skin(as_skin) {}
+    struct ModeItemSource {      
+
+        /// <summary>
+        /// Initializes a new record of a control point set.
+        /// </summary>
+        /// <param name="name">The name of the control point set.</param>
+        /// <param name="n">The number of control points.</param>
+        /// <param name="as_bones">The association parameter for bones, 0-1. Use negative value to express that per-point values are used - this global value will be ignored.</param>
+        /// <param name="as_skin">The association parameter for skin, 0-1. Use negative value to express that per-point values are used - this global value will be ignored.</param>
+        /// <param name="nugget">The global nugget for the set. Must be negative if valid, NaN if not defined,
+        /// or positive if it should not be used - when per-point nuggets are defined for the set.</param>
+        ModeItemSource(QString const& name, size_t const& n, double as_bones, double as_skin, double nugget)
+            : m_name(name), m_nb(n), m_as_bones(as_bones), m_as_skin(as_skin), m_nugget(nugget) {}
         QString m_name;
         size_t m_nb;
-        double m_as_skin, m_as_bones;
+        double m_as_skin, m_as_bones, m_nugget;
     };
 
     class ModelTableSource : public QAbstractListModel
@@ -66,7 +76,8 @@ namespace kriging {
             NameRole = Qt::UserRole + 1,
             NbRole,
             AsSkinRole,
-            AsBonesRole
+            AsBonesRole,
+            Nugget
         };
         bool setData(const QModelIndex &index, const QVariant &value, int role);
         Q_INVOKABLE bool setData(int row, int column, const QVariant value)
@@ -78,6 +89,7 @@ namespace kriging {
 
         Q_INVOKABLE QVariant getAsSkin(const QVariant &index) const;
         Q_INVOKABLE QVariant getAsBones(const QVariant &index) const;
+        Q_INVOKABLE QVariant getNugget(const QVariant &index) const;
 
 
         void construct(std::map<std::string, ModeItemSource> const& listnames);
@@ -178,6 +190,8 @@ namespace kriging {
         Q_INVOKABLE void removeTargetPoints(QString const& name);
         Q_INVOKABLE void toggleVisibilityCPTarget(QString const& name);
         Q_INVOKABLE void setCurrentTargetPoints(QString const& name);
+        // sets the as_skin, as_bones and nugget to default values (for nugget, that means to use the global nugget set through Module Parameters)
+        Q_INVOKABLE void resetCPSetParameters(QString const& name);
 
         Q_INVOKABLE QString getValidControlPointSetName() const;
         Q_INVOKABLE QString getValidTargetPointName() const;
@@ -213,6 +227,7 @@ namespace kriging {
 
         Q_INVOKABLE void setAsSkinGlobal(QString const& name, QVariant const& value);
         Q_INVOKABLE void setAsBonesGlobal(QString const& name, QVariant const& value);
+        Q_INVOKABLE void setCPSetNugget(QString const& name, QVariant const& value);
         
         /// <summary>
         /// Builds the table data for filling the GUI component with current control points sets. 

@@ -78,6 +78,7 @@ ModuleToolWindow
             onSetCurrentItem: _kriging.setCurrentControlPointSource(tableItem)
             onRemoveCurrentItem: _kriging.removeControlPointsSource(tableItem)
             onHideShowCurrentItem: _kriging.toggleVisibilityCPSource(tableItem)
+            onResetKrigingParameters: _kriging.resetCPSetParameters(tableItem)
             onExportPoints: 
             {
                 exportPointsDialog.curPointsName = tableItem
@@ -99,6 +100,11 @@ ModuleToolWindow
             function setAsBones(item, as_bones)
             {
                 _kriging.setAsBonesGlobal(item, as_bones)
+            }
+
+            function setNugget(item, nugget)
+            {
+                _kriging.setCPSetNugget(item, nugget)
             }
         }
 

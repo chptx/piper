@@ -52,7 +52,7 @@ namespace piper {
 
         int ModelTableSource::columnCount(const QModelIndex &parent) const {
             Q_UNUSED(parent);
-            return 4;
+            return 5;
         }
 
         int ModelTableSource::rowCount(const QModelIndex &parent) const {
@@ -68,6 +68,8 @@ namespace piper {
                     return (double)items[index.row()].m_as_bones;
                 case AsSkinRole:
                     return (double)items[index.row()].m_as_skin;
+                case Nugget:
+                    return (double)items[index.row()].m_nugget;
                 case NameRole:
                 default:
                     return items[index.row()].m_name;
@@ -97,12 +99,20 @@ namespace piper {
             return KRIGMODULE_DEF_AS_BONESGLOBAL;
         }
 
+        QVariant ModelTableSource::getNugget(const QVariant &index) const {
+            int i = index.toInt();
+            if (i >= 0 && i < items.size())
+                return (double)items[index.toInt()].m_nugget;
+            return NAN; // if no nugget is defined, specify it as NAN
+        }
+
         QHash<int, QByteArray> ModelTableSource::roleNames() const {
             QHash<int, QByteArray> roles;
             roles[NameRole] = "NameRole";
             roles[NbRole] = "NbRole";
             roles[AsSkinRole] = "AsSkinRole";
             roles[AsBonesRole] = "AsBonesRole";
+            roles[Nugget] = "Nugget";
             return roles;
         }
 
@@ -112,6 +122,7 @@ namespace piper {
                 case NbRole: items[index.row()].m_nb = value.toInt(); break;
                 case AsBonesRole: items[index.row()].m_as_bones = value.toDouble(); break;
                 case AsSkinRole: items[index.row()].m_as_skin = value.toDouble(); break;
+                case Nugget: items[index.row()].m_nugget = value.toDouble(); break;
             }
             emit dataChanged(index, index);
             return true;
@@ -646,7 +657,10 @@ namespace piper {
             InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
             if (set)
             {                
-                ModeItemSource m = ModeItemSource(name, set->getNbControlPt(), set->getAssociationBonesGlobal(), set->getAssociationSkinGlobal());
+                ModeItemSource m = ModeItemSource(name, set->getNbControlPt(),
+                    set->getAssociationBones().size() == set->getNbControlPt() ? -1 : set->getAssociationBonesGlobal(),
+                    set->getAssociationSkin().size() == set->getNbControlPt() ? -1 : set->getAssociationSkinGlobal(),
+                    set->getWeight().size() == set->getNbControlPt() ? 1 : set->getGlobalWeight());
                 m_controlPointsSource.insert({ name.toStdString(), m });
                 m_kriging.getDisplay()->displayControlPointsSource(name.toStdString(), true, true);
                 setCurrentControlPointSource(name);
@@ -725,6 +739,29 @@ namespace piper {
             Context::instance().display().Render();
         }
 
+        void KrigingModule::resetCPSetParameters(QString const& name)
+        {
+            InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
+            if (set)
+            {
+                set->setGlobalAssociationBones(KRIGMODULE_DEF_AS_BONESGLOBAL);
+                set->setGlobalAssociationSkin(KRIGMODULE_DEF_AS_SKINGLOBAL);
+                set->setGlobalWeight(NAN); // marks that the global nugget (set through Module Parameters) should be used
+                auto &entry = m_controlPointsSource.find(name.toStdString());
+                if (entry != m_controlPointsSource.end())
+                {
+                    int index = model_controlPointsSource->get(name).toInt();
+                    model_controlPointsSource->items[index].m_as_bones = KRIGMODULE_DEF_AS_BONESGLOBAL;
+                    model_controlPointsSource->items[index].m_as_skin = KRIGMODULE_DEF_AS_SKINGLOBAL;
+                    model_controlPointsSource->items[index].m_nugget = NAN;
+                    entry->second.m_as_bones = KRIGMODULE_DEF_AS_BONESGLOBAL;
+                    entry->second.m_as_skin = KRIGMODULE_DEF_AS_SKINGLOBAL;
+                    entry->second.m_nugget = NAN;
+                }
+                m_kriging.resetKrigingSources();
+            }
+        }
+
         void KrigingModule::setCurrentControlPointSource(QString const& name) {
             if (m_currentControlPointSource != name.toStdString()) {
                 m_currentControlPointSource = name.toStdString();
@@ -746,7 +783,6 @@ namespace piper {
             if (m_assoSourceTargetPoints.find(target.toStdString()) != m_assoSourceTargetPoints.end())
                 m_kriging.getDisplay()->removeAsso(target.toStdString(), false);
             m_assoSourceTargetPoints[target.toStdString()] = source.toStdString();
-            setUpKrigingSystem();
             m_kriging.getDisplay()->displayAsso(target.toStdString(), true, source.toStdString());
             emit this->targetPointsChanged();
         }
@@ -755,7 +791,6 @@ namespace piper {
             if (m_assoSourceTargetPoints.find(target.toStdString()) != m_assoSourceTargetPoints.end()) {
                 m_assoSourceTargetPoints.erase(target.toStdString());
                 m_kriging.getDisplay()->removeAsso(target.toStdString(), true);
-                setUpKrigingSystem();
             }
             emit this->targetPointsChanged();
         }
@@ -1098,7 +1133,10 @@ namespace piper {
                     set->setGlobalAssociationSkin(as_skin);
                     auto entry = m_controlPointsSource.find(name.toStdString());
                     if (entry != m_controlPointsSource.end())
+                    {
+                        model_controlPointsSource->items[model_controlPointsSource->get(name).toInt()].m_as_skin = as_skin;
                         entry->second.m_as_skin = as_skin;
+                    }
                     m_kriging.resetKrigingSources();
                 }
             }
@@ -1115,7 +1153,30 @@ namespace piper {
                     set->setGlobalAssociationBones(as_bones);
                     auto entry = m_controlPointsSource.find(name.toStdString());
                     if (entry != m_controlPointsSource.end())
+                    {
+                        model_controlPointsSource->items[model_controlPointsSource->get(name).toInt()].m_as_bones = as_bones;
                         entry->second.m_as_bones = as_bones;
+                    }
+                    m_kriging.resetKrigingSources();
+                }
+            }
+        }
+
+        void KrigingModule::setCPSetNugget(QString const& name, QVariant const& value)
+        {
+            InteractionControlPoint *set = Context::instance().project().model().metadata().interactionControlPoint(name.toStdString());
+            if (set)
+            {
+                double nugget = value.toDouble();
+                if (set->getGlobalWeight() != nugget) // only update if this actually changes something
+                {
+                    set->setGlobalWeight(nugget);
+                    auto entry = m_controlPointsSource.find(name.toStdString());
+                    if (entry != m_controlPointsSource.end())
+                    {
+                        model_controlPointsSource->items[model_controlPointsSource->get(name).toInt()].m_nugget = nugget;
+                        entry->second.m_nugget = nugget;
+                    }
                     m_kriging.resetKrigingSources();
                 }
             }

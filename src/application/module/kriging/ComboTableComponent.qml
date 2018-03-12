@@ -41,6 +41,8 @@ ColumnLayout {
     signal removeCurrentItem(string tableItem)
     signal hideShowCurrentItem(string tableItem)
     signal exportPoints(string tableItem)
+    signal resetKrigingParameters(string tableItem)
+    signal parametersReset()
 
     property real indexTable: -1
 
@@ -107,7 +109,25 @@ ColumnLayout {
                         myTable.model.setData(styleData.row, styleData.column, text);
                     }
                 }
-                Component.onCompleted: text = myTable.model.getAsSkin(styleData.row)
+                Component.onCompleted: 
+                {
+                     initAsSkin()
+                }
+                Connections
+                {
+                    target: myComboTable
+                    onParametersReset: initAsSkin()
+                }
+                function initAsSkin()
+                {
+                    var a = parseFloat(myTable.model.getAsSkin(styleData.row))
+                    if (a < 0)
+                    {
+                        enabled = false
+                        text = "Per-Point"
+                    }
+                    text = a
+                }
             }
         }
         TableViewColumn {
@@ -125,7 +145,69 @@ ColumnLayout {
                         myTable.model.setData(styleData.row, styleData.column, text);
                     }
                 }
-                Component.onCompleted: text = myTable.model.getAsBones(styleData.row)
+                Component.onCompleted: 
+                {
+                    initAsBones()
+                }
+                Connections
+                {
+                    target: myComboTable
+                    onParametersReset: initAsBones()
+                }
+                function initAsBones(){
+                    var a = parseFloat(myTable.model.getAsBones(styleData.row))
+                    if (a < 0)
+                    {
+                        enabled = false
+                        text = "Per-Point"
+                    }
+                    text = a
+                }
+            }
+        }
+        TableViewColumn {
+            title: "nugget"
+            movable: false
+            resizable: true
+            width: 60 
+            delegate : TextField{
+                validator : DoubleValidator{ top:0; notation:DoubleValidator.ScientificNotation }
+                textColor: acceptableInput ? "black" : "red"
+                onTextChanged: {
+                    // if user gives a positive number as nugget, make it negative
+                    var a = parseFloat(text)
+                    if (acceptableInput || a == a)// NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
+                    {
+                        if (a > 0)
+                            text = -a
+                        myComboTable.setNugget(myTable.model.get(styleData.row), text)
+                        myTable.model.setData(styleData.row, styleData.column, text);
+                    }
+                }
+                Component.onCompleted: 
+                {
+                    initNugget()
+                }
+                Connections
+                {
+                    target: myComboTable
+                    onParametersReset: initNugget()
+                }
+                function initNugget(){
+                    var nug = parseFloat(myTable.model.getNugget(styleData.row))
+                    if (nug != nug) // NaN is not equal to itself so this is apparently the only reliable way to test for NaN http://adripofjavascript.com/blog/drips/the-problem-with-testing-for-nan-in-javascript.html
+                        text = "Global"
+                    else
+                    {
+                        if (nug > 0)
+                        {
+                            enabled = false
+                            text = "Per-Point"
+                        }
+                        else 
+                            text = nug
+                    }
+                }
             }
         }
         Menu {
@@ -138,6 +220,9 @@ ColumnLayout {
             }
             MenuItem {
                 action: exportAction
+            }
+            MenuItem {
+                action: resetParamAction
             }
         }
         rowDelegate: Item {
@@ -194,6 +279,15 @@ ColumnLayout {
         text: qsTr("Export")
         onTriggered: {
             myComboTable.exportPoints(myTable.model.get(myTable.currentRow))
+        }
+    }
+
+    Action {
+        id: resetParamAction
+        text: qsTr("Default parameters")
+        onTriggered: {
+            myComboTable.resetKrigingParameters(myTable.model.get(myTable.currentRow))
+            myComboTable.parametersReset()
         }
     }
 }

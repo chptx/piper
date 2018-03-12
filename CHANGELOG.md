@@ -4,6 +4,7 @@ Change Log     {#pageChangelog}
 v1.xx.yy - ??/2018
 ----------------
 New or modified features:
+- [kriging] The Kriging module now enables to enter global nugget for individual source control point sets
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
