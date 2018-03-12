@@ -7,5 +7,5 @@ set PYTHONHOME=%PIPERDIR%\Python27\
 set PYTHONUSERBASE=%PIPERDIR%\Python27\
 set OCTAVEPIPERPATH=%PIPERDIR%\Octave
 "%OCTAVEPIPERPATH%\octavePathSetter.exe" "%OCTAVEPIPERPATH%\share\octave\template_octave_packages" "%OCTAVEPIPERPATH%\share\octave\octave_packages" %OCTAVEPIPERPATH%
-"%PIPERDIR%\bin\piper.exe"
+"%PIPERDIR%\bin\piper.exe" -platform windows:dpiawareness=1
 popd

@@ -72,6 +72,10 @@ TEST(Kriging_test, testMove3DPointsToFEModel){
     EXPECT_EQ(lastid + 1 + nbnodeSrc, *hbmCOPY.metadata().interactionControlPoint("controlpoint_1")->getGroupNodeId().begin());
 	EXPECT_EQ(lastid + nbnodeSrc + nbnodeTarget,
         *hbmCOPY.metadata().interactionControlPoint("controlpoint_1")->getGroupNodeId().rbegin());
+
+    EXPECT_EQ(0.3, hbmCOPY.metadata().interactionControlPoint("controlpoint_0")->getAssociationSkinGlobal());
+    EXPECT_EQ(0.7, hbmCOPY.metadata().interactionControlPoint("controlpoint_0")->getAssociationBonesGlobal());
+    EXPECT_EQ(5, hbmCOPY.metadata().interactionControlPoint("controlpoint_0")->getAssociationSkin()[4]);
 }
 
 

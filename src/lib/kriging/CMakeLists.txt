@@ -23,7 +23,7 @@ IF(NOT MSVC)
     set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
 ENDIF(NOT MSVC)
 
-find_package(VTK 7.0 REQUIRED)
+find_package(VTK 7.0.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
 
 find_package(OpenMP)

@@ -29,18 +29,56 @@
 #include <vector>
 
 namespace piper {
-namespace kriging {
+    namespace kriging {
+    
+        /// <summary>
+        /// Class for reading control point data from a proprietary text format.
+        /// The format is expected to be 'x y z' coordinates per line, or 'id x y z',
+        /// but it is not checked - data are read line by line and each element is stored as a single entity.
+        /// </summary>
+        class CtrlPtLoader
+        {
+            public:        
 
-class CtrlPtLoader {
-public:
-    CtrlPtLoader(std::string const& filename);
+                CtrlPtLoader() {}
 
-    std::vector<double>& getData();
-private:
-        std::vector<double> _datavec;
-};
+                /// <summary>
+                /// Initializes a new instance of the <see cref="CtrlPtLoader"/> class and reads control points from a specified file.
+                /// Can throw a std::exception in case the loading fails for some reason => not recommended to use, use no parameter constructor + loadData. 
+                /// </summary>
+                /// <param name="filename">Path to a file with control points.</param>
+                CtrlPtLoader(std::string const& filename);
+                
+                /// <summary>
+                /// Reads control points from a specified file. Any previously loaded data will be discarded.
+                /// </summary>
+                /// <param name="filename">Path to a file with control points.</param>
+                /// <returns><c>True</c> in case file was read correctly, <c>false</c> in case of some failure.</returns>
+                bool loadData(std::string const& filename);
+                
+                /// <summary>
+                /// Gets the control points read by this CtrlPtLoader.
+                /// If nothing has been read yet, it will be empty.
+                /// </summary>
+                /// <returns>A reference to a vector with loaded control points. To determine format of the data,
+                /// use getItemsPerLine() - usually will be either 3 (for 'x y z' per line format), or 4 (for 'id x y z').</returns>
+                std::vector<double>& getData();
+                
+                /// <summary>
+                /// Number of values that were on each line of the input file.
+                /// CtrlPtLoader does not check validity of the file, specifically, if number of items per line
+                /// differs in the file, this number will still just be equal to (number of data items) / (number of lines).
+                /// This also means that it will be unreliable if there are empty lines in the middle of the file or end of the file.
+                /// </summary>
+                /// <returns>Values per line in the provided file. 0 if nothing has been read yet.</returns>
+                int getItemsPerLine();
 
-}
+            private:
+                    std::vector<double> _datavec;
+                    int noOfItemsPerLine = 0;
+        };
+
+    }
 }
 
 #endif

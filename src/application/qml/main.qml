@@ -1180,12 +1180,12 @@ ApplicationWindow {
         nameFilters: ["*.pmr"]
         onVisibleChanged:
         {
-            if(visible)
-                if(context.doFolderExist(settings.recentImportHBMmodelFolder))
-                    folder = settings.recentImportHBMmodelFolder;
+            if(visible && context.doFolderExist(settings.recentImportHBMmodelFolder))
+                folder = settings.recentImportHBMmodelFolder;
         }
         onAccepted: {
-            settings.recentImportHBMmodelFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentImportHBMmodelFolder = folder;
             context.operationFinished.connect(importHBMmodelDialog.postImport);
             context.importModel(importHBMmodelDialog.fileUrl);
         }
@@ -1201,12 +1201,12 @@ ApplicationWindow {
         nameFilters: ["Project files (*.ppj)"]
 		onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentModelFolder))
-					folder = settings.recentModelFolder;
+			if(visible && context.doFolderExist(settings.recentModelFolder))
+				folder = settings.recentModelFolder;
 		}
         onAccepted: {
-            settings.recentModelFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentModelFolder = folder;
             context.operationFinished.connect(importHBMmodelDialog.postImport);
             context.openProject(openDialog.fileUrl)
         }
@@ -1229,13 +1229,13 @@ ApplicationWindow {
         nameFilters: ["Target files (*.ptt)"]
 		onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentTargetFolder))
-					folder= settings.recentTargetFolder;
+			if(visible && context.doFolderExist(settings.recentTargetFolder))
+				folder = settings.recentTargetFolder;
 				
 		}
         onAccepted: {
-			settings.recentTargetFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+			    settings.recentTargetFolder = folder;
             context.loadTarget(importTargetDialog.fileUrl)
         }
     }
@@ -1246,9 +1246,8 @@ ApplicationWindow {
         selectExisting: false
         nameFilters: ["Target files (*.ptt)"]
 		onVisibleChanged: {
-            if(visible)
-				if(context.doFolderExist(settings.recentTargetFolder))
-					folder= settings.recentTargetFolder;
+            if(visible && context.doFolderExist(settings.recentTargetFolder))
+				folder = settings.recentTargetFolder;
 		}
         onAccepted: {
             context.saveTarget(exportTargetDialog.fileUrl)
@@ -1262,12 +1261,12 @@ ApplicationWindow {
         nameFilters: ["Project files (*.ppj)"]
         onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentModelFolder))
-					folder= settings.recentModelFolder;
+			if(visible && context.doFolderExist(settings.recentModelFolder))
+				folder = settings.recentModelFolder;
 		}
         onAccepted: {
-			settings.recentModelFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+			    settings.recentModelFolder = folder;
             context.saveProject(saveAsDialog.fileUrl)
         }
     }
@@ -1281,10 +1280,11 @@ ApplicationWindow {
         onVisibleChanged:
 		{
             if(visible && context.doFolderExist(settings.recentFEModelExportFolder))
-                folder= settings.recentFEModelExportFolder;
+                folder = settings.recentFEModelExportFolder;
 		}
         onAccepted: {
-            settings.recentFEModelExportFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentFEModelExportFolder = folder;
             context.exportModel(exportDialog.fileUrl)
         }
     }

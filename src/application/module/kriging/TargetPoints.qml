@@ -122,7 +122,6 @@ ModuleToolWindow
             }
         }
     }
-
     Action{
         id: importTargetPointsAction
         text: qsTr("Import Target Points")

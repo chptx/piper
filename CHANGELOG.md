@@ -1,11 +1,13 @@
 Change Log     {#pageChangelog}
 ==========
 
-v1.0.2 - in progress
+v1.xx.yy - ??/2018
 ----------------
 New or modified features:
-- [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
-- [kriging] Dialogs for loading control points now remember last used folder paths
+
+Bug-fixes:
+- [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
+- [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
 - [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
 - [kriging] Domain decomposition is now applicable to control points used through Kriging module as well
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
@@ -14,8 +16,24 @@ New or modified features:
 - [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 
+
+v1.0.2 - 12/2017
+----------------
+New or modified features:
+- [kriging] Added option to toggle visibility of control points through their context menu in the "Target/Source points" windows
+- [kriging] Control point parameters (nugget, skin/bone association) can now be defined in the metadata either through a per-point list, or through global values
+- [kriging] The Kriging module now enables to enter global skin/bone association parameters for individual source control point sets
+- [kriging] Dialogs for loading control points now remember last used folder paths
+- [app] Enhanced the RunPiper.bat script for windows to allow starting Piper from a remote network drive
+
 Bug-fixes:
 - [pre-posi] The target values of controllers of all types are no longer limited to <-1000;1000>, but can have arbitrary values
+- [app] Piper should no longer crash when UI is scaled through operating system - some parts of the GUI can still be scaled improperly though
+- [app] Temporarily disabled storing the last used folder for various dialogues if the last used folder was on a network (UNC) path as that currently causes crashes due to a bug in an external library used by PIPER.
+- [app] Removed size limitations for xml validation -> large Piper Project files will now correctly validate
+- [kriging] Skin/bone associations should correctly from the .pmr files and correctly applied in the Kriging module
+- [kriging] Control points defined in metadata with the "target" role will now correctly show up in the "Target Control Points" menu in Kriging module
+- [contour] Enhanced hip and legs repositioning
 
 
 v1.0.1 - 07/2017

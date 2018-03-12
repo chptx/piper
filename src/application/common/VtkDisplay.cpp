@@ -434,7 +434,7 @@ namespace piper {
                 actorIt->second->GetSelectedPointHighlights()->SetVisibility(visible);
             if (actorIt->second->GetNormalHighlights())
                 actorIt->second->GetNormalHighlights()->SetVisibility(visible);
-            if (rw)
+            if (rw && actorIt->second->GetPickable())
                 rw->scenePickerUpToDate = false;
         }
     }
@@ -554,24 +554,24 @@ namespace piper {
         }
     }
 
-    void VtkDisplay::SetActorScale(QString name, double x, double y, double z)
+    void VtkDisplay::SetActorScale(std::string name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name.toStdString());
+        auto actorIter = actors.find(name);
         if (actorIter != actors.end())
             actorIter->second->SetScale(x, y, z);
     }
 
-    void VtkDisplay::SetActorTranslation(QString name, double x, double y, double z)
+    void VtkDisplay::SetActorTranslation(std::string name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name.toStdString());
+        auto actorIter = actors.find(name);
         if (actorIter != actors.end())
             actorIter->second->SetPosition(x, y, z);
     }
 
 
-    void VtkDisplay::SetActorRotation(QString name, double x, double y, double z)
+    void VtkDisplay::SetActorRotation(std::string name, double x, double y, double z)
     {
-        auto actorIter = actors.find(name.toStdString());
+        auto actorIter = actors.find(name);
         if (actorIter != actors.end())
             actorIter->second->SetOrientation(x, y, z);
     }

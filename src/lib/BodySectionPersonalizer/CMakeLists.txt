@@ -22,7 +22,7 @@ SET(SOURCE_FILES AnthropoModel.cpp
     ComponentTransformation.cpp
     )
 
-find_package(VTK 7.0 REQUIRED)
+find_package(VTK 7.0.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
 
 

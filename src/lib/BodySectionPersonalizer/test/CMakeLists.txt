@@ -34,7 +34,7 @@ else()
     endif()
 endif()
 
-find_package(VTK 7.0 REQUIRED)
+find_package(VTK 7.0.0 EXACT REQUIRED)
 include(${VTK_USE_FILE})
 
 #setting MSVC project properties for Environment variable (to ease setting project debugging environment)

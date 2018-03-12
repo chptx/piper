@@ -1534,14 +1534,14 @@ ModuleToolWindow
 		nameFilters: ["mat (*.mat)"]
         onAccepted: 
 		{
-			settings.recentRegressFolder = folder
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+			    settings.recentRegressFolder = folder
 			existingRegressionFile_textField.text = selectRegressFileDialog.fileUrl
 		}
 		onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentRegressFolder))
-					folder = settings.recentRegressFolder
+			if(visible && context.doFolderExist(settings.recentRegressFolder))
+				folder = settings.recentRegressFolder
 		}
     }
 
@@ -1553,16 +1553,16 @@ ModuleToolWindow
 		selectExisting: false
 		nameFilters: ["mat (*.mat)"]
         onAccepted: 
-		{
-			settings.recentRegressFolder = folder
+        {
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+			    settings.recentRegressFolder = folder
 			setRegressionFilePath_textField.text = setRegressFileDialog.fileUrl
 			checkIfAllInfoDefined()
 		}
 		onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentRegressFolder))
-					folder = settings.recentRegressFolder
+			if(visible && context.doFolderExist(settings.recentRegressFolder))
+				folder = settings.recentRegressFolder
 		}
     }
 
@@ -1574,16 +1574,15 @@ ModuleToolWindow
 		nameFilters: ["ptt (*.ptt)"]
         onAccepted:
 		{
-			
-			settings.recentTargetFolder = folder
+		    if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+			    settings.recentTargetFolder = folder
             setTargetFilePath_textField.text = selectSampleDir.fileUrl
 			checkIfAllInfoDefined()
 		}
 		onVisibleChanged:
 		{
-			if(visible)
-				if(context.doFolderExist(settings.recentTargetFolder))
-					folder = settings.recentTargetFolder
+			if(visible && context.doFolderExist(settings.recentTargetFolder))
+				folder = settings.recentTargetFolder
 		}	
     }
 

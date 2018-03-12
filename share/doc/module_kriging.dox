@@ -27,63 +27,43 @@ Combined, this provides the user a flexibility and adaptability not typically fo
 - \b Outputs:
   - a deformed model according to control point and associated target points using Kriging.
 
-Next figure illustrates the Kriging Module GUI, composed of three set of tools:
--# Control points tools to define \ref secKrigingControlPoints and  \ref secKrigingTargetPoints
+Next figure illustrates the Kriging Module GUI:
+-# Control points tools to define \ref secKrigingSourcePoints and  \ref secKrigingTargetPoints
 -# \ref secKrigingDeformation
--# \ref secKrigingDisplay
   
 \image html kriging_Overview.png "Kriging Module GUI Overview" 
 \image latex kriging_Overview.png "Kriging Module GUI Overview" width=0.8\textwidth
 
 
-\section secKrigingControlPoints Control Points
+\section secKrigingSourcePoints Source Points
 
-Select set of \ref secFrameworkMetadataInteractiveControlPoint to be used for the Kriging deformation. The name and the number of control points of the control points set is displayed.
+Sets of \ref secFrameworkMetadataInteractiveControlPoint available as source points for Kriging deformation are listed in this table. A set of control point coordinates can be either defined in the metadata of the model (see \ref secHbmControlpoints) or imported from a text file using the "Import Source Points" button and a file with X Y Z coordinates of control points per line as such:
+
+\verbatim
+-163.87512 -188.34157 -497.91904
+-163.87512 188.34157 -497.91904
+-249.919373518425 0 -231.471675832181
+-48.5283182585665 0 -325.381867183739
+-168.1071016685 -170.31156382101 -269.621364726814
+-168.1071016685 170.31156382101 -269.621364726814
+....
+\endverbatim
+
+
+Imported sets will be automatically added to the table of available source points. Sets defined in metadata first have to be selected using the "Select" combo box under the "Import" button. Each set can also be removed using the context menu - right click on the set you wish to remove and select "Remove". Note that this only removes them from the table, not entirely from the project - you can add them back anytime using the "Select" combo box again (see the figure below). The context menu also allows to toggle visibility of the individual sets. \n
+ Each set is represented in table by one row that contains the name, the number of control points in the set and as_skin and as_bones parameters. Those parameters are used for \ref secKrigingIntermediates and can be edited for each set. The parameters must have values between 0 and 1, other values will be ignored and you will see the text in red colour. Note that as written in \ref secHbmControlpoints , if a control point set defined in metadata has per-point as_bones or as_skin parameters defined, it will be given priority before the global values. This includes the global values that can be set through this table. \n
+ As of Piper 1.0.2, there is no way to "force" the global values over the per-point ones - if you don't want to use the per-point values, you will have to remove them from the metadata. Also, due to the simplicitity of the input format, there is no way to define per-point values for the control points imported using the "Import" button. 
 
 \image html kriging_Controlpoints.png "Control Points module tool" 
 \image latex kriging_Controlpoints.png "Control Points module tool" width=0.8\textwidth
 
-A set of control point coordinates can be imported from a text file:
-
-Example of control points file:
-\verbatim
--163.87512 -188.34157 -497.91904
--163.87512 188.34157 -497.91904
--249.919373518425 0 -231.471675832181
--48.5283182585665 0 -325.381867183739
--168.1071016685 -170.31156382101 -269.621364726814
--168.1071016685 170.31156382101 -269.621364726814
-....
-\endverbatim
-
-To generate target points associated with the current set of control points, a octave cript an be defined (TODO: describe octave API for script)
-
 \section secKrigingTargetPoints Target Points
 
-Select target points existing in the project and define the association with a set of control points.
+As with the source points, target points can be either defined through metadata (see \ref secHbmControlpoints ) or loaded from a text file with X Y Z coordinates per line. Again, imported control points are automatically added to the table, the ones defined in metadata has to be added using the combo box below the import button.\n
+The Target Points window is where association between source and target points is defined: for each target set, a source set can be chosen using the combo box in the third column of the table. The number of control points must be matching. The order of points for matching source and target is kept the same as in the input files (whether the simplified text files or metadata). After specifiying the association, a yellow line will be drawn between corresponding pairs of control points (see the figure below).\n
 
 \image html kriging_Targetpoints.png "Target Points module tool" 
 \image latex kriging_Targetpoints.png "Target Points module tool" width=0.8\textwidth
-
-A set of target point coordinates can be imported from a text file:
-
-Example of target points file:
-\verbatim
--163.87512 -188.34157 -497.91904
--163.87512 188.34157 -497.91904
--249.919373518425 0 -231.471675832181
--48.5283182585665 0 -325.381867183739
--168.1071016685 -170.31156382101 -269.621364726814
--168.1071016685 170.31156382101 -269.621364726814
-....
-\endverbatim
-
-For each target point set, select the control point set to define the deformation.
-The number of control and target points should match, otherwise an error occurs during deformation. Control points should not be duplicated - duplicates will be automatically removed.
-
-\image html kriging_TargetpointsAssociation.png "Associate Target Points with Control Points" 
-\image latex kriging_TargetpointsAssociation.png "Associate Target Points with Control Points" width=0.8\textwidth
-
 
 \section secKrigingDeformation Deformation Tools
 To apply the deformation, open the "Perform Deformation" tool window. There are two modes available: kriging with or without intermediate targets. On the very bottom of the tool window there are two "Apply - ..." buttons, one for each of the modes. Clicking them will deform the loaded HBM model and create a new history node for it (see \ref secGuiMenuHistory).
@@ -114,7 +94,7 @@ There are numerous options that allow for different workflows when the intermedi
 	- Bones scale: The computed nugget will be multiplied by this number if it belongs to a bone node.
 	- Bone-skin distribution ratio: this parameter allows to enforce the constraints defined either on skin, or bone. The average displacement is computed separately for nodes in the surroundings that belong to bones (DEVb) and separately for those that belong to skin (DEVs). The nugget is then computed using this parameter (DISTR) as: <i>Nugget = DISTR * DEVb + (1 - DISTR) * DEVs</i>. For example, setting it to 0 means only deviation from skin will be considered in setting the nugget, effectively saying that displacement of bone is not relevant and should be suppressed, while displacement of skin should be respected. If the processed point is a skin point itself, it will therefore be assigned no nugget, because it will have similar displacement as the average of skin nodes displacement, whereas bone node will have a different displacement and therefore will be assigned a high nugget.
 	- Compute nuggets: this will perform the computation. As with the "Decimate control points" button, this is relevant only for visualization - the computation will be done before the final Kriging deformation whether this button was pressed or not. If you don't want to use this option, check the "use default nugget".
-	- Visualize nuggets: once the automatic nugget is computed, it can be visualized on the preview surfaces (they must be enabled). The nugget is visualized on a continuous scale from 0 to the highest (negative) nugget value by transition of blue to red color, respectively. As of current Piper version (1.0.0), there is no visualization of the numerical values of the scale, only the highest nugget is written in the console. If decimation was performed, points that have been decimated obviously have no nugget, so they are assigned white color.
+	- Visualize nuggets: once the automatic nugget is computed, it can be visualized on the preview surfaces (they must be enabled). The nugget is visualized on a continuous scale from 0 to the highest (negative) nugget value by transition of blue to red color, respectively. As of current Piper version (1.0.2), there is no visualization of the numerical values of the scale, only the highest nugget is written in the console. If decimation was performed, points that have been decimated obviously have no nugget, so they are assigned white color.
 - <b>Intermediate target selection:</b> In some workflow, it will be better to use only one of the intermediate targets to transform the model. Either one can be disabled using the check boxes on the bottom of the tool window.
 .
 	
@@ -153,7 +133,8 @@ Although some artifacts of the deformation can be mitigated by using the aforeme
  When domains are used for kriging, control points are assigned to a domain that they are on or within. Control points that are outside all domains are assigned to domains that are closest to them. Note that in case of \ref secKrigingIntermediates, this assignement is applied only to the control points of intermediate targets, the intermediate targets themselves are created without domain decomposition.\n
  This option can be turned off with a check box on the bottom of the tool window. If it is turned on and the required metadata are not present in the model, the option will be ignored and the transformation will be perfomed as if the option was turned off.
 
-\section secKrigingDisplay Display
-TODO?
+\subsection secKrigingDirect Direct Kriging
+The "direct" kriging does not use any preprocessing of the control points - the loaded control points are directly used to define the deformation. In case there is only a small amount of control points (relative to the number of the model's nodes), it will likely lead to some artifacts. For this reason, direct kriging should be used only for a dense network of control points or in conjuction with some model specific knowledge. For other cases, the \ref secKrigingIntermediates should be preferred.\n
+Note that even though the intermediate targets will not be used for Direct Kriging, one can still use the previews of intermediate targets to get a fast assessment of the effects of the deformation.
 
 */

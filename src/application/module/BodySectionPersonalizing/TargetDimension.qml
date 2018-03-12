@@ -160,14 +160,14 @@ ModuleToolWindow
         title: qsTr("Import target...")
         nameFilters: ["Target files (*.ptt)"]
         onAccepted:{
-            settings.recentAnthroTargetImportFolder = folder
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentAnthroTargetImportFolder = folder
             myBodySectionPersonalizing.loadTargetsFromFile(importTargetDialog.fileUrl)
         }
         onVisibleChanged:
         {
-            if(visible)
-                if(context.doFolderExist(settings.recentAnthroTargetImportFolder))
-                    folder = settings.recentAnthroTargetImportFolder
+            if(visible && context.doFolderExist(settings.recentAnthroTargetImportFolder))
+                folder = settings.recentAnthroTargetImportFolder
         }
     }
 

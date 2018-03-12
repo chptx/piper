@@ -93,7 +93,7 @@ ColumnLayout {
         }
         TableViewColumn {
             role: "NbRole"
-            title: "Nb"
+            title: "Count"
             movable: false
             resizable: false
         }

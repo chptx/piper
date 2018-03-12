@@ -197,8 +197,7 @@ namespace piper
 
                 srcCtrlPt->resize(reorderedSrcCtrlPt.size(), 3);
                 destCtrlPt->resize(reorderedTargetCtrlPt.size(), 3);
-                if (reorderedCtrlPtWeight.size() != 0)
-                    ctrlPtWeight->resize(reorderedCtrlPtWeight.size());
+                ctrlPtWeight->resize(reorderedCtrlPtWeight.size());
 
 #pragma omp parallel
                 {
@@ -227,7 +226,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
     }
@@ -244,19 +243,19 @@ namespace piper
                     ctrlPtWeight->resize(piperCtrlPtWeight.size());
 
 #pragma omp parallel
-                {
+            {
 #pragma omp for schedule(dynamic)
-                    for (int i = 0; i < piperSrcCtrlPt.size(); ++i){
-                        (*srcCtrlPt)(i, 0) = piperSrcCtrlPt[i](0);
-                        (*srcCtrlPt)(i, 1) = piperSrcCtrlPt[i](1);
-                        (*srcCtrlPt)(i, 2) = piperSrcCtrlPt[i](2);
-                    }
+                for (int i = 0; i < piperSrcCtrlPt.size(); ++i){
+                    (*srcCtrlPt)(i, 0) = piperSrcCtrlPt[i](0);
+                    (*srcCtrlPt)(i, 1) = piperSrcCtrlPt[i](1);
+                    (*srcCtrlPt)(i, 2) = piperSrcCtrlPt[i](2);
+                }
 #pragma omp for schedule(dynamic)
-                    for (int i = 0; i < piperTargetCtrlPt.size(); ++i){
-                        (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i](0);
-                        (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i](1);
-                        (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i](2);
-                    }
+                for (int i = 0; i < piperTargetCtrlPt.size(); ++i){
+                    (*destCtrlPt)(i, 0) = piperTargetCtrlPt[i](0);
+                    (*destCtrlPt)(i, 1) = piperTargetCtrlPt[i](1);
+                    (*destCtrlPt)(i, 2) = piperTargetCtrlPt[i](2);
+                }
 #pragma omp for schedule(dynamic)
                     for (int i = 0; i < piperCtrlPtWeight.size(); ++i){
                         (*ctrlPtWeight)(i) = piperCtrlPtWeight[i];
@@ -268,7 +267,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -363,7 +362,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
     }
@@ -472,7 +471,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcCtrlPt / destCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Control points not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -765,7 +764,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating ctrlPtWeights in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Nuggets not set - allocation of memory failed");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -779,7 +778,7 @@ namespace piper
     void KrigingPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double minDuplicationDist)
     {
         if (srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size() == 0){
-            std::string msg("Error, Source and Target ControlPoints number do not match or are empty, in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Error, Source and Target ControlPoints number do not match or are empty");
             throw std::runtime_error(msg.c_str());
         }
         try

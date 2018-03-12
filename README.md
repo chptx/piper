@@ -26,3 +26,10 @@ Installation
 ============
 
 See the install page of the PIPER wiki: https://gitlab.inria.fr/piper/application/wikis/installation
+
+Issues and discussion
+=====================
+
+Please post issues and items for discussion in the issue section: https://gitlab.inria.fr/piper/application/issues
+
+If it is the first time you post, it would be helpful if you could briefly introduce yourself and give a few words about what you are trying to do.

@@ -846,6 +846,7 @@ namespace piper
             if (m_deciUseHomogenous)
             {
                 m_infoLog("Decimating control points homogenously...");
+                // TODO - this should be computed as bounding box of the control points, not the mesh
                 m_hbm->fem().getFEModelVTK()->getVTKMesh()->ComputeBounds();
                 double *bounds = m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetBounds();
                 // set the size of the voxel by portion of width
@@ -859,8 +860,6 @@ namespace piper
                     // each voxel will contain only one node; this table will hash the IDs of those nodes as x + y * voxelsAlongX + z * voxelsAlongX * voxelsAlongY
                     size_t i = 0;
                     size_t s = m_intermUseBones ? m_bonesTransformed.size() : 0;
-                    std::cout << "maprejected size: " << mapRejected.size() << ", skin size = "
-                        << m_skinTransformed.size() << ", m_skinAndBonesPointsSrc = " << m_skinAndBonesPointsSrc->GetNumberOfPoints() << ", s = " << s << std::endl;
                     for (int v = 0; v < 2; v++) // do the decimation separately for skin and for bones
                     {
                         std::map<long, vtkIdType> voxels;

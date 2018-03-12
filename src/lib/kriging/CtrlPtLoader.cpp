@@ -28,41 +28,62 @@
 #include <sstream>
 
 namespace piper {
-namespace kriging {
+    namespace kriging {
 
-CtrlPtLoader::CtrlPtLoader(const std::string &filename){
-    _datavec.clear();
-
-    std::ifstream myFile;
-    myFile.open(filename);
-    if(!myFile.is_open()){
-        std::cerr<<" unable to open "<<filename<<std::endl;
-        return;
-    }
-    std::cerr<<" open "<<filename<<std::endl;
-  
-
-    double data;
-    std::string myString;
-    while(!myFile.eof())
-    {
-        getline(myFile, myString);
-        std::stringstream elem(myString.c_str());
-        while(elem >> data){
-            _datavec.push_back(data);
+        CtrlPtLoader::CtrlPtLoader(const std::string &filename)
+        {
+            if (!loadData(filename))
+                throw std::exception();
         }
+        
+        bool CtrlPtLoader::loadData(std::string const& filename)
+        {
+            _datavec.clear();
+
+            std::ifstream myFile;
+
+            try
+            {
+                myFile.open(filename);
+                if (!myFile.is_open()){
+                    std::cerr << " unable to open " << filename << std::endl;
+                    return false;
+                }
+
+                double data;
+                std::string myString;
+                noOfItemsPerLine = 0;
+                while (!myFile.eof())
+                {
+                    getline(myFile, myString);
+                    std::stringstream elem(myString.c_str());
+                    while (elem >> data){
+                        _datavec.push_back(data);
+                    }
+                    noOfItemsPerLine++;
+                }
+                // used just to determine format of the file - might be wrong if the file has empty lines or other garbage
+                noOfItemsPerLine = (int)(_datavec.size() / noOfItemsPerLine);
+
+                myFile.close();
+            }
+            catch (std::exception e)
+            {
+                std::cerr << " unable to open " << filename << std::endl;
+                _datavec.clear();
+                return false;
+            }
+            return true;
+        }
+
+        int CtrlPtLoader::getItemsPerLine()
+        {
+            return noOfItemsPerLine;
+        }
+
+        std::vector<double>& CtrlPtLoader::getData(){
+            return _datavec;
+        }
+
     }
-
-    myFile.close();
-    std::size_t toto = _datavec.size();
-    std::cerr<<" got "<<_datavec.size()<<std::endl;
-
-
-}
-
-std::vector<double>& CtrlPtLoader::getData(){
-    return _datavec;
-}
-
-}
 }

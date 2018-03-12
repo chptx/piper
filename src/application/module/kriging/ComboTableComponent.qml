@@ -23,11 +23,9 @@
 // Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 // 
 import QtQuick 2.3
-import QtQuick.Controls 1.2
-import QtQuick.Layouts 1.0
-import QtQuick.Dialogs 1.0
-
-
+import QtQuick.Controls 1.4
+import QtQuick.Layouts 1.1
+import QtQuick.Dialogs 1.2
 
 
 ColumnLayout {
@@ -80,7 +78,6 @@ ColumnLayout {
         anchors.top: myCombo.bottom
         anchors.bottom: myComboTable.bottom
         model: parent.internalTableModel
-        headerVisible: false
         selectionMode: SelectionMode.SingleSelection
         currentRow: parent.indexTable
         TableViewColumn {
@@ -91,11 +88,46 @@ ColumnLayout {
         }
         TableViewColumn {
             role: "NbRole"
-            title: "Nb"
+            title: "Count"
             movable: false
             resizable: false
         }
-
+        TableViewColumn {
+            title: "as_skin"
+            movable: false
+            resizable: true
+            width: 60 // enough for 0-1 number
+            delegate : TextField{
+                validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
+                textColor: acceptableInput ? "black" : "red"
+                onTextChanged: {
+                    if (acceptableInput)
+                    {
+                        myComboTable.setAsSkin(myTable.model.get(styleData.row), text)
+                        myTable.model.setData(styleData.row, styleData.column, text);
+                    }
+                }
+                Component.onCompleted: text = myTable.model.getAsSkin(styleData.row)
+            }
+        }
+        TableViewColumn {
+            title: "as_bones"
+            movable: false
+            resizable: true
+            width: 60 // enough for 0-1 number
+            delegate : TextField{
+                validator: DoubleValidator {bottom: 0; top:1; notation:DoubleValidator.ScientificNotation}
+                textColor: acceptableInput ? "black" : "red"
+                onTextChanged: {
+                    if (acceptableInput)
+                    {
+                        myComboTable.setAsBones(myTable.model.get(styleData.row), text)
+                        myTable.model.setData(styleData.row, styleData.column, text);
+                    }
+                }
+                Component.onCompleted: text = myTable.model.getAsBones(styleData.row)
+            }
+        }
         Menu {
             id: contextMenu
             MenuItem {

@@ -147,6 +147,18 @@ namespace piper {
             std::vector<double> &getAssociationBones();
             std::vector<double> const&getAssociationSkin() const;
             std::vector<double> const&getAssociationBones() const;
+            
+
+            /// <summary>
+            /// Association for the whole set.
+            /// This should be treated with lower priority than per-point associtaions ( getAssociationSkin() ), 
+            /// i.e. if .per-point association is defined, ignore this.
+            /// </summary>
+            /// <param name="association">One value applicable to whole set. NAN if it is not defined</param>
+            void setGlobalAssociationBones(double association);
+            void setGlobalAssociationSkin(double association);
+            double getAssociationSkinGlobal() const;
+            double getAssociationBonesGlobal() const;
 
         protected :
             virtual void doParseXml(tinyxml2::XMLElement* element);
@@ -155,7 +167,7 @@ namespace piper {
             bool getControlPointRoleString(std::string& iControlPointRole) const;
 
             std::vector<double> weightCont;
-            double globalWeight;
+            double globalWeight, globalAs_bones, globalAs_skin;
             std::vector<double> as_bones, as_skin;
             ControlPointRole ctrlPtRole;
     };    

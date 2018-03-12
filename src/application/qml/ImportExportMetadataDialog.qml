@@ -170,11 +170,12 @@ Dialog {
         nameFilters: ["Metadata files (*.pmr)"]
         onVisibleChanged:
         {
-            if(visible)
-                folder= settings.recentMetadataFolder;
+            if(visible && context.doFolderExist(settings.recentMetadataFolder))
+                folder = settings.recentMetadataFolder;
         }
         onAccepted: {
-            settings.recentMetadataFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentMetadataFolder = folder;
             metadataFileText.text = metadataExportDialog.fileUrl
             metadataFilePath = metadataExportDialog.fileUrl
         }
@@ -187,11 +188,12 @@ Dialog {
         nameFilters: ["Metadata files (*.pmr)"]
         onVisibleChanged:
         {
-            if(visible)
-                folder= settings.recentMetadataFolder;
+            if(visible && context.doFolderExist(settings.recentMetadataFolder))
+                folder = settings.recentMetadataFolder;
         }
         onAccepted: {
-            settings.recentMetadataFolder = folder;
+            if (!context.isUNCPath(folder)) // save only non-UNC paths, storing UNC paths leads to crashes due to qt bug, check https://bugreports.qt.io/browse/QTBUG-63710 if it has been resolved
+                settings.recentMetadataFolder = folder;
             metadataFileText.text = metadataImportDialog.fileUrl
             metadataFilePath = metadataImportDialog.fileUrl
         }

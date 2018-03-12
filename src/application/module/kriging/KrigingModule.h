@@ -37,21 +37,27 @@
 namespace piper {
 namespace kriging {
 
-    struct ModeItem {
-        ModeItem(QString const& name, size_t const& n) : m_name(name), m_nb(n){}
+    // default values for the as_skin/as_bones global parameters
+    static const double KRIGMODULE_DEF_AS_BONESGLOBAL = 1;
+    static const double KRIGMODULE_DEF_AS_SKINGLOBAL = 0;
+
+    struct ModeItemSource {
+        ModeItemSource(QString const& name, size_t const& n, double as_bones, double as_skin)
+            : m_name(name), m_nb(n), m_as_bones(as_bones), m_as_skin(as_skin) {}
         QString m_name;
         size_t m_nb;
+        double m_as_skin, m_as_bones;
     };
 
-    class ModelTableSimple : public QAbstractListModel
+    class ModelTableSource : public QAbstractListModel
     {
         Q_OBJECT
     public:
-        ModelTableSimple(QObject *parent = 0) : QAbstractListModel(parent) {}
-        ModelTableSimple(std::map<std::string, size_t> const& listnames, QObject *parent = 0);
+        ModelTableSource(QObject *parent = 0) : QAbstractListModel(parent) {}
+        ModelTableSource(std::map<std::string, ModeItemSource> const& listnames, QObject *parent = 0);
         //implement abstract method of QAbstractTableModel
-        QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
-        Q_INVOKABLE QString const get(int index) const { return items.at(index)->m_name; }
+        Q_INVOKABLE QVariant data(const QModelIndex &index, int role) const;
+        Q_INVOKABLE QString const get(int index) const { return items.at(index).m_name; }
         Q_INVOKABLE QVariant const get(QString const& value) const;
         int rowCount(const QModelIndex &parent) const;
         int columnCount(const QModelIndex &parent) const;
@@ -59,6 +65,8 @@ namespace kriging {
         enum Roles {
             NameRole = Qt::UserRole + 1,
             NbRole,
+            AsSkinRole,
+            AsBonesRole
         };
         bool setData(const QModelIndex &index, const QVariant &value, int role);
         Q_INVOKABLE bool setData(int row, int column, const QVariant value)
@@ -68,12 +76,15 @@ namespace kriging {
         }
         Qt::ItemFlags flags(const QModelIndex &index) const;
 
+        Q_INVOKABLE QVariant getAsSkin(const QVariant &index) const;
+        Q_INVOKABLE QVariant getAsBones(const QVariant &index) const;
 
-        void construct(std::map<std::string, size_t> const& listnames);
+
+        void construct(std::map<std::string, ModeItemSource> const& listnames);
 
         void clear();
         //private:
-        QList<ModeItem*> items;
+        QList<ModeItemSource> items;
     };
 
     struct ModeItemTarget {
@@ -131,7 +142,7 @@ namespace kriging {
         Q_OBJECT
             Q_PROPERTY(QString currentControlPoints READ currentControlPoints NOTIFY currentControlPointsSourceChanged)
             Q_PROPERTY(QStringList availableControlPoints READ availableControlPoints NOTIFY availableControlPointsChanged)
-            Q_PROPERTY(ModelTableSimple* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
+            Q_PROPERTY(ModelTableSource* controlPointsSource READ controlPointsSource NOTIFY controlPointsSourceChanged)
 
             Q_PROPERTY(QStringList currentListSourcePoints READ currentListSourcePoints NOTIFY currentListSourcePointsChanged)
 
@@ -152,7 +163,7 @@ namespace kriging {
 
         Q_INVOKABLE QString currentControlPoints() const;
         Q_INVOKABLE QStringList availableControlPoints() const;
-        Q_INVOKABLE ModelTableSimple* controlPointsSource() const;
+        Q_INVOKABLE ModelTableSource* controlPointsSource() const;
         Q_INVOKABLE void addControlPointsSource(QString const& name);
         Q_INVOKABLE void removeControlPointsSource(QString const& name);
         Q_INVOKABLE void setCurrentControlPointSource(QString const& name);
@@ -200,18 +211,19 @@ namespace kriging {
         Q_INVOKABLE void exportControlPointsTarget(QString const& controlPointName, QUrl const& filepath, bool exportIDs);
         void doGenerateTargetPoints(std::string const& scriptpath);
 
-        //Q_INVOKABLE void generateChidScalingTargetPoints();
-        //void doGenerateChidScalingTargetPoints();
+        Q_INVOKABLE void setAsSkinGlobal(QString const& name, QVariant const& value);
+        Q_INVOKABLE void setAsBonesGlobal(QString const& name, QVariant const& value);
         
         /// <summary>
-        /// Updates the highlighting of current source and target points - call after doing something that might change that.
-        /// Also calls Refresh on the display.
+        /// Builds the table data for filling the GUI component with current control points sets. 
+        /// The construction must be done withing the main thread -> use only these two methods triggered by appropriate signals.
         /// </summary>
-        void updateDisplayHighlights();
-
+        void reconstructSourceTable();
+        void reconstructTargetTable();
+        
         void doLoadCtrlPtSrc(std::string const& filename, std::string const& name);
         void doLoadTargetPoint(std::string const& filename, std::string const& name);
-        void setOperationSignals(bool initModuleGUI);
+        void setOperationSignals(bool initModuleGUI, bool sourcePointsTableUpdated);
 
 
     public slots:
@@ -234,8 +246,8 @@ namespace kriging {
     private:
         Kriging m_kriging;
         
-        ModelTableSimple* model_controlPointsSource;
-        std::map<std::string, size_t> m_controlPointsSource;
+        ModelTableSource* model_controlPointsSource;
+        std::map<std::string, ModeItemSource> m_controlPointsSource;
         std::string m_currentControlPointSource;
 
         ModelTableTarget* model_targetPoints;
@@ -252,14 +264,14 @@ namespace kriging {
         // loads the deformed control points from the kriging interface and create new set of control points that are the deformed ones
         void createDeformedCPs();
         void initModuleGUI();
-        void doInitModuleData(std::string const& initdate="none");
+        void exportControlPointsSource(std::string const& controlPointSource, QString const& filepath);
     };
 
 
 }
 } // namespace piper
 
-Q_DECLARE_METATYPE(piper::kriging::ModelTableSimple*)
+Q_DECLARE_METATYPE(piper::kriging::ModelTableSource*)
 Q_DECLARE_METATYPE(piper::kriging::ModelTableTarget*)
 
 
