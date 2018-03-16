@@ -69,8 +69,9 @@ public:
     Q_INVOKABLE void runAsynchronous();
 
     /// run the current script file with its current arguments
-    void run(QString scriptPath, QStringList args = QStringList());
-    Q_INVOKABLE void run();
+    /// returns true if the execution of the script was succesful, false otherwise    
+    bool run(QString scriptPath, QStringList args = QStringList());
+    Q_INVOKABLE bool run();
     bool success() const {return m_success;}
 
 signals:

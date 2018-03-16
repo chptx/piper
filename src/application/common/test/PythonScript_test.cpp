@@ -44,13 +44,13 @@ TEST(PythonScript_test, run_hbm) {
 
 TEST(PythonScript_test, run_scriptFileNotFound) {
     PythonScript script;
-    EXPECT_THROW(script.run("file_not_found.py"), std::runtime_error);
+    script.run("file_not_found.py");
     EXPECT_FALSE(script.success());
 }
 
 TEST(PythonScript_test, run_scriptInvalidSyntax) {
     PythonScript script;
-    EXPECT_THROW(script.run("PythonScript_03.py"), std::runtime_error);
+    script.run("PythonScript_03.py");
     EXPECT_FALSE(script.success());
 }
 

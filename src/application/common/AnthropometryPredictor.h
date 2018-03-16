@@ -106,7 +106,8 @@ signals:
     void computeFinished();
 
 private:
-    void setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks);
+    // uses share/python/scripting/exportLandmarks.py - returns false if this script failed
+    bool setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks);
     void setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile);
     void setupOctaveGetInfoProcess(piper::OctaveProcess* op, QUrl pathToRegressionFile);
     void prepareCSVfile(QString inputCSVFile, QStringList userInputArray, bool genLandmarks);

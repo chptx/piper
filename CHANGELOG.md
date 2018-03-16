@@ -16,6 +16,7 @@ Bug-fixes:
 - [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
 - [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
+- [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
 
 
 v1.0.2 - 12/2017

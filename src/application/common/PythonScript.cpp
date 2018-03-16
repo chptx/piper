@@ -65,35 +65,37 @@ QString PythonScript::description() const
     return description;
 }
 
-void PythonScript::run(QString scriptPath, QStringList args)
+bool PythonScript::run(QString scriptPath, QStringList args)
 {
     setPath(scriptPath); m_args = args;
-    run();
+    return run();
 }
 
 void PythonScript::runAsynchronous()
 {
-    void(*runScriptWrapper)(piper::PythonScript*, void (PythonScript::*)())
-        = &piper::wrapClassMethodCall<piper::PythonScript, void (PythonScript::*)()>;
+    void(*runScriptWrapper)(piper::PythonScript*, bool (PythonScript::*)())
+        = &piper::wrapClassMethodCall<piper::PythonScript, bool (PythonScript::*)()>;
 
     Context::instance().performAsynchronousOperation(
-        std::bind(runScriptWrapper, this, static_cast<void (PythonScript::*)()>(&PythonScript::run)),
+        std::bind(runScriptWrapper, this, static_cast<bool (PythonScript::*)()>(&PythonScript::run)),
         false, false, false, false, false);
 }
 
-void PythonScript::run()
+bool PythonScript::run()
 {
     if (!QFileInfo::exists(m_scriptPath)) {
         m_success = false;
-        throw std::runtime_error("PythonScript: file not found: "+m_scriptPath.toStdString());
+        pCritical() << ERRORMSG << "PythonScript: file not found: " << m_scriptPath.toStdString();
+        return m_success;
     }
     
     pInfo() << START << "running script at " << m_scriptPath << " - arguments (" << m_args.size() <<  "): " << m_args;
     m_success = (0 == piper::runPythonScript(m_scriptPath, m_args));
 
     if (!m_success)
-        throw std::runtime_error("PythonScript: error in script: "+m_scriptPath.toStdString());
+        pCritical() << ERRORMSG << "PythonScript: error in script: " << m_scriptPath.toStdString();
     pInfo() << DONE;
+    return m_success;
 }
 
 }

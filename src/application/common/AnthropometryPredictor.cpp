@@ -39,7 +39,7 @@
 
 namespace piper {
 
-    void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
+    bool AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
         if (genLandmarks) {
             PythonScript myscript;
@@ -48,11 +48,12 @@ namespace piper {
             argList.append(QString::fromStdString(tempDirectoryPath() + "/Anthro/HBM_landmarks.csv"));
             myscript.setPath(pythonscriptilfe);
             myscript.setArgs(argList);
-            myscript.run();
+            if (!myscript.run())
+                return false;
         }
         prepareCSVfile(inputCSVFile, userInputArray, genLandmarks);
         setupOctavePredictionProcess(op, inputCSVFile);
-
+        return true;
     }
 
     void AnthropometryPredictor::setupOctavePredictionProcess(piper::OctaveProcess* op, QString inputCSVFile) {
@@ -80,24 +81,29 @@ namespace piper {
 
     void AnthropometryPredictor::computePrediction(piper::OctaveProcess* op, QString inputCSVFile, QStringList userInputArray, bool genLandmarks)
     {
-        setupOctavePredictionProcess(op, inputCSVFile, userInputArray, genLandmarks);
-        try {
-            op->executeScript();
+        if (setupOctavePredictionProcess(op, inputCSVFile, userInputArray, genLandmarks))
+        {
+            try {
+                op->executeScript();
+            }
+            catch (std::exception const& e) {
+                pCritical() << "Anthropometry predictor: " << e.what();
+            }
+            pInfo() << DONE;
         }
-        catch (std::exception const& e) {
-            pCritical() << "Anthropometry predictor: " << e.what();
-        }
-        pInfo() << DONE;
+        // else the error message is printed inside the handler of the script that can fail
     }
 
     void AnthropometryPredictor::startPrediction(QString inputCSVFile, QStringList userInputArray, bool genLandmarks) {
-        setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputCSVFile, userInputArray, genLandmarks);
-        QFileInfo inputFromUserCsv(inputCSVFile);
-        if (inputFromUserCsv.exists()) {
-            connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
-            Context::instance().octaveProcess().startScript();
+        if (setupOctavePredictionProcess(Context::instance().octaveProcessPtr(), inputCSVFile, userInputArray, genLandmarks))
+        {
+            QFileInfo inputFromUserCsv(inputCSVFile);
+            if (inputFromUserCsv.exists()) {
+                connect(Context::instance().octaveProcessPtr(), SIGNAL(finished(int, QProcess::ExitStatus)), this, SLOT(onScriptFinished(int, QProcess::ExitStatus)), Qt::UniqueConnection);
+                Context::instance().octaveProcess().startScript();
+            }
         }
-
+        // else the error message is printed inside the handler of the script that can fail
     }
 
     void AnthropometryPredictor::onScriptFinished(int exitCode, QProcess::ExitStatus exitStatus) {
