@@ -162,11 +162,14 @@ namespace piper
         /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
         /// <param name="interpolateDisplacement">If set to <c>true</c>, displacement will be used as the quality to interpolate, otherwise position.</param>
         /// <param name="useDrift">If set to <c>true</c>, drift will be used during Kriging.</param>
+        /// <param name="boxesBuiltOverSource">Set this based on what points - <c>deformedMesh->GetPoints()</c> or <c>referencePoints</c> you used
+        /// for constructing the OBBNodes: if set to <c>true</c>, all selection querries will use referencePoints,
+        /// i.e. assume that the OBBNodes were built based on those. Otherwise selection querries will be done on the deformedMesh's points.</param>
         /// <param name="refMesh">Used only for debugging - can safely remain NULL in release code.</param>
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift,
+            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, bool boxesBuiltOverSource,
             vtkUnstructuredGrid *refMesh = NULL);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);

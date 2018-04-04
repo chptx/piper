@@ -974,15 +974,16 @@ namespace piper
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
         VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, vtkUnstructuredGrid *refMesh)
+        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, bool boxesBuiltOverSource,
+        vtkUnstructuredGrid *refMesh)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
         
         vtkSmartPointer<vtkSelectionTools> st = vtkSmartPointer<vtkSelectionTools>::New();
         vtkSmartPointer<vtkUnstructuredGrid> refPointsGrid = vtkSmartPointer<vtkUnstructuredGrid>::New();
-        refPointsGrid->SetPoints(referencePoints);
+        refPointsGrid->SetPoints(boxesBuiltOverSource ? referencePoints : deformedMesh->GetPoints());
         vtkSmartPointer<vtkBitArray> sel_nodes = vtkSelectionTools::ObtainSelectionArrayPoints(refPointsGrid, false);
-        st->AddInputData(refPointsGrid); // the original boxes are built over the reference points -> do selection in the split boxes over them as well
+        st->AddInputData(refPointsGrid);
         st->SetSelectionTargetType(SELECTION_TARGET::NODES);
 
         vtkSmartPointer<vtkBitArray> control_nodes = vtkSmartPointer<vtkBitArray>::New();

@@ -191,7 +191,7 @@ Dialog {
             id: pythonScriptArgsText
             Layout.fillWidth: true
             Layout.columnSpan: 2
-            placeholderText: "Script argments"
+            placeholderText: "Script arguments"
         }
     }
 

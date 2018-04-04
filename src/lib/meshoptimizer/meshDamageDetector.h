@@ -182,7 +182,20 @@ namespace piper {
 			boost::container::vector<int> damagedClusters; // IDs into the "clusters" vector of clusters that are damaged
             vtkSmartPointer<vtkDoubleArray> origNormals; // normals of the baseline mesh
 
+            /// <summary>
+            /// Traverse the mesh and assigns each element into exactly one cluster.
+            /// The clusters are stored in the "clusters" vector; each is a vector of element IDs.
+            /// Also adds a cell data array named IS_ON_CLUSTER_BOUND to the deformed model that contains
+            /// -1 for each element that is not on a boundary of its cluster and element ID of the neighbor
+            /// if it is on a boundary.
+            /// </summary>
 			void generateClusters();
+
+            /// <summary>
+            /// Analyzes the generated clusters and selects those that are damaged based on the damagedClusterSizeDef parameter.
+            /// The IDs of damaged clusters are stored in the damagedClusters vector.
+            /// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/VtkSelectionTools.h) scalar array.
+            /// </summary>
 			void identifyDamagedClusters();
 
 		};

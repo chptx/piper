@@ -83,7 +83,6 @@ ModuleToolWindow
                         if (myMeshoptimizingSurfSmooth)
                         {
     				        myMeshoptimizingSurfSmooth.setThreshold(qsTr("diAngleThreshold"), sliderValue)
-    				        myMeshoptimizingSurfSmooth.resetQualityStatus()
                         }	
 					}
                 } 
@@ -96,7 +95,6 @@ ModuleToolWindow
                         if (myMeshoptimizingSurfSmooth)
                         {
                             myMeshoptimizingSurfSmooth.setThreshold(qsTr("clusterSizePerc"), sliderValue)
-                            myMeshoptimizingSurfSmooth.resetQualityStatus()
                         }
                     }
                 } 

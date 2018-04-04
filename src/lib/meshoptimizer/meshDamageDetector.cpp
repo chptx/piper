@@ -213,13 +213,6 @@ namespace piper {
             }
 		}
 
-		/// <summary>
-		/// Traverse the mesh and assigns each element into exactly one cluster.
-		/// The clusters are stored in the "clusters" vector; each is a vector of element IDs.
-		/// Also adds a cell data array named IS_ON_CLUSTER_BOUND to the deformed model that contains
-		/// -1 for each element that is not on a boundary of its cluster and element ID of the neighbor
-		/// if it is on a boundary.
-		/// </summary>
 		void meshDamageDetector::generateClusters()
 		{
 			// check if models have normals, if not, compute them
@@ -346,11 +339,6 @@ namespace piper {
 			deformed->GetCellData()->AddArray(isBoundary);
 		}
 
-		/// <summary>
-		/// Analyzes the generated clusters and selects those that are damaged based on the damagedClusterSizeDef parameter.
-		/// The IDs of damaged clusters are stored in the damagedClusters vector.
-		/// Also marks the vertices and cells that are part of the damaged clusters using the SELECTED_PRIMITIVES (defined in hbm/VtkSelectionTools.h) scalar array.
-		/// </summary>
 		void meshDamageDetector::identifyDamagedClusters()
 		{
 			vtkSmartPointer<vtkIntArray> isBoundary = vtkIntArray::SafeDownCast(deformed->GetCellData()->GetArray(IS_ON_CLUSTER_BOUND));
@@ -445,9 +433,6 @@ namespace piper {
 
             vtkSmartPointer<vtkBitArray> selectedCells = piper::hbm::vtkSelectionTools::ObtainSelectionArrayCells(deformed, false);
 
-			std::cout << "no Of clusters: " << clusters.size() << ", damaged clusters: "
-				<< damagedClusters.size() << ", noOfCells: " << deformed->GetNumberOfCells() << std::endl;
-
 			// remove the now empty clusters (remnants of the one that were merged) and reindex them correctly in the damagedClusters vector
 			int indexChange = 0;
 			for (int currClIndex = 0; currClIndex  < damagedClusters.size(); currClIndex++) // for each damaged cluster
@@ -468,8 +453,6 @@ namespace piper {
 							IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
 				}
 			}
-
-			std::cout << "no Of damaged clusters after merge: " << damagedClusters.size() << std::endl;
 		}
 
 // The following code region is an almost exact copy of a VTK library source code "vtkWindowedSincPolyDataFilter.cxx", with only several small changes.

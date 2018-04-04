@@ -1083,7 +1083,7 @@ namespace piper
             m_infoLog(s.str());
 
             m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                controlNodeCandidates, fixedNodes, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, trgt);
+                controlNodeCandidates, fixedNodes, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, true, trgt);
         }
         else
         {
@@ -1132,7 +1132,7 @@ namespace piper
                 s.str("");
 
                 m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                    controlNodeCandidates, fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, trgt);
+                    controlNodeCandidates, fixNodesDomain, ctrlPtWeight, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, true, trgt);
 #if PIPER_DOMAIN_DECOMP_DEBUGVIS
 #if PIPER_DOMAIN_DECOMP_DEBUGVIStargetMeshes
                 vtkSmartPointer<vtkRenderer> renderer =
@@ -1393,7 +1393,7 @@ namespace piper
                     m_infoLog(s.str());
 
                     m_krigingEuclidBones.applyDeformationInABox(domTrgt, domRefPoints,
-                        domCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, domTrgt);
+                        domCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, true, domTrgt);
                     // write the results into the global target buffer 
                     if (transCPs)
                     {
@@ -1442,7 +1442,7 @@ namespace piper
                 s << "Applying direct kriging using  " << controlNodeCandidates.size() << " control points after decimation...";
                 m_infoLog(s.str());
                 m_krigingEuclidBones.applyDeformationInABox(trgt, referencePoints,
-                    controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift,
+                    controlNodeCandidates, fixNodes, concatNuggets, OBBNodes, false, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, true,
                     sourceModel);
 
                 double point[3];
