@@ -126,7 +126,7 @@ namespace piper {
                 void parseOnlyNonMeshComponent();
 
 
-                void freeRessources();
+                void freeResources();
 
                 fileRessourceParse& getFileRessourceParse();
                 fileRessourceUpdate& getFileRessourceUpdate();
