@@ -21,7 +21,7 @@
 * Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
 *                                                                              *
 *******************************************************************************/
-#include "hbm/HumanBodyModel.h"
+
 #include "kriging/KrigingPiperInterface.h"
 #include <vtkMath.h>
 
@@ -29,7 +29,9 @@
 
 #include "gtest/gtest.h"
 
-#define PIPER_TRANS_TEST_ALLOWFILEWRITE 0 // turn on to allow the results of transformation test to be writte to files; make sure to modify the output paths to suit you (in code; search for this macro...)
+// both of the following macros should be turned off in publicly distributed code, i.e. turn them off before pushing the code to the master branch of Piper git repository
+// they are used for tests made for comparison of different Kriging settings rather then automated software tests or can be used to get data for designing more automated tests
+#define PIPER_TRANS_TEST_ALLOWFILEWRITE 0 // turn on to allow the results of transformation test to be written to files; make sure to modify the output paths to suit you (in code; search for this macro...)
 #define PIPER_TRANS_TEST_DEBUGVIS 0 // debug visualization for transformation tests
 #if PIPER_TRANS_TEST_DEBUGVIS
 #include <vtkOpenGLActor.h>
@@ -153,7 +155,7 @@ int evaluateMeshNegVolumes(vtkSmartPointer<vtkUnstructuredGrid> mesh)
 {
     vtkSmartPointer<vtkMeshQuality> qual = vtkSmartPointer<vtkMeshQuality>::New();
     qual->SetInputData(mesh);
-    qual->SetHexQualityMeasureToScaledJacobian();
+    qual->SetHexQualityMeasureToVolume();
     qual->Update();
     vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(qual->GetOutput()->GetCellData()->GetArray("Quality"));
     int nNeg = 0;
@@ -166,6 +168,26 @@ int evaluateMeshNegVolumes(vtkSmartPointer<vtkUnstructuredGrid> mesh)
     return nNeg;
 }
 
+// for debugging / generating test data only
+void writeScaledJacobian(vtkSmartPointer<vtkUnstructuredGrid> mesh, std::string outputFilePath)
+{
+    vtkSmartPointer<vtkMeshQuality> qual = vtkSmartPointer<vtkMeshQuality>::New();
+    qual->SetInputData(mesh);
+    qual->SetHexQualityMeasureToScaledJacobian();
+    qual->Update();
+    vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(qual->GetOutput()->GetCellData()->GetArray("Quality"));
+    int nNeg = 0;
+    ofstream f;
+    f.open(outputFilePath);
+    for (vtkIdType i = 0; i < quality->GetNumberOfTuples(); i++)
+    {
+        f << quality->GetValue(i) << "\n";
+    }
+    f.flush();
+    f.close();
+}
+
+// for debugging / generating test data only
 void meshDisplacementMap(vtkSmartPointer<vtkPoints> reference, vtkSmartPointer<vtkPoints> transformed, std::string filepath)
 {
     std::map < vtkIdType, std::pair<double, double>> histogramDx, histogramDy, histogramDz; // displacements of each node coupled with their distance to the center
@@ -187,6 +209,28 @@ void meshDisplacementMap(vtkSmartPointer<vtkPoints> reference, vtkSmartPointer<v
     histogramFile.close();
 }
 
+// this functions is used with several test scenarios to check mesh quality after transformation using scaled jacobian
+// the test is passed if the mesh quality is similar or better than what was measured before
+// this means it will notify us if some change in the kriging code leads to worse meshes, but will not necessarily tell us when a given method is better
+void testMeshQuality(vtkSmartPointer<vtkUnstructuredGrid> mesh, double expAvg, double expMin)
+{
+    vtkSmartPointer<vtkMeshQuality> qual = vtkSmartPointer<vtkMeshQuality>::New();
+    qual->SetInputData(mesh);
+    qual->SetHexQualityMeasureToScaledJacobian();
+    qual->Update();
+    vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(qual->GetOutput()->GetCellData()->GetArray("Quality"));
+    double avg = 0, min = std::numeric_limits<double>::max();
+    for (vtkIdType i = 0; i < quality->GetNumberOfTuples(); i++)
+    {
+        double val = quality->GetValue(i);
+        if (val < min) min = val;
+        avg += val;
+    }
+    avg /= quality->GetNumberOfTuples();
+    // expect the same or better results to pass the test
+    EXPECT_GE(avg, expAvg);
+    EXPECT_GE(min, expMin);
+}
 
 TEST(Kriging_test, hollowCylinderTransformation){
     vtkIdType nEleHeight = 20;
@@ -391,10 +435,11 @@ TEST(Kriging_test, hollowCylinderTransformation){
     for (Coord &c : output)
         pointsTransformed->InsertNextPoint(c[0], c[1], c[2]);
     cylinder->SetPoints(pointsTransformed);
-
+    testMeshQuality(cylinder, 0.9, 0.65);
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
 #if PIPER_TRANS_TEST_ALLOWFILEWRITE
-    meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST1.csv");.
+    //meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST1.csv"); .
+    writeScaledJacobian(cylinder, "D:\\kriging_test_1.csv");
 #endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
@@ -501,9 +546,11 @@ TEST(Kriging_test, hollowCylinderTransformation){
         pointsTransformed->SetPoint(id++, c[0], c[1], c[2]);
     cylinder->SetPoints(pointsTransformed);
 
+    testMeshQuality(cylinder, 0.85, -0.9);
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
 #if PIPER_TRANS_TEST_ALLOWFILEWRITE
-    meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST2.csv");
+    writeScaledJacobian(cylinder, "D:\\kriging_test_2.csv");
+    //meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST2.csv");
 #endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
@@ -611,9 +658,12 @@ TEST(Kriging_test, hollowCylinderTransformation){
         pointsTransformed->SetPoint(id++, c[0], c[1], c[2]);
     cylinder->SetPoints(pointsTransformed);
 
+    testMeshQuality(cylinder, 0.95, 0.95);
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
 #if PIPER_TRANS_TEST_ALLOWFILEWRITE
-    meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST3.csv");
+    //meshDisplacementMap(points, pointsTransformed, "D:\\cylinder-TEST3.csv");
+
+    writeScaledJacobian(cylinder, "D:\\kriging_test_3.csv");
 #endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
@@ -870,7 +920,7 @@ TEST(Kriging_test, UShapeTransformation){
 #endif
     
     KrigingPiperInterface kriging;
-    kriging.setControlPoints(source, target, 0, false, true);
+    kriging.setControlPoints(source, target, 0, true, false);
     kriging.compute();
     VCoord cylinderCoords, output;
     for (vtkIdType i = 0; i < points->GetNumberOfPoints(); i++)
@@ -882,9 +932,12 @@ TEST(Kriging_test, UShapeTransformation){
         pointsTransformed->InsertNextPoint(c[0], c[1], c[2]);
     cylinder->SetPoints(pointsTransformed);
 
+    testMeshQuality(cylinder, 0.9, 0.8);
     EXPECT_EQ(0, evaluateMeshNegVolumes(cylinder));
 #if PIPER_TRANS_TEST_ALLOWFILEWRITE
-    meshDisplacementMap(points, pointsTransformed, "D:\\UShape-TEST1.csv");
+
+    writeScaledJacobian(cylinder, "D:\\kriging_test_4.csv");
+    //meshDisplacementMap(points, pointsTransformed, "D:\\UShape-TEST1.csv");
 #endif
 #if PIPER_TRANS_TEST_DEBUGVIS
     renderer = vtkSmartPointer<vtkRenderer>::New();
