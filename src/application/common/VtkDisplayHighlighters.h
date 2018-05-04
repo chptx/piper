@@ -53,7 +53,6 @@
 #include <vtkAxesActor.h>
 #include <vtkColor.h>
 #include <lib/hbm/Node.h>
-#include <vtkPointSet.h>
 
 #include <memory>
 

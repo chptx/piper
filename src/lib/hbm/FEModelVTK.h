@@ -44,7 +44,6 @@
 #include <vtkUnstructuredGrid.h>
 #include <vtkSmartPointer.h>
 #include <vtkPolyData.h>
-#include <vtkPoints.h>
 
 
 // the name of the scalar array that contains the computed element quality
@@ -275,7 +274,7 @@ namespace piper
 			void generateFEmodelNodes(FEModel& femodel);
 
             /// <summary>
-            ///  Writes the quality values of the whole mesh in an excell file.
+            ///  Writes the quality values of the whole mesh in an excel file.
             /// </summary>
             /// <param name="filename">Path to the file we want to create with this function</param>
             /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>

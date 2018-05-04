@@ -1049,6 +1049,7 @@ public:
 
         /// <summary>
         /// Unblocks the rendering of the current render window.
+        /// If a Refresh was requested while rendering was blocked, this will also call Refresh().
         /// </summary>
         void UnblockRendering();
 
@@ -1074,7 +1075,7 @@ public:
         bool useParallelProjection = true; // type of projection currently used by the default renderer, false for perspective, true for parallel
         bool renderEdges = false; // if set to true, edges of cells will be rendered as visible
         bool renderNormals = false; // if set to true, normals of cells will be rendered
-        bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread
+        bool refreshRequested = false; // to postpone refresh if rendering is currently blocked (due to computations being done in not-main thread)
         int blankLevel = 0; // counter of how many blank operations were made - to enable unblanking one by one
         vtkSmartPointer<vtkEventQtSlotConnect> mConnect;
         vtkSmartPointer<vtkPlane> globalClipPlane; // when global clipping is enabled, this clipping plane will be applied to all actors

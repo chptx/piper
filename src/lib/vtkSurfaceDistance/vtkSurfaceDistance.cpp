@@ -785,7 +785,7 @@ void vtkSurfaceDistance::PrintSelf(ostream& os, vtkIndent indent)
             << "# of points with non-zero distance to themselves: " << nonzero << std::endl
             << "# of non-positive distances (for distinct points): " << posi << std::endl
             << "# of assymetric distances: " << asymm << std::endl;
-        if (DistanceMatrix->cols() < 300)
+        if (DistanceMatrix->cols() < 200)
             os << "# of triangle inequality violations: " << tri << std::endl;
         else
             os << "# of triangle inequality violations was not checked - the number of points is too high, it would take long."<< std::endl;

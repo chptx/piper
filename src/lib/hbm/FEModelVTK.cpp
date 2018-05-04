@@ -24,24 +24,19 @@
 * Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
 *                                                                              *
 *******************************************************************************/
-#include "FEModelVTK.h"
-#include "VtkSelectionTools.h"
-#include "vtkFloatArray.h"
-#include "vtkPoints.h"
-#include "vtkCellType.h"
-#include "vtkCellArray.h"
-#include <vtkLongLongArray.h>
-#include "vtkXMLUnstructuredGridWriter.h"
-#include "vtkXMLUnstructuredGridReader.h"
-#include "vtkPointData.h"
-#include "vtkCell.h"
+
 #include "FEModel.h"
+#include "VtkSelectionTools.h"
 #include "anatomyDB/query.h"
 
+#include <vtkFloatArray.h>
+#include <vtkXMLUnstructuredGridWriter.h>
+#include <vtkXMLUnstructuredGridReader.h>
+#include <vtkPointData.h>
 #include <vtkSignedCharArray.h>
 #include <vtkDoubleArray.h>
+#include <vtkLongLongArray.h>
 
-#include <vector>
 #include <vtkMeshQuality.h>
 
 #include <boost/filesystem.hpp>
@@ -91,7 +86,6 @@ namespace piper {
             m_mesh2Drep = NULL;
             m_skin = NULL;
         }
-
         
         void FEModelVTK::read(std::string const& filename) {
             vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
@@ -713,12 +707,6 @@ namespace piper {
             return (*it).second;  // else return the entity
         }
 
-        /// <summary>
-        /// Gets the list of node IDs of nodes that a given entity is made of.
-        /// </summary>
-        /// <param name="name">The name of the entity.</param>
-        /// <param name="entityNodes">List of node IDs the entity is made of, i.e. nodes that are used by the elements of this entity. These indices
-        /// point to the array you can obtain by calling getPoints on your entity.</param>
         void FEModelVTK::getEntityNodesIDs(std::string name, VId &entityNodes)
         {
             entityNodes.clear();
@@ -1047,12 +1035,6 @@ namespace piper {
 			return (*it).second;  // else return the genericMetadata
 		}
 
-		/// <summary>
-		/// Gets the list of node IDs of nodes that a given genericMetadata is made of.
-		/// </summary>
-		/// <param name="name">The name of the genericMetadata.</param>
-		/// <param name="genericMetadataNodes">List of node IDs the genericMetadata is made of, i.e. nodes that are used by the elements of this genericMetadata. These indices
-		/// point to the array you can obtain by calling getPoints on your genericMetadata.</param>
 		void FEModelVTK::getGenericMetadataNodesIDs(std::string name, VId &genericMetadataNodes)
 		{
 			genericMetadataNodes.clear();
@@ -1078,10 +1060,6 @@ namespace piper {
 			return mesh;
 		}
 
-		/// <summary>
-		/// Converts a single selected genericMetadata of one FEModel to a vtk representation. 
-		/// The only difference between this and addEnitityMesh is that it already assumes that m_fem->setMeshDef_INDEX() has already been called.
-		/// </summary>
 		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes)
 		{
 			//Get the elements for an GenericMetadata
@@ -1278,11 +1256,6 @@ namespace piper {
             qualityArray->Modified();
         }
 
-        /// <summary>
-        ///  Writes the quality values of what's in the scene in a excell file
-        /// </summary>
-        /// <param name="filename">Path to the file we want to create with this function</param>
-        /// <param name="indexMetricUsed">The index of the metric function used to compute this quality</param>
         void FEModelVTK::writeEntitiesQualityIntoFile(std::string const& filename, int indexMetricUsed)
         {
 
