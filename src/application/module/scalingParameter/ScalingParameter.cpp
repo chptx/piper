@@ -50,6 +50,11 @@ TableParameterModel::TableParameterModel(std::map<std::string, std::vector<doubl
 	construct( listnames);
 }
 
+TableParameterModel::~TableParameterModel()
+{
+    clear();
+}
+
 int TableParameterModel::columnCount(const QModelIndex &parent) const {
     Q_UNUSED(parent);
     return 2;
@@ -91,6 +96,8 @@ bool TableParameterModel::setData(const QModelIndex &index, const QVariant &valu
 }
 
 void TableParameterModel::construct( std::map<std::string, std::vector<double>> mapvalues) {
+    for (auto item : items)
+        delete item;
 	items.clear();
     m_mapvalues = mapvalues;
     this->beginResetModel();
@@ -108,6 +115,8 @@ Qt::ItemFlags TableParameterModel::flags(const QModelIndex &index) const {
 }
 
 void TableParameterModel::clear() {
+    for (auto item : items)
+        delete item;
 	items.clear();
 	this->beginResetModel();
 	this->endResetModel();
@@ -119,6 +128,11 @@ ScalingParameter::ScalingParameter(): m_tablemodel( new TableParameterModel( ))
     connect(&Context::instance(), &Context::modelChanged, this, &ScalingParameter::doInitscaling);
 
     doInitscaling();
+}
+
+ScalingParameter::~ScalingParameter()
+{
+    delete m_tablemodel;
 }
 
 void ScalingParameter::doInitscaling()

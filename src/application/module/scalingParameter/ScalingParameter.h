@@ -48,6 +48,7 @@ class TableParameterModel : public QAbstractListModel
 public:
 	TableParameterModel( QObject *parent = 0): QAbstractListModel (parent) {}
     TableParameterModel(std::map<std::string, std::vector<double>>& listnames, QObject *parent = 0);
+    ~TableParameterModel();
 	//implement abstract method of QAbstractTableModel
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const;
     int rowCount(const QModelIndex &parent) const;
@@ -81,6 +82,7 @@ class ScalingParameter : public QObject
         Q_PROPERTY(TableParameterModel* m_tablemodel READ getModel NOTIFY modelChanged)
 public:
     ScalingParameter();
+    ~ScalingParameter();
 	Q_INVOKABLE TableParameterModel* getModel( ) ;
     
     //Q_INVOKABLE void applyScaling();
