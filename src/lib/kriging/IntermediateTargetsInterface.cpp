@@ -846,9 +846,34 @@ namespace piper
             if (m_deciUseHomogenous)
             {
                 m_infoLog("Decimating control points homogenously...");
-                // TODO - this should be computed as bounding box of the control points, not the mesh
-                m_hbm->fem().getFEModelVTK()->getVTKMesh()->ComputeBounds();
-                double *bounds = m_hbm->fem().getFEModelVTK()->getVTKMesh()->GetBounds();
+                // compute bounds of the control points that are supposed to be used
+                double bounds[6];
+                bounds[0] = std::numeric_limits<double>::max();
+                bounds[1] = std::numeric_limits<double>::min();
+                bounds[2] = std::numeric_limits<double>::max();
+                bounds[3] = std::numeric_limits<double>::min();
+                bounds[4] = std::numeric_limits<double>::max();
+                bounds[5] = std::numeric_limits<double>::min();
+                size_t i = 0;
+                size_t s = m_intermUseBones ? m_bonesTransformed.size() : 0;
+                double curPoint[3];
+                for (int v = 0; v < 2; v++) // one for skin, one for bones
+                {
+                    for (; i < s; i++)
+                    {
+                        if (!mapRejected[i])
+                        {
+                            m_skinAndBonesPointsSrc->GetPoint(i, curPoint);
+                            if (curPoint[0] < bounds[0]) bounds[0] = curPoint[0];
+                            if (curPoint[0] > bounds[1]) bounds[1] = curPoint[0];
+                            if (curPoint[1] < bounds[2]) bounds[2] = curPoint[1];
+                            if (curPoint[1] > bounds[3]) bounds[3] = curPoint[1];
+                            if (curPoint[2] < bounds[4]) bounds[4] = curPoint[2];
+                            if (curPoint[2] > bounds[5]) bounds[5] = curPoint[2];
+                        }
+                    }
+                    s += m_intermUseSkin ? m_skinTransformed.size() : 0;
+                }
                 // set the size of the voxel by portion of width
                 double xRange = bounds[1] - bounds[0];
                 double yRange = bounds[3] - bounds[2];
@@ -856,12 +881,12 @@ namespace piper
                 if (voxelSize > 0)
                 {
                     int voxelsAlongY = (int)(yRange / voxelSize);
-                    double curPoint[3], prevPoint[3], center[3];
-                    // each voxel will contain only one node; this table will hash the IDs of those nodes as x + y * voxelsAlongX + z * voxelsAlongX * voxelsAlongY
-                    size_t i = 0;
-                    size_t s = m_intermUseBones ? m_bonesTransformed.size() : 0;
+                    double prevPoint[3], center[3];
+                    s = m_intermUseBones ? m_bonesTransformed.size() : 0;
+                    i = 0;
                     for (int v = 0; v < 2; v++) // do the decimation separately for skin and for bones
                     {
+                        // each voxel will contain only one node; this table will hash the IDs of those nodes as x + y * voxelsAlongX + z * voxelsAlongX * voxelsAlongY
                         std::map<long, vtkIdType> voxels;
                         for (; i < s; i++)
                         {
@@ -881,8 +906,8 @@ namespace piper
                                     center[0] = x * voxelSize + voxelSize / 2;
                                     center[1] = y * voxelSize + voxelSize / 2;
                                     center[2] = z * voxelSize + voxelSize / 2;
-                                    double prevDist = vtkMath::Distance2BetweenPoints(prevPoint, center);
-                                    if (prevDist > vtkMath::Distance2BetweenPoints(curPoint, center)) // if curPoint is closer to center, keep it and decimate the previous point
+                                    // if curPoint is closer to center, keep it and decimate the previous point
+                                    if (vtkMath::Distance2BetweenPoints(prevPoint, center) > vtkMath::Distance2BetweenPoints(curPoint, center)) 
                                     {
                                         voxels[hash] = i;
                                         mapRejected[prev->second] = true;
@@ -1258,7 +1283,10 @@ namespace piper
                 m_mainDomain.CPLocatorSource->BuildLocator();
             }
             m_intermUseBones = true; // a bit of a hack - the homogenous decimation code looks for this to decide whether the bone points should be used
+            time_t start = clock();
             decimateCtrlPoints();
+            time_t end = clock();
+            std::cout << "decimation time: " << ((double)(end - start) / CLOCKS_PER_SEC) << std::endl;
             m_intermUseDomains = backupDomains;
             vtkSmartPointer<vtkPoints> trgtPoints = vtkSmartPointer<vtkPoints>::New();
             vtkSmartPointer<vtkPoints> referencePoints = vtkSmartPointer<vtkPoints>::New();
