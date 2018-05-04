@@ -77,17 +77,14 @@ ModuleToolWindow
             GridLayout
             {
                 id: krigingOptions
-                anchors.left : parent.left
-                anchors.leftMargin : 10
-                anchors.rightMargin : 10
-                anchors.right : parent.right
+                Layout.fillWidth: true
 
                 CheckBox
                 {
                     Layout.row: 0
                     Layout.columnSpan : 2
                     id: checkboxSkinNuggetByDistance
-                    text : qsTr("Compute nuggets of skin control points based on distance to bones")                 
+                    text : qsTr("Set nuggets of skin control points based on distance to bones")                 
                     onCheckedChanged : 
                     {
                         internalSkinNodeNuggetInput.enabled = !checked
@@ -156,16 +153,8 @@ ModuleToolWindow
     	        }
                 CheckBox
                 {
-                    Layout.row: 3
-                    Layout.columnSpan : 2
-                    id: useProgressiveKriging
-                    text : qsTr("Use progressive kriging\n(If a node is affected by more than one box, its final position after kriging by one box will be used as input for the next kriging.\nIf not checked, the initial position will be the same for all boxes and final position will be set as an average of the computed positions)")                 
-                    onClicked :  myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), checked)
-                }
-                CheckBox
-                {
                     id: checkboxVisualizeBoxes       
-                    Layout.row: 4
+                    Layout.row: 3
                     Layout.columnSpan : 2  
                     checked : true
                     text: "See selection boxes"         
@@ -202,8 +191,6 @@ ModuleToolWindow
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForSkin"), -100)
         internalBoneNodeNuggetInput.text = qsTr("0")
         myMeshoptimizingSurfSmooth.setSmoothOptionDouble(qsTr("nuggetForBones"), 0)
-        useProgressiveKriging.checked = true
-        myMeshoptimizingSurfSmooth.setSmoothOptionBool(qsTr("useProgressiveBoxKriging"), true)
         adjustWindowSizeToContent();
         Connections
         {

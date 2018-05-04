@@ -974,7 +974,7 @@ namespace piper
 
     void KrigingPiperInterface::applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
         VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight, boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-        bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, bool boxesBuiltOverSource,
+        unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, bool boxesBuiltOverSource,
         vtkUnstructuredGrid *refMesh)
     {
         std::sort(controlNodesCandidates.begin(), controlNodesCandidates.end());
@@ -1418,19 +1418,11 @@ namespace piper
                     sel_nodes, control_nodes, ctrlPtWeight, interpolateDisplacement, useDrift))
                 {
                     // if it was performed (there were enough points/control nodes), increment the times the selected points were modified
-                    // or write the new points to the mesh in case of progressive mode being active
                     for (vtkIdType ctrlIter = 0; ctrlIter < sel_nodes->GetNumberOfTuples(); ctrlIter++)
                     {
                         if (sel_nodes->GetValue(ctrlIter) == IS_PRIMITIVE_SELECTED)
                         {
-                            if (useProgressiveKriging)
-                            {
-                                // write the results now - progressive smoothing
-                                deformedMesh->GetPoints()->SetPoint(ctrlIter, result->GetPoint(ctrlIter));
-                                result->SetPoint(ctrlIter, 0, 0, 0);
-                            }
-                            else
-                                timesModified->SetValue(ctrlIter, timesModified->GetValue(ctrlIter) + 1);
+                            timesModified->SetValue(ctrlIter, timesModified->GetValue(ctrlIter) + 1);
                         }
                     }
                 }
@@ -1448,19 +1440,17 @@ namespace piper
                 << "Kriging total: " << (krigingTime / (double)CLOCKS_PER_SEC) << "s" << std::endl;
 #endif
         }
-        if (!useProgressiveKriging)
+
+        // write the cummulative results
+        for (vtkIdType i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
         {
-            // write the cummulative results
-            for (vtkIdType i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
+            if (timesModified->GetValue(i)) // in case of non-zero timesModified, make an average of the new values, otherwise keep the original ones
             {
-                if (timesModified->GetValue(i)) // in case of non-zero timesModified, make an average of the new values, otherwise keep the original ones
-                {
-                    double *point = result->GetPoint(i);
-                    deformedMesh->GetPoints()->SetPoint(i,
-                        point[0] / timesModified->GetValue(i),
-                        point[1] / timesModified->GetValue(i),
-                        point[2] / timesModified->GetValue(i));
-                }
+                double *point = result->GetPoint(i);
+                deformedMesh->GetPoints()->SetPoint(i,
+                    point[0] / timesModified->GetValue(i),
+                    point[1] / timesModified->GetValue(i),
+                    point[2] / timesModified->GetValue(i));
             }
         }
 #if PIPER_KRIG_BOXES_DEBUGVIS

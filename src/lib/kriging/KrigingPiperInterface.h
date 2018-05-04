@@ -151,15 +151,12 @@ namespace piper
         /// <param name="ctrlPtWeight">The nuggets for ALL the points in the mesh. Of course, only those that are used as control points will be used,
         /// but it is not know beforehand exactly what points will end up being used (it can change based on the chosen "spliting policy" of the boxes),
         /// so define them for all the points.</param>
-        /// <param name="OBBNodes">A set of oriented bounding boxes inside which to smooth the transformation using kriging.</param>
-        /// <param name="useProgressiveKriging">If a node is contained in more boxes, kriging of each box will assign new position to that node. This means multiple values
-        /// for one point. The available solution is either progressive handling - this variable set to <c>true</c> - or cummulative (this variable set to <c>false</c>).
-        /// Progressive handling = position computed in one box will be used as the target for the next box.
-        /// Cummulative = target is always the same, results are cummulated and in the end, after all boxes are processed, averaged.
+        /// <param name="OBBNodes">A set of oriented bounding boxes inside which to do the transformation using kriging.</param>
         /// <param name="splitBoxThresholdCP">Maximum amount of control points per box (box will be split if it has more).</param>
         /// <param name="splitBoxOverlap">Percentage of the box that will be moved towards the other box when the box are split,
         /// making them overlap. This is done for both boxes, so e.g. overlap = 0.1 will cause box A to shift 10% of its size towards box B,
-        /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.</param>
+        /// but also box B towards box A, resulting in 20% of the volume being shared => overlap 0.5 will result in a 100% overlap.
+        /// If the boxes are overlapping, resulting positiongs for points inside the overlap are averaged.</param>
         /// <param name="interpolateDisplacement">If set to <c>true</c>, displacement will be used as the quality to interpolate, otherwise position.</param>
         /// <param name="useDrift">If set to <c>true</c>, drift will be used during Kriging.</param>
         /// <param name="boxesBuiltOverSource">Set this based on what points - <c>deformedMesh->GetPoints()</c> or <c>referencePoints</c> you used
@@ -169,7 +166,7 @@ namespace piper
         void applyDeformationInABox(vtkUnstructuredGrid *deformedMesh, vtkSmartPointer<vtkPoints> referencePoints,
             hbm::VId &controlNodesCandidates, std::vector<bool> &fixedNodes, boost::container::vector<double> &ctrlPtWeight,
             boost::container::vector<vtkOBBNodePtr> &OBBNodes,
-            bool useProgressiveKriging, unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, bool boxesBuiltOverSource,
+            unsigned int splitBoxThresholdCP, double splitBoxOverlap, bool interpolateDisplacement, bool useDrift, bool boxesBuiltOverSource,
             vtkUnstructuredGrid *refMesh = NULL);
 
         double getRelativeError(hbm::Nodes& nodesToCompareWith);

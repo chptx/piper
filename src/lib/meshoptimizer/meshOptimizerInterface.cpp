@@ -298,7 +298,6 @@ namespace piper {
 			case SURFSMOOTH_ALG::KRIG_BOX:
 			{
                 if (paramBool.find(SMOOTH_OPT_KRIG_SKIN_NUGGET_BY_DISTANCE_TO_BONE) == paramBool.end() ||
-                    paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_BONES) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_SKIN) == paramDouble.end() ||
@@ -390,7 +389,7 @@ namespace piper {
                 // ==== perform the actual kriging ====
                 KrigingPiperInterface k;
                 k.applyDeformationInABox(wholeMesh, referencePoints, controlNodesCandidatesBones, fixedNodes, ctrlPtWeight, selectionBoxes,
-                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP],
+                    paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP],
                     paramBool[SMOOTH_OPT_KRIG_INTERP_DISPLACEMENT], paramBool[SMOOTH_OPT_KRIG_USE_DRIFT], false, wholeMesh);
 
                 if (spy) hbm->fem().setMeshDef_NID();
@@ -399,8 +398,7 @@ namespace piper {
 			case SURFSMOOTH_ALG::ELE_INV_KRIG:
             {
             /*    bool spy = hbm->fem().setMeshDef_INDEX();
-                if (paramBool.find(SMOOTH_OPT_KRIG_PROGRESSIVE) == paramBool.end() ||
-                    paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
+                if (paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP) == paramInt.end() ||
                     paramInt.find(SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP) == paramInt.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_NUGGET_INTERNALP) == paramDouble.end() ||
                     paramDouble.find(SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP) == paramDouble.end() ||
@@ -491,7 +489,7 @@ namespace piper {
 					ctrlPtWeight[*it] = 0;
 
                 doKrigingInABox(wholeMesh, referencePoints, boneNodes, ctrlPtWeight, OBBs,
-                    paramBool[SMOOTH_OPT_KRIG_PROGRESSIVE], paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
+                    paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_CP],
                     paramInt[SMOOTH_OPT_KRIG_SPLITBOX_THRESHOLD_TP], paramDouble[SMOOTH_OPT_KRIG_SPLITBOX_OVERLAP]);
 
                 if (spy) hbm->fem().setMeshDef_NID();*/

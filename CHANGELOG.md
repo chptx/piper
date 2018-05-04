@@ -5,6 +5,10 @@ v1.xx.yy - ??/2018
 ----------------
 New or modified features:
 - [kriging] The Kriging module now enables to enter global nugget for individual source control point sets
+- [kriging] The Module Parameters for Kriging now have two new options - "interpolation by displacement" and "use drift". See the Kriging module documentation for details.
+- [kriging] Removed the "max nodes per box" Kriging parameter from Module Parameters - large amount of nodes per box is not an issue, only large amount of control points is
+- [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
+- [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
@@ -12,8 +16,6 @@ Bug-fixes:
 - [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
 - [kriging] Domain decomposition is now applicable to control points used through Kriging module as well
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
-- [kriging] Removed the "max nodes per box" kriging parameter - large amount of nodes per box is not an issue, only large amount of control points is
-- [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
 - [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 - [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
