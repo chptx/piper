@@ -474,7 +474,7 @@ namespace piper {
                 m_formatrules.setOption(ParserFormatRule::OPTION::EVALSECOND);
             }
 
-            void ParserContext::freeRessources() {
+            void ParserContext::freeResources() {
                 m_file.close();
                 m_fileoutput.close();
             }
@@ -745,11 +745,17 @@ namespace piper {
                                 if (*itbool) {
                                     if (updatecontext.map_count_var[count].find(methodcontext.method_input[0]) !=
                                         updatecontext.map_count_var[count].end()) {
-                                        set<string> listparam = femodel->get<FEModelParameter>(*itvid)->getListParameterNames();
-                                        //if (listparam.find( paramname) != listparam.end()) {
-                                        stringstream ss;
                                         vector<double> paramvalue = femodel->get<FEModelParameter>(*itvid)->get(paramname);
+                                        if (paramvalue.size() < pp.m_repeat)
+                                        {
+                                            stringstream fileCorrupted;
+                                            fileCorrupted << "Error processing file " << m_file.getFilename() <<
+                                                ": keyword ID " << *itstr << " (" << paramname << ") " << " has incorrect (lower) number of parameters.";
+                                            freeResources();
+                                            throw std::runtime_error(fileCorrupted.str().c_str());
+                                        }
 
+                                        stringstream ss;
                                         if (pp.m_type == parser::Type::UI) {
                                             std::vector<unsigned int> paramvalueInt;
                                             paramvalueInt.reserve(paramvalue.size());
@@ -768,29 +774,16 @@ namespace piper {
                                         }
 
 
-                                        //
-
                                         *itstr = std::string(ss.str());
-                                        //}
-                                        //
                                         if (curobjidpiper.size()>1)
                                             ++itvid;
-                                        ++itstr;
-                                        count++;
                                         countVal++;
                                     }
-                                    else {
-                                        ++itstr;
-                                        count++;
-                                    }
+                                    count++;
                                 }
-                                else {
-                                    ++itstr;
-                                }
+                                ++itstr;
                             }
                         }
-                        //copyline( *(outstream), updatecontext.updatelinekw);
-                        //updatecontext.reset();
                     }
                 }
                 else if (curobjtype == "Node") {
@@ -808,7 +801,7 @@ namespace piper {
                         //
                         ParseParam const& pp = methodcontext.getInput(localvar,0)->getParseParam();
                         //
-                        for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool) {
+                        for (itbool = updatecontext.isupdateline.begin(); itbool != updatecontext.isupdateline.end(); ++itbool, ++itstr) {
                             if (*itbool) {
                                 stringstream ss;
                                 Coord coord = femodel->getNode(*itvid).get();
@@ -821,10 +814,6 @@ namespace piper {
                                 *itstr = std::string(ss.str());
                                 //
                                 ++itvid;
-                                ++itstr;
-                            }
-                            else {
-                                ++itstr;
                             }
                         }
                         //copyline( *(outstream), updatecontext.updatelinekw);

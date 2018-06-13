@@ -156,7 +156,7 @@ namespace piper {
                     //cout << m_context.getParsedKw() << endl;
                     m_context.getParserFormatRule().applyrules(&m_context);
 				}
-                m_context.freeRessources();
+                m_context.freeResources();
 			}
 
 			void ParserModelFile::updatefile( const string& source, const string& target, vector<string> const& msg) {
@@ -197,7 +197,7 @@ namespace piper {
                         m_context.getFileRessourceUpdate().write(*it);
                     m_context.updatecontext.reset();
                 }
-                m_context.freeRessources();
+                m_context.freeResources();
             }
 
             void ParserModelFile::setMetadataRulePath(std::string const& filename){
