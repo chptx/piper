@@ -1,2 +1,3 @@
 *.pyc
 src/CMakeLists.txt.user
+src/anatomydb/
