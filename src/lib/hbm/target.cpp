@@ -670,6 +670,126 @@ void TargetList::addTarget(std::shared_ptr<AbstractTarget> t, std::string type)
     }
 }
 
+void TargetList::removeFixedBone(std::string name)
+{
+    for (auto it = fixedBone.begin(); it != fixedBone.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            fixedBone.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeLandmark(std::string name)
+{
+    for (auto it = landmark.begin(); it != landmark.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            landmark.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeJoint(std::string name)
+{
+    for (auto it = joint.begin(); it != joint.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            joint.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeFrameToFrame(std::string name)
+{
+    for (auto it = frameToFrame.begin(); it != frameToFrame.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            frameToFrame.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeScalingParameter(std::string name)
+{
+    for (auto it = scalingparameter.begin(); it != scalingparameter.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            scalingparameter.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeAnthropometricDimension(std::string name)
+{
+    for (auto it = anthropometricDimension.begin(); it != anthropometricDimension.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            anthropometricDimension.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeControlPoint(std::string name)
+{
+    for (auto it = controlPoint.begin(); it != controlPoint.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            controlPoint.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeAge(std::string name)
+{
+    for (auto it = age.begin(); it != age.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            age.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeWeight(std::string name)
+{
+    for (auto it = weight.begin(); it != weight.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            weight.erase(it);
+            break;
+        }
+    }
+}
+
+void TargetList::removeHeight(std::string name)
+{
+    for (auto it = height.begin(); it != height.end(); it++)
+    {
+        if (it->name().compare(name) == 0)
+        {
+            height.erase(it);
+            break;
+        }
+    }
+}
+
 AbstractTarget *TargetList::addTarget(std::string type)
 {
     if (0==type.compare(FixedBoneTarget::type())) {
@@ -752,7 +872,6 @@ std::shared_ptr<AbstractTarget> TargetList::createTarget(std::string type)
     else
         return nullptr;
 }
-
 
 
 std::string TargetList::parseXml(const tinyxml2::XMLElement *parentElement)

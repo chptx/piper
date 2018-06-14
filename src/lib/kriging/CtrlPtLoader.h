@@ -28,7 +28,7 @@
 #include <string>
 #include <vector>
 
-#include <hbm/types.h>
+#include "hbm/types.h"
 
 namespace piper {
     namespace kriging {
