@@ -194,8 +194,6 @@ namespace piper {
 //			eResult = pElement->QueryIntText(&child);
 //			std::cout << child;
 //			XMLCheckResult(eResult);
-
-			std::cout << "1";
 			/*
 				pElement = pRoot->FirstChildElement("Joint");
 				if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
@@ -291,10 +289,6 @@ namespace piper {
 
 		}
 
-		void ParserContourFile::abc(){
-			std::cout << "hey";
-		}
-
 		void ParserContourFile::parseJoint(tinyxml2::XMLElement* element){
 			element = element->FirstChildElement("joint");
 			while (element != nullptr){
@@ -313,7 +307,6 @@ namespace piper {
 			element = element->FirstChildElement("joint");
 			while (element != nullptr){
 				string jname = element->Attribute("name");
-//				cout << jname << endl;
 				Joint* temp = new Joint();
 				temp->j_name = jname;
 				tinyxml2::XMLElement* el = element->FirstChildElement("depth");
@@ -321,14 +314,12 @@ namespace piper {
 				el->QueryIntText(&iOutInt);
 				parserishabh(element);
 				if (skele.head != NULL) {
-//					cout << "hey";
 					temp->left = skele.head;
 				}
 				skele.head = temp;
 				element = element->NextSiblingElement("joint");
 				if (element != NULL){
 					if (skele.head != NULL) {
-						//					cout << "hey";
 						temp->right = skele.head;
 					}
 				}

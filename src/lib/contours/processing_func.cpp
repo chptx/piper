@@ -53,17 +53,13 @@ namespace piper {
 				, spline_info.at(2)[0], spline_info.at(2)[1], spline_info.at(2)[2]  // p0 tangent at first
 				, spline_info.at(3)[0], spline_info.at(3)[1], spline_info.at(3)[2];  // p0 tangent at last
 			
-			std::cout<<"yelp \n" << ip_pts << std::endl;
 			//            A = cubic_tangent_mat*bezier_mat;   //For coefficients of the cubic equation
 
 			///
 			/// Returns a matrix of Bezier Control Points
 			///
 			Eigen::MatrixXd Bezier_points(4,3);
-			std::cout << "in\n";
-			std::cout << bezier_mat.operator*(ip_pts) << std::endl;
 			Bezier_points = bezier_mat.operator*(ip_pts);
-			std::cout << "out\n";
 			/*
 			Eigen::MatrixXd bezier_mat(3,2);
 			Eigen::MatrixXd Bezier_points(4,3);
@@ -80,11 +76,7 @@ namespace piper {
 				*/
 			//std::cout << Bezier_points << std::endl;
 			return Bezier_points;
-
-
 		}
-
-
 
 		vector<double> ProcessingFunc::Centroid(vector<NodePtr> pts)
 		{
@@ -106,15 +98,6 @@ namespace piper {
 			res.push_back(meanz);
 			return(res);
 		}
-
-
-
-
-
-
-
-
-
 
 		NodePtr ProcessingFunc::tpointOnCubicBezier(vector<NodePtr> spline_nodess, float t, int f){
 
@@ -141,39 +124,20 @@ namespace piper {
 			z1 = (az * tCubed) + (bz * tSquared) + (cz * t) + spline_nodess.at(0)->getCoordZ();
 			y1 = 0;
 
-			NodePtr newnode(new Node);
-			Id id = newnode->getId(); //piper id attributed to the new node
+			NodePtr newnode = std::make_shared<Node>();
 			newnode->setCoord(x1, y1, z1);
-			NodePtr result(new Node);
-			result = newnode;
 
-
-
-			return result;
-
+			return newnode;
 		}
 
-		NodePtr ProcessingFunc::diff_PointOnCubicBezier(vector<NodePtr> spline_nodess, float t, int k){
-
-
+		NodePtr ProcessingFunc::diff_PointOnCubicBezier(vector<NodePtr> spline_nodess, float t, int k)
+        {
 			float   ax, bx, cx;
 			float   az, bz, cz;
 			float   tSquared, tCubed;
 			double  x1, y1, z1;
 			/* calculate the polynomial coefficients */
-
-
-
-			NodePtr n0(new Node);
-			n0 = spline_nodess.at(0);
-			NodePtr n1(new Node);
-			n1 = spline_nodess.at(1);
-			NodePtr n2(new Node);
-			n2 = spline_nodess.at(2);
-			NodePtr n3(new Node);
-			n3 = spline_nodess.at(3);
-
-
+            
 			cx = 3.0 * (spline_nodess.at(1)->getCoordX() - spline_nodess.at(0)->getCoordX());
 			bx = 3.0 * (spline_nodess.at(2)->getCoordX() - spline_nodess.at(1)->getCoordX()) - cx;
 			ax = spline_nodess.at(3)->getCoordX() - spline_nodess.at(0)->getCoordX() - cx - bx;
@@ -192,20 +156,12 @@ namespace piper {
 			y1 = 0;
 
 
-
-
-			NodePtr newnode(new Node);
-			Id id = newnode->getId(); //piper id attributed to the new node
+			NodePtr newnode = std::make_shared<Node>();
 			newnode->setCoord(x1, y1, z1);
-			NodePtr result(new Node);
-			result = newnode;
-
-			return result;
-
-
+			return newnode;
 		}
 
-		NodePtr ProcessingFunc::perform_rotation(NodePtr p, double theta, vectors A, vectors B)
+		void ProcessingFunc::perform_rotation(NodePtr p, double theta, vectors A, vectors B)
 		{
 			double u1, u2, u3;
 			double x, y, z;
@@ -222,8 +178,6 @@ namespace piper {
 			u2 = (y1*(u*u + w*w) + v*(-x1*u - z1*w + u*x + v*y + w*z) + (-y1*(u*u + w*w) + v*(x1*u + z1*w - u*x - w*z) + (u*u + w*w)*y)*cos(t) + sqrt(u*u + v*v + w*w)*(z1*u - x1*w + w*x - u*z)*sin(t)) / (u*u + v*v + w*w);
 			u3 = (z1*(u*u + v*v) + w*(-x1*u - y1*v + u*x + v*y + w*z) + (-z1*(u*u + v*v) + w*(x1*u + y1*v - u*x - v*y) + (u*u + v*v)*z)*cos(t) + sqrt(u*u + v*v + w*w)*(-y1*u + x1*v - v*x + u*y)*sin(t)) / (u*u + v*v + w*w);
 			p->setCoord(u1, u2, u3);
-			return p;
-
 		}
 
 		set<Id> ProcessingFunc::getnodesbypart(const Entity& entity, set<Id> sidnodes, FEModel const& fem) {
@@ -238,10 +192,7 @@ namespace piper {
 					}
 				}
 			}
-
-
-
-
+            
 			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -269,9 +220,6 @@ namespace piper {
 				}
 			}
 
-
-
-
 			for (auto it = entity.get_groupElement3D().begin(); it != entity.get_groupElement3D().end(); ++it) {
 				VId sid = fem.getGroupElements3D(*it).get();
 				for (auto it = sid.begin(); it != sid.end(); ++it) {
@@ -288,72 +236,47 @@ namespace piper {
 
 		double ProcessingFunc::distance(Node a, Node b)
 		{
-			double dist;
-			dist = sqrt((a.getCoordX() - b.getCoordX())*(a.getCoordX() - b.getCoordX()) + (a.getCoordY() - b.getCoordY())*(a.getCoordY() - b.getCoordY()) + (a.getCoordZ() - b.getCoordZ())*(a.getCoordZ() - b.getCoordZ()));
-			return dist;
+            return sqrt((a.getCoordX() - b.getCoordX())*(a.getCoordX() - b.getCoordX()) + (a.getCoordY() - b.getCoordY())*(a.getCoordY() - b.getCoordY()) + (a.getCoordZ() - b.getCoordZ())*(a.getCoordZ() - b.getCoordZ()));
 		}
 
 		Node ProcessingFunc::translate(Node c, Node a, Node b, double translate_distance)
 		{
-			double dist = distance(a, b), ratio;
-			double x, y, z;
-
-			ratio = translate_distance / dist;
-
-			x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
-			y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
-			z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
+            double ratio = translate_distance / distance(a, b);
 
 			Node d;
-			d.setCoord(x, y, z);
+            d.setCoord((b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX(),
+                (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY(),
+                (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ());
 			return d;
 		}
 
 		void ProcessingFunc::translate2(Node& c, Node a, Node b, double translate_distance)
 		{
-			double dist = distance(a, b), ratio;
-			double x, y, z;
-
-			ratio = translate_distance / dist;
-
-			x = (b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX();
-			y = (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY();
-			z = (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ();
-
-			c.setCoord(x, y, z);
+            double ratio = translate_distance / distance(a, b);
+            c.setCoord((b.getCoordX() - a.getCoordX()) * ratio + c.getCoordX(),
+                (b.getCoordY() - a.getCoordY()) * ratio + c.getCoordY(),
+                (b.getCoordZ() - a.getCoordZ()) * ratio + c.getCoordZ());
 		}
 
 		void ProcessingFunc::translate1(NodePtr c, Node a, Node b, double translate_distance)
 		{
 			double dist = distance(a, b), ratio;
-			double x, y, z, cx, cy, cz;
+			double x, y, z;
 			ratio = translate_distance / dist;
-			std::cout << "ratio" << ratio << std::endl;
-			cx = c->getCoordX();
-			cy = c->getCoordY();
-			cz = c->getCoordZ();
 
-			x = (b.getCoordX() - a.getCoordX()) * ratio + cx;
-			y = (b.getCoordY() - a.getCoordY()) * ratio + cy;
-			z = (b.getCoordZ() - a.getCoordZ()) * ratio + cz;
-			std::cout << "x" << x << std::endl;
+            x = (b.getCoordX() - a.getCoordX()) * ratio + c->getCoordX();
+            y = (b.getCoordY() - a.getCoordY()) * ratio + c->getCoordY();
+            z = (b.getCoordZ() - a.getCoordZ()) * ratio + c->getCoordZ();
 			c->setCoord(x, y, z);
 		}
 
-		void ProcessingFunc::translate_contour(map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b){
-
-			std::cout << "andar" << std::endl;
-			std::cout << "size" << cont_map.size();
-
+		void ProcessingFunc::translate_contour(map<int, piper::hbm::Contour*> cont_map, int cont_id, double distance, Node a, Node b)
+        {            
 			map<int, piper::hbm::Contour*> cmap = cont_map;
 			size_t total_points = cmap[cont_id]->contour_points.size();
-			std::cout << "total_points" << total_points << std::endl;
-			std::cout << "12" << std::endl;
 
 			for (size_t i = 0; i < total_points; i++){
-				NodePtr t(new Node);
-				t = cmap[cont_id]->contour_points.at(i);
-				std::cout << t->getCoordX() << std::endl;
+				NodePtr t = cmap[cont_id]->contour_points.at(i);
 				translate1(t, a, b, distance);
 			}
 		}
@@ -385,22 +308,21 @@ namespace piper {
             vector<NodePtr> *initial = selectedPoints;
 			vector<NodePtr> final;
 
-			for (unsigned int i = 0; i<initial->size(); i++)
-				final.push_back(perform_rotation(initial->at(i), theta, A, B));
+            for (NodePtr curNode : *initial)
+            {
+                perform_rotation(curNode, theta, A, B);
+                final.push_back(curNode);
+            }
 			initial->clear();
 		}
 
 		vector<NodePtr> ProcessingFunc::rotate_points(vector<NodePtr> selectedPoints, double theta, vectors A, vectors B)
 		{
-
-			vector<NodePtr> initial, final; initial.clear(); final.clear();
-			initial = selectedPoints;
-			for (unsigned int i = 0; i < initial.size(); i++){
-				final.push_back(perform_rotation(initial[i], theta, A, B));
+			vector<NodePtr> final;
+			for (NodePtr curNode : selectedPoints){
+                perform_rotation(curNode, theta, A, B);
+                final.push_back(curNode);
 			}
-
-
-			initial.clear();
 			return final;
 		}
 
@@ -411,16 +333,12 @@ namespace piper {
 			return A.mult(k1) + B.mult(k2);
 		}
 
-		vector<NodePtr> ProcessingFunc::rotate_this_contour(vector<NodePtr>* v, double theta, vectors A, vectors B)
+		void ProcessingFunc::rotate_this_contour(vector<NodePtr>* v, double theta, vectors A, vectors B)
 		{
-			vector<NodePtr> res;
-			res.clear();
-
-			for (unsigned int i = 0; i<v->size(); i++)
+			for (NodePtr curNode : *v)
 			{
-				res.push_back(perform_rotation(v->at(i), theta, A, B));
+                perform_rotation(curNode, theta, A, B);
 			}
-			return res;
 		}
 
 		vector<NodePtr> ProcessingFunc::translateContour(vector<NodePtr>* v, double amt, vectors A)
@@ -428,9 +346,9 @@ namespace piper {
 			vector<NodePtr> res;
 			res.clear();
 
-			for (unsigned int i = 0; i<v->size(); i++)
+            for (NodePtr curNode : *v)
 			{
-				res.push_back(perform_translation(v->at(i), amt, A));
+                res.push_back(perform_translation(curNode, amt, A));
 			}
 			return res;
 		}
@@ -438,14 +356,10 @@ namespace piper {
 
 		void ProcessingFunc::rotate_contours(vector<vector<NodePtr>>::iterator FIRST, vector<vector<NodePtr>>::iterator LAST, double theta, vectors A, vectors B)
 		{
-
 			for (vector<vector<NodePtr>>::iterator iter = FIRST; iter <= LAST; iter++)
 			{
-				vector<NodePtr> a;
-				a = *iter;
-				*iter = rotate_this_contour(&a, theta, A, B);
+                rotate_this_contour(&(*iter), theta, A, B);
 			}
-
 		}
 
 		vectors ProcessingFunc::line_plane_intersect(vector<NodePtr> PLANE, vectors A, vectors B)
@@ -458,7 +372,7 @@ namespace piper {
 			//Id newid = Node::getIdfromIdFormat(IdFormat("Contour_Nodes", 43));
 
 			//contour_data << point_id << "  " << newid << endl;
-			NodePtr a(new Node);
+			NodePtr a = std::make_shared<Node>();
 			a->setCoord(x, y, z);
 
 			double lambda = (normal.dot(vectors(PLANE.at(0), a) - A)) / (normal.dot(B - A));
@@ -530,15 +444,8 @@ namespace piper {
 				}
 
 				c_point.clear();
-
-
-
 			}
-
-
 		}
-
-
 
 		void ProcessingFunc::write_delaunay_input_file_contourCL(string filename, bool k_file, bool modify, std::vector<hbm::Contour*> vectcont, vector<Node> all_bones)
 		{
@@ -551,8 +458,6 @@ namespace piper {
 			int num = 0;
 			vector<Node> c_point;
 			vector<piper::hbm::Contour*> cont_vec;
-		
-			std::cout << modify << " " << vectcont.size();
 
 			if (modify){
 				for (int j = 0; j < vectcont.size(); j++){
@@ -574,7 +479,6 @@ namespace piper {
 			}
 
 
-			std::cout << modify << "  " << c_point.size() << std::endl;
 			if (c_point.size() != 0)
 			{
 
@@ -903,8 +807,6 @@ namespace piper {
 				data1.close();
 				output_file.close();
 				keyword_file.close();
-
-
 			}
 
 
@@ -1094,8 +996,8 @@ namespace piper {
 			istringstream iss_line(line);
 			iss_line >> number_of_tets;
 			//	map<int, int> ht;
-			int tet_id, a, b, c, d;
-			vector<int> vertices;
+            Id tet_id, a, b, c, d;
+			vector<Id> vertices;
 			//	vector<tet_element> tl;
 			for (int i = 0; i<number_of_tets; i++)
 			{
@@ -1110,7 +1012,7 @@ namespace piper {
 				vertices.clear();
 				tet_list->push_back(new_tet);
 				//data << new_tet.volume << endl;
-				hash_tet->insert(pair<int, int>(tet_list->at(i).id_label, i));
+				hash_tet->insert(pair<Id, int>(tet_list->at(i).id_label, i));
 			}
 			//	*hash_tet = ht;
 			input_file.close();
@@ -1370,14 +1272,8 @@ namespace piper {
 			/// Returns a matrix of Bezier Control Points
 			///
 			Eigen::MatrixXd Bezier_points;
-			std::cout << "in";
 			Bezier_points = bezier_mat.inverse()*cubic_tangent_mat*ip_pts;
-			std::cout << "out";
-
 			return Bezier_points;
-
-
-
 		}
 
 
@@ -1765,7 +1661,7 @@ namespace piper {
 
 		NodePtr ProcessingFunc::perform_translation(NodePtr p, double amt, vectors n)
 		{
-			NodePtr newp(new Node);
+			NodePtr newp = std::make_shared<Node>();
 			double x, y, z;
 			x = p->getCoordX() + amt*n.a[0];
 			y = p->getCoordY() + amt*n.a[1];
@@ -1880,7 +1776,7 @@ namespace piper {
 			vector<vectors> side = intersection(pairs, contours[i + 1]);
 
 
-			vector<int> cnts;
+			vector<size_t> cnts;
 			for (int j = 0; j <= max_rot; j += 1)
 			{
 
@@ -1961,8 +1857,6 @@ namespace piper {
 					int mod = 1;
 					for (int j = 0; j < 180 * mod; j += 1)
 					{
-						cout << i << "    " << j << endl;
-
 						vectors axis = (contours[i][0].operator-(contours[i][contours[i].size() - 1])).cross(contours[i][0].operator-(contours[i][contours[i].size() / 2 - 1])).cross(contours[i + 1][0].operator-(contours[i + 1][contours[i + 1].size() - 1])).cross(contours[i + 1][0].operator-(contours[i + 1][contours[i + 1].size() / 2 - 1]));
 						axis = axis.mult(-1);
 						vector<vectors> temp = perform_rotation_new(contours[i + 1], double(j), center[i + 1], center[i + 1].operator+(axis));
@@ -1979,15 +1873,10 @@ namespace piper {
 			return(contours);
 		}
 
-
-
-
 		void ProcessingFunc::correct_intersections(std::vector<hbm::Contour*> contour_set){
 
 			vector<vectors> center;
 			vector<vector<vectors>> contours;
-			ofstream deleteme("sample2.txt");
-			deleteme << contour_set.size() << "\n";
 			for (int i = 0; i < contour_set.size(); i += 1)
 			{
 				
@@ -1996,11 +1885,9 @@ namespace piper {
 
 				res = contour_set.at(i)->contour_points;
 				vector<vectors> cont;
-				deleteme << res.size() << "\n";
 				for (unsigned int j = 0; j<res.size(); j++)
 				{
 					cont.push_back(vectors(res.at(j)->getCoordX(), res.at(j)->getCoordY(), res.at(j)->getCoordZ()));
-					deleteme << res.at(j)->getCoordX() << setw(16) << res.at(j)->getCoordY() << setw(16) << res.at(j)->getCoordZ() << "\n";
 //					res.push_back(perform_rotation(v->at(i), theta, A, B));
 				}
 
@@ -2010,22 +1897,15 @@ namespace piper {
 				double centz = contour_set.at(i)->centroid.getCoordZ();
 				//vectors cent()
 				center.push_back(vectors(centx, centy, centz));// << centx << setw(16) << centy << setw(16) << centz << "\n";
-
 			}
-			deleteme.close();
-//			vector<vector<vectors>> contours;
 
-//			vector<vectors> temp;
-//			vector<vectors> center;
-			std::cout << "Start here:\n";
 			vector<vector<vectors>> result = parallilize(contours, center);
-			std::cout << "End here\n";
 			ofstream otp("output.k");
 			otp << "*NODE\n";
 			int cnt = 0;
 			std::vector<Contour*> final_cont;
-			for (int i = 0; i < contours.size(); i += 1)
-				for (int j = 0; j < contours[i].size(); j += 1)
+			for (size_t i = 0; i < contours.size(); i++)
+				for (size_t j = 0; j < contours[i].size(); j++)
 				{
 					otp << setw(8) << cnt++ << setw(16) << result[i][j].a[0] << setw(16) << result[i][j].a[1] << setw(16) << result[i][j].a[2] << "\n";
 					contour_set[i]->contour_points[j]->getCoordX() = result[i][j].a[0];
@@ -2034,9 +1914,6 @@ namespace piper {
 					//otp<< "       "<< cnt++ << "        " << result[i][j].a[0] << "        " << result[i][j].a[1] << "        " << result[i][j].a[2] << "\n";
 				}
 			otp << "*END\n";
-
-
 		}
-
 	}
 }

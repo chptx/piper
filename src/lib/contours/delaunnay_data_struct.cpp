@@ -35,7 +35,7 @@ namespace piper {
 		}
 
 
-		point::point(int id, double x, double y, double z){
+        point::point(piper::hbm::Id id, double x, double y, double z){
 			point_id = id;
 			p_x = x;
 			p_y = y;
@@ -48,7 +48,7 @@ namespace piper {
 		}
 
 
-		tet_element::tet_element(int l, vector<int> vertices){
+        tet_element::tet_element(hbm::Id l, vector<hbm::Id> vertices){
             if (vertices.size() != 4)
 			{
 				cout << "Invalid Mesh";
@@ -63,7 +63,7 @@ namespace piper {
 
 		}
 
-		volume_cordinates::volume_cordinates(int l, int t_id, vector<double> ratios){
+		volume_cordinates::volume_cordinates(hbm::Id l, size_t t_id, vector<double> ratios){
             if (ratios.size() != 4)
 			{
 				cout << "Invalid Mesh";

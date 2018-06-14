@@ -44,6 +44,7 @@
 #include <vector>
 #include <sstream>
 #include <fstream>
+#include <hbm/types.h>
 
 
 namespace piper {
@@ -55,7 +56,7 @@ namespace piper {
 
 
 			//The vector list of vertices
-			int point_id;
+			hbm::Id point_id;
 			double p_x;
 			double p_y;
 			double p_z;
@@ -64,7 +65,7 @@ namespace piper {
 			//Constructor
 			point();
 
-			point(int id, double x, double y, double z);
+            point(hbm::Id id, double x, double y, double z);
 
 		};
 
@@ -72,25 +73,25 @@ namespace piper {
 				public:
 
 					//Id of tet
-					int id_label;
+					hbm::Id id_label;
 
 					//The vector list of vertices
-					std::vector<int> v_label;
+                    std::vector<hbm::Id> v_label;
 					double volume;
 	
 					//Constructor
 					tet_element();
 	
-					tet_element(int l, std::vector<int> vertices);
+                    tet_element(hbm::Id l, std::vector<hbm::Id> vertices);
 			};
 
 		class CONTOURS_EXPORT volume_cordinates{
 
 				public:
-					int node_label;
-					int tet_id;
+					hbm::Id node_label;
+					size_t tet_id;
 					std::vector<double> v_ratio;
-					volume_cordinates(int l, int t_id, std::vector<double> ratios);
+					volume_cordinates(hbm::Id l, size_t t_id, std::vector<double> ratios);
 				};
 
 
@@ -110,9 +111,6 @@ namespace piper {
 			}
 
 		};
-
-
-
 	
 	}
 
