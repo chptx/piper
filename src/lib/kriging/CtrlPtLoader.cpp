@@ -85,5 +85,29 @@ namespace piper {
             return _datavec;
         }
 
+        void CtrlPtLoader::getCoordinates(std::vector<hbm::Coord>& vcoord)
+        {
+            auto it = _datavec.begin();
+            int i = 0;
+            hbm::Coord tempCoord;
+            int skip = noOfItemsPerLine - 3; // assumes the coordinates are the last three number on the line
+            // skip the entries that are not coordinates, but make sure we don't go over the end of the vector
+            for (int k = 0; k < skip && it != _datavec.end(); k++, it++);
+            while (it != _datavec.end())
+            {
+                tempCoord[i] = *it;
+                if (i == 2)
+                {
+                    vcoord.push_back(tempCoord);
+                    i = 0;
+                    // skip the entries that are not coordinates, but make sure we don't go over the end of the vector
+                    for (int k = 0; k < skip && it != _datavec.end(); k++, it++) ;
+                }
+                else
+                    ++i;
+                ++it;
+            }
+        }
+
     }
 }
