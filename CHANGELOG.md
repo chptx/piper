@@ -4,6 +4,7 @@ Change Log     {#pageChangelog}
 v1.xx.yy - ??/2018
 ----------------
 New or modified features:
+- [kriging] The kriging deformation API is now accesible by python scripts (including batch mode)
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0

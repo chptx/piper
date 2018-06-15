@@ -58,10 +58,10 @@ namespace piper
     public:
 
         IntermediateTargetsInterface() : m_hbm(nullptr) {}
-        IntermediateTargetsInterface(piper::hbm::HumanBodyModel* hbmref);
+        IntermediateTargetsInterface(hbm::HumanBodyModel* hbmref);
         ~IntermediateTargetsInterface();
 
-        void setRefHBM(piper::hbm::HumanBodyModel* hbmref);
+        void setRefHBM(hbm::HumanBodyModel* hbmref);
 
         /// <summary>
         /// Sets the functions that will be called when the interface wants to write out some message.
@@ -195,6 +195,42 @@ namespace piper
         /// skin is assigned high nugget, i.e. all discontinuities in the deformation field are treated by moving the skin; if 0 = the other way around..</param>
         void setNuggetBoneWeight(double weight);
 
+
+        bool getIsSkinValid() { return m_skinTransValid; }
+
+        bool getIsBonesValid() { return m_bonesTransValid; }
+
+        void setFixBones(bool fix);
+        bool getFixBones();
+
+        /// <summary>
+        /// Sets whether bones should be used as an intermediate target.
+        /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
+        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; }
+
+        /// <summary>
+        /// Sets whether skin should be used as an intermediate target.
+        /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
+        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; }
+
+        /// <summary>
+        /// Sets whether the domain decomposition should be used.
+        /// </summary>
+        /// <param name="flag">If set to <c>true</c>, krigign will be preformed per domain (if they are defined on the model). 
+        /// If set to <c>false</c>, the whole model will be transformed at once.</param>
+        void setUseIntermediateDomains(bool flag);
+
+        /// <summary>
+        /// Gets whether domain decomposition is currently used for kriging (and also decimation and nugget computations).
+        /// This does not check whether the domain metadata actually exist in the current model, so it can be set to <c>true</c> even when there are no domains.
+        /// </summary>
+        /// <returns>Flag if domain decomposition are currently being used.</returns>
+        bool getUseIntermediateDomains() { return m_intermUseDomains; }
+
         /// <summary>
         /// Scales only skin of the HBM using geodesic distance-based kriging or standard kriging based on the useGeodesicSkin flag and all SECTION components as control points.
         /// </summary>
@@ -245,7 +281,7 @@ namespace piper
         /// <param name="splitBoxThresholdTP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
         /// <param name="globalNugget">The nugget to be assigned to each control point.</param>
         /// <seealso cref="applyDeformation"/>
-        void scaleHBMDenseWIntermediates(piper::hbm::Nodes* outputNodes,
+        void scaleHBMDenseWIntermediates(hbm::Nodes* outputNodes,
             unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double globalNugget = 0.0);
 
         /// <summary>
@@ -257,46 +293,12 @@ namespace piper
         /// !!! WARNING - the IDs of the nodes are not taken into account when setting the output positions - 
         /// the order and number of the output nodes must exactly match the order and number of the srcNodes!</param>
         /// <seealso cref="scaleHBMDenseSmartKriging"/>
-        void scaleSparseAllCPs(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes);
+        void scaleSparseAllCPs(hbm::Nodes& srcNodes, hbm::Nodes* outputNodes);
 
-        bool getIsSkinValid() { return m_skinTransValid; }
-
-        bool getIsBonesValid() { return m_bonesTransValid; }
-
-        void setFixBones(bool fix);
-        bool getFixBones();
 
         KrigingPiperInterface *getKrigingInterfaceEuclidSkin() { return &m_krigingEuclidSkin; }
         KrigingPiperInterface *getKrigingInterfaceEuclidBones() { return &m_krigingEuclidBones; }
         KrigingPiperInterface *getKrigingInterfaceGeodesic() { return &m_krigingGeodesic; }
-
-        /// <summary>
-        /// Sets whether bones should be used as an intermediate target.
-        /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
-        /// </summary>
-        /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
-        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; }
-
-        /// <summary>
-        /// Sets whether skin should be used as an intermediate target.
-        /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
-        /// </summary>
-        /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
-        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; }
-        
-        /// <summary>
-        /// Sets whether the domain decomposition should be used.
-        /// </summary>
-        /// <param name="flag">If set to <c>true</c>, krigign will be preformed per domain (if they are defined on the model). 
-        /// If set to <c>false</c>, the whole model will be transformed at once.</param>
-        void setUseIntermediateDomains(bool flag);
-        
-        /// <summary>
-        /// Gets whether domain decomposition is currently used for kriging (and also decimation and nugget computations).
-        /// This does not check whether the domain metadata actually exist in the current model, so it can be set to <c>true</c> even when there are no domains.
-        /// </summary>
-        /// <returns>Flag if domain decomposition are currently being used.</returns>
-        bool getUseIntermediateDomains() { return m_intermUseDomains; }
 
 
         /// <summary>
@@ -324,12 +326,12 @@ namespace piper
 
     private:
 
-        piper::hbm::HumanBodyModel *m_hbm;
+        hbm::HumanBodyModel *m_hbm;
         KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
 
         bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
-        piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
+        hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_decimationValid = false, m_fixBones = false;
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
