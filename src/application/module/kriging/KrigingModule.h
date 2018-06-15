@@ -37,10 +37,6 @@
 namespace piper {
 namespace kriging {
 
-    // default values for the as_skin/as_bones global parameters
-    static const double KRIGMODULE_DEF_AS_BONESGLOBAL = 1;
-    static const double KRIGMODULE_DEF_AS_SKINGLOBAL = 0;
-
     struct ModeItemSource {
         ModeItemSource(QString const& name, size_t const& n, double as_bones, double as_skin)
             : m_name(name), m_nb(n), m_as_bones(as_bones), m_as_skin(as_skin) {}

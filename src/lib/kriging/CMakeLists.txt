@@ -89,7 +89,7 @@ if(SWIG_FOUND AND PYTHONLIBS_FOUND)
         set_target_properties(${SWIG_MODULE_kriging_REAL_NAME} PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
     
-    install(FILES ${CMAKE_SWIG_OUTDIR}/kriging.py DESTINATION lib/python2.7/site-packages/piper)
+    install(FILES ${CMAKE_SWIG_OUTDIR}/KrigingDeformation.py DESTINATION lib/python2.7/site-packages/piper)
     
     if(MSVC_IDE)
         add_custom_command(TARGET ${SWIG_MODULE_kriging_REAL_NAME} POST_BUILD

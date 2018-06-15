@@ -37,12 +37,14 @@
 %include "std_string.i"
 %include "std_list.i"
 %include "std_vector.i"
+%include "std_map.i"
 
 %{
 #include <units/units.h>
 #include <hbm/HumanBodyModel.h>
 #include <hbm/EnvironmentModels.h>
 #include <hbm/target.h>
+#include <hbm/ControlPoint.h>
 
 #include "message.h"
 #include "logging.h"
@@ -65,6 +67,7 @@
 
 %template(Listui) std::list<unsigned int>;
 %template(vecDouble) std::vector<double>;
+%template(mapStringString) std::map<std::string, std::string>;
 
 namespace piper {
 
@@ -114,6 +117,9 @@ public:
 
     void importModel(std::string const& modelrulesFile);
     void exportModel(std::string const& directory);
+
+	void collectControlPoints(piper::hbm::InteractionControlPoint& source, piper::hbm::InteractionControlPoint& target, 
+        std::map<std::string, std::string> association);
 
     piper::hbm::HumanBodyModel& model();
     piper::hbm::EnvironmentModels& environment();

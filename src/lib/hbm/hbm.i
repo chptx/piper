@@ -365,7 +365,13 @@ class FEFrame {
 		class InteractionControlPoint {
 		public: 
 
-		 int getControlPointRole();
+			int getControlPointRole();
+			void setGlobalWeight(double weight);
+			void setWeights(std::vector<double> weight);
+
+			void setGlobalAssociationBones(double association);
+            void setGlobalAssociationSkin(double association);
+			void setAssociation(std::vector<double> as_bones, std::vector<double> as_skin);
 		};
 
 		class Landmark : public BaseMetadataGroup {
@@ -449,6 +455,8 @@ class FEFrame {
 		ContactCont const& contacts() const;
 
 		InteractionControlPointCont & interactionControlPoints();
+
+		piper::hbm::InteractionControlPoint const* interactionControlPoint(const std::string& name) const;
 
 		LandmarkCont const& landmarks() const;
 

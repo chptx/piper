@@ -48,7 +48,7 @@
 #include "BodySectionPersonalizer/AnthropoModel.h"
 
 namespace piper {
-
+    
 /** This class represents a Piper project, it contains :
  *  - hbm::HumanBodyModel
  *  - hbm::TargetList
@@ -110,6 +110,23 @@ public:
     void saveMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool controlpoint = true, bool HbmParameter = true);
     /// load the model metadata from \a metadataFile (piper model in .pmr), the current model metadata are deleted and replaced by new ones
     void loadMetadata(std::string const& metadataFile, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
+    
+    /// <summary>
+    /// Gathers all pairs of source and target control points for scaling in one collection based on the specified name association.
+    /// The source control points are read from the current model's metadata, the targets are first searched for in the project's target list
+    /// and if it does not have CPs with such name, it searches through the metada for CPs that are not specified as of role ControlPointRole::CONTROLPOINT_SOURCE. 
+    /// All CP parameters, i.e. nugget, bone and skin association will be "unrolled" into a per-point representation. That is if for example a given
+    /// control point set has no per-points nugget defined, but has a global nugget, the per-point nugget array (InteractionControlPoint::getWeight())
+    /// will be created and filled with the global nugget for each point.If neither global nor per-point values are assigned, the default values
+    /// will be used for the unrolling (i.e. nugget obtained from moduleParameter and as_skin/as_bones from KRIGING_DEF_AS_SKINGLOBAL / KRIGING_DEF_AS_BONESGLOBAL).
+    /// The parameter vectors are shared by reference between the source and target.
+    /// </summary>
+    /// <param name="source">The container to store all source points. The points are concatenated in the order the associations
+    /// are stored in the association map. This method does not clear the containers - if they already have some points, new ones will be appended.</param>
+    /// <param name="target">The container to store all target points. The points are concatenated in the order the associations
+    /// are stored in the association map. This method does not clear the containers - if they already have some points, new ones will be appended.</param>
+    void collectControlPoints(piper::hbm::InteractionControlPoint& source, piper::hbm::InteractionControlPoint& target, 
+        std::map<std::string, std::string> association);
 
     /** xml validation of \a file against \a dtd
     * \throw std::runtime_error on failure

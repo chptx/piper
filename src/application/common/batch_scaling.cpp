@@ -30,6 +30,7 @@
 
 #include "BodySectionPersonalizer/AnthropoModel.h"
 #include "kriging/IntermediateTargetsInterface.h"
+#include "kriging/CtrlPtLoader.h"
 
 namespace piper {
 
@@ -40,7 +41,7 @@ namespace piper {
         project.anthropoModel().setModel(&project.model());
     }
 
-    void applyScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates,
+    void applyAnthropoScalingTarget(piper::Project & project, piper::hbm::TargetList const& target, bool const& useKrigingWIntermediates,
         bool const& useGeodesicForSkin, bool const& useBoneIntermediates, bool const& useSkinIntermediates, bool const& useDomains)
     {
         // Load targets
@@ -149,4 +150,72 @@ namespace piper {
         pInfo() << INFO << "Model updated";
 
     }
+
+    void loadTargetCPs(piper::Project & project, std::string const& filepath, std::string const& name)
+    {
+        kriging::CtrlPtLoader myLoader;
+        if (myLoader.loadData(filepath))
+        {
+            //store data in a ctrlptset
+            std::vector<hbm::Coord> vcoord;
+            myLoader.getCoordinates(vcoord);
+            // define target
+            hbm::ControlPoint addtarget;
+            addtarget.setName(name);
+            addtarget.setSubsetName(name);
+            addtarget.setValue(vcoord);
+            addtarget.setUnit(project.model().metadata().lengthUnit());
+            project.target().add(addtarget);
+        }
+        else
+            pCritical() << "Reading file " << filepath << " failed.";
+    }
+
+    void loadSourceCPs(piper::Project & project, std::string const& filepath, std::string const& name)
+    {
+        kriging::CtrlPtLoader myLoader;
+        if (myLoader.loadData(filepath))
+        {
+            hbm::HumanBodyModel& hbmref = project.model();
+            hbm::Metadata::InteractionControlPointCont & ctrlPtCont = hbmref.metadata().interactionControlPoints();
+
+            //store data in a ctrlptset
+            hbm::InteractionControlPoint ctrlPt;
+            ctrlPt.setName(name);
+            ctrlPt.setControlPointRole(hbm::InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE);
+            myLoader.getCoordinates(ctrlPt.getControlPt3dCont());
+
+            if (!hbmref.metadata().addInteractionControlPoint(ctrlPt))
+                pCritical() << "Adding control points " << name << " failed, insuficcient memory.";
+        }
+        else
+            pCritical() << "Reading file " << filepath << " failed.";
+    }
+
+    void applyCPScalingTarget(piper::Project & project, piper::IntermediateTargetsInterface &krig_interface, bool useIntermediates)
+    {
+        hbm::HumanBodyModel& hbmref = project.model();
+        if (hbmref.empty()){
+            pCritical() << QStringLiteral("No model loaded, aborting.");
+            return;
+        }
+        pInfo() << START << "Applying kriging to the model.";
+        piper::hbm::Nodes nodes;
+
+        if (useIntermediates)
+            krig_interface.scaleHBMDenseWIntermediates(&nodes,
+                project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
+                std::numeric_limits<int>::max(), // this will be deprecated in future versions
+                project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+        else
+        {
+            nodes = piper::hbm::Nodes(hbmref.fem().getNodes());
+            krig_interface.scaleSparseAllCPs(hbmref.fem().getNodes(), &nodes);
+        }
+
+        project.model().fem().getNodes() = nodes;
+        project.model().fem().updateVTKRepresentation();
+        pInfo() << DONE;
+    }
+
 } // namespace piper

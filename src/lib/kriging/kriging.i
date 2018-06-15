@@ -77,11 +77,5 @@ namespace piper {
 		void setUseIntermediateBones(bool flag);
         void setUseIntermediateSkin(bool flag);
         void setUseIntermediateDomains(bool flag);
-
-
-		void scaleHBMDenseWIntermediates(piper::hbm::Nodes* outputNodes,
-            unsigned int splitBoxThresholdCP, unsigned int splitBoxThresholdTP, double globalNugget = 0.0);
-
-        void scaleSparseAllCPs(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes);
 	};
 }
