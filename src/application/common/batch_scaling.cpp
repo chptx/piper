@@ -205,7 +205,7 @@ namespace piper {
         if (useIntermediates)
             krig_interface.scaleHBMDenseWIntermediates(&nodes,
                 project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP),
-                std::numeric_limits<int>::max(), // this will be deprecated in future versions
+                project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_AP), // this will be deprecated in future versions
                 project.moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
         else
         {

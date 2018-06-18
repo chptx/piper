@@ -519,7 +519,7 @@ Dialog {
                         onTextChanged:
                         {
                             if (acceptableInput)
-                                moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
+                                moduleParameter.Kriging_splitThresholdCP = parseInt(text);
                         }
                     }
                     Label
@@ -535,7 +535,7 @@ Dialog {
                         onTextChanged :
                         {
                             if (acceptableInput)
-                                moduleParameter.Kriging_splitThresholdAP = parseFloat(text);
+                                moduleParameter.Kriging_splitThresholdAP = parseInt(text);
                         }
                     }
                     LabeledSlider
