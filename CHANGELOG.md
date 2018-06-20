@@ -5,6 +5,7 @@ v1.xx.yy - ??/2018
 ----------------
 New or modified features:
 - [kriging] The kriging deformation API is now accesible by python scripts (including batch mode)
+- [app] Command line arguments are now passed to launching the piper.exe when starting PIPER from Windows command line using the RunPiper.bat. For example, ">RunPiper.bat --batch myScript.py" will start PIPER in batch mode
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
