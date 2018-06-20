@@ -61,12 +61,19 @@ More options are available, refer to <tt>"piper --help"</tt> output.
 
 \include child_positioning_physics.py
 
+\subsubsection secBatchExample03 Kriging
+
+\include kriging_batch_template.py
+
 \section secScriptingReference PIPER Python packages
 
 The PIPER specific functions are made available in batch thanks to several Python packages :
 - application Context, Project manipulation, logging functions and more: \ref piper_app
 - access HBM data, Metadata, Target and more: \ref piper_hbm
 - access anatomy database queries and anatomical frames computation: \ref piper_anatomydb
+- access the Kriging Deformation interface: see piper/src/lib/kriging/kriging.i source file for a complete interface
+
+TODO: The interface documentation (piper_app, piper_hbm etc.) might be outdated since it is not generated directly from source file but from separate documentation which have to be manually updated. Should be resolved. In the meantime, look at piper/src/application/common.i, piper/src/lib/hbm/hbm.i, piper/src/anatomydb/anatomydb.i and piper/src/lib/kriging/kriging.i for up to date interface.
 
 */
 
