@@ -10,6 +10,7 @@ New or modified features:
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
 - [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
+- [kriging] When "fix bones" option is turned on when doing kriging with intermediate targets, "use bones as intermediate targets" must be turned on as well. GUI will now ensure this
 
 v1.0.2 - 12/2017
 ----------------

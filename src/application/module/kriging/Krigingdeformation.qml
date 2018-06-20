@@ -149,6 +149,16 @@ ModuleToolWindow
                             onCheckedChanged :
                             {
                                 krigingIntrfc.fixBones = checked
+                                // if bones are fixed, they must be used as intermediate targets -> make sure it is and disable turning it off
+                                if (checked)
+                                {
+                                    applyKrigingBonesTarget.checked = true
+                                    applyKrigingBonesTarget.enabled = false 
+                                }
+                                else
+                                {
+                                    applyKrigingBonesTarget.enabled = true
+                                }
                             }
                         }
                         CheckBox

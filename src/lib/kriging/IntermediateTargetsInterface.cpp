@@ -328,6 +328,8 @@ namespace piper
         if (fix != m_fixBones)
         {
             m_fixBones = fix;
+            if (fix) // if bones are to be fixed, they must be used as intermediate targets, otherwise they would end up not being fixed
+                m_intermUseBones = true;
             m_bonesTransValid = false;
             m_decimationValid = false;
             m_nuggetsValid = false;
