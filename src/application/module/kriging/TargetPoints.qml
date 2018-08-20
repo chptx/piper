@@ -98,9 +98,12 @@ ModuleToolWindow
             _kriging.loadTargetPoint(importTargetPointsDialog.selectedFilePath, importTargetPointsDialog.name)
         }
         onVisibleChanged: {            
-            importTargetPointsDialog.name = _kriging.getValidTargetPointName()
-            if(context.doFolderExist(settings.recentFolder))
-                importTargetPointsDialog.folder = settings.recentFolder;
+            if(visible)
+            {
+                importTargetPointsDialog.name = _kriging.getValidTargetPointName()
+                if(context.doFolderExist(settings.recentFolder))
+                    importTargetPointsDialog.folder = settings.recentFolder;
+            }
         }
     }
 
