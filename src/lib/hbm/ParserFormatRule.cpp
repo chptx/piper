@@ -183,13 +183,15 @@ namespace piper {
                 checkKwList();
 			}
 
+            void ParserFormatRule::addrequiredKeywords(std::string const& component, std::vector<std::string> const& setkw, KW_TYPE type) {
+                MESHCOMP mc = getMeshCompfromString(component);
+                auto mcIt = m_meshcomp.find(mc);
+                if (mcIt == m_meshcomp.end())
+                    m_meshcomp[mc] = keywordcont();
+                for (string const &s : setkw)
+                    m_meshcomp[mc].insert(Kw(s, type));
             }
 
-
-            void ParserFormatRule::addrequiredKeywords(std::string const& component, keywordcont const& setkw) {
-                m_meshcomp[getMeshCompfromString(component)] = setkw;
-                for (auto it = setkw.begin(); it != setkw.end(); ++it)
-                    keywordrules[*it] = nullptr;
 
             ParserFormatRule::Map_Comp_String ParserFormatRule::m_mapFormatRule = ParserFormatRule::create_mapFormatRule();
 
@@ -215,48 +217,63 @@ namespace piper {
             }
             
             void ParserFormatRule::checkKwList() const {
-                // check if al required rules a re described
+                // check if al required rules are described
                 keywordcont keywordlist;
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end());
-
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGNode).begin(), m_meshcomp.at(MESHCOMP::componentGNode).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement1D).begin(), m_meshcomp.at(MESHCOMP::componentGElement1D).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement2D).begin(), m_meshcomp.at(MESHCOMP::componentGElement2D).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement3D).begin(), m_meshcomp.at(MESHCOMP::componentGElement3D).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGGroup).begin(), m_meshcomp.at(MESHCOMP::componentGGroup).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentFrame).begin(), m_meshcomp.at(MESHCOMP::componentFrame).end());
-                keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
-                //
-                //check if rules exist for all keywords to parse
-                for (set<string>::const_iterator it = keywordlist.begin(); it != keywordlist.end(); ++it) {
-                    if (keywordrules.find(*it) == keywordrules.end()) {
-                        stringstream str;
-                        str << "[FAILED] Definition of parsing rules: " << endl;
-                        str << "Missing rules for Keyword: " << *it << endl;
-                        throw std::runtime_error(str.str().c_str());
-                        return;
+                for (int meshcomp_iter = 1; meshcomp_iter <= (int)MESHCOMP::componentModelParameter; meshcomp_iter++) // start from 1, not 0 - 0 is MESHCOMP::UNDEFINED, we don't want that
+                {
+                    auto kws = m_meshcomp.find(static_cast<MESHCOMP>(meshcomp_iter)); // all keywords for a given MESHCOMP
+                    if (kws != m_meshcomp.end())
+                    {
+                        for (Kw const& kw : kws->second) // for each keyword, check if there is a rule for it 
+                        {
+                            if (keywordrules.find(kw.name) == keywordrules.end()) {
+                                stringstream str;
+                                str << "[FAILED] Definition of parsing rules: " << endl;
+                                str << "Missing rules for Keyword: " << kw.name << endl;
+                                throw std::runtime_error(str.str().c_str());
+                                return;
+                            }
+                        }
                     }
                 }
             }
 
-                if (keywordrules.find(Kw) != keywordrules.end())
-                    keywordrules[Kw] = setrule;
-                else {
-                    std::stringstream str;
-                    str << "Keyword: " << Kw << "is not associated with a mesh component" << std::endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
             void ParserFormatRule::setKeywordrule(string const& kwName, shared_ptr<rule> setrule)
+            {
+                Kw dummy(kwName, KW_TYPE::FULL_LINE);
+                for (auto & kws : m_meshcomp)
+                {
+                    keywordcont::iterator keyword = kws.second.find(dummy);
+                    if (keyword != kws.second.end())
+                    {
+                        keywordrules[kwName] = setrule;
+                        return;
+                    }
                 }
-
+                dummy.type = KW_TYPE::REG_EXP;
+                for (auto & kws : m_meshcomp)
+                {
+                    keywordcont::iterator keyword = kws.second.find(dummy);
+                    if (keyword != kws.second.end())
+                    {
+                        keywordrules[kwName] = setrule;
+                        return;
+                    }
+                }
+                stringstream str;
+                str << "Keyword: " << kwName << " is not associated with a mesh component" << std::endl;
+                throw runtime_error(str.str().c_str());
             }
 
-            ParserFormatRule::keywordcont const& ParserFormatRule::getKeywordsComponents(MESHCOMP const& meshcomp) const {
-                return m_meshcomp.at(meshcomp);
+            set<string> ParserFormatRule::getKeywordsComponents(MESHCOMP const& meshcomp) const {
+                set<string> ret;
+                auto kws = m_meshcomp.find(meshcomp);
+                if (kws != m_meshcomp.end())
+                {
+                    for (Kw const& k : kws->second)
+                        ret.insert(k.name);
+                }
+                return ret;
             }
 
 
@@ -271,8 +288,6 @@ namespace piper {
                 return listKw;
             }
             
-            
-            
             ParserFormatRule::keywordcont const ParserFormatRule::defineKwList() const{
                 // get keyword to parser regarding option
                 keywordcont m_keywordlist;
@@ -281,48 +296,49 @@ namespace piper {
 					m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
 				}
 				else if (m_option == OPTION::EVAL) {
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end());
+                    for (int meshcomp_iter = (int)MESHCOMP::include; meshcomp_iter <= (int)MESHCOMP::componentElement3D; meshcomp_iter++)
+                    {
+                        auto comp = m_meshcomp.find(static_cast<MESHCOMP>(meshcomp_iter));
+                        if (comp != m_meshcomp.end())
+                            m_keywordlist.insert(comp->second.begin(), comp->second.end());
+                    }
                 }
                 else if (m_option == OPTION::UPDATE_FILES) {
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
+                    auto comp = m_meshcomp.find(MESHCOMP::include);
+                    if (comp != m_meshcomp.end())
+                        m_keywordlist.insert(comp->second.begin(), comp->second.end());
+
+                    comp = m_meshcomp.find(MESHCOMP::componentNode);
+                    if (comp != m_meshcomp.end())
+                        m_keywordlist.insert(comp->second.begin(), comp->second.end());
+
+                    comp = m_meshcomp.find(MESHCOMP::componentModelParameter);
+                    if (comp != m_meshcomp.end())
+                        m_keywordlist.insert(comp->second.begin(), comp->second.end());
                 }
-                else if (m_option == OPTION::EVALSECOND) { 
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::include).begin(), m_meshcomp.at(MESHCOMP::include).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGNode).begin(), m_meshcomp.at(MESHCOMP::componentGNode).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement1D).begin(), m_meshcomp.at(MESHCOMP::componentGElement1D).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement2D).begin(), m_meshcomp.at(MESHCOMP::componentGElement2D).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGElement3D).begin(), m_meshcomp.at(MESHCOMP::componentGElement3D).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentGGroup).begin(), m_meshcomp.at(MESHCOMP::componentGGroup).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentFrame).begin(), m_meshcomp.at(MESHCOMP::componentFrame).end());
-                    m_keywordlist.insert(m_meshcomp.at(MESHCOMP::componentModelParameter).begin(), m_meshcomp.at(MESHCOMP::componentModelParameter).end());
+                else if (m_option == OPTION::EVALSECOND) 
+                { 
+                    auto comp = m_meshcomp.find(MESHCOMP::include);
+                    if (comp != m_meshcomp.end())
+                        m_keywordlist.insert(comp->second.begin(), comp->second.end());
+
+                    for (int meshcomp_iter = (int)MESHCOMP::componentGNode; meshcomp_iter <= (int)MESHCOMP::componentModelParameter; meshcomp_iter++)
+                    {
+                        auto comp = m_meshcomp.find(static_cast<MESHCOMP>(meshcomp_iter));
+                        if (comp != m_meshcomp.end())
+                            m_keywordlist.insert(comp->second.begin(), comp->second.end());
+                    }
+
                     // remove kw already parse in mesh_only
                     keywordcont tmp;
-                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
-                        m_meshcomp.at(MESHCOMP::componentNode).begin(), m_meshcomp.at(MESHCOMP::componentNode).end(), inserter(tmp, tmp.begin()));
-                    m_keywordlist.clear();
-                    m_keywordlist = tmp;
-                    tmp.clear();
-                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
-                        m_meshcomp.at(MESHCOMP::componentElement1D).begin(), m_meshcomp.at(MESHCOMP::componentElement1D).end(), inserter(tmp, tmp.begin()));
-                    m_keywordlist.clear();
-                    m_keywordlist = tmp;
-                    tmp.clear();
-                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
-                        m_meshcomp.at(MESHCOMP::componentElement2D).begin(), m_meshcomp.at(MESHCOMP::componentElement2D).end(), inserter(tmp, tmp.begin()));
-                    m_keywordlist.clear();
-                    m_keywordlist = tmp;
-                    tmp.clear();
-                    set_difference(m_keywordlist.begin(), m_keywordlist.end(),
-                        m_meshcomp.at(MESHCOMP::componentElement3D).begin(), m_meshcomp.at(MESHCOMP::componentElement3D).end(), inserter(tmp, tmp.begin()));
-                    m_keywordlist.clear();
-                    m_keywordlist = tmp;
-                    tmp.clear();
+                    for (int meshcomp_iter = (int)MESHCOMP::componentNode; meshcomp_iter <= (int)MESHCOMP::componentElement3D; meshcomp_iter++)
+                    {
+                        set_difference(m_keywordlist.begin(), m_keywordlist.end(),
+                            m_meshcomp.at(static_cast<MESHCOMP>(meshcomp_iter)).begin(), 
+                            m_meshcomp.at(static_cast<MESHCOMP>(meshcomp_iter)).end(), inserter(tmp, tmp.begin()));
+                        m_keywordlist = tmp;
+                        tmp.clear();
+                    }
                 }
                 return m_keywordlist;
             }
@@ -349,10 +365,23 @@ namespace piper {
 			}
 
 
-                parseValueCont(p->m_format.inckw, element);
-                p->addrequiredKeywords(element->Name(), p->m_format.inckw);
             bool includeFile::parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p)
             {
+                vector<string> tmp;
+                parseValueCont(tmp, element);
+                const tinyxml2::XMLAttribute * reg = element->FindAttribute("regExp");
+                if (reg && reg->IntValue() > 0)
+                {
+                    for (string const& s : tmp)
+                        p->m_format.inckw.insert(Kw(s, KW_TYPE::REG_EXP));
+                    p->addrequiredKeywords(element->Name(), tmp, KW_TYPE::REG_EXP);
+                }
+                else
+                {
+                    for (string const& s : tmp)
+                        p->m_format.inckw.insert(Kw(s, KW_TYPE::FULL_LINE));
+                    p->addrequiredKeywords(element->Name(), tmp, KW_TYPE::FULL_LINE);
+                }
                 return false;
 			}
 
@@ -367,17 +396,38 @@ namespace piper {
 
             bool meshComponent::parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				element=element->FirstChildElement();
-                ParserFormatRule::keywordcont  setkw;
-				while(element!=nullptr) {
+                vector<string> setkw;
+				while(element!=nullptr) 
+                {
 					string cur=element->Name();
-					if (cur!="elementOrdering") {
-						parseValueCont(setkw, element);
-						p->addrequiredKeywords( element->Name(), setkw);
-						setkw.clear();
-					}
-					else {
-                        TermParserFormatRule* newterm = facTermParserFormatRule.Create(element->Name());
+                    if (cur == "kwRegExp")
+                    {
+                        for (const tinyxml2::XMLElement* kw = element->FirstChildElement(); kw; kw = kw->NextSiblingElement())
+                        {
+                            parseValueCont(setkw, kw);
+                            p->addrequiredKeywords(kw->Name(), setkw, KW_TYPE::REG_EXP);
+                            setkw.clear();
+                        }
+                    }
+                    else if (cur == "elementOrdering")
+                    {
+                        TermParserFormatRulePtr newterm = facTermParserFormatRule.Create(element->Name());
                         newterm->parseXml(element, p);
+					}
+                    else if (cur == "kwFullLine")
+                    {                
+                        for (const tinyxml2::XMLElement* kw = element->FirstChildElement(); kw; kw = kw->NextSiblingElement())
+                        {
+                            parseValueCont(setkw, kw);
+                            p->addrequiredKeywords(kw->Name(), setkw, KW_TYPE::FULL_LINE);
+                            setkw.clear();
+                        }
+                    }
+                    else // for backwards compatibility; all other nodes are full-line keywords
+                    {
+                        parseValueCont(setkw, element);
+                        p->addrequiredKeywords(element->Name(), setkw, KW_TYPE::FULL_LINE);
+                        setkw.clear();
 					}
 					element = element->NextSiblingElement();
 				}

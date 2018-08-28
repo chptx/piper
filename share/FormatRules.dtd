@@ -6,14 +6,17 @@
 		  format		CDATA		#REQUIRED>
 <!ELEMENT comment				(#PCDATA)>
 <!ELEMENT includeFile				(#PCDATA)>
+<!ATTLIST includeFile
+		  regExp		(0|1)		#IMPLIED>
 <!ELEMENT separator				(#PCDATA)>
 
 
 <!-- ************************************* -->
 <!-- mesh -->
 <!-- ************************************* -->
-<!ELEMENT meshComponent			((componentNode,componentElement1D,componentElement2D,componentElement3D,
-								  componentGNode,componentGElement1D,componentGElement2D,componentGElement3D,componentGGroup,componentJoint?,componentFrame?,componentModelParameter?),elementOrdering*)>
+<!ELEMENT meshComponent			(((componentNode?,componentElement1D?,componentElement2D?,componentElement3D?,
+								  componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,
+                                  componentGGroup?,componentJoint?,componentFrame?,componentModelParameter?)|(kwFullLine,kwRegExp)),elementOrdering*)>
 <!ELEMENT componentNode				(#PCDATA)>
 <!ELEMENT componentElement1D		(#PCDATA)>
 <!ELEMENT componentElement2D		(#PCDATA)>
@@ -34,6 +37,13 @@
 <!ELEMENT tetra					(#PCDATA)>
 <!ELEMENT quad					(#PCDATA)>
 <!ELEMENT tri					(#PCDATA)>
+
+<!ELEMENT kwFullLine			(componentNode?,componentElement1D?,componentElement2D?,componentElement3D?,
+								  componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,
+                                  componentGGroup?,componentJoint?,componentFrame?,componentModelParameter?)>
+<!ELEMENT kwRegExp	            (componentNode?,componentElement1D?,componentElement2D?,componentElement3D?,
+								  componentGNode?,componentGElement1D?,componentGElement2D?,componentGElement3D?,
+                                  componentGGroup?,componentJoint?,componentFrame?,componentModelParameter?)>
 
 
 <!-- ************************************* -->

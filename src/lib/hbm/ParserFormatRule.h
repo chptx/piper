@@ -43,10 +43,35 @@ namespace piper {
     namespace hbm {
         namespace parser {
             /// enum of piper component type
-            enum MESHCOMP{
-                UNDEFINED, include, componentNode, componentElement1D, componentElement2D, componentElement3D,
-                componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
-                componentFrame, componentModelParameter
+            enum class MESHCOMP{
+                // keep this enum int-iteratable (so we can do "for each type, do ..."), i.e. do not assign arbitrary (without refactoring the code)
+                UNDEFINED = 0,
+                // do not change order - there are several cycles depending on it. if you need to add something, make sure you don't break existing code
+                include = 1, componentNode = 2, componentElement1D = 3, componentElement2D = 4, componentElement3D = 5,
+                componentGNode = 6, componentGElement1D = 7, componentGElement2D = 8, componentGElement3D = 9, componentGGroup = 10, componentFrame = 11,
+                // if possible, leave this one as last - for cycle iterating through this enum have end condition as (i <= componentModelParameter)
+                // if it is not possible, update the cycles
+                componentModelParameter = 12 
+            };
+
+            enum KW_TYPE { FULL_LINE, REG_EXP };
+
+            /// <summary>
+            /// A keyword
+            /// </summary>
+            class Kw
+            {
+            public:
+                std::string name; // distinct identifier of the keyword
+                KW_TYPE type; // how it should be parsed
+
+                Kw(std::string name, KW_TYPE type) : name(name), type(type) {}
+
+                // comparison operator so that Kw can be used as key for std::map - map by name
+                bool operator< (const Kw& otherKw) const
+                {
+                    return this->name < otherKw.name;
+                }
             };
 
             class ParserContext;
@@ -60,8 +85,8 @@ namespace piper {
             struct formatinfo {
                 formatinfo() : format("undefined"), separator("none") {}
                 std::string format;
-                std::vector<int> commcar;
-                std::set<std::string> inckw;
+                std::vector<int> commcar; // comment character
+                std::set<Kw> inckw; // include keywords
                 std::string separator;
             };
 
@@ -97,22 +122,28 @@ namespace piper {
                 ParserFormatRule() {};
                 ParserFormatRule(const std::string& file);
 
-                typedef std::string Kw;
                 typedef std::set<Kw> keywordcont;
-
+                
                 /*!
-                *  \brief add new set of keywords for a mesh component, a rule must be defined for this keywords
+                *  \brief Adds a new set of keywords for a mesh component, a rule must be defined for this keywords.
+                *  These keywords will be parsed by matching an entire line in the source file to them.
                 *
                 *  \param component: string that defines the type of component
                 *  \param setkw:  set of keywords
+                *  \param type: specifies how are those keywords parsed when looking for them in the source files
                 *
                 */
-                void addrequiredKeywords(std::string const& component, keywordcont const& setkw);
+                void addrequiredKeywords(std::string const& component, std::vector<std::string> const& setkw, KW_TYPE type);
 
 
-
-                keywordcont const& getKeywordsComponents(MESHCOMP const& meshcomp) const;
                 void setKeywordrule(std::string const& kwName, std::shared_ptr<rule> setrule);
+                
+                /// <summary>
+                /// Gets all keywords defined for a specified components.
+                /// </summary>
+                /// <param name="meshcomp">The component name.</param>
+                /// <returns>List of all keywords - concatenated both fullLine and regexp keywords.</returns>
+                std::set<std::string> getKeywordsComponents(MESHCOMP const& meshcomp) const;
 
                 void setActionType(ActionType action);
 
@@ -128,8 +159,8 @@ namespace piper {
 
             private:
                 typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
-                typedef std::map<Kw, MESHCOMP> Map_Comp_String;
                 typedef std::map<std::string, std::shared_ptr<rule>> KeywordParserCont;
+                typedef std::map<std::string, MESHCOMP> Map_Comp_String; // maps xml node names designating keywords to the MESHCOMP enum
 
                 static Map_Comp_String m_mapFormatRule;
                 static Map_Comp_String create_mapFormatRule();
