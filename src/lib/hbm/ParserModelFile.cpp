@@ -153,7 +153,6 @@ namespace piper {
 
 
             void ParserModelFile::parsefile(const std::string& filename) {
-                std::cout << "parsing file " << filename;
                 //set file ressource
                 m_context.incFileReset();
                 m_context.getFileRessourceParse().open(filename);
