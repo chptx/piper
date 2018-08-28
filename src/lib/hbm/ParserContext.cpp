@@ -128,41 +128,9 @@ namespace piper {
                     iscomment = true;
                     firstwordend = true;
                     m_line += (char)c;
-                }
-                else {
-                    if (!firstwordend) {
-                        if (c == ' ' || c == '\t')
-                            firstwordend = true;
-                    }
-                    switch (c) {
-                    case '\n':
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case '\r':
-                        if (sb->sgetc() == '\n')
-                            sb->sbumpc();
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case EOF:
-                        // Also handle the case when the last line has no line ending
-                        if (m_line.empty())
-                            m_file.setstate(std::ios::eofbit);
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    default:
-                        if (firstwordend && !firstwordendok) {
-                            m_kw = m_line;
-                            firstwordendok = true;
-                        }
-                        if (!iscomment)
-                            m_line += (char)c;
-                    }
+                    c = sb->sbumpc();
                 }
                 for (;;) {
-                    int c = sb->sbumpc();
                     if (!firstwordend) {
                         if (c == ' ' || c == '\t')
                             firstwordend = true;
@@ -190,9 +158,9 @@ namespace piper {
                             m_kw = m_line;
                             firstwordendok = true;
                         }
-                        if (!iscomment)
-                            m_line += (char)c;
+                        m_line += (char)c;
                     }
+                    c = sb->sbumpc();
                 }
             }
 
@@ -215,41 +183,9 @@ namespace piper {
                 if (std::find(m_commentcar.begin(), m_commentcar.end(), c) != m_commentcar.end()) {
                     iscomment = true;
                     firstwordend = true;
-                }
-                else {
-                    if (!firstwordend) {
-                        if (c == ' ' || c == '\t')
-                            firstwordend = true;
-                    }
-                    switch (c) {
-                    case '\n':
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case '\r':
-                        if (sb->sgetc() == '\n')
-                            sb->sbumpc();
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case EOF:
-                        // Also handle the case when the last line has no line ending
-                        if (m_line.empty())
-                            m_file.setstate(std::ios::eofbit);
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    default:
-                        if (firstwordend && !firstwordendok) {
-                            m_kw = m_line;
-                            firstwordendok = true;
-                        }
-                        if (!iscomment)
-                            m_line += (char)c;
-                    }
+                    c = sb->sbumpc();
                 }
                 for (;;) {
-                    int c = sb->sbumpc();
                     if (!firstwordend) {
                         if ((c == ' ' || c == '\t'))
                             firstwordend = true;
@@ -280,6 +216,7 @@ namespace piper {
                         if (!iscomment)
                             m_line += (char)c;
                     }
+                    c = sb->sbumpc();
                 }
             }
 
@@ -301,41 +238,9 @@ namespace piper {
                 if (std::find(m_commentcar.begin(), m_commentcar.end(), c) != m_commentcar.end()) {
                     m_line += (char)c; 
                     firstwordend = true;
+                    c = sb->sbumpc();
                 }
-                else {
-                    if (!firstwordend) {
-                        if (c == ' ' || c == '\t')
-                            firstwordend = true;
-                    }
-                    switch (c) {
-                    case '\n':
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case '\r':
-                        if (sb->sgetc() == '\n')
-                            sb->sbumpc();
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case EOF:
-                        // Also handle the case when the last line has no line ending
-                        if (m_line.empty())
-                            m_file.setstate(std::ios::eofbit);
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    default:
-                        if (firstwordend && !firstwordendok) {
-                            m_kw = m_line;
-                            firstwordendok = true;
-                        }
-                        m_line += (char)c;
-                    }
-                }
-
                 for (;;) {
-                    int c = sb->sbumpc();
                     if (!firstwordend) {
                         if (c == ' ' || c == '\t')
                             firstwordend = true;
@@ -365,6 +270,7 @@ namespace piper {
                         }
                         m_line += (char)c;
                     }
+                    c = sb->sbumpc();
                 }
             }
 
