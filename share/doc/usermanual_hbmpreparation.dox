@@ -49,6 +49,8 @@ A typical overall structure of a model description file (.pmr) is shown below, w
     <units length="mm" mass="kg" age="year" />
 	<-- source file or source directory (required) -->
     <source>model_01_separator.dyn</source>
+	<-- additional include files not specified inside the source file (optional) -->
+    <include_files>model_01_inc1.k model_01_inc2.k model_01_inc3.k</include_files>
 	<-- source format rule file (required) -->
     <format_rules format="LSDyna_separator">../formatrules/Formatrules_LSDyna_Separator.pfr</format_rules>
 
@@ -101,6 +103,13 @@ The path of the main file to be imported to create the piper HBM need to be spec
 \code{.xml}
 	<-- source file or source directory (required) -->
     <source>model_01_separator.dyn</source>
+\endcode
+
+\subsection includeFiles "include_files" element
+A list of additional include files to be loaded along the source files. This is useful if the source FE format does not support any include keywords in source files, otherwise the include files can be specified inside the source. The paths can be absolute or relative:
+\code{.xml}
+	<-- additional include files not specified inside the source file (optional) -->
+    <include_files>model_01_inc1.k model_01_inc2.k model_01_inc3.k</include_files>
 \endcode
 
 \subsection formatrule "Format" element

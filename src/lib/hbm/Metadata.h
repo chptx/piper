@@ -130,6 +130,10 @@ public:
      * @return absolute path to the source model
      */
     std::string sourcePath() const;
+    /**
+    * @return absolute paths to additional include files that should be parsed along the source
+    */
+    std::vector<std::string> sourceIncludeFiles() const;
 	std::string rulePath() const;
     std::string sourceFormat() const;
 
@@ -243,7 +247,8 @@ private:
 
 
     std::string m_modelPath;
-    std::string m_source;
+    std::string m_source; // relative path to the main file
+    std::vector<std::string> m_additionalInclude; // relative paths to additional include files
     std::string m_mesh;
     units::Length m_lengthUnit;
     units::Mass m_massUnit;

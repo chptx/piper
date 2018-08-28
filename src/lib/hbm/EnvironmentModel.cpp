@@ -40,7 +40,7 @@ namespace piper {
             time_t start = clock();
 #endif
 			parser::ParserModelFile* p = new parser::ParserModelFile( formatrulesFile);
-            m_envmodel.parse(p, file, PARSER_OPTION::MESH_ONLY);
+            m_envmodel.parse(p, file, std::vector<std::string>(), PARSER_OPTION::MESH_ONLY);
 #if ENV_LOADING_PROFILING
             time_t end = clock();
             std::cout << "parsed in " << ((double)(end - start) / CLOCKS_PER_SEC) << "s" << std::endl;

@@ -58,6 +58,7 @@ void Metadata::clear()
 {
     m_modelPath.clear();
     m_source.clear();
+    m_additionalInclude.clear();
     m_mesh.clear();
     m_rules.clear();
     m_lengthUnit = units::UnitTraits<units::Length>::defaultUnit();
@@ -114,6 +115,14 @@ void Metadata::setSource(std::string const& modelrulesFile, std::string const& f
     element = xmlPiper->FirstChildElement("source");
     if (element != nullptr && element->GetText() != NULL)
         m_source = element->GetText();
+
+    // additional include files not defined through includeFile rule
+    element = xmlPiper->FirstChildElement("include_files");
+    if (element != nullptr && element->GetText() != NULL)
+    {
+        m_additionalInclude.clear();
+        parseValueCont<std::vector<std::string>>(m_additionalInclude, element);
+    }
 
 	//format rules
     element = xmlPiper->FirstChildElement("format_rules");
@@ -172,6 +181,13 @@ std::string Metadata::sourcePath() const
     return absolutePath(m_source);
 }
 
+std::vector<std::string> Metadata::sourceIncludeFiles() const
+{
+    std::vector<std::string> ret;
+    for (std::string const&s : m_additionalInclude)
+        ret.push_back(absolutePath(s));
+    return ret;
+}
 
 
 std::string Metadata::rulePath() const
@@ -422,6 +438,14 @@ void Metadata::read(std::string file)
     element = xmlPiper->FirstChildElement("source");
     if (element != nullptr && element->GetText()!=NULL)
         m_source = element->GetText();
+
+    // additional include files not defined through includeFile rule
+    element = xmlPiper->FirstChildElement("include_files");
+    if (element != nullptr && element->GetText() != NULL)
+    {
+        m_additionalInclude.clear();
+        parseValueCont<std::vector<std::string>>(m_additionalInclude, element);
+    }
 
     // mesh
     element = xmlPiper->FirstChildElement("mesh");
@@ -686,6 +710,15 @@ void Metadata::write(const std::string &file)
     element = model.NewElement("source");
     //element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
     element->SetText(m_source.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // additional include files
+    element = model.NewElement("include_files");
+    //element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
+    std::stringstream addI;
+    for (std::string const& s : m_additionalInclude)
+        addI << s << " ";
+    element->SetText(addI.str().c_str());
     xmlPiper->InsertEndChild(element);
 
     //mesh

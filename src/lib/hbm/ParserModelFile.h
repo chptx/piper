@@ -82,10 +82,12 @@ namespace piper {
 				*  \brief do the parsing of FE model files
 				*
 				*  \param femodel: pointer to FEModel instance
+                *  \param sourceFile: main model file
+                *  \param includeFiles: additional model files not specified in the source file by include rule
                 *  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::MESH_ONLY: parse only nodes and elements, PARSER_OPION::WHOLE: parse whole model
                 *
 				*/
-                void doParsing(FEModel* femodel, std::string const& sourceFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+                void doParsing(FEModel* femodel, std::string const& sourceFile, std::vector<std::string> const&includeFiles, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 
 				/*!
@@ -93,11 +95,13 @@ namespace piper {
 				*
 				*  \param femodel: pointer to FEModel instance
 				*  \param filename:  file path to the original FE model file
+                *  \param includeFiles: additional model files not specified in the source file by include rule
 				*  \param targetdirectory: directory where updated model files are written
 				*  \param msg:  message to write as comment at the beginning of updated file
 				*
 				*/
-				void doUpdating( FEModel* femodel, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
+                void doUpdating(FEModel* femodel, const std::string& filename, std::vector<std::string> const& includeFiles,
+                    const std::string& targetdirectory, std::vector<std::string> const& msg);
 
 				void fillMetadata( FEModel* femodel, Metadata& metadata);
 

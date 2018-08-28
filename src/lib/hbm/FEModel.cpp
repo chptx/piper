@@ -302,7 +302,8 @@ namespace piper {
         void FEModel::parseMesh(Metadata& metadata, PARSER_OPTION option) {
 			// parse mesh file
 			parser::ParserModelFile* p = new parser::ParserModelFile(metadata.sourceFormat(), metadata.rulePath());
-            this->parse(p, metadata.sourcePath(), option);
+            std::vector<std::string> includeFiles = metadata.sourceIncludeFiles();
+            this->parse(p, metadata.sourcePath(), includeFiles, option);
 			// fill metadata
 			fillMetadata(p, metadata);
 			delete p;
@@ -315,8 +316,9 @@ namespace piper {
 		//	delete p;
 		//}
 
-        void FEModel::parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option) {
-            p->doParsing(this, sourceFile,option);
+        void FEModel::parse(parser::ParserModelFile* p, std::string const& sourceFile, std::vector<std::string> const& includeFiles, PARSER_OPTION option) 
+        {
+            p->doParsing(this, sourceFile, includeFiles, option);
 
 			// init vtk representation
 			if (option != PARSER_OPTION::NODES_ONLY) {//we have parsed sufficient info to generate a VTKrepresentation
@@ -332,17 +334,18 @@ namespace piper {
 		void FEModel::update(const Metadata& metadata, const string& targetdirectory, vector<string> const& msg) {
 			// read rule file to get info for updating model files
 			parser::ParserModelFile* p = new parser::ParserModelFile(metadata.sourceFormat(), metadata.rulePath());
-			update(p, metadata.sourcePath(), targetdirectory, msg);
+			update(p, metadata.sourcePath(), metadata.sourceIncludeFiles(), targetdirectory, msg);
 			delete p;
 		}
 
-		void FEModel::update(parser::ParserModelFile* p, const string& filename, const string& targetdirectory) {
+        void FEModel::update(parser::ParserModelFile* p, const string& filename, std::vector<std::string> const& includeFiles, const string& targetdirectory) {
 			vector<string> msg;
-			update(p, filename, targetdirectory, msg);
+			update(p, filename, includeFiles, targetdirectory, msg);
 		}
 
-		void FEModel::update(parser::ParserModelFile* p, const string& filename, const string& targetdirectory, vector<string> const& msg) {
-			p->doUpdating(this, filename, targetdirectory, msg);
+        void FEModel::update(parser::ParserModelFile* p, const string& filename, std::vector<std::string> const& includeFiles,
+            const string& targetdirectory, vector<string> const& msg) {
+			p->doUpdating(this, filename, includeFiles, targetdirectory, msg);
 		}
 
 
