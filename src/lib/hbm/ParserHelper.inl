@@ -38,7 +38,7 @@ namespace piper {
 		namespace parser {
 
             template< typename T>
-            void Factory<T>::Register(const std::string& key, T* obj)
+            void Factory<T>::Register(const std::string& key, std::function<std::shared_ptr<T>()> obj)
             {
                 if (m_map.find(key) == m_map.end()) {
                     m_map[key] = obj;
@@ -46,23 +46,17 @@ namespace piper {
             }
 
             template< typename T>
-            T* Factory<T>::Create(const std::string& key) const {
-                T* tmp = 0;
-                typename std::map<std::string, T*>::const_iterator it = m_map.find(key);
+            std::shared_ptr<T> Factory<T>::Create(const std::string& key) const {
+                auto it = m_map.find(key);
                 if (it != m_map.end())  {
-                    tmp = ((*it).second)->Clone();
+                    return it->second();
                 }
-                return tmp;
+                return nullptr;
             }
 
             template< typename T>
             void Factory<T>::clear() {
-                if (m_map.size() > 0){
-                    for ( typename std::map<std::string, T*>::iterator itc = m_map.begin(); itc != m_map.end(); ++itc)
-                        if (itc->second != nullptr)
-                            delete itc->second;
-                    m_map.clear();
-                }
+                m_map.clear();
             }
 
   

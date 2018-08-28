@@ -39,21 +39,12 @@ namespace piper {
             //template< >
             //map<string, TermDescription*> Factory<TermDescription>::m_map = map<string, TermDescription*>();
 
-            TermDescription::~TermDescription() {
-                vector<TermDescription*>::iterator it;
-                for (it = children.begin(); it != children.end(); ++it) {
-                    delete (*it);
-                }
-                children.clear();
-                //facTermDescription.clear();
-            }
-
             bool TermDescription::parseXml(tinyxml2::XMLElement* element) {
                 if (element != nullptr) {
                     element = element->FirstChildElement();
                     while (element != nullptr) {
                         //cout << element->Name() << endl;
-                        TermDescription* newterm = this->facTermDescription.Create(element->Name());
+                        TermDescriptionPtr newterm = this->facTermDescription.Create(element->Name());
                         if (newterm != nullptr)  { // term is defined in the factory
                             bool spyadd = newterm->parseXml(element);
                             if (spyadd)
@@ -65,14 +56,13 @@ namespace piper {
                 return true;
             }
 
-            void TermDescription::addTerm(TermDescription* t) {
+            void TermDescription::addTerm(TermDescriptionPtr t) {
                 children.push_back(t);
             }
 
             void TermDescription::fillmetadata(FEModel* femodel, Metadata& metadata) const{
-                vector<TermDescription*>::const_iterator it;
-                for (it = children.begin(); it != children.end(); ++it) {
-                    (*it)->fillmetadata(femodel, metadata);
+                 for (TermDescriptionPtr const& it : children) {
+                    it->fillmetadata(femodel, metadata);
                 }
             }
 
@@ -103,23 +93,31 @@ namespace piper {
 
             void ParserModelDescription::initFactory(bool anthropometry, bool entity, bool landmark, bool genericmetadata, bool contact, bool joint, bool anatomicalJoint, bool controlpoint, bool HbmParameter) {
                 if (anthropometry)
-                    Factory<TermDescription>::Register("anthropometry", new AssociationAnthropometry);
+                    Factory<TermDescription>::Register("anthropometry", std::function<std::shared_ptr<AssociationAnthropometry>()>(std::make_shared<AssociationAnthropometry>));
                 if (genericmetadata)
-                    Factory<TermDescription>::Register("genericmetadata", new AssociationGenericMetadata);
+                    Factory<TermDescription>::Register("genericmetadata",
+                    std::function<std::shared_ptr<AssociationGenericMetadata>()>(std::make_shared<AssociationGenericMetadata>));
                 if (entity)
-                    Factory<TermDescription>::Register("entity", new AssociationEntity);
+                    Factory<TermDescription>::Register("entity",
+                    std::function<std::shared_ptr<AssociationEntity>()>(std::make_shared<AssociationEntity>));
                 if (landmark)
-                    Factory<TermDescription>::Register("landmarks", new AssociationLandmarks);
+                    Factory<TermDescription>::Register("landmarks", 
+                    std::function<std::shared_ptr<AssociationLandmarks>()>(std::make_shared<AssociationLandmarks>));
                 if (joint)
-                    Factory<TermDescription>::Register("joint", new AssociationJoint);
+                    Factory<TermDescription>::Register("joint", 
+                    std::function<std::shared_ptr<AssociationJoint>()>(std::make_shared<AssociationJoint>));
                 if (anatomicalJoint)
-                    Factory<TermDescription>::Register("anatomicalJoint", new AssociationAnatomicalJoint);
+                    Factory<TermDescription>::Register("anatomicalJoint",
+                    std::function<std::shared_ptr<AssociationAnatomicalJoint>()>(std::make_shared<AssociationAnatomicalJoint>));
                 if (controlpoint)
-                    Factory<TermDescription>::Register("controlPoint", new AssociationControlPoint);
+                    Factory<TermDescription>::Register("controlPoint", 
+                    std::function<std::shared_ptr<AssociationControlPoint>()>(std::make_shared<AssociationControlPoint>));
                 if (HbmParameter)
-                    Factory<TermDescription>::Register("hbm_parameter", new Associationparameter);
+                    Factory<TermDescription>::Register("hbm_parameter", 
+                    std::function<std::shared_ptr<Associationparameter>()>(std::make_shared<Associationparameter>));
                 if (contact)
-                    Factory<TermDescription>::Register("contact", new AssociationContact);
+                    Factory<TermDescription>::Register("contact", 
+                    std::function<std::shared_ptr<AssociationContact>()>(std::make_shared<AssociationContact>));
             }
 
             bool AssociationAnthropometry::parseXml(tinyxml2::XMLElement* element) {

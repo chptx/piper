@@ -33,15 +33,17 @@ using namespace std;
 namespace piper {
 	namespace hbm {
 		namespace parser {
-
+            
             template< typename T>
-            map<string, T*> Factory<T>::m_map = map<string, T*>();
+            map<string, std::function<std::shared_ptr<T>()>> Factory<T>::m_map = map<string, std::function<std::shared_ptr<T>()>>(); // intended as a map of constructors of smart pointers
 
             template< >
-            map<string, TermDescription*> Factory<TermDescription>::m_map = map<string, TermDescription*>();
+            map<string, std::function<std::shared_ptr<TermDescription>()>> Factory<TermDescription>::m_map = 
+                map<string, std::function<std::shared_ptr<TermDescription>()>>();
 
             template< >
-            map<string, TermParserFormatRule*> Factory<TermParserFormatRule>::m_map = map<string, TermParserFormatRule*>();
+            map<string, std::function<std::shared_ptr<TermParserFormatRule>()>> Factory<TermParserFormatRule>::m_map =
+                map<string, std::function<std::shared_ptr<TermParserFormatRule>()>>();
 
 
 
