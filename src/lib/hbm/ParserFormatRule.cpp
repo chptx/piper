@@ -750,7 +750,15 @@ namespace piper {
                     Type type = getTypefromStr(element->Attribute("format"));
                     int length = element->IntAttribute("length");
                     int offset = element->IntAttribute("offset");
-                    unsigned int repeat = element->IntAttribute("repeat");
+                    unsigned int repeat = element->UnsignedAttribute("repeat");
+                    if (repeat < 1)
+                    {
+                        std::stringstream str;
+                        str << "'Repeat' attribute of 'parse' element must be at least 1, got " << repeat 
+                            << " on line " << element->GetLineNum() << "." << std::endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return false;
+                    }
                     std::string sep("none");
                     if (element->Attribute("separator")) {
                         sep = element->Attribute("separator");
@@ -762,7 +770,7 @@ namespace piper {
 
                     unsigned int offrepeat;
                     if (element->Attribute("offsetrepeat"))
-                        offrepeat = element->IntAttribute("offsetrepeat");
+                        offrepeat = element->UnsignedAttribute("offsetrepeat");
                     else {
                         if (length != 0)
                             offrepeat = 0;

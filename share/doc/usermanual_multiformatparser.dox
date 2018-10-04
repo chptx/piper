@@ -251,10 +251,10 @@ Example of "clearVar" usage:
 \subsection parsingop Parsing operations
 
 
-\subsection nextelement "nextLine"" element
+\subsection nextelement "nextLine" element
  This elements go to the next line of the current line (without considering comment line according to comment character defined in`\ref formatinformation).
 
-\subsection parselement "parse"" element
+\subsection parselement "parse" element
 
 This element defines how to (1) parse the current line or variable of type character and (2) assign the result to a variable. 
 
@@ -266,7 +266,7 @@ either in \p parse element or “formatinformation” element.\n
 <li> \p length: Number of digit to parse. It must be zero if a separator is defined\n
 <li> \p separator: Defines a local separator character specific to this \p parse element. Default is no local separator defined. If \p length equals 0 and a global separator is defined 
 in \ref formatinformation, the global separator is used for parsing if no local separator is defined.\n
-<li> \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+<li> \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector. Set this to 1 for variable that do not repeat. Must be 1 or higher.\n
 <li> \p offsetrepeat: Offset in digit between repeated parse operations in case no separator is defined neither in \p parse element nor in \ref formatinformation . 
 Default value is 0 if \p length is different from 0 and 1 if \p length equals 0. \n Or Number of separator between repeated parse operations if a \p separator is defined either in \p parse element or
  \ref formatinformation element.\n
