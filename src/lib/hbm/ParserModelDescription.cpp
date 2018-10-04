@@ -72,10 +72,7 @@ namespace piper {
                 model.LoadFile(file.c_str());
                 if (model.Error()) {
                     std::stringstream str;
-                    str << "[FAILED] Load description file: " << file << endl;
-                    if (model.ErrorName())    str << model.ErrorName() << endl;
-                    if (model.GetErrorStr1()) str << model.GetErrorStr1() << endl;
-                    if (model.GetErrorStr2()) str << model.GetErrorStr2() << endl;
+                    str << "[FAILED] Load description file: " << file << endl << model.ErrorStr() << endl;
                     throw std::runtime_error(str.str().c_str());
                     return;
                 }

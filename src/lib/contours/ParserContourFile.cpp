@@ -219,10 +219,7 @@ namespace piper {
 			model.LoadFile("SavedData.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "SavedData.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load model file: " << "SavedData.xml" << std::endl << model.ErrorStr() << std::endl;
 				throw std::runtime_error(str.str().c_str());
 
 			}
@@ -522,10 +519,7 @@ namespace piper {
 			model.LoadFile("hbmSkeleton1.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl << model.ErrorStr() << std::endl;
 				throw std::runtime_error(str.str().c_str());
 
 			}
@@ -556,10 +550,7 @@ namespace piper {
 			model.LoadFile("jointbackup.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl << model.ErrorStr() << std::endl;
 				throw std::runtime_error(str.str().c_str());
 
 			}

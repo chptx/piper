@@ -912,10 +912,7 @@ std::string TargetList::read(std::string const& filename)
     if (xmlTarget.Error()) {
         clear();
         std::stringstream str;
-        str << "Error while loading target file: " << filename << std::endl;
-        if(xmlTarget.ErrorName())	    str << xmlTarget.ErrorName() << std::endl;
-        if(xmlTarget.GetErrorStr1())	str << xmlTarget.GetErrorStr1() << std::endl;
-        if(xmlTarget.GetErrorStr2())	str << xmlTarget.GetErrorStr2() << std::endl;
+        str << "Error while loading target file: " << filename << std::endl << xmlTarget.ErrorStr() << std::endl;
         throw std::runtime_error(str.str().c_str());
     }
 
@@ -979,10 +976,7 @@ void TargetList::write(std::string const& filename) const
     xmlDocument.SaveFile(filename.c_str());
     if (xmlDocument.Error()) {
         std::stringstream ss;
-        ss << "Error while saving target file: " << filename << std::endl;
-        if(xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
-        if(xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
-        if(xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
+        ss << "Error while saving target file: " << filename << std::endl << xmlDocument.ErrorStr() << std::endl;
         throw std::runtime_error(ss.str());
     }
 }

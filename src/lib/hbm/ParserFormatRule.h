@@ -97,6 +97,8 @@ namespace piper {
                 TermParserFormatRule() {}
                 virtual ~TermParserFormatRule();
                 virtual void addTerm(std::shared_ptr<TermParserFormatRule> t);
+
+                // returns false if parsing failed, true if it was succesful
                 virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 virtual void eval(ParserContext* p);
                 virtual void evalUpdate(ParserContext* p);

@@ -64,8 +64,7 @@ namespace piper {
                         TermParserFormatRulePtr newterm = facTermParserFormatRule.Create(element->Name());
                         if (newterm == nullptr) {
                             std::stringstream str;
-                            str << "[FAILED] Definition of parsing rules: " << endl;
-                            str << "Unkonw command: " << element->Name() << endl;
+                            str << "Definition of parsing rules: unknown command '" << element->Name() << "' on line " << element->GetLineNum() << endl;
                             throw std::runtime_error(str.str().c_str());
                             return false;
                         }
@@ -167,20 +166,27 @@ namespace piper {
 				tinyxml2::XMLDocument model;
 				model.LoadFile(file.c_str());
 				if (model.Error()) {
-                    std::stringstream str;
-                    str << "[FAILED] Load format rule file: " << file << endl;
-                    if (model.ErrorName())    str << model.ErrorName() << endl;
-                    if (model.GetErrorStr1()) str << model.GetErrorStr1() << endl;
-                    if (model.GetErrorStr2()) str << model.GetErrorStr2() << endl;
+                    stringstream str;
+                    str << "[FAILED] Load format rule file: " << file << ". Error: " << model.ErrorStr() << endl;
                     throw std::runtime_error(str.str().c_str());
                     return;
 				}
 				tinyxml2::XMLElement* element;
 				//
 				element = model.FirstChildElement("format_description");
-                TermParserFormatRule::parseXml(element, this);
-                //
-                checkKwList();
+                try
+                {
+                    TermParserFormatRule::parseXml(element, this);
+                    //
+                    checkKwList();
+                }
+                catch (std::runtime_error e)
+                {
+                    stringstream str;
+                    str << "[FAILED] Load format rule file: " << file << ". Error: " << e.what() << endl;
+                    throw std::runtime_error(str.str().c_str());
+                    return;
+                }
 			}
 
             void ParserFormatRule::addrequiredKeywords(std::string const& component, std::vector<std::string> const& setkw, KW_TYPE type) {
@@ -228,8 +234,7 @@ namespace piper {
                         {
                             if (keywordrules.find(kw.name) == keywordrules.end()) {
                                 stringstream str;
-                                str << "[FAILED] Definition of parsing rules: " << endl;
-                                str << "Missing rules for Keyword: " << kw.name << endl;
+                                str << "Definition of parsing rules: missing rules for Keyword '" << kw.name << "'." << endl;
                                 throw std::runtime_error(str.str().c_str());
                                 return;
                             }
@@ -261,7 +266,7 @@ namespace piper {
                     }
                 }
                 stringstream str;
-                str << "Keyword: " << kwName << " is not associated with a mesh component" << std::endl;
+                str << "Keyword '" << kwName << "' is not associated with a mesh component." << std::endl;
                 throw runtime_error(str.str().c_str());
             }
 
@@ -489,26 +494,24 @@ namespace piper {
 
             bool TermWithCondition::parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p) {
 				if (element!=nullptr) {
-					element=element->FirstChildElement("condition");
-					if(element==nullptr) {
+                    tinyxml2::XMLElement const* child = element->FirstChildElement("condition");
+                    if (child == nullptr) {
                         std::stringstream str;
-                        str << "[FAILED] Definition of parsing rules: " << endl;
-                        str << "missing condition in a conditional action" << endl;
+                        str << "Definition of parsing rules: missing condition in a conditional action on line " << element->GetLineNum() << "." << endl;
                         throw std::runtime_error(str.str().c_str());
 						return false;
 					}
 					condition = util::make_unique<Condition>();
-					condition->parseXml( element, p);
-					element=element->NextSiblingElement("body");
-					if(element==nullptr) {
+                    condition->parseXml(child, p);
+                    child = child->NextSiblingElement("body");
+                    if (child == nullptr) {
                         std::stringstream str;
-                        str << "[FAILED] Definition of parsing rules: " << endl;
-                        str << "missing body in a conditional action" << endl;
+                        str << "Definition of parsing rules: missing condition body in a conditional action on line " << element->GetLineNum() << "." << endl;
                         throw std::runtime_error(str.str().c_str());
                         return false;
 					}
-                    body = facTermParserFormatRule.Create(element->Name());
-					body->parseXml( element, p);
+                    body = facTermParserFormatRule.Create(child->Name());
+                    body->parseXml(child, p);
 				}
 				return true;
 			}
@@ -710,7 +713,7 @@ namespace piper {
                     std::stringstream str;
                     str << e.what() << endl;
                     boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
-                    str << "file :" << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
+                    str << "File: " << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
                     throw std::runtime_error(str.str().c_str());
                     return;
                 }
@@ -798,7 +801,7 @@ namespace piper {
                         if (itt != m_catchparam.end() && itt->start == start)
                         {
                             std::stringstream str;
-                            str << "Variables: Conflict between parse parameter for " << itt->varname << " and " << it->first << std::endl;
+                            str << "Conflict between parse parameter for variables " << itt->varname << " and " << it->first << std::endl;
                             throw std::runtime_error(str.str().c_str());
                             return;
                         }
