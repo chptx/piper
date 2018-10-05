@@ -58,7 +58,8 @@ namespace piper {
 			project->importModel( modelrulesFile);
 		}
 		catch (std::exception const& e) {
-			pCritical() << e.what();
+            pCritical() << e.what();
+            project->model().clear();
 		}
 	}
 
