@@ -210,8 +210,7 @@ namespace piper {
                         if (spyNode || spyE1D || spyE2D || spyE3D) {
                             if (isAuto())  {
                                 stringstream str;
-                                str << "For Generic Metadata: " << name << endl;
-                                str << " Can not used Auto mode when it is defined by node or elements ids instead of groups" << endl;
+                                str << "For Generic Metadata '" << name <<"': cannot use 'Auto' mode when it is defined by node or elements IDs instead of groups." << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                             Id newGroupId;
@@ -259,8 +258,7 @@ namespace piper {
                                     g2d == nullptr &&
                                     g3d == nullptr) {
                                     stringstream str;
-                                    str << "For Generic Metadata: " << name << endl;
-                                    str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                    str << "For Generic Metadata '" << name << "': group with ID '" << itid->infoId() << "' is not defined in the model." << endl;
                                     throw std::runtime_error(str.str().c_str());
                                 }
                                 if (g1d != nullptr) {
@@ -386,8 +384,7 @@ namespace piper {
                                 g2d == nullptr &&
                                 g3d == nullptr) {
                                 stringstream str;
-                                str << "For entity: " << name << endl;
-                                str << " Group (" << itid->infoId() << ") is not defined in model" << endl;
+                                str << "For entity '" << name << "': group with ID '" << itid->infoId() << "' is not defined in the model." << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                             if (g1d != nullptr) {
@@ -479,8 +476,7 @@ namespace piper {
 					m_typelandmark = Landmark::Type::SPHERE;
                 else {
 					stringstream str;
-                    str << "For landmarks: " << name << endl;
-					str << "Invalid type for landmark :" << name << "." << endl;
+                    str << "For landmark '" << name << "': unknown landmark type." << endl;
 					throw std::runtime_error(str.str().c_str());
 					return true;
 				}
@@ -519,8 +515,7 @@ namespace piper {
                                 NodePtr curn = femodel->get<Node>(*it, *itid);
                                 if (cur == nullptr && curn == nullptr) {
                                     stringstream str;
-                                    str << "For landmarks: " << name << endl;
-                                    str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    str << "For landmark '" << name << "': group or nodes '" << *it << "', ID " << itid->infoId() << ", are not defined in the model." << endl;
                                     throw std::runtime_error(str.str().c_str());
                                 }
                                 if (cur != nullptr)            						
@@ -537,14 +532,12 @@ namespace piper {
                                 nb += femodel->getGroupNode(id).size();
                             if (m_typelandmark == Landmark::Type::POINT && nb != 1) {
                                 stringstream str;
-                                str << "For landmarks: " << name << " - Type: point." << endl;
-                                str << " More than one node define the landmark." << endl;
+                                str << "For landmark '" << name << "', type 'point': more than one node define the landmark." << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                             else if (m_typelandmark == Landmark::Type::SPHERE && nb < 4) {
                                 stringstream str;
-                                str << "For landmarks: " << name << " - Type: sphere." << endl;
-                                str << " Less than four nodes define the landmark." << endl;
+                                str << "For landmark '" << name << "', type 'sphere': Less than four nodes define the landmark." << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                         }
@@ -557,8 +550,7 @@ namespace piper {
                                 GroupNodePtr cur = femodel->get<GroupNode>(*it, *itid);
                                 if (cur == nullptr) {
                                     stringstream str;
-                                    str << "For landmarks: " << name << endl;
-                                    str << " Group (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                    str << "For landmarks '" << name << "': Group '" << *it << "', ID " << itid->infoId() << ", is not defined in the model." << endl;
                                     throw std::runtime_error(str.str().c_str());
                                 }
                                 std::string _name = cur->getName();
@@ -571,14 +563,12 @@ namespace piper {
                                         nb += femodel->getGroupNode(id).size();
                                     if (m_typelandmark == Landmark::Type::POINT && nb != 1) {
                                         stringstream str;
-                                        str << "For landmarks: " << name << " - Type: point" << endl;
-                                        str << " More than one node define the landmark." << endl;
+                                        str << "For landmark '" << name << "', type 'point': more than one node define the landmark." << endl;
                                         throw std::runtime_error(str.str().c_str());
                                     }
                                     else if (m_typelandmark == Landmark::Type::SPHERE && nb < 4) {
                                         stringstream str;
-                                        str << "For landmarks: " << name << " - Type: sphere" << endl;
-                                        str << " Less than four nodes define the landmark." << endl;
+                                        str << "For landmark '" << name << "', type 'sphere': less than four nodes define the landmark." << endl;
                                         throw std::runtime_error(str.str().c_str());
                                     }
                                 }
@@ -634,8 +624,7 @@ namespace piper {
                             NodePtr curn = femodel->get<Node>(*it, *itid);
                             if (cur == nullptr && curn == nullptr) {
                                 stringstream str;
-                                str << "For Control Point : " << name << endl;
-                                str << " Group or Nodes (" << *it << " - " << itid->infoId() << ") is not defined in model" << endl;
+                                str << "For Control Point '" << name << "': group or nodes '" << *it << "', ID " << itid->infoId() << ", are not defined in the model." << endl;
                                 throw std::runtime_error(str.str().c_str());
                             }
                             if (cur != nullptr) {
@@ -719,14 +708,12 @@ namespace piper {
 				EntityJoint newJoint( name);
 				if (!metadata.hasEntity( entityA)) {
 					stringstream str;
-                    str << "For joint: " << name << endl;
-					str << " Entity " << entityA <<" is not defined in model"<<endl;
+                    str << "For joint: '" << name << "': entity '" << entityA <<"' is not defined in the model."<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
 				if (!metadata.hasEntity( entityB)) {
 					stringstream str;
-                    str << "For joint: " << name << endl;
-					str << " Entity " << entityB <<" is not defined in model"<<endl;
+                    str << "For joint '" << name << "': entity '" << entityB <<"' is not defined in the model."<<endl;
 					throw std::runtime_error(str.str().c_str());
 				}
 				newJoint.setEntity1( entityA);
@@ -735,8 +722,7 @@ namespace piper {
                     FramePtr cur = femodel->get<FEFrame>(keyFrameA, idFrameA);
                     if (cur == nullptr) {
 						stringstream str;
-                        str << "For joint: " << name << endl;
-                        str << " Frame (" << keyFrameA << " - " << idFrameA.infoId() << ") is not defined in model" << endl;
+                        str << "For joint: '" << name << "': frame '" << keyFrameA << "', ID " << idFrameA.infoId() << ", is not defined in the model." << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
                     newJoint.setEntity1FrameId(cur->getId());
@@ -745,8 +731,7 @@ namespace piper {
                     NodePtr cur = femodel->get<Node>(keyFrameA, idFrameA);
                     if (cur  == nullptr) {
 						stringstream str;
-                        str << "For joint: " << name << endl;
-                        str << " Node (" << keyFrameA << " - " << idFrameA.infoId() << ") is not defined in model" << endl;
+                        str << "For joint '" << name << "': node '" << keyFrameA << "', ID " << idFrameA.infoId() << ", is not defined in the model." << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
 					// add global frame in the femodel
@@ -761,8 +746,7 @@ namespace piper {
                     FramePtr cur = femodel->get<FEFrame>(keyFrameB, IdKey(idFrameB));
                     if (cur == nullptr) {
 						stringstream str;
-                        str << "For joint: " << name << endl;
-                        str << " Frame (" << keyFrameB << " - " << idFrameB.infoId() << ") is not defined in model" << endl;
+                        str << "For joint '" << name << "': frame '" << keyFrameB << "', ID " << idFrameB.infoId() << ", is not defined in the model." << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
                     newJoint.setEntity2FrameId(cur->getId());
@@ -771,8 +755,7 @@ namespace piper {
                     NodePtr cur = femodel->get<Node>(keyFrameB, idFrameB);
                     if (cur == nullptr) {
 						stringstream str;
-                        str << "For joint: " << name << endl;
-                        str << " Node (" << keyFrameB << " - " << idFrameB.infoId() << ") is not defined in model" << endl;
+                        str << "For joint '" << name << "': node '" << keyFrameB << "', ID " << idFrameB.infoId() << ", is not defined in the model." << endl;
 						throw std::runtime_error(str.str().c_str());
 					}
 					if (idFrameB!=idFrameA) {
@@ -809,8 +792,7 @@ namespace piper {
                 parseValueCont(dof, element->FirstChildElement("setDof"));
                 if (dof.size()!=6) {
                     stringstream str;
-                    str << "For joint: " << name << endl;
-                    str << " dof size is is not equal to 6 "<<endl;
+                    str << "For joint '" << name << "': dof size is not equal to 6." << endl;
                     throw std::runtime_error(str.str().c_str());
                 }
                 if (element->FirstChildElement("setConstrainedDofType"))
@@ -863,8 +845,8 @@ namespace piper {
                                     sid.insert(cur->getId());
                                 else {
                                     stringstream str;
-                                    str << "For parameter: " << name << endl;
-                                    str << " Parameter " << source << " is not defined in keyword " << *it << " - " << itid->infoId() << endl;
+                                    str << "For parameter '" << name << "': parameter '" << source 
+                                        << "' is not defined in keyword '" << *it << "', ID " << itid->infoId() << "." << endl;
                                     throw std::runtime_error(str.str().c_str());
                                 }
                             }

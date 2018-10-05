@@ -189,8 +189,8 @@ If the original Finite Element format allows defining a group name, association 
 <!-- what is it? -->
 To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pageMultiformatParser).
 
-Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
- \ref secFrameworkMetadataEntity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref secFrameworkMetadataEntity left femur.
+Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and IDs 10 and 101 are considered. The name defined for each group is used to identify the
+ \ref secFrameworkMetadataEntity to associate with the groups. If the group name identified by keyword "kw_for_group_of_element3d" and ID 10 is Left_femur, then this group is associated with \ref secFrameworkMetadataEntity left femur.
 
 \code{.xml}
 <entity name="auto">
