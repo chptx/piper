@@ -61,7 +61,11 @@ namespace piper {
                 void close();
 
                 std::string const& getFilename();
-
+                
+                /// <summary>
+                /// Line counter in the input file.
+                /// </summary>
+                /// <returns>The line number of the last line that was read.</returns>
                 unsigned int getCounterLine() const;
 
            protected:

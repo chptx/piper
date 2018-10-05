@@ -286,7 +286,10 @@ namespace piper {
 
 
             vectorVar const* localVar::getVar(std::string const& varname) const {
-                return map_var.at(varname);
+                auto f = map_var.find(varname);
+                if (f == map_var.end())
+                    return nullptr;
+                return f->second;
             }
 
 
@@ -586,7 +589,16 @@ namespace piper {
 
             vectorVar const* methodContext::getInput(localVar& var, size_t const& n) const{
                 if (input_type[n] == MethodInputType::Parsed)
-                    return var.getVar(method_input[n]);
+                {
+                    vectorVar const* locvar = var.getVar(method_input[n]);
+                    if (locvar == nullptr)
+                    {
+                        std::stringstream s;
+                        s << "Requested variable '" << method_input[0] << "' is declared, but has not been assigned any value. Check format rules if 'variableAssign' is set up correctly for this variable.";
+                        throw std::runtime_error(s.str().c_str());
+                    }
+                    return locvar;
+                }
                 else {
                     var.initVar(method_input[n], Type::C);
                     var.setVar(method_input[n], method_input[n]);

@@ -34,6 +34,8 @@ namespace piper {
 				std::vector<Id> vidpiper;
 				std::shared_ptr<T> curobj = nullptr;
 				vectorVar const* loc = localvar.getVar(methodcontext.method_input[0]);
+                if (loc == nullptr)
+                    return false;
 				bool spy = false;
 				for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;
@@ -51,6 +53,8 @@ namespace piper {
 			bool ParserContext::apply_getId(VId& vid) {
 				std::vector<Id> vidpiper;
 				vectorVar const* loc = localvar.getVar(methodcontext.method_input[0]);
+                if (loc == nullptr)
+                    return false;
 				bool spy = false;
 				for (vectorVar::const_iterator itv = loc->begin(); itv != loc->end(); ++itv) {
 					std::vector<IdKey> idv;

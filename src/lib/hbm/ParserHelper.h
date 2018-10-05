@@ -270,6 +270,12 @@ namespace piper {
                 void initVar(const std::string& varname, Type type);
                 void pushValue(std::string const& varname, std::string const& str);
                 void catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam);
+                
+                /// <summary>
+                /// Gets the variable with the specified name.
+                /// </summary>
+                /// <param name="varname">The name of the variable.</param>
+                /// <returns>Pointer to the vector with values of the variable. If variable with the specified name is not found, returns nullptr.</returns>
                 vectorVar const* getVar(std::string const& varname) const;
             private:
                 varCont map_var;
