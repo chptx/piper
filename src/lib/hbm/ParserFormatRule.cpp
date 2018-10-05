@@ -36,9 +36,6 @@
 #include <string>
 #include <algorithm>
 
-#define BOOST_FILESYSTEM_NO_DEPRECATED
-#include <boost/filesystem.hpp>
-
 using namespace std;
 namespace piper {
 	namespace hbm {
@@ -54,7 +51,6 @@ namespace piper {
                 //children.clear();
                 /*facTermParserFormatRule.clear();*/
             }
-
 
             bool TermParserFormatRule::parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p) {
                 if (element != nullptr) {
@@ -86,6 +82,7 @@ namespace piper {
                     (*it)->eval(p);
                 }
             }
+
             void TermParserFormatRule::evalUpdate(ParserContext* p) {
                 vector<TermParserFormatRulePtr>::iterator it;
                 for (it = children.begin(); it != children.end(); ++it) {
@@ -693,30 +690,20 @@ namespace piper {
 
             void parseRule::eval(ParserContext* p) {
                 TermParserFormatRule::eval(p);
-                try {
-                    if (!parsevar)
-                        p->localvar.catchValues(p->getFileRessourceParse().getCurLine(), m_paramparse, m_catchparam);
-                    else
-                        p->localvar.catchValues(p->strconditiontest, m_paramparse, m_catchparam);
-                    //// check result of parsing in terms of size
-                    //for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
-                    //    //get size of variable
-                    //    if (p->localvar.getVar(it->first)->getLast()->size() != m_paramparse[it->first].m_repeat) {
-                    //        std::stringstream str;
-                    //        str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first)->getLast()->size() << ")" << std::endl;
-                    //        throw std::runtime_error(str.str().c_str());
-                    //        return;
-                    //    }
-                    //}
-                }
-                catch (std::exception e) {
-                    std::stringstream str;
-                    str << e.what() << endl;
-                    boost::filesystem::path curfilePath(p->getFileRessourceParse().getFilename());
-                    str << "File: " << curfilePath.filename() << " at line number " << p->getFileRessourceParse().getCounterLine() << endl;
-                    throw std::runtime_error(str.str().c_str());
-                    return;
-                }
+                if (!parsevar)
+                    p->localvar.catchValues(p->getFileRessourceParse().getCurLine(), m_paramparse, m_catchparam);
+                else
+                    p->localvar.catchValues(p->strconditiontest, m_paramparse, m_catchparam);
+                //// check result of parsing in terms of size
+                //for (auto it = m_paramparse.begin(); it != m_paramparse.end(); ++it) {
+                //    //get size of variable
+                //    if (p->localvar.getVar(it->first)->getLast()->size() != m_paramparse[it->first].m_repeat) {
+                //        std::stringstream str;
+                //        str << "Variable: " << it->first << ": exptected size (" << m_paramparse[it->first].m_repeat << ") is not respected - current size(" << p->localvar.getVar(it->first)->getLast()->size() << ")" << std::endl;
+                //        throw std::runtime_error(str.str().c_str());
+                //        return;
+                //    }
+                //}
             }
 
             void parseRule::evalUpdate(ParserContext* p) {

@@ -163,7 +163,18 @@ namespace piper {
                 while (m_context.getFileRessourceParse().getnextkeyword(listKw)) {
                     m_context.setParsedKw(m_context.getFileRessourceParse().getCurrentLineKeyword());
                     //cout << m_context.getParsedKw() << endl;
-                    m_context.getParserFormatRule().applyrules(&m_context);
+                    try 
+                    {
+                        m_context.getParserFormatRule().applyrules(&m_context);
+                    }
+                    catch (std::exception e)
+                    {
+                        std::stringstream s;
+                        s << "Error parsing file " << filename << ", keyword '" << m_context.getParsedKw() <<
+                            "' at line " << m_context.getFileRessourceParse().getCounterLine() << ": " << e.what() << ".";
+                        m_context.freeResources();
+                        throw std::runtime_error(s.str().c_str());
+                    }
 				}
                 m_context.freeResources();
 			}
