@@ -754,6 +754,14 @@ namespace piper {
                     }
                     if ((sep == "none") && (p->m_format.separator != "none"))
                         sep = p->m_format.separator;
+                    else if (sep != "none" && length != 0)
+                    {
+                        std::stringstream str;
+                        str << "A non-zero 'length' AND a separator was defined for 'parse' element on line " << element->GetLineNum() <<
+                            ". 'Length' must be set to 0 (or not specified at all) if separator is used." << std::endl;
+                        throw std::runtime_error(str.str().c_str());
+                        return false;
+                    }
 
                     unsigned int offrepeat;
                     if (element->Attribute("offsetrepeat"))
