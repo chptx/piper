@@ -187,7 +187,7 @@ If 2D elements are included in the entity definition, normal orientation and top
 
 If the original Finite Element format allows defining a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
 <!-- what is it? -->
-To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pageMultiformatParser).
+To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponding to group in the considered FE format, i.e. the `<setName>` tag must be used (see \ref pipergroup).
 
 Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and IDs 10 and 101 are considered. The name defined for each group is used to identify the
  \ref secFrameworkMetadataEntity to associate with the groups. If the group name identified by keyword "kw_for_group_of_element3d" and ID 10 is Left_femur, then this group is associated with \ref secFrameworkMetadataEntity left femur.

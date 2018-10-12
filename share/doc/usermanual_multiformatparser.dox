@@ -118,7 +118,7 @@ In addition, the element ordering has to be specified in case the one in the con
 \li penta: wedge element (3D)
 \li hexa: hexahedron element (3D)
 
-<b> Example of \p meshComponent element</b>. Note the use of regular expressions keywords - for example, kw/\w+/\d+ means a keyword that starts with "kw/", followed by one or more words (sequences of alphanumerical characters and underscores), followed by a slash and then one or more digits (d). If lines such as "kw/some_parameter/123", "kw/other_parameter/42812 or "kw/abc_123/157" are read from the input files, they will be understood as this keyword. But for example "kw/some_parameter/" will not be, since there are no digits in the end.\n
+<b> Example of \p meshComponent element</b>. Note the use of regular expressions keywords - for example, `kw/\w+/\d+` means a keyword that starts with "kw/", followed by a slash and then one or more words (sequences of alphanumerical characters and underscores), followed by a slash and then one or more digits (d). If lines such as "kw/some_parameter/123", "kw/other_parameter/42812 or "kw/abc_123/157" are read from the input files, they will be understood as this keyword. But for example "kw/some_parameter/" will not be, since there are no digits in the end.\n
 \code{.xml}
     <meshComponent>
 		<kwFullLine>
@@ -588,15 +588,16 @@ Example of group of three-dimensional elements:
 </objectGroup> 
 \endcode
 
-In this example, Id stored in variable "varnameforelementId" corresponds to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
+In this example, Id stored in variable "varnameforelementId" corresponds to ID associated with one of the keywords associated  in \ref meshcomponent with Piper 
 component declared in \p type of the "objectGroup" element  (Element3D in the example).
-If Id added is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
-In the example, Id of groups are added in a Group of group PIPER component and Id of group(s) to be added are associated with keywords defined in the "sourceId" element.
+If an added ID is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
+In the example, ID of groups are added in a Group of group PIPER component and IDs of group(s) to be added are associated with keywords defined in the "sourceId" element.
 
 Example of group of group using sourceId:
 \code{.xml}
 <objectGroup type="Group">
-	<setId><variable name="varnameforgroupId"/></setId>		
+	<setId><variable name="VarNameForGroupId"/></setId>
+	<setName><variable name="VarNameForGroupName"/></setName>
 	<addInGroup>
 		<sourceId>kw1 kw2 kw3</sourceId>
 		<variable name="GGroupId"/>
