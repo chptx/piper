@@ -1689,7 +1689,18 @@ namespace piper {
             double ray1World[3]; double ray2World[3];
             if (vtkSelectionTools::ComputePointInScreenRay(pickPosition[0], pickPosition[1], rw->GetDefaultRenderer()->GetActiveCamera()->GetParallelProjection(),
                 rw->GetDefaultRenderer(), ray1World, ray2World))
+            {
+                // take into account possible transformation applied on the actor - apply inverse transformation on the ray to transform it to the original position of the actor
+                vtkSmartPointer<vtkTransform> t = vtkTransform::New();
+                t->SetMatrix(pickedActor->GetMatrix());
+                t->Inverse();
+                double *transPoint = t->TransformDoublePoint(ray1World);
+                ray1World[0] = transPoint[0]; ray1World[1] = transPoint[1]; ray1World[2] = transPoint[2];
+                transPoint = t->TransformDoublePoint(ray2World);
+                ray2World[0] = transPoint[0]; ray2World[1] = transPoint[1]; ray2World[2] = transPoint[2];
+
                 return vtkSelectionTools::ComputeCellRayIntersection(renderedData, pickedCellID, ray1World, ray2World, returnCoordinates);
+            }
         }
         return false;
     }
@@ -2171,6 +2182,7 @@ namespace piper {
                         DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
                     SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                     actor->SetPointHighlights(actors[nameOfSpheres.str()]);
+                    actors[nameOfSpheres.str()]->SetUserMatrix(actor->GetMatrix()); // make sure the highlighters use the same transformation as the parent model
                 }
                 else if (maskArrayName != "") // if the actor was newly created, this was done in the AddGroupOfPoints already, so do it only if we are not creating it
                 {
@@ -2191,6 +2203,7 @@ namespace piper {
                 AddGroupOfPoints(data, nameOfSpheres.str(), persistent, radius, maskArrayName, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, true, false); // add as non-pickable
                 SetObjectColor(nameOfSpheres.str(), highlights._p_defaultHighlighterColor);
                 actor->SetPointHighlights(actors[nameOfSpheres.str()]);
+                actors[nameOfSpheres.str()]->SetUserMatrix(actor->GetMatrix()); // make sure the highlighters use the same transformation as the parent model
             }
 
             if (refreshScreen)
