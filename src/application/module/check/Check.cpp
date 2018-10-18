@@ -64,8 +64,6 @@ Check::Check() :
     connect(&Context::instance(), &Context::modelChanged,  this, &Check::setDirty);
     connect(&Context::instance(), &Context::targetChanged, this, &Check::setDirty);
     connect(&Context::instance(), &Context::envChanged,    this, &Check::setDirty);
-    // setup default values for the vtkDisplay
-    Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
 }
 
 QString Check::info() const

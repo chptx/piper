@@ -40,9 +40,7 @@ namespace piper {
             : m_anthropomodel(Context::instance().project().anthropoModel())
         {
             m_display = &Context::instance().display();
-            m_display->SetDisplayMode(DISPLAY_MODE::ENTITIES);
-            m_display->ActivateDisplayMode(DISPLAY_MODE::AXES);
-            m_display->ActivateDisplayMode(DISPLAY_MODE::LANDMARKS);
+            m_display->ActivateDisplayMode(DISPLAY_MODE::ENTITIES | DISPLAY_MODE::AXES | DISPLAY_MODE::LANDMARKS);
         }
 
         AnthropoModelDisplay::~AnthropoModelDisplay() {

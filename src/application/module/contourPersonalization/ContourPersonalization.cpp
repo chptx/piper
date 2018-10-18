@@ -44,7 +44,7 @@ namespace piper {
 		ContourPersonalization::~ContourPersonalization() { }
 
 		void ContourPersonalization::displayModel(){
-			Context::instance().display().SetDisplayMode(DISPLAY_MODE::ENTITIES);
+			Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::ENTITIES);
 		}
 
 #pragma region UICalls
