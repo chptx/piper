@@ -9,7 +9,7 @@ First, the element quality needs to be assessed. There are many metrics and defi
 - \ref meshoptimVtktoolkit, which is used for the transformation smoother.
 - \ref mesquitetoolkit, which support the mesh smoothing in the Mesquite library
 
-They will provide results different results. In both cases, the variation of element quality (before and after transformation) can be computed which can be helpful to detect problematic regions for smoothing and assess the quality of the transformation (independently from the quality of the original model).
+They will provide different results. In both cases, the variation of element quality (before and after transformation) can be computed which can be helpful to detect problematic regions for smoothing and assess the quality of the transformation (independently from the quality of the original model).
 
 Then to try to improve the quality, three methods are provided. Their principles are summarized below:
 - \ref meshimprover : a 3D mesh optimizer (using the Mesquite library) attempts to optimize the quality metrics within a 3D mesh without changing its boundaries. As a result, if the problems are located on the surface of the mesh, the problem cannot be completely solved. 
