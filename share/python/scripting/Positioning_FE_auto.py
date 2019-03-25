@@ -139,7 +139,7 @@ else:
             ddl_temp.append([])
             for j in ddl[i]:
                 if j!='nan':
-                    ddl_temp[i].append((p+1)*j/no_pos_interm)
+                    ddl_temp[i].append((p+1)*float(j)/no_pos_interm)
                 else:
                     ddl_temp[i].append(j)
         pos_inter[p]=ddl_temp
