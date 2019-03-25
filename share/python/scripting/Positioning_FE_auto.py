@@ -132,8 +132,7 @@ else:
     no_pos_interm=eval(sys.argv[5])
 
     pos_inter=dict()
-    p=0
-    for k in range(no_pos_interm,0,-1):
+    for p in range(no_pos_interm):
         ddl_temp=[]
         for i in range(len(ddl)):
             ddl_temp.append([])
@@ -143,9 +142,7 @@ else:
                 else:
                     ddl_temp[i].append(j)
         pos_inter[p]=ddl_temp
-        p+=1
 
- 
     global cpt,start_time
     if not "cpt" in globals():
         cpt = 0
