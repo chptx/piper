@@ -337,7 +337,8 @@ if(WIN32)
             SOFA_ROOT=${SOFA_ROOT}
             PYTHONPATH=${PIPER_PACKAGE_DIR}/Python27/
             PYTHONHOME=${PIPER_PACKAGE_DIR}/Python27/
-            PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/")
+            PYTHONUSERBASE=${PIPER_PACKAGE_DIR}/Python27/
+            _NO_DEBUG_HEAP=1")
 		
         # Configure the template file
         SET(USER_FILE piper.vcxproj.user)
