@@ -47,6 +47,7 @@
 
 #include <vtkObjectFactory.h>
 
+
 namespace piper {
 
     vtkStandardNewMacro(VtkDisplayActor)
@@ -60,9 +61,10 @@ namespace piper {
         selectionBoxes.clear();
     }
 
-    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir){
-
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir)
+	{
 		// Create a plane
+
 		vtkSmartPointer<vtkPlaneSource> planeSource = vtkSmartPointer<vtkPlaneSource>::New();
 		planeSource->SetCenter(nodeorigin.getCoordX(), nodeorigin.getCoordY(), nodeorigin.getCoordZ());
 		planeSource->SetPoint1(nodefirstdir.getCoordX(), nodefirstdir.getCoordY(), nodefirstdir.getCoordZ());
@@ -422,6 +424,61 @@ namespace piper {
         }
         return SelectionBox(obb);
     }
+    
+    vtkSmartPointer<VtkDisplayActor> VtkDisplayHighlighters::SelectionRectangle(double center[3], double firstdir[3], double seconddir[3], double sizeFirstDir, double sizeSecondDir)
+    {
+        // Create a plane
+        vtkMath::Normalize(firstdir);
+        vtkMath::Normalize(seconddir);
+        sizeFirstDir /= 2;
+        sizeSecondDir /= 2;
+        for (int i = 0; i < 3; i++)
+        {
+            firstdir[i] = firstdir[i] * sizeFirstDir;
+            seconddir[i] = seconddir[i] * sizeSecondDir;
+        }
+        // create corners of the rectangle
+        double pointA[3]{   center[0] - firstdir[0] - seconddir[0],
+                            center[1] - firstdir[1] - seconddir[1],
+                            center[2] - firstdir[2] - seconddir[2]};
+        double pointB[3]{   center[0] + firstdir[0] - seconddir[0],
+                            center[1] + firstdir[1] - seconddir[1],
+                            center[2] + firstdir[2] - seconddir[2]};
+        double pointC[3]{   center[0] + firstdir[0] + seconddir[0],
+                            center[1] + firstdir[1] + seconddir[1],
+                            center[2] + firstdir[2] + seconddir[2]};
+        double pointD[3]{   center[0] - firstdir[0] + seconddir[0],
+                            center[1] - firstdir[1] + seconddir[1],
+                            center[2] - firstdir[2] + seconddir[2]};
+
+        vtkSmartPointer<vtkPolyData> polyRect = vtkSmartPointer<vtkPolyData>::New();
+        polyRect->Initialize();
+        polyRect->Allocate();
+        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+        points->InsertNextPoint(pointA);
+        points->InsertNextPoint(pointB);
+        points->InsertNextPoint(pointC);
+        points->InsertNextPoint(pointD);
+        polyRect->SetPoints(points);
+        vtkSmartPointer<vtkIdList> list = vtkSmartPointer<vtkIdList>::New();
+        list->InsertNextId(0);
+        list->InsertNextId(1);
+        list->InsertNextId(2);
+        list->InsertNextId(3);
+        polyRect->InsertNextCell(VTK_QUAD, list);
+        // Create a mapper and actor
+        vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+        vtkSmartPointer<VtkDisplayActor> actor = vtkSmartPointer<VtkDisplayActor>::New();
+        mapper->SetInputDataObject(polyRect);
+        actor->SetOriginalDataSet(polyRect);
+        actor->SetMapper(mapper);
+        float r, g, b, a;
+        colorFormatTransferUINTtoFLOAT(_p_colorOfSelection, &a, &r, &g, &b);
+        actor->GetProperty()->SetDiffuseColor(r, g, b);
+        actor->GetProperty()->SetOpacity(0.5);
+        return actor;
+    }
+
 
     void VtkDisplayHighlighters::SelectNextSelectionBox()
     {

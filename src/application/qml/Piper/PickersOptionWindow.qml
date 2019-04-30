@@ -30,7 +30,7 @@ import QtQml 2.2
 
 ModuleToolWindow
 {
-    title: "Pickers"
+    title: "Selection"
     id: root
     width : childrenRect.width + 20
     height : childrenRect.height + 20
@@ -358,7 +358,7 @@ ModuleToolWindow
                     }
                     Button
                     {
-                        text: "    Build boxes around selected nodes    "
+                        text: "    Build boxes around selected nodes   "
                         onClicked : contextVtkDisplay.BuildBoxesBySelPoints()
                     }
                 }
@@ -368,10 +368,10 @@ ModuleToolWindow
         {
             Layout.row: 0
             Layout.column : 1
-            Layout.alignment : Qt.AlignTop | Qt.AlignHCenter
+            Layout.alignment : Qt.AlignTop | Qt.AlignHCenter		
 
             GroupBox
-            {
+            {	
                 title:"Selection boxes options"
                 ColumnLayout
                 {
@@ -500,6 +500,204 @@ ModuleToolWindow
                     }
                 }
             }
+			GroupBox
+            {			
+                title:"Selection by plane"
+				anchors.left: parent.left
+				anchors.right : parent.right
+
+				ColumnLayout
+				{
+					GridLayout
+					{
+						Label
+						{
+							Layout.row: 0
+							Layout.column : 0
+							text: "Reference point: "
+						}
+						Label
+						{
+							Layout.row: 0
+							Layout.column : 1
+							text: "X: "
+						}
+						TextField
+						{
+							id: planeRefPointX
+							Layout.row: 0
+							Layout.column : 2
+							validator: DoubleValidator {notation:DoubleValidator.ScientificNotation}
+							implicitWidth: 35
+							text: "0"
+						}
+						Label
+						{
+							text: "Y: "
+							Layout.row: 0
+							Layout.column : 3
+						}
+						TextField
+						{
+							id: planeRefPointY
+							Layout.row: 0
+							Layout.column : 4
+							validator: DoubleValidator {notation:DoubleValidator.ScientificNotation}
+							implicitWidth: 35
+							text: "0"
+						}
+						Label
+						{
+							text: "Z: "
+							Layout.row: 0
+							Layout.column : 5
+						}
+						TextField
+						{
+							id: planeRefPointZ
+							Layout.row: 0
+							Layout.column : 6
+							validator: DoubleValidator {notation:DoubleValidator.ScientificNotation}
+							implicitWidth: 35
+							text: "0"
+						}
+						Label
+						{
+							text: "Normal: "
+							Layout.row: 1
+							Layout.column : 0
+						}
+						Label
+						{
+							text: "X: "
+							Layout.row: 1
+							Layout.column : 1
+						}
+						TextField
+						{
+							id: planeNormalX
+							Layout.row: 1
+							Layout.column : 2
+							validator: DoubleValidator {notation:DoubleValidator.ScientificNotation}
+							implicitWidth: 35
+							text: "1"
+						}
+						Label
+						{
+							text: "Y: "
+							Layout.row: 1
+							Layout.column : 3
+						}
+						TextField
+						{
+							id: planeNormalY
+							Layout.row: 1
+							Layout.column : 4
+							validator: DoubleValidator {notation:DoubleValidator.ScientificNotation}
+							implicitWidth: 35
+							text: "0"
+						}
+						Label
+						{
+							text: "Z: "
+							Layout.row: 1
+							Layout.column : 5
+						}
+						TextField
+						{
+							id: planeNormalZ
+							Layout.row: 1
+							Layout.column : 6
+							validator: DoubleValidator {notation:DoubleValidator.ScientificNotation}
+							implicitWidth: 35
+							text: "0"
+						}
+					}					
+                    Button
+                    {
+						id: drawPlaneButton
+						text: "Draw selection plane"
+						Layout.row: 0
+						Layout.column: 1
+                        onClicked:
+                        {
+							contextVtkDisplay.VisualizePlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
+								 parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), "Selection Plane")
+                        }
+                    }
+                    GridLayout
+                    {
+						Label
+						{
+							Layout.row: 0
+							Layout.column: 0
+							text: "Select Elements"
+						}
+                        Button
+                        {
+							id: planeSelElePositive
+							text: "+"
+							tooltip: "Select elements in direction of plane normal"
+							Layout.row: 0
+							Layout.column: 1
+							implicitWidth: 35
+                            onClicked:
+                            {
+								contextVtkDisplay.SelectElementsByPlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
+								 parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), true)
+                            }
+                        }
+						Button
+                        {
+							id: planeSelEleNegative
+							text: "-"
+							tooltip: "Select elements against the direction of plane normal"
+							Layout.row: 0
+							Layout.column: 2
+							implicitWidth: 35
+                            onClicked:
+                            {
+								contextVtkDisplay.SelectElementsByPlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
+								 parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), false)
+                            }
+                        }
+						Label
+						{
+							Layout.row: 1
+							Layout.column: 0
+							text: "Select Nodes"
+						}
+                        Button
+                        {
+							id: planeSelNodePositive
+							text: "+"
+							tooltip: "Select nodes in direction of plane normal"
+							Layout.row: 1
+							Layout.column: 1
+							implicitWidth: 35
+                            onClicked:
+                            {
+								contextVtkDisplay.SelectNodesByPlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
+								 parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), true)
+                            }
+                        }
+						Button
+                        {
+							id: planeSelNodeNegative
+							text: "-"
+							tooltip: "Select nodes against the direction of plane normal"
+							Layout.row: 1
+							Layout.column: 2
+							implicitWidth: 35
+                            onClicked:
+                            {
+								contextVtkDisplay.SelectNodesByPlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
+								 parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), false)
+                            }
+                        }
+                    }
+                }
+            }
         }
         ColumnLayout
         {
@@ -554,5 +752,14 @@ ModuleToolWindow
     {
         adjustWindowSizeToContent();
     }
+
+	onVisibleChanged:
+	{
+		if (visible === false)
+        {
+			contextVtkDisplay.RemoveActor("Selection Plane", true);
+            contextVtkDisplay.Refresh()
+        }
+	}
 }
 

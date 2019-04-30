@@ -392,7 +392,6 @@ namespace piper {
         /// <param name="target">What should be selected - currently supports only elements and nodes.</param>
         /// <param name="createBoxVisualization">If set to <c>true</c>, new actor for the box' geometry will be created and added to the scene, 
         /// display will be refreshed afterwards.</param>
-        /// <param name="deselect">If set to <c>true</c>, everything inside the box will be deselected instead of selected.</param>
         void SelectByBox(double boxOrigin[3], double boxAxes[3][3], PICK_APPENDING_STYLE append,
             piper::hbm::SELECTION_TARGET target, bool createBoxVisualization);
 
@@ -471,7 +470,38 @@ namespace piper {
 		/// For each active actor in the scene, selects all entities that belong to at least one selected element.
 		/// </summary>
 		Q_INVOKABLE void SelectElementsByEntities();
+
+		/// <summary>
+		/// Creates a geometry for the specified plane and visualizes it.
+		/// The plane is added in the SELECTION_HIGHLIGHTERS group, as non-persistent.
+		/// The size of the plane is determined by the size of the bounding box of active actors.
+		/// </summary>
+		/// <param name="planeRefPoint">Reference point through which the plane passes.</param>
+		/// <param name="planeNormal">Normal of the plane.</param>
+		/// <param name="actorName">Name to use for the actor. If an actor with this name already exists, it will be rewritten!</param>
+		Q_INVOKABLE void VisualizePlane(double planeRefPointX, double planeRefPointY, double planeRefPointZ,
+			double planeNormalX, double planeNormalY, double planeNormalZ, QString actorName);
+
+		/// <summary>
+		/// Selects elements of all active pickable actors that are on one side of a provided plane.
+		/// </summary>
+		/// <param name="planeRefPoint">Reference point through which the plane passes.</param>
+		/// <param name="planeNormal">Normal of the plane.</param>
+		/// <param name="positiveDirection">If set to <c>true</c>, selects elements that are in the side of the plane in direction of the normal,
+		/// otherwise the ones on the other side are selected.</param>
+		Q_INVOKABLE void SelectElementsByPlane(double planeRefPointX, double planeRefPointY, double planeRefPointZ,
+			double planeNormalX, double planeNormalY, double planeNormalZ, bool positiveDirection);
         
+		/// <summary>
+		/// Selects nodes of all active pickable actors that are on one side of a provided plane.
+		/// </summary>
+		/// <param name="planeRefPoint">Reference point through which the plane passes.</param>
+		/// <param name="planeNormal">Normal of the plane.</param>
+		/// <param name="positiveDirection">If set to <c>true</c>, selects nodes that are in the side of the plane in direction of the normal,
+		/// otherwise the ones on the other side are selected.</param>
+		Q_INVOKABLE void SelectNodesByPlane(double planeRefPointX, double planeRefPointY, double planeRefPointZ,
+			double planeNormalX, double planeNormalY, double planeNormalZ, bool positiveDirection);
+		
         /// <summary>
         /// For each active actor in the scene, selects all nodes that are not selected and deselect all that are.
         /// </summary>
@@ -640,8 +670,9 @@ namespace piper {
         /// <param name="name">The name of the actor. If actor with the name is non-existent, nothing will happen.</param>
         /// <param name="removeDependentActors">If set to <c>true</c>, dependent actors of this actor,
         /// such as point highlighters, normal highlighters etc., will also be removed.</param>
-        void RemoveActor(std::string const& name, bool removeDependentActors = true);
-        
+        void RemoveActor(std::string const& name, bool removeDependentActors = true);        
+		Q_INVOKABLE void RemoveActor(QString name, bool removeDependentActors) { RemoveActor(name.toStdString(), removeDependentActors); }
+
         /// <summary>
         /// Removes all actors from the display - not just hide, it removes!.
         /// Only cleans the internal storage, does not touch the renderer - call Refresh to make the changes visible
@@ -1120,6 +1151,18 @@ public:
         /// </summary>
         /// <param name="actor">The actor that represents the dataset.</param>
         void deselectPoints(vtkSmartPointer<VtkDisplayActor> actor);
+
+		/// <summary>
+		/// Performs selection on all active actors by the private selection tool st.
+		/// Set what selection method of st should be used prior to calling this method.
+		/// This does not call Refresh at any point to avoid calling it multiple times when more actors are updated,
+		/// so if you are calling this with target == nodes, call refresh afterwards to add point highlights to render.
+		/// </summary>
+		/// <param name="append">Controls the way previously selected primitives are handled. If set to DESELECT_ACTOR, primitives will be deselected
+		/// instead of selected, but those outside the selection area will be left intact. If set to APPEND_ACTOR, everything will be deselected 
+		/// prior to performing the selection. If set to APPEND_ALL, what was already selected before will remain selected, the result of this selection will just be added to it.</param>
+		/// <param name="target">What should be selected - currently supports only elements and nodes.</param>
+		void selectBySelectionTools(PICK_APPENDING_STYLE append, hbm::SELECTION_TARGET target);
         
         /// <summary>
         /// Toggles off or on highlighting of a specified actor.
@@ -1155,6 +1198,14 @@ public:
         /// </summary>
         /// <param name="actor">The actor for which to create normals.</param>
         void renderActorsNormal(vtkSmartPointer<VtkDisplayActor> actor);
+
+		/// <summary>
+		/// Computes the bounding box of all visible actors.
+		/// </summary>
+		/// <param name="boundingBox">Pointer to fill with the bounding box data. Upon exiting, it will
+		/// contain {Xmin,Xmax,Ymin,Ymax,Zmin,Zmax} of the box.</param>
+		/// <returns>True if the bounding box was created, false if there are no active actors -> no bounding box.</returns>
+		bool computeVisiblesBoundingBox(double boundingBox[6]);
 	};
 
 

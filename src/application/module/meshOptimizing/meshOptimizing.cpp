@@ -1021,7 +1021,7 @@ namespace piper {
             int nbCellsUnderMinimalRange = 0;
             int nbCellsAboveMaximalRange = 0;
             
-            pInfo() << START << QStringLiteral("VTK mesh quality beeing computed");
+            pInfo() << START << QStringLiteral("Mesh quality beeing computed");
             //Check if a model has been loaded in the application
             if (Context::instance().hasModel())
             {

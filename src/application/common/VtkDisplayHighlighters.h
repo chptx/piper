@@ -267,7 +267,7 @@ namespace piper {
             ~VtkDisplayHighlighters();
 
             vtkSmartPointer<VtkDisplayActor> plane(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
-			vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
+            vtkSmartPointer<vtkAxesActor> frame(piper::hbm::Node nodeorigin, piper::hbm::Node nodefirstdir, piper::hbm::Node nodeseconddir);
 			vtkSmartPointer<vtkAxesActor> normalFrame(piper::hbm::Coord coord);
             vtkSmartPointer<vtkAxesActor> frame(double const* tmp, double const& size);
             vtkSmartPointer<VtkDisplayActor> cube(double center[3]);
@@ -381,13 +381,27 @@ namespace piper {
             /// <summary>
             /// Creates an instance of vtkOBBNode and then added based on the specified origin and axes
             /// and adds is to the collection of boxes in the scene. The box will be managed by this instance of highlighters.
+			/// The color will be default selection color and opacity = 0.5.
             /// Note that this does not perform any actual selection, only adds the highlighter!
             /// </summary>
-            /// <param name="boxOrigin">The box origin. The color will be default selection color and opacity = 0.5.</param>
+            /// <param name="boxOrigin">The box origin. </param>
             /// <param name="boxAxes">The box axes (vectors originating in the origin and defining the three box axes).</param>
             /// <returns>A VtkDisplay actor of the selection box.</returns>
             vtkSmartPointer<VtkDisplayActor> SelectionBox(double boxOrigin[3], double boxAxes[3][3]);
             
+            /// <summary>
+            /// Creates a rectangle representing selection plane, limited by a specified size.
+            /// The color will be default selection color and opacity = 0.5.
+            /// Note that this does not perform any actual selection, only adds the highlighter!
+            /// </summary>
+            /// <param name="center">Center of the plane.</param>
+            /// <param name="firstdir">One direction of the rectangle.</param>
+            /// <param name="seconddir">Other direction of the rectangle. Should be perpendicular to get an actual rectangle.</param>
+            /// <param name="sizeFirstDir">Length of edge in the first direction.</param>
+            /// <param name="sizeSecondDir">Length of edge in the second direction.</param>
+            /// <returns>A VtkDisplay actor of the plane.</returns>
+            vtkSmartPointer<VtkDisplayActor> SelectionRectangle(double center[3], double firstdir[3], double seconddir[3], double sizeFirstDir, double sizeSecondDir);
+
             /// <summary>
             /// Selects the next selection box. The ID of the selected box is stored in the selectedBoxID. -1 if there are no boxes
             /// </summary>

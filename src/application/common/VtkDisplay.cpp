@@ -1137,105 +1137,214 @@ namespace piper {
         }
     }
 
+	void VtkDisplay::selectBySelectionTools(PICK_APPENDING_STYLE append, SELECTION_TARGET target)
+	{
+		st->SetInverseSelection(append == DESELECT_ACTOR);
+		st->SetSelectionTargetType(target);
+
+		bool selectCells = (target & SELECTION_TARGET::ELEMENTS) != 0 || (target & SELECTION_TARGET::FACES) != 0;
+		bool selectPoints = (target & SELECTION_TARGET::NODES) != 0;
+		if (append != APPEND_ALL && append != DESELECT_ACTOR) // deselect if needed
+		{
+			for (auto it = actors.begin(); it != actors.end(); it++)
+			{
+				if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
+				{
+					if (selectCells && !it->second->GetIsGroupOfPoints())
+						deselectCells(it->second);
+					if (selectPoints)
+						deselectPoints(it->second);
+				}
+			}
+
+		}
+		boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays;
+		for (auto it = actors.begin(); it != actors.end(); it++)
+		{
+			vtkSmartPointer<VtkDisplayActor>  actor = it->second;
+			if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && actor->GetVisibility()) // if it is active and pickable, perform the selection on it
+			{
+				if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
+				{
+					bool pointsAlreadyProcessed = false;
+					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
+					for (auto it = processedPointScalarArrays.begin(); it != processedPointScalarArrays.end(); it++)
+					{
+						if (sel_prim == *it) // this array has already been processed
+						{
+							pointsAlreadyProcessed = true;
+							break;
+						}
+					}
+					if (pointsAlreadyProcessed)
+						st->SetSelectionTargetType((0xFFFFFFFF ^ SELECTION_TARGET::NODES) & target); // turn off node selection
+					else
+						processedPointScalarArrays.push_back(sel_prim);
+				}
+				st->SetInputData(actor->GetOriginalDataSet());
+				st->Update();
+				// update the information about number of selected cells and points
+				if (selectCells && !actor->GetIsGroupOfPoints())
+				{
+					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
+					int counter = 0;
+					for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					{
+						if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+							counter++;
+					}
+					actor->AllCellsDeselected();
+					actor->CellsSelected(counter);
+				}
+				if (selectPoints)
+				{
+					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
+					int counter = 0;
+					for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+					{
+						if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
+							counter++;
+					}
+					actor->AllPointsDeselected();
+					actor->PointsSelected(counter);
+				}
+				actor->GetOriginalDataSet()->Modified();
+				actor->GetMapper()->Update();
+				if (selectCells && !actor->GetIsGroupOfPoints())
+					highlightElementsByScalars(actor, SELECTED_PRIMITIVES, false);
+				if (selectPoints)
+				{
+					HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
+					st->SetSelectionTargetType(target); // this might have been changed due to the shared-points handling above, so reset it
+				}
+			}
+		}
+
+		st->SetInverseSelection(false); // reset st to default
+	}
 
     void VtkDisplay::SelectByBox(double boxOrigin[3], double boxAxes[3][3],
         PICK_APPENDING_STYLE append, SELECTION_TARGET target, bool createBoxVisualization)
     {
         st->Reset();
-        st->SetInverseSelection(append == DESELECT_ACTOR);
         st->UseSelectByOrientedBox(boxOrigin, boxAxes);
-        st->SetSelectionTargetType(target);
-        bool selectCells = (target & SELECTION_TARGET::ELEMENTS) != 0 || (target & SELECTION_TARGET::FACES) != 0;
-        bool selectPoints = (target & SELECTION_TARGET::NODES) != 0;
-        if (append != APPEND_ALL && append != DESELECT_ACTOR) // deselect if needed
-        {
-            for (auto it = actors.begin(); it != actors.end(); it++)
-            {
-                if (((it->second->GetDisplayMode() & currentDisplayMode) != 0) && it->second->GetPickable() && it->second->GetVisibility())
-                {
-                    if (selectCells && !it->second->GetIsGroupOfPoints())
-                        deselectCells(it->second);
-                    if (selectPoints)
-                        deselectPoints(it->second);
-                }
-            }
-
-        }
-        boost::container::vector<vtkSmartPointer<vtkBitArray>> processedPointScalarArrays;
-        for (auto it = actors.begin(); it != actors.end(); it++)
-        {
-            vtkSmartPointer<VtkDisplayActor>  actor = it->second;
-            if (((actor->GetDisplayMode() & currentDisplayMode) != 0) && actor->GetPickable() && actor->GetVisibility()) // if it is active and pickable, perform the selection on it
-            {
-                if (selectPoints) // if only points are to be selected, we can avoid doing the selection if the points array is shared with some other dataset that has already been processed
-                {
-                    bool pointsAlreadyProcessed = false;
-                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
-                    for (auto it = processedPointScalarArrays.begin(); it != processedPointScalarArrays.end(); it++)
-                    {
-                        if (sel_prim == *it) // this array has already been processed
-                        {
-                            pointsAlreadyProcessed = true;
-                            break;
-                        }
-                    }
-                    if (pointsAlreadyProcessed)
-                        st->SetSelectionTargetType((0xFFFFFFFF ^ SELECTION_TARGET::NODES) & target); // turn off node selection
-                    else
-                        processedPointScalarArrays.push_back(sel_prim);
-                }
-                st->SetInputData(actor->GetOriginalDataSet());
-                st->Update();
-                // update the information about number of selected cells and points
-                if (selectCells && !actor->GetIsGroupOfPoints())
-                {
-                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
-                    int counter = 0;
-                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    {
-                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                            counter++;
-                    }
-                    actor->AllCellsDeselected();
-                    actor->CellsSelected(counter);
-                }
-                if (selectPoints)
-                {
-                    vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
-                    int counter = 0;
-                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
-                    {
-                        if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                            counter++;
-                    }
-                    actor->AllPointsDeselected();
-                    actor->PointsSelected(counter);
-                }
-                actor->GetOriginalDataSet()->Modified();
-                actor->GetMapper()->Update();
-                if (selectCells && !actor->GetIsGroupOfPoints())
-                    highlightElementsByScalars(actor, SELECTED_PRIMITIVES, false);
-                if (selectPoints)
-                {
-                    HighlightSelectedPoints(actor->GetName(), POINTHIGHLIGHT_RADIUS / POINTHIGHLIGH_SMALL_FACTOR, true);
-                    st->SetSelectionTargetType(target); // this might have been changed due to the shared-points handling above, so reset it
-                }
-            }
-        }
+        
+		selectBySelectionTools(append, target);
 
         if (append != APPEND_ALL && append != DESELECT_ACTOR)
             ClearSelectionBoxes();
 
-        if (createBoxVisualization)
-        {
-            // add the highlighter for the box to the scene
-            vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(boxOrigin, boxAxes);
-            AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+		if (createBoxVisualization)
+		{
+			// add the highlighter for the box to the scene
+			vtkSmartPointer<VtkDisplayActor> boxactor = this->highlights.SelectionBox(boxOrigin, boxAxes);
+			AddActor(boxactor, boxactor->GetName(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
 
-            Refresh();
-        }
-        st->SetInverseSelection(false); // reset st to default
+			Refresh();
+		}
+		else if ((target & SELECTION_TARGET::NODES) != 0)
+			Refresh();
+		else
+			Render();
     }
+
+	void VtkDisplay::SelectElementsByPlane(double planeRefPointX, double planeRefPointY, double planeRefPointZ,
+		double planeNormalX, double planeNormalY, double planeNormalZ, bool positiveDirection)
+	{
+		double planeNormal[3]{planeNormalX, planeNormalY, planeNormalZ};
+		double planeRefPoint[3]{planeRefPointX, planeRefPointY, planeRefPointZ};
+		if (!positiveDirection)
+			vtkMath::MultiplyScalar(planeNormal, -1);
+		st->Reset();
+		st->UseSelectByPlane(planeRefPoint, planeNormal);
+		selectBySelectionTools(PICK_APPENDING_STYLE::APPEND_ALL, SELECTION_TARGET::ELEMENTS);
+		Render();
+	}
+
+	void VtkDisplay::SelectNodesByPlane(double planeRefPointX, double planeRefPointY, double planeRefPointZ,
+		double planeNormalX, double planeNormalY, double planeNormalZ, bool positiveDirection)
+	{
+		double planeNormal[3]{planeNormalX, planeNormalY, planeNormalZ};
+		double planeRefPoint[3]{planeRefPointX, planeRefPointY, planeRefPointZ};
+		if (!positiveDirection)
+			vtkMath::MultiplyScalar(planeNormal, -1);
+		st->Reset();
+		st->UseSelectByPlane(planeRefPoint, planeNormal);
+		selectBySelectionTools(PICK_APPENDING_STYLE::APPEND_ALL, SELECTION_TARGET::NODES);
+		Refresh();
+	}
+
+	void VtkDisplay::VisualizePlane(double planeRefPointX, double planeRefPointY, double planeRefPointZ,
+		double planeNormalX, double planeNormalY, double planeNormalZ, QString actorName)
+	{
+		double planeNormal[3]{planeNormalX, planeNormalY, planeNormalZ};
+		double planeRefPoint[3]{planeRefPointX, planeRefPointY, planeRefPointZ};
+		double boundingBox[6];
+        RemoveActor(actorName, true);// remove the actor with this name if there is one so that it is not involved in computing the size
+		if (computeVisiblesBoundingBox(boundingBox))
+		{
+            vtkMath::Normalize(planeNormal);
+            double dir1[3]{1, 0, 0};
+            // project X axis onto the plane to get a rectangle that is more or less aligned to some axis
+            double distByNormal = vtkMath::Dot(dir1, planeNormal);
+            if (distByNormal > 0.995 || distByNormal < -0.995) // the axis is (almost) perpendicular to the plane normal - choose a different one
+            {
+                dir1[0] = 0;
+                dir1[1] = 1;
+                distByNormal = vtkMath::Dot(dir1, planeNormal);
+            }
+            for (int i = 0; i < 3; i++)
+                dir1[i] -= distByNormal * planeNormal[i];
+            double dir2[3];
+            // and now one that is perpendicular to both to have a rectangle
+            vtkMath::Cross(dir1, planeNormal, dir2);
+            // let's make a square with edge length equal to the longest edge of bounding box
+            double maxLength = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                double length = boundingBox[i * 2 + 1] - boundingBox[i * 2];
+                if (length > maxLength)
+                    maxLength = length;
+            }
+			vtkSmartPointer<VtkDisplayActor> actor = highlights.SelectionRectangle(planeRefPoint, dir1, dir2, maxLength, maxLength);
+			AddActor(actor, actorName.toStdString(), false, DISPLAY_MODE::SELECTION_HIGHLIGHTERS, false, false);
+			ActivateDisplayMode(DISPLAY_MODE::SELECTION_HIGHLIGHTERS);
+			Refresh();
+		}
+	}
+
+	bool VtkDisplay::computeVisiblesBoundingBox(double boundingBox[6])
+	{
+		bool ret = false;
+		// first get initial bounding box equal to the first visible actor's box
+		auto actor = actors.begin();
+		for (; actor != actors.end(); actor++)
+		{
+			if (((actor->second->GetDisplayMode() & currentDisplayMode) != 0) && actor->second->GetVisibility())
+			{
+				actor->second->GetBounds(boundingBox);
+				actor++;
+				ret = true;
+				break;
+			}
+		}
+		// now expand it by checking other actors
+		for (; actor != actors.end(); actor++)
+		{
+			if (((actor->second->GetDisplayMode() & currentDisplayMode) != 0) && actor->second->GetVisibility())
+			{
+				double *curBounds = actor->second->GetBounds();
+				for (int i = 0; i < 3; i++)
+				{
+					if (boundingBox[i * 2] > curBounds[i * 2])
+						boundingBox[i * 2] = curBounds[i * 2];
+					if (boundingBox[i * 2 + 1] < curBounds[i * 2 + 1])
+						boundingBox[i * 2 + 1] = curBounds[i * 2 + 1];
+				}
+			}
+		}
+		return ret;
+	}
 
     void VtkDisplay::ClearSelectionBoxes()
     {

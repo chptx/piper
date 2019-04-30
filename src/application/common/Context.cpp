@@ -221,7 +221,7 @@ namespace piper {
 		// The order matters a lot...maybe too much. Apparently once QFutureWatcher<void>::finished is triggered,
 		// the operationwatcher resolves all methods (registerd through connect) in a list tied to it in the order they were connected,
 		// but if something modifies that list, the subsequent methods won't be called!
-		// A better way would be to put all the connected method on a stack/front once the signal is emitted and then resolve all of them,
+		// A better way would be to put all the connected method on a stack/queue once the signal is emitted and then resolve all of them,
 		// regardless of what each of them does. But I don't know if there is such implementation available somewhere.
 		// As things are now, if the first signal leads to calling setOperationSignals, it will cancel
 		// emission of other previously set signals (by calling the diconnect above).

@@ -914,14 +914,14 @@ namespace piper {
                             if (curset.value().size() == set->getNbControlPt())
                             {
                                 std::stringstream newName;
-                                newName << cur.second << "_transformedBy_" << cur.first;
+                                newName << cur.second << "->" << cur.first;
                                 // ensure unique name
                                 int counter = 1;
                                 while (metadata.hasInteractionControlPoint(newName.str()))
                                 {
                                     newName.clear();
                                     newName.str("");
-                                    newName << cur.second << "_transformedBy_" << cur.first << "_" << counter++;
+                                    newName << cur.second << "->" << cur.first << "_" << counter++;
                                 }
                                 // the nodes coming from FE ids are first, add them
                                 VId const& feIDs = set->getGroupNodeId();
