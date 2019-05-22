@@ -54,7 +54,8 @@ namespace piper {
 			Eigen::MatrixXd getBezierControlPointsnoTangent(std::vector<hbm::Coord> spline_info);
 			hbm::NodePtr diff_PointOnCubicBezier(std::vector<hbm::NodePtr> spline_nodess, float t, int k);
 
-			hbm::NodePtr perform_rotation(hbm::NodePtr p, double theta, vectors A, vectors B);
+            // modifies the point <c>p</c>
+			void perform_rotation(hbm::NodePtr p, double theta, vectors A, vectors B);
 
 			std::set<hbm::Id> getnodesbypart(const hbm::Entity& entity, std::set<hbm::Id> sidnodes, hbm::FEModel const& fem);
 	
@@ -86,7 +87,8 @@ namespace piper {
 
 			vectors circumcentre(vectors A, vectors B);
 
-			std::vector<hbm::NodePtr> rotate_this_contour(std::vector<hbm::NodePtr>* v, double theta, vectors A, vectors B);
+            // modifies the content of v!
+			void rotate_this_contour(std::vector<hbm::NodePtr>* v, double theta, vectors A, vectors B);
 
 			std::vector<hbm::NodePtr> translateContour(std::vector<hbm::NodePtr>* v, double amt, vectors A);
 

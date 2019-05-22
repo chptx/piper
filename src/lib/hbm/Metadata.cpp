@@ -58,6 +58,7 @@ void Metadata::clear()
 {
     m_modelPath.clear();
     m_source.clear();
+    m_additionalInclude.clear();
     m_mesh.clear();
     m_rules.clear();
     m_lengthUnit = units::UnitTraits<units::Length>::defaultUnit();
@@ -89,10 +90,7 @@ void Metadata::setSource(std::string const& modelrulesFile, std::string const& f
     if (model.Error()) {
         clear();
         std::stringstream str;
-        str << "Failed to load model file: " << modelrulesFile << std::endl;
-        if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-        if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-        if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+        str << "Failed to load model file: " << modelrulesFile << std::endl << model.ErrorStr() << std::endl;
         throw std::runtime_error(str.str().c_str());
     }
 
@@ -114,6 +112,14 @@ void Metadata::setSource(std::string const& modelrulesFile, std::string const& f
     element = xmlPiper->FirstChildElement("source");
     if (element != nullptr && element->GetText() != NULL)
         m_source = element->GetText();
+
+    // additional include files not defined through includeFile rule
+    element = xmlPiper->FirstChildElement("include_files");
+    if (element != nullptr && element->GetText() != NULL)
+    {
+        m_additionalInclude.clear();
+        parseValueCont<std::vector<std::string>>(m_additionalInclude, element);
+    }
 
 	//format rules
     element = xmlPiper->FirstChildElement("format_rules");
@@ -172,6 +178,13 @@ std::string Metadata::sourcePath() const
     return absolutePath(m_source);
 }
 
+std::vector<std::string> Metadata::sourceIncludeFiles() const
+{
+    std::vector<std::string> ret;
+    for (std::string const&s : m_additionalInclude)
+        ret.push_back(absolutePath(s));
+    return ret;
+}
 
 
 std::string Metadata::rulePath() const
@@ -396,10 +409,7 @@ void Metadata::read(std::string file)
 	if (model.Error()) {
 		clear();
 		std::stringstream str;
-        str << "Failed to load model file: " << file << std::endl;
-		if(model.ErrorName())	    str << model.ErrorName() << std::endl;
-		if(model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-		if(model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+        str << "Failed to load model file: " << file << std::endl << model.ErrorStr() << std::endl;
 		throw std::runtime_error(str.str().c_str());
 	}
 
@@ -422,6 +432,14 @@ void Metadata::read(std::string file)
     element = xmlPiper->FirstChildElement("source");
     if (element != nullptr && element->GetText()!=NULL)
         m_source = element->GetText();
+
+    // additional include files not defined through includeFile rule
+    element = xmlPiper->FirstChildElement("include_files");
+    if (element != nullptr && element->GetText() != NULL)
+    {
+        m_additionalInclude.clear();
+        parseValueCont<std::vector<std::string>>(m_additionalInclude, element);
+    }
 
     // mesh
     element = xmlPiper->FirstChildElement("mesh");
@@ -647,10 +665,7 @@ void Metadata::exportMetadata(std::string const& file, FEModel& fem, bool anthro
     // write tinyxml document
     metadata.SaveFile(file.c_str());
     if (metadata.Error()) {
-        std::cerr << "[FAILED] Save metadata file (*.pmr): " << file << std::endl;
-        if (metadata.ErrorName())    std::cerr << metadata.ErrorName() << std::endl;
-        if (metadata.GetErrorStr1()) std::cerr << metadata.GetErrorStr1() << std::endl;
-        if (metadata.GetErrorStr2()) std::cerr << metadata.GetErrorStr2() << std::endl;
+        std::cerr << "[FAILED] Save metadata file (*.pmr): " << file << std::endl << metadata.ErrorStr() << std::endl;
     }
 }
 
@@ -686,6 +701,15 @@ void Metadata::write(const std::string &file)
     element = model.NewElement("source");
     //element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
     element->SetText(m_source.c_str());
+    xmlPiper->InsertEndChild(element);
+
+    // additional include files
+    element = model.NewElement("include_files");
+    //element->SetAttribute("format", FE_FORMAT_str[(size_t)sourceFormat()].c_str());
+    std::stringstream addI;
+    for (std::string const& s : m_additionalInclude)
+        addI << s << " ";
+    element->SetText(addI.str().c_str());
     xmlPiper->InsertEndChild(element);
 
     //mesh
@@ -745,10 +769,7 @@ void Metadata::write(const std::string &file)
 	// write tinyxml document
     model.SaveFile(file.c_str());
     if (model.Error()) {
-        std::cerr << "[FAILED] Save model file: " << file << std::endl;
-        if(model.ErrorName())    std::cerr << model.ErrorName() << std::endl;
-        if(model.GetErrorStr1()) std::cerr << model.GetErrorStr1() << std::endl;
-        if(model.GetErrorStr2()) std::cerr << model.GetErrorStr2() << std::endl;
+        std::cerr << "[FAILED] Save model file: " << file << std::endl << model.ErrorStr() << std::endl;
     }
 }
 
@@ -835,10 +856,7 @@ void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 	// write tinyxml document
 	modelr.SaveFile(file.c_str());
 	if (modelr.Error()) {
-		std::cerr << "[FAILED] Save model file: " << file << std::endl;
-		if (modelr.ErrorName())    std::cerr << modelr.ErrorName() << std::endl;
-		if (modelr.GetErrorStr1()) std::cerr << modelr.GetErrorStr1() << std::endl;
-		if (modelr.GetErrorStr2()) std::cerr << modelr.GetErrorStr2() << std::endl;
+        std::cerr << "[FAILED] Save model file: " << file << std::endl << modelr.ErrorStr() << std::endl;
 	}
 	//WRITING ==============================================
 
@@ -849,10 +867,7 @@ void Metadata::addLandmark(std::string name, std::vector<Id> elt_adr){
 	if (model.Error()) {
 		clear();
 		std::stringstream str;
-		str << "[FAILED] Load model file: " << file << std::endl;
-		if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-		if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-		if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+        str << "[FAILED] Load model file: " << file << std::endl << model.ErrorStr() << std::endl;
 		throw std::runtime_error(str.str().c_str());
 	}
 	tinyxml2::XMLElement* element;

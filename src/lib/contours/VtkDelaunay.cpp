@@ -72,10 +72,7 @@ namespace piper {
 
     void VtkDelaunay::GetTets(vector<tet_element>& vtk_tet_list )
     {
-
-    	std::vector<int> vertices;
-        //Output some stats
-        std::cout << "Number of tetrahedra: " << delaunay_output_mesh->GetNumberOfCells() << std::endl;
+    	std::vector<hbm::Id> vertices;
 
         //Get the tet list 
         vtkSmartPointer<vtkCellArray> cellArray =
@@ -95,10 +92,10 @@ namespace piper {
 
         	//Populate the Contour lib Tet Container
         	for(vtkIdType j = 0; j < numIds; j++ ){
-        		vertices.push_back(pointIds[j]);
+        		vertices.push_back((hbm::Id)pointIds[j]);
         	}
 
-        	tet_element new_tet(i, vertices);
+            tet_element new_tet((hbm::Id)i, vertices);
         	vertices.clear();
         	vtk_tet_list.push_back(new_tet);
         }

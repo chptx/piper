@@ -87,8 +87,6 @@ namespace piper {
 
 			void parseTree();
 
-			void abc();
-
 			void parseHbmSkeleton(hbm::FEModel& c_fem, hbm::Metadata& c_meta);
 
             HbmSkeleton skele;

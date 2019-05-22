@@ -43,10 +43,35 @@ namespace piper {
     namespace hbm {
         namespace parser {
             /// enum of piper component type
-            enum MESHCOMP{
-                UNDEFINED, include, componentNode, componentElement1D, componentElement2D, componentElement3D,
-                componentGNode, componentGElement1D, componentGElement2D, componentGElement3D, componentGGroup,
-                componentFrame, componentModelParameter
+            enum class MESHCOMP{
+                // keep this enum int-iteratable (so we can do "for each type, do ..."), i.e. do not assign arbitrary (without refactoring the code)
+                UNDEFINED = 0,
+                // do not change order - there are several cycles depending on it. if you need to add something, make sure you don't break existing code
+                include = 1, componentNode = 2, componentElement1D = 3, componentElement2D = 4, componentElement3D = 5,
+                componentGNode = 6, componentGElement1D = 7, componentGElement2D = 8, componentGElement3D = 9, componentGGroup = 10, componentFrame = 11,
+                // if possible, leave this one as last - for cycle iterating through this enum have end condition as (i <= componentModelParameter)
+                // if it is not possible, update the cycles
+                componentModelParameter = 12 
+            };
+
+            enum KW_TYPE { FULL_LINE, REG_EXP };
+
+            /// <summary>
+            /// A keyword
+            /// </summary>
+            class Kw
+            {
+            public:
+                std::string name; // distinct identifier of the keyword
+                KW_TYPE type; // how it should be parsed
+
+                Kw(std::string name, KW_TYPE type) : name(name), type(type) {}
+
+                // comparison operator so that Kw can be used as key for std::map - map by name
+                bool operator< (const Kw& otherKw) const
+                {
+                    return this->name < otherKw.name;
+                }
             };
 
             class ParserContext;
@@ -60,8 +85,8 @@ namespace piper {
             struct formatinfo {
                 formatinfo() : format("undefined"), separator("none") {}
                 std::string format;
-                std::vector<int> commcar;
-                std::set<std::string> inckw;
+                std::vector<int> commcar; // comment character
+                std::set<Kw> inckw; // include keywords
                 std::string separator;
             };
 
@@ -71,19 +96,23 @@ namespace piper {
             public:
                 TermParserFormatRule() {}
                 virtual ~TermParserFormatRule();
-                virtual void addTerm(TermParserFormatRule* t);
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                virtual TermParserFormatRule* Clone() const = 0;
+                virtual void addTerm(std::shared_ptr<TermParserFormatRule> t);
+
+                // returns false if parsing failed, true if it was succesful
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 virtual void eval(ParserContext* p);
                 virtual void evalUpdate(ParserContext* p);
                 //virtual void clear();
-                std::vector<TermParserFormatRule*> children;
+                std::vector<std::shared_ptr<TermParserFormatRule>> children;
             protected:
                 static Factory<TermParserFormatRule> facTermParserFormatRule;
             private:
                 virtual void evalUpdateSpecial(ParserContext* p){};
 
             };
+
+            typedef std::shared_ptr<TermParserFormatRule> TermParserFormatRulePtr;
+
 
 
             class rule;
@@ -94,25 +123,29 @@ namespace piper {
 
                 ParserFormatRule() {};
                 ParserFormatRule(const std::string& file);
-                virtual ~ParserFormatRule();
-                virtual TermParserFormatRule* Clone() const { return nullptr; }
 
-                typedef std::string Kw;
                 typedef std::set<Kw> keywordcont;
-
+                
                 /*!
-                *  \brief add new set of keywords for a mesh component, a rule must be defined for this keywords
+                *  \brief Adds a new set of keywords for a mesh component, a rule must be defined for this keywords.
+                *  These keywords will be parsed by matching an entire line in the source file to them.
                 *
                 *  \param component: string that defines the type of component
                 *  \param setkw:  set of keywords
+                *  \param type: specifies how are those keywords parsed when looking for them in the source files
                 *
                 */
-                void addrequiredKeywords(std::string const& component, keywordcont const& setkw);
+                void addrequiredKeywords(std::string const& component, std::vector<std::string> const& setkw, KW_TYPE type);
 
 
-                void setKeywordrule(std::string const& Kw, rule * setrule);
-
-                keywordcont const& getKeywordsComponents(MESHCOMP const& meshcomp) const;
+                void setKeywordrule(std::string const& kwName, std::shared_ptr<rule> setrule);
+                
+                /// <summary>
+                /// Gets all keywords defined for a specified components.
+                /// </summary>
+                /// <param name="meshcomp">The component name.</param>
+                /// <returns>List of all keywords - concatenated both fullLine and regexp keywords.</returns>
+                std::set<std::string> getKeywordsComponents(MESHCOMP const& meshcomp) const;
 
                 void setActionType(ActionType action);
 
@@ -128,8 +161,8 @@ namespace piper {
 
             private:
                 typedef std::map<MESHCOMP, keywordcont> MeshCompCont;
-                typedef std::map<Kw, rule*> KeywordParserCont;
-                typedef std::map<Kw, MESHCOMP> Map_Comp_String;
+                typedef std::map<std::string, std::shared_ptr<rule>> KeywordParserCont;
+                typedef std::map<std::string, MESHCOMP> Map_Comp_String; // maps xml node names designating keywords to the MESHCOMP enum
 
                 static Map_Comp_String m_mapFormatRule;
                 static Map_Comp_String create_mapFormatRule();
@@ -152,62 +185,51 @@ namespace piper {
                 void initFactory();
                 //
                 keywordcont const defineKwList() const;
-
-
-
             };
 
 
             class formatInformation : public TermParserFormatRule {
             public:
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new formatInformation(*this); }
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class comment : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new comment(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class includeFile : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new includeFile(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class separator : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new separator(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class meshComponent : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new meshComponent(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
 
 
             class elementOrdering : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p){}
-                TermParserFormatRule* Clone() const { return new elementOrdering(*this); }
             };
 
             class rule : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new rule(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             };
 
             class Condition : public TermParserFormatRule {
             public:
-                TermParserFormatRule* Clone() const { return new Condition(*this); }
                 bool getConditionValue(ParserContext* p);
             private:
             };
@@ -215,18 +237,17 @@ namespace piper {
 
             class body : public TermParserFormatRule {
             public:
-                TermParserFormatRule* Clone() const { return new body(*this); }
             };
 
             class TermWithCondition : public TermParserFormatRule {
             public:
                 TermWithCondition();
                 ~TermWithCondition();
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
 
             protected:
-                Condition* condition;
-                TermParserFormatRule* body;
+                std::unique_ptr<Condition> condition;
+                TermParserFormatRulePtr body;
             };
 
 
@@ -235,8 +256,7 @@ namespace piper {
             public:
                 notfind();
                 void eval(ParserContext* p);
-                TermParserFormatRule* Clone() const { return new notfind(*this); }
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             private:
                 std::string m_val;
                 std::string pos;
@@ -246,8 +266,7 @@ namespace piper {
             public:
                 find();
                 void eval(ParserContext* p);
-                TermParserFormatRule* Clone() const { return new find(*this); }
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             private:
                 std::string m_val;
                 std::string pos;
@@ -256,8 +275,7 @@ namespace piper {
             class equal : public Condition {
             public:
                 void eval(ParserContext* p);
-                TermParserFormatRule* Clone() const { return new equal(*this); }
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             private:
                 std::string m_val;
             };
@@ -268,7 +286,6 @@ namespace piper {
 
             class doWhile : public TermWithCondition {
             public:
-                TermParserFormatRule* Clone() const { return new doWhile(*this); }
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             };
@@ -276,7 +293,6 @@ namespace piper {
 
             class doIf : public TermWithCondition {
             public:
-                TermParserFormatRule* Clone() const { return new doIf(*this); }
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             };
@@ -286,20 +302,18 @@ namespace piper {
             public:
                 forEach() : body(nullptr)  {}
                 ~forEach();
-                TermParserFormatRule* Clone() const { return new forEach(*this); }
                 void evalUpdate(ParserContext* p);
                 void eval(ParserContext* p);
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             protected:
-                TermParserFormatRule* body;
+                TermParserFormatRulePtr body;
                 std::string m_varfor;
                 std::string m_variter;
             };
 
             class nextLine : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new nextLine(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             protected:
@@ -309,14 +323,12 @@ namespace piper {
 
             class curLine : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new curLine(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             };
 
             class parse : public TermParserFormatRule {
             public:
-                TermParserFormatRule* Clone() const { return new parse(*this); }
             };
 
             //class parsedVar {
@@ -333,8 +345,7 @@ namespace piper {
 
             class parseRule : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new parseRule(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             protected:
@@ -364,15 +375,13 @@ namespace piper {
 
             class variableAssign : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new variableAssign(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             };
 
             class variable : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new variable(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             private:
                 std::string m_var;
@@ -381,8 +390,7 @@ namespace piper {
 
             class generateId : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new generateId(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             protected:
                 std::string m_start;
@@ -392,8 +400,7 @@ namespace piper {
 
             class append : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new append(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             protected:
                 std::string m_value;
@@ -403,8 +410,7 @@ namespace piper {
 
             class clearVar : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new clearVar(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             protected:
                 std::vector<std::string> m_var;
@@ -412,8 +418,8 @@ namespace piper {
 
             //class assign : public TermParserFormatRule {
             //public:
-            //    bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-            //    TermParserFormatRule* Clone() const { return new assign(*this); }
+            //    bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
+            //    TermParserFormatRulePtr Clone() const { return new assign(*this); }
             //    void eval(ParserContext* p);
             //protected:
             //    std::string m_varassign;
@@ -426,8 +432,7 @@ namespace piper {
             public:
                 object() {}
                 object(const std::string type) :m_type(type) {}
-                TermParserFormatRule* Clone() const { return new object(*this); }
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             protected:
@@ -437,65 +442,56 @@ namespace piper {
             class objectModelFile : public object {
             public:
                 objectModelFile() : object("Model") {}
-                TermParserFormatRule* Clone() const { return new objectModelFile(*this); }
             };
 
             class objectNode : public object {
             public:
                 objectNode() : object("Node") {}
-                TermParserFormatRule* Clone() const { return new objectNode(*this); }
             };
 
 
             class objectElement3D : public object {
             public:
                 objectElement3D() : object("Element3D") {}
-                TermParserFormatRule* Clone() const { return new objectElement3D(*this); }
             };
 
 
             class objectElement2D : public object {
             public:
                 objectElement2D() : object("Element2D") {}
-                TermParserFormatRule* Clone() const { return new objectElement2D(*this); }
             };
 
             class objectElement1D : public object {
             public:
                 objectElement1D() : object("Element1D") {}
-                TermParserFormatRule* Clone() const { return new objectElement1D(*this); }
             };
 
             class objectGroup : public object {
             public:
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new objectGroup(*this); }
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class objectFrame : public object {
             public:
                 objectFrame() : object("Frame") {}
-                TermParserFormatRule* Clone() const { return new objectFrame(*this); }
             };
 
             class objectJoint : public object {
             public:
                 objectJoint() : object("Joint") {}
-                TermParserFormatRule* Clone() const { return new objectJoint(*this); }
             };
 
 
             class objectParameter : public object {
             public:
                 objectParameter() : object("Parameter") {}
-                TermParserFormatRule* Clone() const { return new objectParameter(*this); }
             };
 
 
 
             class Method : public TermParserFormatRule {
             public:
-                virtual bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                virtual bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 virtual void eval(ParserContext* p);
                 virtual void evalUpdate(ParserContext* p);
             protected:
@@ -508,7 +504,6 @@ namespace piper {
 
             class setFile : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setFile(*this); }
                 void eval(ParserContext* p);
                 void evalUpdate(ParserContext* p);
             protected:
@@ -519,60 +514,50 @@ namespace piper {
 
             class setId : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
-                TermParserFormatRule* Clone() const { return new setId(*this); }
             };
 
 
             class setCenter : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setCenter(*this); }
             };
 
             class setAxis : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setAxis(*this); }
             };
 
             class setName : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setName(*this); }
             };
 
             class setPart : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setPart(*this); }
             };
 
             class setType : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setType(*this); }
             };
 
             class setCoord : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setCoord(*this); }
             };
 
 
             class setElemDef : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setElemDef(*this); }
             };
 
             class addInGroup : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new addInGroup(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             };
 
 
             class sourceId : public TermParserFormatRule {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new sourceId(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
                 void eval(ParserContext* p);
             private:
                 std::set<std::string> m_source;
@@ -580,55 +565,46 @@ namespace piper {
 
             class setOrigin : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new setOrigin(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class setFirstAxis : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new setFirstAxis(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class setPlane : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new setPlane(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
             class setFirstDirection : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setFirstDirection(*this); }
             };
 
 
             class setSecondDirection : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setSecondDirection(*this); }
             };
 
             class addNode : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new addNode(*this); }
             };
 
             class setFrame : public Method {
             public:
-                TermParserFormatRule* Clone() const { return new setFrame(*this); }
             };
 
             class setDof : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new setDof(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             private:
                 std::vector<bool> dof;
             };
 
             class setValue : public Method {
             public:
-                bool parseXml(tinyxml2::XMLElement* element, ParserFormatRule* p);
-                TermParserFormatRule* Clone() const { return new setValue(*this); }
+                bool parseXml(const tinyxml2::XMLElement* element, ParserFormatRule* p);
             };
 
 

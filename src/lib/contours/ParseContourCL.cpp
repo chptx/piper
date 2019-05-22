@@ -179,7 +179,7 @@ namespace piper {
 				return XML_ERROR_PARSING_ELEMENT;
 			}
 
-			ContourCLj* temprj = new  ContourCLj;
+			ContourCLj* temprj = new ContourCLj;
             eResult = skeleParse(pElement, temprj, c_meta);
             if (eResult != tinyxml2::XML_SUCCESS){
                 return eResult;
@@ -228,7 +228,7 @@ namespace piper {
 			bname = element->Attribute("name");
 			std::cout << "\n Parsing = " << bname;
 			tempbr->name = bname;
-#define DEBUGGING
+//#define DEBUGGING
 
 #pragma region BR_DESCRIPTION
 			///br description
@@ -1531,7 +1531,6 @@ namespace piper {
                 if (eResult != tinyxml2::XML_SUCCESS){
                     return eResult;
                 }
-				//std::cout << "\n 9";
 				element1 = element1->NextSiblingElement("joint");
 			}
 

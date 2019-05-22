@@ -58,6 +58,10 @@ namespace piper {
     const std::string PARAM_KRIG_GEODESIC_TYPE = "geoType";
     const std::string PARAM_KRIG_GEODESIC_PRECISION = "geoPrecision";
 
+    // default values for the as_skin/as_bones global parameters
+    static const double KRIGING_DEF_AS_BONESGLOBAL = 1;
+    static const double KRIGING_DEF_AS_SKINGLOBAL = 0;
+
 /** Parameters for the piper modules.
  *
  * \todo: serialization to project xml file

@@ -133,6 +133,7 @@ namespace piper {
 %template(JointTargetCont) std::list<piper::hbm::JointTarget>;
 %template(FrameToFrameTargetCont) std::list<piper::hbm::FrameToFrameTarget>;
 %template(AgeTargetCont) std::list<piper::hbm::AgeTarget>;
+%template(ControlPointCont) std::list<piper::hbm::ControlPoint>;
 %template(WeightTargetCont) std::list<piper::hbm::WeightTarget>;
 %template(HeightTargetCont) std::list<piper::hbm::HeightTarget>;
 
@@ -364,7 +365,13 @@ class FEFrame {
 		class InteractionControlPoint {
 		public: 
 
-		 int getControlPointRole();
+			int getControlPointRole();
+			void setGlobalWeight(double weight);
+			void setWeights(std::vector<double> weight);
+
+			void setGlobalAssociationBones(double association);
+            void setGlobalAssociationSkin(double association);
+			void setAssociation(std::vector<double> as_bones, std::vector<double> as_skin);
 		};
 
 		class Landmark : public BaseMetadataGroup {
@@ -449,6 +456,8 @@ class FEFrame {
 
 		InteractionControlPointCont & interactionControlPoints();
 
+		piper::hbm::InteractionControlPoint const* interactionControlPoint(const std::string& name) const;
+
 		LandmarkCont const& landmarks() const;
 
 		GenericMetadataCont const& genericmetadatas() const;
@@ -528,6 +537,16 @@ class FEFrame {
             void setValue(double value);
 		};
 
+		class ControlPoint : public AbstractTarget, public piper::hbm::TargetUnit<piper::units::Length> {
+		public:
+
+            ControlPoint();
+			std::vector<piper::hbm::Coord> const& value() const;
+            void setValue(std::vector<piper::hbm::Coord> const& value);
+			void setSubsetName(std::string subname);
+			std::string const& subsetName() const ;
+		};
+
         class ScalingParameterTarget : public AbstractTarget {
 		public:
             ScalingParameterTarget();
@@ -548,6 +567,17 @@ class FEFrame {
             void add(WeightTarget const& t);
             void add(HeightTarget const& t);
             void add(ScalingParameterTarget const& t);
+
+			void removeFixedBone(std::string name);
+			void removeLandmark(std::string name);
+			void removeJoint(std::string name);
+			void removeFrameToFrame(std::string name);
+			void removeScalingParameter(std::string name);
+			void removeAnthropometricDimension(std::string name);
+			void removeControlPoint(std::string name);
+			void removeAge(std::string name);
+			void removeWeight(std::string name);
+			void removeHeight(std::string name);
 
 			void read(std::string const& filename);
 			void write(std::string const& filename) const;

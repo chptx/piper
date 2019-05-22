@@ -52,17 +52,16 @@ namespace piper {
             class TermDescription : public Prototype<TermDescription> {
             public:
                 TermDescription() {}
-                virtual ~TermDescription();
-                virtual void addTerm(TermDescription* t);
+                virtual void addTerm(std::shared_ptr<TermDescription> t);
                 virtual bool parseXml(tinyxml2::XMLElement* element);
-                virtual TermDescription* Clone() const { return new TermDescription(*this); }
                 virtual void fillmetadata(FEModel* femodel, Metadata& metadata) const;
             protected:
                 std::string name;
                 Factory<TermDescription> facTermDescription;
-                std::vector<TermDescription*> children;
+                std::vector<std::shared_ptr<TermDescription>> children;
             };
 
+            typedef std::shared_ptr<TermDescription> TermDescriptionPtr;
 
 			class ParserModelDescription: public TermDescription {
 			public:
@@ -70,7 +69,6 @@ namespace piper {
 				ParserModelDescription(const std::string& file);
                 void setFile(const std::string& file, bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true,  bool controlpoint = true, bool HbmParameter = true);
 
-                TermDescription* Clone() const {return new ParserModelDescription(*this);}
             private:
                 void initFactory(bool anthropometry = true, bool entity = true, bool landmark = true, bool genericmetadata = true, bool contact = true, bool joint = true, bool anatomicalJoint = true, bool controlpoint = true, bool HbmParameter = true);
             };
@@ -80,7 +78,6 @@ namespace piper {
                 AssociationAnthropometry() {}
                 bool parseXml(tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const { return new AssociationAnthropometry(*this); }
             private:
                 double m_value;
                 std::string m_unit_type, m_unit;
@@ -92,7 +89,6 @@ namespace piper {
                 AssociationGenericMetadata() : m_auto(false) {}
                 bool parseXml(tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const { return new AssociationGenericMetadata(*this); }
                 void setAuto() { m_auto = true; }
                 bool isAuto() const { return m_auto; }
             protected:
@@ -107,7 +103,6 @@ namespace piper {
                 AssociationEntity() : m_auto(false), m_innernormal(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const {return new AssociationEntity(*this);}
 				void setAuto() {m_auto=true;}
 				bool isAuto() const {return m_auto;}
 			protected:
@@ -123,7 +118,6 @@ namespace piper {
 				AssociationLandmarks(): m_auto(false) {}
 				bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const {return new AssociationLandmarks(*this);}
 				void setAuto() {m_auto=true;}
 				bool isAuto() const {return m_auto;}
 			protected:
@@ -145,7 +139,6 @@ namespace piper {
 
                 bool parseXml(tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const {return new AssociationControlPoint(*this);}
 			protected:
 
 				std::string _ctrlPtRole;
@@ -163,7 +156,6 @@ namespace piper {
 				AssociationJoint() {}
 				bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const {return new AssociationJoint(*this);}
 			protected:
 				std::string entityA;
 				std::string entityB;
@@ -180,7 +172,6 @@ namespace piper {
                 AssociationAnatomicalJoint() {}
                 bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const {return new AssociationAnatomicalJoint(*this);}
             protected:
                 std::vector<bool> dof;
                 std::string constrainedDofType;
@@ -189,7 +180,6 @@ namespace piper {
 			class Associationparameter: public TermDescription {
 			public:
 				bool parseXml( tinyxml2::XMLElement* element);
-                TermDescription* Clone() const {return new Associationparameter(*this);}
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
 			protected:
 				std::string source;
@@ -202,7 +192,6 @@ namespace piper {
 				AssociationContact();
 				bool parseXml( tinyxml2::XMLElement* element);
                 void fillmetadata(FEModel* femodel, Metadata& metadata) const;
-                TermDescription* Clone() const {return new AssociationContact(*this);}
 			protected:
 				bool keepthickness;
 				double thickness;

@@ -49,6 +49,8 @@ A typical overall structure of a model description file (.pmr) is shown below, w
     <units length="mm" mass="kg" age="year" />
 	<-- source file or source directory (required) -->
     <source>model_01_separator.dyn</source>
+	<-- additional include files not specified inside the source file (optional) -->
+    <include_files>model_01_inc1.k model_01_inc2.k model_01_inc3.k</include_files>
 	<-- source format rule file (required) -->
     <format_rules format="LSDyna_separator">../formatrules/Formatrules_LSDyna_Separator.pfr</format_rules>
 
@@ -101,6 +103,13 @@ The path of the main file to be imported to create the piper HBM need to be spec
 \code{.xml}
 	<-- source file or source directory (required) -->
     <source>model_01_separator.dyn</source>
+\endcode
+
+\subsection includeFiles "include_files" element
+A list of additional include files to be loaded along the source files. This is useful if the source FE format does not support any include keywords in source files, otherwise the include files can be specified inside the source. The paths can be absolute or relative:
+\code{.xml}
+	<-- additional include files not specified inside the source file (optional) -->
+    <include_files>model_01_inc1.k model_01_inc2.k model_01_inc3.k</include_files>
 \endcode
 
 \subsection formatrule "Format" element
@@ -178,10 +187,10 @@ If 2D elements are included in the entity definition, normal orientation and top
 
 If the original Finite Element format allows defining a group name, association between group and entity can be made in "auto" mode if the group name correspond to an entity name following PIPER dictionary.
 <!-- what is it? -->
-To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponded to group in the considered FE format (\ref pageMultiformatParser).
+To be able to use the auto mode, the group name must be parsed in the description of the rule to parse keyword corresponding to group in the considered FE format, i.e. the `<setName>` tag must be used (see \ref pipergroup).
 
-Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and ids 10 and 101 are considered and the name defined for each group is used to identified 
- \ref secFrameworkMetadataEntity to be associated with. If the group name identified by  keyword "kw_for_group_of_element3d" and ids 10 is Left_femur, then this group is associated with \ref secFrameworkMetadataEntity left femur.
+Example of "entity" element with "auto" mode: In this example, two FE group components identified by the keyword "kw_for_group_of_element3d" and IDs 10 and 101 are considered. The name defined for each group is used to identify the
+ \ref secFrameworkMetadataEntity to associate with the groups. If the group name identified by keyword "kw_for_group_of_element3d" and ID 10 is Left_femur, then this group is associated with \ref secFrameworkMetadataEntity left femur.
 
 \code{.xml}
 <entity name="auto">

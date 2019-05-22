@@ -17,7 +17,7 @@
 <!-- model source file-->
 <!-- ************************************* -->
 <!ELEMENT source (#PCDATA)>
-
+<!ELEMENT include_files (#PCDATA)>
 
 
 <!-- ************************************* -->
@@ -150,4 +150,4 @@
 <!-- ************************************* -->
 <!-- ROOT XML FILE -->
 <!-- ************************************* -->
-<!ELEMENT model_description 	(units?,source?,format_rules?,(anthropometry|entity|contact|landmarks|joint|anatomicalJoint|hbm_parameter|genericmetadata|controlPoint)*)>
+<!ELEMENT model_description 	(units?,source?,include_files?,format_rules?,(anthropometry|entity|contact|landmarks|joint|anatomicalJoint|hbm_parameter|genericmetadata|controlPoint)*)>

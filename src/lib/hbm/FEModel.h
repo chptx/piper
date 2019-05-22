@@ -388,11 +388,13 @@ namespace piper {
 			*  \brief parse hbm files
 			*
 			*  \param p:  model file parser
+            *  \param sourceFile: main model file
+            *  \param includeFiles: additional model files not specified in the source file by include rule
 			*  \param option: PARSER_OPION::NODES: parse only nodes, PARSER_OPION::NODES: parse only nodes and elements, PARSER_OPION::WHOLE: parse while model
             *  \param optional sourceModelFile
             *
 			*/
-            void parse(parser::ParserModelFile* p, std::string const& sourceFile, PARSER_OPTION option = PARSER_OPTION::WHOLE);
+            void parse(parser::ParserModelFile* p, std::string const& sourceFile, std::vector<std::string> const&includeFiles, PARSER_OPTION option = PARSER_OPTION::WHOLE);
 
 			/*!
 			*  \brief update hbm files using information in metdata
@@ -427,20 +429,22 @@ namespace piper {
 			*
 			*  \param p:  model file parser
 			*  \param filename:  string of hbm model file location
+            *  \param includeFiles: additional model files not specified in the source file by include rule
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*  \param msg:  string to add at the top of the file as comment
 			*
 			*/
-			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory, std::vector<std::string> const& msg);
+            void update(parser::ParserModelFile* p, const std::string& filename, std::vector<std::string> const& includeFiles, const std::string& targetdirectory, std::vector<std::string> const& msg);
 			/*!
 			*  \brief update hbm files (only nodes coordinates are updated)
 			*
 			*  \param p:  model file parser
 			*  \param filename:  string of hbm model file location
+            *  \param includeFiles: additional model files not specified in the source file by include rule
 			*  \param targetdirectory:  patho to target directory to write updated model files
 			*
 			*/
-			void update(parser::ParserModelFile* p, const std::string& filename, const std::string& targetdirectory);
+            void update(parser::ParserModelFile* p, const std::string& filename, std::vector<std::string> const& includeFiles, const std::string& targetdirectory);
 
 			bool setMeshDef_NID();
 			bool setMeshDef_INDEX();

@@ -194,8 +194,6 @@ namespace piper {
 //			eResult = pElement->QueryIntText(&child);
 //			std::cout << child;
 //			XMLCheckResult(eResult);
-
-			std::cout << "1";
 			/*
 				pElement = pRoot->FirstChildElement("Joint");
 				if (pElement == nullptr) cout << XML_ERROR_PARSING_ELEMENT;
@@ -221,10 +219,7 @@ namespace piper {
 			model.LoadFile("SavedData.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "SavedData.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load model file: " << "SavedData.xml" << std::endl << model.ErrorStr() << std::endl;
 				throw std::runtime_error(str.str().c_str());
 
 			}
@@ -291,10 +286,6 @@ namespace piper {
 
 		}
 
-		void ParserContourFile::abc(){
-			std::cout << "hey";
-		}
-
 		void ParserContourFile::parseJoint(tinyxml2::XMLElement* element){
 			element = element->FirstChildElement("joint");
 			while (element != nullptr){
@@ -313,7 +304,6 @@ namespace piper {
 			element = element->FirstChildElement("joint");
 			while (element != nullptr){
 				string jname = element->Attribute("name");
-//				cout << jname << endl;
 				Joint* temp = new Joint();
 				temp->j_name = jname;
 				tinyxml2::XMLElement* el = element->FirstChildElement("depth");
@@ -321,14 +311,12 @@ namespace piper {
 				el->QueryIntText(&iOutInt);
 				parserishabh(element);
 				if (skele.head != NULL) {
-//					cout << "hey";
 					temp->left = skele.head;
 				}
 				skele.head = temp;
 				element = element->NextSiblingElement("joint");
 				if (element != NULL){
 					if (skele.head != NULL) {
-						//					cout << "hey";
 						temp->right = skele.head;
 					}
 				}
@@ -531,10 +519,7 @@ namespace piper {
 			model.LoadFile("hbmSkeleton1.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl << model.ErrorStr() << std::endl;
 				throw std::runtime_error(str.str().c_str());
 
 			}
@@ -565,10 +550,7 @@ namespace piper {
 			model.LoadFile("jointbackup.xml");
 			if (model.Error()) {
 				std::stringstream str;
-				str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl;
-				if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-				if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-				if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load model file: " << "hbmSkeleton1.xml" << std::endl << model.ErrorStr() << std::endl;
 				throw std::runtime_error(str.str().c_str());
 
 			}

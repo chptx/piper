@@ -32,6 +32,7 @@
 
 #include <fstream>
 #include <iostream>
+#include <regex>
 
 using namespace std;
 namespace piper {
@@ -102,10 +103,27 @@ namespace piper {
                 return false;
             }
 
-            bool fileRessourceParse::isRequestedkeyword(ParserFormatRule::keywordcont const& listKw) const {
-                ParserFormatRule::keywordcont::const_iterator itk;
-                itk = listKw.find(m_kw);
-                return (itk != listKw.end());
+            bool fileRessourceParse::isRequestedkeyword(ParserFormatRule::keywordcont const& listKw) {
+                Kw curKw(m_kw, KW_TYPE::FULL_LINE);
+                ParserFormatRule::keywordcont::const_iterator itk = listKw.find(curKw);
+                if (itk == listKw.end()) // it is not full line keyword, check if it matches some of the regular expression ones
+                {
+                    for (Kw const& k : listKw)
+                    {
+                        if (k.type == KW_TYPE::REG_EXP)
+                        {
+                            regex reg(k.name);
+                            if (regex_match(m_kw, reg))
+                            {
+                                m_kw = k.name; // rules for this keyword are stored as the regex - store it in m_kw so that later we know what keyword we read.
+                                return true;
+                            }
+                        }
+                    }
+                }
+                else
+                    return true;
+                return false;
             }
 
             std::istream& fileRessourceParse::safeGetlineAndKeywordsNoSkip(bool& iscomment) {
@@ -128,41 +146,9 @@ namespace piper {
                     iscomment = true;
                     firstwordend = true;
                     m_line += (char)c;
-                }
-                else {
-                    if (!firstwordend) {
-                        if (c == ' ' || c == '\t')
-                            firstwordend = true;
-                    }
-                    switch (c) {
-                    case '\n':
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case '\r':
-                        if (sb->sgetc() == '\n')
-                            sb->sbumpc();
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case EOF:
-                        // Also handle the case when the last line has no line ending
-                        if (m_line.empty())
-                            m_file.setstate(std::ios::eofbit);
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    default:
-                        if (firstwordend && !firstwordendok) {
-                            m_kw = m_line;
-                            firstwordendok = true;
-                        }
-                        if (!iscomment)
-                            m_line += (char)c;
-                    }
+                    c = sb->sbumpc();
                 }
                 for (;;) {
-                    int c = sb->sbumpc();
                     if (!firstwordend) {
                         if (c == ' ' || c == '\t')
                             firstwordend = true;
@@ -190,9 +176,9 @@ namespace piper {
                             m_kw = m_line;
                             firstwordendok = true;
                         }
-                        if (!iscomment)
-                            m_line += (char)c;
+                        m_line += (char)c;
                     }
+                    c = sb->sbumpc();
                 }
             }
 
@@ -215,41 +201,9 @@ namespace piper {
                 if (std::find(m_commentcar.begin(), m_commentcar.end(), c) != m_commentcar.end()) {
                     iscomment = true;
                     firstwordend = true;
-                }
-                else {
-                    if (!firstwordend) {
-                        if (c == ' ' || c == '\t')
-                            firstwordend = true;
-                    }
-                    switch (c) {
-                    case '\n':
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case '\r':
-                        if (sb->sgetc() == '\n')
-                            sb->sbumpc();
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case EOF:
-                        // Also handle the case when the last line has no line ending
-                        if (m_line.empty())
-                            m_file.setstate(std::ios::eofbit);
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    default:
-                        if (firstwordend && !firstwordendok) {
-                            m_kw = m_line;
-                            firstwordendok = true;
-                        }
-                        if (!iscomment)
-                            m_line += (char)c;
-                    }
+                    c = sb->sbumpc();
                 }
                 for (;;) {
-                    int c = sb->sbumpc();
                     if (!firstwordend) {
                         if ((c == ' ' || c == '\t'))
                             firstwordend = true;
@@ -280,6 +234,7 @@ namespace piper {
                         if (!iscomment)
                             m_line += (char)c;
                     }
+                    c = sb->sbumpc();
                 }
             }
 
@@ -301,41 +256,9 @@ namespace piper {
                 if (std::find(m_commentcar.begin(), m_commentcar.end(), c) != m_commentcar.end()) {
                     m_line += (char)c; 
                     firstwordend = true;
+                    c = sb->sbumpc();
                 }
-                else {
-                    if (!firstwordend) {
-                        if (c == ' ' || c == '\t')
-                            firstwordend = true;
-                    }
-                    switch (c) {
-                    case '\n':
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case '\r':
-                        if (sb->sgetc() == '\n')
-                            sb->sbumpc();
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    case EOF:
-                        // Also handle the case when the last line has no line ending
-                        if (m_line.empty())
-                            m_file.setstate(std::ios::eofbit);
-                        if (!firstwordendok)
-                            m_kw = m_line;
-                        return m_file;
-                    default:
-                        if (firstwordend && !firstwordendok) {
-                            m_kw = m_line;
-                            firstwordendok = true;
-                        }
-                        m_line += (char)c;
-                    }
-                }
-
                 for (;;) {
-                    int c = sb->sbumpc();
                     if (!firstwordend) {
                         if (c == ' ' || c == '\t')
                             firstwordend = true;
@@ -365,6 +288,7 @@ namespace piper {
                         }
                         m_line += (char)c;
                     }
+                    c = sb->sbumpc();
                 }
             }
 
@@ -389,7 +313,7 @@ namespace piper {
                 m_file << line << "\n";
             }
 
-            ParserFormatRule::Kw const& fileRessourceParse::getCurrentLineKeyword() const {
+            std::string const& fileRessourceParse::getCurrentLineKeyword() const {
                 return m_kw;
             }
 
@@ -578,7 +502,7 @@ namespace piper {
                         applyMethod< apply_setName<GroupNode>>();
                     }
                     else if (methodcontext.method_name == "addInGroup") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
                         applyMethod< apply_addInGroup<GroupNode, Node>>(kwsource);
                     }
                 }
@@ -589,7 +513,7 @@ namespace piper {
                         apply_setId<Element3D>();
                     }
                     else if (methodcontext.method_name == "setElemDef") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
 						applyMethod< apply_setElemDef<Element3D>>(kwsource);
                     }
 
@@ -600,7 +524,7 @@ namespace piper {
                         apply_setId<Element2D>();
                     }
                     else if (methodcontext.method_name == "setElemDef") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
 						applyMethod< apply_setElemDef<Element2D>>(kwsource);
                     }
                 }
@@ -610,7 +534,7 @@ namespace piper {
                         apply_setId<Element1D>();
                     }
                     else if (methodcontext.method_name == "setElemDef") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
 						applyMethod< apply_setElemDef<Element1D>>(kwsource);
                     }
                 }
@@ -623,7 +547,7 @@ namespace piper {
                         applyMethod< apply_setName<GroupElements1D>>();
                     }
                     else if (methodcontext.method_name == "addInGroup") {
-                        ParserFormatRule::keywordcont kwsource;
+                        std::set<std::string> kwsource;
                         if (vsourceId.size() == 0)
                             kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentElement1D);
                         else
@@ -640,7 +564,7 @@ namespace piper {
                         applyMethod< apply_setName<GroupElements2D>>();
                     }
                     else if (methodcontext.method_name == "addInGroup") {
-                        ParserFormatRule::keywordcont kwsource;
+                        std::set<std::string> kwsource;
                         if (vsourceId.size() == 0)
                             kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentElement2D);
                         else
@@ -657,7 +581,7 @@ namespace piper {
                         applyMethod< apply_setName<GroupElements3D>>();
                     }
                     else if (methodcontext.method_name == "addInGroup") {
-                        ParserFormatRule::keywordcont kwsource;
+                        std::set<std::string> kwsource;
                         if (vsourceId.size() == 0)
                             kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentElement3D);
                         else
@@ -674,10 +598,10 @@ namespace piper {
                         applyMethod< apply_setName<GroupGroups>>();
                     }
                     else if (methodcontext.method_name == "addInGroup") {
-                        ParserFormatRule::keywordcont kwsource;
+                        std::set<std::string> kwsource;
                         if (vsourceId.size() == 0) {
                             kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentGElement1D);
-                            ParserFormatRule::keywordcont kwsourcetmp = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentGElement2D);
+                            std::set<std::string> kwsourcetmp = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentGElement2D);
                             kwsource.insert(kwsourcetmp.begin(), kwsourcetmp.end());
                             kwsourcetmp = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentGElement3D);
                             kwsource.insert(kwsourcetmp.begin(), kwsourcetmp.end());
@@ -698,15 +622,15 @@ namespace piper {
                         applyMethod< apply_setName<FEFrame>>();
                     }
                     else if (methodcontext.method_name == "setOrigin") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
 						applyMethod< apply_setOrigin<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstAxis") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
 						applyMethod< apply_setFirstAxis<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setPlane") {
-                        ParserFormatRule::keywordcont kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
+                        std::set<std::string> kwsource = getParserFormatRule().getKeywordsComponents(MESHCOMP::componentNode);
 						applyMethod< apply_setPlane<FEFrame>>(kwsource);
                     }
                     else if (methodcontext.method_name == "setFirstDirection") {

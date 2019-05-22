@@ -75,10 +75,7 @@ void Project::read(std::string const& projectFile)
     if (project.Error()) {
         clear();
         std::stringstream str;
-        str << "Failed to load project file: " << projectFile << std::endl;
-        if(project.ErrorName())	    str << project.ErrorName() << std::endl;
-        if(project.GetErrorStr1())	str << project.GetErrorStr1() << std::endl;
-        if(project.GetErrorStr2())	str << project.GetErrorStr2() << std::endl;
+        str << "Failed to load project file: " << projectFile << std::endl << project.ErrorStr() << std::endl;
         throw std::runtime_error(str.str().c_str());
     }
 
@@ -178,10 +175,7 @@ void Project::write(std::string const& projectFile)
     project.SaveFile(projectFile.c_str());
     if (project.Error()) {
         std::stringstream str;
-        str << "Failed to save project file: " << projectFile << std::endl;
-        if (project.ErrorName())    str << project.ErrorName() << std::endl;
-        if (project.GetErrorStr1()) str << project.GetErrorStr1() << std::endl;
-        if (project.GetErrorStr2()) str << project.GetErrorStr2() << std::endl;
+        str << "Failed to save project file: " << projectFile << std::endl << project.ErrorStr() << std::endl;
         throw std::runtime_error(str.str().c_str());
     }
 
@@ -225,6 +219,99 @@ void Project::saveMetadata(std::string const& metadataFile, bool anthropometry, 
     pInfo() << START << "Save metadata: " << metadataFile << ".";
     model().metadata().exportMetadata(metadataFile, model().fem(), anthropometry, entity, landmark, genericmetadata, contact, joint, controlpoint, HbmParameter);
     pInfo() << DONE;
+}
+
+void Project::collectControlPoints(piper::hbm::InteractionControlPoint& source, piper::hbm::InteractionControlPoint& target,
+    std::map<std::string, std::string> association)
+{
+    piper::hbm::FEModel const& fem = model().fem();
+    piper::hbm::Metadata const& metadata = model().metadata();
+
+
+    std::vector<double> &as_bones = source.getAssociationBones();
+    std::vector<double> &as_skin = source.getAssociationSkin();
+    std::vector<double> &nuggets = source.getWeight();
+    hbm::VCoord &pointsS = source.getControlPt3dCont();
+    hbm::VCoord &pointsT = target.getControlPt3dCont();
+
+    std::vector<std::string> targets;
+    for (auto const& cur : association) // concatenate all matched pairs of control points into one set of control points
+    {
+        hbm::InteractionControlPoint const* set = metadata.interactionControlPoint(cur.second);
+        if (set)
+        {
+            std::vector<hbm::Coord> targetValue;
+            for (auto const& curset : m_target.controlPoint)
+            {
+                if (curset.name() == cur.first) // find the matched target
+                {
+                    targetValue = curset.value();
+                    break;
+                }
+            }
+            if (targetValue.empty()) // look for the target among control points in metadata
+            {
+                hbm::InteractionControlPoint const* targetSet = metadata.interactionControlPoint(cur.first);
+                if (targetSet && targetSet->getControlPointRole() != hbm::InteractionControlPoint::ControlPointRole::CONTROLPOINT_SOURCE)
+                    targetSet->getCoordControlPoint(fem, targetValue);
+            }
+            if (targetValue.size() != set->getNbControlPt())
+                pWarning() << "The number of target points, " << targetValue.size() << ", for target " << cur.first
+                << " does not match the number of source points (" << set->getNbControlPt() << "). Target ignored.";
+            else
+            {
+                // concat coordinates
+                hbm::VCoord s;
+                set->getCoordControlPoint(fem, s);
+                pointsS.insert(pointsS.end(), s.begin(), s.end());
+                pointsT.insert(pointsT.end(), targetValue.begin(), targetValue.end());
+
+                // concat associations - only for source, in the end copy to target
+                std::vector<double> asBones = set->getAssociationBones();
+                if (asBones.size() != s.size())
+                {
+                    if (asBones.size() > 0)
+                        pWarning() << "Per-point bones association for control point set " << cur.first <<
+                        " will be ignored, amount of values (" << asBones.size() << ") does not match number of control points (" << s.size() << ").";
+                    double asBonesGlobal = set->getAssociationBonesGlobal();
+                    as_bones.insert(as_bones.end(), s.size(), std::isnan(asBonesGlobal) ? KRIGING_DEF_AS_BONESGLOBAL : asBonesGlobal); // if it is not set, consider it a bone
+                }
+                else
+                    as_bones.insert(as_bones.end(), asBones.begin(), asBones.end());
+
+                std::vector<double> asSkin = set->getAssociationSkin();
+                if (asSkin.size() != s.size())
+                {
+                    if (asSkin.size() > 0)
+                        pWarning() << "Per-point skin association for control point set " << cur.first <<
+                        " will be ignored, amount of values (" << asSkin.size() << ") does not match number of control points (" << s.size() << ").";
+                    double asSkinGlobal = set->getAssociationSkinGlobal();
+                    as_skin.insert(as_skin.end(), s.size(), std::isnan(asSkinGlobal) ? KRIGING_DEF_AS_SKINGLOBAL : asSkinGlobal);
+                }
+                else
+                    as_skin.insert(as_skin.end(), asSkin.begin(), asSkin.end());
+                // concat nuggets
+                std::vector<double> const& n = set->getWeight();
+                if (n.size() != s.size())
+                {
+                    if (n.size() > 0)
+                        pWarning() << "Per-point nuggets for control point set " << cur.first <<
+                        " will be ignored, amount of values (" << n.size() << ") does not match number of control points (" << s.size() << ").";
+                    if (std::isnan(set->getGlobalWeight()))
+                        nuggets.insert(nuggets.end(), s.size(),
+                        moduleParameter().getDouble(PARAM_MODULE_KRIG, PARAM_KRIG_NUGGET_DEFAULT));
+                    else
+                        nuggets.insert(nuggets.end(), s.size(), set->getGlobalWeight());
+                }
+                else
+                    nuggets.insert(nuggets.end(), n.begin(), n.end());
+            }
+        }
+    }
+
+    target.setAssociation(as_bones, as_skin);
+    target.setWeights(nuggets);
+    std::cout << "collected " << nuggets.size() << " CPs" << std::endl;
 }
 
 void Project::renameCurrentModel(std::string const& modelName) {

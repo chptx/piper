@@ -28,6 +28,8 @@
 #include <string>
 #include <vector>
 
+#include "hbm/types.h"
+
 namespace piper {
     namespace kriging {
     
@@ -63,6 +65,15 @@ namespace piper {
                 /// <returns>A reference to a vector with loaded control points. To determine format of the data,
                 /// use getItemsPerLine() - usually will be either 3 (for 'x y z' per line format), or 4 (for 'id x y z').</returns>
                 std::vector<double>& getData();
+
+                /// <summary>
+                /// Extracts only the coordinates from the data and stores in the provided vector.
+                /// !!! This assumes that the coordinates are always the last three numbers on each line - if that changes in the future,
+                /// this method needs to be modified. !!!
+                /// </summary>
+                /// <param name="vcoord">Vector that will be filled with all coordinates read so far, in the order they were in the input file.
+                /// This method does NOT clear the vector - all coordinates will be pushed back behind those that are already in the vector.</param>
+                void getCoordinates(std::vector<hbm::Coord>& vcoord);
                 
                 /// <summary>
                 /// Number of values that were on each line of the input file.

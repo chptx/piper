@@ -298,10 +298,6 @@
         <parseRule>
             <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Group">
-            <setId><variable name="GroupId"/></setId>		
-            <setName><variable name="GroupName"/></setName>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -315,7 +311,8 @@
             </body>
         </doWhile>
         <objectGroup type="Group">
-            <setId><variable name="GroupId"/></setId>		
+            <setId><variable name="GroupId"/></setId>	
+            <setName><variable name="GroupName"/></setName>			
             <addInGroup>
                 <sourceId>*ELEMENT_BEAM *ELEMENT_DISCRETE *ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SOLID</sourceId>
                 <variable name="GGroupId"/>
@@ -328,9 +325,6 @@
         <parseRule>
             <parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Group">
-            <setId><variable name="GroupId"/></setId>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -361,10 +355,6 @@
         <parseRule>
             <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Element3D">
-            <setId><variable name="GroupId"/></setId>		
-            <setName><variable name="GroupName"/></setName>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -378,7 +368,8 @@
             </body>
         </doWhile>
         <objectGroup type="Element3D">
-            <setId><variable name="GroupId"/></setId>		
+            <setId><variable name="GroupId"/></setId>	
+            <setName><variable name="GroupName"/></setName>			
             <addInGroup><variable name="Eid"/></addInGroup>	
         </objectGroup>
     </rule>
@@ -388,9 +379,6 @@
         <parseRule>
             <parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Element3D">
-            <setId><variable name="GroupId"/></setId>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -419,10 +407,6 @@
         <parseRule>
             <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Node">
-            <setId><variable name="GroupId"/></setId>		
-            <setName><variable name="GroupName"/></setName>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -436,7 +420,8 @@
             </body>
         </doWhile>
         <objectGroup type="Node">
-            <setId><variable name="GroupId"/></setId>		
+            <setId><variable name="GroupId"/></setId>
+            <setName><variable name="GroupName"/></setName>
             <addInGroup><variable name="Nid"/></addInGroup>	
         </objectGroup>
     </rule>
@@ -446,9 +431,6 @@
         <parseRule>
             <parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Node">
-            <setId><variable name="GroupId"/></setId>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -476,10 +458,6 @@
         <parseRule>
             <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Element1D">
-            <setId><variable name="GroupId"/></setId>		
-            <setName><variable name="GroupName"/></setName>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -493,7 +471,8 @@
             </body>
         </doWhile>
         <objectGroup type="Element1D">
-            <setId><variable name="GroupId"/></setId>		
+            <setId><variable name="GroupId"/></setId>	
+            <setName><variable name="GroupName"/></setName>			
             <addInGroup><variable name="EId"/></addInGroup>	
         </objectGroup>
     </rule>
@@ -503,9 +482,6 @@
         <parseRule>
             <parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Element1D">
-            <setId><variable name="GroupId"/></setId>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -534,10 +510,6 @@
         <parseRule>
             <parse format="UIpos" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Element2D">
-            <setId><variable name="GroupId"/></setId>		
-            <setName><variable name="GroupName"/></setName>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>
@@ -551,7 +523,8 @@
             </body>
         </doWhile>
         <objectGroup type="Element2D">
-            <setId><variable name="GroupId"/></setId>		
+            <setId><variable name="GroupId"/></setId>	
+            <setName><variable name="GroupName"/></setName>			
             <addInGroup><variable name="Eid"/></addInGroup>	
         </objectGroup>
     </rule>
@@ -561,9 +534,6 @@
         <parseRule>
             <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="GroupId"/></parse>
         </parseRule>
-        <objectGroup type="Element2D">
-            <setId><variable name="GroupId"/></setId>		
-        </objectGroup>	
         <nextLine/>
         <doWhile>
             <condition>

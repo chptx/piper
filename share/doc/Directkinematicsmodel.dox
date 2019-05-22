@@ -10,7 +10,6 @@ Each segment is a rigid body that represents one or more bones (see following ta
 were essentially constructed using anatomical landmarks, following the ISB recommendations [Wu 2002; Wu 2005], and they are used to define the relative angles of the joints. 
 The following tables summarize the segments and the joints defined into the DK model and the anatomical landmarks employed for the definition of the local coordinate systems.
 
-<center>
 <table>
 <caption>Segments and the respective body parts included in the DK model</caption>
 <tr><th>Segment<th>Alias<th>Body parts
@@ -123,7 +122,6 @@ The following tables summarize the segments and the joints defined into the DK m
 <tr><td>Sternum<td>Left_sternum_sternoclavicular_joint<td>Right_sternum_sternoclavicular_joint<td>Substernale_(xyphoid_process)<td>Jugular_notch
 <tr><td>Rib cage<td>Ventral_point_of_left_sternoclavicular_joint<td>Right_sternum_sternoclavicular_joint<td>Anterior_midpoint_of_the_body_of_T4<td>Anterior_midpoint_of_the_body_of_T10
 </table>
-</center>
 
 
 \section Structure
@@ -158,7 +156,7 @@ For the second example, the joint angles of the driving posture were employed (f
 
 
 \n
-\section the Description of the program scripts
+\section Description of the program scripts
 
 \n
 <center>

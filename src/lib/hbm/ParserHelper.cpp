@@ -33,15 +33,17 @@ using namespace std;
 namespace piper {
 	namespace hbm {
 		namespace parser {
-
+            
             template< typename T>
-            map<string, T*> Factory<T>::m_map = map<string, T*>();
+            map<string, std::function<std::shared_ptr<T>()>> Factory<T>::m_map = map<string, std::function<std::shared_ptr<T>()>>(); // intended as a map of constructors of smart pointers
 
             template< >
-            map<string, TermDescription*> Factory<TermDescription>::m_map = map<string, TermDescription*>();
+            map<string, std::function<std::shared_ptr<TermDescription>()>> Factory<TermDescription>::m_map = 
+                map<string, std::function<std::shared_ptr<TermDescription>()>>();
 
             template< >
-            map<string, TermParserFormatRule*> Factory<TermParserFormatRule>::m_map = map<string, TermParserFormatRule*>();
+            map<string, std::function<std::shared_ptr<TermParserFormatRule>()>> Factory<TermParserFormatRule>::m_map =
+                map<string, std::function<std::shared_ptr<TermParserFormatRule>()>>();
 
 
 
@@ -284,7 +286,10 @@ namespace piper {
 
 
             vectorVar const* localVar::getVar(std::string const& varname) const {
-                return map_var.at(varname);
+                auto f = map_var.find(varname);
+                if (f == map_var.end())
+                    return nullptr;
+                return f->second;
             }
 
 
@@ -584,7 +589,16 @@ namespace piper {
 
             vectorVar const* methodContext::getInput(localVar& var, size_t const& n) const{
                 if (input_type[n] == MethodInputType::Parsed)
-                    return var.getVar(method_input[n]);
+                {
+                    vectorVar const* locvar = var.getVar(method_input[n]);
+                    if (locvar == nullptr)
+                    {
+                        std::stringstream s;
+                        s << "Requested variable '" << method_input[0] << "' is declared, but has not been assigned any value. Check format rules if 'variableAssign' is set up correctly for this variable.";
+                        throw std::runtime_error(s.str().c_str());
+                    }
+                    return locvar;
+                }
                 else {
                     var.initVar(method_input[n], Type::C);
                     var.setVar(method_input[n], method_input[n]);

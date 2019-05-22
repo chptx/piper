@@ -68,7 +68,6 @@ namespace piper {
             {
             public:
                 virtual ~Prototype(){}
-                virtual T* Clone() const = 0;
             };
 
 
@@ -76,13 +75,13 @@ namespace piper {
             template<typename T>
             class Factory {
             public:
-                static std::map<std::string, T*> m_map;
+                static std::map<std::string, std::function<std::shared_ptr<T>()>> m_map;
                 static void clear();
             public:
                 //associate key<=> prototype
-                static void Register(const std::string& key, T* obj);
+                static void Register(const std::string& key, std::function<std::shared_ptr<T>()> obj);
                 //create instance
-                T* Create(const std::string& key) const;
+                std::shared_ptr<T> Create(const std::string& key) const;
             };
 
             enum Type{ UNDEF, UIpos, UI, F, C };
@@ -271,6 +270,12 @@ namespace piper {
                 void initVar(const std::string& varname, Type type);
                 void pushValue(std::string const& varname, std::string const& str);
                 void catchValues(std::string& ss, paramParseCont const& paramparse, catchParamCont const& catchparam);
+                
+                /// <summary>
+                /// Gets the variable with the specified name.
+                /// </summary>
+                /// <param name="varname">The name of the variable.</param>
+                /// <returns>Pointer to the vector with values of the variable. If variable with the specified name is not found, returns nullptr.</returns>
                 vectorVar const* getVar(std::string const& varname) const;
             private:
                 varCont map_var;

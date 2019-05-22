@@ -427,6 +427,22 @@ public:
     void add(HeightTarget const& t) { height.push_back(t); }
 
 
+    /// <summary>
+    /// Removes a target from this list.
+    /// </summary>
+    /// <param name="name">Name of the target. If it is not present in the list, nothing will happen.
+    /// Removes the first target with that name, then terminates - if there are duplicities, only the first one is removed.</param>
+    void removeFixedBone(std::string name);
+    void removeLandmark(std::string name);
+    void removeJoint(std::string name);
+    void removeFrameToFrame(std::string name);
+    void removeScalingParameter(std::string name);
+    void removeAnthropometricDimension(std::string name);
+    void removeControlPoint(std::string name);
+    void removeAge(std::string name);
+    void removeWeight(std::string name);
+    void removeHeight(std::string name);
+
     /// the list of anthropometric dimension targets
     std::list<AnthropometricDimensionTarget> anthropometricDimension;
     /// the list of fixed bones
@@ -490,7 +506,7 @@ private:
     /// <param name="type">The type of the target.</param>
     /// <returns>Pointer to the newly created target or nullptr if the type is unsupported.</returns>
     std::shared_ptr<AbstractTarget> createTarget(std::string type);
-
+    
     template<class TargetType>
     void targetSerializeXml(TargetType const& target, tinyxml2::XMLElement* xmlTargetList) const
     {

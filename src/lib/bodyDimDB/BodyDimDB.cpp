@@ -38,10 +38,7 @@ bool DataBaseReader::read(std::string filename, BodyDimDB& db){
 	if (dbfile.Error()) {
 		_isDBLoaded=false;
         std::stringstream errorMsg;
-		errorMsg << "[FAILED] Load database file: " << filename.c_str() << std::endl;
-        if(dbfile.ErrorName())	    errorMsg << dbfile.ErrorName() << std::endl;
-		if(dbfile.GetErrorStr1())	errorMsg << dbfile.GetErrorStr1() << std::endl;
-		if(dbfile.GetErrorStr2())	errorMsg << dbfile.GetErrorStr2() << std::endl;
+        errorMsg << "[FAILED] Load database file: " << filename.c_str() << std::endl << dbfile.ErrorStr() << std::endl;
 		throw std::runtime_error(errorMsg.str().c_str());
 		return false;
 	}

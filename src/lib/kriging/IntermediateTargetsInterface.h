@@ -58,10 +58,10 @@ namespace piper
     public:
 
         IntermediateTargetsInterface() : m_hbm(nullptr) {}
-        IntermediateTargetsInterface(piper::hbm::HumanBodyModel* hbmref);
+        IntermediateTargetsInterface(hbm::HumanBodyModel* hbmref);
         ~IntermediateTargetsInterface();
 
-        void setRefHBM(piper::hbm::HumanBodyModel* hbmref);
+        void setRefHBM(hbm::HumanBodyModel* hbmref);
 
         /// <summary>
         /// Sets the functions that will be called when the interface wants to write out some message.
@@ -326,7 +326,7 @@ namespace piper
         /// !!! WARNING - the IDs of the nodes are not taken into account when setting the output positions - 
         /// the order and number of the output nodes must exactly match the order and number of the srcNodes!</param>
         /// <seealso cref="scaleHBMDenseSmartKriging"/>
-        void scaleSparseAllCPs(piper::hbm::Nodes& srcNodes, piper::hbm::Nodes* outputNodes);
+        void scaleSparseAllCPs(hbm::Nodes& srcNodes, hbm::Nodes* outputNodes);
         
         /// <summary>
         /// Scales the whole HBM model (set through setRefHBM) using the box-splitting kriging strategy.
@@ -410,14 +410,14 @@ namespace piper
 
     private:
 
-        piper::hbm::HumanBodyModel *m_hbm;
+        hbm::HumanBodyModel *m_hbm;
         KrigingPiperInterface m_krigingGeodesic, m_krigingEuclidSkin, m_krigingEuclidBones;
         bool m_sourceValidGeodesic = false, m_sourceValidEuclidSkin = false, m_sourceValidEuclidBones = false; // flag notifying if source points of the model have changed or not since they were last used for kriging
         SurfaceDistance m_geodesicDistanceType;
 
         bool m_useDrift, m_interpolateDisplacement;
         bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
-        piper::hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
+        hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false, m_lockSkinTarget = false, m_lockBonesTarget = false;
         // decimation parameters
         bool m_deciUseHomogenous = false, m_deciUseDisplacement = true, m_decimationValid = false;

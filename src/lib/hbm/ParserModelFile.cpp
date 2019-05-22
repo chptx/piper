@@ -51,7 +51,7 @@ namespace piper {
                 : m_context(formatrulesFile, modelrulesFile) {}
 
 
-            void ParserModelFile::doParsing(FEModel* femodel, std::string const& sourceFile, PARSER_OPTION option) {
+            void ParserModelFile::doParsing(FEModel* femodel, std::string const& sourceFile, std::vector<std::string> const& includeFiles, PARSER_OPTION option) {
 
                 m_context.setFEModel(femodel);
                 m_context.parsing();
@@ -61,13 +61,16 @@ namespace piper {
 				    m_context.parseOnlyMeshComponent(); //parse only mesh and node to start
 
 				stack<string> incfile;
-                this->parsefile(sourceFile);
+                this->parsefile(sourceFile); // among other things loads include files in the source file
+                for (std::string const& s : includeFiles) // add the additional include files defined in .pmr
+                    m_context.addIncFiles(s);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                     incfile.push(*itv);
                 while (incfile.size() > 0) {
                     std::string curfile = incfile.top();
                     incfile.pop();
                     this->parsefile(curfile);
+                    // append additional include files the newly parsed file might have added
                     for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                         incfile.push(*itv);
                 }
@@ -76,13 +79,16 @@ namespace piper {
                     // second: parse other model features (groups, frames...)
                     m_context.parseOnlyNonMeshComponent();
                     // apply second evaluation on keyword rules
-                    this->parsefile(sourceFile);
+                    this->parsefile(sourceFile); // among other things loads include files in the source file
+                    for (std::string const& s : includeFiles) // add the additional include files defined in .pmr
+                        m_context.addIncFiles(s);
                     for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                         incfile.push(*itv);
                     while (incfile.size() > 0) {
                         std::string curfile = incfile.top();
                         incfile.pop();
                         this->parsefile(curfile);
+                        // append additional include files the newly parsed file might have added
                         for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
                             incfile.push(*itv);
                     }
@@ -98,7 +104,8 @@ namespace piper {
                 m_context.getModelDescription().fillmetadata(femodel, metadata);
 			}
 
-			void ParserModelFile::doUpdating( FEModel* femodel, const string& filename, const string& targetdirectory, vector<string> const& msg) {
+            void ParserModelFile::doUpdating(FEModel* femodel, const string& filename, std::vector<std::string> const& includeFiles,
+                const string& targetdirectory, vector<string> const& msg) {
                 m_context.setFEModel(femodel);
                 m_context.updating();
 
@@ -124,7 +131,9 @@ namespace piper {
 
 				stack<string> incfile;
 				//
-				this->updatefile( sourcefilePath.string(), fulltargetfilePath.string(), msg);
+                this->updatefile(sourcefilePath.string(), fulltargetfilePath.string(), msg);
+                for (std::string const& s : includeFiles) // add the additional include files defined in .pmr
+                    m_context.addIncFiles(s);
                 for (vector<string>::const_iterator itv = m_context.getIncfiles().begin(); itv != m_context.getIncfiles().end(); ++itv)
 					incfile.push( *itv);
 				while (incfile.size() > 0) {
@@ -154,7 +163,18 @@ namespace piper {
                 while (m_context.getFileRessourceParse().getnextkeyword(listKw)) {
                     m_context.setParsedKw(m_context.getFileRessourceParse().getCurrentLineKeyword());
                     //cout << m_context.getParsedKw() << endl;
-                    m_context.getParserFormatRule().applyrules(&m_context);
+                    try 
+                    {
+                        m_context.getParserFormatRule().applyrules(&m_context);
+                    }
+                    catch (std::exception e)
+                    {
+                        std::stringstream s;
+                        s << "Error parsing file " << filename << ", keyword '" << m_context.getParsedKw() <<
+                            "' at line " << m_context.getFileRessourceParse().getCounterLine() << ": " << e.what() << ".";
+                        m_context.freeResources();
+                        throw std::runtime_error(s.str().c_str());
+                    }
 				}
                 m_context.freeResources();
 			}

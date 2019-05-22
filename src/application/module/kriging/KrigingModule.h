@@ -171,7 +171,6 @@ namespace kriging {
         
         Q_INVOKABLE void loadCtrlPtSrc(QUrl filename, QString const& name);
         Q_INVOKABLE void loadTargetPoint(QUrl filename, QString const& name);
-        Q_INVOKABLE void loadCtrlPtNugget(QUrl filename);
 
         Q_INVOKABLE QString currentControlPoints() const;
         Q_INVOKABLE QStringList availableControlPoints() const;

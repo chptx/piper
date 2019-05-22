@@ -198,10 +198,7 @@ namespace piper
             xmlDocument.SaveFile(file.c_str());
             if (xmlDocument.Error()) {
                 std::stringstream ss;
-                ss << "Error while saving Scalable Model file: " << file << std::endl;
-                if (xmlDocument.ErrorName())    ss << xmlDocument.ErrorName() << std::endl;
-                if (xmlDocument.GetErrorStr1()) ss << xmlDocument.GetErrorStr1() << std::endl;
-                if (xmlDocument.GetErrorStr2()) ss << xmlDocument.GetErrorStr2() << std::endl;
+                ss << "Error while saving Scalable Model file: " << file << std::endl << xmlDocument.ErrorStr() << std::endl;
                 throw std::runtime_error(ss.str());
             }
         }
@@ -212,10 +209,7 @@ namespace piper
             model.LoadFile(file.c_str());
             if (model.Error()) {
                 std::stringstream str;
-                str << "Failed to load Scalable Model file: " << file << std::endl;
-                if (model.ErrorName())	    str << model.ErrorName() << std::endl;
-                if (model.GetErrorStr1())	str << model.GetErrorStr1() << std::endl;
-                if (model.GetErrorStr2())	str << model.GetErrorStr2() << std::endl;
+                str << "Failed to load Scalable Model file: " << file << std::endl << model.ErrorStr() << std::endl;
                 throw std::runtime_error(str.str().c_str());
             }
             parseXml(model.RootElement(), *this);

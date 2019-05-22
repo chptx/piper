@@ -23,7 +23,7 @@ Note: this rule file is not specific to a finite element Human Body Model. If a 
 <hr>
 \section genstruct Format rule file
 
-The format rule file define rules to parse keywords for a specific Finite Element format.
+The format rule file define rules to parse \ref parserKeywords for a specific Finite Element format.
 The xml file is organized under the root element "format_description" as follows:
 \li \ref formatinformation
 \li \ref meshcomponent
@@ -58,12 +58,17 @@ The xml file is organized under the root element "format_description" as follows
 
 The two first lines are mandatory. The first one is requested for the XML format and the second one allows to check the syntax in the parser file.
 
+\subsection parserKeywords Keywords
+The parser uses keywords as a basic unit of the Finite Element Model (FEM) file formats. The format rule file allows to define the exact format of a keyword in a given FEM format. Keywords have to be declared first, most often in \ref meshcomponent for keywords desribing parts of the mesh, ocasionally in other places (e.g. the include keywords declared in \ref formatinformation). For each such declaration, there must be a matching definition of a rule using \ref rule. The parser parses the input files line by a line and when it encouters a line that matches a keyword declaration, it processes the associated rule. This implies that each keyword must be possible to recognize by comparing it to a full line of the input file. To do that, the parser provides two ways of a keyword declaration:
+\li <b>Full line</b>: keywords declared as full line must match fully the entire line (barring white characters - spaces, end lines - on the end of the line)
+\li <b>Regular expression</b>: keywords declared as regular expressions will be considered as a pattern for regular expression matching. The ECMAScript syntax is used, see http://www.cplusplus.com/reference/regex/ECMAScript/ for details. This is useful mainly for FEM formats that include some parameters of the keyword on the same line as the keyword. These parameters can then be later parsed according to the specified rules, but the keyword declaration must first ensure that the line is recognized as a keyword. However, the matching by regular expressions is slightly slower, therefore only as few as possible such keywords should be defined. Note that lines starting with a comment character will always be parsed as a comment, even if they would match some regular expression. See \meshcomponent for some examples.
+
 
 \subsection formatinformation "formatInformation" element
 
 The \p formatInformation element has an attribute used to declare a \p name describing the format (mandatory) and is composed of:\n
 \li <b>"comment" element:</b> the character used in the FE format for comment line. Multiple characters can be defined (separated by whitespace).
-\li <b>"include" element:</b> the keyword used to declare include files in the FE format.
+\li <b>"include" element:</b> the keyword used to declare include files in the FE format. The include node can have a "regExp" attribute with values either 0 or 1. If it is set to 1, the include keyword will be understood as a "regular expression" keyword, otherwise, if it is 0 or not specified, it will be understood as a "full line" keyword (see \ref parserKeywords).
 \li <b>"separator" element:</b> the character used as a separator. If a whitespace is used as a separator in the FE format, it should be declared using "ws".
 
 
@@ -72,7 +77,7 @@ Example of \p formatInformation element for Pamcrash. In this format, two differ
 \code{.xml}
     <formatInformation format="PamCrash">
 		<comment>$ #</comment>
-		<include>INCLU</include>
+		<include regExp="0">INCLU</include>
     </formatInformation>
 \endcode
 
@@ -88,8 +93,8 @@ Example of \p formatInformation element for LS-Dyna using comma as separator.\n
 	
 \subsection meshcomponent "meshComponent" element
 
-The \p meshComponent element defines relation between keywords of the FE format and a PIPER component. For each keyword defined in this element, a \ref rule must be defined.\n
-Components defined in this element are:
+The \p meshComponent element defines relation between keywords of the FE format and a PIPER component. For each keyword defined in this element, a \ref rule must be defined. The element consists of three child elements in this order: kwFullLine, kwRegExp and elementOrdering. Not all of them need to be included, but the relative order must remain.\n
+The kwFullLine and kwRegExp each may contain up to one element of each component type that declares full line (kwFullLine) and regular expression (kwRegExp) \ref parserKeywords. The components are:
 \li <b>"componentNode" element:</b> Piper node
 \li <b>"componentElement1D" element:</b> Piper one-dimensional element
 \li <b>"componentElement2D" element:</b> Piper two-dimensional element
@@ -102,6 +107,7 @@ Components defined in this element are:
 \li <b>"componentFrame" element:</b> Piper Frame
 \li <b>"componentModelParameter" element:</b> Piper parameter
 
+<em>Note: in PIPER 1.0.2 and older, only full line keywords were supported. The format rules file created for these version do not have the kwFullLine and kwRegExp nodes, but directly contain the individual component nodes. This format will be correctly understood by newer versions of PIPER, however, the current format will not be correctly parsed by old versions of PIPER.</em>
 In addition, the element ordering has to be specified in case the one in the considered FE format differs from the one chosen in Piper project (VTK definition adopted [VTK documentation (http://www.vtk.org/wp-content/uploads/2015/04/file-formats.pdf)]).
 \n
 \p elementOrdering element can be used for this purpose. It describes the sequence ordering used to convert FE element definition to the Piper one for the following types:\n
@@ -112,20 +118,27 @@ In addition, the element ordering has to be specified in case the one in the con
 \li penta: wedge element (3D)
 \li hexa: hexahedron element (3D)
 
-<b> Example of \p meshComponent element</b>:\n
+<b> Example of \p meshComponent element</b>. Note the use of regular expressions keywords - for example, `kw/\w+/\d+` means a keyword that starts with "kw/", followed by a slash and then one or more words (sequences of alphanumerical characters and underscores), followed by a slash and then one or more digits (d). If lines such as "kw/some_parameter/123", "kw/other_parameter/42812 or "kw/abc_123/157" are read from the input files, they will be understood as this keyword. But for example "kw/some_parameter/" will not be, since there are no digits in the end.\n
 \code{.xml}
     <meshComponent>
-		<componentNode>kw kw</componentNode>
-		<componentElement1D>kw kw</componentElement1D>
-		<componentElement2D>kw kw</componentElement2D>
-		<componentElement3D>kw kw</componentElement3D>
-		<componentGNode>kw kw</componentGNode>
-		<componentGElement1D>kw kw</componentGElement1D>
-		<componentGElement2D>kw kw</componentGElement2D>
-		<componentGElement3D>kw kw</componentGElement3D>
-		<componentGGroup>kw kw</componentGGroup>
-		<componentFrame>kw kw</componentFrame>
-		<componentModelParameter>kw kw</componentModelParameter>
+		<kwFullLine>
+			<componentNode>kw kw</componentNode>
+			<componentElement1D>kw kw</componentElement1D>
+			<componentElement2D>kw kw</componentElement2D>
+			<componentElement3D>kw kw</componentElement3D>
+			<componentGNode>kw kw</componentGNode>
+			<componentGElement1D>kw kw</componentGElement1D>
+			<componentGElement2D>kw kw</componentGElement2D>
+			<componentGElement3D>kw kw</componentGElement3D>
+			<componentGGroup>kw kw</componentGGroup>
+			<componentFrame>kw kw</componentFrame>
+			<componentModelParameter>kw kw</componentModelParameter>
+		</kwFullLine>
+		<kwRegExp>
+			<componentNode>kw/\w+/\d+</componentNode>
+			<componentElement3D>kw/\d+</componentElement3D>
+			<componentGNode>kw/\d+</componentGNode>
+		</kwRegExp>
 		<elementOrdering>
 			<penta>...</penta>
 			<hexa>...</hexa>
@@ -137,17 +150,19 @@ In addition, the element ordering has to be specified in case the one in the con
 
 \code{.xml}
 	<meshComponent>
-		<componentNode>NODE</componentNode>
-		<componentElement1D>BEAM SPRING/</componentElement1D>
-		<componentElement2D>SHELL</componentElement2D>
-		<componentElement3D>SOLID</componentElement3D>
-		<componentGNode>GROUP</componentGNode>
-		<componentGElement1D>GROUP</componentGElement1D>
-		<componentGElement2D>GROUP</componentGElement2D>
-		<componentGElement3D>GROUP</componentGElement3D>
-		<componentGGroup>GROUP</componentGGroup>
-		<componentFrame>FRAME</componentFrame>
-		<componentModelParameter>MATER PART</componentModelParameter>
+		<kwFullLine>
+			<componentNode>NODE</componentNode>
+			<componentElement1D>BEAM SPRING/</componentElement1D>
+			<componentElement2D>SHELL</componentElement2D>
+			<componentElement3D>SOLID</componentElement3D>
+			<componentGNode>GROUP</componentGNode>
+			<componentGElement1D>GROUP</componentGElement1D>
+			<componentGElement2D>GROUP</componentGElement2D>
+			<componentGElement3D>GROUP</componentGElement3D>
+			<componentGGroup>GROUP</componentGGroup>
+			<componentFrame>FRAME</componentFrame>
+			<componentModelParameter>MATER PART</componentModelParameter>
+		</kwFullLine>
 		<elementOrdering>
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>
@@ -158,17 +173,19 @@ In addition, the element ordering has to be specified in case the one in the con
 
 \code{.xml}
 	<meshComponent>
-		<componentNode>*NODE</componentNode>
-		<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
-		<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentElement2D>
-		<componentElement3D>*ELEMENT_SOLID</componentElement3D>
-		<componentGNode>*SET_NODE_LIST_TITLE *PART</componentGNode>
-		<componentGElement1D>*SET_BEAM_TITLE *PART</componentGElement1D>
-		<componentGElement2D>*SET_SHELL_LIST_TITLE *PART *SET_SHELL_LIST</componentGElement2D>
-		<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
-		<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
-		<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
-		<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentModelParameter>
+		<kwFullLine>
+			<componentNode>*NODE</componentNode>
+			<componentElement1D>*ELEMENT_BEAM *ELEMENT_DISCRETE</componentElement1D>
+			<componentElement2D>*ELEMENT_SHELL *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentElement2D>
+			<componentElement3D>*ELEMENT_SOLID</componentElement3D>
+			<componentGNode>*SET_NODE_LIST_TITLE *PART</componentGNode>
+			<componentGElement1D>*SET_BEAM_TITLE *PART</componentGElement1D>
+			<componentGElement2D>*SET_SHELL_LIST_TITLE *PART *SET_SHELL_LIST</componentGElement2D>
+			<componentGElement3D>*SET_SOLID_TITLE *PART</componentGElement3D>
+			<componentGGroup>*SET_PART_LIST_TITLE *PART</componentGGroup>
+			<componentFrame>*DEFINE_COORDINATE_NODES *DEFINE_COORDINATE_SYSTEM_TITLE *DEFINE_COORDINATE_NODES_TITLE</componentFrame>
+			<componentModelParameter>*MAT_ELASTIC_TITLE *MAT_PLASTIC_KINEMATIC_TITLE *MAT_STRAIN_RATE_DEPENDENT_PLASTICITY_TITLE *ELEMENT_SHELL_THICKNESS *ELEMENT_SHELL_BETA</componentModelParameter>
+		</kwFullLine>
 		<elementOrdering>
 			<penta>1 2 5 4 3 6</penta>
 		</elementOrdering>	
@@ -181,7 +198,7 @@ In addition, the element ordering has to be specified in case the one in the con
 \subsection rule "rule" element
 
 The "rule" element is used to define all operations to be performed when a previously registered \p keyword is found. For each keyword registered  in \ref meshcomponent,
- parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \link meshcomponent PIPER components\endlink of the model with \ref pipercompop.
+ parsing actions are defined and parsed data are stored in variables (\ref varmanip). These variables are used to create and manipulate \link meshcomponent PIPER components\endlink of the model with \ref pipercompop. Note that even for regular expression \ref parserKeywords, the value of the keyword attribute is the same regular expression as the one used in the declaration.
 
 \code{.xml}					
 <rule keyword="kw">
@@ -234,10 +251,10 @@ Example of "clearVar" usage:
 \subsection parsingop Parsing operations
 
 
-\subsection nextelement "nextLine"" element
+\subsection nextelement "nextLine" element
  This elements go to the next line of the current line (without considering comment line according to comment character defined in`\ref formatinformation).
 
-\subsection parselement "parse"" element
+\subsection parselement "parse" element
 
 This element defines how to (1) parse the current line or variable of type character and (2) assign the result to a variable. 
 
@@ -249,7 +266,7 @@ either in \p parse element or “formatinformation” element.\n
 <li> \p length: Number of digit to parse. It must be zero if a separator is defined\n
 <li> \p separator: Defines a local separator character specific to this \p parse element. Default is no local separator defined. If \p length equals 0 and a global separator is defined 
 in \ref formatinformation, the global separator is used for parsing if no local separator is defined.\n
-<li> \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector.\n
+<li> \p repeat: repeat the parse operation considering the \p offsetrepeat. The result of parsing is accumulated in the variable as a vector. Set this to 1 for variable that do not repeat. Must be 1 or higher.\n
 <li> \p offsetrepeat: Offset in digit between repeated parse operations in case no separator is defined neither in \p parse element nor in \ref formatinformation . 
 Default value is 0 if \p length is different from 0 and 1 if \p length equals 0. \n Or Number of separator between repeated parse operations if a \p separator is defined either in \p parse element or
  \ref formatinformation element.\n
@@ -571,15 +588,16 @@ Example of group of three-dimensional elements:
 </objectGroup> 
 \endcode
 
-In this example, Id stored in variable "varnameforelementId" corresponds to Id associated with one of the keywords associated  in \ref meshcomponent with Piper 
+In this example, Id stored in variable "varnameforelementId" corresponds to ID associated with one of the keywords associated  in \ref meshcomponent with Piper 
 component declared in \p type of the "objectGroup" element  (Element3D in the example).
-If Id added is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
-In the example, Id of groups are added in a Group of group PIPER component and Id of group(s) to be added are associated with keywords defined in the "sourceId" element.
+If an added ID is associated with another keyword(s), these keywords can be specified in the "sourceId" element as in the following example.
+In the example, ID of groups are added in a Group of group PIPER component and IDs of group(s) to be added are associated with keywords defined in the "sourceId" element.
 
 Example of group of group using sourceId:
 \code{.xml}
 <objectGroup type="Group">
-	<setId><variable name="varnameforgroupId"/></setId>		
+	<setId><variable name="VarNameForGroupId"/></setId>
+	<setName><variable name="VarNameForGroupName"/></setName>
 	<addInGroup>
 		<sourceId>kw1 kw2 kw3</sourceId>
 		<variable name="GGroupId"/>

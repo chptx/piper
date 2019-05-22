@@ -61,7 +61,11 @@ namespace piper {
                 void close();
 
                 std::string const& getFilename();
-
+                
+                /// <summary>
+                /// Line counter in the input file.
+                /// </summary>
+                /// <returns>The line number of the last line that was read.</returns>
                 unsigned int getCounterLine() const;
 
            protected:
@@ -83,24 +87,36 @@ namespace piper {
                 void open(std::string const& filename);
                 void setSearchInfo(std::vector<int> const& commentcar);
                 bool getnextkeyword(ParserFormatRule::keywordcont const& listKw);
-                ParserFormatRule::Kw const& getCurrentLineKeyword() const;
+                
+                /// <summary>
+                /// This is the keyword that was recognized on the current line.
+                /// </summary>
+                /// <returns>The string under which it can be found in the rules definition. Use <seealso cref="getCurLine"/>
+                /// to get the keyword as the actual text that is on the line. For FULL_LINE keywords this will be the same,
+                /// but for keywords defined as regular expressions it will be different.</returns>
+                std::string const& getCurrentLineKeyword() const;
                 // copy line in target file until a requested keyword is found
                 bool copykeyword(fileRessourceUpdate& target, ParserFormatRule::keywordcont const& listKw);
                 void nextLine();
                 bool nextLineNoSkipComment();
 
 
+                /// <summary>
+                /// The last parsed line. If the last line was a keyword,
+                /// this will contain it without any modification (<seealso cref="getCurrentLineKeyword"/>).
+                /// </summary>
+                /// <returns>The last parsed line.</returns>
                 std::string const& getCurLine() const;
                 std::string& getCurLine();
 
             private:
-                ParserFormatRule::Kw m_kw;
+                std::string m_kw;
                 std::string m_line;
 
                 std::istream& safeGetlineAndKeywords(bool& iscomment);
                 std::istream& safeGetlineAndKeywordsNoSkip(bool& iscomment);
                 std::istream& safeGetline();
-                bool isRequestedkeyword(ParserFormatRule::keywordcont const& listKw) const;
+                bool isRequestedkeyword(ParserFormatRule::keywordcont const& listKw);
             };
 
 
@@ -134,8 +150,8 @@ namespace piper {
                 ParserFormatRule const& getParserFormatRule() const;
                 ParserModelDescription const& getModelDescription() const;
 
-                void setParsedKw(ParserFormatRule::Kw const& kw) { curkwparsed = kw; }
-                const ParserFormatRule::Kw& getParsedKw() const { return curkwparsed; }
+                void setParsedKw(std::string const& kw) { curkwparsed = kw; }
+                const std::string& getParsedKw() const { return curkwparsed; }
 
                 void setModelDescriptionFile(std::string const& filename);
                 void setFormatName(std::string const& name);
@@ -158,7 +174,7 @@ namespace piper {
                 fileRessourceParse m_file;
                 fileRessourceUpdate m_fileoutput;
                 // current kw parsed
-                ParserFormatRule::Kw curkwparsed;
+                std::string curkwparsed;
 
                 //
                 std::vector<std::string> incfiles;

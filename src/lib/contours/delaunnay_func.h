@@ -71,8 +71,7 @@ namespace piper {
             //This should be improved, added it to resolve the linux build error, because delaunay code is referring itoa.
 
             void readtetlistFiletetnewstruct(std::string fileName, int calc_volume = 0);
-
-
+            
 
             void reverse(char str[], int length);
             // Implementation of itoa()
@@ -82,9 +81,6 @@ namespace piper {
             void mappingNodesToTet4(std::vector<piper::hbm::NodePtr>& nodes_for_mapping);
 
             void mappingNodesToTxTets(std::string node_fileName);
-
-
-
 
 
             void clear_all();
@@ -162,11 +158,11 @@ namespace piper {
 			//float c2 = 0;
 			std::vector<volume_cordinates> mapped_node_list;
 			//Mapping of node id's to the indices in node_list
-			std::map<hbm::Id, int> hash_node;
-			std::map<int, int> hash_tet_node;
+			std::map<hbm::Id, hbm::Id> hash_node;
+			std::map<hbm::Id, hbm::Id> hash_tet_node;
 			std::vector<point> vec_pt;
 			//Mapping of tet element id's to the indices in tet_list
-			std::map<int, int> hash_tet;
+			std::map<hbm::Id, hbm::Id> hash_tet;
 			std::map<int, int> hash_map_node;
 			point pt;
 			//			double tet_volume(tet_element tet);
@@ -287,10 +283,6 @@ namespace piper {
 
 
 		};
-
-
-
-
 	}
 
 }

@@ -535,7 +535,7 @@ Dialog {
                         onTextChanged:
                         {
                             if (acceptableInput)
-                                moduleParameter.Kriging_splitThresholdCP = parseFloat(text);
+                                moduleParameter.Kriging_splitThresholdCP = parseInt(text);
                         }
                     }
                     LabeledSlider
