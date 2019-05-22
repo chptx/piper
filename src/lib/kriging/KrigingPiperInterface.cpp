@@ -842,9 +842,9 @@ namespace piper
         // now process nodes to deform within the radius of the boundary sample point
         cpLocator->GetDataSet()->GetPoint(nearestNeighbors->GetId(nearestNeighbors->GetNumberOfIds() - 1), farthestPoint);
         double radius = sqrt(vtkMath::Distance2BetweenPoints(face[0], farthestPoint));
-        apLocator->FindPointsWithinRadius(radius, face[0], nearestNeighbors);
+    /*    apLocator->FindPointsWithinRadius(radius, face[0], nearestNeighbors);
         for (i = 0; i < nearestNeighbors->GetNumberOfIds(); i++)
-            addAP->InsertUniqueId(nearestNeighbors->GetId(i));
+            addAP->InsertUniqueId(nearestNeighbors->GetId(i));*/
 
         // direction vectors - we will cover the face starting from corner 0 to the opposite one (index 2)
         double dir1[3], dir3[3]; // directions to face-points with indices 1 and 3
@@ -1129,40 +1129,40 @@ namespace piper
                     origCPID->SetValue(j, n.second[0]->GetValue(j));
                     pointsCP->SetPoint(j, CP);
                 }
-                vtkSmartPointer<vtkPoints> pointsAP = vtkSmartPointer<vtkPoints>::New();
+        /*        vtkSmartPointer<vtkPoints> pointsAP = vtkSmartPointer<vtkPoints>::New();
                 pointsAP->SetNumberOfPoints(n.second[1]->GetNumberOfTuples());
-                vtkSmartPointer<vtkIdTypeArray> origAPID = vtkSmartPointer<vtkIdTypeArray>::New();
-                origAPID->SetNumberOfValues(n.second[1]->GetNumberOfTuples());
-                origAPID->SetName("APorig");
+          //      vtkSmartPointer<vtkIdTypeArray> origAPID = vtkSmartPointer<vtkIdTypeArray>::New();
+          //      origAPID->SetNumberOfValues(n.second[1]->GetNumberOfTuples());
+          //      origAPID->SetName("APorig");
                 for (vtkIdType j = 0; j < n.second[1]->GetNumberOfTuples(); j++)
                 {
                     referencePoints->GetPoint(n.second[1]->GetValue(j), CP);
-                    origAPID->SetValue(j, n.second[1]->GetValue(j));
+          //          origAPID->SetValue(j, n.second[1]->GetValue(j));
                     pointsAP->SetPoint(j, CP);
-                }
+                }*/
                 vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
                 cpHolder->SetPoints(pointsCP);
                 cpHolder->GetPointData()->AddArray(origCPID);
-                vtkSmartPointer<vtkPolyData> apHolder = vtkSmartPointer<vtkPolyData>::New();
-                apHolder->GetPointData()->AddArray(origAPID);
-                apHolder->SetPoints(pointsAP);
+        //        vtkSmartPointer<vtkPolyData> apHolder = vtkSmartPointer<vtkPolyData>::New();
+          //      apHolder->GetPointData()->AddArray(origAPID);
+            //    apHolder->SetPoints(pointsAP);
                 n.first->ID = i++;
-                #pragma omp parallel sections
+            //    #pragma omp parallel sections
                 {
-                    #pragma omp section
+          //          #pragma omp section
                     {
                         cpBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
                         cpBoxLocators[n.first->ID]->SetDataSet(cpHolder);
                         if (cpHolder->GetNumberOfPoints() > 0)
                             cpBoxLocators[n.first->ID]->BuildLocator();
                     }
-                    #pragma omp section
+              /*      #pragma omp section
                     {
                         apBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
                         apBoxLocators[n.first->ID]->SetDataSet(apHolder);
                         if (apHolder->GetNumberOfPoints() > 0)
                             apBoxLocators[n.first->ID]->BuildLocator();
-                    }
+                    }*/
                 }
             }
             
@@ -1174,7 +1174,6 @@ namespace piper
                     continue;
 #if PIPER_KRIGING_PROFILING
                 start = clock();
-                int addedBoundaryCtrlNds = 0;
 #endif
                 //first fill back the sel_nodes and control_nodes arrays - have to erase it and fill
                 for (i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
@@ -1194,28 +1193,28 @@ namespace piper
                         {
                             vtkSmartPointer<vtkIdTypeArray> cpOrig = vtkIdTypeArray::SafeDownCast(
                                 cpBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("CPorig"));
-                            vtkSmartPointer<vtkIdTypeArray> apOrig = vtkIdTypeArray::SafeDownCast(
-                                apBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("APorig"));
+                        //    vtkSmartPointer<vtkIdTypeArray> apOrig = vtkIdTypeArray::SafeDownCast(
+                       //         apBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("APorig"));
                             // if the box has only few control points, use them all
                             if (cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints() <= N)
                             {
                                 for (i = 0; i < cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
                                     iter->second[0]->InsertNextValue(cpOrig->GetValue(i));
-                                for (i = 0; i < apBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
-                                    iter->second[1]->InsertNextValue(apOrig->GetValue(i));
+                         //       for (i = 0; i < apBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
+                           //         iter->second[1]->InsertNextValue(apOrig->GetValue(i));
                             }
                             else
                             {
                                 vtkSmartPointer<vtkIdList> addCP = vtkSmartPointer<vtkIdList>::New();
                                 vtkSmartPointer<vtkIdList> addAP = vtkSmartPointer<vtkIdList>::New();
                                 iter->first->GetBoundaryFace(k, corners);
-                                extractFaceNeighborhood(cpBoxLocators[n->ID], apBoxLocators[n->ID],
+                                extractFaceNeighborhood(cpBoxLocators[n->ID], nullptr,
                                     N, corners, addCP, addAP);
                                 // write the results
                                 for (i = 0; i < addCP->GetNumberOfIds(); i++)
                                     iter->second[0]->InsertNextValue(cpOrig->GetValue(addCP->GetId(i)));
-                                for (i = 0; i < addAP->GetNumberOfIds(); i++)
-                                    iter->second[1]->InsertNextValue(apOrig->GetValue(addAP->GetId(i)));
+                        //        for (i = 0; i < addAP->GetNumberOfIds(); i++)
+                          //          iter->second[1]->InsertNextValue(apOrig->GetValue(addAP->GetId(i)));
                             }
                         }
                     }
@@ -1356,11 +1355,9 @@ namespace piper
                     if (fixedNodes[i])
                         sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                 }
-
 #if PIPER_KRIGING_PROFILING
                 end = clock();
                 preprocTime += end - start;
-                std::cout << "Added to boundary: " << addedBoundaryCtrlNds << ", ";
                 start = clock();
 #endif
 #if PIPER_KRIG_BOXES_DEBUGVIS
@@ -1530,12 +1527,14 @@ namespace piper
         time_t start = clock();
 #endif
         setControlPoints(srcControlPoints, targetControlPoints, ctrlPtWeightFiltered, interpolateDisplacement, useDrift);
+
 #if PIPER_KRIGING_PROFILING
         time_t end = clock();
         krigMatrixPreprocessTime += end - start;
         start = clock();
 #endif
         compute(true);
+
 #if PIPER_KRIGING_PROFILING
         end = clock();
         krigMatrixTime += end - start;
