@@ -83,8 +83,11 @@ Dialog {
         title: qsTr("Select Control Point file...")
         nameFilters: ["files (*.*)"]
         onAccepted: {
-            selectedFilePath = selectControlPointDialog.fileUrl
-            selectedFilePathText.text = selectControlPointDialog.fileUrl
+            var pathString = selectControlPointDialog.fileUrl.toString();
+            selectedFilePath = pathString
+            selectedFilePathText.text = pathString
+            // suggest naming the control points as the file name
+            setname.text = pathString.substring(pathString.lastIndexOf("/") + 1, pathString.lastIndexOf(".")); 
         }
     }
 
