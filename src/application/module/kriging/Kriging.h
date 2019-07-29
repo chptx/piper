@@ -167,7 +167,7 @@ namespace kriging {
         
 
         /// <summary>
-        /// This signal will be emitted after the source control points have been updated
+        /// This signal will be emitted after the model has been deformed along with source control points
         /// </summary>
         /// <seealso cref=getTransformedCPs />        
         void transformedCPs();
@@ -202,7 +202,7 @@ namespace kriging {
         void transformBones();
         void doComputeIntermediatesNuggets();
         void doDecimateCtrlPoints();
-        void setOperationSignals(bool nuggetComputed, bool decimationComputed);
+        void setOperationSignals(bool nuggetComputed, bool decimationComputed, bool transformedCPs);
         void cleanupOperationSignals();
 
         std::shared_ptr<IntermediateTargetsInterface> m_kriging;
@@ -212,7 +212,9 @@ namespace kriging {
 
         void doKrige(bool useKrigingWIntermediates);
         void doSetResultinHistory(std::string const& historyName);
-        
+
+        // if kriging deformed CPs, we need to send the transformedCPs signal - but do it only if the model ends up being stored in history
+        bool m_transformedCPsSend = false; 
     };
 
 

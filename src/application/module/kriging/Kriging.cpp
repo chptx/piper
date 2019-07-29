@@ -70,11 +70,13 @@ namespace piper {
             m_nodes.clear();
         }
 
-        void Kriging::setOperationSignals(bool nuggetComputed, bool decimationComputed) {
+        void Kriging::setOperationSignals(bool nuggetComputed, bool decimationComputed, bool transformedCPs) {
             if (decimationComputed)
                 connect(&Context::instance(), &Context::operationFinished, this, &Kriging::isDecimationComputedChanged, Qt::ConnectionType::DirectConnection);
             if (nuggetComputed || decimationComputed) // if decimation is recomputed, nugget will change as well
                 connect(&Context::instance(), &Context::operationFinished, this, &Kriging::isNuggetComputedChanged, Qt::ConnectionType::DirectConnection);
+            if (transformedCPs)
+                connect(&Context::instance(), &Context::operationFinished, this, &Kriging::transformedCPs, Qt::ConnectionType::DirectConnection);
             connect(&Context::instance(), &Context::operationFinished, this, &Kriging::cleanupOperationSignals, Qt::ConnectionType::DirectConnection);
         }
 
@@ -82,6 +84,8 @@ namespace piper {
             disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::isNuggetComputedChanged);
             disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::isDecimationComputedChanged);
             disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::cleanupOperationSignals);
+            disconnect(&Context::instance(), &Context::operationFinished, this, &Kriging::transformedCPs);
+
         }
         
         void Kriging::updateModuleParameters()
@@ -125,8 +129,7 @@ namespace piper {
             // copy new nodes coordinates in the current model in history
             femodel.getNodes() = m_nodes;
             femodel.updateVTKRepresentation();
-            std::string curmodel = Context::instance().currentModel().toStdString();
-            pInfo() << DONE << "Model after Kriging deformation is saved in history as " << curmodel;
+            pInfo() << DONE << "Model after Kriging deformation is saved in history as " << Context::instance().currentModel().toStdString();
             //emit Context::instance().modelUpdated();
         }
 
@@ -134,7 +137,8 @@ namespace piper {
             void(*setResultinHistoryWrapper)(piper::kriging::Kriging*, void (piper::kriging::Kriging::*)(std::string const&), std::string const&)
                 = &piper::wrapClassMethodCall < piper::kriging::Kriging, void(piper::kriging::Kriging::*)(std::string const&), std::string const& > ;
 
-            setOperationSignals(true, true);
+            setOperationSignals(true, true, m_transformedCPsSend);
+            m_transformedCPsSend = false;
             Context::instance().performAsynchronousOperation(std::bind(setResultinHistoryWrapper,
                 this, &piper::kriging::Kriging::doSetResultinHistory, historyName.toStdString()),
                 false, true, true, false, false);
@@ -172,7 +176,7 @@ namespace piper {
                 // copy fem nodes
                 m_kriging->scaleSparseAllCPs(&m_nodes,
                     Context::instance().project().moduleParameter().getUInt(PARAM_MODULE_KRIG, PARAM_KRIG_SPLIT_THRESHOLD_CP), m_transformedCPs);
-                emit this->transformedCPs();
+                m_transformedCPsSend = true;
             }
 
             pInfo() << DONE;
@@ -202,7 +206,7 @@ namespace piper {
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                     void(piper::kriging::Kriging::*)() >;
 
-                setOperationSignals(true, true);
+                setOperationSignals(true, true, false);
                 Context::instance().performAsynchronousOperation(std::bind(transformSkinWrapper,
                     this, &piper::kriging::Kriging::transformSkin),
                     false, false, false, false, false);
@@ -242,7 +246,7 @@ namespace piper {
                     = &piper::wrapClassMethodCall < piper::kriging::Kriging,
                     void(piper::kriging::Kriging::*)() >;
 
-                setOperationSignals(true, true);
+                setOperationSignals(true, true, false);
                 Context::instance().performAsynchronousOperation(std::bind(transformBonesWrapper,
                     this, &piper::kriging::Kriging::transformBones),
                     false, false, false, false, false);
@@ -462,7 +466,7 @@ namespace piper {
                 void(piper::kriging::Kriging::*)() >;
 
             emit willPerformKriging();
-            setOperationSignals(false, true);
+            setOperationSignals(false, true, false);
             Context::instance().performAsynchronousOperation(std::bind(deciWrapper,
                 this, &piper::kriging::Kriging::doDecimateCtrlPoints),
                 false, false, false, false, false);
@@ -483,7 +487,7 @@ namespace piper {
                 void(piper::kriging::Kriging::*)() >;
 
             emit willPerformKriging();
-            setOperationSignals(true, true);
+            setOperationSignals(true, true, false);
             Context::instance().performAsynchronousOperation(std::bind(nuggetWrapper,
                 this, &piper::kriging::Kriging::doComputeIntermediatesNuggets),
                 false, false, false, false, false);

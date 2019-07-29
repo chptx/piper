@@ -723,6 +723,8 @@ namespace piper {
             if (transCPs == NULL || transCPs->GetNumberOfPoints() == 0)
                 return;
             vtkIdType currentCP = 0;
+            // use the history model name to identify at which transformation the given points were created
+            std::string modelName = Context::instance().project().model().history().getCurrent();
             for (auto const& cur : m_assoSourceTargetPoints) // concatenate all matched pairs of control points into one set of control points
             {
                 InteractionControlPoint * set = metadata.interactionControlPoint(cur.second);
@@ -735,14 +737,14 @@ namespace piper {
                             if (curset.value().size() == set->getNbControlPt())
                             {
                                 std::stringstream newName;
-                                newName << cur.second << "->" << cur.first;
+                                newName << cur.second << "->" << modelName;
                                 // ensure unique name
                                 int counter = 1;
                                 while (metadata.hasInteractionControlPoint(newName.str()))
                                 {
                                     newName.clear();
                                     newName.str("");
-                                    newName << cur.second << "->" << cur.first << "_" << counter++;
+                                    newName << cur.second << "->" << modelName << "_" << counter++;
                                 }
                                 // the nodes coming from FE ids are first, add them
                                 VId const& feIDs = set->getGroupNodeId();
