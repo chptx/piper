@@ -39,6 +39,13 @@
 #include "hbm/VtkSelectionTools.h"
 #endif
 
+#define PIPER_KRIG_BOXES_EXPORT 0 // export split boxes to file as .obj, DO NOT push code with this enabled to the remote repository, only for debugging
+#if (PIPER_KRIG_BOXES_EXPORT)
+#define exportFolder "D:\\boxes\\"
+#include <vtkSTLWriter.h>
+#include <vtkTriangleFilter.h>
+#endif
+
 #ifdef _OPENMP
 #include "omp.h"
 #endif
@@ -1169,6 +1176,18 @@ namespace piper
             
             for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
             {
+#if (PIPER_KRIG_BOXES_EXPORT)
+                vtkSmartPointer<vtkSTLWriter> writer = vtkSmartPointer<vtkSTLWriter>::New();
+                vtkSmartPointer<vtkTriangleFilter> triang = vtkSmartPointer<vtkTriangleFilter>::New();
+                triang->SetInputData(iter->first->GenerateAsPolydata());
+                triang->Update();
+                writer->SetInputData(triang->GetOutput());
+                std::stringstream path;
+                path << exportFolder << iter->first->ID << ".stl";
+                writer->SetFileName(path.str().c_str());
+                writer->Update();
+#endif
+
                 // do not process "insignificant" boxes - but still keep them to be potentially used as neighbors
                 if (iter->second[0]->GetNumberOfTuples() < 5)
                     continue;
