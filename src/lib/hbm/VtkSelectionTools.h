@@ -61,6 +61,7 @@ class vtkRenderer;
 class vtkIntArray;
 
 namespace piper {
+
     /// <summary>
     /// Just extends the vtkOBBNode by information about neighboring OBBs
     /// </summary>
@@ -150,7 +151,60 @@ namespace piper {
             }
         }
 
-        // for each face, pointer to the neighbor - is not computed automatically, always check for nullptr!
+        /// <summary>
+        /// Creates a vtkPolyData representation of this box.
+        /// </summary>
+        /// <returns>A cuboid with 8 points at the locations of the endpoints of the box.</returns>
+        vtkSmartPointer<vtkPolyData> GenerateAsPolydata()
+        {
+            vtkSmartPointer<vtkPolyData> box = vtkSmartPointer<vtkPolyData>::New();
+            box->Allocate();
+            vtkSmartPointer<vtkPoints> boxPoints = vtkSmartPointer<vtkPoints>::New();
+            boxPoints->Initialize();
+            // let's compute all the points
+            double points[8][3];
+            for (int i = 0; i < 3; i++)
+            {
+                // 0-3 -> corner + second and third axes in counter clockwise orientation, 4-7 the opposite face
+                points[0][i] = Corner[i];
+                points[1][i] = Corner[i] + Axes[2][i];
+                points[2][i] = Corner[i] + Axes[1][i] + Axes[2][i];
+                points[3][i] = Corner[i] + Axes[1][i];
+                for (int j = 4; j < 8; j++)
+                    points[j][i] = points[j - 4][i] + Axes[0][i];
+            }
+            for (int i = 0; i < 8; i++)
+                boxPoints->InsertNextPoint(points[i]);
+            box->SetPoints(boxPoints);
+
+            vtkSmartPointer<vtkCellArray> faces = vtkSmartPointer<vtkCellArray>::New();
+            vtkSmartPointer<vtkIdList> face = vtkSmartPointer<vtkIdList>::New();
+            face->SetNumberOfIds(4);
+            vtkIdType *raw = face->WritePointer(0, 4);
+            // individual faces are:
+            //5, 4, 7, 6
+            //0, 1, 2, 3
+            //3, 2, 6, 7
+            //1, 0, 4, 5
+            //1, 5, 6, 2
+            //4, 0, 3, 7
+            raw[0] = 5; raw[1] = 4; raw[2] = 7; raw[3] = 6;
+            box->InsertNextCell(VTK_QUAD, face);
+            raw[0] = 0; raw[1] = 1; raw[2] = 2; raw[3] = 3;
+            box->InsertNextCell(VTK_QUAD, face);      
+            raw[0] = 3; raw[1] = 2; raw[2] = 6; raw[3] = 7;
+            box->InsertNextCell(VTK_QUAD, face);
+            raw[0] = 1; raw[1] = 0; raw[2] = 4; raw[3] = 5;
+            box->InsertNextCell(VTK_QUAD, face);
+            raw[0] = 1; raw[1] = 5; raw[2] = 6; raw[3] = 2;
+            box->InsertNextCell(VTK_QUAD, face);
+            raw[0] = 4; raw[1] = 0; raw[2] = 3; raw[3] = 7;
+            box->InsertNextCell(VTK_QUAD, face);
+
+            return box;
+        }
+
+        // for each face, pointer to the neighbor
         // order by the axes - 0 & 1 are along and against axes[0], 2 & 3 along and against axes[1], 4 & 5 along and against axes[2]
         // BUT be aware that algorithms from VTK that work with box might change the order of the axes but not reorder the neighbors!
         std::vector<std::shared_ptr<vtkOBBNodeWNeighbors>> faceNeighbors[6];
@@ -328,15 +382,7 @@ namespace piper {
             /// otherwise it will be kept intact, i.e. what was selected before will remain selected.</param>
             static void SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
                 boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset);
-            
-            /// <summary>
-            /// Creates a visualizable representation of a bounding box.
-            /// </summary>
-            /// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
-            /// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
-            /// <param name="output">The polydata that will containt the box' geometry.</param>
-            static void GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output);
-            
+                        
             /// <summary>
             /// Separates the specified points into clusters by recursively splitting oriented bounding boxes in the middle.
             /// The two split children are considered different clusters if the distance between two closest points from each of them
@@ -369,7 +415,8 @@ namespace piper {
             static void MergeOverlappingBoxes(boost::container::vector<vtkOBBNodePtr> &OBBNodes);
 
             /// <summary>
-            /// Splits the specified OBB recursively until none of the newly created OBBs have more than the specified amount of points inside of it.
+            /// Splits the specified OBB recursively by the longest axis until none of the newly created OBBs
+            /// have more than the specified amount of points inside of it.
             /// </summary>
             /// <param name="OBB">The initial OBB to split.</param>
             /// <param name="data">The data containing the points this OBB is build upon.</param>
@@ -645,8 +692,7 @@ namespace piper {
             bool p_keepPoints; // if set to true, the output dataset will share the points array with the input dataset
             double planeNormal[3];
             double pointInPlane[3];
-            double OBBOrigin[3];
-            double OBBAxes[3][3];
+            vtkOBBNodePtr OBB;
         };
     }
 }

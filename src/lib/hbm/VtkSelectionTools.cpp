@@ -119,6 +119,7 @@ namespace piper {
             p_inverseSelection = false;
             p_keepPoints = false;
             targetType = (unsigned int) SELECTION_TARGET::NONE;
+            OBB = std::make_shared<vtkOBBNodeWNeighbors>();
             currentTool = SELECTION_TOOL::NONE;
         }
 
@@ -164,9 +165,9 @@ namespace piper {
             // copy input values
             for (int i = 0; i < 3; i++) // for each axis
             {
-                this->OBBOrigin[i] = origin[i];
+                OBB->Corner[i] = origin[i];
                 for (int j = 0; j < 3; j++) // for x, y, z component
-                    this->OBBAxes[i][j] = axes[i][j];
+                    OBB->Axes[i][j] = axes[i][j];
             }
             currentTool = SELECTION_TOOL::OBB;
             this->Modified();
@@ -183,90 +184,7 @@ namespace piper {
             currentTool = SELECTION_TOOL::PLANE;
             this->Modified();
         }
-
-        /// <summary>
-        /// Creates a visualizable representation of a bounding box.
-        /// More or less copy-pasted from vtkOBBTree "GeneratePolygons".
-        /// </summary>
-        /// <param name="origin">An arbitrary point of the box to use as the reference point.</param>
-        /// <param name="axes">Axis vectors, each effectively representing an endpoint (origin+axes[i]=endpoint) of one of the edges connected to origin.</param>
-        /// <param name="output">The polydata that will containt the box' geometry.</param>
-        void vtkSelectionTools::GeneratePolygonOBBRepresentation(double origin[3], double axes[3][3], vtkSmartPointer<vtkPolyData> output)
-        {
-            double x[3];
-            vtkIdType cubeIds[8];
-            vtkIdType ptIds[4];
-            vtkPoints *pts = output->GetPoints();
-
-            x[0] = origin[0];
-            x[1] = origin[1];
-            x[2] = origin[2];
-            cubeIds[0] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[0][0];
-            x[1] = origin[1] + axes[0][1];
-            x[2] = origin[2] + axes[0][2];
-            cubeIds[1] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[1][0];
-            x[1] = origin[1] + axes[1][1];
-            x[2] = origin[2] + axes[1][2];
-            cubeIds[2] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[0][0] + axes[1][0];
-            x[1] = origin[1] + axes[0][1] + axes[1][1];
-            x[2] = origin[2] + axes[0][2] + axes[1][2];
-            cubeIds[3] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[2][0];
-            x[1] = origin[1] + axes[2][1];
-            x[2] = origin[2] + axes[2][2];
-            cubeIds[4] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[0][0] + axes[2][0];
-            x[1] = origin[1] + axes[0][1] + axes[2][1];
-            x[2] = origin[2] + axes[0][2] + axes[2][2];
-            cubeIds[5] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[1][0] + axes[2][0];
-            x[1] = origin[1] + axes[1][1] + axes[2][1];
-            x[2] = origin[2] + axes[1][2] + axes[2][2];
-            cubeIds[6] = pts->InsertNextPoint(x);
-
-            x[0] = origin[0] + axes[0][0] + axes[1][0]
-                + axes[2][0];
-            x[1] = origin[1] + axes[0][1] + axes[1][1]
-                + axes[2][1];
-            x[2] = origin[2] + axes[0][2] + axes[1][2]
-                + axes[2][2];
-            cubeIds[7] = pts->InsertNextPoint(x);
-
-
-            ptIds[0] = cubeIds[0]; ptIds[1] = cubeIds[2];
-            ptIds[2] = cubeIds[3]; ptIds[3] = cubeIds[1];
-            output->InsertNextCell(VTK_QUAD, 4, ptIds);
-
-            ptIds[0] = cubeIds[0]; ptIds[1] = cubeIds[1];
-            ptIds[2] = cubeIds[5]; ptIds[3] = cubeIds[4];
-            output->InsertNextCell(VTK_QUAD, 4, ptIds);
-
-            ptIds[0] = cubeIds[0]; ptIds[1] = cubeIds[4];
-            ptIds[2] = cubeIds[6]; ptIds[3] = cubeIds[2];
-            output->InsertNextCell(VTK_QUAD, 4, ptIds);
-
-            ptIds[0] = cubeIds[1]; ptIds[1] = cubeIds[3];
-            ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[5];
-            output->InsertNextCell(VTK_QUAD, 4, ptIds);
-
-            ptIds[0] = cubeIds[4]; ptIds[1] = cubeIds[5];
-            ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[6];
-            output->InsertNextCell(VTK_QUAD, 4, ptIds);
-
-            ptIds[0] = cubeIds[2]; ptIds[1] = cubeIds[6];
-            ptIds[2] = cubeIds[7]; ptIds[3] = cubeIds[3];
-            output->InsertNextCell(VTK_QUAD, 4, ptIds);
-        }
-        
+                
         vector<vtkSmartPointer<vtkPoints>> vtkSelectionTools::CreateSpatialClusters(vtkSmartPointer<vtkPoints> points, 
             double splitDistanceRatio, int minClusterSize)
         {
@@ -429,15 +347,8 @@ namespace piper {
             vector<vtkSmartPointer<vtkPolyData>> OBBs;
             // first create a polydata representation for the boxes
             for (int i = 0; i < OBBNodes.size(); i++) // for each OBB
-            {
-                vtkSmartPointer<vtkPolyData> OBB = vtkSmartPointer<vtkPolyData>::New();
-                OBB->Allocate();
-                vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-                pts->Initialize();
-                OBB->SetPoints(pts);
-                vtkSelectionTools::GeneratePolygonOBBRepresentation(OBBNodes[i]->Corner, OBBNodes[i]->Axes, OBB);
-                OBBs.push_back(OBB);
-            }
+                OBBs.push_back(OBBNodes[i]->GenerateAsPolydata());
+
             // merge overlapping bounding boxes					
             vtkSmartPointer<vtkOBBTree> tree = vtkSmartPointer<vtkOBBTree>::New();
             double size[3]; // not used
@@ -690,12 +601,12 @@ namespace piper {
                     // first three planes can use the origin, the other three can use the endpoints of the axes, one for each remaining plane
                     // order the planes so that opposite ones are next to each other - should make culling more efficient 
                     // (first cull by one plane, then by the opposite one, by then most primitives should be culled)
-                    planePoints[i * 2][j] = OBBOrigin[j];
-                    planePoints[i * 2 + 1][j] = OBBOrigin[j] + OBBAxes[i][j];
+                    planePoints[i * 2][j] = OBB->Corner[j];
+                    planePoints[i * 2 + 1][j] = OBB->Corner[j] + OBB->Axes[i][j];
                     // for the three planes using the axes endpoints, normals are equal to the axes
-                    planeNormals[i * 2 + 1][j] = OBBAxes[i][j];
+                    planeNormals[i * 2 + 1][j] = OBB->Axes[i][j];
                     // for the planes using the origin, normals are opposite to the axes. the order is arbitrary
-                    planeNormals[i * 2][j] = -OBBAxes[i][j];
+                    planeNormals[i * 2][j] = -OBB->Axes[i][j];
                 }
             }
 
@@ -756,12 +667,7 @@ namespace piper {
                         }
                         // lastly, for the remaining cells, check if their edges cross at least one wall of the box, if they dont, cull them
                         // create polygonal representation of the walls of the box
-                        vtkSmartPointer<vtkPolyData> OBBpoly = vtkSmartPointer<vtkPolyData>::New();
-                        OBBpoly->Allocate();
-                        vtkSmartPointer<vtkPoints> pts = vtkSmartPointer<vtkPoints>::New();
-                        pts->Initialize();
-                        OBBpoly->SetPoints(pts);
-                        GeneratePolygonOBBRepresentation(OBBOrigin, OBBAxes, OBBpoly);
+                        vtkSmartPointer<vtkPolyData> OBBpoly = OBB->GenerateAsPolydata();
                         for (int i = 0; i < needToCheckEdges->GetNumberOfTuples(); i++)
                         {
                             if (intersectsCellEdgesWithOBB(data, needToCheckEdges->GetValue(i), OBBpoly))
@@ -1321,7 +1227,7 @@ namespace piper {
             // in case extendRing was specified, we will need two separate rings for each part
             vtkSmartPointer<vtkIdList> extRings[2];
             std::vector<vtkIdType> sortedRings[2];
-            double centroids[2][3] = { {0,0,0}, {0,0,0} };
+            double centroids[2][3] = { { 0, 0, 0 }, { 0, 0, 0 } };
             std::vector<vtkIdType> isRings[2];
             if (extendRing)
             {

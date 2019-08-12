@@ -86,13 +86,7 @@ namespace piper
 #if PIPER_KRIG_BOXES_DEBUGVIS
     vtkSmartPointer<vtkOpenGLActor>  SelectionBox(vtkOBBNodePtr obb)
     {
-        // create a visualization of the box and it to the scene
-        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
-        Box_ActorData->Allocate(6);
-        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-        Box_ActorData->SetPoints(points);
-
-        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(obb->Corner, obb->Axes, Box_ActorData);
+        vtkSmartPointer<vtkPolyData> Box_ActorData = obb->GenerateAsPolydata();
         
         vtkSmartPointer<vtkOpenGLActor> actor = vtkSmartPointer<vtkOpenGLActor>::New();
         vtkSmartPointer<vtkPolyDataMapper>mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
@@ -1012,15 +1006,11 @@ namespace piper
         }
 
 #if PIPER_KRIG_BOXES_DEBUGVIS
-        vtkSmartPointer<vtkRenderer> renderer =
-            vtkSmartPointer<vtkRenderer>::New();
-        vtkSmartPointer<vtkRenderWindow> renderWindow =
-            vtkSmartPointer<vtkRenderWindow>::New();
+        vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+        vtkSmartPointer<vtkRenderWindow> renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
         renderWindow->AddRenderer(renderer);
 
-        // An interactor
-        vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor =
-            vtkSmartPointer<vtkRenderWindowInteractor>::New();
+        vtkSmartPointer<vtkRenderWindowInteractor> renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
         renderWindowInteractor->SetRenderWindow(renderWindow);
 
         double rootMidPoint[3];

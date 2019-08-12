@@ -378,13 +378,7 @@ namespace piper {
 
     vtkSmartPointer<VtkDisplayActor>  VtkDisplayHighlighters::SelectionBox(vtkOBBNodePtr obb)
     {
-        // create a visualization of the box and it to the scene
-        vtkSmartPointer<vtkPolyData> Box_ActorData = vtkSmartPointer<vtkPolyData>::New();
-        Box_ActorData->Allocate(6);
-        vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
-        Box_ActorData->SetPoints(points);
-
-        hbm::vtkSelectionTools::GeneratePolygonOBBRepresentation(obb->Corner, obb->Axes, Box_ActorData);
+        vtkSmartPointer<vtkPolyData> Box_ActorData = obb->GenerateAsPolydata();
 
         // create a unique name of the box
         int boxID = 0;
