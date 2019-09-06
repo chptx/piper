@@ -23,8 +23,6 @@
 * Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).     *
 *                                                                              *
 *******************************************************************************/
-#include <boost/filesystem.hpp>
-
 #include "gtest/gtest.h"
 #include "TestHelper.h"
 

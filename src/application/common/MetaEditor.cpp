@@ -26,57 +26,16 @@
 *******************************************************************************/
 #include "MetaEditor.h"
 #include "Context.h"
-
-#include <vtkPlane.h>
-#include <vtkCutter.h>
-#include <vtkCubeSource.h>
-#include <vtkPolyDataMapper.h>
-
-#include <vtkBox.h>
-#include <vtkClipPolyData.h>
-
-#include <vtkGeometryFilter.h>
-#include <vtkRendererCollection.h>
+#include "VtkDisplay.h"
 
 #include <utility>
-#include <set>
-#include "version.h"
 #include "lib/hbm/Group.h"
 #include "lib/hbm/Helper.h"
 
-#include <vtkProperty.h>
 #include <vtkMath.h>
-#include <vtkCenterOfMass.h>
-#include <vtkSphereSource.h>
-#include <vtkPlaneSource.h>
-
-#include "vtkCellData.h"
-#include "vtkPointData.h"
-#include <boost/container/list.hpp>
-
-#include <utility>
-
-#include <tinyxml/tinyxml2.h>
-#include "anatomyDB/query.h"
-
-
-#include <fstream>
 
 // for visualization
-#include <vtkLookupTable.h>
-#include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkPolyData.h>
-#include "lib/hbm/VtkSelectionTools.h"
-#include <vtkFloatArray.h>
-#include <vtkCellArray.h>
-#include <vtkColorTransferFunction.h>
-#include <vtkBitArray.h>
-#include <vtkDoubleArray.h>
-
-#include <vtkAlgorithmOutput.h>
-
-#include <boost/container/map.hpp>
 
 using namespace piper::hbm;
 

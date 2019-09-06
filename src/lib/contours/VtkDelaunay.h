@@ -29,9 +29,6 @@
 	*
 	* @author Sukhraj Singh @date 2016
 	*/
-
-#include <boost/container/map.hpp>
-
 #include "hbm/HumanBodyModel.h"
 
 #include "delaunnay_data_struct.h"

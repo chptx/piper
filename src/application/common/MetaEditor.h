@@ -37,16 +37,9 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include "VtkDisplay.h"
+#include "VtkDisplayHighlighters.h"
 #include "MetaViewManager.h"
 #include "hbm/FEModel.h"
-
-#include <QObject>
-#include <QString>
-#include <QQmlApplicationEngine>
-
-#include <boost/container/map.hpp>
-#include "lib/hbm/Metadata.h"
 
 namespace piper {
 	/** @brief 	A class for Metadata Editing Module.

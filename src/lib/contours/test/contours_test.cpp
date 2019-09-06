@@ -26,8 +26,6 @@
 #include "contours/ContoursDeformation.h"
 #include "contours/ParserContourFile.h"
 
-#include <boost/filesystem.hpp>
-
 #include "gtest/gtest.h"
 
 using namespace piper::hbm;

@@ -24,7 +24,6 @@
 *                                                                              *
 *******************************************************************************/
 #include "meshDamageDetector.h"
-#include "lib/hbm/VtkSelectionTools.h"
 
 #include <vtkWindowedSincPolyDataFilter.h>
 

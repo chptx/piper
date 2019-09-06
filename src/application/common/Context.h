@@ -49,6 +49,7 @@
 #include "MetaEditor.h"
 #include "OctaveProcess.h"
 #include "PythonScript.h"
+#include "VtkDisplay.h"
 
 #include <QList>
 #include <QUrl>
@@ -56,7 +57,6 @@
 #include <QTextStream>
 #include <QCoreApplication>
 #include <QFileInfo>
-#include <QFutureWatcher>
 
 
 namespace piper {

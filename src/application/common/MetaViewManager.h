@@ -37,7 +37,7 @@
 #	define PIPERCOMMON_EXPORT
 #endif
 
-#include "VtkDisplay.h"
+#include "VtkDisplayHighlighters.h"
 
 namespace piper {
 

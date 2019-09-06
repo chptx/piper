@@ -28,7 +28,6 @@
 
 #include "hbm/FEModel.h"
 #include "meshQualityAbstract.h"
-#include "hbm/FEModelVTK.h"
 #include <vtkWindowedSincPolyDataFilter.h>
 
 #ifdef WIN32

@@ -28,7 +28,6 @@
 
 #include <boost/filesystem.hpp>
 
-#include "version.h"
 #include "hbm/Metadata.h"
 #include "hbm/FEModel.h"
 #include "TestHelper.h"

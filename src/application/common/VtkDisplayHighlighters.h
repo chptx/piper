@@ -44,7 +44,6 @@
 #include <QQmlApplicationEngine>
 
 #include <string>
-#include <boost/container/map.hpp>
 #include <boost/container/list.hpp>
 
 #include <vtkOpenGLActor.h>

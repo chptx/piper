@@ -32,9 +32,7 @@
 #include <vtkSphereSource.h>
 #include <vtkAppendPolyData.h>
 
-#include <vtkMath.h>
 #include <vtkLookupTable.h>
-#include <vtkCellData.h>
 #include <vtkPointData.h>
 #include <vtkProperty.h>
 #include <vtkPolyDataMapper.h>

@@ -39,8 +39,6 @@
 
 
 #include <string>
-#include <boost/container/map.hpp>
-#include <boost/container/list.hpp>
 #include "VtkMouseInteract.h"
 
 #include "QVTKFramebufferObjectItem.h"

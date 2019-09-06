@@ -29,7 +29,6 @@
 #include <QQmlContext>
 #include <iostream>
 
-#include "lib/hbm/VtkSelectionTools.h"
 #include "lib/contours/main_repositioning.h"
 
 #include <vtkPointData.h>

@@ -27,20 +27,12 @@
 
 #include <utility>
 
-#include <tinyxml/tinyxml2.h>
-
-#include "anatomyDB/query.h"
-
 // for visualization
 #include <vtkLookupTable.h>
-#include <vtkCellData.h>
 #include <vtkPointData.h>
-#include <vtkFloatArray.h>
 #include <vtkColorTransferFunction.h>
 
 #include "meshOptimizing.h"
-
-#include <boost/container/map.hpp>
 
 using namespace piper::hbm;
 using namespace piper::meshoptimizer;

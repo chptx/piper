@@ -38,7 +38,6 @@
 #endif
 
 #include "VtkDisplayHighlighters.h"
-#include "hbm/VtkSelectionTools.h"
 
 #include <vtkCellPicker.h>
 

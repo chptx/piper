@@ -30,9 +30,6 @@
 	*
 	* @author Sukhraj Singh @date 2016
 	*/
-
-#include <boost/container/map.hpp>
-
 #include "common/Context.h"
 
 #include "contours/ParserContourFile.h"
