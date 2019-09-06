@@ -21,7 +21,7 @@ set(PYTHON_FILES
 set(SWIG_FILE test.i)
 
 add_executable(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES} ${PYTHON_FILES})
-target_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} gtest Qt5::Core pipercommon vtkSurfaceDistance)
+target_link_libraries(${PROJECT_NAME} ${PYTHON_LIBRARIES} gtest Qt5::Core pipercommon vtkPIPERFilters)
 add_definitions(-DPIPER_SHARE_DIR="${PIPER_SHARE_DIR}")
 
 find_package(SWIG)

@@ -17,7 +17,7 @@ set(SOURCE_FILES
 
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME} Qt5::Core pipercommon gtest vtkSurfaceDistance)
+target_link_libraries(${PROJECT_NAME} Qt5::Core pipercommon gtest vtkPIPERFilters)
 
 if(MSVC_IDE)
     add_test(NAME ${PROJECT_NAME} WORKING_DIRECTORY ${PIPER_DATA_PATH} COMMAND ${PROJECT_NAME})

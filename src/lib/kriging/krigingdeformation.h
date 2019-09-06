@@ -27,7 +27,7 @@
 #include <Eigen/Dense>
 #include <set>
 
-#include <vtkSurfaceDistance/vtkSurfaceDistance.h>
+#include <vtkPIPERFilters/vtkSurfaceDistance.h>
 
 class KrigingDeformation {
 public :

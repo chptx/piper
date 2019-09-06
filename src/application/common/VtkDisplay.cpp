@@ -705,7 +705,8 @@ namespace piper {
         AddActor(actor, name, persistent, activeIn, isPickable, resetCamera);
 	}
 
-    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, double radius, std::string maskArrayName, DISPLAY_MODE activeIn,
+    void VtkDisplay::AddGroupOfPoints(vtkDataSet *model, std::string name, bool persistent, double radius, 
+        std::string maskArrayName, DISPLAY_MODE activeIn,
         bool isPickable, bool resetCamera, hbm::FEModelVTK *parentContainingLandmarkInfo)
     {
         if (parentContainingLandmarkInfo)

@@ -37,7 +37,7 @@ if (OPENMP_FOUND)
 endif()
 
 add_library(KrigingDeformation ${HEADER_FILES} ${SOURCE_FILES} ${SWIG_FILES})
-target_link_libraries(KrigingDeformation vtkSurfaceDistance ${VTK_LIBRARIES})
+target_link_libraries(KrigingDeformation vtkPIPERFilters ${VTK_LIBRARIES})
 
 INSTALL (TARGETS KrigingDeformation DESTINATION lib)
 INSTALL (FILES krigingdeformation.h DESTINATION include)

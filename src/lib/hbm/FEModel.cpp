@@ -145,7 +145,7 @@ namespace piper {
 			}
 		}
 
-		MeshDefType FEModel::getMeshDefType(){
+		MeshDefType FEModel::getMeshDefType() const {
 			return m_meshdefstate->getMeshDefState();
 		}
 

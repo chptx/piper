@@ -22,7 +22,7 @@ if (MSVC AND MSVC_VERSION EQUAL 1700)
 endif()
 
 add_executable(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
-target_link_libraries(${PROJECT_NAME} meshoptimizer gtest_main KrigingDeformation vtkSurfaceDistance)
+target_link_libraries(${PROJECT_NAME} meshoptimizer gtest_main KrigingDeformation vtkPIPERFilters)
 
 if(MSVC_IDE)
     foreach(CONFIGURATION ${CMAKE_CONFIGURATION_TYPES})

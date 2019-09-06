@@ -48,7 +48,7 @@ std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, pip
         std::map<piper::hbm::Id, unsigned int>::const_iterator indexIt = nodesIdToIndex.find(*it);
         if (indexIt == nodesIdToIndex.end()) {
             std::stringstream ss;
-            ss << "Missing node " << *it << " in envelop of entity " << entityName << ", included in group " << groupId;
+            ss << "Missing node " << *it << " in the envelope of entity " << entityName << ", included in group " << groupId;
             throw std::runtime_error(ss.str());
         }
         nodesIndex.push_back(indexIt->second);

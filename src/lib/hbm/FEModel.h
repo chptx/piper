@@ -195,7 +195,7 @@ namespace piper {
 			/** @brief returning the current meshdef type used by FEModel
 			*
 			*/
-			MeshDefType getMeshDefType();
+			MeshDefType getMeshDefType() const;
 			/** @brief : returns true is FEmodel is generated after parseing of FE files
 			*
 			*/

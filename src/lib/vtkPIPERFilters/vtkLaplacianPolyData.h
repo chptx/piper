@@ -68,7 +68,7 @@ public:
     /// This will allways rebuild the current laplacian even if the data (seemingly) did not change.
     /// <seealso cref="GetLaplacian" />
     /// </summary>
-    /// <param name="keepSymmetry">If set to <c>true</c>, the both triangles of the matrix will be filled. Otherwise, 
+    /// <param name="keepSymmetry">If set to <c>true</c>, both triangles of the matrix will be filled. Otherwise, 
     /// only the lower triangle (under diagonal + diagonal) will be filled. Since Laplacian is symmetric, this will often be enough and saves some computation time.</param>
     void ComputeLaplacian(bool keepSymmetry);
     

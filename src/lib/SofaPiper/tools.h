@@ -37,7 +37,7 @@
 namespace sofaPiper {
 
 /** \return the indices in the entity \param entityName node list of nodes specified in the group \param groupId
- *  \throw std::runtime_error if a node included in the group cannot be found in the entity envelop
+ *  \throw std::runtime_error if a node included in the group cannot be found in the entity envelope
  */
 SOFA_SofaPiper_API std::vector<unsigned int> getEntityNodesIndex(std::string const& entityName, piper::hbm::Id groupId);
 

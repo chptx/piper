@@ -22,7 +22,7 @@
 *                                                                              *
 *******************************************************************************/
 #include "KrigingPiperInterface.h"
-#include "vtkSurfaceDistance/vtkSurfaceDistance.h"
+#include "vtkPIPERFilters/vtkSurfaceDistance.h"
 
 #define PIPER_KRIG_BOXES_DEBUGVIS 0 // visualization of how boxes are split and what CPs are inside, DO NOT push code with this enabled to the remote repository, only for debugging
 #if (PIPER_KRIG_BOXES_DEBUGVIS)

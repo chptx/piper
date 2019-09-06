@@ -30,7 +30,7 @@
 
 #include "common/Context.h"
 
-#include "vtkSurfaceDistance.h"
+#include "vtkPIPERFilters/vtkSurfaceDistance.h"
 
 #include <vtkPointData.h>
 #include <vtkColorTransferFunction.h>
