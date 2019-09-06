@@ -1423,7 +1423,8 @@ namespace piper
                     m_infoLog(s.str());
 
                     m_krigingEuclidBones.applyDeformationInABox(domTrgt, domRefPoints,
-                        domCandidates, fixNodes, concatNuggets, OBBNodes, boxSplitCP, m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, true, domTrgt);
+                        domCandidates, fixNodes, concatNuggets, OBBNodes, boxSplitCP,
+                        m_splitBoxOverlap, m_interpolateDisplacement, m_useDrift, true, domTrgt);
                     // write the results into the global target buffer 
                     if (transCPs)
                     {

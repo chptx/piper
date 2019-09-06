@@ -33,7 +33,7 @@
 
 #include "hbm/HumanBodyModel.h"
 
-#define PIPER_KRIGING_PROFILING 1 // macro to turn on (1) / off (0) computing and printing of computation times of kriging 
+#define PIPER_KRIGING_PROFILING 0 // macro to turn on (1) / off (0) computing and printing of computation times of kriging 
 
 namespace piper
 {
@@ -236,16 +236,13 @@ namespace piper
         /// into three quadrilaterals and processed reccursively in the same way until the whole original face is covered.
         /// </summary>
         /// <param name="cpLocator">Point locator of control points of the neighboring box.</param>
-        /// <param name="apLocator">Point locator of control points of the neighboring box.</param>
         /// <param name="paramNClosestPoints">How many closest points should be considered.</param>
         /// <param name="face">A [4][3] array with coordinates of the four corners of the quadrilateral face that is the border of the two boxes.</param>
         /// <param name="addCP">In the end will contain CPs that are meaningful for smooth interpolation between the boundaries of the two boxes. 
         /// Contains no duplicities. The list must be initialized outside this call (due to reccursive nature of this method, it can't be done inside)!</param>
-        /// <param name="addAP">In the end will contain all points in the area of influence of the CPs contained in the addCP list.
-        /// Contains no duplicities. The list must be initialized outside this call (due to reccursive nature of this method, it can't be done inside)!</param>
         void extractFaceNeighborhood(vtkSmartPointer<vtkKdTreePointLocator> cpLocator,
-            vtkSmartPointer<vtkKdTreePointLocator> apLocator, int paramNClosestPoints, double (&face)[4][3],
-            vtkSmartPointer<vtkIdList> addCP, vtkSmartPointer<vtkIdList> addAP);
+            int paramNClosestPoints, double (&face)[4][3],
+            vtkSmartPointer<vtkIdList> addCP);
 
         std::shared_ptr<Eigen::MatrixXd> srcCtrlPt;
         std::shared_ptr<Eigen::MatrixXd> destCtrlPt;

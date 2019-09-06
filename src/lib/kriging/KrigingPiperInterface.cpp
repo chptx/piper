@@ -829,72 +829,75 @@ namespace piper
     }
 
     void KrigingPiperInterface::extractFaceNeighborhood(vtkSmartPointer<vtkKdTreePointLocator> cpLocator,
-        vtkSmartPointer<vtkKdTreePointLocator> apLocator, int paramNClosestPoints, double(&face)[4][3],
-        vtkSmartPointer<vtkIdList> addCP, vtkSmartPointer<vtkIdList> addAP)
+        int paramNClosestPoints, double(&face)[4][3],
+        vtkSmartPointer<vtkIdList> addCP)
     {
         vtkSmartPointer<vtkIdList> nearestNeighbors = vtkSmartPointer<vtkIdList>::New();
         double farthestPoint[3];
         vtkIdType i;
         // start at a corner as the boundary sample point
-        cpLocator->FindClosestNPoints(paramNClosestPoints, face[0], nearestNeighbors);
-        for (i = 0; i < nearestNeighbors->GetNumberOfIds(); i++)
-            addCP->InsertUniqueId(nearestNeighbors->GetId(i));
-
-        // now process nodes to deform within the radius of the boundary sample point
-        cpLocator->GetDataSet()->GetPoint(nearestNeighbors->GetId(nearestNeighbors->GetNumberOfIds() - 1), farthestPoint);
-        double radius = sqrt(vtkMath::Distance2BetweenPoints(face[0], farthestPoint));
-    /*    apLocator->FindPointsWithinRadius(radius, face[0], nearestNeighbors);
-        for (i = 0; i < nearestNeighbors->GetNumberOfIds(); i++)
-            addAP->InsertUniqueId(nearestNeighbors->GetId(i));*/
-
-        // direction vectors - we will cover the face starting from corner 0 to the opposite one (index 2)
-        double dir1[3], dir3[3]; // directions to face-points with indices 1 and 3
-        vtkMath::Subtract(face[1], face[0], dir1);
-        double dir1norm = vtkMath::Norm(dir1);
-        if (dir1norm == 0)  return;
-        vtkMath::Subtract(face[3], face[0], dir3);
-        double dir3norm = vtkMath::Norm(dir3);
-        if (dir3norm == 0)  return;
-        double coveredSquare = radius; // the edge length of the square inside the sphere on the surface of the face - a safe "covered area" measure        
-        // now process recursively the three remaining quadriliterals of this face when the covered square gets cutted off
-        double subQuad[4][3];
-        // make face[0] + dir1/2/3 = corner points of the three new subquads -> normalize, then multiply by coveredSquare distance
-        vtkMath::MultiplyScalar(dir1, coveredSquare / dir1norm);
-        vtkMath::MultiplyScalar(dir3, coveredSquare / dir3norm);
-        if (dir1norm > coveredSquare) // we have not yet covered the border of the face along the direction of point 1
+        if (cpLocator->GetDataSet()->GetNumberOfPoints() > paramNClosestPoints)
         {
-            for (i = 0; i < 3; i++)
-            {
-                subQuad[0][i] = face[0][i] + dir1[i];
-                subQuad[1][i] = face[1][i];
-                subQuad[2][i] = face[1][i] + dir3[i];
-                subQuad[3][i] = face[0][i] + dir1[i] + dir3[i];
-            }
-            extractFaceNeighborhood(cpLocator, apLocator, paramNClosestPoints, subQuad, addCP, addAP);
-        }
-        if (dir3norm > coveredSquare) // we have not yet covered the border of the face along the direction of point 3
-        {
-            for (i = 0; i < 3; i++)
-            {
-                subQuad[0][i] = face[0][i] + dir3[i];
-                subQuad[1][i] = face[0][i] + dir1[i] + dir3[i];
-                subQuad[2][i] = face[3][i] + dir1[i];
-                subQuad[3][i] = face[3][i];
-            }
-            extractFaceNeighborhood(cpLocator, apLocator, paramNClosestPoints, subQuad, addCP, addAP);
+            cpLocator->FindClosestNPoints(paramNClosestPoints, face[0], nearestNeighbors);
+            for (i = 0; i < nearestNeighbors->GetNumberOfIds(); i++)
+                addCP->InsertUniqueId(nearestNeighbors->GetId(i));
 
-            if (dir1norm > coveredSquare) // if both dir1 and dir3 were not covered yet, there is also the third quadrilateral (in the direction of point 2)
+            // now process nodes to deform within the radius of the boundary sample point
+            cpLocator->GetDataSet()->GetPoint(nearestNeighbors->GetId(nearestNeighbors->GetNumberOfIds() - 1), farthestPoint);
+            double radius = sqrt(vtkMath::Distance2BetweenPoints(face[0], farthestPoint));
+
+            // direction vectors - we will cover the face starting from corner 0 to the opposite one (index 2)
+            double dir1[3], dir3[3]; // directions to face-points with indices 1 and 3
+            vtkMath::Subtract(face[1], face[0], dir1);
+            double dir1norm = vtkMath::Norm(dir1);
+            if (dir1norm == 0)  return;
+            vtkMath::Subtract(face[3], face[0], dir3);
+            double dir3norm = vtkMath::Norm(dir3);
+            if (dir3norm == 0)  return;
+            double coveredSquare = radius; // the edge length of the square inside the sphere on the surface of the face - a safe "covered area" measure        
+            // now process recursively the three remaining quadriliterals of this face when the covered square gets cutted off
+            double subQuad[4][3];
+            // make face[0] + dir1/2/3 = corner points of the three new subquads -> normalize, then multiply by coveredSquare distance
+            vtkMath::MultiplyScalar(dir1, coveredSquare / dir1norm);
+            vtkMath::MultiplyScalar(dir3, coveredSquare / dir3norm);
+            if (dir1norm > coveredSquare) // we have not yet covered the border of the face along the direction of point 1
             {
                 for (i = 0; i < 3; i++)
                 {
-                    subQuad[0][i] = face[0][i] + dir1[i] + dir3[i];
-                    subQuad[1][i] = face[1][i] + dir3[i];
-                    subQuad[2][i] = face[2][i];
-                    subQuad[3][i] = face[3][i] + dir1[i];
+                    subQuad[0][i] = face[0][i] + dir1[i];
+                    subQuad[1][i] = face[1][i];
+                    subQuad[2][i] = face[1][i] + dir3[i];
+                    subQuad[3][i] = face[0][i] + dir1[i] + dir3[i];
                 }
-                extractFaceNeighborhood(cpLocator, apLocator, paramNClosestPoints, subQuad, addCP, addAP);
+                extractFaceNeighborhood(cpLocator, paramNClosestPoints, subQuad, addCP);
+            }
+            if (dir3norm > coveredSquare) // we have not yet covered the border of the face along the direction of point 3
+            {
+                for (i = 0; i < 3; i++)
+                {
+                    subQuad[0][i] = face[0][i] + dir3[i];
+                    subQuad[1][i] = face[0][i] + dir1[i] + dir3[i];
+                    subQuad[2][i] = face[3][i] + dir1[i];
+                    subQuad[3][i] = face[3][i];
+                }
+                extractFaceNeighborhood(cpLocator, paramNClosestPoints, subQuad, addCP);
+
+                if (dir1norm > coveredSquare) // if both dir1 and dir3 were not covered yet, there is also the third quadrilateral (in the direction of point 2)
+                {
+                    for (i = 0; i < 3; i++)
+                    {
+                        subQuad[0][i] = face[0][i] + dir1[i] + dir3[i];
+                        subQuad[1][i] = face[1][i] + dir3[i];
+                        subQuad[2][i] = face[2][i];
+                        subQuad[3][i] = face[3][i] + dir1[i];
+                    }
+                    extractFaceNeighborhood(cpLocator, paramNClosestPoints, subQuad, addCP);
+                }
             }
         }
+        else
+            for (i = 0; i < cpLocator->GetDataSet()->GetNumberOfPoints(); i++)
+                addCP->InsertNextId(i);
     }
 
     vtkSmartPointer<vtkPolyData> buildGrid(double *bounds, double step)
@@ -1024,7 +1027,7 @@ namespace piper
             time_t start = clock();
 #endif
             // reset selection
-            for (int i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
+            for (vtkIdType i = 0; i < sel_nodes->GetNumberOfTuples(); i++)
                 sel_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
 
             st->UseSelectByOrientedBox((*it)->Corner, (*it)->Axes); // perform selection by OBB
@@ -1110,7 +1113,6 @@ namespace piper
 
             // build point locators for finding relevant control points and regular points near boundaries
             std::map<vtkIdType , vtkSmartPointer<vtkKdTreePointLocator>> cpBoxLocators;
-            std::map<vtkIdType, vtkSmartPointer<vtkKdTreePointLocator>> apBoxLocators;
             double CP[3];
             i = 0;
             for (auto &n : splittedBoxes)
@@ -1126,43 +1128,18 @@ namespace piper
                     origCPID->SetValue(j, n.second[0]->GetValue(j));
                     pointsCP->SetPoint(j, CP);
                 }
-        /*        vtkSmartPointer<vtkPoints> pointsAP = vtkSmartPointer<vtkPoints>::New();
-                pointsAP->SetNumberOfPoints(n.second[1]->GetNumberOfTuples());
-          //      vtkSmartPointer<vtkIdTypeArray> origAPID = vtkSmartPointer<vtkIdTypeArray>::New();
-          //      origAPID->SetNumberOfValues(n.second[1]->GetNumberOfTuples());
-          //      origAPID->SetName("APorig");
-                for (vtkIdType j = 0; j < n.second[1]->GetNumberOfTuples(); j++)
-                {
-                    referencePoints->GetPoint(n.second[1]->GetValue(j), CP);
-          //          origAPID->SetValue(j, n.second[1]->GetValue(j));
-                    pointsAP->SetPoint(j, CP);
-                }*/
                 vtkSmartPointer<vtkPolyData> cpHolder = vtkSmartPointer<vtkPolyData>::New();
                 cpHolder->SetPoints(pointsCP);
                 cpHolder->GetPointData()->AddArray(origCPID);
-        //        vtkSmartPointer<vtkPolyData> apHolder = vtkSmartPointer<vtkPolyData>::New();
-          //      apHolder->GetPointData()->AddArray(origAPID);
-            //    apHolder->SetPoints(pointsAP);
-                n.first->ID = i++;
-            //    #pragma omp parallel sections
-                {
-          //          #pragma omp section
-                    {
-                        cpBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                        cpBoxLocators[n.first->ID]->SetDataSet(cpHolder);
-                        if (cpHolder->GetNumberOfPoints() > 0)
-                            cpBoxLocators[n.first->ID]->BuildLocator();
-                    }
-              /*      #pragma omp section
-                    {
-                        apBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
-                        apBoxLocators[n.first->ID]->SetDataSet(apHolder);
-                        if (apHolder->GetNumberOfPoints() > 0)
-                            apBoxLocators[n.first->ID]->BuildLocator();
-                    }*/
-                }
+
+                n.first->ID = i++; // set the index in splittedBoxes for each box
+
+                cpBoxLocators[n.first->ID] = vtkSmartPointer<vtkKdTreePointLocator>::New();
+                cpBoxLocators[n.first->ID]->SetDataSet(cpHolder);
+                if (cpHolder->GetNumberOfPoints() > 0)
+                    cpBoxLocators[n.first->ID]->BuildLocator();
+                    
             }
-            
             
             for (auto iter = splittedBoxes.begin(); iter != splittedBoxes.end(); iter++)
             {
@@ -1191,49 +1168,183 @@ namespace piper
                     control_nodes->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
                 }
 
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                // reset visualization
+                renderer = vtkSmartPointer<vtkRenderer>::New();
+                renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+                renderWindow->AddRenderer(renderer);
+                renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+                renderWindowInteractor->SetRenderWindow(renderWindow);
+
+                vtkSmartPointer<vtkOpenGLActor> actor = SelectionBox(iter->first);
+                actor->GetProperty()->SetOpacity(0.2);
+                actor->GetProperty()->SetColor(1, 0, 0);
+                actor->GetProperty()->EdgeVisibilityOn();
+                renderer->AddActor(actor);
+
+                if (iter->second[0])
+                {
+                    vtkSmartPointer<vtkPoints> pointsInCurBox = vtkSmartPointer<vtkPoints>::New();
+                    for (vtkIdType j = 0; j < iter->second[0]->GetNumberOfTuples(); j++)
+                    {
+                        pointsInCurBox->InsertNextPoint(referencePoints->GetPoint(iter->second[0]->GetValue(j)));
+                    }
+                    vtkSmartPointer<vtkPolyData> curBoxPointsHolder = vtkSmartPointer<vtkPolyData>::New();
+                    curBoxPointsHolder->SetPoints(pointsInCurBox);
+                    vtkSmartPointer<vtkOpenGLActor> curBoxActor = vtkSmartPointer<vtkOpenGLActor>::New();
+                    curBoxActor->SetMapper(AllPoints(curBoxPointsHolder, 0.5));
+                    renderer->AddActor(curBoxActor);
+                }
+
+                vtkSmartPointer<vtkPoints> addedPoints = vtkSmartPointer<vtkPoints>::New();
+#endif
                 // add nodes and control points near boundary to this boxe's set of nodes/CPs to ensure smooth transformation between boxes
                 double corners[4][3]; // coordinates of the four corners of the boundary face
-                int N = 40; // parameter, how many nearest neighbors to search for
+                int N = 30; // parameter, how many nearest neighbors to search for
                 for (int k = 0; k < 6; k++)
                 {
+                    std::set<vtkIdType> processedBoxes; // the following might add some nearby boxes twice, so avoid that by keeping track of what was added
+                    iter->first->GetBoundaryFace(k, corners);
+                    // collect all neighbours within a given axis
+                    vtkSmartPointer<vtkPoints> cpNei = vtkSmartPointer<vtkPoints>::New();
+                    vtkSmartPointer<vtkIdTypeArray> cpNeiIndexMap = vtkSmartPointer<vtkIdTypeArray>::New();
                     for (vtkOBBNodePtr n : iter->first->faceNeighbors[k])
                     {
-                        if (n != NULL) // if there is a neighboring box, process the boundary
+                        // find the neighbor's axis on which the current box lies - the current box and the box opposite
+                        // will not be considered as neighbors (we want only the boxes that share either a face or an edge with current box)
+                        // note that while ignoring these might ignore some boxes that ARE sharing and edge with the current box
+                        // (when the neighbor's face is bigger than the current face, so it has multiple neighbors on that face)
+                        // but those will be processed as part of a different neighbor anyway as they are directly neighboring the current box along a different axis
+
+                        // add the neighbors content
+                        if (processedBoxes.find(n->ID) == processedBoxes.end() 
+                            && cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints() > 0)
                         {
                             vtkSmartPointer<vtkIdTypeArray> cpOrig = vtkIdTypeArray::SafeDownCast(
                                 cpBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("CPorig"));
-                        //    vtkSmartPointer<vtkIdTypeArray> apOrig = vtkIdTypeArray::SafeDownCast(
-                       //         apBoxLocators[n->ID]->GetDataSet()->GetPointData()->GetArray("APorig"));
-                            // if the box has only few control points, use them all
-                            if (cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints() <= N)
+                            if (cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints() < N)
                             {
                                 for (i = 0; i < cpBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
+                                {
                                     iter->second[0]->InsertNextValue(cpOrig->GetValue(i));
-                         //       for (i = 0; i < apBoxLocators[n->ID]->GetDataSet()->GetNumberOfPoints(); i++)
-                           //         iter->second[1]->InsertNextValue(apOrig->GetValue(i));
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                                    addedPoints->InsertNextPoint(referencePoints->GetPoint(cpOrig->GetValue(i)));
+#endif
+                                }
                             }
                             else
                             {
                                 vtkSmartPointer<vtkIdList> addCP = vtkSmartPointer<vtkIdList>::New();
-                                vtkSmartPointer<vtkIdList> addAP = vtkSmartPointer<vtkIdList>::New();
-                                iter->first->GetBoundaryFace(k, corners);
-                                extractFaceNeighborhood(cpBoxLocators[n->ID], nullptr,
-                                    N, corners, addCP, addAP);
+                                extractFaceNeighborhood(cpBoxLocators[n->ID], N, corners, addCP);
+
                                 // write the results
                                 for (i = 0; i < addCP->GetNumberOfIds(); i++)
+                                {
                                     iter->second[0]->InsertNextValue(cpOrig->GetValue(addCP->GetId(i)));
-                        //        for (i = 0; i < addAP->GetNumberOfIds(); i++)
-                          //          iter->second[1]->InsertNextValue(apOrig->GetValue(addAP->GetId(i)));
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                                    addedPoints->InsertNextPoint(referencePoints->GetPoint(cpOrig->GetValue(addCP->GetId(i))));
+#endif
+                                }
+                            }
+                            processedBoxes.insert(n->ID);
+                        }
+                        // add content of the neighbor's neighbor so that we also cover edge-sharing neighbors
+                        int curAxis = 0;
+                        bool notFound = true;
+                        for (int nK = 0; nK < 6 && notFound; nK++)
+                        {
+                            for (vtkOBBNodePtr nN : n->faceNeighbors[nK])
+                            {
+                                if (nN == iter->first)
+                                {
+                                    curAxis = nK;
+                                    notFound = false;
+                                    break;
+                                }
+                            }
+                        }
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                        vtkSmartPointer<vtkOpenGLActor> actor = SelectionBox(n);
+                        actor->GetProperty()->SetOpacity(0.2);
+                        actor->GetProperty()->SetColor(1, 1, 0);
+                        actor->GetProperty()->EdgeVisibilityOn();
+                        actor->GetProperty()->SetRepresentationToWireframe();
+                        renderer->AddActor(actor);
+#endif
+                        // axes are in pairs of opposite directions of the same axis, we will block curAxis and curAxis + 1
+                        // => make sure curAxis points at the first of the pair
+                        curAxis -= curAxis % 2;
+                        for (int nK = 0; nK < 6; nK++)
+                        {
+                            if (nK != curAxis && nK != curAxis + 1) // process only the neighbors on the other 2 axes
+                            {
+                                for (vtkOBBNodePtr nN : n->faceNeighbors[nK])
+                                {
+                                    if (processedBoxes.find(nN->ID) == processedBoxes.end() && 
+                                        cpBoxLocators[nN->ID]->GetDataSet()->GetNumberOfPoints() > 0)
+                                    {
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                                        vtkSmartPointer<vtkOpenGLActor> actor = SelectionBox(nN);
+                                        actor->GetProperty()->SetOpacity(0.1);
+                                        actor->GetProperty()->SetColor(0, 1, 0);
+                                        actor->GetProperty()->EdgeVisibilityOn();
+                                        actor->GetProperty()->SetRepresentationToWireframe();
+                                        renderer->AddActor(actor);
+#endif
+
+                                        vtkSmartPointer<vtkIdTypeArray> cpOrig = vtkIdTypeArray::SafeDownCast(
+                                            cpBoxLocators[nN->ID]->GetDataSet()->GetPointData()->GetArray("CPorig"));
+                                        if (cpBoxLocators[nN->ID]->GetDataSet()->GetNumberOfPoints() < N)
+                                        {
+                                            for (i = 0; i < cpBoxLocators[nN->ID]->GetDataSet()->GetNumberOfPoints(); i++)
+                                            {
+                                                iter->second[0]->InsertNextValue(cpOrig->GetValue(i));
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                                                addedPoints->InsertNextPoint(referencePoints->GetPoint(cpOrig->GetValue(i)));
+#endif
+                                            }
+                                        }
+                                        else
+                                        {
+                                            vtkSmartPointer<vtkIdList> addCP = vtkSmartPointer<vtkIdList>::New();
+                                            extractFaceNeighborhood(cpBoxLocators[nN->ID], N, corners, addCP);  
+
+                                            // write the results
+                                            for (i = 0; i < addCP->GetNumberOfIds(); i++)
+                                            {
+                                                iter->second[0]->InsertNextValue(cpOrig->GetValue(addCP->GetId(i)));
+#if PIPER_KRIG_BOXES_DEBUGVIS
+                                                addedPoints->InsertNextPoint(referencePoints->GetPoint(cpOrig->GetValue(addCP->GetId(i))));
+#endif
+                                            }
+                                        }
+                                        processedBoxes.insert(nN->ID);
+                                    }
+                                }
                             }
                         }
                     }
                 }
+#if PIPER_KRIG_BOXES_DEBUGVIS
+
+                vtkSmartPointer<vtkPolyData> addedPointsHolder = vtkSmartPointer<vtkPolyData>::New();
+                addedPointsHolder->SetPoints(addedPoints);
+                vtkSmartPointer<vtkOpenGLActor> addedActor = vtkSmartPointer<vtkOpenGLActor>::New();
+                addedActor->SetMapper(AllPoints(addedPointsHolder, 1));
+                addedActor->GetProperty()->SetColor(0, 1, 0);
+                renderer->AddActor(addedActor);
+                renderWindow->Render();
+
+                vtkSmartPointer<vtkInteractorStyleTrackballCamera> style = vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New();
+                renderWindowInteractor->SetInteractorStyle(style);
+                renderWindowInteractor->Start();
+#endif
                 
                 for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[0]->GetNumberOfTuples(); ctrlIter++)
                     control_nodes->SetValue(iter->second[0]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
                 for (vtkIdType ctrlIter = 0; ctrlIter < iter->second[1]->GetNumberOfTuples(); ctrlIter++)
                     sel_nodes->SetValue(iter->second[1]->GetValue(ctrlIter), IS_PRIMITIVE_SELECTED);
-
+                
                 // add points to deform from neigboring boxes - for each face neighbor, consider it + all it's neighbors to get a fully enclosed area around current box
        /*         std::vector<vtkOBBNodePtr> neighbors;
                 for (i = 0; i < 6; i++) // for each face neighbor of this boxes
@@ -1370,8 +1481,14 @@ namespace piper
                 start = clock();
 #endif
 #if PIPER_KRIG_BOXES_DEBUGVIS
-                vtkSmartPointer<vtkOpenGLActor> actor = SelectionBox(iter->first);
-               // actor->GetProperty()->SetRepresentationToWireframe();
+                // reset visualization
+                renderer = vtkSmartPointer<vtkRenderer>::New();
+                renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+                renderWindow->AddRenderer(renderer);
+                renderWindowInteractor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+                renderWindowInteractor->SetRenderWindow(renderWindow);
+
+                actor = SelectionBox(iter->first);
                 actor->GetProperty()->SetOpacity(0.1);
                 renderer->AddActor(actor);
                 vtkSmartPointer<vtkPolyData> poi = vtkSmartPointer<vtkPolyData>::New();
@@ -1450,13 +1567,11 @@ namespace piper
         // write the cummulative results
         for (vtkIdType i = 0; i < deformedMesh->GetNumberOfPoints(); i++)
         {
-            if (timesModified->GetValue(i)) // in case of non-zero timesModified, make an average of the new values, otherwise keep the original ones
+            int tMod = timesModified->GetValue(i);
+            if (tMod > 0) // in case of non-zero timesModified, make an average of the new values, otherwise keep the original ones
             {
                 double *point = result->GetPoint(i);
-                deformedMesh->GetPoints()->SetPoint(i,
-                    point[0] / timesModified->GetValue(i),
-                    point[1] / timesModified->GetValue(i),
-                    point[2] / timesModified->GetValue(i));
+                deformedMesh->GetPoints()->SetPoint(i, point[0] / tMod, point[1] / tMod, point[2] / tMod);
             }
         }
 #if PIPER_KRIG_BOXES_DEBUGVIS

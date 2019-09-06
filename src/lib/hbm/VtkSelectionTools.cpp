@@ -381,10 +381,10 @@ namespace piper {
         {
             vector<std::pair<vtkOBBNodePtr, vector<vtkSmartPointer<vtkIntArray>>>> ret;
             vector<vtkSmartPointer<vtkIntArray>> limitIntArrays;
-            for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
+            for (auto & limitRule : pointIndicesAndLimits)
             {
-                if (it->first->GetNumberOfTuples() < it->second) // if there is no need to subdivide the box based on this criteria, store it
-                    limitIntArrays.push_back(it->first);
+                if (limitRule.first->GetNumberOfTuples() < limitRule.second) // if there is no need to subdivide the box based on this criteria, store it
+                    limitIntArrays.push_back(limitRule.first);
             }
             if (limitIntArrays.size() == pointIndicesAndLimits.size()) // if all criteria has been satisfied, return
             {
@@ -409,14 +409,14 @@ namespace piper {
                 secondChildEnpoint[i] = secondChild->Corner[i] + secondChild->Axes[splitAxisAfterReorder][i]; // this is a point in the second half's splitting plane
             }
             // for each limit array and both halves, do the culling
-            for (auto it = pointIndicesAndLimits.begin(); it != pointIndicesAndLimits.end(); it++)
+            for (auto & limitRule : pointIndicesAndLimits)
             {
                 // the first half is the one with the new corner - cull everything that is behind this new corner
                 firstChildPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
-                    (CullPointsByClipPlane(normalReversed, firstChild->Corner, data, (*it).first), (*it).second));
+                    (CullPointsByClipPlane(normalReversed, firstChild->Corner, data, limitRule.first), limitRule.second));
                 // the second half is the one with original corner - cull everything after the endpoint along the main axis
                 secondChildPointsIndc.push_back(std::pair<vtkSmartPointer<vtkIntArray>, int>
-                    (CullPointsByClipPlane(OBB->Axes[0], secondChildEnpoint, data, (*it).first), (*it).second));
+                    (CullPointsByClipPlane(OBB->Axes[0], secondChildEnpoint, data, limitRule.first), limitRule.second));
             }
 
             // recursively subdivide both halves and add the results to the return vector
@@ -442,40 +442,74 @@ namespace piper {
                 secondChild->Axes[1][i] = firstChild->Axes[1][i];
                 secondChild->Axes[2][i] = firstChild->Axes[2][i];
                 secondChild->Corner[i] = parent->Corner[i];
-
+            }
+            // reorganize neighborhood
+            double temp[3], oppCorner[3];
+            double splitAxisSize = vtkMath::Norm(firstChild->Axes[splitAxisIndex]);
+            for (int i = 0; i < 3; i++)
+            {
                 for (int againstOrAlong = 0; againstOrAlong < 2; againstOrAlong++)
                 {
-                    // parent's neighbors now become both child's neighbors - except for the split axis, but that is dealt with below this loop
                     firstChild->faceNeighbors[i * 2 + againstOrAlong].clear();
-                    firstChild->faceNeighbors[i * 2 + againstOrAlong].insert(firstChild->faceNeighbors[i * 2 + againstOrAlong].begin(),
-                        parent->faceNeighbors[i * 2 + againstOrAlong].begin(), parent->faceNeighbors[i * 2 + againstOrAlong].end());
-
                     secondChild->faceNeighbors[i * 2 + againstOrAlong].clear();
-                    secondChild->faceNeighbors[i * 2 + againstOrAlong].insert(secondChild->faceNeighbors[i * 2 + againstOrAlong].begin(),
-                        parent->faceNeighbors[i * 2 + againstOrAlong].begin(), parent->faceNeighbors[i * 2 + againstOrAlong].end());
 
                     // replace the parent box in it's neighbors by the two children
-                    for (vtkOBBNodePtr n : parent->faceNeighbors[i * 2 + againstOrAlong])
+                    for (vtkOBBNodePtr n : parent->faceNeighbors[i * 2 + againstOrAlong]) // for each neighbor in the current direction (i*2+againstOrAlong)
                     {
                         bool done = false;
-                        for (int k = 0; k < 6 && !done; k++)
+                        for (int k = 0; k < 6 && !done; k++) // find the direction of the neighbor in which this node is the neighbor
                         {
                             for (auto iter = n->faceNeighbors[k].begin(); iter != n->faceNeighbors[k].end(); iter++)
                             {
-                                if (*iter == parent)
+                                if (*iter == parent) // we found the current node -> process
                                 {
                                     n->faceNeighbors[k].erase(iter);
-                                    if (i == splitAxisIndex) // if this is a neighbor along the split axis, only one of the children will be adjacent to it
+                                    if (i == splitAxisIndex) // if this is a neighbor along/against the split axis, only one of the children will be adjacent to it
                                     {
                                         if (againstOrAlong == 0) // if the neighbor is along the axis, it will be adjacent to the first child
+                                        {
                                             n->faceNeighbors[k].push_back(firstChild);
+                                            firstChild->faceNeighbors[i * 2 + againstOrAlong].push_back(n);
+                                        }
                                         else
+                                        {
                                             n->faceNeighbors[k].push_back(secondChild);
+                                            secondChild->faceNeighbors[i * 2 + againstOrAlong].push_back(n);
+                                        }
                                     }
-                                    else // if this is not the split axis, both children will be neighbors of that neighbor
+                                    else // if this is not the split axis, we have to compare the span of the boxes - both children can be neighbors, but also only one can be
                                     {
-                                        n->faceNeighbors[k].push_back(firstChild);
-                                        n->faceNeighbors[k].push_back(secondChild);
+                                        // check the distance between the corners of the two maybe-neighbors
+                                        // if it they are closer than the new child is to its endpoint, they are neighbors, otherwise, they are not
+                                        vtkMath::Subtract(n->Corner, firstChild->Corner, temp);
+                                        // must project the distance on the split axis - that is the distance we care about
+                                        double cornerDistance = vtkMath::Dot(temp, firstChild->Axes[splitAxisIndex]) / splitAxisSize;
+                                        // compute the opposite corner of the neighbor
+                                        vtkMath::Add(n->Corner, n->Axes[0], oppCorner);
+                                        vtkMath::Add(oppCorner, n->Axes[1], oppCorner);
+                                        vtkMath::Add(oppCorner, n->Axes[2], oppCorner);
+                                        vtkMath::Subtract(oppCorner, firstChild->Corner, temp);
+                                        double oppCornerDistance = vtkMath::Dot(temp, firstChild->Axes[splitAxisIndex]) / splitAxisSize;
+
+                                        // either the corner of the neighbor must be between the corner of the new child and its end
+                                        // or can be "behind" the new child, but then must be long enough to reach ahead of the corner of the child
+                                        // => the opposite corner must be ahead of the corner of the child (all this projected in the split axis)
+                                        if ((cornerDistance >= 0 && cornerDistance < splitAxisSize)
+                                            || (cornerDistance < 0 && oppCornerDistance > 0))
+                                        {
+                                            n->faceNeighbors[k].push_back(firstChild);
+                                            firstChild->faceNeighbors[i * 2 + againstOrAlong].push_back(n);
+                                        }
+                                        vtkMath::Subtract(n->Corner, secondChild->Corner, temp);
+                                        cornerDistance = vtkMath::Dot(temp, secondChild->Axes[splitAxisIndex]) / splitAxisSize;
+                                        vtkMath::Subtract(oppCorner, secondChild->Corner, temp);
+                                        oppCornerDistance = vtkMath::Dot(temp, secondChild->Axes[splitAxisIndex]) / splitAxisSize;
+                                        if ((cornerDistance >= 0 && cornerDistance < splitAxisSize)
+                                            || (cornerDistance < 0 && oppCornerDistance > 0))
+                                        {
+                                            n->faceNeighbors[k].push_back(secondChild);
+                                            secondChild->faceNeighbors[i * 2 + againstOrAlong].push_back(n);
+                                        }
                                     }
                                     done = true;
                                     break;
