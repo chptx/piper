@@ -47,8 +47,8 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr< MatrixXd > srcCtrlPt, st
     _ctrlPtWeightArray=std::make_shared<ArrayXd>(ArrayXd::Zero(_srcCtrlPt->rows()));
     initCtrlPt();
     _useDrift = useDrift;
-    if (!useDrift)
-        _interpolateDisplacement = true;
+    if (useDrift)
+        _interpolateDisplacement = false;
     else
         _interpolateDisplacement = interpolateDisplacement;
 }
@@ -61,8 +61,8 @@ KrigingDeformation::KrigingDeformation(std::shared_ptr<MatrixXd > srcCtrlPt, std
 {
     initCtrlPt();
     _useDrift = useDrift;
-    if (!useDrift)
-        _interpolateDisplacement = true;
+    if (useDrift)
+        _interpolateDisplacement = false;
     else
         _interpolateDisplacement = interpolateDisplacement;
 }

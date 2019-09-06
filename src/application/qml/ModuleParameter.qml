@@ -561,7 +561,11 @@ Dialog {
                     }
                     Switch {
                         id: param_Kriging_interpDisplacement
-                        onCheckedChanged: { moduleParameter.Kriging_interpolateDisplacement = checked; }
+                        onCheckedChanged: { 
+                            moduleParameter.Kriging_interpolateDisplacement = checked; 
+                            if (checked)
+                                param_Kriging_useDrift.checked = false; // interpolation by displacement requires drift to be off
+                        }
                     }
                     Label {
                         Layout.alignment: Qt.AlignLeft
@@ -570,7 +574,11 @@ Dialog {
                     }
                     Switch {
                         id: param_Kriging_useDrift
-                        onCheckedChanged: { moduleParameter.Kriging_useDrift = checked; }
+                        onCheckedChanged: { 
+                            moduleParameter.Kriging_useDrift = checked; 
+                            if (checked)
+                                param_Kriging_interpDisplacement.checked = false; // cannot use drift with displacement interpolation
+                        }
                     }
                     Label
                     {
