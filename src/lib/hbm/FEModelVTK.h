@@ -241,14 +241,14 @@ namespace piper
             /// The key to the map is the name of the entity, or the string "undefinedEntity" for elements that don't belong to any entity (basically elements selected on the full mesh).
             /// </summary>
             /// <param name="chosenDimension">Only elements of the specified dimension will be appended (1 for lines, 2 for triangles, quads etc., 3 for tetra, hexa etc.).</param>
-            /// <return>IDs of selected elements mapped by the entity they belong to. Elements not belonging to any entity are stored under the name "undefined".</return>
+            /// <return>FE element IDs of selected elements mapped by the entity they belong to. Elements not belonging to any entity are stored under the name "undefined".</return>
             /// <seealso cref="getSelectedElements" />
             std::map<std::string, hbm::VId> getSelectedElementsByEntities(int chosenEleDimension) const;
 
             /// <summary>
-            /// Appends the node IDs of all selected nodes to the provided vector.
+            /// Returns the IDs of all selected nodes to the provided vector.
             /// </summary>
-            /// <return>IDs of selected nodes</param>
+            /// <return>FE node IDs of only selected nodes.</param>
             hbm::VId getSelectedNodes() const;
 			
 			/// <summary>
@@ -327,6 +327,14 @@ namespace piper
             /// <returns>The landmark as a list of node indices that it is made of. NULL if there is no landmark with the specified name.</returns>
             VId *getLandmarkPoints(std::string landmarkName);
 
+            /// <summary>
+            /// Creates a vtk representation of a FEModel's landmarks, obtainable by <see cref="getLandmarkMesh"/>.
+            /// </summary>
+            /// <param name="landmarks">Landmarks to represent.</param>
+            /// <param name="fem">The FEModel corresponding to the landmarks container.</param>
+            /// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
+            /// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
+            /// If set to true, nodes will be extracted.</param>
             void setModelLandmarks(Metadata::LandmarkCont const &landmarks, FEModel& fem, bool resetNodes);
             
             /// <summary>
@@ -378,7 +386,7 @@ namespace piper
 			/// <param name="name">The name of the genericMetadata.</param>
 			/// <returns>The genericMetadata as a vtkUnstructuredGrid. Note that the "points" of this genericMetadata (that you can get through getPoints) are
 			/// ALL the nodes of the mesh. To get indices of only the nodes this genericMetadata is made of, use "getGenericMetadataNodes".
-			/// If there is no such genericMetadata present, returns NULL.</returns>
+			/// If there is no such genericMetadata present, returns nullptr.</returns>
 			vtkSmartPointer<vtkUnstructuredGrid> getGenericMetadata(std::string name);
 
 			/// <summary>
@@ -403,13 +411,14 @@ namespace piper
 
 			/// <summary>
 			/// Converts a single selected genericMetadata of one FEModel to a vtk representation.
+            /// The mesh is then retrieavable via getGenericMetadata(genericMetadata.name()).
 			/// </summary>
-			/// <param name="genericMetadata">The genericMetadata to be convert.</param>
+			/// <param name="genericMetadata">The genericMetadata to be converted.</param>
 			/// <param name="m_fem">The model that has all the genericMetadatas.</param>
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			vtkSmartPointer<vtkUnstructuredGrid> addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
+			void addGenericMetadataMesh(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
 			
         protected:
             vtkSmartPointer<vtkUnstructuredGrid> m_mesh;
@@ -440,9 +449,7 @@ namespace piper
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			vtkSmartPointer<vtkUnstructuredGrid> addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
-
-
+			void addEntityMeshInternal(Entity entity, FEModel& m_fem, bool resetNodes);
 
             /// <summary>
             /// Mark the specified landmark. This is used mainly by visualization - only active landmarks are visualized.
@@ -469,7 +476,7 @@ namespace piper
 			/// <param name="resetNodes">If set to <c>false</c>, it will assume that nodes were already extracted
 			/// before (using any of the set*** methods) and that these points should be used for this femodel so there is no need to extract them again.
 			/// If set to true, nodes will be extracted.</param>
-			vtkSmartPointer<vtkUnstructuredGrid> addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
+			void addGenericMetadataMeshInternal(GenericMetadata genericMetadata, FEModel& m_fem, bool resetNodes);
         };
 
     }

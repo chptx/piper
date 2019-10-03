@@ -496,15 +496,13 @@ namespace piper {
 			}
 
 			// Creating new genericMetdata actor
-			vtkSmartPointer<vtkUnstructuredGrid> mesh = m_fvtk->addGenericMetadataMesh(object, m_fem, false);
+			m_fvtk->addGenericMetadataMesh(object, m_fem, false);
+            vtkSmartPointer<vtkUnstructuredGrid> mesh = m_fvtk->getGenericMetadata(object.name());
 			Context::instance().display().AddVtkPointSet(mesh, name, true, DISPLAY_MODE::GENERICMETADATA, true, true);
 			Context::instance().display().SetObjectColor(name, vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), vtkMath::Random(.4, 1.0), 0.8);
 			if (!Context::instance().display().IsDisplayModeActive(DISPLAY_MODE::GENERICMETADATA))
-			{
 				Context::instance().display().ActivateDisplayMode(DISPLAY_MODE::GENERICMETADATA);
-			}
 			Context::instance().display().Refresh(false);
-			Context::instance().display().RemoveNonpersistentActors();
 
 			emit Context::instance().metadataChanged();
 			new_genericmetadatas.push_back(name);
