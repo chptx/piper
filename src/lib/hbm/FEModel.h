@@ -345,7 +345,7 @@ namespace piper {
 			*/
 			void readModelMetadata(const std::string& filemetadata);
 			// ------------- Interface -------------
-			virtual void convMeshDef(std::map<Id, Id>& map_id);
+			virtual void convMeshDef(std::unordered_map<Id, Id>& map_id);
 			/// clear the model: nodes, elements,...
 			void clear();
 
@@ -543,7 +543,9 @@ namespace piper {
 
 			bool m_isFEmodel; // flag: true = femodel generated from FE file parsing
 
-			std::map< Id, Id> m_map_restorenid;
+            // maps for switching between 0-based indexing of nodes and FE Node IDs
+			std::unordered_map< Id, Id> m_map_restorenid; // key == Index, val == node ID
+            std::unordered_map< Id, Id> m_map_restoreindex; // val == node ID, key == Index
 
 			/// container for group of node components
 			ContGroupNodes m_gnodes;

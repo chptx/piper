@@ -39,7 +39,7 @@
 #	define HBM_EXPORT
 #endif
 
-#include<map>
+#include<unordered_map>
 #include<iostream>
 
 #include "IdGenerator.h"
@@ -49,7 +49,7 @@ namespace piper {
 
 		class IBase {
 		public:
-			virtual void convId( std::map<Id,Id>& map_id)=0;
+			virtual void convId(std::unordered_map<Id,Id> const& map_id)=0;
 		};
 
 		template< typename Tdef, typename Tid>
@@ -65,7 +65,7 @@ namespace piper {
 			~MeshComponent();
 
 			// ------------- interface --------------
-            virtual void convId( std::map<Id,Id>& map_id) {}
+            virtual void convId(std::unordered_map<Id,Id> const& map_id) {}
 			// ------------- uitilities Id --------------
             const Id& getId() const {return m_id;}
 			Id& getId() {return m_id;};

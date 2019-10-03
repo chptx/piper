@@ -44,8 +44,8 @@ namespace piper {
 		Node::Node(const Id& nid): MeshComponent< Coord, Node>( nid) {};
 
 
-		void Node::convId( std::map<Id,Id>& map_id) {
-			m_id = map_id[m_id];
+        void Node::convId(std::unordered_map<Id,Id> const& map_id) {
+			m_id = map_id.at(m_id);
 		}
 
 		double& Node::getCoordX() {

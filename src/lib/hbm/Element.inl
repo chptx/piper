@@ -37,10 +37,10 @@ namespace piper {
 		typename Element<T>::ElmentOrderCont Element<T>::m_order;
 
 		template< typename T>
-		void Element<T>::convId( std::map<Id,Id>& map_id) {
-			for (size_t n=0; n<this->size(); n++) {
-				this->m_def[n] = map_id[this->m_def[n]];
-			}
+        void Element<T>::convId(std::unordered_map<Id,Id> const& map_id) {
+            size_t s = m_def.size();
+			for (size_t n = 0; n < s; n++)
+				m_def[n] = map_id.at(m_def[n]);
 		}
 
 		template< typename T>

@@ -33,7 +33,7 @@
 
 #include <string>
 #include <assert.h>
-
+#include <map>
 
 namespace piper {
 	namespace hbm {
@@ -55,7 +55,7 @@ namespace piper {
 
 			//Element(const ElementType& type, const Id& eid, const ElemDef& elemdef);
 			// ------------- interface --------------
-			virtual void convId( std::map<Id,Id>& map_id);
+            virtual void convId(std::unordered_map<Id,Id> const& map_id);
 
 			// ------------- utilities --------------
             const ElementType& getType() const {return m_type;}

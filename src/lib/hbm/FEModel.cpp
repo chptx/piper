@@ -109,27 +109,30 @@ namespace piper {
 			if (!m_meshdefstate->getMeshDefState() == MeshDefType::NID) {
 				convMeshDef(m_map_restorenid);
 				m_meshdefstate = &m_meshdefnid;
-				m_map_restorenid.clear();
 				return true;
 			}
 			return false;
 		}
 
 		bool FEModel::setMeshDef_INDEX() {
-			if (!m_meshdefstate->getMeshDefState() == MeshDefType::INDEX) {
-				vector< Id> vnid = getListNid();
-				// define map old value->new value
-				map< Id, Id> vmapnid;
-				// define map new value->old value
-				m_map_restorenid.clear();
-				int count = 0;
-				vector< Id>::const_iterator it;
-				for (it = vnid.begin(); it != vnid.end(); ++it) {
-					vmapnid.insert(pair<Id, Id>(*it, count));
-					m_map_restorenid.insert(pair<Id, Id>(count, *it));
-					count++;
-				}
-				convMeshDef(vmapnid);
+			if (!m_meshdefstate->getMeshDefState() == MeshDefType::INDEX) 
+            {
+                auto& curNodes = *m_nodes.getActive();
+                // in case some node was added or deleted since last call to this method, re-build the index-nid maps
+                if (m_map_restorenid.size() != curNodes.size())
+                {
+                    m_map_restorenid.clear();
+                    m_map_restoreindex.clear();
+                    Id count = 0;
+                    for (auto & node : curNodes)
+                    {
+                        Id nid = node->getId();
+                        m_map_restoreindex[nid] = count;
+                        m_map_restorenid[count] = nid;
+                        count++;
+                    }
+                }
+                convMeshDef(m_map_restoreindex);
 				m_meshdefstate = &m_meshdefindex;
 				return true;
 			}
@@ -151,13 +154,25 @@ namespace piper {
 
 
 
-		void FEModel::convMeshDef(map<Id, Id>& map_id) {
-			m_gnodes.convId(map_id);
-			m_nodes.getActive()->convId(map_id);
-			m_elem1D.convId(map_id);
-			m_elem2D.convId(map_id);
-			m_elem3D.convId(map_id);
-			m_frames.convId(map_id);
+		void FEModel::convMeshDef(unordered_map<Id, Id>& map_id) {
+            // this ID conversion is quite slow for large models and this method is the bottleneck
+            // -> the parallelization here pays off and should be save since each node-defined entity should have its own
+            // vector of nodeIDs that define it -> no resource sharing
+            #pragma omp parallel sections
+            {
+                #pragma omp section
+                { m_gnodes.convId(map_id); }
+                #pragma omp section
+                { m_nodes.getActive()->convId(map_id); }
+                #pragma omp section
+                { m_elem1D.convId(map_id); }
+                #pragma omp section
+                {m_elem2D.convId(map_id); }
+                #pragma omp section
+                { m_elem3D.convId(map_id); }
+                #pragma omp section
+                { m_frames.convId(map_id); }
+            }
 		}
 
 		void FEModel::clear() {

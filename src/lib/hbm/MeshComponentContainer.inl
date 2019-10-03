@@ -110,7 +110,7 @@ namespace piper {
             std::fill(toDelete, toDelete + size, false);
             for (Id cur : vid)
                 toDelete[cur] = true;
-            // for reasons yet unknown, Vector_container's erase takes a huge amount of time
+            // Vector_container's erase takes a huge amount of time
             // instead we insert the entries we want to keep to a temporary vector and then clear the original one and reinsert them from the temp
             // -> about 60x faster in my experiments...still not great though
             Vector_container newContainer;
@@ -152,7 +152,7 @@ namespace piper {
             if (it != container.end() && (*it)->getId() == id) {
                 return (*it);
 			}
-			else return NULL;
+			else return nullptr;
 		}
 
 		template< typename Tcomponent>
@@ -190,9 +190,9 @@ namespace piper {
 		}
 
 		template< typename Tcomponent>
-		void MeshComponentContainer< Tcomponent>::convId( std::map<Id,Id>& map_id) {
+        void MeshComponentContainer< Tcomponent>::convId(std::unordered_map<Id,Id> const& map_id) {
 			for (iterator it=begin(); it!=end(); ++it) {
-				(*it)->convId( map_id);
+				(*it)->convId(map_id);
 			}	
 			update();
 		}
@@ -205,10 +205,6 @@ namespace piper {
 			if (it != container.end() && (*it)->getId() == id)
 				return true;
 			else return false;
-			//if (it==container.end())
-			//	return false;
-			//else 
-			//	return true;
 		}
 
 

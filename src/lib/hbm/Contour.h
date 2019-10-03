@@ -38,6 +38,7 @@
 #endif
 
 #include "Node.h"
+#include <map>
 
 namespace piper {
 	namespace hbm {

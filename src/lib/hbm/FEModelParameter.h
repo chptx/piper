@@ -41,6 +41,7 @@
 #include "tinyxml/tinyxml2.h"
 
 #include <string>
+#include <map>
 
 namespace piper {
 	namespace hbm {
@@ -66,7 +67,7 @@ namespace piper {
 			void serializeXml(tinyxml2::XMLElement* element) const; 
 			
 			// ------------- interface --------------
-            virtual void convId( std::map<Id,Id>& map_id) {}
+            virtual void convId(std::unordered_map<Id,Id> const& map_id) {}
 
 
 		protected:

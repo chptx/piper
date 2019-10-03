@@ -52,7 +52,7 @@ namespace piper {
             // ------------- destructor --------------
             virtual ~MeshComponentContainer() ;
             // ------------- interface --------------
-            virtual void convId(std::map<Id, Id>& map_id);
+            virtual void convId(std::unordered_map<Id,Id> const& map_id);
             // like the copy constructor, but allows to use the same, already initialized pointer
             void makeCopy(const MeshComponentContainer& other);
 

@@ -38,6 +38,7 @@
 #endif
 
 #include <array>
+#include <map>
 
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
@@ -191,7 +192,7 @@ namespace piper {
 			void register_frameinfo(std::vector<Id>);
 
 			// ------------- interface --------------
-			void convId( std::map<Id,Id>& map_id);
+			void convId(std::unordered_map<Id,Id> const& map_id);
 
 
 

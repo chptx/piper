@@ -61,7 +61,7 @@ namespace piper {
 
 
 			// ------------- interface --------------
-			HBM_EXPORT virtual void convId( std::map<Id,Id>& map_id);
+            HBM_EXPORT virtual void convId(std::unordered_map<Id,Id> const& map_id);
 			// ------------- utlities --------------
 			HBM_EXPORT double& getCoordX();
 			HBM_EXPORT double& getCoordY();

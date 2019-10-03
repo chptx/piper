@@ -54,10 +54,12 @@ namespace piper {
             for (vector<shared_ptr<Node>>::iterator it = vnode.begin(); it != vnode.end(); ++it) {
                 mesh->getNodes().setEntity((*it));
 			}
+            mesh->m_map_restorenid.clear(); // invalidate the restorenid map to mark that it has to be rebuilt next time it is needed
 		}
 
 		void MeshDefNID::delNode(FEModel* mesh, const vector<Id>& vnid) {
             mesh->getNodes().delEntities(vnid);
+            mesh->m_map_restorenid.clear(); // invalidate the restorenid map to mark that it has to be rebuilt next time it is needed
 		}
 
 		void MeshDefNID::updateMeshDef(FEModel* mesh) {
@@ -71,8 +73,7 @@ namespace piper {
 
 		VId MeshDefINDEX::getListNid(const FEModel* mesh) {
 			VId vnid;
-			std::map< Id, Id>::const_iterator it;
-			for(it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); ++it) {
+			for(auto it = mesh->m_map_restorenid.begin(); it != mesh->m_map_restorenid.end(); ++it) {
 				vnid.push_back(it->second);
 			}
 			return vnid;

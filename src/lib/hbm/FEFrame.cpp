@@ -44,9 +44,9 @@ namespace piper {
 
         FEFrame::FEFrame(const Id& nid) : MeshComponentIdName< VId, FEFrame>(nid) {};
 
-		void FEFrame::convId( std::map<Id,Id>& map_id) {
+		void FEFrame::convId(std::unordered_map<Id,Id> const& map_id) {
 			for (size_t n=0; n<size(); n++) {
-				m_def[n] = map_id[m_def[n]];
+				m_def[n] = map_id.at(m_def[n]);
 			}
 		}
 
