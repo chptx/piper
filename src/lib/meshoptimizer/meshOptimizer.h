@@ -394,11 +394,6 @@ namespace piper {
                 adjacencies.clear();
             };
 
-
-
-
-
-
             /**\brief Set the value returned by vertices_get_fixed_flag for all vertices */
             void set_all_fixed_flags(bool value, Mesquite2::MsqError& err);
 

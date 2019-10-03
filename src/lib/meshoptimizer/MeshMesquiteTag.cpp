@@ -46,8 +46,7 @@ namespace piper {
 
         void MeshMesquiteTag::clear()
         {
-            for (std::vector<TagData*>::iterator iter = tagList.begin();
-                iter != tagList.end(); ++iter)
+            for (std::vector<TagData*>::iterator iter = tagList.begin(); iter != tagList.end(); ++iter)
                 if (*iter)
                     delete *iter;
 
@@ -139,7 +138,7 @@ namespace piper {
             }
 
             delete tagList[tag_index];
-            tagList[tag_index] = 0;
+            tagList[tag_index] = nullptr;
         }
 
         size_t MeshMesquiteTag::handle(const std::string& name, MsqError& err) const
@@ -238,7 +237,6 @@ namespace piper {
             TagData* tag = tagList[tag_index];
 
             char* iter = (char*)values;
-            const char* data = (const char*)tag->elementData;
 
             for (size_t i = 0; i < num_indices; ++i)
             {
@@ -255,7 +253,7 @@ namespace piper {
                 }
                 else
                 {
-                    ptr = data + index * tag->desc.size;
+                    ptr = static_cast<char *>(tag->elementData) + index * tag->desc.size;
                 }
 
                 memcpy(iter, ptr, tag->desc.size);
@@ -335,7 +333,6 @@ namespace piper {
             TagData* tag = tagList[tag_index];
 
             char* iter = (char*)values;
-            const char* data = (const char*)tag->vertexData;
 
             for (size_t i = 0; i < num_indices; ++i)
             {
@@ -352,7 +349,7 @@ namespace piper {
                 }
                 else
                 {
-                    ptr = data + index * tag->desc.size;
+                    ptr = static_cast<char *>(tag->vertexData) + index * tag->desc.size;
                 }
 
                 memcpy(iter, ptr, tag->desc.size);
@@ -374,14 +371,11 @@ namespace piper {
 
             TagData* tag = tagList[tag_index];
 
-            char* iter = (char*)values;
-            const char* data = (const char*)tag->vertexData;
+            char* data = static_cast<char*>(tag->vertexData);
 
-            for (size_t i = 0; i < num_indices; ++i)
+            for (size_t i = 0; i < num_indices; ++i, data += tag->desc.size)
             {
-                const void* ptr;
-                ptr = data + i * tag->desc.size;
-                if (strcmp((char*)ptr, iter) == 0) {
+                if (strcmp(data, static_cast<const char*>(values)) == 0) {
                     index = i;
                     return true;
                 }
@@ -403,14 +397,11 @@ namespace piper {
 
             TagData* tag = tagList[tag_index];
 
-            char* iter = (char*)values;
-            const char* data = (const char*)tag->elementData;
+            char* data = static_cast<char*>(tag->elementData);
 
-            for (size_t i = 0; i < num_indices; ++i)
+            for (size_t i = 0; i < num_indices; ++i, data += tag->desc.size)
             {
-                const void* ptr;
-                ptr = data + i * tag->desc.size;
-                if (strcmp((char*)ptr, iter) == 0) {
+                if (strcmp(data, static_cast<const char*>(values)) == 0) {
                     index = i;
                     return true;
                 }
@@ -447,24 +438,27 @@ namespace piper {
 
         MeshMesquiteTag::TagIterator MeshMesquiteTag::tag_begin()
         {
+            auto listSize = tagList.size();
             size_t index = 0;
-            while (index < tagList.size() && tagList[index] == NULL)
+            while (index < listSize && tagList[index] == nullptr)
                 ++index;
             return TagIterator(this, index);
         }
 
         MeshMesquiteTag::TagIterator MeshMesquiteTag::TagIterator::operator++()
         {
+            auto listSize = tags->tagList.size();
             ++index;
-            while (index < tags->tagList.size() && NULL == tags->tagList[index])
+            while (index < listSize && nullptr == tags->tagList[index])
                 ++index;
             return TagIterator(tags, index);
         }
 
         MeshMesquiteTag::TagIterator MeshMesquiteTag::TagIterator::operator--()
         {
+            auto listSize = tags->tagList.size();
             --index;
-            while (index < tags->tagList.size() && NULL == tags->tagList[index])
+            while (index < listSize && nullptr == tags->tagList[index])
                 --index;
             return TagIterator(tags, index);
         }
@@ -472,8 +466,9 @@ namespace piper {
         MeshMesquiteTag::TagIterator MeshMesquiteTag::TagIterator::operator++(int)
         {
             size_t old = index;
+            auto listSize = tags->tagList.size();
             ++index;
-            while (index < tags->tagList.size() && NULL == tags->tagList[index])
+            while (index < listSize && nullptr == tags->tagList[index])
                 ++index;
             return TagIterator(tags, old);
         }
@@ -481,8 +476,9 @@ namespace piper {
         MeshMesquiteTag::TagIterator MeshMesquiteTag::TagIterator::operator--(int)
         {
             size_t old = index;
+            auto listSize = tags->tagList.size();
             --index;
-            while (index < tags->tagList.size() && NULL == tags->tagList[index])
+            while (index < listSize && nullptr == tags->tagList[index])
                 --index;
             return TagIterator(tags, old);
         }

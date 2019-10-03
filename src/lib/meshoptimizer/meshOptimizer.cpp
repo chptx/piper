@@ -443,10 +443,10 @@ namespace piper {
 			smoother->SetInputData(mesh);
 			smoother->SetRelaxationFactor(0.1);
 			smoother->SetNumberOfIterations(50);
-			smoother->Update();			
+			smoother->Update();
 			// copy new vertex positions from the output object back to the original mesh
-			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
-				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+            // do deep copy, not shallow - other things might depend on the address of the points array of mesh, so don't change it
+            mesh->GetPoints()->GetData()->DeepCopy(smoother->GetOutput()->GetPoints()->GetData());
 			smoother->Delete();
 		}
 
@@ -460,10 +460,10 @@ namespace piper {
 			smoother->SetInputData(mesh);
 			smoother->SetNumberOfIterations(numberOfIterations);
             smoother->SetPassBand(passBandValue);
-			smoother->Update();
+            smoother->Update();
 			// copy new vertex positions from the output object back to the original mesh
-			for (int i = 0; i < mesh->GetNumberOfPoints(); i++)
-				mesh->GetPoints()->SetPoint(i, smoother->GetOutput()->GetPoint(i));
+            // do deep copy, not shallow - other things might depend on the address of the points array of mesh, so don't change it
+            mesh->GetPoints()->GetData()->DeepCopy(smoother->GetOutput()->GetPoints()->GetData());
 			smoother->Delete();
 		}
 
@@ -526,7 +526,8 @@ namespace piper {
         }
 
         void meshOptimizer::set_all_fixed_flags(bool value, Mesquite2::MsqError& err) {
-            for (size_t i = 0; i < max_vertex_index(); ++i) {
+            auto maxIndex = max_vertex_index();
+            for (size_t i = 0; i < maxIndex; ++i) {
                 if (is_vertex_valid(i)) {
                     flag_fixed_vertices[i] = value; MSQ_ERRRTN(err);
                 }
@@ -574,7 +575,8 @@ namespace piper {
         void meshOptimizer::set_skin_flags(bool corner_fixed_flag, Mesquite2::MsqError& err) {
             // For each element, for each side of that element, check for
             // an adjacent element.
-            for (size_t i = 0; i < max_element_index(); ++i) {
+            auto maxIndex = max_element_index();
+            for (size_t i = 0; i < maxIndex; ++i) {
                 if (!is_element_valid(i))
                     continue;
 
@@ -669,8 +671,9 @@ namespace piper {
 
         void meshOptimizerVertIter::operator++()
         {
+            auto maxIndex = mesh->max_vertex_index();
             ++index;
-            while (index < mesh->max_vertex_index() &&
+            while (index < maxIndex &&
                 (!mesh->is_vertex_valid(index) ||
                 !mesh->is_corner_node(index)))
                 ++index;
@@ -700,8 +703,9 @@ namespace piper {
 
         void meshOptimizerElemIter::operator++()
         {
+            auto maxIndex = mesh->max_element_index();
             ++index;
-            while (index < mesh->max_element_index() && !mesh->is_element_valid(index))
+            while (index < maxIndex && !mesh->is_element_valid(index))
                 ++index;
         }
 
@@ -840,7 +844,7 @@ namespace piper {
             }
             //std::cout << "nb fixed nodes : " << count1 << std::endl;
 
-            // get vexterx handle for node skin id
+            // get vertex handle for node skin id
             int count = 0;
             Mesquite2::TagHandle tag_nid = tag_get("nid", err);
             std::vector<Mesquite2::Mesh::VertexHandle> vertexH;

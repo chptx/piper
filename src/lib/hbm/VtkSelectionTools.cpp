@@ -198,24 +198,27 @@ namespace piper {
                 vtkOBBTree::ComputeOBB(points, parent->Corner, parent->Axes[0], parent->Axes[1], parent->Axes[2], size);
                 // attempt split along any axes
                 double secondChildEnpoint[3];
+                vtkIdType nPoints = points->GetNumberOfPoints();
+                double currPoint[3];
+                double currPointToPlanePoint[3];
+                // get point IDs in both halves of the split box
+                vtkSmartPointer<vtkPoints> firstChildPoints = vtkSmartPointer<vtkPoints>::New();
+                firstChildPoints->Initialize();
+                vtkSmartPointer<vtkPoints> secondChildPoints = vtkSmartPointer<vtkPoints>::New();
+                secondChildPoints->Initialize();
                 for (int i = 0; i < 3; i++)
                 {
                     for (int j = 0; j < 3; j++)
                         secondChildEnpoint[j] = parent->Corner[j] + parent->Axes[i][j] * 0.5; // this is a point in the second half's splitting plane - 0.5 = exactly in half
 
-                    // get point IDs in both halves of the split box
-                    vtkSmartPointer<vtkPoints> firstChildPoints = vtkSmartPointer<vtkPoints>::New();
-                    vtkSmartPointer<vtkPoints> secondChildPoints = vtkSmartPointer<vtkPoints>::New();
-                    firstChildPoints->Initialize();
-                    secondChildPoints->Initialize();
+                    firstChildPoints->Reset();
+                    secondChildPoints->Reset();
                     // look for the points that are closest to the splitting plane from each side
                     double closestNegativeDist = VTK_DOUBLE_MAX, closestPositiveDist = VTK_DOUBLE_MAX;
                     vtkIdType closestNegID = 0, closestPosID = 0;
-                    double currPoint[3];
-                    double currPointToPlanePoint[3];
                     double normal[3] = { parent->Axes[i][0], parent->Axes[i][1], parent->Axes[i][2] };
                     vtkMath::Normalize(normal);
-                    for (vtkIdType j = 0; j < points->GetNumberOfPoints(); j++)
+                    for (vtkIdType j = 0; j < nPoints; j++)
                     {
                         // check the direction it has in regard to the plane
                         points->GetPoint(j, currPoint);
@@ -327,13 +330,12 @@ namespace piper {
         vector<vtkOBBNodePtr> vtkSelectionTools::GenerateOBBs(vector<vtkSmartPointer<vtkUnstructuredGrid>> meshes,
             bool mergeOverlapping)
         {
-            int k = 0;
             double size[3];
             vector<vtkOBBNodePtr> OBBNodes;
-            for (auto it = meshes.begin(); it != meshes.end(); it++, k++)
+            for (auto &mesh : meshes)
             {
                 vtkOBBNodePtr node = std::make_shared<vtkOBBNodeWNeighbors>();
-                vtkOBBTree::ComputeOBB((*it)->GetPoints(), node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
+                vtkOBBTree::ComputeOBB(mesh->GetPoints(), node->Corner, node->Axes[0], node->Axes[1], node->Axes[2], size);
 
                 OBBNodes.push_back(node); // pointer to the thirst item = pointer to the beggining of the array
             }
@@ -352,11 +354,12 @@ namespace piper {
             // merge overlapping bounding boxes					
             vtkSmartPointer<vtkOBBTree> tree = vtkSmartPointer<vtkOBBTree>::New();
             double size[3]; // not used
-            for (int i = 0; i < OBBNodes.size(); i++) // for each OBB
+            auto nOBBs = OBBNodes.size();
+            for (size_t i = 0; i < nOBBs; i++) // for each OBB
             {
                 vtkOBBNode *node1 = OBBNodes[i].get();
 
-                for (int k = i + 1; k < OBBNodes.size(); k++) // test against each other OBB for intersection
+                for (size_t k = i + 1; k < nOBBs; k++) // test against each other OBB for intersection
                 {
                     vtkOBBNode *node2 = OBBNodes[k].get();
                     if (!tree->DisjointOBBNodes(node1, node2, 0)) // if they are not disjoint (returns 0 if they are overlapping)
@@ -556,7 +559,7 @@ namespace piper {
 
         vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet *data, bool reset)
         {
-            if (!data) return NULL;
+            if (!data) return nullptr;
             vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(data->GetCellData()->GetArray(SELECTED_PRIMITIVES));
             if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not have anything selected, initialize the selection array
             {
@@ -573,7 +576,7 @@ namespace piper {
 
         vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainSelectionArrayPoints(vtkPointSet *data, bool reset)
         {
-            if (!data) return NULL;
+            if (!data) return nullptr;
             vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_PRIMITIVES));
             if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not have anything selected, or is wrong size initialize the selection array
             {
@@ -590,7 +593,7 @@ namespace piper {
 
         vtkSmartPointer<vtkIntArray> vtkSelectionTools::ObtainCellPixelHitArray(vtkPointSet *data, bool reset)
         {
-            if (!data) return NULL;
+            if (!data) return nullptr;
             vtkSmartPointer<vtkIntArray> sel_prim = vtkIntArray::SafeDownCast(data->GetCellData()->GetArray(HIT_PIXEL_COUNT));
             if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfCells()) // if it does not have anything selected, initialize the selection array
             {
@@ -607,7 +610,7 @@ namespace piper {
 
         vtkSmartPointer<vtkBitArray> vtkSelectionTools::ObtainArrayHighlightedGroupOfPoints(vtkPointSet *data, bool reset)
         {
-            if (!data) return NULL;
+            if (!data) return nullptr;
             vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(data->GetPointData()->GetArray(SELECTED_POINT_GROUPS));
             if (!sel_prim || sel_prim->GetNumberOfTuples() != data->GetNumberOfPoints()) // if it does not have anything selected, initialize the selection array
             {
@@ -675,16 +678,18 @@ namespace piper {
                         needToCheckEdges->SetNumberOfComponents(1);
                         double currPoint[3];
                         double currPointToPlanePoint[3];
-                        for (int i = 0; i < ret->GetNumberOfTuples(); i++) // for each remaining cell
+                        vtkIdType nCells = ret->GetNumberOfTuples();
+                        for (vtkIdType i = 0; i < nCells; i++) // for each remaining cell
                         {
-                            vtkCell *currCell = data->GetCell(ret->GetValue(i));
-                            int j = 0;
-                            for (; j < currCell->GetNumberOfPoints(); j++) // for each point of that cell
+                            vtkIdList *currCellPoints = data->GetCell(ret->GetValue(i))->GetPointIds();
+                            vtkIdType nCurrCellPoints = currCellPoints->GetNumberOfIds();
+                            vtkIdType j = 0;
+                            for (; j < nCurrCellPoints; j++) // for each point of that cell
                             {
                                 int k = 0;
                                 for (; k < 6; k++) // for each plane
                                 {
-                                    data->GetPoint(currCell->GetPointId(j), currPoint);
+                                    data->GetPoint(currCellPoints->GetId(j), currPoint);
                                     vtkMath::Subtract(currPoint, planePoints[k], currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
                                     // if the angle between the normal and point-to-plane vector is lower than 90 deg (cos > 0), the point is outside
                                     if (vtkMath::Dot(currPointToPlanePoint, planeNormals[k]) > 0)
@@ -696,16 +701,18 @@ namespace piper {
                                     break;
                                 }
                             }
-                            if (j == currCell->GetNumberOfPoints()) // all points have been checked without breaking -> none of them is inside the box, have to run the next test for this cell
+                            if (j == nCurrCellPoints) // all points have been checked without breaking -> none of them is inside the box, have to run the next test for this cell
                                 needToCheckEdges->InsertNextValue(ret->GetValue(i));
                         }
                         // lastly, for the remaining cells, check if their edges cross at least one wall of the box, if they dont, cull them
                         // create polygonal representation of the walls of the box
                         vtkSmartPointer<vtkPolyData> OBBpoly = OBB->GenerateAsPolydata();
-                        for (int i = 0; i < needToCheckEdges->GetNumberOfTuples(); i++)
+                        vtkIdType nNeedToCheck = needToCheckEdges->GetNumberOfTuples();
+                        for (vtkIdType i = 0; i < nNeedToCheck; i++)
                         {
-                            if (intersectsCellEdgesWithOBB(data, needToCheckEdges->GetValue(i), OBBpoly))
-                                isDefinetelyInside->InsertNextValue(needToCheckEdges->GetValue(i));
+                            int val = needToCheckEdges->GetValue(i);
+                            if (intersectsCellEdgesWithOBB(data, val, OBBpoly))
+                                isDefinetelyInside->InsertNextValue(val);
                         }
                         // finally, mark the selected cells
                         markCellsAsSelected(data, isDefinetelyInside);
@@ -742,8 +749,8 @@ namespace piper {
             double currPoint[3];
             double currPointToPlanePoint[3];
             bool isMaskOff = clipMask == 0;
-            int size = isMaskOff ? data->GetNumberOfPoints() : clipMask->GetNumberOfTuples();
-            for (int i = 0; i < size; i++) // for each point
+            vtkIdType size = isMaskOff ? data->GetNumberOfPoints() : clipMask->GetNumberOfTuples();
+            for (vtkIdType i = 0; i < size; i++) // for each point
             {
                 // check the direction it has in regard to the plane
                 int currPointID = isMaskOff ? i : clipMask->GetValue(i);// I assume the compiler will optimize this to not check it in every iteration, otherwise two different loops might be better
@@ -764,14 +771,15 @@ namespace piper {
             double currPoint[3];
             double currPointToPlanePoint[3];
             bool isMaskOff = clipMask == 0;
-            int size = isMaskOff ? data->GetNumberOfCells() : (clipMask->GetNumberOfTuples());
-            for (int i = 0; i < size; i++) // for each cell
+            vtkIdType size = isMaskOff ? data->GetNumberOfCells() : (clipMask->GetNumberOfTuples());
+            for (vtkIdType i = 0; i < size; i++) // for each cell
             {
                 int currCellID = isMaskOff ? i : clipMask->GetValue(i);
-                vtkCell *currCell = data->GetCell(currCellID);
-                for (int j = 0; j < currCell->GetNumberOfPoints(); j++) // for each point of the cell
+                vtkIdList *currCellPoints = data->GetCell(currCellID)->GetPointIds();
+                vtkIdType nCellPoints = currCellPoints->GetNumberOfIds();
+                for (vtkIdType j = 0; j < nCellPoints; j++) // for each point of the cell
                 {
-                    data->GetPoint(currCell->GetPointId(j), currPoint);
+                    data->GetPoint(currCellPoints->GetId(j), currPoint);
                     // check the direction it has in regard to the plane
                     vtkMath::Subtract(currPoint, pointInPlane, currPointToPlanePoint); // currPointToPlanePoint = currPoint - pointInPlane
                     // if the angle between the normal and point-to-plane vector is higher than 90 deg (cos < 0),
@@ -790,14 +798,17 @@ namespace piper {
         {
             vtkSmartPointer<vtkBitArray> sel_cells = ObtainSelectionArrayCells(data, false);
             vtkSmartPointer<vtkBitArray> sel_points = ObtainSelectionArrayPoints(data, false);
-            for (int i = 0; i < sel_cells->GetNumberOfTuples(); i++) // for each cell
+            int selVal = inverse ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+            vtkIdType nCells = sel_cells->GetNumberOfTuples();
+            for (vtkIdType i = 0; i < nCells; i++) // for each cell
             {
                 if (sel_cells->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it is selected
                 {
                     vtkCell *curCell = data->GetCell(i);
                     vtkIdList *points = curCell->GetPointIds();
-                    for (int j = 0; j < points->GetNumberOfIds(); j++) // for each point, select the point
-                        sel_points->SetValue(points->GetId(j), inverse ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                    vtkIdType nPoints = points->GetNumberOfIds();
+                    for (vtkIdType j = 0; j < nPoints; j++) // for each point, select the point
+                        sel_points->SetValue(points->GetId(j), selVal);
                 }
             }
             sel_points->Modified();
@@ -809,14 +820,15 @@ namespace piper {
             vtkSmartPointer<vtkBitArray> sel_cells = ObtainSelectionArrayCells(data, false);
             vtkSmartPointer<vtkBitArray> sel_points = ObtainSelectionArrayPoints(data, false);
             vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
-            for (int i = 0; i < sel_points->GetNumberOfTuples(); i++) // for each point
+            vtkIdType nPoints = sel_points->GetNumberOfTuples();
+            for (vtkIdType i = 0; i < nPoints; i++) // for each point
             {
                 if (sel_points->GetValue(i) == IS_PRIMITIVE_SELECTED)
                 {                    
-                    data->GetPointCells(i, cellIds);
-                    for (int j = 0; j < cellIds->GetNumberOfIds(); j++)
+                    data->GetPointCells(i, cellIds); // GetPointsCells resets the cellIds list, no need to do it ourselves
+                    vtkIdType nCells = cellIds->GetNumberOfIds();
+                    for (vtkIdType j = 0; j < nCells; j++)
                         sel_cells->SetValue(cellIds->GetId(j), IS_PRIMITIVE_SELECTED);
-                    cellIds->Reset();
                 }
             }
             sel_cells->Modified();
@@ -830,12 +842,13 @@ namespace piper {
             if (scalars)
             {
                 vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, reset);
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                vtkIdType nPrims = sel_prim->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < nPrims; i++)
                 {
                     double val = scalars->GetTuple1(i);
-                    for (int j = 0; j < selectionRanges->size(); j++)
+                    for (auto &selRange : *selectionRanges)
                     {
-                        if (val >= (*selectionRanges)[j].first && val <= (*selectionRanges)[j].second)
+                        if (val >= selRange.first && val <= selRange.second)
                             sel_prim->SetValue(i, IS_PRIMITIVE_SELECTED);
                     }
                 }
@@ -856,7 +869,7 @@ namespace piper {
             double cameraDOP[3];
             double PickPosition[3];
 
-            if (renderer == NULL)
+            if (renderer == nullptr)
                 return false;
 
             // Get camera focal point and position. Convert to display (screen)
@@ -892,9 +905,6 @@ namespace piper {
             for (i = 0; i < 3; i++)
             {
                 ray[i] = PickPosition[i] - cameraPos[i];
-            }
-            for (i = 0; i < 3; i++)
-            {
                 cameraDOP[i] = cameraFP[i] - cameraPos[i];
             }
 
@@ -956,7 +966,8 @@ namespace piper {
             double minDistance = VTK_DOUBLE_MAX;
             vtkCell *cell = data->GetCell(cellID);
             vtkIdType closestPointID = 0;
-            for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); i++)
+            vtkIdType nPoints = cell->GetNumberOfPoints();
+            for (vtkIdType i = 0; i < nPoints; i++)
             {
                 double distance = vtkMath::Distance2BetweenPoints(searchPoint, data->GetPoint(cell->GetPointId(i)));
                 if (distance < minDistance)
@@ -971,13 +982,14 @@ namespace piper {
         bool vtkSelectionTools::SortVertexRing(vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring,
             std::vector<vtkIdType> &isRing, std::vector<vtkIdType> &sortedRing)
         {
-            vtkIdType *neighborsA = new vtkIdType[ring->GetNumberOfIds()];
-            std::fill(neighborsA, neighborsA + ring->GetNumberOfIds(), -1);
-            vtkIdType *neighborsB = new vtkIdType[ring->GetNumberOfIds()];
-            std::fill(neighborsB, neighborsB + ring->GetNumberOfIds(), -1);
+            vtkIdType ringSize = ring->GetNumberOfIds();
+            vtkIdType *neighborsA = new vtkIdType[ringSize];
+            std::fill(neighborsA, neighborsA + ringSize, -1);
+            vtkIdType *neighborsB = new vtkIdType[ringSize];
+            std::fill(neighborsB, neighborsB + ringSize, -1);
             vtkSmartPointer<vtkIdList> cellIds = vtkSmartPointer<vtkIdList>::New();
             // build info about which ring vertices are neighbors to which
-            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            for (vtkIdType i = 0; i < ringSize; i++)
             {
                 // find the neighbors on the ring if they haven't been found yet    
                 if (neighborsA[i] == -1 || neighborsB[i] == -1)
@@ -985,11 +997,13 @@ namespace piper {
                     vtkIdType id = ring->GetId(i);
                     double *point = data->GetPoint(id);
                     data->GetPointCells(id, cellIds);
-                    for (vtkIdType c = 0; c < cellIds->GetNumberOfIds(); c++)
+                    vtkIdType nCells = cellIds->GetNumberOfIds();
+                    for (vtkIdType c = 0; c < nCells; c++)
                     {
                         vtkIdType cellIndex = cellIds->GetId(c);
                         vtkIdList *nei = data->GetCell(cellIndex)->GetPointIds();
-                        for (vtkIdType k = 0; k < nei->GetNumberOfIds(); k++)
+                        vtkIdType nNeis = nei->GetNumberOfIds();
+                        for (vtkIdType k = 0; k < nNeis; k++)
                         {
                             vtkIdType neiID = nei->GetId(k);
                             if (neiID != id && isRing[neiID] != -1 && 
@@ -1029,7 +1043,7 @@ namespace piper {
             sortedRing[0] = neighborsA[0];
             sortedRing[1] = ring->GetId(0); // we can start from any of the vertices
             sortedRing[2] = neighborsB[0];  // and go in any direction
-            for (vtkIdType i = 3; i < ring->GetNumberOfIds(); i++)
+            for (vtkIdType i = 3; i < ringSize; i++)
             {
                 vtkIdType prevOrigIndex = isRing[sortedRing[i - 1]];
                 // the next vertex in the ring is the neighbor of the previous vertex that was not used yet
@@ -1063,7 +1077,7 @@ namespace piper {
             std::map<vtkIdType, vtkIdType> mappedPoints;
             std::map<vtkIdType, bool> mappedCells;
             vtkSmartPointer<vtkIdList> p = vtkSmartPointer<vtkIdList>::New();
-            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            for (vtkIdType i = 0; i < ringSize; i++)
             {
                 data->GetPointCells(ring->GetId(i), cellIds);
                 for (vtkIdType j = 0; j < cellIds->GetNumberOfIds(); j++)
@@ -1125,9 +1139,9 @@ namespace piper {
         std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> vtkSelectionTools::SplitMeshByVertexRing(
             vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring, bool extendRing)
         {
-
-            if (data == NULL || ring == NULL || ring->GetNumberOfIds() < 3 || data->GetNumberOfPoints() < ring->GetNumberOfIds())
-                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+            vtkIdType ringSize = ring->GetNumberOfIds();
+            if (data == nullptr || ring == nullptr || ringSize < 3 || data->GetNumberOfPoints() < ringSize)
+                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(nullptr, nullptr);
 
             data->BuildLinks();
             // initialize error to keep track of which cell has been assigned to which output (0 for first, 1 for second, -1 for not assigned yet). the same for points
@@ -1141,7 +1155,7 @@ namespace piper {
             std::vector<vtkIdType> isRing;
             isRing.resize(data->GetNumberOfPoints());
             std::fill(isRing.begin(), isRing.end(), -1);
-            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            for (vtkIdType i = 0; i < ringSize; i++)
             {
                 vtkIdType id = ring->GetId(i);
                 isRing[id] = i;
@@ -1150,15 +1164,15 @@ namespace piper {
             }
             
             std::vector<vtkIdType> sortedRing;
-            sortedRing.resize(ring->GetNumberOfIds());
+            sortedRing.resize(ringSize);
             if (!SortVertexRing(data, ring, isRing, sortedRing))
-                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(nullptr, nullptr);
 
             // first mark the two cells adjacent to the first edge randomly
             vtkSmartPointer<vtkIdList> edgeNeighbors = vtkSmartPointer<vtkIdList>::New();
-            data->GetCellEdgeNeighbors(-1, sortedRing[0], sortedRing[ring->GetNumberOfIds() - 1], edgeNeighbors); // cell ID = -1 => finds all cells shared by this edge
+            data->GetCellEdgeNeighbors(-1, sortedRing[0], sortedRing[ringSize - 1], edgeNeighbors); // cell ID = -1 => finds all cells shared by this edge
             if (edgeNeighbors->GetNumberOfIds() != 2) // must be manifold, otherwise the algorithm won't work
-                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+                return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(nullptr, nullptr);
 
             vtkIdType startCellID = edgeNeighbors->GetId(0);
             vtkIdType endID = edgeNeighbors->GetId(1);
@@ -1169,11 +1183,11 @@ namespace piper {
             std::list<vtkIdType> overlapCells; // keep the indices of those cells - they will be used to create the ring extenstion if it is required
             overlapCells.push_back(startCellID);
             overlapCells.push_back(endID);
-            vtkIdType idPrev = sortedRing[ring->GetNumberOfIds() - 1];
-            for (vtkIdType i = 0; i < ring->GetNumberOfIds(); i++)
+            vtkIdType idPrev = sortedRing[ringSize - 1];
+            for (vtkIdType i = 0; i < ringSize; i++)
             {
                 vtkIdType id = sortedRing[i];
-                vtkIdType idNext = sortedRing[(i + 1) % ring->GetNumberOfIds()];
+                vtkIdType idNext = sortedRing[(i + 1) % ringSize];
 
                 // traverse from one of the marked cells, marking all cells by the same association, until the next neighbor is reached, then switch the assoc
                 vtkIdType curCellID = startCellID;
@@ -1182,14 +1196,15 @@ namespace piper {
                 vtkIdList *curCellPoints = data->GetCell(curCellID)->GetPointIds();
                 vtkIdType prevEdgePoint = idPrev;
                 edgeNeighbors->Reset();
-                for (vtkIdType l = 0; l < curCellPoints->GetNumberOfIds(); l++)
+                vtkIdType curCellNPoints = curCellPoints->GetNumberOfIds();
+                for (vtkIdType l = 0; l < curCellNPoints; l++)
                 {
                     vtkIdType canID = curCellPoints->GetId(l);
                     if (canID != id && canID != prevEdgePoint)
                     {
                         data->GetCellEdgeNeighbors(curCellID, id, canID, edgeNeighbors);
                         if (edgeNeighbors->GetNumberOfIds() > 1) // must be manifold, otherwise the algorithm won't work
-                            return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(NULL, NULL);
+                            return std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>>(nullptr, nullptr);
                         else if (edgeNeighbors->GetNumberOfIds() == 1) // in case of quads or higher, there can be a pair of nodes that do not share an edge
                         {
                             if (edgeNeighbors->GetId(0) == curEndID)
@@ -1236,14 +1251,16 @@ namespace piper {
                     vtkIdList *curCellPoints = data->GetCell(startCellID)->GetPointIds();
                     data->GetPointCells(unprocessedPoints.front(), cellIds);
                     unprocessedPoints.pop();
-                    for (vtkIdType i = 0; i < cellIds->GetNumberOfIds(); i++) // look at all cells adjacent to the current point
+                    vtkIdType nCells = cellIds->GetNumberOfIds();
+                    for (vtkIdType i = 0; i < nCells; i++) // look at all cells adjacent to the current point
                     {
                         vtkIdType curCellID = cellIds->GetId(i);
                         if (cellAssoc[curCellID] == -1) // ...and if it is not yet associated, associate it + all it's vertices
                         {
                             cellAssoc[curCellID] = assoc;
                             vtkIdList *p = data->GetCell(curCellID)->GetPointIds();
-                            for (vtkIdType pc = 0; pc < p->GetNumberOfIds(); pc++)
+                            vtkIdType nCellPoints = p->GetNumberOfIds();
+                            for (vtkIdType pc = 0; pc < nCellPoints; pc++)
                             {
                                 vtkIdType canID = p->GetId(pc);
                                 if (pointAssoc[canID] == -1) // push unprocessed vertices
@@ -1276,7 +1293,8 @@ namespace piper {
                     if (cellAssoc[id] > 1) // in case the same cell ends up multiple times in the list
                         continue;
                     vtkIdList *p = data->GetCell(id)->GetPointIds();
-                    for (vtkIdType i = 0; i < p->GetNumberOfIds(); i++)
+                    vtkIdType nCellPoints = p->GetNumberOfIds();
+                    for (vtkIdType i = 0; i < nCellPoints; i++)
                     {
                         vtkIdType pointID = p->GetId(i); 
                         vtkIdType belongsTo = 1 - cellAssoc[id]; // this ring will close the opposite part, hence 1 - cellAssoc        
@@ -1344,7 +1362,8 @@ namespace piper {
             // first write the points and their mapping to the original mesh
             vtkIdType pC1 = 0, pC2 = 0;
             std::map<vtkIdType, vtkIdType> inverseMaps[2];
-            for (vtkIdType i = 0; i < data->GetNumberOfPoints(); i++)
+            vtkIdType nPoints = data->GetNumberOfPoints();
+            for (vtkIdType i = 0; i < nPoints; i++)
             {
                 if (pointAssoc[i] != 1) // is 0 or 2 - belongs to part 1
                 {
@@ -1371,7 +1390,8 @@ namespace piper {
 
             // now write cells using the created point map
             vtkSmartPointer<vtkIdList> mappedCellPoints[2];
-            for (vtkIdType i = 0; i < data->GetNumberOfCells(); i++)
+            vtkIdType nCells = data->GetNumberOfCells();
+            for (vtkIdType i = 0; i < nCells; i++)
             {
                 vtkCell *c = data->GetCell(i);
                 vtkIdList* cellPoints = c->GetPointIds();
@@ -1418,7 +1438,8 @@ namespace piper {
                 vtkIdList *p = data->GetCell(cellInCurPart)->GetPointIds();
                 // assume that the orientation in the cellInCurPart cell goes against the ring (descending order of sortedRings) - then the appended hole-filling cells must goes along the ring
                 bool appendAlongRing = true;
-                for (vtkIdType i = 1; i < p->GetNumberOfIds(); i++)
+                vtkIdType nCellPoints = p->GetNumberOfIds();
+                for (vtkIdType i = 1; i < nCellPoints; i++)
                 {
                     // if in this cell the order goes 0 -> 1, the order of the appended cell must be 1 -> 0 => switch the assumption
                     if (p->GetId(i - 1) == curSortedRing[0] && p->GetId(i) == curSortedRing[1])
@@ -1429,10 +1450,11 @@ namespace piper {
                 }
                 vtkIdType pts[3];
                 pts[2] = parts[partID]->GetNumberOfPoints() - 1; // the hole point will be always there
-                for (vtkIdType i = 0; i < extRings[partID]->GetNumberOfIds(); i++)
+                vtkIdType nExtRingPoints = extRings[partID]->GetNumberOfIds();
+                for (vtkIdType i = 0; i < nExtRingPoints; i++)
                 {
                     vtkIdType id = curSortedRing[i];
-                    vtkIdType idNext = curSortedRing[(i + 1) % extRings[partID]->GetNumberOfIds()];
+                    vtkIdType idNext = curSortedRing[(i + 1) % nExtRingPoints];
                     if (appendAlongRing)
                     {
                         pts[0] = inverseMaps[partID][id];
@@ -1460,22 +1482,28 @@ namespace piper {
         void vtkSelectionTools::markPointsAsSelected(vtkPointSet *data, vtkIntArray *indices)
         {
             vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayPoints(data, false);
-            for (int i = 0; i < indices->GetNumberOfTuples(); i++)
+            vtkIdType nIndices = indices->GetNumberOfTuples();
+            vtkIdType nPoints = data->GetNumberOfPoints();
+            int selVal = p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+            for (vtkIdType i = 0; i < nIndices; i++)
             {
                 int index = indices->GetValue(i);
-                if (index >= 0 && index < data->GetNumberOfPoints()) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                if (index >= 0 && index < nPoints) // only select it if it actually is actually an index of a point...maybe unnecessary to check for this?
+                    selected_primitives->SetValue(index, selVal);
             }
         }
 
         void vtkSelectionTools::markCellsAsSelected(vtkPointSet *data, vtkIntArray *indices)
         {
             vtkSmartPointer<vtkBitArray> selected_primitives = ObtainSelectionArrayCells(data, false);
-            for (int i = 0; i < indices->GetNumberOfTuples(); i++)
+            vtkIdType nIndices = indices->GetNumberOfTuples();
+            vtkIdType nCells = data->GetNumberOfCells();
+            int selVal = p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED;
+            for (vtkIdType i = 0; i < nIndices; i++)
             {
                 int index = indices->GetValue(i);
-                if (index >= 0 && index < data->GetNumberOfCells()) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
-                    selected_primitives->SetValue(index, p_inverseSelection ? IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
+                if (index >= 0 && index < nCells) // only select it if it actually is actually an index of a cell...maybe unnecessary to check for this?
+                    selected_primitives->SetValue(index, selVal);
             }
         }
 
@@ -1497,7 +1525,8 @@ namespace piper {
             {
                 vtkSmartPointer<vtkBitArray> sel_primitives = ObtainSelectionArrayCells(data, false);
                 sel_primitives->Modified(); // to make sure it is updated
-                for (vtkIdType i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                vtkIdType nPrims = sel_primitives->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < nPrims; i++)
                 {
                     if (sel_primitives->GetValue(i) == IS_NOT_PRIMITIVE_SELECTED)
                     {
@@ -1511,11 +1540,13 @@ namespace piper {
             {
                 vtkSmartPointer<vtkBitArray> sel_primitives = ObtainSelectionArrayPoints(data, false);
                 sel_primitives->Modified(); // to make sure it is updated
-                for (vtkIdType i = 0; i < data->GetNumberOfCells(); i++)
+                vtkIdType nCells = data->GetNumberOfCells();
+                for (vtkIdType i = 0; i < nCells; i++)
                 {
                     vtkCell *curCell = data->GetCell(i);
                     bool keep = true;
-                    for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++) // go through the cell, if at least one point is selected, it has to be removed -> remove the cell as well
+                    vtkIdType nCellPoints = curCell->GetNumberOfPoints();
+                    for (vtkIdType j = 0; j < nCellPoints; j++) // go through the cell, if at least one point is selected, it has to be removed -> remove the cell as well
                     {
                         if (sel_primitives->GetValue(curCell->GetPointId(j)) == IS_PRIMITIVE_SELECTED)
                         {
@@ -1552,7 +1583,8 @@ namespace piper {
             {
                 vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayCells(data, false);
                 // Set values
-                for (unsigned int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                vtkIdType nPrims = sel_prim->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < nPrims; i++)
                 {
                     if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         ids->InsertNextValue(i);
@@ -1569,8 +1601,9 @@ namespace piper {
             else if (targetType == SELECTION_TARGET::NODES)
             {
                 vtkSmartPointer<vtkBitArray> sel_prim = ObtainSelectionArrayPoints(data, false);
+                vtkIdType nPrims = sel_prim->GetNumberOfTuples();
                 // Set values
-                for (unsigned int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                for (vtkIdType i = 0; i < nPrims; i++)
                 {
                     if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         ids->InsertNextValue(i);

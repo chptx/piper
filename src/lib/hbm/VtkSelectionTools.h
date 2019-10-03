@@ -565,7 +565,7 @@ namespace piper {
             /// <returns>Two polydata, whose union is the input data. The cell and pointData vtkIdTypeArrays ORIGINAL_CELL_IDS and ORIGINAL_POINT_IDS
             /// are added to each of them for mapping to the input mesh. 
             /// WARNING - the newly created vertex and cells that fill the hole have these values mapped to -1, be sure to check for this when traversing these arrays.
-            /// Returns pair of NULL pointers if the decomposition was not found - happens in case the ring is not correctly defined or if the mesh is not manifold.</returns>
+            /// Returns pair of nullptr if the decomposition was not found - happens in case the ring is not correctly defined or if the mesh is not manifold.</returns>
             static std::pair<vtkSmartPointer<vtkPolyData>, vtkSmartPointer<vtkPolyData>> SplitMeshByVertexRing(
                 vtkSmartPointer<vtkPolyData> data, vtkSmartPointer<vtkIdList> ring, bool extendRing);
 
