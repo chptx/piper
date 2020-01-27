@@ -1,7 +1,7 @@
 Change Log     {#pageChangelog}
 ==========
 
-v1.xx.yy - ??/2018
+v1.xx.yy - ??/2020
 ----------------
 New or modified features:
 - [kriging] The Kriging module now enables to enter global nugget for individual source control point sets
@@ -10,18 +10,19 @@ New or modified features:
 - [app] Command line arguments are now passed to launching the piper.exe when starting PIPER from Windows command line using the RunPiper.bat. For example, ">RunPiper.bat --batch myScript.py" will start PIPER in batch mode
 - [kriging] Removed the "max nodes per box" Kriging parameter from Module Parameters - large amount of nodes per box is not an issue, only large amount of control points is
 - [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
+- [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
+- [kriging] Added option to export control points to file (useful for saving transformed CPs)
+- [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
+- [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
 - [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
-- [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
 - [kriging] When "fix bones" option is turned on when doing kriging with intermediate targets, "use bones as intermediate targets" must be turned on as well. GUI will now ensure this
 - [kriging] Domain decomposition is now applicable to control points used through Kriging module as well
-- [kriging] Added option to export control points to file (useful for saving transformed CPs)
-- [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
-- [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 - [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
+- [element quality] Fixed a bug where boundary values of each range were not counted in either of the ranges. Now the lower bound is part of the range and the upper bound is not, except for the highest range, which includes the upper bound as well -> values above or below the ranges are always strictly above or below.
 
 
 v1.0.2 - 12/2017

@@ -1013,7 +1013,7 @@ namespace piper {
             int nbCellsUnderMinimalRange = 0;
             int nbCellsAboveMaximalRange = 0;
             
-            pInfo() << START << QStringLiteral("Mesh quality beeing computed");
+            pInfo() << START << QStringLiteral("Computing mesh quality...");
             //Check if a model has been loaded in the application
             if (Context::instance().hasModel())
             {
@@ -1148,11 +1148,11 @@ namespace piper {
                             double qual = quality->GetValue(i);
                             if (qual < range1[0])
                                 nbCellsUnderMinimalRange++;
-                            else if (qual > range1[0] && qual < range1[1])
+                            else if (qual >= range1[0] && qual < range1[1])
                                 nbCellsInRange1++;
-                            else if (qual > range2[0] && qual < range2[1])
+                            else if (qual >= range2[0] && qual < range2[1])
                                 nbCellsInRange2++;
-                            else if (qual > range3[0] && qual < range3[1])
+                            else if (qual >= range3[0] && qual <= range3[1])
                                 nbCellsInRange3++;
                             else if (qual > range3[1])
                                 nbCellsAboveMaximalRange++;
@@ -1228,11 +1228,11 @@ namespace piper {
                             {
                                 if (quality->GetValue(k) < range1[0])
                                     nbCellsUnderMinimalRange++;
-                                else if (quality->GetValue(k) > range1[0] && quality->GetValue(k) < range1[1])
+                                else if (quality->GetValue(k) >= range1[0] && quality->GetValue(k) < range1[1])
                                     nbCellsInRange1++;
-                                else if (quality->GetValue(k) > range2[0] && quality->GetValue(k) < range2[1])
+                                else if (quality->GetValue(k) >= range2[0] && quality->GetValue(k) < range2[1])
                                     nbCellsInRange2++;
-                                else if (quality->GetValue(k) > range3[0] && quality->GetValue(k) < range3[1])
+                                else if (quality->GetValue(k) >= range3[0] && quality->GetValue(k) <= range3[1])
                                     nbCellsInRange3++;
                                 else if (quality->GetValue(k) > range3[1])
                                     nbCellsAboveMaximalRange++;
