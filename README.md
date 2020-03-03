@@ -7,6 +7,14 @@ Program ([FP7/2007-2013]) under grant agreement 605544 [PIPER project]).
 
 More info online at http://piper-project.eu and http://piper-project.org
 
+Obtaining the software
+=======
+
+Latest stable release version is: 1.0.3 (March 2020)
+Download links for Windows can be found at http://piper-project.org/downloads
+Source code can be found at https://gitlab.inria.fr/piper/application
+See the install page of the PIPER wiki for additional details: https://gitlab.inria.fr/piper/application/wikis/installation
+
 License
 =======
 
@@ -21,11 +29,6 @@ Documentation
 * html version: share/doc/html/index.html
 * html online: http://piper.gforge.inria.fr/doc/
 * wiki and tutorials: https://gitlab.inria.fr/piper/application/wikis/home
-
-Installation
-============
-
-See the install page of the PIPER wiki: https://gitlab.inria.fr/piper/application/wikis/installation
 
 Issues and discussion
 =====================

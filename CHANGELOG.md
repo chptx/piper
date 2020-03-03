@@ -1,16 +1,21 @@
 Change Log     {#pageChangelog}
 ==========
 
-v1.xx.yy - ??/2018
+v1.0.3 - 03/2020
 ----------------
 New or modified features:
 - [kriging] The kriging deformation API is now accesible by python scripts (including batch mode)
 - [app] Command line arguments are now passed to launching the piper.exe when starting PIPER from Windows command line using the RunPiper.bat. For example, ">RunPiper.bat --batch myScript.py" will start PIPER in batch mode
+- [hbm] Support for keywords defined by regular expressions, see the "Multi Finite Element Format Parser" page of the documentation for details
+- [hbm] Added option to specify additional include files the .pmr files
+- [hbm] More precise error reporting when importing HBM files
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
+- [hbm] Comments in FE files were disappearing after export in some cases, fixed
 - [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
 - [kriging] When "fix bones" option is turned on when doing kriging with intermediate targets, "use bones as intermediate targets" must be turned on as well. GUI will now ensure this
+- [scripting] The Positioning_FE_auto.py script (for exporting positioning data as LS-Dyna simulation) now handles positions in frame controllers and uses floats for interpolation instead of ints
 
 v1.0.2 - 12/2017
 ----------------
