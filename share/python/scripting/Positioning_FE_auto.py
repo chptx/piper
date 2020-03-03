@@ -12,7 +12,7 @@
 #Arguments: directory of export (ex: Y://my_dir//);
 #name of model (ex: import_model);
 #name of controllers (ex: ['Left_knee','gebod_stylion_right_xyz','Pelvis_right_hip_frame_to_B_Right_femur_rx_ry_rz']);
-#DOF for each controller (ex:[['nan',-75,'nan'],['nan','nan',200],['nan','nan',-45]]);
+#DOF for each controller (ex:[['nan',-75,'nan'],['nan','nan',200],['nan','nan','nan','nan','nan',-45]]);
 #number of positions (ex: 4)
 
 
@@ -132,20 +132,17 @@ else:
     no_pos_interm=eval(sys.argv[5])
 
     pos_inter=dict()
-    p=0
-    for k in range(no_pos_interm,0,-1):
+    for p in range(no_pos_interm):
         ddl_temp=[]
         for i in range(len(ddl)):
             ddl_temp.append([])
-            for j in range(3):
-                if ddl[i][j]!='nan':
-                    ddl_temp[i].append((p+1)*ddl[i][j]/no_pos_interm)
+            for j in ddl[i]:
+                if j!='nan':
+                    ddl_temp[i].append((p+1)*float(j)/no_pos_interm)
                 else:
-                    ddl_temp[i].append(ddl[i][j])
+                    ddl_temp[i].append(j)
         pos_inter[p]=ddl_temp
-        p+=1
 
- 
     global cpt,start_time
     if not "cpt" in globals():
         cpt = 0
@@ -154,19 +151,26 @@ else:
     if cpt<=no_pos_interm-1:
         q=0
         for controllerName in controller_input:
-            controller = None
             if controllerName in landmarkController.getControllerNames():
-                controller = landmarkController
+                for i in range(3):
+                    if ddl[q][i]!='nan':
+                        landmarkController.setTarget(controllerName,i,pos_inter[cpt][q][i])
             elif controllerName in jointController.getControllerNames():
-                controller = jointController
+                for i in range(3):
+                    if ddl[q][i]!='nan':
+                        jointController.setTarget(controllerName,i+3,math.radians(pos_inter[cpt][q][i]))
             elif controllerName in frameController.getControllerNames():
-                controller = frameController
-            for i in range(3):
-                if ddl[q][i]!='nan':
-                    if controller==jointController or controller==frameController:
-                        controller.setTarget(controllerName,i+3,math.radians(pos_inter[cpt][q][i]))
+                for i in range(3):
+                    if len(ddl[q]) <= 3:
+                        # Backward compatibility, with only 3 coordinates (rx, ry, rx)
+                        if ddl[q][i]!='nan':
+                            frameController.setTarget(controllerName,i+3,math.radians(pos_inter[cpt][q][i]))
                     else:
-                        controller.setTarget(controllerName,i,pos_inter[cpt][q][i])
+                        # New frame controller has 6 coordinates (x, y, z, rx, ry, rz)
+                        if ddl[q][i+3]!='nan':
+                            frameController.setTarget(controllerName,i+3,math.radians(pos_inter[cpt][q][i+3]))
+                        if ddl[q][i]!='nan':
+                            frameController.setTarget(controllerName,i,pos_inter[cpt][q][i])
             q+=1
         
         vit=simulationController.getMaxCartesianVelocity()
