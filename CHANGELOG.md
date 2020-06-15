@@ -17,6 +17,7 @@ New or modified features:
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 - [3D viewer] Added buttons for setting camera in negative X/Y/Z direction
 
+- [3D viewer] The "see axes" button will now place the axes in the corner of the model rather than at (0, 0, 0).
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
 - [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)

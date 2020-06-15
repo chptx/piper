@@ -90,9 +90,9 @@ namespace piper {
         return actor;
 	}
 
-    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(double const* tmp, double const& size) {
+    vtkSmartPointer<vtkAxesActor> VtkDisplayHighlighters::frame(const double transformationMatrix[16], double const& size) {
         vtkSmartPointer<vtkTransform> transform = vtkSmartPointer<vtkTransform>::New();
-        transform->SetMatrix(tmp);
+        transform->SetMatrix(transformationMatrix);
         vtkSmartPointer<vtkAxesActor> axes = vtkSmartPointer<vtkAxesActor>::New();
 
         // The axes are positioned with a user transform
