@@ -86,8 +86,7 @@ namespace piper {
         }
         
         void FEModelVTK::read(std::string const& filename) {
-            vtkSmartPointer<vtkXMLUnstructuredGridReader> reader =
-                vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
+            vtkSmartPointer<vtkXMLUnstructuredGridReader> reader = vtkSmartPointer<vtkXMLUnstructuredGridReader>::New();
             reader->SetFileName(filename.c_str());
             reader->Update();
             m_mesh->DeepCopy(reader->GetOutput());
@@ -143,8 +142,7 @@ namespace piper {
         {
             if (m_mesh)
             {
-                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer =
-                    vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+                vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer = vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
                 // do not write bit arrays - vtkXMLWriter does not handle them for some reason
                 boost::container::list<vtkSmartPointer<vtkDataArray>> pointBitArrays;
                 for (int i = 0; i < m_mesh->GetPointData()->GetNumberOfArrays(); i++)
@@ -617,45 +615,46 @@ namespace piper {
             // insert elements 1D
             const Elements1D& elem1D = femodel.getElements1D();
             for (Elements1D::const_iterator ite = elem1D.begin(); ite != elem1D.end(); ++ite) {
-                ElemDef curelem = elem1D.curDef(ite)->get();
+                ElemDef &curelem = elem1D.curDef(ite)->get();
                 for (auto n = 0; n < curelem.size(); ++n)
                     list[n] = isMeshDefIndex ? curelem[n] : inverseNid[curelem[n]];
                 m_mesh->InsertNextCell(VTK_LINE, 2, list);
                 
-                veid1D.push_back(elem1D.curId(ite));
+                veid1D.push_back((*ite)->getId());
             }
 
             // insert elements 2D
             VId veid2D;
             const Elements2D& elem2D = femodel.getElements2D();
             for (Elements2D::const_iterator ite = elem2D.begin(); ite != elem2D.end(); ++ite) {
-                ElemDef curelem = elem2D.curDef(ite)->get();
+                ElemDef &curelem = elem2D.curDef(ite)->get();
                 for (auto n = 0; n<curelem.size(); ++n)
                     list[n] = isMeshDefIndex ? curelem[n] : inverseNid[curelem[n]];
                 if ((elem2D.curDef(ite)->getType() == ELT_TRI) || (elem2D.curDef(ite)->getType() == ELT_TRI_THICK))
                     m_mesh->InsertNextCell(VTK_TRIANGLE, 3, list);
                 else
                     m_mesh->InsertNextCell(VTK_QUAD, curelem.size(), list);
-                veid2D.push_back(elem2D.curId(ite));
+                veid2D.push_back((*ite)->getId());
             }
 
             // insert elements 3D
             VId veid3D;
             const Elements3D& elem3D = femodel.getElements3D();
             for (Elements3D::const_iterator ite = elem3D.begin(); ite != elem3D.end(); ++ite) {
-                ElemDef curelem = elem3D.curDef(ite)->get();
+                ElemDef &curelem = (*ite)->get();
                 for (auto n = 0; n<curelem.size(); ++n)
                     list[n] = isMeshDefIndex ? curelem[n] : inverseNid[curelem[n]];
-                if (elem3D.curDef(ite)->getType() == ELT_HEXA)
+                auto & type = (*ite)->getType();
+                if (type == ELT_HEXA)
                     m_mesh->InsertNextCell(VTK_HEXAHEDRON, curelem.size(), list);
-                else if (elem3D.curDef(ite)->getType() == ELT_PENTA)
+                else if (type == ELT_PENTA)
                     m_mesh->InsertNextCell(VTK_WEDGE, curelem.size(), list);
-                else if (elem3D.curDef(ite)->getType() == ELT_TETRA)
+                else if (type == ELT_TETRA)
                     m_mesh->InsertNextCell(VTK_TETRA, curelem.size(), list);
-                else if (elem3D.curDef(ite)->getType() == ELT_PYRA)
+                else if (type == ELT_PYRA)
                     m_mesh->InsertNextCell(VTK_PYRAMID, curelem.size(), list);
                 else continue;
-                veid3D.push_back(elem3D.curId(ite));
+                veid3D.push_back((*ite)->getId());
             }
             // insert eid as celldata
             vtkSmartPointer<vtkIdTypeArray> eid = vtkSmartPointer<vtkIdTypeArray>::New();
@@ -713,8 +712,8 @@ namespace piper {
 		vtkSmartPointer<vtkUnstructuredGrid> FEModelVTK::getEntity(std::string name)
         {
             auto it = m_entitymesh.find(name);
-            if (it == m_entitymesh.end()) return nullptr; // if there is no such entity, return nullptr
-            return (*it).second;  // else return the entity
+            if (it == m_entitymesh.end()) return nullptr;
+            return (*it).second;
         }
 
         void FEModelVTK::getEntityNodesIDs(std::string name, VId &entityNodes)
@@ -767,9 +766,9 @@ namespace piper {
             //Push 1D elements for a particular entity
             
             for (auto it = groupElement1D.begin(); it != groupElement1D.end(); ++it) {
-                VId sid = m_fem.getGroupElements1D(*it).get();
-                for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
-                    Element1D const& elem = m_fem.getElement1D(*iter);
+                const VId& sid = m_fem.getGroupElements1D(*it).get();
+                for (Id elID : sid) {
+                    Element1D const& elem = m_fem.getElement1D(elID);
                     ElemDef const& elemDef = elem.get();
                     for (auto n = 0; n < elemDef.size(); ++n)
                         list[n] = elemDef[n];
@@ -782,10 +781,9 @@ namespace piper {
 
             //Push 2D elements for a particular entity
             for (auto it = groupElement2D.begin(); it != groupElement2D.end(); ++it) {
-                VId sid = m_fem.getGroupElements2D(*it).get();
-                for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
-
-                    Element2D const& elem = m_fem.getElement2D(*iter);
+                const VId& sid = m_fem.getGroupElements2D(*it).get();
+                for (Id elID : sid) {
+                    Element2D const& elem = m_fem.getElement2D(elID);
                     ElemDef const& elemDef = elem.get();
                     for (auto n = 0; n < elemDef.size(); ++n)
                         list[n] = elemDef[n];
@@ -799,9 +797,9 @@ namespace piper {
             }
             //Push 3D elements for a particular entity
             for (auto it = groupElement3D.begin(); it != groupElement3D.end(); ++it) {
-                VId sid = m_fem.getGroupElements3D(*it).get();
-                for (auto iter = sid.begin(); iter != sid.end(); ++iter) {
-                    Element3D const& elem = *(m_fem.get<Element3D>(*iter));
+                const VId& sid = m_fem.getGroupElements3D(*it).get();
+                for (Id elID :sid) {
+                    Element3D const& elem = *(m_fem.get<Element3D>(elID));
                     ElemDef const& elemDef = elem.get();
                     for (auto n = 0; n < elemDef.size(); ++n)
                         list[n] = elemDef[n];
@@ -832,6 +830,96 @@ namespace piper {
             m_entitymesh[entity.name()] = entityMesh;
         }
 #pragma endregion
+
+        std::vector<vtkSmartPointer<vtkUnstructuredGrid>> FEModelVTK::extractSelectedParts(bool ignoreBones, 
+            hbm::Metadata::EntityCont const& entities, FEModel& fem, bool exclude1D, bool exclude2D, bool exclude3D)
+        {
+            vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);            
+            vtkSmartPointer<vtkBitArray> sel_ele_filtered = vtkSmartPointer<vtkBitArray>::New();
+            sel_ele_filtered->DeepCopy(sel_ele);
+            sel_ele_filtered->SetName(sel_ele->GetName()); // deep copy does not seem to copy array names...
+            VId boneIDs1D{}, boneIDs2D{}, boneIDs3D{};
+            for (auto &entity : entities)
+            {
+                // concatenate all IDs of elements that belong to a bony entity into a single vector
+                if (anatomydb::isBone(entity.first))
+                {
+                    const VId& groupElement3D = entity.second.get_groupElement3D();
+                    for (Id groupID : groupElement3D) {
+                        const VId& sid = fem.getGroupElements3D(groupID).get();
+                        boneIDs3D.insert(boneIDs3D.end(), sid.begin(), sid.end());
+                    }
+                    const VId& groupElement2D = entity.second.get_groupElement2D();
+                    for (Id groupID : groupElement2D) {
+                        const VId& sid = fem.getGroupElements2D(groupID).get();
+                        boneIDs2D.insert(boneIDs2D.end(), sid.begin(), sid.end());
+
+                    }
+                    const VId& groupElement1D = entity.second.get_groupElement1D();
+                    for (Id groupID : groupElement1D) {
+                        const VId& sid = fem.getGroupElements1D(groupID).get();
+                        boneIDs1D.insert(boneIDs1D.end(), sid.begin(), sid.end());
+                    }
+                }
+            }
+            if (ignoreBones)
+            {
+                // we will deselect the bone elements
+                for (Id elID : boneIDs1D)
+                    sel_ele_filtered->SetValue(m_mapFEIdToVtkId1D[elID], IS_NOT_PRIMITIVE_SELECTED);
+                for (Id elID : boneIDs2D)
+                    sel_ele_filtered->SetValue(m_mapFEIdToVtkId2D[elID], IS_NOT_PRIMITIVE_SELECTED);
+                for (Id elID : boneIDs3D)
+                    sel_ele_filtered->SetValue(m_mapFEIdToVtkId3D[elID], IS_NOT_PRIMITIVE_SELECTED);
+            }
+            if (exclude1D || exclude2D || exclude3D)
+            {
+                vtkIdType nCells = sel_ele->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < nCells; i++)
+                {
+                    if (sel_ele_filtered->GetValue(i) == IS_PRIMITIVE_SELECTED) // most of them will usually not be so checking this should be more efficient then not
+                    {
+                        VTKCellType curCellType = static_cast<VTKCellType>(m_mesh->GetCell(i)->GetCellType());
+                        if ((exclude1D && is1DElType(curCellType)) || (exclude2D && is2DElType(curCellType)) || (exclude3D && is3DElType(curCellType)))
+                            sel_ele_filtered->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
+                    }
+                }
+            }
+            m_mesh->GetCellData()->AddArray(sel_ele_filtered); // rewrite the original selection array with the modified one
+            std::vector<vtkSmartPointer<vtkUnstructuredGrid>> ret = vtkSelectionTools::ExtractSelectedParts(m_mesh);
+            m_mesh->GetCellData()->AddArray(sel_ele); // return the original selection array if we were removing bones from it
+            return ret;
+        }
+
+        void FEModelVTK::writeSelectedElements(std::string folderPath, hbm::Metadata::EntityCont const& entities, FEModel& fem)
+        {
+
+            auto parts = extractSelectedParts(false, entities, fem, true, true); // TODO - make element selection by element type somehow possible
+            vtkSmartPointer<vtkXMLUnstructuredGridWriter> writer = vtkSmartPointer<vtkXMLUnstructuredGridWriter>::New();
+            int partID = 0;
+            for (auto &part : parts)
+            {
+                writer->SetInputData(part);
+                std::stringstream path;
+                path << folderPath << "/" << (partID++) << ".vtu";
+                writer->SetFileName(path.str().c_str());
+                writer->Write();
+            }
+        }
+
+        void FEModelVTK::deselectElementsByEid(const VId& eid1D, const VId& eid2D, const VId& eid3D)
+        {
+            vtkSmartPointer<vtkBitArray> sel_ele = vtkSelectionTools::ObtainSelectionArrayCells(m_mesh, false);
+            for (Id elID : eid3D)
+            {
+                sel_ele->SetValue(m_mapFEIdToVtkId3D[elID], IS_NOT_PRIMITIVE_SELECTED);
+            }
+            for (Id elID : eid2D)
+                sel_ele->SetValue(m_mapFEIdToVtkId2D[elID], IS_NOT_PRIMITIVE_SELECTED);
+            for (Id elID : eid1D)
+                sel_ele->SetValue(m_mapFEIdToVtkId1D[elID], IS_NOT_PRIMITIVE_SELECTED);
+        }
+
 
 #pragma region LandmarkHandling
         void FEModelVTK::addLandmark(Landmark const *landmark, FEModel& m_fem)

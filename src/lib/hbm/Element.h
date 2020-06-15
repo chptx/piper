@@ -35,6 +35,8 @@
 #include <assert.h>
 #include <map>
 
+#include <vtkCellType.h>
+
 namespace piper {
 	namespace hbm {
 		class FEModel;
@@ -46,8 +48,24 @@ namespace piper {
 
 		HBM_EXPORT enum  ElementType {ELT_HEXA, ELT_TETRA, ELT_PENTA, ELT_PYRA, ELT_QUAD, ELT_QUAD_THICK, ELT_TRI, ELT_TRI_THICK, ELT_BAR, ELT_UNDEFINED};
 
+        // helper method to determine whether a given element is 3D or not
+        inline bool is3DElType(ElementType const& type)
+        {
+            return type == ELT_HEXA || type == ELT_TETRA || type == ELT_PENTA || type == ELT_PYRA;
+        }
+        inline bool is3DElType(VTKCellType const& type)
+        {
+            return type == VTK_HEXAHEDRON || type == VTK_WEDGE || type == VTK_TETRA || type == VTK_PYRAMID;
+        }
+        inline bool is2DElType(VTKCellType const& type)
+        {
+            return type == VTK_QUAD || type == VTK_TRIANGLE;
+        }
+        inline bool is1DElType(VTKCellType const& type)
+        {
+            return type == VTK_LINE;
+        }
 
-		
 		template <typename T>
 		class Element : public MeshComponent< ElemDef, T>  {
         public:

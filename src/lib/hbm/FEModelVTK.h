@@ -51,6 +51,7 @@
 // the name of the scalar bit array that contains 1 for landmark points that should be visualized and 0 for the rest
 #define ACTIVE_LANDMARK_POINTS "ActiveLandmarks"
 
+
 namespace piper 
 {
     // an enum for the differents metric function a user can chose for quality coloration
@@ -272,6 +273,38 @@ namespace piper
 			/// </summary>
 			/// <param name="femodel">The FE model to which the elements will be assigned.</param>
 			void generateFEmodelNodes(FEModel& femodel);
+
+            /// <summary>
+            /// Builds unstructured grid(s) from selected elements in the main model. Each such grid will have
+            /// several pointdata and celldata arrays (following names are names of the macros defined either in this file or vtkSelectionTools): 
+            /// ORIGINAL_CELL_IDS and ORIGINAL_POINT_IDS with indices into this mesh.
+            /// </summary>
+            /// <param name="ignoreBones">If true, nodes that belong to bones will not be used even if selected.</param>
+            /// <param name="entities">List of entities of the FE model.</param>
+            /// <param name="fem">The femodel to convert.</param>
+            /// <param name="exclude1D">If set to true, 1D elements will be excluded from the selection.</param>
+            /// <param name="exclude2D">If set to true, 2D elements will be excluded from the selection.</param>
+            /// <param name="exclude3D">If set to true, 3D elements will be excluded from the selection.</param>
+            std::vector<vtkSmartPointer<vtkUnstructuredGrid>> extractSelectedParts(bool ignoreBones, 
+                hbm::Metadata::EntityCont const& entities, FEModel& fem, bool exclude1D = false, bool exclude2D = false, bool exclude3D = false);
+
+            /// <summary>
+            /// Uses extractSelectedParts to store all connected components of elements selected from this mesh
+            /// as separate vtkUnstructuredGrids (in xml). They will be named 0.vtk - (n-1).vtu, where n is number of connected 
+            /// sets of selected elements.
+            /// </summary>
+            /// <param name="folderPath">A path to folder into which to store the meshes with the selected elements.</param>
+            /// <param name="entities">List of entities of the FE model.</param>
+            /// <param name="fem">The femodel to convert.</param>
+            void writeSelectedElements(std::string folderPath, hbm::Metadata::EntityCont const& entities, FEModel& fem);
+
+            /// <summary>
+            /// Deselects elements with specified element ID. This is the IDs you would get from the FE model when you do setMeshDefNID.
+            /// </summary>
+            /// <param name="eid1D">IDs of 1D elements (lines, bars) to deselect.</param>
+            /// <param name="eid2D">IDs of 2D elements (quads, tris) to deselect.</param>
+            /// <param name="eid3D">IDs of 3D elements (hexa, tetra etc.) to deselect.</param>
+            void deselectElementsByEid(const VId& eid1D, const VId& eid2D, const VId& eid3D);
 
             /// <summary>
             ///  Writes the quality values of the whole mesh in an excel file.

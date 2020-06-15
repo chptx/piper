@@ -50,7 +50,7 @@ GroupBox
         {
             Layout.fillWidth: true
             id: pickButton
-            text:"\&Picking"
+            text:"\&Selection"
             toolWindow: pickingWindow
             shortcutChar: "P"
         }

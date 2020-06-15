@@ -382,6 +382,14 @@ namespace piper {
             /// otherwise it will be kept intact, i.e. what was selected before will remain selected.</param>
             static void SelectCellsByScalars(vtkSmartPointer<vtkPointSet> data, std::string scalarArrayName,
                 boost::container::vector <std::pair<double, double>> *selectionRanges, bool reset);
+
+
+            /// <summary>
+            /// Builds unstructured grid(s) from selected elements in the main provided dataset. Each such grid will have
+            /// the ORIGINAL_CELL_IDS and ORIGINAL_POINT_IDS cellData/pointData arrays with indices into the original data.
+            /// </summary>
+            /// <param name="data">The data with the selected elements. Will not be modifid in any way. The SELECTED_PRIMITIVES will be used to determine what is selected.</param>
+            static std::vector<vtkSmartPointer<vtkUnstructuredGrid>> ExtractSelectedParts(vtkSmartPointer<vtkPointSet> data);
                         
             /// <summary>
             /// Separates the specified points into clusters by recursively splitting oriented bounding boxes in the middle.

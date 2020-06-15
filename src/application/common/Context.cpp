@@ -37,10 +37,12 @@
 #include <QStandardPaths>
 
 #include <vtkMath.h>
+#include <vtkXMLUnstructuredGridWriter.h>
 
 #include "helper.h"
 #include "memoryUsage.h"
 #include "version.h"
+#include "anatomydb/query.h"
 
 #include <units/units.h>
 
@@ -483,6 +485,45 @@ namespace piper {
 		performAsynchronousOperation(std::bind(&VtkDisplay::Unblank, &m_display, unblankAll),
 			false, false, false, false, false);
 	}
+
+    void Context::ExportSelectedElements(const QUrl& exportFolder)
+    {
+        std::string folder = exportFolder.toLocalFile().toStdString();
+        performAsynchronousOperation(std::bind(&FEModelVTK::writeSelectedElements, project().model().fem().getFEModelVTK(),
+            folder, project().model().metadata().entities(), project().model().fem()),
+            false, false, false, false, false);
+    }
+
+    void Context::DeselectBoneElements()
+    {
+        VId boneIDs1D{}, boneIDs2D{}, boneIDs3D{};
+        FEModel &fem = project().model().fem();
+        for (auto &entity : project().model().metadata().entities())
+        {
+            // concatenate all IDs of elements that belong to a bony entity into a single vector
+            if (anatomydb::isBone(entity.first))
+            {
+                const VId& groupElement3D = entity.second.get_groupElement3D();
+                for (Id groupID : groupElement3D) {
+                    const VId& sid = fem.getGroupElements3D(groupID).get();
+                    boneIDs3D.insert(boneIDs3D.end(), sid.begin(), sid.end());
+                }
+                const VId& groupElement2D = entity.second.get_groupElement2D();
+                for (Id groupID : groupElement2D) {
+                    const VId& sid = fem.getGroupElements2D(groupID).get();
+                    boneIDs2D.insert(boneIDs2D.end(), sid.begin(), sid.end());
+
+                }
+                const VId& groupElement1D = entity.second.get_groupElement1D();
+                for (Id groupID : groupElement1D) {
+                    const VId& sid = fem.getGroupElements1D(groupID).get();
+                    boneIDs1D.insert(boneIDs1D.end(), sid.begin(), sid.end());
+                }
+            }
+        }
+        fem.getFEModelVTK()->deselectElementsByEid(boneIDs1D, boneIDs2D, boneIDs3D);
+        display().UpdateActor("full_model");
+    }
 
 	void Context::ShowNormals(bool show)
 	{

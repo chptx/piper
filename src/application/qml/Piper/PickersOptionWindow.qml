@@ -27,6 +27,7 @@ import QtQuick.Controls 1.4
 import QtQuick.Layouts 1.0
 import QtQuick.Dialogs 1.1
 import QtQml 2.2
+import Qt.labs.settings 1.0
 
 ModuleToolWindow
 {
@@ -34,6 +35,14 @@ ModuleToolWindow
     id: root
     width : childrenRect.width + 20
     height : childrenRect.height + 20
+
+    Settings {
+        id: settings
+        category: "selection"
+
+        property url recentExportFolder
+    }
+
     GridLayout
     {
         anchors.fill: parent
@@ -320,46 +329,69 @@ ModuleToolWindow
             }
             GroupBox
             {
-                title:"Selection on entire scene"
+                title:"Selection filters"
                 anchors.left: parent.left
                 anchors.right : parent.right
-                ColumnLayout
+                GridLayout
                 {
                     anchors.horizontalCenter : parent.horizontalCenter
                     Button
                     {
-                        text: "    Select nodes of selected elements    "
+                        Layout.row: 0
+                        Layout.column : 0
+                        Layout.fillWidth: true
+                        text: "Select nodes of selected elements"
                         onClicked: contextVtkDisplay.SelectNodesByElements(false)
                     }
                     Button
                     {
-                        text: "    Select elements of selected nodes    "
+                        Layout.row: 1
+                        Layout.column : 0
+                        Layout.fillWidth: true
+                        text: "Select elements of selected nodes"
                         onClicked : contextVtkDisplay.SelectElementsByNodes()
                     }
                     Button
                     {
-                        text: "  Deselect nodes of selected elements  "
+                        Layout.row: 2
+                        Layout.column : 0
+                        Layout.fillWidth: true
+                        text: "Deselect nodes of selected elements"
                         onClicked : contextVtkDisplay.SelectNodesByElements(true)
                     }
                     Button
                     {
-                        text: "              Invert nodes selection             "
+                        Layout.row: 0
+                        Layout.column : 1
+                        Layout.fillWidth: true
+                        text: "Invert nodes selection"
                         onClicked : contextVtkDisplay.InvertMeshNodesSelection()
                     }
                     Button
                     {
-                        text: "            Invert element selection            "
+                        Layout.row: 1
+                        Layout.column : 1
+                        Layout.fillWidth: true
+                        text: "Invert element selection"
                         onClicked : contextVtkDisplay.InvertCellsSelection()
                     }
                     Button
                     {
-                        text: " Build boxes around selected elements "
-                        onClicked : contextVtkDisplay.BuildBoxesBySelCells()
+                        id: deselectBones
+                        Layout.row: 2
+                        Layout.column : 1
+                        Layout.fillWidth: true
+                        text: "Deselect bone elements"
+                        onClicked: context.DeselectBoneElements()
                     }
                     Button
                     {
-                        text: "    Build boxes around selected nodes   "
-                        onClicked : contextVtkDisplay.BuildBoxesBySelPoints()
+                        Layout.row: 3
+                        Layout.column : 1
+                        Layout.fillWidth: true
+                        id: exportSelect
+                        text: "Export selected elements"
+                        onClicked: fileDialog.open()
                     }
                 }
             }
@@ -380,7 +412,7 @@ ModuleToolWindow
                     {
                         id: checkboxVisualizeBoxes
                         checked : true
-                        text: "See selection boxes"           
+                        text: "Draw selection boxes"           
                         onClicked :  contextVtkDisplay.optionVisualizeBoxes = checkboxVisualizeBoxes.checked
                         Component.onCompleted : checked = contextVtkDisplay.optionVisualizeBoxes
                         Connections
@@ -447,7 +479,8 @@ ModuleToolWindow
                         {
                             Button
                             {
-                                text: "        Remove selected box        "
+                                Layout.fillWidth: true
+                                text: "Remove selected box"
                                 onClicked:
                                 {
                                     contextVtkDisplay.RemoveSelectedBox()
@@ -458,7 +491,8 @@ ModuleToolWindow
                             }
                             Button
                             {
-                                text: "  Select inside of selected box  "
+                                Layout.fillWidth: true
+                                text: "Select inside of selected box"
                                 id: selInsideBoxButton
                                 onClicked:
                                 {
@@ -474,6 +508,7 @@ ModuleToolWindow
                             }
                             Button
                             {
+                                Layout.fillWidth: true
                                 text: "Deselect inside of selected box"
                                 id: deselInsideBoxButton
                                 onClicked:
@@ -487,16 +522,20 @@ ModuleToolWindow
                                         operationOnSelectedBox.enabled = false
                                     }
                                 }
-                            }
-                            Button
-                            {
-                                id: exportSelect
-                                text: "  Export selection  "
-                                visible: false
-                                onClicked: fileDialog.open()
-                            }
-                            
+                            }                            
                         }
+                    }
+                    Button
+                    {
+                        Layout.fillWidth: true
+                        text: " Build boxes around selected elements "
+                        onClicked : contextVtkDisplay.BuildBoxesBySelCells()
+                    }
+                    Button
+                    {
+                        Layout.fillWidth: true
+                        text: " Build boxes around selected nodes "
+                        onClicked : contextVtkDisplay.BuildBoxesBySelPoints()
                     }
                 }
             }
@@ -612,19 +651,28 @@ ModuleToolWindow
 							implicitWidth: 35
 							text: "0"
 						}
-					}					
-                    Button
-                    {
-						id: drawPlaneButton
-						text: "Draw selection plane"
-						Layout.row: 0
-						Layout.column: 1
-                        onClicked:
-                        {
-							contextVtkDisplay.VisualizePlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
-								 parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), "Selection Plane")
-                        }
-                    }
+					}				
+					CheckBox
+					{
+					    id: drawPlaneCheckbox
+					    checked : false
+					    text: "Draw selection plane"    
+					    Layout.row: 0
+					    Layout.column: 1
+					    onCheckedChanged:
+					    {
+					        if (checked)
+					        {
+					            contextVtkDisplay.VisualizePlane(parseFloat(planeRefPointX.text), parseFloat(planeRefPointY.text),parseFloat(planeRefPointZ.text),
+								     parseFloat(planeNormalX.text), parseFloat(planeNormalY.text), parseFloat(planeNormalZ.text), "Selection Plane")
+					        }
+					        else
+					        {
+					            contextVtkDisplay.RemoveActor("Selection Plane", true)
+					            contextVtkDisplay.Refresh()
+					        }
+					    }
+					}
                     GridLayout
                     {
 						Label
@@ -651,7 +699,7 @@ ModuleToolWindow
                         {
 							id: planeSelEleNegative
 							text: "-"
-							tooltip: "Select elements against the direction of plane normal"
+							tooltip: "Select elements in the direction opposite to the plane normal"
 							Layout.row: 0
 							Layout.column: 2
 							implicitWidth: 35
@@ -685,7 +733,7 @@ ModuleToolWindow
                         {
 							id: planeSelNodeNegative
 							text: "-"
-							tooltip: "Select nodes against the direction of plane normal"
+                            tooltip: "Select nodes in the direction opposite to the plane normal"
 							Layout.row: 1
 							Layout.column: 2
 							implicitWidth: 35
@@ -707,7 +755,7 @@ ModuleToolWindow
             {
                 id: checkboxSeeHint
                 checked: false
-                text: "See hints"
+                text: "See picker hints"
                 onCheckedChanged:
                 {
                     hintLabel.visible = checked
@@ -735,17 +783,20 @@ ModuleToolWindow
     FileDialog 
     {
         id: fileDialog
-        title: "Please choose a file"
-        folder: shortcuts.home
+        title: "Export selection to folder"
+        selectFolder: true
+        selectMultiple: false
+        selectExisting: true
         onAccepted: {
-            console.log("You chose: " + fileDialog.fileUrls)
-            if(openUrlExternally(fileDialog.fileUrls)== false){
-            //TODO
-            }
-                
+            settings.recentExportFolder = folder;
+            context.ExportSelectedElements(folder)
         }
-        onRejected: {
-            console.log("Canceled")
+        onVisibleChanged: {            
+            if(visible)
+            {
+                if(context.doFolderExist(settings.recentExportFolder))
+                    folder = settings.recentExportFolder;
+            }
         }
     }  
     Component.onCompleted:
@@ -757,7 +808,8 @@ ModuleToolWindow
 	{
 		if (visible === false)
         {
-			contextVtkDisplay.RemoveActor("Selection Plane", true);
+		    contextVtkDisplay.RemoveActor("Selection Plane", true);
+		    drawPlaneCheckbox.checked = false
             contextVtkDisplay.Refresh()
         }
 	}

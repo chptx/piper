@@ -856,6 +856,152 @@ namespace piper {
             }
         }
 
+        std::vector<vtkSmartPointer<vtkUnstructuredGrid>> vtkSelectionTools::ExtractSelectedParts(vtkSmartPointer<vtkPointSet> data)
+        {
+            auto sel_cells = vtkSelectionTools::ObtainSelectionArrayCells(data, false);
+            vtkIdType nPoints = data->GetNumberOfPoints();
+            vtkIdType nCells = data->GetNumberOfCells();
+            // for each node of the orig mesh, keep track if it has been assigned to some component already (-1 if not), and which one (ID into comps)
+            vtkIdType *compIdPoints = new vtkIdType[nPoints];
+            std::fill_n(compIdPoints, nPoints, -1);
+            std::vector<std::vector<vtkIdType>> compPoints{};
+            std::vector<std::vector<vtkIdType>> compCells{};
+            for (vtkIdType i = 0; i < nCells; i++)
+            {
+                if (sel_cells->GetValue(i) == IS_PRIMITIVE_SELECTED)
+                {
+                    // find the correct component for this cell - if some of its vertices are already part of some component, append it to that component
+                    vtkCell *curCell = data->GetCell(i);
+                    vtkIdList *cellPoints = curCell->GetPointIds();
+                    vtkIdType nCellPoints = cellPoints->GetNumberOfIds();
+                    // 3 situations can occur:
+                    // no node is part of any component -> create a new component
+                    // some of the nodes are part of one component -> append to that component
+                    // some nodes are part of one and others of another component -> merge components
+                    vtkIdType curCompID = -1;
+                    for (vtkIdType j = 0; j < nCellPoints; j++)
+                    {
+                        vtkIdType nID = cellPoints->GetId(j);
+                        vtkIdType nodesCompID = compIdPoints[nID];
+                        if (nodesCompID != -1 && nodesCompID != curCompID)
+                        {
+                            if (curCompID == -1)
+                                curCompID = nodesCompID; // we found a node that already belongs to this component, we will be appending to it...
+                            else // ...unless there is later some other node that is part of another component, we have to do a merge
+                            {
+                                vtkIdType preserveID{ curCompID };
+                                vtkIdType assimilateID{ nodesCompID };
+                                if (compCells[curCompID].size() < compCells[nodesCompID].size())
+                                {
+                                    preserveID = nodesCompID;
+                                    assimilateID = curCompID;
+                                    curCompID = nodesCompID; // we are switching the "current component"
+                                }
+
+                                // re-assign the associated component for each point of the assimilated component
+                                for (vtkIdType id : compPoints[assimilateID])
+                                    compIdPoints[id] = preserveID;
+                                // merge the points and cells arrays
+                                compPoints[preserveID].insert(compPoints[preserveID].end(), 
+                                    compPoints[assimilateID].begin(), compPoints[assimilateID].end());
+                                compCells[preserveID].insert(compCells[preserveID].end(),
+                                    compCells[assimilateID].begin(), compCells[assimilateID].end());
+                                // empty the assimilated comps to signal that they have been removed
+                                compPoints[assimilateID].clear();
+                                compCells[assimilateID].clear();
+                            }
+                        }
+                    }
+                    if (curCompID == -1) // no node belongs to any component -> create a new one
+                    {
+                        size_t newCompID = compPoints.size();
+                        compPoints.emplace_back(nCellPoints);
+                        compCells.emplace_back(1);
+                        compCells[newCompID][0] = i; // insert the current cell ID
+                        for (vtkIdType j = 0; j < nCellPoints; j++)
+                        {
+                            vtkIdType nID = cellPoints->GetId(j);
+                            compPoints[newCompID][j] = nID;
+                            compIdPoints[nID] = newCompID;
+                        }
+                    }
+                    else
+                    {
+                        // the component already exists, just add this cell to it and points that have not yet been added
+                        for (vtkIdType j = 0; j < nCellPoints; j++)
+                        {
+                            vtkIdType nID = cellPoints->GetId(j);
+                            // it is either -1 or the current comp. if it was other comp, it was already changed in the merger above
+                            // i.e. only add points that have not yet been added
+                            if (compIdPoints[nID] == -1)
+                            {
+                                compIdPoints[nID] = curCompID;
+                                compPoints[curCompID].push_back(nID);
+                            }
+                        }
+                        compCells[curCompID].push_back(i);
+                    }
+                }
+            }
+            delete[] compIdPoints;
+             
+            // now transform the collections of node and cell ids into individual unstructured grids
+            // for each point, has what is its ID in the component it is part of, need this to define cells using new pointIDs
+            vtkIdType *inCompID = new vtkIdType[nPoints];
+            vtkIdType nComps = static_cast<vtkIdType>(compPoints.size());
+            vtkIdType ptIds[32]; // buffer for cell definition - big enough to handle any 2D or 3D elements
+            std::vector<vtkSmartPointer<vtkUnstructuredGrid>> comps{};
+            comps.reserve(nComps); // there will be at most nComps components, possibly less due to merging
+            for (vtkIdType compID = 0; compID < nComps; compID++)
+            {
+                if (!compPoints[compID].empty()) // components that have been assimilated are empty - don't process those
+                {
+                    std::vector<vtkIdType> & curPoints = compPoints[compID];
+                    vtkIdType nPoints = static_cast<vtkIdType>(curPoints.size());
+                    // create new points array with the points of the current component + create map to our original mesh
+                    vtkSmartPointer<vtkIdTypeArray> origPoints = vtkSmartPointer<vtkIdTypeArray>::New();
+                    origPoints->SetNumberOfComponents(1);
+                    origPoints->SetName(ORIGINAL_POINT_IDS);
+                    origPoints->SetNumberOfValues(nPoints);
+                    vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+                    points->SetNumberOfPoints(nPoints);
+                    for (vtkIdType pointID = 0; pointID < nPoints; pointID++)
+                    {
+                        vtkIdType nID = curPoints[pointID];
+                        points->SetPoint(pointID, data->GetPoint(nID));
+                        origPoints->SetValue(pointID, nID);
+                        inCompID[nID] = pointID;
+                    }
+                    std::vector<vtkIdType> & curCells = compCells[compID];
+                    vtkIdType nCells = static_cast<vtkIdType>(curCells.size());
+                    vtkSmartPointer<vtkUnstructuredGrid> newComp = vtkSmartPointer<vtkUnstructuredGrid>::New();
+                    newComp->Allocate(nCells);
+                    newComp->SetPoints(points);
+                    newComp->GetPointData()->AddArray(origPoints);
+                    vtkSmartPointer<vtkIdTypeArray> origCells = vtkSmartPointer<vtkIdTypeArray>::New();
+                    origCells->SetNumberOfComponents(1);
+                    origCells->SetName(ORIGINAL_CELL_IDS);
+                    origCells->SetNumberOfValues(nCells);
+                    for (vtkIdType cellID = 0; cellID < nCells; cellID++)
+                    {
+                        vtkIdType eID = curCells[cellID];
+                        vtkCell *curCell = data->GetCell(eID);
+                        vtkIdList *curCellPoints = curCell->GetPointIds();
+                        vtkIdType nCellPoints = curCellPoints->GetNumberOfIds();
+                        for (vtkIdType j = 0; j < nCellPoints; j++)
+                            ptIds[j] = inCompID[curCellPoints->GetId(j)]; // inCompID has the new ID inside the component for each node of the original mesh 
+                        // insert the new cell and store its original ID
+                        newComp->InsertNextCell(curCell->GetCellType(), nCellPoints, ptIds);
+                        origCells->SetValue(cellID, eID);
+                    }
+                    newComp->GetCellData()->AddArray(origCells);
+                    comps.push_back(newComp);
+                }
+            }
+            delete[] inCompID;
+            return comps;
+        }
+
         bool vtkSelectionTools::ComputePointInScreenRay(double selectionX, double selectionY, bool useParallelProjection,
             vtkRenderer *renderer, double ray1World[3], double ray2World[3])
         {

@@ -88,7 +88,7 @@ int main(int argc, char *argv[])
     QGuiApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
     QCoreApplication::setOrganizationName(QStringLiteral("Piper"));
-    QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.eu/"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("www.piper-project.org/"));
     QCoreApplication::setApplicationName(QStringLiteral("Piper"));
     QCoreApplication::setApplicationVersion(QString("%1.%2.%3").arg(PIPER_VERSION_MAJOR).arg(PIPER_VERSION_MINOR).arg(PIPER_VERSION_PATCH));
 
