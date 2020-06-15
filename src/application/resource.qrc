@@ -92,6 +92,9 @@
         <file>icon/reset-camera-x.png</file>
         <file>icon/reset-camera-y.png</file>
         <file>icon/reset-camera-z.png</file>
+        <file>icon/reset-camera-negx.png</file>
+        <file>icon/reset-camera-negy.png</file>
+        <file>icon/reset-camera-negz.png</file>
         <file>icon/origin-axis.png</file>
         <file>icon/element-normal.png</file>
         <file>icon/rotation-center.png</file>

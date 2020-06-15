@@ -977,8 +977,8 @@ public:
         Q_INVOKABLE void ResetCamera();
 
 		/// <summary>
-		/// Set the camera in the given axis direction
-		/// <param name="axis">Integer representing the aixs. <c>0</c>: x axis, <c>1</c>: y axis, <c>2</c>: z axis.
+		/// Set the camera to look in the given axis direction.
+		/// <param name="axis">Integer representing the aixs. <c>0</c>: x, <c>1</c>: y, <c>2</c>: z, <c>3</c>: -x, <c>4</c>: -y, <c>5</c>: -toz.
 		/// </summary>
 		Q_INVOKABLE void SetCamera(int axis);
     

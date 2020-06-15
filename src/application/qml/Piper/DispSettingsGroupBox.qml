@@ -76,22 +76,62 @@ GroupBox {
                 onPickTargetChanged: buttonPickCenter.checked = false
             }
         }
-        Button {
-            Layout.row: 0
-            Layout.column : 3
-            id: buttonRenderEdges
-            iconSource: "qrc:///icon/element-edges.png"
-            tooltip: "Toggle see element edges"
-            checkable: true
-            onClicked: contextVtkDisplay.renderEdges = buttonRenderEdges.checked
-            Component.onCompleted: checked = contextVtkDisplay.renderEdges
-            Connections {
-                target: contextVtkDisplay
-                onRenderEdgesChanged: buttonRenderEdges.checked = contextVtkDisplay.renderEdges
+        Button{
+            Layout.row: 1
+            Layout.column : 0
+            iconSource: "qrc:///icon/reset-camera-x.png"
+            tooltip: "Set Camera in X Direction"
+            onClicked: {
+                contextVtkDisplay.SetCamera(0)
             }
         }
         Button {
             Layout.row: 1
+            Layout.column : 1
+            iconSource: "qrc:///icon/reset-camera-y.png"
+            tooltip: "Set Camera in Y Direction"
+            onClicked: {
+                contextVtkDisplay.SetCamera(1)
+            }
+        }
+        Button {
+            Layout.row: 1
+            Layout.column : 2
+            iconSource: "qrc:///icon/reset-camera-z.png"
+            tooltip: "Set Camera in Z Direction"
+            onClicked: {
+                contextVtkDisplay.SetCamera(2)
+            }
+        }
+        Button{
+            Layout.row: 2
+            Layout.column : 0
+            iconSource: "qrc:///icon/reset-camera-negx.png"
+            tooltip: "Set Camera in X Direction"
+            onClicked: {
+                contextVtkDisplay.SetCamera(3)
+            }
+        }
+        Button {
+            Layout.row: 2
+            Layout.column : 1
+            iconSource: "qrc:///icon/reset-camera-negy.png"
+            tooltip: "Set Camera in Y Direction"
+            onClicked: {
+                contextVtkDisplay.SetCamera(4)
+            }
+        }
+        Button {
+            Layout.row: 2
+            Layout.column : 2
+            iconSource: "qrc:///icon/reset-camera-negz.png"
+            tooltip: "Set Camera in Z Direction"
+            onClicked: {
+                contextVtkDisplay.SetCamera(5)
+            }
+        }
+        Button {
+            Layout.row: 3
             Layout.column : 0
             id: buttonRenderNormals
             iconSource: "qrc:///icon/element-normal.png"
@@ -107,11 +147,25 @@ GroupBox {
             }
         }
         Button {
-            Layout.row: 1
+            Layout.row: 3
             Layout.column : 1
+            id: buttonRenderEdges
+            iconSource: "qrc:///icon/element-edges.png"
+            tooltip: "Toggle see element edges"
+            checkable: true
+            onClicked: contextVtkDisplay.renderEdges = buttonRenderEdges.checked
+            Component.onCompleted: checked = contextVtkDisplay.renderEdges
+            Connections {
+                target: contextVtkDisplay
+                onRenderEdgesChanged: buttonRenderEdges.checked = contextVtkDisplay.renderEdges
+            }
+        }
+        Button {
+            Layout.row: 3
+            Layout.column : 2
             id: buttonDisplayOriginAxis
             iconSource: "qrc:///icon/origin-axis.png"
-            tooltip: "Toggle see origin axis"
+            tooltip: "Toggle see axes"
             checkable: true
             onClicked: {
                 contextMetaManager.displayOriginAxis(
@@ -125,38 +179,11 @@ GroupBox {
             Component.onCompleted: checked = contextVtkDisplay.renderEdges
         }
         ModuleToolWindowButton{
-            Layout.row: 1
-            Layout.column : 2
+            Layout.row: 3
+            Layout.column : 3
             iconSource: "qrc:///icon/clip.png"
             tooltip: "Clipping Plane"
             toolWindow: clippingPlaneWindow
-        }
-        Button{
-            Layout.row: 2
-            Layout.column : 0
-            iconSource: "qrc:///icon/reset-camera-x.png"
-            tooltip: "Set Camera in X Direction"
-            onClicked: {
-                contextVtkDisplay.SetCamera(0)
-            }
-        }
-        Button {
-            Layout.row: 2
-            Layout.column : 1
-            iconSource: "qrc:///icon/reset-camera-y.png"
-            tooltip: "Set Camera in Y Direction"
-            onClicked: {
-                contextVtkDisplay.SetCamera(1)
-            }
-        }
-        Button {
-            Layout.row: 2
-            Layout.column : 2
-            iconSource: "qrc:///icon/reset-camera-z.png"
-            tooltip: "Set Camera in Z Direction"
-            onClicked: {
-                contextVtkDisplay.SetCamera(2)
-            }
         }
     }
     ClippingPlaneWindow {

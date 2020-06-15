@@ -15,6 +15,7 @@ New or modified features:
 - [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
+- [3D viewer] Added buttons for setting camera in negative X/Y/Z direction
 
 Bug-fixes:
 - [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
