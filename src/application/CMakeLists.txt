@@ -118,6 +118,7 @@ set(QML_FILES
     qml/Piper/BetaLabel.qml
     qml/Piper/ConfidenceLabel.qml
     qml/Piper/GroupBoxNoTitle.qml
+    qml/Piper/MetaEditorGroupBox.qml
     qml/Piper/qmldir
 #
 # PiperSofa qml module

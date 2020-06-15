@@ -32,8 +32,7 @@ import piper.MetaEditor 1.0
 import VtkQuick 1.0
 
 GroupBox {
-    title: "Metadata Editor"
-	flat: true
+    title: "Metadata Editor - EXPERIMENTAL"
     GridLayout {
         anchors.centerIn: parent
         columns: 7
