@@ -525,11 +525,12 @@ namespace piper {
         {
             actorIter->second->GetMapper()->Update();
             // update number of selected primitives
-            vtkSmartPointer<vtkBitArray> sel_prim = vtkBitArray::SafeDownCast(actorIter->second->GetOriginalDataSet()->GetPointData()->GetArray(SELECTED_PRIMITIVES));
+            vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actorIter->second->GetOriginalDataSet(), false);
             if (sel_prim != nullptr)
             {
                 int counter = 0;
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                vtkIdType numTup = sel_prim->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         counter++;
@@ -537,11 +538,12 @@ namespace piper {
                 actorIter->second->AllPointsDeselected();
                 actorIter->second->PointsSelected(counter);
             }
-            sel_prim = vtkBitArray::SafeDownCast(actorIter->second->GetOriginalDataSet()->GetCellData()->GetArray(SELECTED_PRIMITIVES));
+            sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actorIter->second->GetOriginalDataSet(), false);
             if (sel_prim != nullptr)
             {
                 int counter = 0;
-                for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                vtkIdType numTup = sel_prim->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         counter++;
@@ -736,7 +738,8 @@ namespace piper {
             sphere->SetThetaResolution(6);
             vtkSmartPointer<vtkAppendPolyData> appender = vtkSmartPointer<vtkAppendPolyData>::New();
             appender->AddInputData(spheres);
-            for (int i = 0; i < model->GetNumberOfPoints(); i++)
+            vtkIdType numPts = model->GetNumberOfPoints();
+            for (vtkIdType i = 0; i < numPts; i++)
             {
                 if (!mask || mask->GetValue(i) == IS_PRIMITIVE_SELECTED) // if it does not have the mask, or does and the primitive is not masked, add it
                 {
@@ -1124,7 +1127,8 @@ namespace piper {
                 auto sel_primitivesRendered = st->ObtainSelectionArrayCells(renderedData, append == DESELECT_ACTOR || append == DESELECT_ALL);
                 // each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
                 // we need to go through the entire map array and find each such cell
-                for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+                vtkIdType numTup = originalCellsMap->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (originalCellsMap->GetValue(i) == pickedCellID) // pickedCellID here already contains the ID of the original parent cell
                         sel_primitivesRendered->SetValue(i, newValue);
@@ -1187,7 +1191,8 @@ namespace piper {
 				{
 					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor->GetOriginalDataSet(), false);
 					int counter = 0;
-					for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    vtkIdType numTup = sel_prim->GetNumberOfTuples();
+					for (vtkIdType i = 0; i < numTup; i++)
 					{
 						if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
 							counter++;
@@ -1198,8 +1203,9 @@ namespace piper {
 				if (selectPoints)
 				{
 					vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
-					int counter = 0;
-					for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    int counter = 0;
+                    vtkIdType numTup = sel_prim->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
 					{
 						if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
 							counter++;
@@ -1367,18 +1373,20 @@ namespace piper {
         vtkSmartPointer<vtkMergePoints> cleaner = vtkSmartPointer<vtkMergePoints>::New();
         cleaner->SetDivisions(10, 10, 10);
         cleaner->InitPointInsertion(allSelectedPoints, allSelectedPoints->GetBounds());
-        vtkIdType id;
+        vtkIdType id; // is ignored
         for (auto actor : actors)
         {
             if (((actor.second->GetDisplayMode() & currentDisplayMode) != 0) && actor.second->GetVisibility() && actor.second->HasSelectedCells())
             {
                 vtkSmartPointer<vtkBitArray> sel_prim = vtkSelectionTools::ObtainSelectionArrayCells(actor.second->GetOriginalDataSet(), false);
-                for (vtkIdType i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                vtkIdType numTup = sel_prim->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED)
                     {
                         vtkCell *curCell = actor.second->GetOriginalDataSet()->GetCell(i);
-                        for (vtkIdType j = 0; j < curCell->GetNumberOfPoints(); j++)
+                        vtkIdType numPts = curCell->GetNumberOfPoints();
+                        for (vtkIdType j = 0; j < numPts; j++)
                             cleaner->InsertUniquePoint(actor.second->GetOriginalDataSet()->GetPoint(curCell->GetPointId(j)), id);
                     }
                 }
@@ -1421,7 +1429,8 @@ namespace piper {
                 if (pointsNotYetProcessed)
                 {
                     processedPointScalarArrays.push_back(sel_prim);
-                    for (int i = 0; i < sel_prim->GetNumberOfTuples(); i++)
+                    vtkIdType numTup = sel_prim->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                     {
                         if (sel_prim->GetValue(i) == IS_PRIMITIVE_SELECTED) // insert coordinates of the selected point
                             allSelectedPoints->InsertNextPoint(actor.second->GetOriginalDataSet()->GetPoint(i));
@@ -1539,14 +1548,15 @@ namespace piper {
 
                 auto sel_primitives = st->ObtainSelectionArrayPoints(it->second->GetOriginalDataSet(), false);
                 // count the number of selected nodes and update it in the actor
-                int count = 0;
-                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                int counter = 0;
+                vtkIdType numTup = sel_primitives->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                        count++;
+                        counter++;
                 }
                 it->second->AllPointsDeselected();
-                it->second->PointsSelected(count);
+                it->second->PointsSelected(counter);
 
                 vtkPointSet *renderedData = vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()); // get the dataset that was rendered
                 // if the dataset has "originalPointsIds" array, it means it was mapped through a vtkDataSetSurfaceFilter (which is done for vtkUnstructuredGrids
@@ -1555,7 +1565,8 @@ namespace piper {
                 if (originalPointsMap)
                 {
                     auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(renderedData, false);
-                    for (int i = 0; i < originalPointsMap->GetNumberOfTuples(); i++)
+                    numTup = originalPointsMap->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalPointsMap->GetValue(i)));
                     sel_primitivesRendered->Modified();
                 }
@@ -1577,14 +1588,15 @@ namespace piper {
                 vtkSmartPointer<vtkBitArray> sel_primitives = vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false);
 
                 // count the number of selected cells and update it in the actor
-                int count = 0;
-                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                int counter = 0;
+                vtkIdType numTup = sel_primitives->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
-                        count++;
+                        counter++;
                 }
                 it->second->AllCellsDeselected();
-                it->second->CellsSelected(count);
+                it->second->CellsSelected(counter);
 
                 vtkSmartPointer<vtkIdTypeArray> originalCellsMap = 
                     vtkIdTypeArray::SafeDownCast(it->second->GetMapper()->GetInput()->GetCellData()->GetArray(OriginalCellIdsArrayName.data()));
@@ -1594,7 +1606,8 @@ namespace piper {
                     vtkSmartPointer<vtkBitArray> sel_primitivesRendered = 
                         vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
                     
-                    for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+                    numTup = originalCellsMap->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalCellsMap->GetValue(i)));
                     sel_primitivesRendered->Modified();
                 }
@@ -1644,10 +1657,9 @@ namespace piper {
 					auto sel_primitivesRendered = st->ObtainSelectionArrayCells(renderedData, DESELECT_ACTOR);
 					// each cell in the original dataset might have broken into several cells in the rendered one (e.g. tetrahedra -> 4 triangles)
 					// we need to go through the entire map array and find each such cell
-					for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
-					{
+                    vtkIdType numTup = originalCellsMap->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
 						sel_primitivesRendered->SetValue(i, newValue);
-					}
 					sel_primitivesRendered->Modified();
 				}
 
@@ -1681,7 +1693,8 @@ namespace piper {
                 if (pointsAlreadyProcessed)
                 {
                     // only count the number of selected points, but don't do the inversion
-                    for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                    vtkIdType numTup = sel_primitives->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                     {
                         if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
                             count++;
@@ -1689,7 +1702,8 @@ namespace piper {
                 }
                 else
                 {
-                    for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                    vtkIdType numTup = sel_primitives->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                     {
                         if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
                             sel_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
@@ -1711,7 +1725,8 @@ namespace piper {
                 if (originalPointsMap)
                 {
                     auto sel_primitivesRendered = st->ObtainSelectionArrayPoints(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
-                    for (int i = 0; i < originalPointsMap->GetNumberOfTuples(); i++)
+                    vtkIdType numTup = originalPointsMap->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalPointsMap->GetValue(i)) == IS_PRIMITIVE_SELECTED ?
                             IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
                     sel_primitivesRendered->Modified();
@@ -1732,7 +1747,8 @@ namespace piper {
                 vtkSmartPointer<vtkBitArray> sel_primitives = vtkSelectionTools::ObtainSelectionArrayCells(it->second->GetOriginalDataSet(), false);
 
                 int count = 0;
-                for (int i = 0; i < sel_primitives->GetNumberOfTuples(); i++)
+                vtkIdType numTup = sel_primitives->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                 {
                     if (sel_primitives->GetValue(i) == IS_PRIMITIVE_SELECTED)
                         sel_primitives->SetValue(i, IS_NOT_PRIMITIVE_SELECTED);
@@ -1754,7 +1770,8 @@ namespace piper {
                     vtkSmartPointer<vtkBitArray> sel_primitivesRendered =
                         vtkSelectionTools::ObtainSelectionArrayCells(vtkPointSet::SafeDownCast(it->second->GetMapper()->GetInput()), false);
 
-                    for (int i = 0; i < originalCellsMap->GetNumberOfTuples(); i++)
+                    numTup = originalCellsMap->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < numTup; i++)
                         sel_primitivesRendered->SetValue(i, sel_primitives->GetValue(originalCellsMap->GetValue(i)) == IS_PRIMITIVE_SELECTED ?
                             IS_NOT_PRIMITIVE_SELECTED : IS_PRIMITIVE_SELECTED);
                     sel_primitivesRendered->Modified();
@@ -2043,7 +2060,8 @@ namespace piper {
         vtkSmartPointer<vtkBitArray> sel_prim = st->ObtainSelectionArrayPoints(actor->GetOriginalDataSet(), false);
         vtkIdTypeArray *originalPointsMap = vtkIdTypeArray::SafeDownCast(data->GetPointData()->GetArray(OriginalPointIdsArrayName.data()));
 
-        for (vtkIdType i = 0; i < sel_primRendered->GetNumberOfTuples(); i++)
+        vtkIdType numTup = sel_primRendered->GetNumberOfTuples();
+        for (vtkIdType i = 0; i < numTup; i++)
         {
             if (sel_primRendered->GetValue(i) == IS_PRIMITIVE_SELECTED)
             {
@@ -2214,9 +2232,11 @@ namespace piper {
                     scalarsRendered->SetName(scalarArrayName.c_str());
                     actor->GetMapper()->GetInput()->GetCellData()->AddArray(scalarsRendered);
                 }
-                for (vtkIdType i = 0; i < origCells->GetNumberOfTuples(); i++)
+                vtkIdType numTup = origCells->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                     scalars->SetTuple(i, origCells->GetValue(i), parentScalars);
-                for (vtkIdType i = 0; i < origCellsRendered->GetNumberOfTuples(); i++)
+                numTup = origCellsRendered->GetNumberOfTuples();
+                for (vtkIdType i = 0; i < numTup; i++)
                     scalarsRendered->SetTuple(i, origCellsRendered->GetValue(i), scalars);
                 scalars->Modified();
                 scalarsRendered->Modified();
@@ -2525,7 +2545,8 @@ namespace piper {
 			double minDistance = VTK_DOUBLE_MAX;
 			vtkCell *cell = renderedData->GetCell(pickedCellID);
 			int closestpoint = 0;
-			for (vtkIdType i = 0; i < cell->GetNumberOfPoints(); i++)
+            vtkIdType numPts = cell->GetNumberOfPoints();
+			for (vtkIdType i = 0; i < numPts; i++)
 			{
 				double distance = vtkMath::Distance2BetweenPoints(intersection, renderedData->GetPoint(cell->GetPointId(i)));
 				if (distance < minDistance)
