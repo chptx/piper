@@ -5,6 +5,7 @@
         <file>icon/document-open.png</file>
         <file>icon/document-save.png</file>
         <file>module/kriging/Krigingdeformation.qml</file>
+        <file>module/kriging/RegisterSurfaces.qml</file>
         <file>module/kriging/KrigingModule.qml</file>
         <file>module/kriging/ImportControlPointsDialog.qml</file>
         <file>module/kriging/TargetPoints.qml</file>

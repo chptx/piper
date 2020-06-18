@@ -22,7 +22,8 @@ set(HEADER_FILES
     module/check/Check.h
     module/anthropometry/AnthropometryModule.h
     module/kriging/Kriging.h
-	module/kriging/KrigingModule.h
+	module/kriging/KrigingModule.h    
+    module/kriging/RegisterSurfaces.h
     module/scalingParameter/ScalingParameter.h
     module/meshOptimizing/meshOptimizing.h
     module/bodyDimTargetGen/BodyDimTargetGen.h
@@ -43,7 +44,8 @@ set(SOURCE_FILES
     module/check/Check.cpp
     module/anthropometry/AnthropometryModule.cpp
     module/kriging/Kriging.cpp
-    module/kriging/KrigingModule.cpp
+    module/kriging/KrigingModule.cpp    
+    module/kriging/RegisterSurfaces.cpp
     module/scalingParameter/ScalingParameter.cpp
     module/meshOptimizing/meshOptimizing.cpp
     module/bodyDimTargetGen/BodyDimTargetGen.cpp
@@ -164,6 +166,7 @@ set(QML_FILES
     module/kriging/KrigingModule.qml
 	module/kriging/TargetPoints.qml
     module/kriging/SourcePoints.qml
+    module/kriging/RegisterSurfaces.qml
 	module/kriging/ImportControlPointsDialog.qml
     module/kriging/ComboTableComponent.qml
     module/kriging/ComboTableTargetComponent.qml

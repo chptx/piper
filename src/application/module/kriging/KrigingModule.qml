@@ -79,12 +79,21 @@ ModuleLayout
                 }
             }
         }
+
+        ModuleToolWindowButton {
+            id: registrationButton
+            text:"Register Surfaces"
+            shortcutChar: 'R'
+            toolWindow: registersurfaces
+        }
+
         ModuleToolWindowButton {
             id: krigingdeformationButton
             text:"Perform Deformation"
             shortcutChar: 'P'
             toolWindow: krigingdeformation
         }
+
         
         TargetPoints
         {
@@ -139,7 +148,13 @@ ModuleLayout
 
         Krigingdeformation{
             id: krigingdeformation
+		}
+
+        RegisterSurfaces
+        {
+            id: registersurfaces
         }
+
         Component.onCompleted:
         {
             krigingdeformation.krigingIntrfc = krigingmodule.kriging

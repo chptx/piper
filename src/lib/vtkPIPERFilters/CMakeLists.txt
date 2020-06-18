@@ -2,12 +2,14 @@ cmake_minimum_required(VERSION 2.8.12)
 project(vtkPIPERFilters)
 
 
-SET(HEADER_FILES 
+SET(HEADER_FILES vtkSurfaceRegistrationPIPER.h
+    vtkOBJWriter.h
     vtkLaplacianPolyData.h
     vtkSurfaceDistance.h
 	)
 
-SET(SOURCE_FILES 
+SET(SOURCE_FILES vtkSurfaceRegistrationPIPER.cpp
+    vtkOBJWriter.cxx
     vtkLaplacianPolyData.cpp
     vtkSurfaceDistance.cpp
 	)
@@ -33,3 +35,4 @@ target_link_libraries(vtkPIPERFilters ${VTK_LIBRARIES})
 INSTALL (TARGETS vtkPIPERFilters DESTINATION lib)
 INSTALL (FILES ${HEADER_FILES} DESTINATION include/piper/vtkPIPERFilters)
 
+add_subdirectory(test)

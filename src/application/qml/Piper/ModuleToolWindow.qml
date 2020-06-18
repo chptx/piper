@@ -68,13 +68,22 @@ Window {
 
     /// fix the window size to its current size
     function setCurrentWindowSizeFixed() {
-        minimumWidth=width;minimumHeight=height;
-        maximumWidth=width;maximumHeight=height;
+        minimumWidth = maximumWidth = width;
+        minimumHeight = maximumHeight = height;        
     }
 
     /// set the minimum window size to its current size
     function setCurrentWindowSizeMinimum() {
-        minimumWidth=width;minimumHeight=height;
+        minimumWidth=width;
+        minimumHeight=height;
+    }
+
+    /// adjustWindowSizeToContent that will work for windows on which setCurrentWindowSizeFixed was called before. The window will stay fixed afterwards
+    function adjustWindowSizeToContent_forFixed() {
+        minimumWidth = maximumWidth = contentItem.children[0].implicitWidth + widthMargin;
+        minimumHeight = maximumHeight = contentItem.children[0].implicitHeight + heightMargin;
+        width = minimumWidth
+        height = minimumHeight
     }
 
     onVisibleChanged: {

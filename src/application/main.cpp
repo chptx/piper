@@ -59,6 +59,7 @@
 #include <module/check/Check.h>
 #include <module/anthropometry/AnthropometryModule.h>
 #include <module/kriging/KrigingModule.h>
+#include <module/kriging/RegisterSurfaces.h>
 #include <module/meshOptimizing/meshOptimizing.h>
 #include <module/BodySectionPersonalizing/BodySectionPersonalizing.h>
 #include <module/BodySectionPersonalizing/AnthropoModelDisplay.h>
@@ -198,6 +199,7 @@ int main(int argc, char *argv[])
         qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableSource*");
         qRegisterMetaType<piper::kriging::KrigingModule*>("ModelTableTarget*");
         qmlRegisterType<piper::kriging::Kriging>("piper.Kriging", 1, 0, "Kriging");
+        qmlRegisterType<piper::kriging::RegisterSurfaces>("piper.Kriging", 1, 0, "RegisterSurfacesIntrfc");
 
         qRegisterMetaType<piper::anthropoPersonalizing::AnthropoTreeProxy*>("AnthropoTreeProxy*");
         qmlRegisterType<piper::anthropoPersonalizing::BodySectionPersonalizing>("piper.BodySectionPersonalizing", 1, 0, "BodySectionPersonalizing");

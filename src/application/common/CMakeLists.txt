@@ -13,6 +13,7 @@ set(HEADER_FILES
     message.h
     logging.h
     helper.h
+    VtkErrorObserver.h
     Context.h # TODO: move it to application/
     memoryUsage.h # TODO: move it to application/
     Project.h
@@ -41,6 +42,7 @@ set(SOURCE_FILES
     message.cpp
     logging.cpp
     helper.cpp
+    VtkErrorObserver.cpp
     Context.cpp
     Project.cpp
     XMLValidationProcess.cpp

@@ -2,7 +2,7 @@
 <!DOCTYPE model_description SYSTEM "ModelRules.dtd">
 <model_description>
     <units length="dm" mass="kg" age="year" />
-    <source>.</source>
+    <source>RefGeomHbmTest</source>
     <format_rules format="obj"/>
     <!-- ENTITY -->
 	<entity name="Entity_1">
