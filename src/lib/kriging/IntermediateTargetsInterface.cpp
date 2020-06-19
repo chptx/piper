@@ -633,12 +633,13 @@ namespace piper
     {
         if (!m_bonesTransValid)
         {
-            if (m_skinAndBonesPointsSrc == NULL) // else it has already been done -> don't do it again
+            if (m_skinAndBonesPointsSrc == nullptr) // else it has already been done -> don't do it again
             {
                 inverseNid.clear();
                 vtkSmartPointer<vtkUnstructuredGrid> sourceModel = m_hbm->fem().getFEModelVTK()->getVTKMesh();
                 vtkSmartPointer<vtkIdTypeArray> nid = vtkIdTypeArray::SafeDownCast(sourceModel->GetPointData()->GetArray("nid"));
-                for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                vtkIdType nPoints = sourceModel->GetNumberOfPoints();
+                for (vtkIdType i = 0; i < nPoints; i++)
                     inverseNid[nid->GetValue(i)] = i;
                 VId boneNodeIds = m_hbm->findBoneNodes(true, false, false);
                 std::map<Id, bool> boneNodesMap;
@@ -681,7 +682,8 @@ namespace piper
             if (inverseNid.empty()) // it could have already been created in scaleBones
             {
                 inverseNid.clear();
-                for (vtkIdType i = 0; i < sourceModel->GetNumberOfPoints(); i++)
+                vtkIdType nPoints = sourceModel->GetNumberOfPoints();
+                for (vtkIdType i = 0; i < nPoints; i++)
                     inverseNid[nid->GetValue(i)] = i;
             }
             vtkIdType noOfCPs = m_bonesTransformed.size() + m_skinTransformed.size();
@@ -1257,7 +1259,7 @@ namespace piper
             boost::container::vector<double> concatNuggets;
             m_skinAndBonesPointsSrc = vtkSmartPointer<vtkPoints>::New();
             m_skinAndBonesPointsSrc->SetNumberOfPoints(m_cpBonesSource.size());
-            m_skinAndBonesTargetPoints = NULL; // to ensure the preprocess will be done
+            m_skinAndBonesTargetPoints = nullptr; // to ensure the preprocess will be done
             m_bonesTransformed.getContainer().resize(m_cpBonesSource.size()); // set the size of this container - it is used to determine size of the mapRejected
             bool backupUseSkin = m_intermUseSkin;
             bool backupUseBones = m_intermUseBones;
@@ -1297,7 +1299,7 @@ namespace piper
             {
                 // add the points to be transformed only if transformation of control points was requested or if it is not decimated
                 vtkIdType id = 0;
-                if (transCPs != NULL || !mapRejected[i])
+                if (transCPs != nullptr || !mapRejected[i])
                 {
                     Coord &t = m_cpBonesTarget[i];
                     Coord &s = m_cpBonesSource[i];

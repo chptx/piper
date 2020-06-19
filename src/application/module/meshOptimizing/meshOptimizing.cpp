@@ -453,9 +453,9 @@ namespace piper {
                 }
             }
             m_tablemodel->construct(vid, vpartid, vpartname, vnum);
+            pInfo() << DONE;
             if (visualizationOn)
                 doSetupVisualization();
-            pInfo() << DONE;
         }
 		
         void MeshOptimizing::loadBaselineMeshFromHistory(const QString historyNodeName) {
@@ -1134,16 +1134,13 @@ namespace piper {
 
                         FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, fem.getFEModelVTK()->getVTKMesh());
                         vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(fem.getFEModelVTK()->getVTKMesh()->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                        vtkIdType nCells = quality->GetNumberOfTuples();
                         if (qualityUseBaseline)
                         {
-                            for (int i = 0; i < quality->GetNumberOfTuples(); i++)
-                            {
-                                double qual = quality->GetValue(i) - refQuality->GetValue(i);
-                                quality->SetValue(i, qual);
-                            }                               
+                            for (vtkIdType i = 0; i < nCells; i++)
+                                quality->SetValue(i, quality->GetValue(i) - refQuality->GetValue(i));
                        }
-                    
-                        for (int i = 0; i < quality->GetNumberOfTuples(); i++)
+                        for (vtkIdType i = 0; i < nCells; i++)
                         {
                             double qual = quality->GetValue(i);
                             if (qual < range1[0])
@@ -1217,14 +1214,15 @@ namespace piper {
                             //Compute quality for current mesh
                             FEModelVTK::computeMeshQuality(indexMetricFunctionUsed, it->second);
                             vtkSmartPointer<vtkDoubleArray> quality = vtkDoubleArray::SafeDownCast(it->second->GetCellData()->GetArray(QUALITY_SCALAR_ARRAY));
+                            vtkIdType nCells = quality->GetNumberOfTuples();
                             if (qualityUseBaseline)
                             {
-                                for (int i = 0; i < quality->GetNumberOfTuples(); i++)
+                                for (vtkIdType i = 0; i < nCells; i++)
                                     quality->SetValue(i, quality->GetValue(i) - refQualityMap[it->first]->GetValue(i));
                             }
                             Context::instance().display().UpdateActor(it->first);
                             Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, it->first, ctf);
-                            for (int k = 0; k< quality->GetNumberOfTuples(); k++)
+                            for (vtkIdType k = 0; k< nCells; k++)
                             {
                                 if (quality->GetValue(k) < range1[0])
                                     nbCellsUnderMinimalRange++;

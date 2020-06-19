@@ -75,7 +75,7 @@ namespace piper {
             MSQ_ERRZERO(err);
 
             // For each adjacent element
-            for (unsigned i = 0; i < elems.size(); ++i) {
+            for (size_t i = 0; i < elems.size(); ++i) {
                 // we want *other* adjacent elements
                 if (elems[i] == elem)
                     continue;

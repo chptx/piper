@@ -336,7 +336,7 @@ namespace piper
         /// The nodes coordinates of the hbm instance set as reference model will not be directly changed - do it yourself using this container.</param>
         /// <param name="splitBoxThresholdCP">Kriging in a box parameter - see KrigingPiperInterface::applyDeformationInABox.</param>
         /// <param name="transCPs">If it is not NULL, the transformed control points will be filled into this array in the same order as they were provided.</param>
-        void scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, vtkSmartPointer<vtkPoints> transCPs = NULL);
+        void scaleSparseAllCPs(piper::hbm::Nodes* outputNodes, unsigned int boxSplitCP, vtkSmartPointer<vtkPoints> transCPs = nullptr);
 
         bool getIsSkinValid() { return m_skinTransValid; }
 
@@ -360,14 +360,14 @@ namespace piper
         /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, bones will be used as intermediate targets.</param>
-        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; m_skinAndBonesPointsSrc = NULL; m_skinAndBonesTargetPoints = NULL; }
+        void setUseIntermediateBones(bool flag) { this->m_intermUseBones = flag; m_skinAndBonesPointsSrc = nullptr; m_skinAndBonesTargetPoints = nullptr; }
 
         /// <summary>
         /// Sets whether skin should be used as an intermediate target.
         /// Note that at least bones or skin has to be chosen, otherwise there can't be any transformation
         /// </summary>
         /// <param name="flag">If set to <c>true</c>, skin will be used as intermediate targets</param>
-        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; m_skinAndBonesPointsSrc = NULL; m_skinAndBonesTargetPoints = NULL; }
+        void setUseIntermediateSkin(bool flag) { this->m_intermUseSkin = flag; m_skinAndBonesPointsSrc = nullptr; m_skinAndBonesTargetPoints = nullptr; }
         
         /// <summary>
         /// Sets whether the domain decomposition should be used.
@@ -416,7 +416,7 @@ namespace piper
         SurfaceDistance m_geodesicDistanceType;
 
         bool m_useDrift, m_interpolateDisplacement;
-        bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = true;
+        bool m_intermUseBones = true, m_intermUseSkin = true, m_intermUseDomains = false;
         hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false, m_lockSkinTarget = false, m_lockBonesTarget = false;
         // decimation parameters
@@ -424,7 +424,7 @@ namespace piper
         double m_deciDeviation = 0.15, m_deciRadius = 30;
         unsigned int m_deciGridSizeX = 40;
 
-        vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = NULL, m_skinAndBonesPointsSrc = NULL; // vtk representation of concatenated m_skin/bonesSource/Transformed
+        vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = nullptr, m_skinAndBonesPointsSrc = nullptr; // vtk representation of concatenated m_skin/bonesSource/Transformed
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
         bool m_useGeodesicSkin = false, m_useDefaultNugget = false;
@@ -455,8 +455,8 @@ namespace piper
         /// If the control points are not directly on this surface, surface points closest to these control points will be used instead
         /// as the source points, while the target remains unchanged. This may result in small violations of the targets, but should not be critical,
         /// unless the control points are far from the surface - but in such a case, the surface distance should not be used in the first place.
-        /// To use euclidean distance, keep this at the default (NULL) parameter.</param>
-        void initDeformation(bool isSkin, vtkSmartPointer<vtkPolyData> surface = NULL);
+        /// To use euclidean distance, keep this at the default (nullptr) parameter.</param>
+        void initDeformation(bool isSkin, vtkSmartPointer<vtkPolyData> surface = nullptr);
         
         /// <summary>
         /// Performs the domain decomposition on the current reference hbm model if it has not been done yet.
