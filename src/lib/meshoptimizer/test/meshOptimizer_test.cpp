@@ -219,7 +219,7 @@ protected:
     void checkUntangle() {
         Mesquite2::MsqError err;
         //myOptimizer.mark_skin_fixed(err);
-        myOptimizer.optimizeMesh_Untangle();
+        myOptimizer.optimizeMesh_Untangle(600);
         // compute quality of improved mes mesh
         //myQuality.setMesh(femodel);
         //myQuality.computeQuality();

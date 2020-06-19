@@ -156,7 +156,7 @@ namespace piper {
             tag_create("nid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
             tag_create("eid", Mesquite2::Mesh::TagType::INT, 1, NULL, err);
 
-            hbm::VId veid;
+            veid.clear();
             if (dim != DIM::only3D) {
                 veid = femodel.getElements2D().listId();
                 setMesh2D(femodel.getElements2D());
@@ -173,7 +173,6 @@ namespace piper {
             if (spy)
 				femodel.setMeshDef_NID();
             setNodes(femodel.getNodes());
-
             Mesquite2::TagHandle tag_eid = tag_get("eid", err);
             tag_set_element_data(tag_eid, veid.size(), &eid[0], &veid[0], err);
         }
@@ -414,20 +413,20 @@ namespace piper {
             }
         }
 
-        void meshOptimizer::optimizeMesh_ShapeSizeImprover() {
+        void meshOptimizer::optimizeMesh_ShapeSizeImprover(double timeOutSeconds) {
             Mesquite2::MsqError err;
-            Mesquite2::ShapeImprovementWrapper myShapeImprover;
+            Mesquite2::ShapeImprovementWrapper myShapeImprover{ timeOutSeconds };
             myShapeImprover.quality_assessor().disable_printing_results();
             myShapeImprover.set_fixed_vertex_mode(Mesquite2::Settings::FixedVertexMode::FIXED_FLAG);
             myShapeImprover.run_instructions(this, err);
         }
 
 
-        int meshOptimizer::optimizeMesh_Untangle() {
+        int meshOptimizer::optimizeMesh_Untangle(double timeOutSeconds) {
             Mesquite2::MsqError err;
             Mesquite2::UntangleWrapper myUntangle;
             myUntangle.set_untangle_metric(Mesquite2::UntangleWrapper::UntangleMetric::SHAPESIZE);
-            myUntangle.set_cpu_time_limit(600);
+            myUntangle.set_cpu_time_limit(timeOutSeconds);
             myUntangle.quality_assessor().disable_printing_results();
             myUntangle.run_instructions(this, err);
             int nbinverted, tmp;

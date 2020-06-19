@@ -52,8 +52,10 @@ namespace piper {
         class MESHOPTIMIZER_EXPORT meshOptimizer : public Mesquite2::Mesh{
         public:
 			// 3D smoothing
-            int optimizeMesh_Untangle();
-            void optimizeMesh_ShapeSizeImprover();
+            /// <param name="timeOutSeconds">Untagler will run for at most this many seconds.</param>
+            int optimizeMesh_Untangle(double timeOutSeconds);
+            /// <param name="timeOutSeconds">Optimizer will run for at most this many seconds. Leave at the default 0.0 for the time to be unbounded.</param>
+            void optimizeMesh_ShapeSizeImprover(double timeOutSeconds = 0.0);
 
 			// 2D smoothing
 			/// <summary>
@@ -454,6 +456,7 @@ namespace piper {
             std::vector<std::vector<size_t>> elements;
             //hbm::Id *eid;
             std::vector<ElementHandle> eid;
+            hbm::VId veid; // original FE element IDs for each elementID in e
             std::vector<Mesquite2::EntityTopology> element_topology;
 
 

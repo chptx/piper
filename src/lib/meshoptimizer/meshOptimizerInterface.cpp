@@ -35,6 +35,10 @@
 #include <vtkDoubleArray.h>
 #include <vtkKdTreePointLocator.h>
 #include <vtkMath.h>
+#include <vtkCellData.h>
+
+#include <mutex>
+
 
 #include "meshOptimizer.h"
 
@@ -523,7 +527,7 @@ namespace piper {
             myoptimizer.setMesh(femoptim);
             Mesquite2::MsqError err;
             myoptimizer.mark_skin_fixed(err);
-            myoptimizer.optimizeMesh_Untangle();
+            myoptimizer.optimizeMesh_Untangle(600);
             myoptimizer.optimizeMesh_ShapeSizeImprover();
         }
 
@@ -575,7 +579,7 @@ namespace piper {
                         VId vintersect(intersect.begin(), intersect.end());
                         myoptimizer.release_skin_fixed(vintersect);
                     }
-                    nbinverted = myoptimizer.optimizeMesh_Untangle();
+                    nbinverted = myoptimizer.optimizeMesh_Untangle(600);
                 }
                 if ((*it == meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio) && (nbinverted<=0)) {
                     //std::cout << "apply shape improver" << std::endl;
@@ -589,6 +593,47 @@ namespace piper {
 
         }
 
+        void meshOptimizerInterface::optimizeMeshQuality_selectedOnly(Metadata::EntityCont const& entities, bool ignoreBones)
+        {
+            if (!isOptimized() && m_metricType == METRIC_TYPE::MESQUITE)
+            {
+                MeshDefType meshdef = m_fem->getMeshDefType();
+                auto parts = m_fem->getFEModelVTK()->extractSelectedParts(ignoreBones, entities, *m_fem, true, true, false); // extract only 3D elements
+                    // origPoints/cell give us the original ID in the vtk mesh - but to get the FE IDs, we have to map those as well
+                vtkIdTypeArray *nidArray = vtkIdTypeArray::SafeDownCast(m_fem->getFEModelVTK()->getVTKMesh()->GetPointData()->GetArray("nid"));
+                vtkIdTypeArray *eidArray = vtkIdTypeArray::SafeDownCast(m_fem->getFEModelVTK()->getVTKMesh()->GetCellData()->GetArray("eid"));
+                vtkIdType nParts = parts.size();
+                FEModel *partsFE = new FEModel[nParts];
+                for (vtkIdType partID = 0; partID < nParts; partID++)
+                {
+                    vtkIdTypeArray *origPoints = vtkIdTypeArray::SafeDownCast(parts[partID]->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
+                    vtkIdTypeArray *origCells = vtkIdTypeArray::SafeDownCast(parts[partID]->GetCellData()->GetArray(ORIGINAL_CELL_IDS));
+                    vtkIdType nCells = origCells->GetNumberOfTuples();
+                    vtkIdType nPoints = origPoints->GetNumberOfTuples();
+                    for (vtkIdType i = 0; i < nCells; i++)
+                        partsFE[partID].set<Element3D>(m_fem->get<Element3D>((meshdef == INDEX ? origCells->GetValue(i) :
+                        eidArray->GetValue(origCells->GetValue(i)))));
+                    for (vtkIdType i = 0; i < nPoints; i++)
+                        partsFE[partID].set<Node>(m_fem->get<Node>((meshdef == INDEX ? origPoints->GetValue(i) :
+                        nidArray->GetValue(origPoints->GetValue(i)))));
+                }
+                // use dynamic scheduling, we don't which part will be the bottleneck, so don't let it slow down everything else
+                #pragma omp parallel for schedule(dynamic, 1)  shared(partsFE)
+                for (vtkIdType partID = 0; partID < nParts; partID++)
+                {
+                    meshOptimizer myoptimizer;
+                    size_t nCells = partsFE[partID].getNbElement3D();
+                    myoptimizer.setMesh(partsFE[partID]);
+                    Mesquite2::MsqError err;
+                    myoptimizer.mark_skin_fixed(err);
+                    myoptimizer.optimizeMesh_Untangle(nCells > 20000 ? 100.0 : nCells / 200.0);
+                    myoptimizer.optimizeMesh_ShapeSizeImprover(nCells > 20000 ? 100.0 : nCells / 200.0);
+                }
+
+                m_isOptimized = true;
+                delete[] partsFE;
+            }
+        }
         void meshOptimizerInterface::optimizeMeshQuality() {
             if (!isOptimized() && m_metricType == METRIC_TYPE::MESQUITE) {
                 //for each of these group, launch optim

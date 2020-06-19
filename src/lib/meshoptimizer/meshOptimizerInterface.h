@@ -130,6 +130,12 @@ namespace piper {
             void computeMeshQuality();		
             void identifyLowQualityGroup(std::map<meshoptimizer::QualityMetrics, double> const& threshold, std::vector<hbm::Id>& Vid, std::vector<std::vector<int>>& numbelem, hbm::VId & vid_ignore);
 
+            /// <summary>
+            /// Optimizes only selected 3D elements of the current model.
+            /// </summary>
+            /// <param name="entities">Entities matching the current fe model (set in the <seealso cref="initialize"> method). Used only if ignoreBones = true.</param>
+            /// <param name="ignoreBones">If set to <c>true</c>, elements that are part of bones will not be optimized.</param>
+            void optimizeMeshQuality_selectedOnly(hbm::Metadata::EntityCont const& entities, bool ignoreBones);
             void optimizeMeshQuality();
 
             /// <summary>
@@ -148,6 +154,7 @@ namespace piper {
                 vtkSmartPointer<vtkPoints> referencePoints = NULL);
             void optimizeMeshQuality(hbm::Id const id);
             void optimizeMeshQuality(hbm::Id const id, hbm::VId const& vidSkin, std::vector<meshoptimizer::QualityMetrics> const& metrics);
+
 
             double getMaxValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
             double getMinValueMetric3D(meshoptimizer::QualityMetrics const& metric) const;
@@ -170,6 +177,8 @@ namespace piper {
 			std::map<hbm::Id, std::map<meshoptimizer::QualityMetrics, hbm::VId>> *getLowQualityElements();
 
         private:
+
+            bool optimizeSelectedOnly = true; // if set to true, only selected elements will be optimized TODO - interface for this variable
             piper::hbm::FEModel* m_fem;
             meshQualityAbstract* m_quality;
             bool m_isOptimized;

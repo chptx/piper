@@ -310,43 +310,50 @@ namespace piper {
             hbm::IdKey curid;
             std::string curkeyword;
             if (!myoptimizer->isOptimized()) {
-                VId vid;
-                for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
-                    vid.push_back((*it)->m_id);
-                    // check option
-                    std::vector<meshoptimizer::QualityMetrics> vmetric;
-                    bool spy=false;
-                    if ((m_option[QUALITY_OPT::ElementInverted]) && ((*it)->m_critbefore[1] > 0)) {
-                        spy = true;
-                        vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_Inverted);
-                    }
-                    if ((m_option[QUALITY_OPT::ElementMeaRation]) && ((*it)->m_critbefore[0] > 0)) {
-                        spy = true;
-                        vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
-                    }
-                    if (spy) {
-                        hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid);
-                        pInfo() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) << 
-                            " - " << curid.id ;
-                        myoptimizer->optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
-                    }
+                if (false) // todo - GUI interface for choosing between selected only or all
+                {
+                    myoptimizer->optimizeMeshQuality_selectedOnly(hbm->metadata().entities(), false);
                 }
-                hbm::VId vidafter;
-                std::vector<std::vector<int>> vnumafter;
-                hbm::VId vidignore;
-                myoptimizer->computeMeshQuality();
-                myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter, vidignore);
-
-                hbm::VId::const_iterator itv;
-                for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
-                    itv = std::find(vidafter.begin(), vidafter.end(), (*it)->m_id);
-                    if (itv != vidafter.end()) {
-                        size_t nn = itv - vidafter.begin();
-                        (*it)->setAfter(vnumafter[nn]);
+                else
+                {
+                    VId vid;
+                    for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+                        vid.push_back((*it)->m_id);
+                        // check option
+                        std::vector<meshoptimizer::QualityMetrics> vmetric;
+                        bool spy = false;
+                        if ((m_option[QUALITY_OPT::ElementInverted]) && ((*it)->m_critbefore[1] > 0)) {
+                            spy = true;
+                            vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_Inverted);
+                        }
+                        if ((m_option[QUALITY_OPT::ElementMeaRation]) && ((*it)->m_critbefore[0] > 0)) {
+                            spy = true;
+                            vmetric.push_back(meshoptimizer::QualityMetrics::MESQUITE_InverseMeanRatio);
+                        }
+                        if (spy) {
+                            hbm->fem().getInfoId<hbm::GroupElements3D>((*it)->m_id, curkeyword, curid);
+                            pInfo() << INFO << " Apply mesh optimization to " << QString::fromStdString(hbm->fem().get<hbm::GroupElements3D>((*it)->m_id)->getName()) <<
+                                " - " << curid.id;
+                            myoptimizer->optimizeMeshQuality((*it)->m_id, vidSkin, vmetric);
+                        }
                     }
-                    else {
-                        std::vector<int> tmpafter(2, 0);
-                        (*it)->setAfter(tmpafter);
+                    hbm::VId vidafter;
+                    std::vector<std::vector<int>> vnumafter;
+                    hbm::VId vidignore;
+                    myoptimizer->computeMeshQuality();
+                    myoptimizer->identifyLowQualityGroup(m_tablemodel->getThreshold(), vidafter, vnumafter, vidignore);
+
+                    hbm::VId::const_iterator itv;
+                    for (QList<TableQualityItem*>::iterator it = m_tablemodel->items.begin(); it != m_tablemodel->items.end(); ++it) {
+                        itv = std::find(vidafter.begin(), vidafter.end(), (*it)->m_id);
+                        if (itv != vidafter.end()) {
+                            size_t nn = itv - vidafter.begin();
+                            (*it)->setAfter(vnumafter[nn]);
+                        }
+                        else {
+                            std::vector<int> tmpafter(2, 0);
+                            (*it)->setAfter(tmpafter);
+                        }
                     }
                 }
             }
