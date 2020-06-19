@@ -2,17 +2,14 @@ Change Log     {#pageChangelog}
 ==========
 
 v1.xx.yy - ??/2020
-----------------
 New or modified features:
 - [kriging] The Kriging module now enables to enter global nugget for individual source control point sets
+- [kriging] Added a Surface Registration tool (see Kriging module documentation for details)
 - [kriging] The Module Parameters for Kriging now have two new options - "interpolation by displacement" and "use drift". See the Kriging module documentation for details.
-- [kriging] The kriging deformation API is now accesible by python scripts (including batch mode)
-- [app] Command line arguments are now passed to launching the piper.exe when starting PIPER from Windows command line using the RunPiper.bat. For example, ">RunPiper.bat --batch myScript.py" will start PIPER in batch mode
 - [kriging] Removed the "max nodes per box" Kriging parameter from Module Parameters - large amount of nodes per box is not an issue, only large amount of control points is
 - [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
-- [kriging] Added homogenous decimation of control points; point can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
+- [kriging] Added homogenous decimation of control points; points can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
-- [kriging] Interpolation quality (displacement or position) and using or not using a drift part of Kriging can now be chosen from the Module Paremeters.
 - [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
 - [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
 - [selection] Added selection by plane
@@ -21,14 +18,25 @@ New or modified features:
 - [3D viewer] Added buttons for setting camera in negative X/Y/Z direction
 - [3D viewer] The "see axes" button will now place the axes in the corner of the model rather than at (0, 0, 0).
 Bug-fixes:
-- [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
-- [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
-- [kriging] When "fix bones" option is turned on when doing kriging with intermediate targets, "use bones as intermediate targets" must be turned on as well. GUI will now ensure this
 - [kriging] Domain decomposition is now applicable to control points defined through Kriging module as well
-- [kriging] Added a Surface Registration tool (see Kriging module documentation for details)
 - [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
 - [element quality] Fixed a bug where boundary values of each range were not counted in either of the ranges. Now the lower bound is part of the range and the upper bound is not, except for the highest range, which includes the upper bound as well -> values above or below the ranges are always strictly above or below.
 - [parser] Fixed several corner cases that made very large numbers to be output incorrectly in fixed length formats (overstepping the fixed limit) or imprecisely (truncating everything after decimal point)
+
+v1.0.3 - 03/2020
+----------------
+- [kriging] The kriging deformation API is now accesible by python scripts (including batch mode)
+- [app] Command line arguments are now passed to launching the piper.exe when starting PIPER from Windows command line using the RunPiper.bat. For example, ">RunPiper.bat --batch myScript.py" will start PIPER in batch mode
+- [hbm] Support for keywords defined by regular expressions, see the "Multi Finite Element Format Parser" page of the documentation for details
+- [hbm] Added option to specify additional include files the .pmr files
+- [hbm] More precise error reporting when importing HBM files
+
+Bug-fixes:
+- [child scaling] Fixed a bug that caused the first point in the sequence (left side of vertebra near shoulders) to have target x and y coordinates incorrectly equal to 0
+- [hbm] Comments in FE files were disappearing after export in some cases, fixed
+- [kriging] Fixed source control points not disappearing from display after being removed (introduced in 1.0.2)
+- [kriging] When "fix bones" option is turned on when doing kriging with intermediate targets, "use bones as intermediate targets" must be turned on as well. GUI will now ensure this
+- [scripting] The Positioning_FE_auto.py script (for exporting positioning data as LS-Dyna simulation) now handles positions in frame controllers and uses floats for interpolation instead of ints
 
 
 v1.0.2 - 12/2017
