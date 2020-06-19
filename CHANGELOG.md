@@ -28,6 +28,7 @@ Bug-fixes:
 - [kriging] Added a Surface Registration tool (see Kriging module documentation for details)
 - [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
 - [element quality] Fixed a bug where boundary values of each range were not counted in either of the ranges. Now the lower bound is part of the range and the upper bound is not, except for the highest range, which includes the upper bound as well -> values above or below the ranges are always strictly above or below.
+- [parser] Fixed several corner cases that made very large numbers to be output incorrectly in fixed length formats (overstepping the fixed limit) or imprecisely (truncating everything after decimal point)
 
 
 v1.0.2 - 12/2017

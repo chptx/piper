@@ -378,7 +378,7 @@ namespace piper {
                 }
                 unsigned int n = 0;
                 // e.g. if we have 6-char format -> cannot write 1000000, only lower numbers (999999 is fine). For bigger numbers, always use scientific notation
-                unsigned int writableFixNumberLimit = pow(10, pp.m_length);
+                auto writableFixNumberLimit = std::pow(10, pp.m_length);
                 while (n<pp.m_repeat) {
                     // if the number is too large that it would not fit in the fixed format
                     if (coord[n] >= writableFixNumberLimit)
@@ -391,7 +391,9 @@ namespace piper {
                     }
                     else // otherwise use fixed notation - this way we can have higher precision since we need not reserve 5 character for exponent
                     {
-                        ss << setw(pp.m_length) << std::fixed << std::setprecision(pp.m_length - log10f(floor(coord[n]))) << coord[n];
+                        // TODO - counting the number of digits can be more efficent for unsigned int than this: https://stackoverflow.com/a/25934909
+                        // but need to make sure the code will be platform independent (i.e. do not just copy paste the code from the link)
+                        ss << setw(pp.m_length) << std::fixed << std::setprecision(pp.m_length - log10(floor(coord[n]))) << coord[n];
                     }
                     str.erase(0, pp.m_length);
                     //ss << str.substr(0, pp.m_length);
@@ -457,6 +459,9 @@ namespace piper {
 					updateValueinLineSeparatorFormat( str, ss, coord, pp);
 			}
 
+            // this will pring the coordinates to as many digits as are allowed, but even if it is not necessarry, 
+            // i.e. it will fill the "empty" digits with trailing zeros. we could get rid of them by printing into a 
+            // temporary buffer and remove them from there to make the output prettier, but the cost would be additional processing time 
 			void updateValueinLineFixedFormat( string& str, stringstream& ss, vector<double>& coord, const ParseParam& pp) {
 				if (pp.m_offset>0) {
 					ss << str.substr(0, pp.m_offset);
@@ -465,23 +470,29 @@ namespace piper {
 				unsigned int n=0;
                 // e.g. if we have 6-char format, reserve 1 for minus, 1 for decimal point-> max 4 characters-> 10^4 = 10000 
                 // -> -10000. is seven characters -> cannot write 10000, only lower numbers (9999 is fine). For bigger numbers, always use scientific notation
-                unsigned int writableFixNumberLimit = pow(10, (pp.m_length - 2));
+                auto writableFixNumberLimit = std::pow(10, (pp.m_length - 2));
 				while (n<pp.m_repeat) {
                     int reserveMinusSign = (coord[n] < 0 ? 1 : 0);
+                    double absCoord = std::fabs(coord[n]);
                     // if writing e-xxx takes less characters then there are insignificant digits, use the scientific notation
                     // or if the number is too large that it would not fit in the fixed no matter what
-                    if ((abs(coord[n]) < 0.00001) || (abs(coord[n]) >= writableFixNumberLimit))
+                    // one minor drawback is that exact 0 will also be written with scientific notation, but that is OK
+                    if ((absCoord < 0.00001) || (absCoord >= writableFixNumberLimit))
                     {
                         // scientific precision is always one digit, decimal point, n digits set by setprecision(n),
                         // e, minus or plus sign of the exponent and up to 3 exponent digits -> set precision to max allowed length:
                         // we have to reserve 1 character for decimal point, 1 for the one digit before decimal point,
                         // 1 for e-sign, 1 for the exponent sign and 3 for exponent values -> 7 characters that will always be used
-                        ss << setw(pp.m_length) << std::scientific << std::setprecision(pp.m_length - 7 - reserveMinusSign) << coord[n];
+                        ss << setw(pp.m_length) << std::scientific << std::setprecision(pp.m_length - 7 - reserveMinusSign) << (coord[n] + 0.0); // +0.0 ensures that negative 0 is written as positive 0 - it needs to be since negative 0 will not reserveMinusSign...
                     }
                     else // otherwise use fixed notation - this way we can have higher precision since we need not reserve 5 character for exponent
                     {
-                        int reserve = log10f(floor(coord[n])) + 2; // number of characters before decimal point (log + 1) + decimal point itself
-                        ss << setw(pp.m_length) << std::fixed << std::setprecision(pp.m_length - reserve - reserveMinusSign) << coord[n];
+                        // count the number of digits before decimal point - perhaps can be done in a more efficient way,
+                        // but keep it in the range of double, i.e. DO NOT just cast to 32-bit ints and use some code that works for that, find something that works for larger range
+                        double reserveLog = log10(floor(absCoord));
+                        // log is negative for values below 1 -> we reserve 2 chars (0.)
+                        // otherwise for 0 - 9, floor(log) = 0->we reserve 2 chars(0.), for 10 - 99.99, floor(log) = 1->we reserve 3 chars(xx.) etc.
+                        ss << setw(pp.m_length) << std::fixed << std::setprecision(pp.m_length - (reserveLog < 0 ? 2 : floor(reserveLog) + 2) - reserveMinusSign) << (coord[n] + 0.0); // +0.0 ensures that negative 0 is written as positive 0 - it needs to be since negative 0 will not reserveMinusSign...
                     }
 					str.erase(0, pp.m_length);
 					//ss << str.substr(0, pp.m_length);

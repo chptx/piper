@@ -354,11 +354,10 @@ TEST(HumanBodyModel_test, updated_model)
 
 	//read ls-dyna
 	size_t nbNode = hbm.fem().getNbNode();
-	double coordX = hbm.fem().get<Node>( "*NODE",7020563)->getCoordX();
-	double coordY = hbm.fem().get<Node>( "*NODE",7020563)->getCoordY();
-	double coordZ = hbm.fem().get<Node>( "*NODE",7020563)->getCoordZ();
+    double coordX = hbm.fem().get<Node>("*NODE", 7020603)->getCoordX();
+    double coordY = hbm.fem().get<Node>("*NODE", 7020603)->getCoordY();
+    double coordZ = hbm.fem().get<Node>("*NODE", 7020603)->getCoordZ();
 	// check freenode used in frame
-
 	//
 	std::size_t nbElement1D = hbm.fem().getNbElement1D();
 	std::size_t nbElement2D = hbm.fem().getNbElement2D();
@@ -383,16 +382,13 @@ TEST(HumanBodyModel_test, updated_model)
 	HumanBodyModel hbm2;
 	tmp /= "model_01.dyn";
     hbm2.setSource("model_01_description_LSDyna.pmr", tmp.string());
-
-
-
 	EXPECT_EQ(nbNode, hbm2.fem().getNbNode());
-    NodePtr nd = hbm2.fem().get<Node>("*NODE", IdKey(7020563));
+    NodePtr nd = hbm2.fem().get<Node>("*NODE", IdKey(7020603));
     EXPECT_TRUE(nd != nullptr);
     //EXPECT_TRUE(Node::searchId(id, "*NODE", 7020563));
-    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordX() - coordX));
-    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordY() - coordY));
-    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020563))->getCoordZ() - coordZ));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020603))->getCoordX() - coordX));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020603))->getCoordY() - coordY));
+    EXPECT_GE(1e-5, std::abs(hbm2.fem().get<Node>("*NODE", IdKey(7020603))->getCoordZ() - coordZ));
 	EXPECT_EQ(nbElement1D, hbm2.fem().getNbElement1D());
 	EXPECT_EQ(nbElement2D, hbm2.fem().getNbElement2D());
 	EXPECT_EQ(nbElement3D, hbm2.fem().getNbElement3D());
