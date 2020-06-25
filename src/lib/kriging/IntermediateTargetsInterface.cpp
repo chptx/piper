@@ -884,7 +884,9 @@ namespace piper
                 double voxelSize = xRange / m_deciGridSizeX;
                 if (voxelSize > 0)
                 {
-                    int voxelsAlongY = (int)(yRange / voxelSize);
+                    double voxelSizeInv = 1 / voxelSize;
+                    double voxelSizeHalf = voxelSize * 0.5;
+                    int voxelsAlongY = (int)std::ceil(yRange * voxelSizeInv);
                     double prevPoint[3], center[3];
                     s = m_intermUseBones ? m_bonesTransformed.size() : 0;
                     i = 0;
@@ -898,18 +900,18 @@ namespace piper
                             {
                                 // compute which voxel this point belongs to
                                 m_skinAndBonesPointsSrc->GetPoint(i, curPoint);
-                                int x = (int)((curPoint[0] - bounds[0]) / voxelSize);
-                                int y = (int)((curPoint[1] - bounds[2]) / voxelSize);
-                                int z = (int)((curPoint[2] - bounds[4]) / voxelSize);
+                                int x = (int)((curPoint[0] - bounds[0]) * voxelSizeInv);
+                                int y = (int)((curPoint[1] - bounds[2]) * voxelSizeInv);
+                                int z = (int)((curPoint[2] - bounds[4]) * voxelSizeInv);
                                 long hash = x + y * m_deciGridSizeX + z * m_deciGridSizeX * voxelsAlongY;
                                 auto prev = voxels.find(hash);
                                 // other point has already been added to this voxel; keep the one that is closer to center
                                 if (prev != voxels.end())
                                 {
                                     m_skinAndBonesPointsSrc->GetPoint(prev->second, prevPoint);
-                                    center[0] = x * voxelSize + voxelSize / 2;
-                                    center[1] = y * voxelSize + voxelSize / 2;
-                                    center[2] = z * voxelSize + voxelSize / 2;
+                                    center[0] = x * voxelSize + voxelSizeHalf;
+                                    center[1] = y * voxelSize + voxelSizeHalf;
+                                    center[2] = z * voxelSize + voxelSizeHalf;
                                     // if curPoint is closer to center, keep it and decimate the previous point
                                     if (vtkMath::Distance2BetweenPoints(prevPoint, center) > vtkMath::Distance2BetweenPoints(curPoint, center)) 
                                     {
@@ -940,7 +942,8 @@ namespace piper
         vtkSmartPointer<vtkIdTypeArray> domToGlobalCP = vtkIdTypeArray::SafeDownCast(cpHolder->GetPointData()->GetArray(ORIGINAL_POINT_IDS));
 
         vtkIdType boneOffset = m_intermUseBones ? m_bonesTransformed.size() : 0;
-        for (vtkIdType i = 0; i < cpHolder->GetNumberOfPoints(); i++)
+        vtkIdType npts = cpHolder->GetNumberOfPoints();
+        for (vtkIdType i = 0; i < npts; i++)
         {
             vtkIdType CPIndex = domToGlobalCP == NULL ? i : domToGlobalCP->GetValue(i);
             if (!mapRejected[CPIndex])
@@ -961,7 +964,8 @@ namespace piper
                     m_skinAndBonesTargetPoints->GetPoint(CPIndex, curPointTarget);
                     domain.CPLocatorTarget->FindPointsWithinRadius(m_nuggetRadius, curPointSrc, neighbors);
                     vtkMath::Subtract(curPointTarget, curPointSrc, curPointDisplacement);
-                    for (vtkIdType j = 0; j < neighbors->GetNumberOfIds(); j++)
+                    vtkIdType nIds = neighbors->GetNumberOfIds();
+                    for (vtkIdType j = 0; j < nIds; j++)
                     {
                         vtkIdType neiCPIndex = domToGlobalCP == NULL ? neighbors->GetId(j) : domToGlobalCP->GetValue(neighbors->GetId(j));
                         if (mapRejected[neiCPIndex] || neiCPIndex == CPIndex)
@@ -1039,13 +1043,14 @@ namespace piper
         vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
         vtkSmartPointer<vtkIdTypeArray> skinNid = vtkIdTypeArray::SafeDownCast(skinMesh->GetPointData()->GetArray("nid"));
         std::map<Id, vtkIdType> inverseSkinNid; // maps vtkId on the skin mesh based on directly the FE nid
-        for (vtkIdType i = 0; i < skinNid->GetNumberOfTuples(); i++)
+        vtkIdType nTup = skinNid->GetNumberOfTuples();
+        for (vtkIdType i = 0; i < nTup; i++)
             inverseSkinNid[skinNid->GetValue(i)] = i;
 
         // write down target positions to the target mesh
-        for (std::shared_ptr<Node> n : m_bonesTransformed)
+        for (std::shared_ptr<Node> const& n : m_bonesTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[n->getId()], n->getCoordX(), n->getCoordY(), n->getCoordZ());
-        for (std::shared_ptr<Node> n : m_skinTransformed)
+        for (std::shared_ptr<Node> const& n : m_skinTransformed)
             targetModel->GetPoints()->SetPoint(inverseNid[skinNid->GetValue(n->getId())], n->getCoordX(), n->getCoordY(), n->getCoordZ());
         
         std::vector<bool> fixedNodes;
