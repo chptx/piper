@@ -779,7 +779,7 @@ namespace piper
     void KrigingPiperInterface::compute(bool autoRemoveCtrlPtDuplication, double minDuplicationDist)
     {
         if (srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size() == 0){
-            std::string msg("Error, Source and Target ControlPoints number do not match or are empty");
+            std::string msg("Source and Target ControlPoints number do not match or are empty");
             throw std::runtime_error(msg.c_str());
         }
         try
@@ -813,7 +813,7 @@ namespace piper
         {
             if (!krigingDeformer->SolveSystemMatrixDense())
             {
-                std::string msg("Error, run compute first - system not initialised." + std::string(__func__) + " in " + std::string(__FILE__));
+                std::string msg("Run compute first - system not initialised.");
                 throw std::runtime_error(msg.c_str());
             }
         }
@@ -1686,7 +1686,7 @@ namespace piper
     void KrigingPiperInterface::applyDeformation(Nodes& srcNodes, Nodes* outputNodes)
     {
         if (srcNodes.size() == 0 || krigingDeformer == nullptr)
-            throw std::runtime_error("Error, srcNodes matrix is empty or compute was not performed");
+            throw std::runtime_error("srcNodes matrix is empty or compute was not performed");
 
         try{
             srcMesh->resize(srcNodes.size(), 3);
@@ -1694,7 +1694,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcMesh destMesh in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Failed to allocate memory for soure and target mesh nodes.");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -1734,7 +1734,7 @@ namespace piper
 #endif
 
         if (!krigingDeformer->ApplyDeformationDense(srcMesh, destMesh))
-            throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
+            throw std::runtime_error("One or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
 #ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
@@ -1771,7 +1771,7 @@ namespace piper
     void KrigingPiperInterface::applyDeformation(hbm::VCoord& srcNodes, hbm::VCoord* outputNodes)
     {
         if (srcNodes.size() == 0 || krigingDeformer == nullptr)
-            throw std::runtime_error("Error, srcNodes matrix is empty or compute was not performed");
+            throw std::runtime_error("srcNodes matrix is empty or compute was not performed");
 
         try{
             srcMesh->resize(srcNodes.size(), 3);
@@ -1779,7 +1779,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcMesh destMesh in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Failed to allocate memory for soure and target mesh nodes.");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -1819,7 +1819,7 @@ namespace piper
 #endif
 
         if (!krigingDeformer->ApplyDeformationDense(srcMesh, destMesh))
-            throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
+            throw std::runtime_error("One or more matrix is empty (srcCtrlPt, destCtrlPt, srcMesh) or compute was not performed");
 
 
 #ifdef _OPENMP //parallel loop over std::map since VStudio 2012/2013 does not handle OPENMP3.0 and TASK construct 
@@ -1861,7 +1861,7 @@ namespace piper
 
     double KrigingPiperInterface::getReprojectionRelativeError(){
         if (srcCtrlPt->size() != destCtrlPt->size() || srcCtrlPt->size() == 0 || krigingDeformer == nullptr)
-            throw std::runtime_error("Error, one or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
+            throw std::runtime_error("One or more matrix is empty (srcCtrlPt, destCtrlPt) or compute was not performed");
 
         std::shared_ptr<Eigen::MatrixXd> transformedSrcCtrlPt(std::make_shared<Eigen::MatrixXd>());
         try{
@@ -1869,7 +1869,7 @@ namespace piper
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating tmp transformedSrcCtrlPt in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Failed to allocate memory for transformed source control points.");
             throw std::runtime_error(msg.c_str());
         }
 
@@ -1882,14 +1882,14 @@ namespace piper
 
     double KrigingPiperInterface::getRelativeError(Nodes& nodesToCompareWith){
         if (destMesh->size() == 0 || nodesToCompareWith.size() != destMesh->size() / 3)
-            throw std::runtime_error("Error, applyDeformation was not performed or meshes size do not match");
+            throw std::runtime_error("applyDeformation was not performed or meshes size do not match");
         Eigen::MatrixXd tmpMeshToCompareWith;
         try{
             tmpMeshToCompareWith.resize(destMesh->size() / 3, 3);
         }
         catch (std::bad_alloc e)
         {
-            std::string msg("Bad Alloc creating srcMesh tmpMeshToCompareWith in function " + std::string(__func__) + " in " + std::string(__FILE__));
+            std::string msg("Failed to allocate memory for tmpMeshToCompareWith.");
             throw std::runtime_error(msg.c_str());
         }
 
