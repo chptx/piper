@@ -88,6 +88,7 @@ ModuleToolWindow {
                             RadioButton {
                                 text: "X"
                                 exclusiveGroup: clippingPlaneGroup
+                                id: radioButtonX
                                 onCheckedChanged: {
                                     if (checked === true) {
                                         contextVtkDisplay.SetGlobalClipPlaneNormal(1, 0, 0);
@@ -165,5 +166,9 @@ ModuleToolWindow {
                 }
             }
         }
+    }
+
+    Component.onCompleted : {
+        radioButtonX.checked = true
     }
 }

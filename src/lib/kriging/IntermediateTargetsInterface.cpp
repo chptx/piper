@@ -1292,10 +1292,7 @@ namespace piper
                 m_mainDomain.CPLocatorSource->BuildLocator();
             }
             m_intermUseBones = true; // a bit of a hack - the homogenous decimation code looks for this to decide whether the bone points should be used
-            time_t start = clock();
             decimateCtrlPoints();
-            time_t end = clock();
-            std::cout << "decimation time: " << ((double)(end - start) / CLOCKS_PER_SEC) << std::endl;
             m_intermUseDomains = backupDomains;
             vtkSmartPointer<vtkPoints> trgtPoints = vtkSmartPointer<vtkPoints>::New();
             vtkSmartPointer<vtkPoints> referencePoints = vtkSmartPointer<vtkPoints>::New();

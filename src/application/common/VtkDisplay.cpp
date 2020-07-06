@@ -586,9 +586,12 @@ namespace piper {
     
     void VtkDisplay::UseGlobalClipping(bool on)
     {
+        // note - actors that are added AFTER the clipping has been turned on will not be clipped
+        // this is kind of a bug+feature, since you get to see newly added things without wondering why are they not showing when they are in the clipped zone
+        // but maybe should be handled more consistently somehow (like keep a variable clipPlaneOn and check it when AddVtkPointSet / AddAxesActor, if true set the clip plane)
         for (auto actor : actors)
         {
-            // first remove the previous plane to avoid duplicates in case UseGlobalClipping(true) is called multiple times (shoudln't, but just in case)
+            // first remove the previous plane to avoid duplicates in case UseGlobalClipping(true) is called multiple times (shouldn't, but just in case)
             // this also removes it if on == false
             if (actor.second->GetMapper()->GetClippingPlanes() != NULL) 
                 actor.second->GetMapper()->RemoveClippingPlane(globalClipPlane);
@@ -608,7 +611,7 @@ namespace piper {
 
     void VtkDisplay::SetGlobalClipPlaneNormal(double nx, double ny, double nz)
     {
-        globalClipPlane->SetNormal(nx, nz, ny);
+        globalClipPlane->SetNormal(nx, ny, nz);
     }
 
 	void VtkDisplay::initialize()
