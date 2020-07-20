@@ -148,6 +148,7 @@ ModuleLayout
 
         Krigingdeformation{
             id: krigingdeformation
+            allowIntermediate: false
 		}
 
         RegisterSurfaces

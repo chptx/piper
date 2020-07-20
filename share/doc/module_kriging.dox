@@ -153,6 +153,9 @@ The input meshes must be in the <a href="https://en.wikipedia.org/wiki/Wavefront
 
 An optional landmark input can be specificed once the source mesh is loaded. The landmark file has two integers per line, separated by space. The first integer is a 0-based index of a source vertex, the second integer is a 0-based index of a vertex on the target that should be matched with the specified source vertex. The registration algorithm will always match the landmark vertices exactly, although note that the registered mesh is smoothed after the registration (see below), which can slightly alter the position even for the landmark vertices.
 
+\subsection secKrigingRegisterSurfaces_output Output
+The output is the registered mesh in <a href="https://en.wikipedia.org/wiki/Wavefront_.obj_file">Wavefront .obj format</a>. In same cases it will need some postprocessing (see \ref secKrigingRegisterSurfaces_issues below). In order to use it for control points for Kriging, use the convertObjVerticesToControlPoints.py script to convert it to the control points format (see \ref secScriptingRun).
+
 \subsection secKrigingRegisterSurfaces_params Parameters
 <ol>
 <li> <b>Number of iterations: </b>higher number will lead to a more precise registration, but also prolong the computation time. The method includes an auto-stop mechanism: after every iteration, the result is compared to the result from the previous iteration. If the new result does not improve the solution, the registration ends. The quality criterion aims to avoid shearing: the solution is considered better if the (mean) angle between the vertex' normal and its displacement toward the target is smaller, i.e. ideally each vertex would move in the direction of its normal, which would minimize the shape change.

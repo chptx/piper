@@ -193,6 +193,7 @@ ModuleLayout
         }
         Krigingdeformation {
             id: krigingdeformation
+            allowIntermediate: true
         }
         Action {
             id: savetargetAction

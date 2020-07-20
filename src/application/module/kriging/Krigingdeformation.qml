@@ -40,6 +40,7 @@ ModuleToolWindow
     id: window
 
     property Kriging krigingIntrfc
+    property bool allowIntermediate // set to false to hide the "kriging with intermediate targets" panel
 
     onKrigingIntrfcChanged:
     {
@@ -181,6 +182,7 @@ ModuleToolWindow
         {
             id: smartKrigingOptions
             title : qsTr("Kriging with Intermediate targets")
+            visible: allowIntermediate
             ColumnLayout
             {
                 GroupBox
@@ -567,6 +569,8 @@ ModuleToolWindow
     Component.onCompleted: {
         adjustWindowSizeToContent();
         setCurrentWindowSizeFixed();
+        if (!allowIntermediate)
+            applyKrigingAction.text = "Apply Kriging"
     }
 
     Connections {
