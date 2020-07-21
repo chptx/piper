@@ -215,7 +215,7 @@ ModuleToolWindow
                 {
                     Layout.row: 1
                     Layout.column : 0
-                    text: "Histogram buckets:"
+                    text: "Curvature precision (recommended < 10):"
                 }
                 TextField
                 {
@@ -255,14 +255,23 @@ ModuleToolWindow
                             text = "2"
                     }
                 }
-                CheckBox
+                Label {
+                    Layout.alignment: Qt.AlignLeft
+                    Layout.row: 3
+                    Layout.column: 0
+                    text: "Rigid registration only"
+                }
+                Switch
                 {
                     Layout.row: 3
-                    Layout.columnSpan : 2
+                    Layout.column: 1
                     checked: false
-                    text: "Rigid registration"
                     onCheckedChanged: {
                         registrationInterface.SetRigidRegistration(checked)
+                        if (checked)
+                            textFieldPostProcess.enabled = false
+                        else
+                            textFieldPostProcess.enabled = true
                     }
                 }
             }
