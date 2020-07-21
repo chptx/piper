@@ -66,10 +66,51 @@ ModuleToolWindow
             {
                 CheckBox
                 {
+                    id: checkDeciUseHomogenous
+                    text: qsTr("Use homogenous decimation")
+                    // tooltip: qsTr("Ensures homogenous distribution of control points within the bounding box of all the control points. If decimation by displacement is enabled, this will be done after it")
+                    checked: false
+                    onCheckedChanged:
+                    {
+                        krigingIntrfc.decimationUseHomogenous = checked
+                        deciHomogenous.enabled = checked
+                    }
+                }
+                GridLayout
+                {      
+                    id: deciHomogenous
+                    enabled: false
+                    columns: 2
+                    Label
+                    {
+                        Layout.row: 0
+                        Layout.column: 0
+                        id: deciGridSizeX
+                        text : qsTr("Max. control points along X axis: ")
+                    }
+                    TextField
+                    {
+                        //tooltip: qsTr("The bounding box of the control points will be divided into regular cubical grid, with this amount of cells per axis X. Each cell will be assigned at most one CP (closest to center), rest will be decimated")
+                        id: paramkrigingIntrfc_decimationGridSizeX
+                        Layout.row : 0
+                        Layout.column : 1
+                        validator : IntValidator{ bottom: 0; }
+                        font.pointSize : 9
+                        horizontalAlignment : Text.AlignRight
+                        text: qsTr("40")
+                        onTextChanged :
+                            {
+                                if (acceptableInput && krigingIntrfc)
+                                    krigingIntrfc.decimationGridSizeX = parseInt(text);
+                            }
+                    }
+                }
+                CheckBox
+                {
                     id: checkUseDeciDisp
                     text: qsTr("Use decimation based on relative displacement")
                  //   tooltip: qsTr("Control points that do not significantly contribute to the transformation field will be not used as control points in order to save computation time")
-                    checked: true
+                    checked: false
                     onCheckedChanged:
                     {
                         krigingIntrfc.decimationUseDisplacement = checked
@@ -80,6 +121,7 @@ ModuleToolWindow
                 {      
                     id: deciByDisplacement
                     columns: 2
+                    enabled: false
                     Label
                     {
                         Layout.row: 0
@@ -124,47 +166,6 @@ ModuleToolWindow
                         {
                             if (acceptableInput && krigingIntrfc)
                                 krigingIntrfc.decimationDeviation = parseFloat(text);
-                        }
-                    }
-                }
-                CheckBox
-                {
-                    id: checkDeciUseHomogenous
-                    text: qsTr("Use homogenous decimation")
-            //        tooltip: qsTr("Ensures homogenous distribution of control points within the bounding box of all the control points. If decimation by displacement is enabled, this will be done after it")
-                    checked: false
-                    onCheckedChanged:
-                    {
-                        krigingIntrfc.decimationUseHomogenous = checked
-                        deciHomogenous.enabled = checked
-                    }
-                }
-                GridLayout
-                {      
-                    id: deciHomogenous
-                    enabled: false
-                    columns: 2
-                    Label
-                    {
-                        Layout.row: 0
-                        Layout.column: 0
-                        id: deciGridSizeX
-                        text : qsTr("Max. control points along X axis: ")
-                    }
-                    TextField
-                    {
-                        //tooltip: qsTr("The bounding box of the control points will be divided into regular cubical grid, with this amount of cells per axis X. Each cell will be assigned at most one CP (closest to center), rest will be decimated")
-                        id: paramkrigingIntrfc_decimationGridSizeX
-                        Layout.row : 0
-                        Layout.column : 1
-                        validator : IntValidator{ bottom: 0; }
-                        font.pointSize : 9
-                        horizontalAlignment : Text.AlignRight
-                        text: qsTr("40")
-                        onTextChanged :
-                        {
-                            if (acceptableInput && krigingIntrfc)
-                                krigingIntrfc.decimationGridSizeX = parseInt(text);
                         }
                     }
                 }

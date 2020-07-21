@@ -420,7 +420,7 @@ namespace piper
         hbm::Nodes m_skinSource, m_bonesSource, m_skinTransformed, m_bonesTransformed; // contains the dones before and after transformation for skin and bones separately - valid only when the skin/boneTransValid flags are set to true
         bool m_skinTransValid = false, m_bonesTransValid = false, m_nuggetsValid = false, m_fixBones = false, m_lockSkinTarget = false, m_lockBonesTarget = false;
         // decimation parameters
-        bool m_deciUseHomogenous = false, m_deciUseDisplacement = true, m_decimationValid = false;
+        bool m_deciUseHomogenous = false, m_deciUseDisplacement = false, m_decimationValid = false;
         double m_deciDeviation = 0.15, m_deciRadius = 30;
         unsigned int m_deciGridSizeX = 40;
 

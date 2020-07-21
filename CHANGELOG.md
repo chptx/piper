@@ -9,6 +9,7 @@ New or modified features:
 - [kriging] Removed the "max nodes per box" Kriging parameter from Module Parameters - large amount of nodes per box is not an issue, only large amount of control points is
 - [kriging] Four geodesic distances can now be chosen through the Module Parameters as the topology-aware distance functions for Kriging (until now, Green's distance was always used).
 - [kriging] Added homogenous decimation of control points; points can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
+- [kriging] The decimation based on relative displacement is now off by default
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
 - [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
 - [element quality] Number of elements is now reported in the form of a table for individual element types (tria, quad, tetra, hexa)
