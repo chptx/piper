@@ -56,12 +56,13 @@ namespace piper
 {
     // an enum for the differents metric function a user can chose for quality coloration
     enum class METRIC_FUNCTION { ASPECT_FROBENIUS = 0, MIN_ANGLE, MAX_ANGLE, CONDITION, SCALED_JACOBIAN, 
-        RELATIVE_SIZE_SQUARED, SHAPE, SHAPE_AND_SIZE, DISTORTION, AREA, EDGE_RATIO, ASPECT_RATIO, RADIUS_RATIO, VOLUMEorAREA
+        RELATIVE_SIZE_SQUARED, SHAPE, SHAPE_AND_SIZE, DISTORTION, AREA, EDGE_RATIO, ASPECT_RATIO, RADIUS_RATIO, VOLUME, 
     };
 
-    static const std::array<std::string, 13> QualityMetrics_str = {
-            { "ASPECT_FROBENIUS_VTK", "MIN_ANGLE_VTK", "MAX_ANGLE_VTK", "CONDITION_VTK", "SCALED_JACOBIAN_VTK", 
-            "RELATIVE_SIZE_SQUARED_VTK", "SHAPE_VTK", "SHAPE_AND_SIZE_VTK", "DISTORTION_VTK", "AREA_VTK", "EDGE_RATIO_VTK", "ASPECT_RATIO_VTK", "RADIUS_RATIO_VTK"}
+    static const std::array<std::string, 14> QualityMetrics_str = {
+            { "Aspect Frobenius", "Min Angle", "Max Angle", "Condition", "Scaled Jacobian", 
+            "Relative size squared", "Shape", "Shape and Size", "Distortion", "Area", "Edge Ratio",
+            "Aspect Ratio", "Radius Ratio", "Volume"}
     };
 
     inline bool operator==(unsigned int a, METRIC_FUNCTION b)

@@ -1015,8 +1015,10 @@ ApplicationWindow {
                 Layout.minimumHeight: 100
                 enabled: true
                 textFormat: TextEdit.RichText
+                font.family: "Courier" // monospace font to allow for some "ascii-art" logging
                 frameVisible: true
                 readOnly: true
+                property bool nbsp: false // when switched to true, all spaces will be replaced by non-breaking spaces (for ascii art)
                 text: ""
                 function scroll_to_bottom() {
                     logMessage.__verticalScrollBar.value = logMessage.__verticalScrollBar.maximumValue
@@ -1037,8 +1039,13 @@ ApplicationWindow {
                 Connections {
                     target: context
                     onNewLogMessage : {
+                        if (logMessage.nbsp)
+                            message = message.replace(/ /g, "\xa0")
                         logMessage.append(message);
                         logMessage.scroll_to_bottom();
+                    }
+                    onSetLogNBSP : {
+                        logMessage.nbsp = value
                     }
                 }
 

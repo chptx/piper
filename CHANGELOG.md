@@ -11,7 +11,8 @@ New or modified features:
 - [kriging] Added homogenous decimation of control points; points can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
 - [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
-- [element quality] Added an additional metric for element quality - Volume (for volumetric elements) / Area (for planar elements)
+- [element quality] Number of elements is now reported in the form of a table for individual element types (tria, quad, tetra, hexa)
+- [element quality] Added "Volume" as an element quality metric (for tetrahedral and hexahedral elements)
 - [selection] Added selection by plane
 - [selection] Added export of selected elements
 - [selection] Added deselecting bone elements

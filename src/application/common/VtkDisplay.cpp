@@ -2169,7 +2169,8 @@ namespace piper {
                     updateCellScalarsFromParent(actorsIterator->second, scalarArrayName);
                     actorsIterator->second->GetMapper()->Update();
                 }
-                highlightElementsByScalars(actorsIterator->second, scalarArrayName, usePointData, lut);
+                highlightElementsByScalars(actorsIterator->second, scalarArrayName, usePointData, lut);         
+
             }
             
             if (singleActor) // if some actor name was explicitly specified, process only it, i.e. return now
@@ -2188,6 +2189,8 @@ namespace piper {
                 if (!actorsMapper->GetInput()->GetPointData()->HasArray(scalarArrayName.data()))
                     return;
                 actorsMapper->SetScalarModeToUsePointData();
+                actorsMapper->SetScalarVisibility(1);
+                actorsMapper->Update();
                 actorsMapper->GetInput()->GetPointData()->SetActiveScalars(scalarArrayName.data());
             }
             else
@@ -2195,7 +2198,10 @@ namespace piper {
                 if (!actorsMapper->GetInput()->GetCellData()->HasArray(scalarArrayName.data()) || actor->GetIsGroupOfPoints())
                     return;
                 actorsMapper->SetScalarModeToUseCellData();
+                actorsMapper->SetScalarVisibility(1);
+                actorsMapper->Update(); // mapper update must be called before SetActiveScalars...apparently
                 actorsMapper->GetInput()->GetCellData()->SetActiveScalars(scalarArrayName.data());
+                actorsMapper->GetInput()->GetCellData()->Update();
             }
             if (lut == NULL) // if lut has not been specified create a new default one
             {
@@ -2209,7 +2215,6 @@ namespace piper {
             }
             actor->GetProperty()->SetOpacity(lut->GetAlpha());
             actorsMapper->SetLookupTable(lut); // use the specified one
-            actorsMapper->SetScalarVisibility(1);
             if (lut->GetAlpha() < 1)
                 rw->hasTransparentObjects = true;
         }

@@ -34,11 +34,14 @@ import "../../module/meshOptimizing" // TJ - I don't know what is the correct wa
 
 ModuleToolWindow 
 {
-    title: "Element quality"
+    title: "Element quality (by VTK)"
     width : childrenRect.width + 20
     height : childrenRect.height + 20
 
-    Component.onCompleted: adjustWindowSizeToContent()
+    Component.onCompleted: {        
+        adjustWindowSizeToContent();
+        setCurrentWindowSizeFixed();
+    }
     onClosing:
     {
         contextVtkDisplay.HighlightElementsByScalarsOff("Quality")
@@ -65,20 +68,27 @@ ModuleToolWindow
                     RowLayout 
                     {                    
                         Layout.row: 0
+                        Layout.column: 0
                         Label
                         { 
-                            text:"Choose metric function to use: "
+                            text:"Choose metric function: "
                         }
                         ComboBox 
                         {
                             id: chooseMetricFunction
-                            model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","Scaled Jacobian","Relative Size Squared","Shape","Shape and Size", "Distortion", "Area", "Edge Ratio", "Aspect Ratio", "Radius Ratio", "Volume(3D) / Area(2D)"]
+                            model:  ["Aspect Frobenius","Min Angle","Max Angle","Condition","Scaled Jacobian","Relative Size Squared","Shape","Shape and Size", "Distortion", "Area", "Edge Ratio", "Aspect Ratio", "Radius Ratio", "Volume"]
                             currentIndex: 4
                             onActivated:
                             {
                                 chooseMetricFunction.currentIndex=index
                             }
                         }
+                    }
+                    RowLayout 
+                    {                    
+                        Layout.row: 0
+                        Layout.column: 1
+                        anchors.right: parent.right
                         Label
                         { 
                             text:" Alpha: "
@@ -96,21 +106,17 @@ ModuleToolWindow
                     }
 					RowLayout
 					{
-						Layout.row: 1
+					    Layout.row: 1
+					    Layout.columnSpan: 2
 						Layout.fillWidth: true
 						CheckBox 
 						{
-							Layout.row: 1
-							Layout.column : 0
-
 							id: range1Chkbx; 
 							text: "range 1"; 
 							checked: true; 
 						}
 						SpinBox 
 						{ 
-							Layout.row: 1
-							Layout.column : 1
 							id: range1Lbx; 
 							value: -1
 							decimals: 2
@@ -121,14 +127,10 @@ ModuleToolWindow
 						}
 						Label
 						{
-							Layout.row: 1
-							Layout.column : 2
 							text:" to "
 						}
 						SpinBox 
 						{ 
-							Layout.row: 1
-							Layout.column : 3
 							id: range1Ubx; 
 							decimals: 2
                             minimumValue : range1Lbx.value
@@ -143,8 +145,6 @@ ModuleToolWindow
 						}
 						ComboBox 
 						{
-							Layout.row: 1
-							Layout.column : 4
 							id: range1colorA
 							Layout.maximumWidth: 80
 							model:  [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
@@ -156,8 +156,6 @@ ModuleToolWindow
 						}
 						ComboBox 
 						{
-							Layout.row: 1
-							Layout.column : 5
 							id: range1colorB
 							Layout.maximumWidth: 80
 							model:  [" ","Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
@@ -170,20 +168,17 @@ ModuleToolWindow
 					}
 					RowLayout
 					{
-						Layout.row: 2
+					    Layout.row: 2
+					    Layout.columnSpan: 2
 						Layout.fillWidth: true
 						CheckBox 
 						{
-							Layout.row: 2
-							Layout.column : 0
 							id: range2Chkbx;
 							text: "range 2"; 
 							checked: true; 
 						}
 						SpinBox 
 						{ 
-							Layout.row: 2
-							Layout.column : 1
 							id: range2Lbx; 
 							value: 0.0
 							decimals: 2
@@ -194,14 +189,10 @@ ModuleToolWindow
 						}
 						Label
 						{
-							Layout.row: 2
-							Layout.column : 2
 							text:" to "
 						}
 						SpinBox 
 						{ 
-							Layout.row: 2
-							Layout.column : 3
 							id: range2Ubx; 
 							value: 0.5
 							decimals: 2
@@ -212,8 +203,6 @@ ModuleToolWindow
 						}
 						ComboBox 
 						{
-							Layout.row: 2
-							Layout.column : 4
 							id: range2colorA
 							Layout.maximumWidth: 80
 							model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
@@ -225,8 +214,6 @@ ModuleToolWindow
 						}
 						ComboBox 
 						{
-							Layout.row: 2
-							Layout.column : 5
 							id: range2colorB
 							Layout.maximumWidth: 80
 							model: [ " " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
@@ -239,20 +226,17 @@ ModuleToolWindow
 					}
 					RowLayout
 					{
-						Layout.row: 3
+					    Layout.row: 3
+					    Layout.columnSpan: 2
 						Layout.fillWidth: true
 						CheckBox 
 						{
-							Layout.row: 3
-							Layout.column : 0
 							id: range3Chkbx; 
 							text: "range 3"; 
 							checked: true; 
 						}
 						SpinBox 
 						{ 
-							Layout.row: 3
-							Layout.column : 1
 							id: range3Lbx; 
 							value: 0.5
 							decimals: 2
@@ -267,14 +251,10 @@ ModuleToolWindow
 						}
 						Label
 						{
-							Layout.row: 3
-							Layout.column : 2
 							text:" to "
 						}
 						SpinBox 
 						{ 
-							Layout.row: 3
-							Layout.column : 3
 							id: range3Ubx; 
 							value: 1.0
 							decimals: 2
@@ -285,8 +265,6 @@ ModuleToolWindow
 						}
 						ComboBox 
 						{
-							Layout.row: 3
-							Layout.column : 4
 							id: range3colorA
 							Layout.maximumWidth: 80
 							model: [ "Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
@@ -298,8 +276,6 @@ ModuleToolWindow
 						}
 						ComboBox 
 						{
-							Layout.row: 3
-							Layout.column : 5
 							id: range3colorB
 							Layout.maximumWidth: 80
 							model: [" " ,"Red","Green","Blue","Cyan","Magenta","Yellow","Black","White"]
@@ -314,7 +290,8 @@ ModuleToolWindow
                     RowLayout 
                     {                    
                         Layout.row: 4
-                        Layout.columnSpan : 7
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
                         Label
                         { 
                             text:"Select elements by quality: "
@@ -346,7 +323,8 @@ ModuleToolWindow
                     }
 					RowLayout
 					{
-						Layout.row: 5
+					    Layout.row: 5
+					    Layout.columnSpan: 2
 						Button 
 						{
 							text: "Display"

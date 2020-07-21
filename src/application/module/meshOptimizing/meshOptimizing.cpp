@@ -31,6 +31,7 @@
 #include <vtkLookupTable.h>
 #include <vtkPointData.h>
 #include <vtkColorTransferFunction.h>
+#include <vtkCell.h>
 
 #include "meshOptimizing.h"
 
@@ -1014,13 +1015,60 @@ namespace piper {
             double range2 [2];
             double range3 [2];
             
-            int nbCellsInRange1 = 0;
-            int nbCellsInRange2 = 0;
-            int nbCellsInRange3 = 0;
-            int nbCellsUnderMinimalRange = 0;
-            int nbCellsAboveMaximalRange = 0;
+            // first index is 0 = under 1st range, 1 = first range, 2 = second range, 3 = third range, 4 = over the range
+            // second index is element type: 0 = triangles, 1 = quads, 2 = tetra, 3 = hexa
+            int nbCellsInRange[5][4]{{ 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }};
+            bool relevantElTypes[4]{false, false, false, false}; // true if the selected metric can be computed for the specific element type - count only elements of those types
+            switch (static_cast<piper::METRIC_FUNCTION>(indexMetricFunctionUsed))
+            {
+            case METRIC_FUNCTION::ASPECT_FROBENIUS:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::MIN_ANGLE:
+                relevantElTypes[0] = relevantElTypes[1] = true;
+                break;
+            case METRIC_FUNCTION::MAX_ANGLE:
+                relevantElTypes[0] = relevantElTypes[1] = true;
+                break;
+            case METRIC_FUNCTION::CONDITION:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::SCALED_JACOBIAN:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::RELATIVE_SIZE_SQUARED:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::SHAPE:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::SHAPE_AND_SIZE:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::DISTORTION:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::AREA:
+                relevantElTypes[0] = relevantElTypes[1] = true;
+                break;
+            case METRIC_FUNCTION::EDGE_RATIO:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            case METRIC_FUNCTION::ASPECT_RATIO:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = true;
+                break;
+            case METRIC_FUNCTION::RADIUS_RATIO:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = true;
+                break;
+            case METRIC_FUNCTION::VOLUME:
+                relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            default:
+                relevantElTypes[0] = relevantElTypes[1] = relevantElTypes[2] = relevantElTypes[3] = true;
+                break;
+            }
             
-            pInfo() << START << QStringLiteral("Computing mesh quality...");
+            pInfo() << START << "Computing " << QualityMetrics_str[indexMetricFunctionUsed] << "...";
             //Check if a model has been loaded in the application
             if (Context::instance().hasModel())
             {
@@ -1031,8 +1079,7 @@ namespace piper {
                 QColor firstColorInterpol, lastColorInterpol;
 
                 //This object will compute colors between the two given by the user
-                vtkSmartPointer<vtkColorTransferFunction> ctf =
-                    vtkSmartPointer<vtkColorTransferFunction>::New();
+                vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
 
                 //set default color for every polygons not in the ranges of the ctf
                 double defaultColor[3] = { 0.9, 0.9, 0.9 };
@@ -1146,20 +1193,40 @@ namespace piper {
                         {
                             for (vtkIdType i = 0; i < nCells; i++)
                                 quality->SetValue(i, quality->GetValue(i) - refQuality->GetValue(i));
-                       }
+                        }
+                        auto cellTypes = fem.getFEModelVTK()->getVTKMesh()->GetCellTypesArray();
                         for (vtkIdType i = 0; i < nCells; i++)
                         {
                             double qual = quality->GetValue(i);
-                            if (qual < range1[0])
-                                nbCellsUnderMinimalRange++;
-                            else if (qual >= range1[0] && qual < range1[1])
-                                nbCellsInRange1++;
-                            else if (qual >= range2[0] && qual < range2[1])
-                                nbCellsInRange2++;
-                            else if (qual >= range3[0] && qual <= range3[1])
-                                nbCellsInRange3++;
-                            else if (qual > range3[1])
-                                nbCellsAboveMaximalRange++;
+                            int elTypeIndex = -1;
+                            switch (static_cast<int>(cellTypes->GetValue(i)))
+                            {
+                            case VTK_TRIANGLE:
+                                elTypeIndex = 0;
+                                break;
+                            case VTK_QUAD:
+                                elTypeIndex = 1;
+                                break;
+                            case VTK_TETRA:
+                                elTypeIndex = 2;
+                                break;
+                            case VTK_HEXAHEDRON:
+                                elTypeIndex = 3;
+                                break;
+                            }
+                            if (elTypeIndex >= 0)
+                            {
+                                if (qual < range1[0])
+                                    nbCellsInRange[0][elTypeIndex]++;
+                                else if (qual >= range1[0] && qual < range1[1])
+                                    nbCellsInRange[1][elTypeIndex]++;
+                                else if (qual >= range2[0] && qual < range2[1])
+                                    nbCellsInRange[2][elTypeIndex]++;
+                                else if (qual >= range3[0] && qual <= range3[1])
+                                    nbCellsInRange[3][elTypeIndex]++;
+                                else if (qual > range3[1])
+                                    nbCellsInRange[4][elTypeIndex]++;
+                            }
                         }
                         Context::instance().display().UpdateActor(name);
                         Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, name, ctf);
@@ -1229,35 +1296,72 @@ namespace piper {
                             }
                             Context::instance().display().UpdateActor(it->first);
                             Context::instance().display().HighlightElementsByScalars(QUALITY_SCALAR_ARRAY, false, it->first, ctf);
-                            for (vtkIdType k = 0; k< nCells; k++)
+                            auto cells = it->second->GetCellTypesArray();
+                            for (vtkIdType i = 0; i < nCells; i++)
                             {
-                                if (quality->GetValue(k) < range1[0])
-                                    nbCellsUnderMinimalRange++;
-                                else if (quality->GetValue(k) >= range1[0] && quality->GetValue(k) < range1[1])
-                                    nbCellsInRange1++;
-                                else if (quality->GetValue(k) >= range2[0] && quality->GetValue(k) < range2[1])
-                                    nbCellsInRange2++;
-                                else if (quality->GetValue(k) >= range3[0] && quality->GetValue(k) <= range3[1])
-                                    nbCellsInRange3++;
-                                else if (quality->GetValue(k) > range3[1])
-                                    nbCellsAboveMaximalRange++;
+                                double qual = quality->GetValue(i);
+                                int elTypeIndex = -1;
+                                switch (static_cast<int>(cells->GetValue(i)))
+                                {
+                                case VTK_TRIANGLE:
+                                    elTypeIndex = 0;
+                                    break;
+                                case VTK_QUAD:
+                                    elTypeIndex = 1;
+                                    break;
+                                case VTK_TETRA:
+                                    elTypeIndex = 2;
+                                    break;
+                                case VTK_HEXAHEDRON:
+                                    elTypeIndex = 3;
+                                    break;
+                                }
+                                if (elTypeIndex >= 0)
+                                {
+                                    if (qual < range1[0])
+                                        nbCellsInRange[0][elTypeIndex]++;
+                                    else if (qual >= range1[0] && qual < range1[1])
+                                        nbCellsInRange[1][elTypeIndex]++;
+                                    else if (qual >= range2[0] && qual < range2[1])
+                                        nbCellsInRange[2][elTypeIndex]++;
+                                    else if (qual >= range3[0] && qual <= range3[1])
+                                        nbCellsInRange[3][elTypeIndex]++;
+                                    else if (qual > range3[1])
+                                        nbCellsInRange[4][elTypeIndex]++;
+                                }
                             }
                         }
 
                     }
                     //Update the scene
                     Context::instance().display().Render();
-                }
 
-                pInfo() << INFO << "There is : " << nbCellsUnderMinimalRange << " elements under the minimal quality range";
-                pInfo() << INFO << "There is : " << nbCellsInRange1 << " elements in the first quality range";
-                if (nbRanges >= 2)
-                    pInfo() << INFO << "There is : " << nbCellsInRange2 << " elements in the second quality range";
-                if (nbRanges >= 3)
-                    pInfo() << INFO << "There is : " << nbCellsInRange3 << " elements in the third quality range";
-                pInfo() << INFO << "There is : " << nbCellsAboveMaximalRange << " elements above the maximal quality range";
-                if (nbCellsUnderMinimalRange + nbCellsAboveMaximalRange != 0)
-                    pWarning() << "There is : " << nbCellsUnderMinimalRange + nbCellsAboveMaximalRange << " elements outside the quality range";
+                    // make the log look like a table
+                    pInfo() << INFO << "Number of elements within each range:";
+                    Context::instance().setLogNBSP(true);
+                    pInfo() << " Range | TRIANGLES | QUADRILATERALS | TETRAHEDRA | HEXAHEDRA |";
+                    pInfo() << "-------------------------------------------------------------|";
+                    std::string firstColumn[5] {" Under |", "   1.  |", "   2.  |", "   3.  |", " Over  |"};
+                    for (int i = 0; i < 5; i++)
+                    {
+                        std::stringstream line;
+                        if (relevantElTypes[0])
+                            // the word TRIANGLE has 9 characters + 1 for space at the beggining (which in worst case can be used for another digit), etc. for the others
+                            line << std::setfill(' ') << std::setw(10) << nbCellsInRange[i][0] << " |";
+                        else line << "    N/A    |";
+                        if (relevantElTypes[1])
+                            line << std::setfill(' ') << std::setw(15) << nbCellsInRange[i][1] << " |";
+                        else line << "      N/A       |";
+                        if (relevantElTypes[2])
+                            line << std::setfill(' ') << std::setw(11) << nbCellsInRange[i][2] << " |";
+                        else  line << "    N/A     |";
+                        if (relevantElTypes[3])
+                            line << std::setfill(' ') << std::setw(10) << nbCellsInRange[i][3] << " |";
+                        else line << "    N/A    |";
+                        pInfo() << firstColumn[i] << line.str();
+                    }             
+                    Context::instance().setLogNBSP(false);
+                }
             }
             else
             {

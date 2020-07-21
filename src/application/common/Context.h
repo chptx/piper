@@ -351,6 +351,8 @@ namespace piper {
 		*/
 		void operationFinished();
 		void newLogMessage(QString message);
+        // use to set whether log should replace all spaces by non-breaking spaces - turn on when you want to do ascii art, turn off afterwards
+        void setLogNBSP(bool value);
 		void importantMessageReceived();
 		void memoryUsageChanged();
 		void historyListChanged();

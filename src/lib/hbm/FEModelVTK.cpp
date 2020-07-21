@@ -1247,7 +1247,7 @@ namespace piper {
             //Read the input value and cast it as a piper::METRIC_FUNCTION
             piper::METRIC_FUNCTION index = static_cast<piper::METRIC_FUNCTION>(indexMetricFunctionUsed);
 
-            //Check wich metric function was selected and apply the corresponding metric functionj
+            //Check wich metric function was selected and apply the corresponding metric function
             switch (index)
             {
                 case METRIC_FUNCTION::ASPECT_FROBENIUS:
@@ -1320,9 +1320,7 @@ namespace piper {
                     meshQuality->SetQuadQualityMeasureToRadiusRatio();
                     meshQuality->SetTetQualityMeasureToRadiusRatio();
                     break;
-                case METRIC_FUNCTION::VOLUMEorAREA:
-                    meshQuality->SetTriangleQualityMeasureToArea();
-                    meshQuality->SetQuadQualityMeasureToArea();
+                case METRIC_FUNCTION::VOLUME:
                     meshQuality->SetTetQualityMeasureToVolume();
                     meshQuality->SetHexQualityMeasureToVolume();
                     break;
