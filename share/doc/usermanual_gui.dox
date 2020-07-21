@@ -142,7 +142,7 @@ The first part of the window is a grid of buttons called "Pickers". Each of the 
 \image latex 3dDisplayVtkPicking.png "Picking" width=0.5\textwidth
 
 <b>Selection filters:</b>\n
-Selection filters are several tools for performing global selection tasks, most of them rather self-explanatory. The tasks are performed on each object that is in the scene and is visible. The "Export selected elements" button will open a dialog window for choosing a folder. Each connected group of selected elements will then be exported as a separate mesh in the <a href="https://lorensen.github.io/VTKExamples/site/VTKFileFormats/#unstructuredgrid">VTK XML Unstructured Grid format (.vtu)</a> in the specified folder.
+Selection filters are several tools for performing global selection tasks, most of them rather self-explanatory. The tasks are performed on each object that is in the scene and is visible. The "Export selected elements" button will open a dialog window for choosing a folder. Each connected group of selected elements will then be exported as a separate mesh in the <a href="https://lorensen.github.io/VTKExamples/site/VTKFileFormats/#unstructuredgrid">VTK XML Unstructured Grid format (.vtu)</a> in the specified folder. Note that this looks only at elements selected on the "full model", not on separate entities.
 \n
 \n
 <b>Selection boxes option:</b>\n

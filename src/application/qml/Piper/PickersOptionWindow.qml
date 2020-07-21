@@ -391,6 +391,7 @@ ModuleToolWindow
                         Layout.fillWidth: true
                         id: exportSelect
                         text: "Export selected elements"
+                        tooltip: "Works only on the full model; extracts each connected group of selected elements as a .vtu file"
                         onClicked: fileDialog.open()
                     }
                 }
