@@ -427,7 +427,7 @@ namespace piper
         vtkSmartPointer<vtkPoints> m_skinAndBonesTargetPoints = nullptr, m_skinAndBonesPointsSrc = nullptr; // vtk representation of concatenated m_skin/bonesSource/Transformed
         boost::container::vector<bool> mapRejected; // output of smart kriging decimation, for each point denotes which has been decimated, first are bones then skin nodes
         boost::container::vector<double> smartNuggets; // contains nuggets for smart kriging computed for the current control point set by computeNuggetsSmartKriging, first are bones then skin nodes
-        bool m_useGeodesicSkin = false, m_useDefaultNugget = false;
+        bool m_useGeodesicSkin = false, m_useDefaultNugget = true;
         double m_nuggetBoneWeight = 0.5, m_nuggetRadius = 30,
             m_nuggetScaleSkin = 1, m_nuggetScaleBones = 1, m_geodesicPrecision = 50, m_splitBoxOverlap = 0;
         hbm::VCoord m_cpBonesSource, m_cpSkinSource, m_cpBonesTarget, m_cpSkinTarget;

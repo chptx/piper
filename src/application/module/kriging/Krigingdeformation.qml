@@ -210,7 +210,7 @@ ModuleToolWindow
                         }
                         SpinSliderComponent {
                             id: usedSkinComp
-                            title: "Used for skin threshold"
+                            title: "Used for Skin threshold"
                             Layout.fillWidth : true
                             incValue: 0.1
                             maxValue: 1.0
@@ -364,7 +364,7 @@ ModuleToolWindow
                 CheckBox
                 {
                     text: qsTr("Use default nugget on all control points")
-                    checked: false
+                    checked: true
                     onCheckedChanged:
                     {
                         krigingIntrfc.useDefaultNugget = checked
@@ -572,6 +572,7 @@ ModuleToolWindow
         setCurrentWindowSizeFixed();
         if (!allowIntermediate)
             applyKrigingAction.text = "Apply Kriging"
+        nuggetGroupBox.enabled = false
     }
 
     Connections {

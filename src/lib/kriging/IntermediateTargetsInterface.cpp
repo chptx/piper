@@ -472,7 +472,7 @@ namespace piper
 
     void IntermediateTargetsInterface::scaleSkin()
     {
-        if (!m_skinTransValid)
+        if (!m_skinTransValid && m_cpSkinSource.size() > 0)
         {
             vtkSmartPointer<vtkPolyData> skinMesh = m_hbm->fem().getFEModelVTK()->getSkin(false, m_hbm->metadata().entities(), m_hbm->fem());
             initDeformation(true, m_useGeodesicSkin ? skinMesh : NULL);
@@ -631,7 +631,7 @@ namespace piper
 
     void IntermediateTargetsInterface::scaleBones()
     {
-        if (!m_bonesTransValid)
+        if (!m_bonesTransValid && m_cpBonesSource.size() > 0)
         {
             if (m_skinAndBonesPointsSrc == nullptr) // else it has already been done -> don't do it again
             {
@@ -1059,24 +1059,21 @@ namespace piper
         // map the indices used by m_skinTransformed etc. to the vtk indices. also mark fixed nodes
         std::map<size_t, vtkIdType> indicesInOrigMesh;
         size_t boneOffset = m_intermUseBones ? m_bonesTransformed.size() : 0;
-        for (size_t i = 0; i < mapRejected.size(); i++)
+        for (size_t i = 0; i < boneOffset; i++) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
         {
-            if (i < boneOffset) // it's a bone point, look up it's ID in the bonesTransformed/bonesSource vector
-            {
-                auto iter = m_bonesTransformed.begin();
-                std::advance(iter, i);
-                indicesInOrigMesh[i] = inverseNid[iter->get()->getId()];
-                if (m_fixBones)
-                    fixedNodes[indicesInOrigMesh[i]] = true;
-            }
-            else // it's a skin
-            {
-                auto iter = m_skinTransformed.begin();
-                std::advance(iter, i - boneOffset);
-                indicesInOrigMesh[i] = inverseNid[skinNid->GetValue(iter->get()->getId())];
-            }
+            auto iter = m_bonesTransformed.begin();
+            std::advance(iter, i);
+            indicesInOrigMesh[i] = inverseNid[iter->get()->getId()];
+            if (m_fixBones)
+                fixedNodes[indicesInOrigMesh[i]] = true;
         }
-
+        auto nSkin = mapRejected.size() - boneOffset;
+        for (size_t i = 0; i < nSkin; i++)
+        {
+            auto iter = m_skinTransformed.begin();
+            std::advance(iter, i);
+            indicesInOrigMesh[i + boneOffset] = inverseNid[skinNid->GetValue(iter->get()->getId())];
+        }
         std::stringstream s;
         VId controlNodeCandidates;
         boost::container::vector<double> ctrlPtWeight;
@@ -1525,45 +1522,63 @@ namespace piper
         {
             if (isSkin)
             {
-                if (m_sourceValidEuclidSkin)
-                    m_krigingEuclidSkin.setTargetControlPoints(m_cpSkinTarget);
-                else
+                auto nCps = m_cpSkinSource.size();
+                if (nCps > 0)
                 {
-                    m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, m_interpolateDisplacement, m_useDrift);
-                    m_sourceValidEuclidSkin = true;
+                    if (m_sourceValidEuclidSkin)
+                        m_krigingEuclidSkin.setTargetControlPoints(m_cpSkinTarget);
+                    else
+                    {
+                        m_krigingEuclidSkin.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, m_interpolateDisplacement, m_useDrift);
+                        m_sourceValidEuclidSkin = true;
+                    }
+                    info << "Computing skin deformation field (euclidean kernel), number of control points: " << nCps;
+                    m_infoLog(info.str());
+                    m_krigingEuclidSkin.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
                 }
-                info << "Computing skin deformation field (euclidean kernel), number of control points: " << m_cpSkinSource.size();
-                m_infoLog(info.str());
-                m_krigingEuclidSkin.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
+                else
+                    info << "Zero control points associated with skin, skin intermediate target will not be created.";
             }
             else
             {
-                if (m_sourceValidEuclidBones)
-                    m_krigingEuclidBones.setTargetControlPoints(m_cpBonesTarget);
-                else
+                auto nCps = m_cpBonesSource.size();
+                if (nCps > 0)
                 {
-                    m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget, m_interpolateDisplacement, m_useDrift);
-                    m_sourceValidEuclidBones = true;
+                    if (m_sourceValidEuclidBones)
+                        m_krigingEuclidBones.setTargetControlPoints(m_cpBonesTarget);
+                    else
+                    {
+                        m_krigingEuclidBones.setControlPoints(m_cpBonesSource, m_cpBonesTarget, m_bonesNugget, m_interpolateDisplacement, m_useDrift);
+                        m_sourceValidEuclidBones = true;
+                    }
+                    info << "Computing bone deformation field (euclidean kernel), number of control points: " << nCps;
+                    m_infoLog(info.str());
+                    m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
                 }
-                info << "Computing bone deformation field (euclidean kernel), number of control points: " << m_cpBonesSource.size();
-                m_infoLog(info.str());
-                m_krigingEuclidBones.compute(true, KrigingPiperInterface::krigingDuplPointLimit);
+                else
+                    info << "Zero control points associated with bones, bone intermediate target will not be created.";
             }
         }
         else
         {
-            if (m_sourceValidGeodesic)
-                m_krigingGeodesic.setTargetControlPoints(m_cpSkinTarget);
-            else
+            auto nCps = m_cpSkinSource.size();
+            if (nCps > 0)
             {
-                m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface, m_geodesicDistanceType);
-                m_sourceValidGeodesic = true;
+                if (m_sourceValidGeodesic)
+                    m_krigingGeodesic.setTargetControlPoints(m_cpSkinTarget);
+                else
+                {
+                    m_krigingGeodesic.setControlPoints(m_cpSkinSource, m_cpSkinTarget, m_skinNugget, surface, m_geodesicDistanceType);
+                    m_sourceValidGeodesic = true;
+                }
+                info << "Computing skin deformation field (surface distance kernel), number of control points: " << nCps;
+                m_infoLog(info.str());
+                m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
+                m_krigingGeodesic.SetGeodesicType(m_geodesicDistanceType);
+                m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
             }
-            info << "Computing skin deformation field (surface distance kernel), number of control points: " << m_cpSkinSource.size();
-            m_infoLog(info.str());
-            m_krigingGeodesic.SetGeodesicPrecision(m_geodesicPrecision);
-            m_krigingGeodesic.SetGeodesicType(m_geodesicDistanceType);
-            m_krigingGeodesic.compute(false); // the duplications are already checked-for in this version of setControlPoints (using the same DuplPointsLimit) - no need to check for them again
+            else
+                info << "Zero control points associated with skin, skin intermediate target will not be created.";
         }
     }
 

@@ -22,6 +22,7 @@ New or modified features:
 Bug-fixes:
 - [kriging] Domain decomposition is now applicable to control points defined through Kriging module as well
 - [kriging] The user interface for "Kriging with intermediate targets" is no longer shown in the Kriging module (it was not possible to use in that module, might be implemented in later versions)
+- [kriging] Kriging with intermediate targets is now possible when only one of the targets (skin or bones) is defined
 - [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
 - [element quality] Fixed a bug where boundary values of each range were not counted in either of the ranges. Now the lower bound is part of the range and the upper bound is not, except for the highest range, which includes the upper bound as well -> values above or below the ranges are always strictly above or below.
 - [parser] Fixed several corner cases that made very large numbers to be output incorrectly in fixed length formats (overstepping the fixed limit) or imprecisely (truncating everything after decimal point)
