@@ -311,7 +311,6 @@ void Project::collectControlPoints(piper::hbm::InteractionControlPoint& source, 
 
     target.setAssociation(as_bones, as_skin);
     target.setWeights(nuggets);
-    std::cout << "collected " << nuggets.size() << " CPs" << std::endl;
 }
 
 void Project::renameCurrentModel(std::string const& modelName) {

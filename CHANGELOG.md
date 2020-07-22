@@ -11,6 +11,7 @@ New or modified features:
 - [kriging] Added homogenous decimation of control points; points can now be decimated not only on intermediate targets, but also on points loaded in the Kriging module
 - [kriging] The decimation based on relative displacement is now off by default
 - [kriging] Added option to export control points to file (useful for saving transformed CPs)
+- [kriging] The "Kriging with intermediate targets" option is shown/hidden by a checkbox in the "Perform Deformation" window. By default, it is shown in the Scaling Constraints module and hidden in the Kriging module.
 - [smoothing] The "Use progressive kriging" option of "Kriging in a box" was removed as it was not functioning correctly and could be detrimental to the quality of the smoothing
 - [element quality] Number of elements is now reported in the form of a table for individual element types (tria, quad, tetra, hexa)
 - [element quality] Added "Volume" as an element quality metric (for tetrahedral and hexahedral elements)
@@ -21,7 +22,6 @@ New or modified features:
 - [3D viewer] The "see axes" button will now place the axes in the corner of the model rather than at (0, 0, 0)
 Bug-fixes:
 - [kriging] Domain decomposition is now applicable to control points defined through Kriging module as well
-- [kriging] The user interface for "Kriging with intermediate targets" is no longer shown in the Kriging module (it was not possible to use in that module, might be implemented in later versions)
 - [kriging] Kriging with intermediate targets is now possible when only one of the targets (skin or bones) is defined
 - [pre-posi] Fix piper crashing when a positioning python script is not executed succesfully. Now only an error message is printed in the log.
 - [element quality] Fixed a bug where boundary values of each range were not counted in either of the ranges. Now the lower bound is part of the range and the upper bound is not, except for the highest range, which includes the upper bound as well -> values above or below the ranges are always strictly above or below.

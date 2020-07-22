@@ -42,6 +42,18 @@ ModuleToolWindow
     property Kriging krigingIntrfc
     property bool allowIntermediate // set to false to hide the "kriging with intermediate targets" panel
 
+    onAllowIntermediateChanged:
+    {
+        smartKrigingOptions.visible = allowIntermediate
+        //adjustWindowSizeToContent_forFixed() prints out some strange warnings, even though it works correctly, so let's just do it this way...
+        minimumWidth = 0
+        maximumWidth = 999999;
+        minimumHeight = 0
+        maximumHeight = 999999;       
+        adjustWindowSizeToContent()
+        setCurrentWindowSizeFixed()
+    }
+
     onKrigingIntrfcChanged:
     {
         usedSkinComp.valueComponent = krigingIntrfc.getUseSkinThreshold()
@@ -178,6 +190,16 @@ ModuleToolWindow
             //     tooltip: qsTr("If set and the model contains the named metadata "***_decomposition", the model will be transformed per domain separately")
             Layout.fillWidth: true
             onCheckedChanged: krigingIntrfc.setUseDomains(checked)
+        }
+        RowLayout
+        {
+            CheckBox
+            {
+                id: switchIntermediates
+                text: "Use intermediate skin and bones targets"
+                Layout.fillWidth: true
+                onCheckedChanged: allowIntermediate = checked
+            }
         }
         GroupBox
         {
@@ -517,37 +539,22 @@ ModuleToolWindow
                     Layout.fillWidth: true
                     onCheckedChanged: krigingIntrfc.setIntermediateKrigingTarget(applyKrigingSkinTarget.checked, applyKrigingBonesTarget.checked)
                 }
-                Button
-                {
-                    action: applySmartKrigingAction
-                    tooltip: qsTr("Apply Kriging - bones and skin are first transformed separately based on the segments/sections and then used as a target for the final kriging step")
-                    Layout.fillWidth: true
-                }
             }
         }
         Button
         {
             id: applyKrigingButton
             action: applyKrigingAction
-            tooltip: qsTr("Apply Kriging transformation without using any intermediate targets - the transformation field is dervied directly from the control points you see on the screen")
             Layout.fillWidth: true
         }
     }
 
     Action {
         id: applyKrigingAction
-        text: "Apply - no intermediate targets"
+        text: "Apply Kriging"
         shortcut: StandardKey.Refresh
         onTriggered: {
-            krigingIntrfc.krige(false)
-        }
-    }
-    
-    Action {
-        id: applySmartKrigingAction
-        text: "Apply - with intermediate targets"
-        onTriggered: {
-            krigingIntrfc.krige(true)
+            krigingIntrfc.krige(allowIntermediate)
         }
     }
 
@@ -568,11 +575,10 @@ ModuleToolWindow
     }
 
     Component.onCompleted: {
-        adjustWindowSizeToContent();
-        setCurrentWindowSizeFixed();
-        if (!allowIntermediate)
-            applyKrigingAction.text = "Apply Kriging"
         nuggetGroupBox.enabled = false
+        switchIntermediates.checked = allowIntermediate
+        adjustWindowSizeToContent()
+        setCurrentWindowSizeFixed()
     }
 
     Connections {
