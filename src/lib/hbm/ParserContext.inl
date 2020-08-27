@@ -94,6 +94,12 @@ namespace piper {
 				for (vectorVar::const_iterator itv = locvar->begin(); itv != locvar->end(); ++itv) {
 					std::vector<IdKey> idv;
 					(*itv)->convertIdKey(idv);
+					if (idv.size() == 0)
+					{
+						std::stringstream s;
+						s << "Unexpected empty expression";
+						throw std::runtime_error(s.str().c_str());
+					}
 					std::shared_ptr<T> curobj = femodel->get<T>(curkwparsed, idv[0]);
 					if (curobj == nullptr) {
 						curobj = std::make_shared<T>();
