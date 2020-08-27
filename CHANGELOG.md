@@ -20,6 +20,7 @@ New or modified features:
 - [selection] Added deselecting bone elements
 - [3D viewer] Added buttons for setting camera in negative X/Y/Z direction
 - [3D viewer] The "see axes" button will now place the axes in the corner of the model rather than at (0, 0, 0)
+- [parser] Added basic format rules for Radioss (imports only geometry, some types of elements might not be imported)
 Bug-fixes:
 - [kriging] Domain decomposition is now applicable to control points defined through Kriging module as well
 - [kriging] Kriging with intermediate targets is now possible when only one of the targets (skin or bones) is defined

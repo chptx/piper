@@ -1,0 +1,700 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- File subjected to the Creative Common Attribution license (CC-BY-4.0) 
+Author: Altair.
+-->
+<!DOCTYPE format_description SYSTEM "FormatRules.dtd">
+<format_description>
+    <formatInformation format="RADIOSS">
+        <comment>#</comment>
+        <includeFile regExp="0"></includeFile>
+    </formatInformation>
+
+
+    <meshComponent>
+        <kwFullLine>
+            <componentNode>/NODE</componentNode>
+        </kwFullLine>
+        <kwRegExp>
+    		<componentElement1D>/BEAM/\d+ /SPRING/\d+</componentElement1D>
+            <componentElement2D>/SHELL/\d+ /SH3N/\d+</componentElement2D>
+            <componentElement3D>/BRICK/\d+ /TETRA4/\d+</componentElement3D>
+			<componentGNode>/GRNOD/NODE/\d+ /GRNOD/GRNOD/\d+ /GRNOD/PART/\d+ /GRNOD/SURF/\d+</componentGNode>
+            <componentGElement1D>/PART/\d+ /GRBEAM/BEAM/\d+ /GRSPRI/SPRI/\d+</componentGElement1D>
+            <componentGElement2D>/PART/\d+ /GRSHELL/SHELL/\d+ /GRSH3N/SH3N/\d+ /SURF/SURF/\d+ /SURF/GRSHELL/\d+ /SURF/GRSH3N/\d+ /SURF/PART/\d+ /SURF/SEG/\d+</componentGElement2D>
+            <componentGElement3D>/PART/\d+ /GRBRIC/BRIC/\d+</componentGElement3D>
+            <componentGGroup>/PART/\d+ /GRPART/PART/\d+</componentGGroup>
+			<componentFrame>/SKEW/MOV/\d+</componentFrame>
+		</kwRegExp>
+        <elementOrdering>
+            <penta>1 2 3 1 4 5 6 4</penta>
+        </elementOrdering>	
+    </meshComponent>
+
+
+    <rule keyword="/NODE">
+	    <nextLine/>
+		<doWhile>
+			<condition>
+				<notfind value="/" pos="start"><curLine/></notfind>
+			</condition>
+			<body>
+				<parseRule>	
+					<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="NodeId"/></parse> 
+					<parse format="F" length="20" repeat="3" offset="10" separator="none"><variableAssign name="coord"/></parse>
+				</parseRule>
+				<nextLine/>
+			</body>
+		</doWhile>
+		<objectNode>
+			<setId><variable name="NodeId"/></setId>
+			<setCoord><variable name="coord"/></setCoord>
+		</objectNode>
+    </rule>
+
+	
+	<rule keyword="/BEAM/\d+"> 
+        <parseRule>
+			<parse format="UI" length="0" offset="2" repeat="1" separator="/"><variableAssign name="PartId"/></parse>
+		</parseRule>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>	
+                    <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+                    <parse format="UIpos" length="10" offset="10" repeat="3" separator="none"><variableAssign name="ElemDef"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>		
+        <objectElement1D>
+            <setId><variable name="ElemId"/></setId>
+            <setElemDef><variable name="ElemDef"/></setElemDef>
+        </objectElement1D>
+        <objectGroup type="Element1D"> 
+            <setId><variable name="PartId"/></setId>
+            <!-- <setPart>true</setPart> -->
+            <addInGroup><variable name="ElemId"/></addInGroup>		
+        </objectGroup> 
+    </rule>
+
+	
+	<rule keyword="/SPRING/\d+"> 
+        <parseRule>
+            <parse format="UI" length="0" offset="2" repeat="1" separator="/"><variableAssign name="PartId"/></parse>
+		</parseRule>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>	
+                    <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+                    <parse format="UIpos" length="10" offset="10" repeat="2" separator="none"><variableAssign name="ElemDef"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>		
+        <objectElement1D>
+            <setId><variable name="ElemId"/></setId>
+            <setElemDef><variable name="ElemDef"/></setElemDef>
+        </objectElement1D>
+        <objectGroup type="Element1D"> 
+            <setId><variable name="PartId"/></setId>
+            <!-- <setPart>true</setPart> -->
+            <addInGroup><variable name="ElemId"/></addInGroup>		
+        </objectGroup> 
+    </rule>	
+	
+	
+    <rule keyword="/SHELL/\d+"> 
+        <parseRule>
+			    <parse format="UI" length="0" offset="2" repeat="1" separator="/"><variableAssign name="GroupId"/></parse>
+		    </parseRule>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>	
+                    <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+                    <parse format="UI" length="10" offset="10" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>		
+        <objectElement2D>
+            <setId><variable name="ElemId"/></setId>
+            <setElemDef><variable name="ElemDef"/></setElemDef>
+        </objectElement2D>
+        <objectGroup type="Element2D"> 
+            <setId><variable name="GroupId"/></setId>
+            <!-- <setPart>true</setPart> -->
+            <addInGroup><variable name="ElemId"/></addInGroup>		
+        </objectGroup> 
+    </rule>
+
+	
+    <rule keyword="/SH3N/\d+"> 
+        <parseRule>
+			<parse format="UI" length="0" offset="2" repeat="1" separator="/"><variableAssign name="PartId"/></parse>
+		</parseRule>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>	
+                    <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+                    <parse format="UI" length="10" offset="10" repeat="3" separator="none"><variableAssign name="ElemDef"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>		
+        <objectElement2D>
+            <setId><variable name="ElemId"/></setId>
+            <setElemDef><variable name="ElemDef"/></setElemDef>
+        </objectElement2D>
+        <objectGroup type="Element2D"> 
+            <setId><variable name="PartId"/></setId>
+            <!-- <setPart>true</setPart> -->
+            <addInGroup><variable name="ElemId"/></addInGroup>		
+        </objectGroup> 
+    </rule>
+
+	
+	<rule keyword="/BRICK/\d+"> 
+        <parseRule>
+			<parse format="UI" length="0" offset="2" repeat="1" separator="/"><variableAssign name="PartId"/></parse>
+		</parseRule>	
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>	
+                    <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+                    <parse format="UI" length="10" offset="10" repeat="8" separator="none"><variableAssign name="ElemDef"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>
+        <objectElement3D>
+            <setId><variable name="ElemId"/></setId>
+            <setElemDef><variable name="ElemDef"/></setElemDef>
+        </objectElement3D>
+        <objectGroup type="Element3D"> 
+            <setId><variable name="PartId"/></setId>
+            <!-- <setPart>true</setPart> -->
+            <addInGroup><variable name="ElemId"/></addInGroup>		
+        </objectGroup> 		
+    </rule>
+
+	
+	<rule keyword="/TETRA4/\d+"> 
+        <parseRule>
+			<parse format="UI" length="0" offset="2" repeat="1" separator="/"><variableAssign name="PartId"/></parse>
+		</parseRule>
+        <nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/">
+                    <curLine/>
+                </notfind>
+            </condition>
+            <body>
+                <parseRule>	
+                    <parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="ElemId"/></parse> 
+                    <parse format="UI" length="10" offset="10" repeat="4" separator="none"><variableAssign name="ElemDef"/></parse>
+                </parseRule>
+                <nextLine/>
+            </body>
+        </doWhile>
+        <objectElement3D>
+            <setId><variable name="ElemId"/></setId>
+            <setElemDef><variable name="ElemDef"/></setElemDef>
+        </objectElement3D>
+        <objectGroup type="Element3D"> 
+            <setId><variable name="PartId"/></setId>
+            <!-- <setPart>true</setPart> -->
+            <addInGroup><variable name="ElemId"/></addInGroup>		
+        </objectGroup> 		
+    </rule>
+
+
+	<rule keyword="/GRNOD/NODE/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3" length="0">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Nid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Node">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Nid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	<rule keyword="/GRNOD/GRNOD/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3" >
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	<rule keyword="/GRNOD/PART/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3" length="0">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+    <rule keyword="/GRNOD/SURF/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+	<rule keyword="/PART/\d+">
+        <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="2">
+                <variableAssign name="PartId"/>
+            </parse>
+        </parseRule>
+        <nextLine/>
+		<parseRule>
+		    <parse format="C" length="80" offset="0" repeat="1" separator="none" default="part"><variableAssign name="partname"/></parse>
+        </parseRule>
+		<nextLine/>
+        <parseRule>
+            <parse format="UI" separator="none" repeat="1" offset="0" length="10">
+                <variableAssign name="PropId"/>
+            </parse>
+            <parse format="UI" separator="none" repeat="1" offset="10" length="10">
+                <variableAssign name="MatId"/>
+            </parse>
+        </parseRule>
+        <objectParameter>
+            <setId>
+                <variable name="PartId"/>
+            </setId>
+            <setValue>
+                <type>materialID</type>
+                <value>
+                    <variable name="MatId"/>
+                </value>
+            </setValue>
+        </objectParameter>
+    </rule>
+	
+
+	
+	<rule keyword="/GRBEAM/BEAM/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Eid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Element1D">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Eid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+	<rule keyword="/GRSPRI/SPRI/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Eid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Element1D">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Eid"/></addInGroup>	
+        </objectGroup>
+    </rule>	
+	
+	
+	<rule keyword="/GRSHELL/SHELL/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+            <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Eid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Element2D">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Eid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+
+	
+	<rule keyword="/GRSH3N/SH3N/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Eid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Element2D">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Eid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+		
+	<rule keyword="/SURF/SURF/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>	
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+	<rule keyword="/SURF/GRSHELL/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+	<rule keyword="/SURF/GRSH3N/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+	<rule keyword="/SURF/PART/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>	
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+	
+	
+	<rule keyword="/SURF/SEG/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>		
+        </objectGroup>	
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Gid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>	
+            <addInGroup><variable name="Gid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+
+
+   <rule keyword="/GRBRIC/BRIC/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <objectGroup type="Element3D">
+            <setId><variable name="GroupId"/></setId>		
+        </objectGroup>	
+        <nextLine/>
+		<nextLine/>
+        <doWhile>
+            <condition>
+                <notfind value="/"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Eid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Element3D">
+            <setId><variable name="GroupId"/></setId>		
+            <addInGroup><variable name="Eid"/></addInGroup>	
+        </objectGroup>
+    </rule>
+
+	<rule keyword="/GRPART/PART/\d+"> 
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="GroupId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+        <parseRule>
+            <parse format="C" length="80" offset="0" repeat="1" separator="none">
+                <variableAssign name="GroupName"/>
+            </parse>
+        </parseRule>
+        <nextLine/>
+		<doWhile>
+            <condition>
+                <notfind value="/" pos="start"><curLine/></notfind>
+            </condition>
+            <body>
+                <parseRule>
+                    <parse format="UI" length="10" offset="0" repeat="10" separator="none"><variableAssign name="Cid"/></parse>
+                </parseRule>
+                <nextLine/>	
+            </body>
+        </doWhile>
+        <objectGroup type="Group">
+            <setId><variable name="GroupId"/></setId>	
+            <setName>
+                <variable name="GroupName"/>
+            </setName>
+            <addInGroup>
+                <sourceId>/BEAM/\d+ /SPRING/\d+ /SHELL/\d+ /SH3N/\d+ /BRICK/\d+ /TETRA4/\d+</sourceId>
+                <variable name="Cid"/>
+            </addInGroup>	
+        </objectGroup>
+    </rule>			
+
+    <rule keyword="/SKEW/MOV/\d+">  
+	    <parseRule>
+            <parse format="UI" separator="/" repeat="1" offset="3">
+                <variableAssign name="FrameId"/>
+            </parse>
+		</parseRule>
+        <nextLine/>
+		<nextLine/>
+	    <parseRule>
+			<parse format="UI" length="10" offset="0" repeat="1" separator="none"><variableAssign name="N1"/></parse>
+            <parse format="UI" length="10" offset="10" repeat="1" separator="none"><variableAssign name="N2"/></parse>
+            <parse format="UI" length="10" offset="20" repeat="1" separator="none"><variableAssign name="N3"/></parse>
+        </parseRule>
+        <objectFrame> 
+            <setId><variable name="FrameId"/></setId>
+            <setOrigin type="nodeid"><variable name="N1"/></setOrigin>
+            <setFirstDirection>X</setFirstDirection>
+			<setSecondDirection>Y</setSecondDirection>
+            <setFirstAxis type="nodeid"><variable name="N2"/></setFirstAxis>
+			<setPlane type="nodeid"><variable name="N3"/></setPlane>
+        </objectFrame> 
+    </rule>
+
+</format_description>

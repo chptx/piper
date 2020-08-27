@@ -717,3 +717,39 @@ TEST(HumanBodyModel_test, ExportMetadataImportModelLSDyna) {
     EXPECT_EQ(1749, hbm.metadata().anthropometry().height.value());
 }
 
+
+TEST(HumanBodyModel_test, ImportExportMetadataRadioss) {
+	std::string pmrImportFile = "model_cylinder_Radioss_importTest.pmr";
+	HumanBodyModel hbm;
+	hbm.setSource(pmrImportFile);
+
+	boost::filesystem::path tmp = boost::filesystem::temp_directory_path();
+	tmp /= "piper_hbm_test_HumanBodyModel.pmr";
+	hbm.metadata().exportMetadata(tmp.string(), hbm.fem());
+
+	hbm.metadata().importMetadata(pmrImportFile, hbm.fem());
+	// check metadata after import
+	EXPECT_EQ(1126, hbm.fem().getNbNode());
+	// entities
+	EXPECT_EQ(2, hbm.metadata().entities().size());
+	EXPECT_TRUE(hbm.metadata().hasEntity("Entity_2"));
+	//landmarks
+	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_TRUE(hbm.metadata().hasLandmark("testsphere"));
+	EXPECT_TRUE(hbm.metadata().landmark("testsphere").type() == Landmark::Type::SPHERE);
+	// generic metadata
+	EXPECT_EQ(1, hbm.metadata().genericmetadatas().size());
+
+	//reimporte exported metadata + check
+	hbm.metadata().importMetadata(tmp.string(), hbm.fem());
+	EXPECT_EQ(1126, hbm.fem().getNbNode());
+	// entities
+	EXPECT_EQ(2, hbm.metadata().entities().size());
+	EXPECT_TRUE(hbm.metadata().hasEntity("Entity_2"));
+	//landmarks
+	EXPECT_EQ(3, hbm.metadata().landmarks().size());
+	EXPECT_TRUE(hbm.metadata().hasLandmark("testsphere"));
+	EXPECT_TRUE(hbm.metadata().landmark("testsphere").type() == Landmark::Type::SPHERE);
+	// generic metadata
+	EXPECT_EQ(1, hbm.metadata().genericmetadatas().size());
+}

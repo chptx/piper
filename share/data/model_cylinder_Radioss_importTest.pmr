@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE model_description SYSTEM "ModelRules.dtd">
+<model_description>
+    <units length="mm" mass="kg" age="year" />
+    <source>model_cylinder.rad</source>
+    <format_rules format="LSDyna_fix">../formatrules/Formatrules_RADIOSS.pfr</format_rules>
+
+	<!-- GENERICMETADATA -->
+	<genericmetadata name="Gen_1">
+    <keyword kw="/GRNOD/NODE/\d+">
+				<id>123</id>
+			</keyword>
+			<keyword kw="/GRPART/PART/\d+">
+				<id>123</id>
+			</keyword>
+	</genericmetadata>
+	<!-- ENTITY -->
+	<entity name="Entity_1">
+    <keyword kw="/GRPART/PART/\d+">
+      <id>1</id>
+		</keyword>
+	</entity>
+	<entity name="Entity_2">
+    <keyword kw="/GRPART/PART/\d+">
+      <id>2</id>
+		</keyword>
+	</entity>
+	<!-- LANDMARK -->
+	<landmarks name="pointcoord" type="point">
+		<coord>12 13 14</coord>
+	</landmarks>
+	<landmarks name="barycoord" type="barycenter">
+		<coord>10 20 30
+		       100 200 300</coord>
+	</landmarks>
+	<landmarks name="testsphere" type="sphere">
+        <keyword kw="/GRNOD/NODE/\d+">
+			<id>123</id>
+		</keyword>
+	</landmarks>
+</model_description>
