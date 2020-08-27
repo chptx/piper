@@ -2,6 +2,7 @@ Change Log     {#pageChangelog}
 ==========
 
 v1.1.0 - 08/2020
+----------------
 New or modified features:
 - [kriging] The Kriging module now enables to enter global nugget for individual source control point sets
 - [kriging] Added a Surface Registration tool (see Kriging module documentation for details)
@@ -21,6 +22,7 @@ New or modified features:
 - [3D viewer] Added buttons for setting camera in negative X/Y/Z direction
 - [3D viewer] The "see axes" button will now place the axes in the corner of the model rather than at (0, 0, 0)
 - [parser] Added basic format rules for Radioss (imports only geometry, some types of elements might not be imported)
+
 Bug-fixes:
 - [kriging] Domain decomposition is now applicable to control points defined through Kriging module as well
 - [kriging] Kriging with intermediate targets is now possible when only one of the targets (skin or bones) is defined
@@ -31,6 +33,7 @@ Bug-fixes:
 
 v1.0.3 - 03/2020
 ----------------
+New or modified features:
 - [kriging] The kriging deformation API is now accesible by python scripts (including batch mode)
 - [app] Command line arguments are now passed to launching the piper.exe when starting PIPER from Windows command line using the RunPiper.bat. For example, ">RunPiper.bat --batch myScript.py" will start PIPER in batch mode
 - [hbm] Support for keywords defined by regular expressions, see the "Multi Finite Element Format Parser" page of the documentation for details
