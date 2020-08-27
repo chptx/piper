@@ -1,7 +1,7 @@
 Change Log     {#pageChangelog}
 ==========
 
-v1.xx.yy - ??/2020
+v1.1.0 - 08/2020
 New or modified features:
 - [kriging] The Kriging module now enables to enter global nugget for individual source control point sets
 - [kriging] Added a Surface Registration tool (see Kriging module documentation for details)

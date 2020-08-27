@@ -10,7 +10,7 @@ More info online at http://piper-project.eu and http://piper-project.org
 Obtaining the software
 =======
 
-Latest stable release version is: 1.0.3 (March 2020)
+Latest stable release version is: 1.1 (August 2020)
 Download links for Windows can be found at http://piper-project.org/downloads
 Source code can be found at https://gitlab.inria.fr/piper/application
 See the install page of the PIPER wiki for additional details: https://gitlab.inria.fr/piper/application/wikis/installation
