@@ -1,15 +1,15 @@
 [submodule "extlibs/sofa"]
 	path = extlibs/sofa
-	url = https://github.com/Anatoscope/sofa.git
+	url = https://gitlab.com/piper-project.org/sofa/sofa.git
 [submodule "extlibs/sofa-plugins/sofaqtquick"]
 	path = extlibs/sofa-plugins/sofaqtquick
-	url = https://gitlab.inria.fr/ocarre/sofaqtquick.git
+	url = https://gitlab.com/piper-project.org/sofa/sofaqtquick.git
 [submodule "extlibs/sofa-plugins/BranchingImage"]
 	path = extlibs/sofa-plugins/BranchingImage
-	url = https://gitlab.inria.fr/piper/sofa/BranchingImage.git
+	url = https://gitlab.com/piper-project.org/sofa/Branchingimage.git
 [submodule "extlibs/sofa-plugins/LinearSubspace"]
 	path = extlibs/sofa-plugins/LinearSubspace
-	url = https://gitlab.inria.fr/piper/sofa/LinearSubspace.git
+	url = https://gitlab.com/piper-project.org/sofa/LinearSubspace.git
 [submodule "extlibs/sofa-plugins/Anatomy"]
 	path = extlibs/sofa-plugins/Anatomy
-	url = https://gitlab.inria.fr/piper/sofa/Anatomy.git
+	url = https://gitlab.com/piper-project.org/sofa/Anatomy.git
